@@ -5,9 +5,9 @@ import { LumenCascaderModel } from './cascader-recipes.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
 import type { LumenIconGraphic } from './icon-primitives.js'
 import { LumenText } from './primitives.js'
+import { LumenChevronDownIconGraphic } from './static-icons/chevron-down.generated.js'
 import { LumenChevronLeftIconGraphic } from './static-icons/chevron-left.generated.js'
 import { LumenChevronRightIconGraphic } from './static-icons/chevron-right.generated.js'
-import { LumenChevronsUpDownIconGraphic } from './static-icons/chevrons-up-down.generated.js'
 import { useLumenTheme } from './theme-context.js'
 import { type LumenTreeNode, lumenTreeRowMetrics } from './tree-recipes.js'
 import { LumenTreeFieldTrigger, LumenTreeOptionRow, LumenTreePanel } from './tree-select-components.js'
@@ -213,14 +213,16 @@ export const LumenCascader = ({
 
   return (
     <View {...viewProps} accessibilityLabel={label} style={[{ gap: theme.spacing.sm }, style]}>
-      <LumenText>{label}</LumenText>
+      <LumenText variant="label">{label}</LumenText>
       {ready ? (
         <View>
           <LumenTreeFieldTrigger
             accessibilityLabel={`${label}: ${selection}`}
             disabled={Boolean(disabled)}
             expanded={open}
-            icon={LumenChevronsUpDownIconGraphic}
+            // A chevron-down trigger, like the web cascader and the tree select, turns while open.
+            icon={LumenChevronDownIconGraphic}
+            iconRotation={open ? 180 : 0}
             liveRegion
             onPress={() => {
               setOpen(current => !current)

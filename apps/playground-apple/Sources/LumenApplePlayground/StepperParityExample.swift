@@ -2,7 +2,7 @@ import SwiftUI
 import LumenUI
 
 struct StepperParityExample: View {
-    @State private var current = 0
+    @State private var current = 1
     @State private var horizontal = false
     @State private var invalid = false
     @State private var spanish = false
@@ -12,7 +12,7 @@ struct StepperParityExample: View {
     }
     var body: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-            LumenButton(intent: .secondary, action: { spanish.toggle() }) { LumenText(.verbatim("English / Español")) }
+            LumenButton(intent: .secondary, action: { spanish.toggle() }) { Text("English / Español") }
             LumenCheckbox(spanish ? "Vista horizontal" : "Horizontal layout", isChecked: $horizontal)
             LumenCheckbox(spanish ? "IDs duplicados" : "Duplicate IDs", isChecked: $invalid)
             LumenStepper(spanish ? "Progreso del ejemplo" : "Example progress", steps: steps, currentStep: current, horizontal: horizontal, invalidText: spanish ? "Pasos no disponibles" : "Steps unavailable", formatState: { state in
@@ -23,11 +23,11 @@ struct StepperParityExample: View {
                 }
             })
             LumenText(.verbatim(spanish ? "Índice del host: \(current)" : "Host index: \(current)"))
-            LumenButton(intent: .secondary, action: { current = max(0, min(3, current - 1)) }) { LumenText(.verbatim(spanish ? "Atrás" : "Back")) }
-            LumenButton(action: { current = max(0, min(3, current + 1)) }) { LumenText(.verbatim(spanish ? "Siguiente" : "Next")) }
-            LumenButton(intent: .secondary, action: { current = 0 }) { LumenText(.verbatim(spanish ? "Reiniciar" : "Reset progress")) }
-            LumenButton(intent: .secondary, action: { current = 99 }) { LumenText(.verbatim(spanish ? "Después del final" : "Past the end")) }
-            LumenButton(intent: .secondary, action: { current = -3 }) { LumenText(.verbatim(spanish ? "Índice negativo" : "Negative index")) }
+            LumenButton(intent: .quiet, action: { current = max(0, min(3, current - 1)) }) { Text(spanish ? "Atrás" : "Back") }
+            LumenButton(action: { current = max(0, min(3, current + 1)) }) { Text(spanish ? "Siguiente" : "Next") }
+            LumenButton(intent: .quiet, action: { current = 0 }) { Text(spanish ? "Reiniciar" : "Reset progress") }
+            LumenButton(intent: .quiet, action: { current = 99 }) { Text(spanish ? "Después del final" : "Past the end") }
+            LumenButton(intent: .quiet, action: { current = -3 }) { Text(spanish ? "Índice negativo" : "Negative index") }
         }
     }
 }

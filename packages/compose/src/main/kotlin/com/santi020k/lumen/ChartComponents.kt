@@ -1,13 +1,22 @@
 package com.santi020k.lumen
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -16,32 +25,46 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import java.text.DateFormat
 import java.util.Date
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sin
 
 sealed interface LumenChartX {
     val label: String
@@ -53,7 +76,8 @@ sealed interface LumenChartX {
 
     @Immutable
     data class Number(val value: Double) : LumenChartX {
-        override val label: String = value.toString()
+        /** The value grouped in the current locale with at most two fraction digits, such as "1,200". */
+        override val label: String get() = lumenFormatChartValue(value)
     }
 
     @Immutable
@@ -178,7 +202,7 @@ data class LumenChartSummary(
             }
 
             return "$seriesCount series, $availablePointCount $pointLabel. " +
-                "Values range from $minimumValue to $maximumValue.$missing"
+                "Values range from ${lumenFormatChartValue(minimumValue)} to ${lumenFormatChartValue(maximumValue)}.$missing"
         }
 
     companion object {
@@ -441,6 +465,109 @@ internal fun LumenChartFrame(
     }
 }
 
+/** One legend entry: a series or slice label and the color that marks it. */
+internal data class LumenChartLegendItem(val label: String, val color: Color)
+
+/** A legend only explains marks when more than one series or slice shares the plot. */
+internal fun lumenChartShowsLegend(items: List<LumenChartLegendItem>): Boolean = items.size >= 2
+
+/**
+ * The web chart legend: a wrapping row of small rounded swatches and 12 sp soft labels, placed
+ * below the plot. Charts call it for two or more series or slices; a single series shows none.
+ */
+@Composable
+internal fun LumenChartLegend(items: List<LumenChartLegendItem>, modifier: Modifier = Modifier) {
+    if (!lumenChartShowsLegend(items)) return
+    val colors = LocalLumenTheme.current.colors
+    val style = lumenTextStyle(LumenTypography.XsSize, lineHeight = 16.sp)
+
+    FlowRow(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Lg),
+        verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
+    ) {
+        items.forEach { item ->
+            Row(
+                modifier = Modifier.semantics(mergeDescendants = true) {},
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Canvas(Modifier.size(LumenChartLegendSwatchSize)) {
+                    drawRoundRect(item.color, cornerRadius = CornerRadius(LumenChartLegendSwatchRadius.toPx()))
+                }
+                Text(item.label, color = colors.inkSoft, style = style)
+            }
+        }
+    }
+}
+
+/** The legend swatch: an 8 dp square with the web's 0.15rem corner. */
+internal val LumenChartLegendSwatchSize = 8.dp
+internal val LumenChartLegendSwatchRadius = 2.dp
+
+/**
+ * The web "View chart data" disclosure: a quiet inline text toggle with a turning chevron under a
+ * hairline, not a bordered nested card. The pill fills with surface muted while pressed or open,
+ * and the row keeps a 48 dp touch target.
+ */
+@Composable
+internal fun LumenChartDataDisclosure(title: String, content: @Composable () -> Unit) {
+    val colors = LocalLumenTheme.current.colors
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val focused by interaction.collectIsFocusedAsState()
+    val active = expanded || pressed
+    val shape = lumenScopedShape(LumenSurfaceRadius.Sm)
+    val rotation by animateFloatAsState(
+        lumenDisclosureIndicatorRotation(expanded),
+        lumenTween(LumenMotion.StandardDurationMillis),
+        label = "chart data indicator"
+    )
+    val foreground = if (active) colors.ink else colors.inkSoft
+
+    Column(Modifier.fillMaxWidth()) {
+        LumenDivider()
+        Row(
+            modifier = Modifier
+                .heightIn(min = LumenChartDataToggleMinHeight)
+                .clickable(
+                    interactionSource = interaction,
+                    indication = null,
+                    role = Role.Button,
+                    onClick = { expanded = !expanded }
+                )
+                .semantics(mergeDescendants = true) {
+                    contentDescription = title
+                    stateDescription = if (expanded) "Expanded" else "Collapsed"
+                },
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                modifier = Modifier
+                    .offset(x = -LumenSpacing.Sm)
+                    .clip(shape)
+                    .background(if (active) colors.surfaceMuted else Color.Transparent, shape)
+                    .lumenFocusRing(focused, colors.brand, shape)
+                    .padding(horizontal = LumenSpacing.Sm, vertical = LumenSpacing.Xs),
+                horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    title,
+                    color = foreground,
+                    style = lumenTextStyle(13.sp, LumenTypography.MediumWeight, 19.5.sp)
+                )
+                LumenGlyph(LumenIconName.ChevronDown, 14.dp, foreground, rotation = rotation)
+            }
+        }
+        if (expanded) content()
+    }
+}
+
+/** The data toggle row keeps the Android touch target even though its pill is compact. */
+internal val LumenChartDataToggleMinHeight = 48.dp
+
 @Composable
 private fun LumenChartDataList(
     series: List<LumenChartSeries>,
@@ -451,8 +578,7 @@ private fun LumenChartDataList(
 ) {
     val colors = LocalLumenTheme.current.colors
 
-    var expanded by rememberSaveable { mutableStateOf(false) }
-    LumenDisclosure(title = labels.viewData, expanded = expanded, onExpandedChange = { expanded = it }) {
+    LumenChartDataDisclosure(labels.viewData) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -507,8 +633,7 @@ internal fun LumenStructuredChartDataList(
 ) {
     val colors = LocalLumenTheme.current.colors
 
-    var expanded by rememberSaveable { mutableStateOf(false) }
-    LumenDisclosure(title = labels.viewData, expanded = expanded, onExpandedChange = { expanded = it }) {
+    LumenChartDataDisclosure(labels.viewData) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -560,6 +685,27 @@ private fun lumenChartPointX(
         lumenChartXPosition(categoryIndex, categories, centerInBands) * (plot.width - pointInset * 2)
 }
 
+/**
+ * The web line dash per series tone, in dp: the first series is solid and later series take
+ * distinct dashes so overlapping lines stay distinguishable without color.
+ */
+internal fun lumenChartLineDash(tone: LumenChartTone): List<Float>? = when (tone) {
+    LumenChartTone.Series2 -> listOf(8f, 5f)
+    LumenChartTone.Series3 -> listOf(3f, 4f)
+    LumenChartTone.Series4 -> listOf(10f, 4f, 2f, 4f)
+    LumenChartTone.Series5, LumenChartTone.Series6, LumenChartTone.Series7, LumenChartTone.Series8 -> listOf(2f, 5f)
+    else -> null
+}
+
+/** Line point markers: a surface dot ringed in the series color, as web `.ui-line-chart__point`. */
+internal val LumenChartPointRadius = 3.5.dp
+internal val LumenChartPointStrokeWidth = 2.dp
+
+/**
+ * Draws one line series. Each run of available points is its own path, so a missing value breaks
+ * the line cleanly while its category keeps its label. An area fades from the series color at
+ * [LumenChartMetrics.AreaOpacity] to transparent at the baseline, and [markers] ring every point.
+ */
 private fun DrawScope.drawLumenLineSeries(
     series: LumenChartSeries,
     domain: LumenChartDomain,
@@ -568,7 +714,9 @@ private fun DrawScope.drawLumenLineSeries(
     plot: LumenChartPlot,
     inset: Float,
     categories: List<LumenChartX> = lumenLineChartCategories(listOf(series)),
-    centerInBands: Boolean = false
+    centerInBands: Boolean = false,
+    dash: List<Float>? = null,
+    markerFill: Color? = null
 ) {
     lumenLineValueSegments(series, categories).forEach { segment ->
         val available = segment.map { point ->
@@ -577,33 +725,60 @@ private fun DrawScope.drawLumenLineSeries(
 
             Offset(x, y)
         }
-        if (available.size == 1) {
-            drawCircle(color, radius = 4.dp.toPx(), center = available.first())
-        }
         val path = Path().apply {
             moveTo(available.first().x, available.first().y)
             available.drop(1).forEach { lineTo(it.x, it.y) }
         }
 
-        if (area) {
+        if (area && available.size > 1) {
             val areaPath = Path().apply {
                 addPath(path)
                 lineTo(available.last().x, plot.bottom)
                 lineTo(available.first().x, plot.bottom)
                 close()
             }
+            val top = available.minOf { it.y }
 
-            drawPath(areaPath, color.copy(alpha = LumenChartMetrics.AreaOpacity))
+            drawPath(
+                areaPath,
+                Brush.verticalGradient(
+                    listOf(color.copy(alpha = LumenChartMetrics.AreaOpacity), color.copy(alpha = 0f)),
+                    startY = top,
+                    endY = max(top + 1f, plot.bottom)
+                )
+            )
         }
 
-        drawPath(
-            path,
-            color,
-            style = Stroke(
-                width = LumenChartMetrics.SeriesStrokeWidth.toPx(),
-                cap = StrokeCap.Round
+        if (available.size > 1) {
+            drawPath(
+                path,
+                color,
+                style = Stroke(
+                    width = LumenChartMetrics.SeriesStrokeWidth.toPx(),
+                    cap = StrokeCap.Round,
+                    join = StrokeJoin.Round,
+                    pathEffect = dash?.let { intervals ->
+                        PathEffect.dashPathEffect(intervals.map { it.dp.toPx() }.toFloatArray())
+                    }
+                )
             )
-        )
+        }
+
+        if (markerFill != null || available.size == 1) {
+            available.forEach { point -> drawLumenChartPoint(point, color, markerFill) }
+        }
+    }
+}
+
+/** A ringed point marker; without [fill] a lone point is drawn solid so it stays visible. */
+private fun DrawScope.drawLumenChartPoint(center: Offset, color: Color, fill: Color?) {
+    val radius = LumenChartPointRadius.toPx()
+
+    if (fill == null) {
+        drawCircle(color, radius = radius + LumenChartPointStrokeWidth.toPx() / 2, center = center)
+    } else {
+        drawCircle(fill, radius = radius, center = center)
+        drawCircle(color, radius = radius, center = center, style = Stroke(LumenChartPointStrokeWidth.toPx()))
     }
 }
 
@@ -626,19 +801,35 @@ fun LumenSparkline(
     )
     // A sparkline has no axis, so it keeps the raw data extent instead of rounding to ticks.
     val domain = lumenChartDataDomain(values, includeZero = false)
+    val color = theme.chartColor(tone)
 
+    // A sparkline fills the width it is given; a width on the modifier still wins.
     Canvas(
         modifier = modifier
-            .width(120.dp)
-            .height(40.dp)
+            .fillMaxWidth()
+            .height(LumenSparklineHeight)
             .clearAndSetSemantics { contentDescription = label }
     ) {
-        val padding = 3.dp.toPx()
+        val padding = LumenSparklineEndpointRadius.toPx() + LumenChartPointStrokeWidth.toPx() / 2
         val plot = LumenChartPlot(padding, padding, size.width - padding, size.height - padding)
 
-        drawLumenLineSeries(series, domain, theme.chartColor(tone), area, plot, 0f)
+        drawLumenLineSeries(series, domain, color, area, plot, 0f, dash = lumenChartLineDash(tone))
+        val last = lumenLineValueSegments(series, lumenLineChartCategories(listOf(series))).lastOrNull()?.lastOrNull()
+        if (last != null) {
+            val categories = lumenLineChartCategories(listOf(series))
+            val center = Offset(
+                lumenChartPointX(last.categoryIndex, categories, plot, 0f, centerInBands = false),
+                lumenChartScale(last.value, domain, plot.bottom, plot.top)
+            )
+            drawCircle(theme.colors.surface, LumenSparklineEndpointRadius.toPx(), center)
+            drawCircle(color, LumenSparklineEndpointRadius.toPx(), center, style = Stroke(LumenChartPointStrokeWidth.toPx()))
+        }
     }
 }
+
+/** The web sparkline is 2.5rem tall; its endpoint is a 7 px ring. */
+internal val LumenSparklineHeight = 40.dp
+internal val LumenSparklineEndpointRadius = 3.5.dp
 
 @Composable
 fun LumenLineChart(
@@ -702,14 +893,17 @@ fun LumenLineChart(
                 )
             }
             series.forEachIndexed { index, item ->
+                val tone = resolvedLumenChartTone(item.tone, index)
                 drawLumenLineSeries(
                     item,
                     axis.domain,
-                    theme.chartColor(resolvedLumenChartTone(item.tone, index)),
+                    theme.chartColor(tone),
                     area || item.mark == LumenComboMark.Area,
                     plot,
                     inset,
-                    categories
+                    categories,
+                    dash = lumenChartLineDash(tone),
+                    markerFill = theme.colors.surface
                 )
                 item.data.forEach { datum ->
                     val datumTone = datum.tone ?: return@forEach
@@ -717,13 +911,13 @@ fun LumenLineChart(
                     if (datumIndex < 0) return@forEach
                     val datumValue = datum.y?.takeIf(Double::isFinite) ?: return@forEach
 
-                    drawCircle(
-                        color = theme.chartColor(datumTone),
-                        radius = 4.dp.toPx(),
-                        center = Offset(
+                    drawLumenChartPoint(
+                        Offset(
                             lumenChartPointX(datumIndex, categories, plot, inset, centerInBands = false),
                             lumenChartScale(datumValue, axis.domain, plot.bottom, plot.top)
-                        )
+                        ),
+                        theme.chartColor(datumTone),
+                        fill = null
                     )
                 }
             }
@@ -736,8 +930,18 @@ fun LumenLineChart(
             )
         }
 
+        LumenChartLegend(lumenSeriesLegendItems(theme, series))
         if (showData) LumenChartDataList(series, selection, onSelectionChange, labels)
     }
+}
+
+/** Legend entries for series drawn in order, each in its resolved tone. */
+internal fun lumenSeriesLegendItems(
+    theme: LumenThemeValues,
+    series: List<LumenChartSeries>,
+    toneIndex: (Int) -> Int = { it }
+): List<LumenChartLegendItem> = series.mapIndexed { index, item ->
+    LumenChartLegendItem(item.label, theme.chartColor(resolvedLumenChartTone(item.tone, toneIndex(index))))
 }
 
 enum class LumenBarChartLayout {
@@ -796,10 +1000,11 @@ private fun DrawScope.drawLumenBars(
             val x = categoryStart + categoryWidth * 0.14f +
                 if (layout == LumenBarChartLayout.Grouped) seriesIndex * barWidth else 0f
 
-            drawRect(
+            drawRoundRect(
                 color = theme.chartColor(resolvedLumenChartTone(item.tone, seriesIndex)),
                 topLeft = Offset(x, min(start, end)),
-                size = Size(barWidth, abs(end - start))
+                size = Size(barWidth, abs(end - start)),
+                cornerRadius = CornerRadius(minOf(LumenChartBarRadius.toPx(), barWidth / 2, abs(end - start) / 2))
             )
 
             if (layout == LumenBarChartLayout.Stacked) {
@@ -808,6 +1013,9 @@ private fun DrawScope.drawLumenBars(
         }
     }
 }
+
+/** Bars round their corners like the web marks' 3 px radius. */
+internal val LumenChartBarRadius = 3.dp
 
 private fun lumenBandCenters(count: Int, plot: LumenChartPlot): List<Float> = List(count) { index ->
     plot.left + lumenChartCategoryPosition(index, count, centerInBand = true) * plot.width
@@ -823,7 +1031,9 @@ fun LumenBarChart(
     labels: LumenChartLabels = LumenChartLabels(),
     showData: Boolean = true,
     selection: LumenChartSelection? = null,
-    onSelectionChange: ((LumenChartSelection) -> Unit)? = null
+    onSelectionChange: ((LumenChartSelection) -> Unit)? = null,
+    heading: String? = null,
+    description: String? = null
 ) {
     val theme = LocalLumenTheme.current
     val axis = lumenChartValueAxis(lumenChartAxisDomain(lumenBarDomainValues(series, layout), includeZero = true), labels)
@@ -834,7 +1044,7 @@ fun LumenBarChart(
 
     val resolvedSummary = summary ?: labels.formatSummary(LumenChartSummary.resolve(series))
 
-    LumenChartFrame(label, resolvedSummary, modifier) {
+    LumenChartFrame(label, resolvedSummary, modifier, heading, description) {
         Canvas(
             Modifier
                 .fillMaxWidth()
@@ -855,6 +1065,7 @@ fun LumenBarChart(
             )
         }
 
+        LumenChartLegend(lumenSeriesLegendItems(theme, series))
         if (showData) LumenChartDataList(series, selection, onSelectionChange, labels)
     }
 }
@@ -874,61 +1085,79 @@ fun LumenPieChart(
     labels: LumenChartLabels = LumenChartLabels(),
     showData: Boolean = true,
     selection: LumenChartSelection? = null,
-    onSelectionChange: ((LumenChartSelection) -> Unit)? = null
+    onSelectionChange: ((LumenChartSelection) -> Unit)? = null,
+    heading: String? = null,
+    description: String? = null
 ) {
     val theme = LocalLumenTheme.current
     val availableData = lumenAvailablePieData(series.data)
     val available = availableData.map { datum -> datum to (datum.y ?: 0.0) }
     val total = available.sumOf { it.second }
+    val sliceColors = available.indices.map { index -> theme.chartColor(resolvedLumenChartTone(series.tone, index)) }
 
     val resolvedSummary = summary ?: labels.formatSummary(
         LumenChartSummary.resolve(listOf(series.copy(data = availableData)))
     )
 
-    LumenChartFrame(label, resolvedSummary, modifier) {
+    LumenChartFrame(label, resolvedSummary, modifier, heading, description) {
         if (available.isEmpty()) {
             Text(labels.empty, color = theme.colors.inkMuted)
         } else {
             Canvas(
                 Modifier
                     .fillMaxWidth()
-                    .height(240.dp)
+                    .height(LumenPieChartHeight)
                     .clearAndSetSemantics { contentDescription = "$label. $resolvedSummary" }
             ) {
+                // The pie draws in a centered square so the ring stays circular at any width.
+                val side = min(size.width, size.height)
+                val square = Rect(Offset((size.width - side) / 2, (size.height - side) / 2), Size(side, side))
+                val strokeWidth = side * LumenPieChartRingRatio
+                val donut = variant == LumenPieChartVariant.Donut
+                val inset = if (donut) strokeWidth / 2 else 0f
+                val arcSize = Size(side - inset * 2, side - inset * 2)
+                val arcTopLeft = square.topLeft + Offset(inset, inset)
                 var startAngle = -90f
-                val strokeWidth = min(size.width, size.height) * 0.21f
-                val inset = if (variant == LumenPieChartVariant.Donut) strokeWidth / 2 else 0f
-                val chartSize = Size(size.width - inset * 2, size.height - inset * 2)
 
                 available.forEachIndexed { index, (_, value) ->
                     val sweep = if (total == 0.0) 0f else (value / total * 360).toFloat()
-                    val color = theme.chartColor(resolvedLumenChartTone(series.tone, index))
 
-                    if (variant == LumenPieChartVariant.Donut) {
-                        drawArc(
-                            color = color,
-                            startAngle = startAngle,
-                            sweepAngle = sweep,
-                            useCenter = false,
-                            topLeft = Offset(inset, inset),
-                            size = chartSize,
-                            style = Stroke(width = strokeWidth)
-                        )
-                    } else {
-                        drawArc(
-                            color = color,
-                            startAngle = startAngle,
-                            sweepAngle = sweep,
-                            useCenter = true,
-                            size = size
-                        )
-                    }
+                    drawArc(
+                        color = sliceColors[index],
+                        startAngle = startAngle,
+                        sweepAngle = sweep,
+                        useCenter = !donut,
+                        topLeft = if (donut) arcTopLeft else square.topLeft,
+                        size = if (donut) arcSize else square.size,
+                        style = if (donut) Stroke(width = strokeWidth) else Fill
+                    )
 
                     startAngle += sweep
+                }
+
+                // Surface separators between slices, as the web's slice stroke draws them.
+                if (available.size > 1) {
+                    val outer = side / 2
+                    val inner = if (donut) outer - strokeWidth else 0f
+                    var angle = -90.0
+                    available.forEach { (_, value) ->
+                        val radians = Math.toRadians(angle)
+                        val direction = Offset(cos(radians).toFloat(), sin(radians).toFloat())
+                        drawLine(
+                            theme.colors.surface,
+                            square.center + direction * inner,
+                            square.center + direction * outer,
+                            LumenPieChartSeparatorWidth.toPx()
+                        )
+                        angle += if (total == 0.0) 0.0 else value / total * 360
+                    }
                 }
             }
         }
 
+        LumenChartLegend(available.mapIndexed { index, (datum, _) ->
+            LumenChartLegendItem(labels.formatX(datum.x), sliceColors[index])
+        })
         if (showData) {
             LumenChartDataList(
                 listOf(series.copy(data = availableData)),
@@ -940,6 +1169,15 @@ fun LumenPieChart(
     }
 }
 
+/** The pie plot height; the ring draws in a centered square of the smaller side. */
+internal val LumenPieChartHeight = 240.dp
+
+/** The donut ring is about a fifth of the plot, as on the web. */
+internal const val LumenPieChartRingRatio = 0.21f
+
+/** The surface gap between slices. */
+internal val LumenPieChartSeparatorWidth = 2.dp
+
 @Composable
 fun LumenScatterChart(
     series: List<LumenChartSeries>,
@@ -949,7 +1187,9 @@ fun LumenScatterChart(
     labels: LumenChartLabels = LumenChartLabels(),
     showData: Boolean = true,
     selection: LumenChartSelection? = null,
-    onSelectionChange: ((LumenChartSelection) -> Unit)? = null
+    onSelectionChange: ((LumenChartSelection) -> Unit)? = null,
+    heading: String? = null,
+    description: String? = null
 ) {
     val theme = LocalLumenTheme.current
     val availableSeries = lumenAvailableScatterSeries(series)
@@ -964,7 +1204,7 @@ fun LumenScatterChart(
 
     val resolvedSummary = summary ?: labels.formatSummary(LumenChartSummary.resolve(availableSeries))
 
-    LumenChartFrame(label, resolvedSummary, modifier) {
+    LumenChartFrame(label, resolvedSummary, modifier, heading, description) {
         Canvas(Modifier.fillMaxWidth().height(240.dp)) {
             val layout = lumenChartAxisLayout(measurer, axisStyle, yAxis, hasCategoryLabels = true)
             val plot = layout.plot
@@ -981,11 +1221,11 @@ fun LumenScatterChart(
                         lumenChartScale(it, sizeDomain, 4.dp.toPx(), 18.dp.toPx())
                     } ?: 4.dp.toPx()
 
-                    drawCircle(
-                        color = theme.chartColor(resolvedLumenChartTone(item.tone, index)),
-                        radius = radius,
-                        center = Offset(xPosition(xValue), lumenChartScale(yValue, yAxis.domain, plot.bottom, plot.top))
-                    )
+                    val color = theme.chartColor(resolvedLumenChartTone(item.tone, index))
+                    val center = Offset(xPosition(xValue), lumenChartScale(yValue, yAxis.domain, plot.bottom, plot.top))
+                    // The web mark: the series color at 72% inside a full-color ring.
+                    drawCircle(color.copy(alpha = LumenScatterFillOpacity), radius = radius, center = center)
+                    drawCircle(color, radius = radius, center = center, style = Stroke(LumenChartPointStrokeWidth.toPx()))
                 }
             }
             drawLumenCategoryAxis(
@@ -997,11 +1237,15 @@ fun LumenScatterChart(
             )
         }
 
+        LumenChartLegend(lumenSeriesLegendItems(theme, availableSeries))
         if (showData) {
             LumenChartDataList(availableSeries, selection, onSelectionChange, labels, includeSize = true)
         }
     }
 }
+
+/** Scatter marks fill with 72% of the series color, as web `.ui-scatter-chart__marks`. */
+internal const val LumenScatterFillOpacity = 0.72f
 
 @Composable
 fun LumenRangeChart(
@@ -1011,7 +1255,9 @@ fun LumenRangeChart(
     summary: String? = null,
     labels: LumenChartLabels = LumenChartLabels(),
     tone: LumenChartTone = LumenChartTone.Series1,
-    showData: Boolean = true
+    showData: Boolean = true,
+    heading: String? = null,
+    description: String? = null
 ) {
     val theme = LocalLumenTheme.current
     val segments = lumenRangeValueSegments(data)
@@ -1021,8 +1267,9 @@ fun LumenRangeChart(
     val axisStyle = lumenChartAxisTextStyle()
 
     val resolvedSummary = summary ?: labels.formatRangeSummary(segments.sumOf(List<LumenIndexedRangeValue>::size))
+    val color = theme.chartColor(tone)
 
-    LumenChartFrame(label, resolvedSummary, modifier) {
+    LumenChartFrame(label, resolvedSummary, modifier, heading, description) {
         if (segments.isEmpty()) {
             Text(labels.empty, color = theme.colors.inkMuted)
         } else Canvas(Modifier.fillMaxWidth().height(240.dp)) {
@@ -1048,11 +1295,41 @@ fun LumenRangeChart(
                     available.reversed().forEach { lineTo(it.first, it.second) }
                     close()
                 }
-
-                drawPath(
-                    path,
-                    theme.chartColor(tone).copy(alpha = LumenChartMetrics.AreaOpacity)
+                val edge = Stroke(
+                    width = LumenChartMetrics.SeriesStrokeWidth.toPx(),
+                    cap = StrokeCap.Round,
+                    join = StrokeJoin.Round
                 )
+                val guide = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx()))
+
+                drawPath(path, color.copy(alpha = LumenChartMetrics.AreaOpacity))
+                // Each day's interval is a quiet dashed guide inside the band, as on the web.
+                available.forEach { (x, low, high) ->
+                    drawLine(
+                        color.copy(alpha = LumenRangeGuideOpacity),
+                        Offset(x, low),
+                        Offset(x, high),
+                        LumenChartMetrics.GridStrokeWidth.toPx(),
+                        pathEffect = guide
+                    )
+                }
+                // The low and high edges are stroked; the band's ends stay open.
+                listOf(available.map { Offset(it.first, it.third) }, available.map { Offset(it.first, it.second) })
+                    .forEach { points ->
+                        if (points.size > 1) {
+                            drawPath(
+                                Path().apply {
+                                    moveTo(points.first().x, points.first().y)
+                                    points.drop(1).forEach { lineTo(it.x, it.y) }
+                                },
+                                color,
+                                style = edge
+                            )
+                        } else {
+                            drawLine(color, Offset(points.first().x - 4.dp.toPx(), points.first().y),
+                                Offset(points.first().x + 4.dp.toPx(), points.first().y), edge.width, StrokeCap.Round)
+                        }
+                    }
             }
             drawLumenCategoryAxis(
                 measurer,
@@ -1066,12 +1343,12 @@ fun LumenRangeChart(
         if (showData) {
             LumenStructuredChartDataList(
                 data.map { datum ->
-                    val low = datum.low?.takeIf(Double::isFinite)?.toString() ?: labels.notAvailable
-                    val high = datum.high?.takeIf(Double::isFinite)?.toString() ?: labels.notAvailable
+                    val low = datum.low?.takeIf(Double::isFinite)?.let(labels.formatValue) ?: labels.notAvailable
+                    val high = datum.high?.takeIf(Double::isFinite)?.let(labels.formatValue) ?: labels.notAvailable
 
                     LumenStructuredChartDataRow(
                         datum.id,
-                        "${datum.label ?: datum.x.label}: $low to $high"
+                        "${datum.label ?: labels.formatX(datum.x)}: $low to $high"
                     )
                 },
                 labels
@@ -1106,7 +1383,9 @@ fun LumenComboChart(
     labels: LumenChartLabels = LumenChartLabels(),
     showData: Boolean = true,
     selection: LumenChartSelection? = null,
-    onSelectionChange: ((LumenChartSelection) -> Unit)? = null
+    onSelectionChange: ((LumenChartSelection) -> Unit)? = null,
+    heading: String? = null,
+    description: String? = null
 ) {
     val lineSeries = series.filter { it.mark != LumenComboMark.Bar }
     val barSeries = series.filter { it.mark == LumenComboMark.Bar }
@@ -1123,7 +1402,7 @@ fun LumenComboChart(
 
     val resolvedSummary = summary ?: labels.formatSummary(LumenChartSummary.resolve(series))
 
-    LumenChartFrame(label, resolvedSummary, modifier) {
+    LumenChartFrame(label, resolvedSummary, modifier, heading, description) {
         Canvas(Modifier.fillMaxWidth().height(240.dp)) {
             val layout = lumenChartAxisLayout(measurer, axisStyle, axis, categoryLabels.isNotEmpty())
             val plot = layout.plot
@@ -1131,16 +1410,21 @@ fun LumenComboChart(
 
             drawLumenValueAxis(axis, layout.labels, plot, theme.colors.line)
             drawLumenBars(barSeries, axis.domain, theme, LumenBarChartLayout.Grouped, plot, categories)
+            // Overlay lines follow the bars' tones, so the first overlay takes the second series'
+            // dash, and ring every point like the web line overlay.
             lineSeries.forEachIndexed { index, item ->
+                val tone = resolvedLumenChartTone(item.tone, index + barSeries.size)
                 drawLumenLineSeries(
                     item,
                     axis.domain,
-                    theme.chartColor(resolvedLumenChartTone(item.tone, index + barSeries.size)),
+                    theme.chartColor(tone),
                     item.mark == LumenComboMark.Area,
                     plot,
                     inset,
                     categories,
-                    centerInBands = centerInBands
+                    centerInBands = centerInBands,
+                    dash = lumenChartLineDash(tone),
+                    markerFill = theme.colors.surface
                 )
             }
             drawLumenCategoryAxis(
@@ -1152,8 +1436,22 @@ fun LumenComboChart(
             )
         }
 
-
+        LumenChartLegend(lumenComboLegendItems(theme, series))
         if (showData) LumenChartDataList(series, selection, onSelectionChange, labels)
+    }
+}
+
+/** The dashed per-point interval guide inside a range band, as web `.ui-range-chart__interval`. */
+internal const val LumenRangeGuideOpacity = 0.45f
+
+/** Combo legend entries in series order: bars count first, then overlays after them, as drawn. */
+internal fun lumenComboLegendItems(theme: LumenThemeValues, series: List<LumenChartSeries>): List<LumenChartLegendItem> {
+    val bars = series.filter { it.mark == LumenComboMark.Bar }
+    val lines = series.filter { it.mark != LumenComboMark.Bar }
+
+    return series.map { item ->
+        val toneIndex = if (item.mark == LumenComboMark.Bar) bars.indexOf(item) else lines.indexOf(item) + bars.size
+        LumenChartLegendItem(item.label, theme.chartColor(resolvedLumenChartTone(item.tone, toneIndex)))
     }
 }
 

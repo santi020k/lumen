@@ -79,7 +79,7 @@ fun LumenRating(
     val colors = LocalLumenTheme.current.colors
     val score = model.resolved(value)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
-        LumenText(label)
+        LumenFieldLabel(label)
         FlowRow(
             modifier = Modifier.selectableGroup().semantics { contentDescription = label },
             horizontalArrangement = Arrangement.spacedBy(0.dp)

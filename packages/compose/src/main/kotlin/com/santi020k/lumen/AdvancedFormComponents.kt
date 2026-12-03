@@ -406,12 +406,13 @@ fun LumenNumberField(
     val decrease = stepLumenNumber(draft, -1, min, max, step)
     val increase = stepLumenNumber(draft, 1, min, max, step)
     val current = (draft as? LumenNumberDraft.Valid)?.number
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
+    val field: @Composable (Modifier, Boolean) -> Unit = { fieldModifier, labelInside ->
         LumenStackedTextField(
             value = value,
             onValueChange = { if (editable) onValueChange(it) },
-            modifier = Modifier.fillMaxWidth().semantics { if (message != null) error(message) },
-            label = label,
+            modifier = fieldModifier.semantics { if (message != null) error(message) },
+            label = if (labelInside) label else null,
+            accessibleName = if (labelInside) null else label,
             enabled = enabled,
             readOnly = readOnly,
             invalid = message != null,
@@ -419,10 +420,21 @@ fun LumenNumberField(
             messageIsError = message != null,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
         )
-        if (showStepper) Row(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
+    }
+    if (!showStepper) {
+        field(modifier.fillMaxWidth(), true)
+        return
+    }
+    // The stepper sits in the field row as two bordered icon buttons beside the container; the
+    // visible label is drawn above the row and the field keeps the label as its accessible name.
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LumenFieldGap)) {
+        LumenFieldLabel(label, modifier = Modifier.clearAndSetSemantics {})
+        Row(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm), verticalAlignment = Alignment.Top) {
+            field(Modifier.weight(1f), false)
             LumenIconButton(
                 name = LumenIconName.Minus,
                 size = LumenControlSize.Lg,
+                intent = LumenButtonIntent.Outline,
                 contentDescription = decrementLabel,
                 enabled = editable && decrease != null && (current == null || decrease.compareTo(current) != 0),
                 onClick = { if (editable && decrease != null) onValueChange(formatLumenNumber(decrease, locale)) }
@@ -430,6 +442,7 @@ fun LumenNumberField(
             LumenIconButton(
                 name = LumenIconName.Plus,
                 size = LumenControlSize.Lg,
+                intent = LumenButtonIntent.Outline,
                 contentDescription = incrementLabel,
                 enabled = editable && increase != null && (current == null || increase.compareTo(current) != 0),
                 onClick = { if (editable && increase != null) onValueChange(formatLumenNumber(increase, locale)) }

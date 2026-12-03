@@ -2,7 +2,7 @@ import SwiftUI
 import LumenUI
 
 struct TreeSelectParityExample: View {
-    @State private var value: String? = "retained-record"
+    @State private var value: String?
     @State private var disabled = false
     @State private var readOnly = false
     @State private var loading = false
@@ -14,17 +14,21 @@ struct TreeSelectParityExample: View {
         .init(id: "past", label: "Past project", parentId: "archive")
     ]
     var body: some View {
-        VStack(alignment: .leading) {
-            LumenCheckbox("Disable picker", isChecked: $disabled)
-            LumenCheckbox("Read-only picker", isChecked: $readOnly)
-            LumenCheckbox("Loading", isChecked: $loading)
-            LumenCheckbox("Error", isChecked: $error)
-            LumenCheckbox("Empty options", isChecked: $empty)
+        VStack(alignment: .leading, spacing: LumenSpacing.md) {
             LumenTreeSelect("Project", nodes: empty ? [] : nodes, value: $value, readOnly: readOnly,
-                loading: loading, error: error ? "Projects unavailable" : nil).disabled(disabled)
-            LumenText(.verbatim("Controlled ID: \(value ?? "none")"))
-            LumenButton(action: { value = "retained-record" }) { Text("Restore unknown ID") }
-            LumenButton(action: { value = nil }) { Text("Clear selection") }
+                loading: loading, error: error ? "Projects unavailable" : nil, placeholder: "Choose a project").disabled(disabled)
+            LumenText(.verbatim("Controlled ID: \(value ?? "none")"), variant: .caption, tone: .muted)
+            VStack(alignment: .leading, spacing: 0) {
+                LumenCheckbox("Disable picker", isChecked: $disabled)
+                LumenCheckbox("Read-only picker", isChecked: $readOnly)
+                LumenCheckbox("Loading", isChecked: $loading)
+                LumenCheckbox("Error", isChecked: $error)
+                LumenCheckbox("Empty options", isChecked: $empty)
+            }
+            FlowLayout {
+                LumenButton(.verbatim("Restore unknown ID"), intent: .outline, size: .sm) { value = "retained-record" }
+                LumenButton(.verbatim("Clear selection"), intent: .outline, size: .sm) { value = nil }
+            }
         }
     }
 }

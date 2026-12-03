@@ -250,3 +250,63 @@ test('the frame, header and day states follow the web calendar', () => {
   expect(numeral('2026-02-28')).toMatchObject({ color: colors.inkMuted })
   expect(find(root, '2026-03-09').queryAll(instance => read(instance, 'aria-hidden') === true)).toHaveLength(0)
 })
+
+test('the heading shows the localized month and year, and a locale localizes the weekdays', () => {
+  const heading = (root: Root): readonly unknown[] =>
+    root.container.queryAll(instance => instance.type === 'Text').map(instance => read(instance, 'children'))
+
+  const english = render({ ...props(), locale: 'en-US' })
+
+  expect(heading(english)).toContain('March 2026')
+  expect(heading(english)).not.toContain('2026-03')
+  expect(heading(english)).toContain('Mon')
+
+  const spanish = render({ ...props(), locale: 'es' })
+
+  expect(heading(spanish)).toContain('marzo de 2026')
+  expect(heading(spanish).some(text => typeof text === 'string' && text.startsWith('lun'))).toBe(true)
+
+  // An explicit formatter and weekday labels still win.
+  const custom = render({
+    ...props(),
+    formatMonth: () => 'Q1 · March',
+    locale: 'es',
+    weekdayLabels: ['S', 'M', 'T', 'W', 'T', 'F', 'S']
+  })
+
+  expect(heading(custom)).toContain('Q1 · March')
+  expect(heading(custom)).toContain('M')
+})
+
+test('narrow phone frames give up side padding so all seven 44pt columns fit without scrolling', () => {
+  const { radii } = createLumenTheme('light')
+  const root = render(props())
+  const outer = root.container.queryAll(
+    instance => instance.type === 'View' && read(instance, 'accessibilityLabel') === 'Calendar'
+  )[0]
+  const callback = outer ? read(outer, 'onLayout') : undefined
+
+  if (typeof callback !== 'function') throw new Error('Missing layout callback')
+  // A 326pt calendar has 324pt inside its edges: 8pt on each side leaves exactly 7 × 44pt for the grid.
+  act(() => {
+    Reflect.apply(callback, undefined, [{ nativeEvent: { layout: { height: 500, width: 326, x: 0, y: 0 } } }])
+  })
+  const frame = root.container.queryAll(
+    instance =>
+      instance.type === 'View' && styleOf(instance).borderRadius === radii.lg && styleOf(instance).padding === 16
+  )[0]
+
+  if (!frame) throw new Error('Missing calendar frame')
+  expect(styleOf(frame)).toMatchObject({ padding: 16, paddingHorizontal: 8 })
+  expect(root.container.queryAll(instance => instance.type === 'View' && styleOf(instance).width === 308)).toHaveLength(
+    1
+  )
+  expect(
+    root.container.queryAll(
+      instance =>
+        instance.type === 'View' &&
+        styleOf(instance).paddingHorizontal === 8 &&
+        styleOf(instance).justifyContent === 'space-between'
+    )
+  ).toHaveLength(1)
+})

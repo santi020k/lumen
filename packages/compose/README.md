@@ -89,6 +89,21 @@ of legacy `Danger`/`Success` intents, which retain primary prominence. Disabled 
 neutral muted surface, line border, and muted label at full opacity instead of fading their fill;
 semantics and loading are unchanged. Tone is visual and does not implement confirmation behavior.
 
+`LumenButtonIntent.Outline` is a surface button with a hairline line border and an ink label; a
+press tints the border and label brand. Use it for neutral actions beside a primary action, such as
+the carousel arrows, the number field steppers and `LumenShareButton`, which now shows a leading
+share icon. `Quiet` stays the ghost action. On the default Lumen theme a `Secondary` button fills
+with brand-soft and a brand label, and a press mixes 12% brand into the surface; named themes keep
+their own secondary fill. A loading button keeps its label beside the spinner and dims to 80%, as
+React Native does. A `LumenText` inside a button takes the button label style (semibold, without
+body tracking), so `LumenButton { LumenText("Save") }` matches `LumenButton { Text("Save") }`.
+
+```kotlin
+LumenButton(onClick = ::cancel, intent = LumenButtonIntent.Outline) { LumenText("Cancel") }
+LumenIconButton(LumenIconName.Settings, "Settings", onClick = ::openSettings, intent = LumenButtonIntent.Outline)
+LumenButton(onClick = {}, loading = true, loadingLabel = "Saving") { LumenText("Saving") }
+```
+
 ## Fields and option lists
 
 Text fields follow the web field: the label sits above the field, and the description or error
@@ -110,6 +125,16 @@ value with a check, and the chips use an `x` remove control. Mention suggestions
 `LumenDateField`, `LumenDateRangeField` and `LumenTimeField` open their Material pickers from the
 same field trigger, with a trailing calendar or clock icon as the web date picker and time input.
 
+`LumenTextField` also takes an optional `placeholder`, a `description` shown below the field while
+there is no error, and `readOnly`. `LumenCheckbox` takes `indeterminate` for a partly selected
+group: it shows a dash, is announced as mixed, and reports `true` when activated. Field-like
+components (cascader, tree select, transfer, mentions, color picker, rating, date, time and number
+fields, sliders) share the semibold field label. `LumenNumberField` places its − and + steppers in
+the field row as outline icon buttons. The cascader trigger shows a chevron-down. `LumenSlider` and
+`LumenRangeSlider` draw a thin track with a brand active segment and brand thumbs, and they show
+step ticks on the track only when there are ten or fewer intervals. Multi-select value chips use the
+neutral muted chip, and a chip label stays on one line.
+
 `LumenInputOTP` draws one cell per digit over a single transparent native input. Six- and
 eight-digit codes split into two groups with a dash between them. `LumenRating` draws solid stars,
 `LumenStat` puts the label above the value, and empty states, error states and disclosures use the
@@ -125,6 +150,15 @@ text. The selected `LumenNavigationBar` destination sits on a brand-soft pill wi
 Navigation labels in `LumenNavigationBar` and `LumenAdaptiveNavigationScaffold` show an ellipsis
 when narrow layouts or enlarged text cannot fit the full label. Their full accessible names remain
 available for TalkBack and selection.
+`LumenBadge` takes an optional `variant`: `LumenBadgeVariant.Soft` (the default tinted badge),
+`Solid` (brand-solid for a neutral badge, as the web default badge, or the tone color) and `Outline`
+(transparent with a line border). `LumenAlert` leads with a status icon in the tone color (`icon`,
+`null` hides it), and inline tone alerts drop their border for a slightly stronger tint, as on the
+web. `LumenListRow` is a compact transparent row whose leading and trailing slots center
+vertically. Illustration strokes no longer scale with the artwork (3 dp at every size, as the web's
+non-scaling stroke), and the aurora backdrop draws soft radial glows that fade to transparent.
+`LumenCarousel` shows the next slide peeking in at the end edge (`peek`, 40 dp by default; pass
+`0.dp` for a single full-width slide) with outline chevron buttons.
 `LumenSkeleton` pulses slowly and stays still when Android's Remove animations setting is on.
 `LumenSpinner` is a 20 dp brand ring on a line track, and `LumenGauge` draws a 108 dp ring with its
 label below. `LumenAgenda` and `LumenSchedule` sit in one framed panel; agenda rows divide with
@@ -160,7 +194,12 @@ you update:
   for generated replacements and the new `LumenNamedThemes.Studio`.
 
 It also adds the Luminous, Voltage, Signal, Classic and Studio named themes, and an optional
-`tone` on `LumenButton` and `LumenIconButton`.
+`tone` on `LumenButton` and `LumenIconButton`. The native visual parity work adds
+`LumenButtonIntent.Outline`, `LumenBadgeVariant`, `LumenAlert` `icon`, `LumenCheckbox`
+`indeterminate`, `LumenTextField` `placeholder`, `description` and `readOnly`, `LumenCarousel`
+`peek`, chart `heading` and `description` on bar, pie, scatter, range and combo charts,
+`LumenTreeGrid` `nameColumnLabel`, `LumenBreadcrumb` `overflowLabel`, `LumenKanbanBoard`
+`formatCount` and `LumenKanbanCard` `tag`. Every addition is optional, so existing calls keep compiling.
 Compose and Wear share the 6.0.0 release coordinate. To return to the previous release, restore the
 4.1.1 dependency pin and the previous icon names.
 
@@ -454,6 +493,14 @@ and dark color tokens. Pass the result to `lumenPaletteToThemePack(name, palette
 
 ## Data visualization
 
+Bar, pie, scatter, range and combo charts accept the same optional `heading` and `description` as
+`LumenLineChart`. Charts with two or more series or pie slices show a compact swatch legend below
+the plot. Line charts draw ringed point markers and an area that fades to transparent; a missing
+value breaks the line and keeps its axis label. The combo overlay line takes the web overlay styling,
+the pie draws a round donut with surface separators, and the sparkline fills its width with an end
+dot. Default value labels use the current locale with at most two decimals ("1,200", "88",
+"35.5"). "View chart data" is a quiet inline toggle under a hairline.
+
 `LumenCalendarHeatmap`, `LumenFunnelChart`, and `LumenBoxPlot` extend the chart catalog.
 Calendar heatmaps use inclusive UTC `YYYY-MM-DD` ranges (up to 3,660 days), preserve missing dates,
 and scroll week columns horizontally. Funnels preserve declared stage order and show supplied values;
@@ -739,7 +786,9 @@ The host owns persistence and may reset the controlled value to zero.
 descriptions and localized state labels. Markers show the state; the labels are
 announced, not printed. Vertical is the native default; horizontal layout scrolls. `LumenTimeline` and `LumenTimelineItem` retain host content and
 actions with optional decorative markers. `LumenBreadcrumb` reports ancestor IDs
-through `onNavigate`; current and disabled locations cannot navigate. The host
+through `onNavigate`; current and disabled locations cannot navigate. When space is short the
+breadcrumb collapses middle crumbs into a "…" menu named by `overflowLabel`, so the current crumb is
+never cut mid-word; it is ellipsized only as a last resort. The host
 owns routing, event ordering and workflow updates. See the
 [native component contracts](https://github.com/santi020k/lumen/blob/main/docs/native-components.md) for platform parameters.
 
@@ -763,6 +812,8 @@ inherited disabled branches and localized status/disclosure labels. Branch rows 
 from the whole row (or their chevron when selection checkboxes are on); levels are announced,
 not printed. Its iterative
 `LumenTreeModel` rejects invalid graphs without changing application state.
+`LumenTreeGrid` renders as a framed table with a header row (`nameColumnLabel` names the first
+column), a chevron expander with per-level indent, hairline row dividers and badge status cells.
 See the [native Tree contract](https://github.com/santi020k/lumen/blob/main/docs/native-parity/tree.md).
 
 ## QRCode and Cascader
@@ -784,7 +835,11 @@ localize the trigger state. See the
 The public `LumenCalendar` and `LumenAgenda` provide controlled civil-date selection
 and chronological event presentation. `LumenKanbanBoard` and `LumenKanbanColumn`
 provide stable card identities, native dragging and localized accessible moves.
-Hosts retain dataset and persistence ownership. See the native contracts for
+Hosts retain dataset and persistence ownership. The calendar heading is localized ("July 2026"),
+agenda and schedule page with chevron icon buttons, and the board header shows each column's count
+(`formatCount`). `LumenKanbanCard` takes an optional `tag`, a short category the default card shows
+as a soft badge under its title. Transfer panels show the title and count in one row with outline move buttons.
+See the native contracts for
 [Calendar](https://github.com/santi020k/lumen/blob/main/docs/native-parity/calendar.md), [Agenda](https://github.com/santi020k/lumen/blob/main/docs/native-parity/agenda.md),
 [KanbanBoard](https://github.com/santi020k/lumen/blob/main/docs/native-parity/kanban-board.md), and
 [KanbanColumn](https://github.com/santi020k/lumen/blob/main/docs/native-parity/kanban-column.md).

@@ -29,13 +29,13 @@ class QRCodeParityTest {
             val value = "https://lumen.santi020k.com"
             val english = "Example QR code: $value"
             val spanish = "Código QR de ejemplo: $value"
-            if (scheme == "dark") composeRule.onNodeWithText("English / Español").performClick()
+            composeRule.onNodeWithText("URL").performClick()
             composeRule.onNodeWithContentDescription(english).assertIsDisplayed()
             capture("$scheme-ready")
             composeRule.onNodeWithText("Unicode").performClick()
             composeRule.onNodeWithContentDescription("Example QR code: https://lumen.santi020k.com/日本語?name=Molina🌞").assertIsDisplayed()
             capture("$scheme-unicode")
-            composeRule.onNodeWithText("English / Español").performClick()
+            composeRule.onNodeWithText("Español").performClick()
             composeRule.onNodeWithText("Vacío").performClick()
             composeRule.onNodeWithText("No se pudo generar el código QR").assertIsDisplayed()
             composeRule.onNodeWithContentDescription(spanish).assertDoesNotExist()
@@ -43,9 +43,10 @@ class QRCodeParityTest {
             composeRule.onNodeWithText("Exceso").performClick()
             composeRule.onNodeWithText("No se pudo generar el código QR").assertIsDisplayed()
             capture("$scheme-oversize-es")
-            composeRule.onNodeWithText("Restaurar").performClick()
+            composeRule.onNodeWithText("URL").performClick()
             composeRule.onNodeWithContentDescription(spanish).assertIsDisplayed()
             capture("$scheme-restored-es")
+            composeRule.onNodeWithText("Español").performClick()
         }
     }
 

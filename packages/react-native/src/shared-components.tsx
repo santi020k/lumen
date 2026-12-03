@@ -13,6 +13,8 @@ import {
   type ViewProps
 } from 'react-native'
 
+import { LumenGlyphIcon } from './glyph-icon.js'
+import type { LumenIconGraphic } from './icon-primitives.js'
 import type { LumenTextRef, LumenViewRef } from './native-ref-types.js'
 import type { LumenSurfacePadding, LumenSurfaceRadius } from './primitives.js'
 import {
@@ -27,13 +29,18 @@ import {
   type LumenAlertVariant,
   type LumenAvatarSize,
   type LumenCardVariant,
-  resolveLumenAlertColors,
+  resolveLumenAlertIconColor,
   resolveLumenAvatarSize,
   resolveLumenCardColors,
+  resolveLumenInlineAlertColors,
   resolveLumenProgressValue,
   resolveLumenSurfacePadding,
   resolveLumenSurfaceRadius
 } from './shared-recipes.js'
+import { LumenCircleCheckIconGraphic } from './static-icons/circle-check.generated.js'
+import { LumenCircleXIconGraphic } from './static-icons/circle-x.generated.js'
+import { LumenInfoIconGraphic } from './static-icons/info.generated.js'
+import { LumenTriangleExclamationPointIconGraphic } from './static-icons/triangle-exclamation-point.generated.js'
 import { useLumenTheme } from './theme-context.js'
 
 export interface LumenCardProps extends Omit<PressableProps, 'children'> {
@@ -116,6 +123,11 @@ export const LumenCard = ({
 
 export interface LumenAlertProps extends ViewProps {
   children: ReactNode
+  /**
+   * The leading status icon. Defaults to the variant's icon (info, circle-check,
+   * triangle-exclamation-point or circle-x); pass another static icon graphic, or `false` to omit it.
+   */
+  icon?: LumenIconGraphic | false
   ref?: LumenViewRef
   variant?: LumenAlertVariant
 }
@@ -127,9 +139,29 @@ interface LumenAlertContentColors {
 
 const LumenAlertColorContext = createContext<LumenAlertContentColors | null>(null)
 
-export const LumenAlert = ({ children, ref, style, variant = 'default', ...props }: LumenAlertProps): ReactElement => {
+const alertIcons: Record<LumenAlertVariant, LumenIconGraphic> = {
+  default: LumenInfoIconGraphic,
+  destructive: LumenCircleXIconGraphic,
+  success: LumenCircleCheckIconGraphic,
+  warning: LumenTriangleExclamationPointIconGraphic
+}
+
+// Web alert icons are 16pt and sit 3pt down so they center on the 20pt title line.
+const alertIconSize = 16
+const alertTitleLineHeight = 20
+const alertIconOffset = (alertTitleLineHeight - alertIconSize) / 2
+
+export const LumenAlert = ({
+  children,
+  icon,
+  ref,
+  style,
+  variant = 'default',
+  ...props
+}: LumenAlertProps): ReactElement => {
   const theme = useLumenTheme()
-  const colors = resolveLumenAlertColors(theme.colors, variant)
+  const colors = resolveLumenInlineAlertColors(theme.colors, variant)
+  const graphic = icon === false ? null : (icon ?? alertIcons[variant])
 
   return (
     <View
@@ -137,11 +169,13 @@ export const LumenAlert = ({ children, ref, style, variant = 'default', ...props
       {...props}
       style={[
         {
+          alignItems: 'flex-start',
           backgroundColor: colors.backgroundColor,
           borderColor: colors.borderColor,
           borderRadius: theme.radii.md,
           borderWidth: 1,
-          gap: theme.spacing.xs,
+          flexDirection: 'row',
+          gap: theme.spacing.md,
           paddingHorizontal: theme.spacing.lg,
           paddingVertical: theme.spacing.md
         },
@@ -150,9 +184,19 @@ export const LumenAlert = ({ children, ref, style, variant = 'default', ...props
         style
       ]}
     >
-      <LumenAlertColorContext value={{ description: theme.colors.inkSoft, foreground: colors.color }}>
-        {children}
-      </LumenAlertColorContext>
+      {graphic ? (
+        <LumenGlyphIcon
+          color={resolveLumenAlertIconColor(theme.colors, variant)}
+          icon={graphic}
+          size={alertIconSize}
+          style={{ marginTop: alertIconOffset }}
+        />
+      ) : null}
+      <View style={{ flex: 1, gap: theme.spacing.xs, minWidth: 0 }}>
+        <LumenAlertColorContext value={{ description: theme.colors.inkSoft, foreground: colors.color }}>
+          {children}
+        </LumenAlertColorContext>
+      </View>
     </View>
   )
 }
@@ -173,7 +217,8 @@ export const LumenAlertTitle = ({ ref, style, ...props }: LumenAlertTitleProps):
         {
           color: colors?.foreground ?? theme.colors.ink,
           fontSize: theme.fontSizes.sm,
-          fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
+          fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
+          lineHeight: alertTitleLineHeight
         },
         resolveLumenFontFamilyStyle(theme, Platform.OS),
         style

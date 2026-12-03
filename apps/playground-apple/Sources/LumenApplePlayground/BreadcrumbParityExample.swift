@@ -30,6 +30,7 @@ struct BreadcrumbParityExample: View {
             LumenCheckbox("Español", isChecked: $spanish)
             LumenBreadcrumb(spanish ? "Ubicación" : "Location", items: items,
                             currentLabel: spanish ? "Página actual" : "Current page",
+                            overflowLabel: spanish ? "Mostrar ubicaciones ocultas" : "Show hidden locations",
                             onNavigate: { lastId = $0 }).disabled(disabled)
             LumenText(.verbatim("Host navigation ID: \(lastId)"))
         }

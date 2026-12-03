@@ -7,7 +7,10 @@ import { type ReactElement, useState } from 'react'
 import { I18nManager, type ImageSourcePropType, View, type ViewProps, type ViewStyle } from 'react-native'
 
 import { LumenText } from './foundation-primitives.js'
+import { LumenGlyphIcon } from './glyph-icon.js'
 import { LumenImage, type LumenImageFit } from './media-components.js'
+import { resolveLumenBorderWidth, withLumenAlpha } from './recipes.js'
+import { LumenChevronsLeftRightIconGraphic } from './static-icons/chevrons-left-right.generated.js'
 import { useLumenTheme } from './theme-context.js'
 import { LumenSlider } from './value-components.js'
 
@@ -36,6 +39,62 @@ const comparisonRatio = (ratio: number): number => {
 
 const comparisonEdge = (rtl: boolean): Pick<ViewStyle, 'left' | 'right'> => (rtl ? { right: 0 } : { left: 0 })
 
+// Web `.ui-image-comparison__divider`: a 2px surface line with a 2.25rem grip holding a 1rem chevron pair.
+const comparisonDividerWidth = 2
+const comparisonHandleSize = 36
+const comparisonHandleIconSize = 16
+
+/** The reveal divider: a hairline with a round grip, drawn over the images and ignored by touch. */
+const ComparisonDivider = ({ position, rtl }: { position: number; rtl: boolean }): ReactElement => {
+  const theme = useLumenTheme()
+
+  return (
+    <View
+      pointerEvents="none"
+      style={{
+        alignItems: 'center',
+        backgroundColor: theme.colors.surface,
+        bottom: 0,
+        boxShadow: [
+          {
+            blurRadius: 0,
+            color: withLumenAlpha(theme.colors.ink, 0.2),
+            offsetX: 0,
+            offsetY: 0,
+            spreadDistance: 1
+          }
+        ],
+        justifyContent: 'center',
+        left: `${(rtl ? 1 - position : position) * 100}%`,
+        marginLeft: -comparisonDividerWidth / 2,
+        position: 'absolute',
+        top: 0,
+        width: comparisonDividerWidth
+      }}
+    >
+      <View
+        style={{
+          alignItems: 'center',
+          backgroundColor: theme.colors.surface,
+          borderColor: theme.colors.line,
+          borderRadius: theme.radii.full,
+          borderWidth: resolveLumenBorderWidth(theme),
+          boxShadow: [{ blurRadius: 10, color: withLumenAlpha(theme.colors.ink, 0.18), offsetX: 0, offsetY: 2 }],
+          height: comparisonHandleSize,
+          justifyContent: 'center',
+          width: comparisonHandleSize
+        }}
+      >
+        <LumenGlyphIcon
+          color={theme.colors.ink}
+          icon={LumenChevronsLeftRightIconGraphic}
+          size={comparisonHandleIconSize}
+        />
+      </View>
+    </View>
+  )
+}
+
 const ComparisonAlternatePreview = ({
   mode,
   ratio,
@@ -59,7 +118,7 @@ const ComparisonAlternatePreview = ({
 
   return (
     <View style={{ gap: theme.spacing.sm }}>
-      <LumenText>{label}</LumenText>
+      <LumenText variant="label">{label}</LumenText>
       <View style={{ flexDirection: mode === 'side-by-side' ? 'row' : 'column', gap: theme.spacing.sm }}>
         {mode !== 'after' && (
           <View style={{ flex: 1, minWidth: 0, gap: theme.spacing.xs }}>
@@ -134,24 +193,20 @@ export const LumenImageComparison = ({
                 fit={fit}
                 radius="none"
                 source={after}
-                style={{ height: '100%', ...comparisonEdge(rtl), position: 'absolute', width }}
+                // The clip box is narrower than the frame; LumenImage's 100% max width would squeeze
+                // the after image into it, so it keeps the measured frame width instead.
+                style={{ height: '100%', ...comparisonEdge(rtl), maxWidth: width, position: 'absolute', width }}
               />
             </View>
-            <View
-              pointerEvents="none"
-              style={{
-                backgroundColor: theme.colors.ink,
-                bottom: 0,
-                left: `${(rtl ? 1 - position : position) * 100}%`,
-                position: 'absolute',
-                top: 0,
-                width: theme.spacing.xs
-              }}
-            />
+            <ComparisonDivider position={position} rtl={rtl} />
           </View>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <LumenText>{afterLabel}</LumenText>
-            <LumenText>{beforeLabel}</LumenText>
+            <LumenText tone="soft" variant="caption">
+              {afterLabel}
+            </LumenText>
+            <LumenText tone="soft" variant="caption">
+              {beforeLabel}
+            </LumenText>
           </View>
           <LumenSlider
             enabled={enabled}

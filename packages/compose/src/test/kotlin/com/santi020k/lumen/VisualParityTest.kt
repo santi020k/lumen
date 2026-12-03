@@ -126,8 +126,9 @@ class VisualParityTest {
     @Test
     fun alertsUseOpaqueToneSurfacesInkTextAndNeutralDepthOnly() {
         assertEquals(LumenAlertPalette(light.surface, light.line, light.ink), lumenAlertPalette(light, LumenAlertVariant.Default))
+        // Inline tone alerts drop the border and tint one step stronger than a toast, as on the web.
         assertEquals(
-            LumenAlertPalette(Color(0xFFFBF2F2), Color(0xFFCAA6AA), light.ink),
+            LumenAlertPalette(lumenColorMix(light.danger, light.surface, LumenAlertToneFillMix), Color.Transparent, light.ink),
             lumenAlertPalette(light, LumenAlertVariant.Destructive)
         )
         assertEquals(dark.ink, lumenAlertPalette(dark, LumenAlertVariant.Warning).foreground)

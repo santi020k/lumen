@@ -4,6 +4,7 @@ import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,6 +27,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
@@ -47,6 +49,7 @@ fun LumenKanbanBoard(
     emptyLabel: String = "No cards",
     invalidLabel: String = "Invalid board data",
     formatMove: (String, String, Int) -> String = { card, column, position -> "Move $card to $column, position $position" },
+    formatCount: (Int, Int?) -> String = { count, capacity -> if (capacity == null) "$count" else "$count/$capacity" },
     cardContent: @Composable (LumenKanbanCard) -> Unit = { LumenKanbanCardLabel(it) }
 ) {
     val model = LumenKanbanModel(columns)
@@ -55,14 +58,17 @@ fun LumenKanbanBoard(
     val interactive = enabled && !readOnly && !loading && error == null
     val frame = lumenKanbanColumnFrame()
     Column(modifier.semantics { contentDescription = label }, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
-        LumenText(label, modifier = Modifier.semantics { heading() })
+        LumenText(label, variant = LumenTextVariant.Label, modifier = Modifier.semantics { heading() })
         val status = when { loading -> loadingLabel; error != null -> error; !model.valid -> invalidLabel; columns.isEmpty() -> emptyLabel; else -> null }
         if (status != null) LumenText(status, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-        else Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
+        else BoxWithConstraints(Modifier.fillMaxWidth()) {
+          // On a phone the next column keeps a readable peek (its heading and count) beside the first.
+          val columnWidth = lumenKanbanBoardColumnWidth(if (constraints.hasBoundedWidth) maxWidth else Dp.Infinity)
+          Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
             columns.forEachIndexed { columnIndex, column -> key(column.id) {
-                Column(Modifier.width(272.dp).heightIn(min = 88.dp).onGloballyPositioned { columnBounds[column.id] = it.boundsInRoot() }
+                Column(Modifier.width(columnWidth).heightIn(min = 88.dp).onGloballyPositioned { columnBounds[column.id] = it.boundsInRoot() }
                     .lumenKanbanColumn(frame), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-                    LumenKanbanColumnTitle(column.label, Modifier.padding(horizontal = LumenSpacing.Xs))
+                    LumenKanbanColumnHeader(column.label, formatCount(column.cards.size, column.capacity))
                     if (column.cards.isEmpty()) LumenKanbanNote(emptyLabel)
                     column.cards.forEachIndexed { index, card -> key(card.id) {
                         val movable = interactive && !card.disabled && !column.disabled
@@ -88,9 +94,8 @@ fun LumenKanbanBoard(
                                     }
                                 )
                             }
-                        Column(dragModifier, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
-                            LumenKanbanCardSurface { cardContent(card) }
-                            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        LumenKanbanCardSurface(dragModifier, draggable = movable, footer = {
+                            FlowRow(Modifier.fillMaxWidth().padding(top = LumenSpacing.Xs), horizontalArrangement = Arrangement.End) {
                                 columns.forEachIndexed { targetIndex, target ->
                                     val positions = if (target.id == column.id) listOf(index - 1, index + 1).filter { it in column.cards.indices } else listOf(target.cards.size)
                                     positions.forEach { position ->
@@ -107,10 +112,23 @@ fun LumenKanbanBoard(
                                     }
                                 }
                             }
-                        }
+                        }) { cardContent(card) }
                     } }
                 }
             } }
+          }
         }
     }
 }
+
+/** The narrowest a board column gets, and the widest, as the web's 18 rem column. */
+internal val LumenKanbanBoardColumnMinWidth: Dp = 208.dp
+internal val LumenKanbanBoardColumnMaxWidth: Dp = 272.dp
+
+/** What a phone keeps of the next column beside the first: enough for its heading and count. */
+internal val LumenKanbanBoardColumnPeek: Dp = 112.dp
+
+/** A board column's width: up to 272 dp, leaving the next column a readable peek on narrow screens. */
+internal fun lumenKanbanBoardColumnWidth(available: Dp): Dp =
+    if (!available.value.isFinite()) LumenKanbanBoardColumnMaxWidth
+    else (available - LumenKanbanBoardColumnPeek).coerceIn(LumenKanbanBoardColumnMinWidth, LumenKanbanBoardColumnMaxWidth)

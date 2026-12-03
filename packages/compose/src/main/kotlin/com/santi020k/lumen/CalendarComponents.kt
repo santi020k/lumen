@@ -104,7 +104,7 @@ fun LumenCalendar(
     loadingLabel: String = "Loading", emptyLabel: String = "No dates", invalidLabel: String = "Invalid calendar",
     previousMonthLabel: String = "Previous month", nextMonthLabel: String = "Next month", todayLabel: String = "Today",
     weekdayLabels: List<String> = listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"),
-    formatDay: (LumenCalendarDay) -> String = { it.key }, formatMonth: (LumenCalendarDay) -> String = { it.key.take(7) }
+    formatDay: (LumenCalendarDay) -> String = { it.key }, formatMonth: (LumenCalendarDay) -> String = { lumenCalendarMonthLabel(it) }
 ) {
     val colors = LocalLumenTheme.current.colors
     val named = LocalLumenNamedTheme.current
@@ -124,7 +124,7 @@ fun LumenCalendar(
     // The 36 dp ghost visual sits in a 48 dp hit slot; trim the slot inset so the visual keeps the web's 16 dp edge.
     val headerPadding: Dp = LumenSpacing.Lg - (LumenMinTouchTarget - LumenControlMetrics.SmHeight) / 2
     Column(modifier.semantics { contentDescription = label }, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-        LumenText(label)
+        LumenText(label, variant = LumenTextVariant.Label)
         if (status != null) LumenText(status) else {
             Column(
                 Modifier

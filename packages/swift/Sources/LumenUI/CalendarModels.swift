@@ -1,5 +1,20 @@
 import Foundation
 
+/// Formats a civil month without changing it in the user's time zone.
+func lumenCalendarMonthLabel(_ day: LumenCalendarDay, locale: Locale) -> String {
+    var calendar = Calendar(identifier: .gregorian)
+    if let utc = TimeZone(secondsFromGMT: 0) { calendar.timeZone = utc }
+    guard let date = calendar.date(from: DateComponents(year: day.year, month: day.month, day: 1)) else {
+        return String(day.key.prefix(7))
+    }
+    let formatter = DateFormatter()
+    formatter.calendar = calendar
+    formatter.timeZone = calendar.timeZone
+    formatter.locale = locale
+    formatter.setLocalizedDateFormatFromTemplate("MMMM yyyy")
+    return formatter.string(from: date)
+}
+
 /// A Gregorian civil day, independent of time zones and daylight-saving transitions.
 public struct LumenCalendarDay: Equatable, Hashable, Comparable, Sendable {
     public let year: Int

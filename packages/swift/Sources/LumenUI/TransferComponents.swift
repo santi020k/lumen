@@ -3,8 +3,10 @@ import SwiftUI
 
 public struct LumenTransfer: View {
     @Binding private var value: LumenTransferValue
+    @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.isEnabled) private var enabled
     @Environment(\.lumenTheme) private var theme
+    @State private var listHeights: [LumenTransferSide: CGFloat] = [:]
     private let label: String
     private let items: [LumenTransferItem]
     private let readOnly: Bool
@@ -39,51 +41,104 @@ public struct LumenTransfer: View {
     private var locked: Bool { !enabled || readOnly || status != nil }
     public var body: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-            LumenText(.verbatim(label)).accessibilityAddTraits(.isHeader)
-            if let status { LumenText(.verbatim(status)) }
+            Text(verbatim: label).lumenFieldLabel().accessibilityAddTraits(.isHeader)
+            if let status { LumenText(.verbatim(status), tone: error != nil ? .danger : .muted) }
             else if let lists = lumenTransferLists(items: items, value: value) {
-                panel(sourceTitle, items: lists.source)
-                // The panels stack vertically, so the move controls point down to the target list
-                // and up to the source list.
-                HStack(spacing: LumenSpacing.xs) {
+                panel(.source, title: sourceTitle, items: lists.source)
+                // The panels stack vertically, so the bordered move controls point down to the
+                // target list and up to the source list.
+                HStack(spacing: LumenSpacing.sm) {
                     moveButton(.target, icon: .chevronDown, label: moveToTargetLabel)
                     moveButton(.source, icon: .chevronUp, label: moveToSourceLabel)
                 }
                 .frame(maxWidth: .infinity)
-                panel(targetTitle, items: lists.target)
+                panel(.target, title: targetTitle, items: lists.target)
             }
         }.accessibilityElement(children: .contain).accessibilityLabel(label)
     }
-    private func panel(_ title: String, items panelItems: [LumenTransferItem]) -> some View {
-        VStack(alignment: .leading, spacing: LumenSpacing.xs) {
-            LumenText(.verbatim(title)).accessibilityAddTraits(.isHeader)
-            LumenText(.verbatim(formatCount(panelItems.count)))
-            if panelItems.isEmpty { LumenText(.verbatim(emptyLabel)) }
-            else {
-                ScrollView {
-                    VStack(alignment: .leading) {
-                        ForEach(panelItems) { item in
-                            let checked = value.checkedIds.contains(item.id)
-                            let name = item.label.isEmpty ? item.id : item.label
-                            LumenCheckbox(name, isChecked: Binding(get: { value.checkedIds.contains(item.id) }, set: { next in
-                                if !locked, let update = toggleLumenTransferItem(items: items, value: value, id: item.id, checked: next) { value = update }
-                            }), description: item.detail)
-                                .frame(minHeight: 44).disabled(locked || item.disabled)
-                                .accessibilityLabel([name, item.detail ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
-                                .accessibilityValue(checked ? checkedLabel : uncheckedLabel)
-                        }
-                    }
-                }.frame(maxHeight: 240)
+
+    /// One framed list, as `.ui-transfer__panel`: a quiet header with the title at the start and the
+    /// count at the end over a hairline, then flat rows that tint brand soft while checked.
+    private func panel(_ side: LumenTransferSide, title: String, items panelItems: [LumenTransferItem]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: LumenSpacing.sm) {
+                Text(verbatim: title)
+                    .lumenFont(size: LumenTransferMetrics.titleSize, weight: .semibold, relativeTo: .footnote)
+                    .foregroundStyle(theme.colors.inkSoft)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityAddTraits(.isHeader)
+                Text(verbatim: formatCount(panelItems.count))
+                    .lumenFont(size: LumenTransferMetrics.countSize, weight: .medium, relativeTo: .caption,
+                               monospacedDigits: true)
+                    .foregroundStyle(theme.colors.inkMuted)
             }
-        }.padding(LumenSpacing.sm).frame(maxWidth: .infinity, alignment: .leading)
-            .overlay { RoundedRectangle(cornerRadius: LumenRadius.sm).stroke(theme.colors.line) }
-            .accessibilityElement(children: .contain).accessibilityLabel(title)
+            .padding(.horizontal, LumenTransferMetrics.headerHorizontalPadding)
+            .padding(.top, LumenSpacing.md)
+            .padding(.bottom, LumenTransferMetrics.headerBottomPadding)
+            LumenHairline(color: theme.cardBorder(increasedContrast: contrast == .increased))
+            if panelItems.isEmpty {
+                Text(verbatim: emptyLabel)
+                    .lumenFont(size: LumenTransferMetrics.titleSize, relativeTo: .footnote)
+                    .foregroundStyle(theme.colors.inkMuted)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .padding(LumenSpacing.lg)
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(panelItems) { item in row(item) }
+                    }
+                    .padding(LumenTransferMetrics.listPadding)
+                    .onGeometryChange(for: CGFloat.self) { proxy in proxy.size.height } action: { height in
+                        listHeights[side] = height
+                    }
+                }
+                .frame(height: LumenTransferMetrics.listHeight(content: listHeights[side]))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .modifier(LumenPanelChrome(radius: .md, depth: .sm, usesCardBorder: true))
+        .accessibilityElement(children: .contain).accessibilityLabel(title)
     }
+
+    private func row(_ item: LumenTransferItem) -> some View {
+        let checked = value.checkedIds.contains(item.id)
+        let name = item.label.isEmpty ? item.id : item.label
+        return LumenCheckbox(name, isChecked: Binding(get: { value.checkedIds.contains(item.id) }, set: { next in
+            if !locked, let update = toggleLumenTransferItem(items: items, value: value, id: item.id, checked: next) { value = update }
+        }), description: item.detail)
+            .padding(.horizontal, LumenSpacing.sm)
+            .background {
+                RoundedRectangle(cornerRadius: theme.surfaceRadius(.sm), style: .continuous)
+                    .fill(checked && !item.disabled ? theme.colors.brandSoft : .clear)
+            }
+            .disabled(locked || item.disabled)
+            .accessibilityLabel([name, item.detail ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
+            .accessibilityValue(checked ? checkedLabel : uncheckedLabel)
+    }
+
     private func moveButton(_ side: LumenTransferSide, icon: LumenIconName, label: String) -> some View {
-        LumenGhostIconButton(icon: icon, label: label) {
+        LumenIconButton(name: icon, label: LocalizedStringKey(label), intent: .outline,
+                        disabled: locked || moveLumenTransferItems(items: items, value: value, to: side) == nil) {
             if !locked, let next = moveLumenTransferItems(items: items, value: value, to: side) { value = next }
         }
-        .disabled(locked || moveLumenTransferItems(items: items, value: value, to: side) == nil)
+    }
+}
+
+/// Panel geometry from `.ui-transfer__panel`: a 0.875rem header inset, 13-point titles over
+/// 12-point counts, and a 0.375rem list inset. Lists hug their rows up to a scrolling cap.
+enum LumenTransferMetrics {
+    static let titleSize: CGFloat = 13
+    static let countSize: CGFloat = 12
+    static let headerHorizontalPadding: CGFloat = 14
+    static let headerBottomPadding: CGFloat = 10
+    static let listPadding: CGFloat = 6
+    static let maxListHeight: CGFloat = 240
+
+    /// The list viewport: its measured rows, capped so long lists scroll; the cap until measured.
+    static func listHeight(content: CGFloat?) -> CGFloat {
+        guard let content, content.isFinite else { return maxListHeight }
+        return min(max(content, 0), maxListHeight)
     }
 }
 #endif

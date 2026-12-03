@@ -24,4 +24,12 @@ class CalendarTest {
         assertTrue(event.contains(day)); assertTrue(event.contains(LumenCalendarDay(2026, 3, 10)))
         assertFalse(event.contains(LumenCalendarDay(2026, 3, 11)))
     }
+    @Test fun monthHeadingsAreLocalizedMonthAndYearNotIsoKeys() {
+        val july = LumenCalendarDay(2026, 7, 14)
+        assertEquals("July 2026", lumenCalendarMonthLabel(july, java.util.Locale.US))
+        assertEquals("Julio de 2026", lumenCalendarMonthLabel(july, java.util.Locale.forLanguageTag("es"), "MMMM 'de' y"))
+        assertEquals("March 1", lumenCalendarMonthLabel(LumenCalendarDay(1, 3, 1), java.util.Locale.US))
+        assertEquals("December 9999", lumenCalendarMonthLabel(LumenCalendarDay(9999, 12, 31), java.util.Locale.US))
+        assertFalse(lumenCalendarMonthLabel(july, java.util.Locale.US).contains("2026-07"))
+    }
 }

@@ -3,8 +3,12 @@ import LumenUI
 
 struct KanbanBoardParityExample: View {
     @State private var columns: [LumenKanbanColumnData] = [
-        .init(id: "todo", label: "To do", cards: [.init(id: "design", label: "Design mobile board", meta: "Design team · Today"), .init(id: "test", label: "Test keyboard moves")]),
-        .init(id: "done", label: "Done (capacity 1)", cards: [], capacity: 1)
+        .init(id: "todo", label: "To do", cards: [
+            .init(id: "design", label: "Design mobile board", meta: "Due today"),
+            .init(id: "test", label: "Test keyboard moves")
+        ]),
+        .init(id: "active", label: "In progress", cards: [.init(id: "motion", label: "Menu enter animation")]),
+        .init(id: "done", label: "Done", cards: [], capacity: 1)
     ]
     @State private var disabled = false
     @State private var empty = false
@@ -13,13 +17,31 @@ struct KanbanBoardParityExample: View {
     @State private var error = false
     var body: some View {
         VStack(alignment: .leading) {
+            LumenKanbanBoard("Project board", columns: empty ? .constant([]) : $columns, readOnly: readOnly,
+                             loading: loading, error: error ? "Board unavailable" : nil) { card in
+                KanbanExampleCardContent(card: card)
+            }.disabled(disabled)
             LumenCheckbox("Disable board", isChecked: $disabled)
             LumenCheckbox("Empty board", isChecked: $empty)
             LumenCheckbox("Read-only board", isChecked: $readOnly)
             LumenCheckbox("Loading", isChecked: $loading)
             LumenCheckbox("Error", isChecked: $error)
-            LumenKanbanBoard("Project board", columns: empty ? .constant([]) : $columns, readOnly: readOnly,
-                             loading: loading, error: error ? "Board unavailable" : nil).disabled(disabled)
         }
     }
+}
+
+/// App-owned card content: the title with an optional tag badge, as the web cards pair a title with a Badge.
+struct KanbanExampleCardContent: View {
+    let card: LumenKanbanCard
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: LumenSpacing.sm) {
+            Text(card.label)
+            if let tag = Self.tags[card.id] { LumenBadge(.verbatim(tag)) }
+        }
+    }
+
+    private static let tags = [
+        "design": "Design", "test": "Accessibility", "motion": "Motion", "review": "Docs"
+    ]
 }

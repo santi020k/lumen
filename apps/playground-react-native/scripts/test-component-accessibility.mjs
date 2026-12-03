@@ -95,7 +95,7 @@ try {
 
   await page.goto(url.href, { waitUntil: 'load' })
 
-  await expect(page.getByRole('img', { name: 'Blue Lumen sample artwork' })).toBeVisible()
+  await expect(page.getByRole('img', { name: 'Violet hills under a soft sun' })).toBeVisible()
 
   await expect(page.getByText('Graphic', { exact: true })).toHaveCount(0)
 
@@ -145,9 +145,10 @@ try {
 
   await page.goto(url.href, { waitUntil: 'load' })
 
-  await expect(page.getByRole('textbox', { name: 'Email address', exact: true })).toBeVisible()
-
+  // Embedded component previews isolate the requested control, like in-app details.
   await expect(page.getByRole('tablist', { name: 'Workspace views' })).toHaveCount(1)
+
+  await expect(page.getByRole('textbox', { name: 'Email address', exact: true })).toHaveCount(0)
 
   url.searchParams.delete('embed')
 

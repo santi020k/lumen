@@ -284,6 +284,7 @@ export {
 export {
   LumenBadge,
   type LumenBadgeProps,
+  type LumenBadgeVariant,
   LumenButton,
   type LumenButtonIntent,
   type LumenButtonProps,

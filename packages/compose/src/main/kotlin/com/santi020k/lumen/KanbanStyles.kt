@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LocalContentColor
@@ -12,10 +13,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -120,15 +124,26 @@ internal fun LumenKanbanNote(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** One kanban card surface around [content]. */
+/** The grip glyph a draggable card shows at its top end, as the web's drag handle. */
+internal val LumenKanbanGripSize: Dp = 16.dp
+
+/**
+ * One kanban card surface around [content]. A [draggable] card shows a muted grip-vertical glyph
+ * at its top end; [footer] holds the card's move controls along its bottom edge.
+ */
 @Composable
-internal fun LumenKanbanCardSurface(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+internal fun LumenKanbanCardSurface(
+    modifier: Modifier = Modifier,
+    draggable: Boolean = false,
+    footer: (@Composable () -> Unit)? = null,
+    content: @Composable () -> Unit
+) {
     val theme = LocalLumenTheme.current
     val named = LocalLumenNamedTheme.current
     val chrome = lumenKanbanChrome(theme.colors, named?.elevation, named?.flatCards == true)
     val shape = lumenScopedShape(LumenSurfaceRadius.Lg)
     val scale = theme.appearance.spacingScale
-    Box(
+    Column(
         modifier
             .fillMaxWidth()
             .lumenDepth(lumenScopedDepth(chrome.cardShadow), shape)
@@ -137,7 +152,14 @@ internal fun LumenKanbanCardSurface(modifier: Modifier = Modifier, content: @Com
             .border(lumenStructuralBorderWidth(named, theme.appearance.borderWidth.dp), chrome.cardBorder, shape)
             .padding(horizontal = chrome.cardHorizontalPadding * scale, vertical = chrome.cardVerticalPadding * scale)
     ) {
-        CompositionLocalProvider(LocalContentColor provides theme.colors.ink) { content() }
+        CompositionLocalProvider(LocalContentColor provides theme.colors.ink) {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
+                Box(Modifier.weight(1f)) { content() }
+                if (draggable) LumenGlyph(LumenIconName.GripVertical, LumenKanbanGripSize, theme.colors.inkMuted,
+                    modifier = Modifier.padding(top = 2.dp).clearAndSetSemantics {})
+            }
+            if (footer != null) footer()
+        }
     }
 }
 
@@ -154,5 +176,25 @@ internal fun LumenKanbanCardLabel(card: LumenKanbanCard) {
             Text(it, color = LocalLumenTheme.current.colors.inkMuted,
                 style = lumenTextStyle(LumenTypography.XsSize, lineHeight = 16.sp))
         }
+        // A blank tag shows nothing, so a host can clear it without a stray empty pill.
+        lumenKanbanCardTag(card)?.let { LumenBadge(it) }
+    }
+}
+
+/** The tag badge text a card shows under its title, or null when the card has no visible tag. */
+internal fun lumenKanbanCardTag(card: LumenKanbanCard): String? = card.tag?.takeIf { it.isNotBlank() }
+
+/**
+ * A column heading row: the title, which wraps rather than truncating, and a count pill beside it.
+ * The pill shows [count] and reads as [countDescription] when one is given.
+ */
+@Composable
+internal fun LumenKanbanColumnHeader(title: String, count: String?, modifier: Modifier = Modifier, countDescription: String? = null) {
+    Row(modifier.padding(horizontal = LumenSpacing.Xs), horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
+        verticalAlignment = Alignment.CenterVertically) {
+        LumenKanbanColumnTitle(title, Modifier.weight(1f, fill = false))
+        if (count != null) LumenCountPill(count, if (countDescription == null) Modifier else Modifier.clearAndSetSemantics {
+            contentDescription = countDescription
+        })
     }
 }

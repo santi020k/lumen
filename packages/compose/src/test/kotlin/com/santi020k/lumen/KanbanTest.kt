@@ -1,5 +1,7 @@
 package com.santi020k.lumen
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -30,5 +32,24 @@ class KanbanTest {
         assertNull(model.moving("two", "a", 0))
         assertEquals(listOf("two", "one"), model.moving("one", "a", 1)?.first()?.cards?.map { it.id })
         assertNull(model.moving("one", "unknown", 0))
+    }
+    @Test fun cardTagsAreOptionalAndSurviveMoves() {
+        assertNull(LumenKanbanCard("a", "A").tag)
+        assertNull(lumenKanbanCardTag(LumenKanbanCard("a", "A")))
+        assertNull(lumenKanbanCardTag(LumenKanbanCard("a", "A", tag = "  ")))
+        assertEquals("Docs", lumenKanbanCardTag(LumenKanbanCard("a", "A", tag = "Docs")))
+        val columns = listOf(
+            LumenKanbanColumnData("todo", "Todo", listOf(LumenKanbanCard("a", "A", tag = "Docs"), LumenKanbanCard("b", "B"))),
+            LumenKanbanColumnData("done", "Done", emptyList())
+        )
+        val moved = LumenKanbanModel(columns).moving("a", "done", 0)
+        assertEquals("Docs", moved?.last()?.cards?.single()?.tag)
+        assertNull(moved?.first()?.cards?.single()?.tag)
+    }
+    @Test fun boardColumnsLeaveTheNextColumnAReadablePeekOnPhones() {
+        assertEquals(248.dp, lumenKanbanBoardColumnWidth(360.dp))
+        assertEquals(LumenKanbanBoardColumnMaxWidth, lumenKanbanBoardColumnWidth(1024.dp))
+        assertEquals(LumenKanbanBoardColumnMinWidth, lumenKanbanBoardColumnWidth(240.dp))
+        assertEquals(LumenKanbanBoardColumnMaxWidth, lumenKanbanBoardColumnWidth(Dp.Infinity))
     }
 }

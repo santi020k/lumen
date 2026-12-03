@@ -41,6 +41,7 @@ public struct LumenEmptyState<Actions: View>: View {
     private let description: LocalizedStringKey?
     private let layout: LumenEmptyStateLayout
     private let icon: LumenIconSource
+    private let illustration: LumenIllustrationVariant?
     private let title: LocalizedStringKey
 
     public init(
@@ -48,9 +49,11 @@ public struct LumenEmptyState<Actions: View>: View {
         systemName: String,
         description: LocalizedStringKey? = nil,
         layout: LumenEmptyStateLayout = .default,
+        illustration: LumenIllustrationVariant? = nil,
         @ViewBuilder actions: () -> Actions
     ) {
-        self.init(title, source: .system(systemName), description: description, layout: layout, actions: actions)
+        self.init(title, source: .system(systemName), description: description, layout: layout,
+                  illustration: illustration, actions: actions)
     }
 
     /// An empty state led by a muted icon from the shared Lumen catalog.
@@ -59,9 +62,11 @@ public struct LumenEmptyState<Actions: View>: View {
         icon: LumenIconName,
         description: LocalizedStringKey? = nil,
         layout: LumenEmptyStateLayout = .default,
+        illustration: LumenIllustrationVariant? = nil,
         @ViewBuilder actions: () -> Actions
     ) {
-        self.init(title, source: .catalog(icon), description: description, layout: layout, actions: actions)
+        self.init(title, source: .catalog(icon), description: description, layout: layout,
+                  illustration: illustration, actions: actions)
     }
 
     private init(
@@ -69,12 +74,14 @@ public struct LumenEmptyState<Actions: View>: View {
         source: LumenIconSource,
         description: LocalizedStringKey?,
         layout: LumenEmptyStateLayout,
+        illustration: LumenIllustrationVariant?,
         actions: () -> Actions
     ) {
         self.title = title
         icon = source
         self.description = description
         self.layout = layout
+        self.illustration = illustration
         self.actions = actions()
     }
 
@@ -85,7 +92,11 @@ public struct LumenEmptyState<Actions: View>: View {
         let compact = layout == .compact
         let shape = RoundedRectangle(cornerRadius: theme.surfaceRadius(compact ? .md : .lg), style: .continuous)
         VStack(spacing: compact ? LumenSpacing.sm : LumenSpacing.md) {
-            LumenIcon(icon, size: compact ? .md : .lg, color: theme.colors.inkMuted)
+            if let illustration {
+                LumenIllustration(variant: illustration, size: .sm)
+            } else {
+                LumenIcon(icon, size: compact ? .md : .lg, color: theme.colors.inkMuted)
+            }
 
             VStack(spacing: LumenSpacing.xs + 2) {
                 Text(title)
@@ -126,9 +137,10 @@ public extension LumenEmptyState where Actions == EmptyView {
         _ title: LocalizedStringKey,
         systemName: String,
         description: LocalizedStringKey? = nil,
-        layout: LumenEmptyStateLayout = .default
+        layout: LumenEmptyStateLayout = .default,
+        illustration: LumenIllustrationVariant? = nil
     ) {
-        self.init(title, systemName: systemName, description: description, layout: layout) {
+        self.init(title, systemName: systemName, description: description, layout: layout, illustration: illustration) {
             EmptyView()
         }
     }
@@ -137,9 +149,10 @@ public extension LumenEmptyState where Actions == EmptyView {
         _ title: LocalizedStringKey,
         icon: LumenIconName,
         description: LocalizedStringKey? = nil,
-        layout: LumenEmptyStateLayout = .default
+        layout: LumenEmptyStateLayout = .default,
+        illustration: LumenIllustrationVariant? = nil
     ) {
-        self.init(title, icon: icon, description: description, layout: layout) {
+        self.init(title, icon: icon, description: description, layout: layout, illustration: illustration) {
             EmptyView()
         }
     }

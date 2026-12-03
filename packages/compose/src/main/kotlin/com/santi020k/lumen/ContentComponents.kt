@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
@@ -280,6 +281,30 @@ enum class LumenBackdropVariant {
     Rays
 }
 
+/**
+ * One aurora glow: a center as fractions of the backdrop, the peak opacity, and the share of the
+ * farthest-corner ellipse at which it fades out, as a CSS `radial-gradient(ellipse at x y, …)`.
+ */
+internal data class LumenAuroraGlow(
+    val x: Float,
+    val y: Float,
+    val alpha: Float,
+    val fadeStop: Float,
+    val secondary: Boolean
+)
+
+/** The aurora's two radial glows, the tone at the top start and the secondary tone at the bottom end. */
+internal fun lumenAuroraGlows(intensity: LumenBackdropIntensity): List<LumenAuroraGlow> = listOf(
+    LumenAuroraGlow(x = 0.18f, y = 0.08f, alpha = 0.28f * intensity.opacity, fadeStop = 0.46f, secondary = false),
+    LumenAuroraGlow(x = 0.86f, y = 0.92f, alpha = 0.2f * intensity.opacity, fadeStop = 0.48f, secondary = true)
+)
+
+/** The radii of a CSS farthest-corner ellipse centered at ([x], [y]) in a [width] by [height] box. */
+internal fun lumenFarthestCornerEllipse(x: Float, y: Float, width: Float, height: Float): Pair<Float, Float> {
+    val sqrt2 = 1.4142135f
+    return maxOf(x, width - x) * sqrt2 to maxOf(y, height - y) * sqrt2
+}
+
 @Composable
 fun LumenBackdrop(
     modifier: Modifier = Modifier,
@@ -300,16 +325,25 @@ fun LumenBackdrop(
         Canvas(modifier = Modifier.matchParentSize()) {
             when (variant) {
                 LumenBackdropVariant.Aurora -> {
-                    drawCircle(
-                        color = color.copy(alpha = 0.22f * intensity.opacity),
-                        radius = size.width * 0.36f,
-                        center = Offset(size.width * 0.12f, size.height * 0.04f)
-                    )
-                    drawCircle(
-                        color = secondaryColor.copy(alpha = 0.18f * intensity.opacity),
-                        radius = size.width * 0.31f,
-                        center = Offset(size.width * 0.9f, size.height * 0.92f)
-                    )
+                    // Soft elliptical glows that fade to transparent, as the web aurora's radial gradients.
+                    for (glow in lumenAuroraGlows(intensity)) {
+                        val glowColor = if (glow.secondary) secondaryColor else color
+                        val glowCenter = Offset(size.width * glow.x, size.height * glow.y)
+                        val (radiusX, radiusY) = lumenFarthestCornerEllipse(glowCenter.x, glowCenter.y, size.width, size.height)
+                        val radius = radiusY * glow.fadeStop
+                        if (radius <= 0f || radiusY <= 0f) continue
+                        withTransform({ scale(radiusX / radiusY, 1f, pivot = glowCenter) }) {
+                            drawCircle(
+                                brush = Brush.radialGradient(
+                                    colors = listOf(glowColor.copy(alpha = glow.alpha), glowColor.copy(alpha = 0f)),
+                                    center = glowCenter,
+                                    radius = radius
+                                ),
+                                radius = radius,
+                                center = glowCenter
+                            )
+                        }
+                    }
                 }
                 LumenBackdropVariant.Dots -> {
                     for (row in 0 until 6) {
@@ -391,6 +425,9 @@ internal fun lumenIllustrationColor(
     }
 }
 
+/** The illustration stroke: the standard graphic stroke at every size, never scaled by the artwork. */
+internal fun lumenIllustrationStrokeWidth(): Dp = LumenGraphics.StandardStrokeWidth
+
 @Composable
 fun LumenIllustration(
     modifier: Modifier = Modifier,
@@ -409,7 +446,8 @@ fun LumenIllustration(
 
     Canvas(modifier = modifier.size(size.dimension).then(semanticsModifier)) {
         val scale = this.size.minDimension / 120f
-        val strokeWidth = maxOf(2.dp.toPx(), LumenGraphics.StandardStrokeWidth.toPx() * scale)
+        // The stroke does not scale with the artwork, as the web's non-scaling 3 px stroke.
+        val strokeWidth = lumenIllustrationStrokeWidth().toPx()
         val stroke = Stroke(width = strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round)
         drawCircle(
             color.copy(alpha = LumenGraphics.WashOpacity),

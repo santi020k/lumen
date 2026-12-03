@@ -4,6 +4,7 @@ import SwiftUI
 public struct LumenCascader: View {
     @Binding private var selectedPath: [String]
     @State private var panelState = LumenCascaderPanelState()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isEnabled) private var enabled
     @Environment(\.lumenControlDensity) private var density
     @Environment(\.lumenTheme) private var theme
@@ -40,7 +41,7 @@ public struct LumenCascader: View {
     }
     public var body: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-            LumenText(.verbatim(label))
+            Text(verbatim: label).lumenFieldLabel()
             // Loading, error and invalid graphs replace the trigger, so no stale action stays reachable.
             if loading || error != nil || !model.tree.valid {
                 LumenText(.verbatim(selectionLabel))
@@ -54,7 +55,7 @@ public struct LumenCascader: View {
         }.accessibilityElement(children: .contain).accessibilityLabel(Text(label))
     }
 
-    /// A field-styled trigger showing the selected path. It opens and closes the inline panel;
+    /// A field-styled trigger showing the selected path and the Select chevron. It opens and closes the inline panel;
     /// a disabled cascader cannot open, and a read-only one opens to browse.
     private var trigger: some View {
         let chrome = LumenFieldChrome.resolve(theme: theme, focused: panelState.open, invalid: false,
@@ -66,8 +67,10 @@ public struct LumenCascader: View {
                     .foregroundStyle(selectedPath.isEmpty ? theme.colors.inkMuted : chrome.foreground)
                     .lineLimit(2)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                LumenGlyph(.chevronsUpDown, size: LumenQuietControlMetrics.ghostGlyphSize, relativeTo: .callout,
-                           color: theme.colors.inkMuted)
+                // The Select chevron, turned over while the panel is open.
+                LumenGlyph(.chevronDown, size: LumenQuietControlMetrics.ghostGlyphSize, relativeTo: .callout,
+                           color: theme.colors.inkMuted, rotation: .degrees(panelState.open ? 180 : 0))
+                    .animation(reduceMotion ? nil : .easeOut(duration: LumenMotion.standardDuration), value: panelState.open)
             }
             .padding(.horizontal, LumenSpacing.md)
             .padding(.vertical, LumenSpacing.xs)

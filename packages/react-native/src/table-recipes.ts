@@ -234,6 +234,21 @@ export const resolveLumenTableRowAppearance = (
 export const resolveLumenTableCellColor = (theme: LumenTheme, columnIndex: number): string =>
   columnIndex === 0 ? theme.colors.ink : theme.colors.inkSoft
 
+export interface LumenTableRecordColors {
+  /** The column name above each value, like the web header cells. */
+  label: string
+  value: string
+}
+
+/**
+ * Stacked phone records: each column name reads as a quiet muted caption and every value reads in ink,
+ * so the data, not its labels, carries the emphasis (web header cells are muted, values ink).
+ */
+export const resolveLumenTableRecordColors = (theme: LumenTheme): LumenTableRecordColors => ({
+  label: theme.colors.inkMuted,
+  value: theme.colors.ink
+})
+
 export type LumenTableSortIcon = 'chevron-down' | 'chevron-up' | 'chevrons-up-down'
 
 export interface LumenTableSortIndicator {

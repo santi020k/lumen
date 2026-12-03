@@ -53,10 +53,13 @@ public struct LumenQRCode: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: LumenSpacing.xs) {
-            if case let .success(matrix) = result, size.isFinite, size > 0, size <= 4096 {
+        let shape = RoundedRectangle(cornerRadius: theme.surfaceRadius(.md), style: .continuous)
+        let valid = size.isFinite && size > 0 && size <= 4096
+
+        // A framed tile with its own quiet zone, the value as a small muted caption under it.
+        VStack(alignment: .center, spacing: LumenSpacing.sm) {
+            if case let .success(matrix) = result, valid {
                 Canvas { context, bounds in
-                    context.fill(Path(CGRect(origin: .zero, size: bounds)), with: .color(.white))
                     let unit = bounds.width / CGFloat(matrix.dimension)
                     var path = Path()
                     for y in 0..<matrix.dimension {
@@ -67,11 +70,32 @@ public struct LumenQRCode: View {
                     context.fill(path, with: .color(.black))
                 }
                 .frame(width: size, height: size)
+                // Scanners need dark modules on a light field, so the tile stays white in every theme.
+                // The matrix already carries its quiet zone, so the frame adds only a small margin.
+                .padding(LumenSpacing.sm)
+                .background(Color.white, in: shape)
+                .overlay { shape.strokeBorder(theme.colors.line, lineWidth: theme.appearance.borderWidth) }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(label)).accessibilityValue(Text(value))
                 .accessibilityAddTraits(.isImage)
-            } else { Text(errorLabel).foregroundStyle(theme.colors.ink) }
-            if showValue { Text(value).foregroundStyle(theme.colors.ink) }
+            } else {
+                Text(errorLabel)
+                    .font(theme.font(.footnote, weight: .regular))
+                    .foregroundStyle(theme.colors.inkSoft)
+                    .multilineTextAlignment(.center)
+                    .padding(LumenSpacing.md)
+                    .frame(width: valid ? size : nil, height: valid ? size : nil)
+                    .padding(LumenSpacing.sm)
+                    .background(theme.colors.surfaceMuted, in: shape)
+                    .overlay { shape.strokeBorder(theme.colors.line, lineWidth: theme.appearance.borderWidth) }
+            }
+            if showValue {
+                Text(value)
+                    .font(theme.font(.footnote, weight: .regular).monospacedDigit())
+                    .foregroundStyle(theme.colors.inkMuted)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 }

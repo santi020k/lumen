@@ -166,7 +166,8 @@ describe('themed primitives', () => {
     expect(styleOf(first(root, 'View'))).not.toHaveProperty('boxShadow')
     expect(styleOf(byTestId('neutral'))).toMatchObject({ boxShadow: smallShadow })
     expect(styleOf(byTestId('danger'))).not.toHaveProperty('boxShadow')
-    expect(styleOf(byTestId('danger'))).toMatchObject({ backgroundColor: '#FBF2F2', borderColor: '#CAA6AA' })
+    // Inline tone alerts drop the edge and tint 9% of the tone into the surface (styles.css `.ui-alert--destructive`).
+    expect(styleOf(byTestId('danger'))).toMatchObject({ backgroundColor: '#F9ECEB', borderColor: 'transparent' })
   })
 
   it('repaints disabled buttons with the neutral palette at full opacity', () => {

@@ -22,7 +22,7 @@ class BulletChartAccessibilityTest {
                 labels = LumenChartLabels(notAvailable = "Missing", formatValue = { "${it.toInt()}%" }))
         } }
         rule.onNodeWithText("Missing").assertIsDisplayed()
-        rule.onNodeWithText("Goal: 95%").assertIsDisplayed()
+        rule.onNodeWithText("Goal 95%").assertIsDisplayed()
         rule.onNodeWithText("Value: Missing").assertDoesNotExist()
         rule.onNodeWithContentDescription("View chart data").performClick()
         rule.onNodeWithText("Value: Missing").assertIsDisplayed()

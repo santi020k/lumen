@@ -179,6 +179,8 @@ public struct LumenSurface<Content: View>: View {
 
 public enum LumenButtonIntent: Sendable {
     case danger
+    /// A surface action with a hairline border and ink label, matching web `.ui-button--outline`.
+    case outline
     case primary
     case quiet
     case secondary
@@ -218,9 +220,22 @@ struct LumenButtonPalette: Equatable {
     /// Share of a tone in secondary, quiet and link tone text, mixed with ink for contrast.
     static let toneText = 0.55
 
+    /// Share of brand in a pressed default-theme secondary fill, as `.ui-button--secondary:hover`.
+    static let secondaryPressedBrand = 0.12
+    /// Opacity of the brand border on a pressed outline action, as `.ui-button--outline:hover`.
+    static let outlinePressedBorder = 0.48
+    /// Share of a tone in an outline action's border, as tone outlines mix 55% into the line.
+    static let toneOutlineBorder = 0.55
+    /// Loading actions stay on their palette and dim slightly, matching React Native's loading opacity.
+    static let loadingOpacity = 0.8
+
     /// Disabled actions use flat neutral colors at full opacity instead of a faded fill; quiet
-    /// actions only mute their text.
-    static func resolve(theme: LumenTheme, intent: LumenButtonIntent, tone: LumenButtonTone?, enabled: Bool = true) -> Self {
+    /// actions only mute their text. `pressed` resolves the default theme's pressed secondary and
+    /// outline treatments; other actions keep their resting colors and dim while pressed.
+    static func resolve(
+        theme: LumenTheme, intent: LumenButtonIntent, tone: LumenButtonTone?, enabled: Bool = true,
+        pressed: Bool = false
+    ) -> Self {
         guard enabled else {
             return intent == .quiet
                 ? Self(background: .clear, border: .clear, foreground: theme.colors.inkMuted)
@@ -234,18 +249,39 @@ struct LumenButtonPalette: Equatable {
             case .secondary:
                 return Self(background: lumenColorMix(accent, toneSecondarySurface, theme.colors.surface),
                             border: .clear, foreground: foreground)
+            case .outline:
+                return Self(background: theme.colors.surface,
+                            border: lumenColorMix(accent, toneOutlineBorder, theme.colors.line), foreground: foreground)
             default: return Self(background: accent, border: accent,
                                  foreground: tone == .danger ? theme.colors.onDanger : theme.successForeground)
             }
         }
         switch intent {
         case .danger: return Self(background: theme.colors.danger, border: theme.colors.danger, foreground: theme.colors.onDanger)
+        case .outline:
+            return pressed
+                ? Self(background: theme.colors.surface, border: theme.colors.brand.opacity(outlinePressedBorder),
+                       foreground: theme.colors.brand)
+                : Self(background: theme.colors.surface, border: theme.colors.line, foreground: theme.colors.ink)
         case .primary: return Self(background: theme.actionFill, border: theme.actionFill, foreground: theme.actionForeground)
         case .quiet: return Self(background: .clear, border: .clear, foreground: theme.colors.inkSoft)
-        // Secondary keeps the tinted muted surface as its only edge.
-        case .secondary: return Self(background: theme.colors.surfaceMuted, border: .clear, foreground: theme.colors.ink)
+        case .secondary:
+            // The default theme tints secondary actions with brand; named themes keep the muted surface.
+            guard theme.usesDefaultActionTreatment else {
+                return Self(background: theme.colors.surfaceMuted, border: .clear, foreground: theme.colors.ink)
+            }
+            let fill = pressed
+                ? lumenColorMix(theme.colors.brand, secondaryPressedBrand, theme.colors.surface)
+                : theme.colors.brandSoft
+            return Self(background: fill, border: .clear, foreground: theme.colors.brand)
         case .success: return Self(background: theme.colors.success, border: theme.colors.success, foreground: theme.successForeground)
         }
+    }
+
+    /// Whether pressing changes the palette itself rather than dimming the action.
+    static func hasPressedPalette(theme: LumenTheme, intent: LumenButtonIntent, tone: LumenButtonTone?) -> Bool {
+        guard tone == nil else { return false }
+        return intent == .outline || (intent == .secondary && theme.usesDefaultActionTreatment)
     }
 
     /// Primary actions sit on the theme's small shadow while they can be used.
@@ -406,7 +442,10 @@ public struct LumenIconButtonStyle: ButtonStyle {
         let shape = RoundedRectangle(cornerRadius: theme.buttonRadius, style: .continuous)
         // Loading disables the button but keeps its palette, so the spinner stays on the action color.
         let active = isEnabled || loading
-        let palette = LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone, enabled: active)
+        let pressed = isEnabled && !loading && configuration.isPressed
+        let palette = LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone, enabled: active,
+                                                 pressed: pressed)
+        let dimsWhilePressed = !LumenButtonPalette.hasPressedPalette(theme: theme, intent: intent, tone: tone)
 
         configuration.label
             .environment(\.lumenControlContentColor, palette.foreground)
@@ -422,7 +461,7 @@ public struct LumenIconButtonStyle: ButtonStyle {
                     shape.fill(palette.background).lumenShadow(shadow)
                 }
             }
-            .opacity(isEnabled && !loading && configuration.isPressed ? 0.84 : 1)
+            .opacity(loading ? LumenButtonPalette.loadingOpacity : pressed && dimsWhilePressed ? 0.84 : 1)
     }
 }
 
@@ -589,7 +628,10 @@ public struct LumenButtonStyle: ButtonStyle {
         let outlined = theme.elevation == .offset && intent != .quiet
         // Loading disables the button but keeps its palette, so the spinner stays on the action color.
         let active = isEnabled || loading
-        let palette = LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone, enabled: active)
+        let pressed = isEnabled && !loading && configuration.isPressed
+        let palette = LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone, enabled: active,
+                                                 pressed: pressed)
+        let dimsWhilePressed = !LumenButtonPalette.hasPressedPalette(theme: theme, intent: intent, tone: tone)
 
         configuration.label
             .environment(\.lumenControlContentColor, palette.foreground)
@@ -613,7 +655,7 @@ public struct LumenButtonStyle: ButtonStyle {
             // Compact themes tighten the chrome while the hit target keeps its full height.
             .frame(minHeight: metrics.minHeight)
             .contentShape(shape)
-            .opacity(isEnabled && !loading && configuration.isPressed ? 0.84 : 1)
+            .opacity(loading ? LumenButtonPalette.loadingOpacity : pressed && dimsWhilePressed ? 0.84 : 1)
     }
 
     private func labelFont(outlined: Bool) -> Font {
@@ -661,24 +703,24 @@ public struct LumenButton<Label: View>: View {
 
     public var body: some View {
         Button(role: role, action: action) {
-            label
-                .opacity(loading ? 0 : 1)
-                .overlay {
-                    if loading {
+            // Loading keeps the visible label and adds a leading spinner, as web `.ui-button--loading`.
+            HStack(spacing: LumenSpacing.sm) {
+                if loading {
 #if os(tvOS)
-                        ProgressView()
-                            .environment(\.isEnabled, true)
-                            .tint(foregroundColor)
-                            .accessibilityHidden(true)
+                    ProgressView()
+                        .environment(\.isEnabled, true)
+                        .tint(foregroundColor)
+                        .accessibilityHidden(true)
 #else
-                        ProgressView()
-                            .environment(\.isEnabled, true)
-                            .controlSize(.small)
-                            .tint(foregroundColor)
-                            .accessibilityHidden(true)
+                    ProgressView()
+                        .environment(\.isEnabled, true)
+                        .controlSize(.small)
+                        .tint(foregroundColor)
+                        .accessibilityHidden(true)
 #endif
-                    }
                 }
+                label
+            }
         }
         .buttonStyle(LumenButtonStyle(intent: intent, tone: tone, size: size))
         .disabled(disabled || loading)
@@ -752,6 +794,7 @@ public struct LumenTextField: View {
 
     private let error: Bool
     private let errorMessage: LumenTextContent?
+    private let readOnly: Bool
     private let size: LumenControlSize
     private let title: LumenTextContent
 
@@ -760,13 +803,15 @@ public struct LumenTextField: View {
         text: Binding<String>,
         size: LumenControlSize = .md,
         error: Bool = false,
-        errorMessage: String? = nil
+        errorMessage: String? = nil,
+        readOnly: Bool = false
     ) {
         self.title = .verbatim(title)
         _text = text
         self.size = size
         self.error = error
         self.errorMessage = errorMessage.map(LumenTextContent.verbatim)
+        self.readOnly = readOnly
     }
 
     public init(
@@ -774,13 +819,15 @@ public struct LumenTextField: View {
         text: Binding<String>,
         size: LumenControlSize = .md,
         error: Bool = false,
-        errorMessage: LumenTextContent? = nil
+        errorMessage: LumenTextContent? = nil,
+        readOnly: Bool = false
     ) {
         self.title = title
         _text = text
         self.size = size
         self.error = error
         self.errorMessage = errorMessage
+        self.readOnly = readOnly
     }
 
     public var body: some View {
@@ -788,15 +835,16 @@ public struct LumenTextField: View {
             ? errorMessage ?? .localized(LocalizedStringKey("Invalid value"))
             : nil
         let chrome = LumenFieldChrome.resolve(theme: theme, focused: focused, invalid: validationMessage != nil,
-                                              readOnly: false, disabled: !isEnabled)
+                                              readOnly: readOnly, disabled: !isEnabled)
 
-        TextField(text: $text) {
+        TextField(text: lumenEditableTextBinding($text, readOnly: readOnly, enabled: isEnabled)) {
             title.text
         }
             .textFieldStyle(.plain)
             .font(theme.font(size == .lg ? .body : .callout, weight: .regular))
             .foregroundStyle(chrome.foreground)
             .focused($focused)
+            .disabled(readOnly || !isEnabled)
             .frame(minHeight: LumenFieldMetrics.minHeight(size, density: density))
             .padding(.horizontal, LumenSpacing.md)
             .modifier(LumenFieldChromeModifier(chrome: chrome, cornerRadius: theme.controlRadius))
@@ -813,30 +861,41 @@ public enum LumenBadgeTone: Sendable {
     case warning
 }
 
+public enum LumenBadgeVariant: Sendable {
+    case soft
+    case solid
+    case outline
+}
+
 public struct LumenBadge: View {
     @Environment(\.lumenTheme) private var theme
 
     private let content: LumenTextContent
     private let tone: LumenBadgeTone
+    private let variant: LumenBadgeVariant
 
     public init(
         _ content: LocalizedStringKey,
-        tone: LumenBadgeTone = .neutral
+        tone: LumenBadgeTone = .neutral,
+        variant: LumenBadgeVariant = .soft
     ) {
         self.content = .localized(content)
         self.tone = tone
+        self.variant = variant
     }
 
     public init(
         _ content: LumenTextContent,
-        tone: LumenBadgeTone = .neutral
+        tone: LumenBadgeTone = .neutral,
+        variant: LumenBadgeVariant = .soft
     ) {
         self.content = content
         self.tone = tone
+        self.variant = variant
     }
 
     public var body: some View {
-        let palette = LumenBadgePalette.resolve(theme: theme, tone: tone)
+        let palette = LumenBadgePalette.resolve(theme: theme, tone: tone, variant: variant)
 
         content.text
             .font(theme.font(.caption, weight: .semibold))
@@ -857,12 +916,35 @@ struct LumenBadgePalette: Equatable {
     /// Share of the success hue in success badge text, as `.ui-badge--success` mixes 65% into ink.
     static let successText = 0.65
 
-    static func resolve(theme: LumenTheme, tone: LumenBadgeTone) -> Self {
+    static func resolve(theme: LumenTheme, tone: LumenBadgeTone, variant: LumenBadgeVariant = .soft) -> Self {
+        if variant == .solid {
+            let fill: Color
+            let foreground: Color
+            switch tone {
+            case .neutral:
+                fill = theme.colors.brandSolid
+                foreground = theme.colors.onBrand
+            case .danger:
+                fill = theme.colors.danger
+                foreground = theme.colors.onDanger
+            case .accent:
+                fill = theme.colors.accent
+                foreground = lumenReadableButtonForeground(background: fill, preferred: theme.colors.onBrand)
+            case .success:
+                fill = theme.colors.success
+                foreground = lumenReadableButtonForeground(background: fill, preferred: theme.colors.onBrand)
+            case .warning:
+                fill = theme.colors.warning
+                foreground = lumenReadableButtonForeground(background: fill, preferred: theme.colors.onBrand)
+            }
+            return Self(fill: fill, border: fill, foreground: foreground)
+        }
         let role: LumenToneRole
         let foreground: Color
         switch tone {
         case .neutral:
-            return Self(fill: theme.colors.surfaceMuted, border: theme.colors.line, foreground: theme.colors.inkSoft)
+            return Self(fill: variant == .outline ? .clear : theme.colors.surfaceMuted,
+                        border: theme.colors.line, foreground: theme.colors.inkSoft)
         case .accent:
             role = .accent
             foreground = theme.colors.accent
@@ -878,7 +960,7 @@ struct LumenBadgePalette: Equatable {
             foreground = theme.statusText(theme.colors.ink)
         }
         let surface = theme.toneSurface(role)
-        return Self(fill: surface.fill, border: surface.border, foreground: foreground)
+        return Self(fill: variant == .outline ? .clear : surface.fill, border: surface.border, foreground: foreground)
     }
 }
 

@@ -1,6 +1,18 @@
+// cspell:words tnum
 package com.santi020k.lumen
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculatePan
@@ -25,17 +37,24 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -142,6 +161,28 @@ fun LumenMediaViewport(
 
 enum class LumenMediaThumbnailState { Ready, Loading, Error }
 
+/** A thumbnail's default width, as the web's 9 rem tile. */
+internal val LumenMediaThumbnailSize: Dp = 144.dp
+
+/** The inset of a thumbnail's media inside its pressable tile. */
+internal val LumenMediaThumbnailInset: Dp = 4.dp
+
+/** The check badge and order chip size, and their inset from the media's corners. */
+internal val LumenMediaBadgeSize: Dp = 22.dp
+internal val LumenMediaBadgeInset: Dp = 6.dp
+
+/** A failed preview fades its media, as the web's 0.55 opacity. */
+internal const val LumenMediaErrorOpacity: Float = 0.55f
+
+/** The surface share behind the order chip and state pill, as the web's 92 % surface. */
+internal const val LumenMediaChipSurfaceOpacity: Float = 0.92f
+
+/**
+ * A photo-picker tile: the media is the surface. Selection draws an inset brand ring and a brand
+ * check badge at the top start; an [order] shows in a surface chip at the top end; the caption is
+ * one line. Loading and failed tiles keep their size and show [stateLabel] over the media, so tiles
+ * in a row stay the same height.
+ */
 @Composable
 fun LumenMediaThumbnail(
     label: String, selected: Boolean, onSelectionChange: (Boolean) -> Unit,
@@ -150,27 +191,103 @@ fun LumenMediaThumbnail(
     content: @Composable () -> Unit
 ) {
     val colors = LocalLumenTheme.current.colors
-    LumenButton(onClick = { onSelectionChange(!selected) }, intent = LumenButtonIntent.Secondary,
-        enabled = enabled && state == LumenMediaThumbnailState.Ready,
-        modifier = modifier.border(if (selected) 2.dp else 1.dp, if (selected) colors.brand else colors.line,
-            RoundedCornerShape(LumenRadius.Sm)).semantics { this.selected = selected; contentDescription = label }) {
-        Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
-            Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(LumenRadius.Sm))) { content() }
-            Row(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Xs), verticalAlignment = Alignment.CenterVertically) {
-                if (selected) LumenGlyph(LumenIconName.Check, LumenIconSize.Sm.dimension, colors.brand)
-                Text(label)
+    val ready = state == LumenMediaThumbnailState.Ready
+    val interactive = enabled && ready
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val focused by interaction.collectIsFocusedAsState()
+    val tileShape = lumenScopedShape(LumenSurfaceRadius.Md)
+    val mediaShape = lumenScopedShape(LumenSurfaceRadius.Sm)
+    Column(
+        modifier
+            .width(LumenMediaThumbnailSize)
+            .clip(tileShape)
+            .background(if (pressed && interactive) colors.surfaceMuted else Color.Transparent)
+            .lumenFocusRing(focused, colors.brand, tileShape)
+            .clickable(interactionSource = interaction, indication = null, enabled = interactive, role = Role.Button) {
+                if (interactive) onSelectionChange(!selected)
             }
-            if (order != null && order > 0) Text(order.toString())
-            if (state != LumenMediaThumbnailState.Ready) Text(stateLabel)
+            .semantics { this.selected = selected; contentDescription = label }
+            .alpha(if (enabled) 1f else LumenControlMetrics.DisabledOpacity)
+            .padding(LumenMediaThumbnailInset),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .aspectRatio(1f)
+                .clip(mediaShape)
+                .background(colors.surfaceMuted)
+                .border(1.dp, colors.ink.copy(alpha = 0.08f), mediaShape)
+        ) {
+            Box(Modifier.fillMaxSize().alpha(if (state == LumenMediaThumbnailState.Error) LumenMediaErrorOpacity else 1f)) { content() }
+            if (selected) {
+                // An inset brand ring with a thin surface ring inside it, as the web draws selection.
+                Box(Modifier.matchParentSize().border(2.dp, colors.brand, mediaShape).padding(2.dp)
+                    .border(2.dp, colors.surface.copy(alpha = 0.85f), mediaShape))
+                Box(
+                    Modifier
+                        .align(Alignment.TopStart)
+                        .padding(LumenMediaBadgeInset - 2.dp)
+                        .size(LumenMediaBadgeSize + 4.dp)
+                        .background(colors.surface, CircleShape)
+                        .padding(2.dp)
+                        .background(colors.brand, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) { LumenGlyph(LumenIconName.Check, 14.dp, colors.onBrand) }
+            }
+            if (order != null && order > 0) {
+                Box(
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(LumenMediaBadgeInset)
+                        .lumenDepth(lumenScopedDepth(LumenShadowLevel.Sm), CircleShape)
+                        .heightIn(min = LumenMediaBadgeSize)
+                        .widthIn(min = LumenMediaBadgeSize)
+                        .background(colors.surface.copy(alpha = LumenMediaChipSurfaceOpacity), CircleShape)
+                        .padding(horizontal = 6.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(order.toString(), color = colors.ink, maxLines = 1,
+                        style = lumenTextStyle(12.sp, LumenTypography.SemiboldWeight, 12.sp).copy(fontFeatureSettings = "tnum"))
+                }
+            }
+            if (!ready) {
+                Row(
+                    Modifier
+                        .align(Alignment.Center)
+                        .padding(LumenSpacing.Sm)
+                        .background(colors.surface.copy(alpha = LumenMediaChipSurfaceOpacity), lumenScopedShape(LumenSurfaceRadius.Sm))
+                        .padding(horizontal = LumenSpacing.Sm, vertical = LumenSpacing.Xs),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (state == LumenMediaThumbnailState.Loading) LumenSpinner(Modifier.size(14.dp), label = stateLabel)
+                    else LumenGlyph(LumenIconName.ImageOff, 14.dp, colors.inkMuted)
+                    Text(stateLabel, color = colors.inkSoft, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        style = lumenTextStyle(12.sp, lineHeight = 16.sp))
+                }
+            }
         }
+        Text(label, Modifier.padding(horizontal = 2.dp), color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            style = lumenTextStyle(13.sp, LumenTypography.MediumWeight, 20.sp))
     }
 }
 
+/**
+ * A row of thumbnails under a heading: [label] at the start and the [selectionLabel] count in muted
+ * tabular figures at the end, announced politely as it changes. The row scrolls sideways.
+ */
 @Composable
 fun LumenMediaFilmstrip(label: String, selectionLabel: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val colors = LocalLumenTheme.current.colors
     Column(modifier, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-        Text(label)
-        Text(selectionLabel, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) { content() }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm), verticalAlignment = Alignment.CenterVertically) {
+            Text(label, Modifier.weight(1f).semantics { heading() }, color = colors.ink,
+                style = lumenTextStyle(LumenTypography.SmSize, LumenTypography.SemiboldWeight, 20.sp))
+            Text(selectionLabel, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = colors.inkMuted,
+                style = lumenTextStyle(13.sp, lineHeight = 20.sp).copy(fontFeatureSettings = "tnum"))
+        }
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) { content() }
     }
 }

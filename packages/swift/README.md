@@ -235,6 +235,8 @@ LumenTextarea("Caption", text: $caption, lineLimit: 2...6) {
 
 Use `LumenSlider(..., onEditingChanged:)` to begin and end an application-owned undo group.
 `valueLabel` supplies the adjustable control's accessible value as well as its visible value.
+Sliders support keyboard focus and arrow adjustment. iOS 16 retains the native slider; iOS 17
+and later, macOS, and visionOS use the Lumen-drawn track.
 Set `showsLabel: false` for a slider embedded in an already labeled setting; the native control
 keeps its accessible name and formatted value:
 
@@ -607,6 +609,13 @@ preserving the iOS 16 baseline. Data charts provide native mark accessibility, a
 and a readable disclosure list. See the shared
 [data-visualization guide](https://github.com/santi020k/lumen/blob/main/docs/data-visualization.md).
 
+Bar, pie, scatter, range and combo charts accept optional `heading` and `description`, like the
+line chart. Two or more series receive a compact legend. Line charts keep category labels at
+missing points, break the line at gaps, and show point markers above a fading area; combo overlays
+use the same markers and dash patterns. Grouped bars sit side by side and scatter bubbles honor
+their supplied sizes. `LumenSparkline` fills the available width, marks the final value, and accepts
+`area: true`. The chart data disclosure remains a quiet inline action beneath the plot.
+
 Pass `labels` for localized support copy. A finite zero remains valid data. Line charts also accept
 `reference: LumenChartReference(...)`; set a datum's `tone` and `toneLabel` together so an
 intensity or status encoding is never communicated by color alone.
@@ -741,7 +750,8 @@ values and expose exact data. See the [shared visualization contract](https://gi
 `startDate` / `endDate` strings. It uses proleptic Gregorian UTC dates, seven day rows and week
 columns, with horizontal scrolling for long ranges. `weekStartsOn` accepts `0` (Sunday) or `1`
 (Monday); optional `weekdayLabels` contain seven Sunday-indexed application-localized labels.
-Defaults use the environment locale. `formatDate` customizes exact date and week labels.
+Defaults use the environment locale: the axis shows month names once per month and the date-range
+caption uses localized dates. `formatDate` customizes exact date labels; `nil` retains the default.
 Ranges include at most 3,660 days; invalid dates, duplicates, out-of-range measurements and
 nonfinite values fail closed. Omitted days remain missing rather than becoming zero.
 The accessible summary counts measured days, including zero, and excludes missing days.
@@ -986,6 +996,32 @@ text beneath its content. Visible movement controls remain available.
 Classic and Studio use the named theme's `flatCards` treatment: full line borders and no card shadow.
 Color overrides preserve this treatment. Classic keeps its overlay depth; Studio uses ring
 elevation, so like Voltage it draws no blurred shadows.
+
+### Visual parity in Lumen 6
+
+The default theme's secondary actions use brand-soft fill with brand text. The optional `.outline`
+button intent uses a surface fill and line border; quiet actions remain unfilled. Loading buttons
+keep their label beside the spinner. Named themes retain their own treatments.
+
+`LumenBadge` accepts `variant: .soft` (the existing default), `.solid` or `.outline`.
+`LumenEmptyState` accepts an optional `illustration`, such as `.empty`, replacing its decorative
+icon with the matching Lumen illustration. Alerts include their tone's catalog icon; toned alerts
+use a flat fill. Switch knobs use on-brand over brand-solid in both appearances. Sliders use the
+brand track and thumb, with step ticks only when ten or fewer intervals fit. Field labels share
+the semibold treatment; date and time triggers retain the system picker behind a bordered field.
+
+`LumenCheckbox` accepts `isIndeterminate: true` for a mixed selection. Activation requests a checked
+value; the host clears its controlled indeterminate flag when updating the selection. `LumenTextField`
+and every `LumenTextarea` initializer accept `readOnly: true`: native editing and host-binding writes
+are blocked while the existing value keeps readable field styling. Both options default to `false`.
+
+`LumenCalendar` formats its month header in the environment locale. A supplied `formatMonth`
+overrides it. `LumenBreadcrumb` collapses intermediate locations into an overflow menu before
+truncating the current location; `overflowLabel` localizes the menu's accessible name.
+`LumenTreeGrid` renders a framed table with indented disclosure controls. Set `treeColumnLabel`
+for its hierarchy header and `badgeTone` to render status cells as badges, or use `cellContent`.
+Media thumbnails keep bounded, equal-height tiles, selection and order overlays, and one-line
+captions. The schedule draws its current-time line beneath events so their text remains readable.
 
 Small comparison, bullet, and box-plot charts use the shared value-axis rules: automatic domains
 round outward to readable bounds and target five ticks. Explicit bounds remain exact; marks and

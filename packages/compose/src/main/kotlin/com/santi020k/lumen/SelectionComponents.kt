@@ -23,10 +23,10 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -65,6 +66,10 @@ data class LumenSelectionOption(
     val enabled: Boolean = true
 )
 
+/**
+ * A labeled checkbox. An [indeterminate] box shows a dash for a partly selected group and is
+ * announced as mixed; activating it reports `true`.
+ */
 @Composable
 fun LumenCheckbox(
     label: String,
@@ -72,28 +77,30 @@ fun LumenCheckbox(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     description: String? = null,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    indeterminate: Boolean = false
 ) {
     val colors = LocalLumenTheme.current.colors
+    val state = lumenCheckboxState(checked, indeterminate)
 
     Row(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = LumenButtonMetrics.resolve(LumenControlSize.Md).minHeight)
-            .toggleable(
-                value = checked,
+            .triStateToggleable(
+                state = state,
                 enabled = enabled,
                 role = Role.Checkbox,
-                onValueChange = onCheckedChange
+                onClick = { onCheckedChange(lumenCheckboxNextValue(checked, indeterminate)) }
             )
             .semantics(mergeDescendants = true) { contentDescription = label }
             .padding(vertical = LumenSpacing.Sm),
         horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md),
         verticalAlignment = Alignment.Top
     ) {
-        Checkbox(
-            checked = checked,
-            onCheckedChange = null,
+        TriStateCheckbox(
+            state = state,
+            onClick = null,
             modifier = Modifier.clearAndSetSemantics {},
             enabled = enabled,
             colors = CheckboxDefaults.colors(
@@ -110,7 +117,7 @@ fun LumenCheckbox(
         ) {
             Text(
                 text = label,
-                color = colors.ink,
+                color = if (enabled) colors.ink else colors.inkMuted,
                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
             )
             if (description != null) {
@@ -119,6 +126,16 @@ fun LumenCheckbox(
         }
     }
 }
+
+/** The shown checkbox state: an indeterminate box overrides [checked]. */
+internal fun lumenCheckboxState(checked: Boolean, indeterminate: Boolean): ToggleableState = when {
+    indeterminate -> ToggleableState.Indeterminate
+    checked -> ToggleableState.On
+    else -> ToggleableState.Off
+}
+
+/** The value a checkbox reports when activated: a mixed box becomes checked. */
+internal fun lumenCheckboxNextValue(checked: Boolean, indeterminate: Boolean): Boolean = indeterminate || !checked
 
 @Composable
 fun LumenRadioGroup(

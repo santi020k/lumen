@@ -75,8 +75,7 @@ public struct LumenFieldGroup<Content: View>: View {
         VStack(alignment: .leading, spacing: LumenSpacing.sm) {
             HStack(spacing: LumenSpacing.xs) {
                 title.text
-                    .font(theme.font(.callout, weight: .semibold))
-                    .foregroundStyle(theme.colors.ink)
+                    .lumenFieldLabel()
                 if required {
                     Text("*").foregroundStyle(theme.statusText(theme.colors.danger)).accessibilityLabel("Required")
                 }
@@ -109,6 +108,7 @@ public struct LumenTextarea: View {
     private let errorMessage: LumenTextContent?
     private let lineLimit: ClosedRange<Int>?
     private let minHeight: CGFloat
+    private let readOnly: Bool
     private let title: LumenTextContent
     private let trailingAccessory: AnyView?
 
@@ -118,7 +118,8 @@ public struct LumenTextarea: View {
         description: LocalizedStringKey? = nil,
         errorMessage: LocalizedStringKey? = nil,
         minHeight: CGFloat = 112,
-        lineLimit: ClosedRange<Int>? = nil
+        lineLimit: ClosedRange<Int>? = nil,
+        readOnly: Bool = false
     ) {
         self.title = .localized(title)
         _text = text
@@ -126,6 +127,7 @@ public struct LumenTextarea: View {
         self.errorMessage = errorMessage.map(LumenTextContent.localized)
         self.minHeight = minHeight
         self.lineLimit = lineLimit
+        self.readOnly = readOnly
         trailingAccessory = nil
     }
 
@@ -135,7 +137,8 @@ public struct LumenTextarea: View {
         description: LumenTextContent? = nil,
         errorMessage: LumenTextContent? = nil,
         minHeight: CGFloat = 112,
-        lineLimit: ClosedRange<Int>? = nil
+        lineLimit: ClosedRange<Int>? = nil,
+        readOnly: Bool = false
     ) {
         self.title = title
         _text = text
@@ -143,6 +146,7 @@ public struct LumenTextarea: View {
         self.errorMessage = errorMessage
         self.minHeight = minHeight
         self.lineLimit = lineLimit
+        self.readOnly = readOnly
         trailingAccessory = nil
     }
 
@@ -153,6 +157,7 @@ public struct LumenTextarea: View {
         errorMessage: LumenTextContent? = nil,
         minHeight: CGFloat = 72,
         lineLimit: ClosedRange<Int>? = 2...6,
+        readOnly: Bool = false,
         @ViewBuilder trailingAccessory: () -> Accessory
     ) {
         self.title = title
@@ -161,12 +166,13 @@ public struct LumenTextarea: View {
         self.errorMessage = errorMessage
         self.minHeight = minHeight
         self.lineLimit = lineLimit
+        self.readOnly = readOnly
         self.trailingAccessory = AnyView(trailingAccessory())
     }
 
     public var body: some View {
         let chrome = LumenFieldChrome.resolve(theme: theme, focused: focused, invalid: errorMessage != nil,
-                                              readOnly: false, disabled: !isEnabled)
+                                              readOnly: readOnly, disabled: !isEnabled)
 
         VStack(alignment: .leading, spacing: LumenSpacing.xs) {
             title.text
@@ -194,11 +200,12 @@ public struct LumenTextarea: View {
 
     @ViewBuilder
     private func editor(foreground: Color) -> some View {
-        let editor = TextEditor(text: $text)
+        let editor = TextEditor(text: lumenEditableTextBinding($text, readOnly: readOnly, enabled: isEnabled))
             .scrollContentBackground(.hidden)
             .font(theme.font(.callout, weight: .regular))
             .foregroundStyle(foreground)
             .focused($focused)
+            .disabled(readOnly || !isEnabled)
             .frame(minHeight: minHeight)
             .lumenAccessibilityHint(errorMessage ?? description)
             .accessibilityLabel(title.text)

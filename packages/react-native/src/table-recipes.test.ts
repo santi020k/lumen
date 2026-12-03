@@ -9,6 +9,7 @@ import {
   nextLumenTableSort,
   resolveLumenTableCellAlignment,
   resolveLumenTableCellColor,
+  resolveLumenTableRecordColors,
   resolveLumenTableRowAppearance,
   resolveLumenTableSortIndicator,
   sortLumenTableRows,
@@ -160,6 +161,13 @@ describe('table appearance', () => {
     expect(resolveLumenTableCellColor(theme, 0)).toBe(theme.colors.ink)
     expect(resolveLumenTableCellColor(theme, 1)).toBe(theme.colors.inkSoft)
     expect(resolveLumenTableCellColor(theme, 4)).toBe(theme.colors.inkSoft)
+  })
+
+  it('reads stacked record values in ink under muted column names', () => {
+    expect(resolveLumenTableRecordColors(theme)).toEqual({ label: theme.colors.inkMuted, value: theme.colors.ink })
+    const dark = createLumenTheme('dark')
+
+    expect(resolveLumenTableRecordColors(dark)).toEqual({ label: dark.colors.inkMuted, value: dark.colors.ink })
   })
 
   it('shows a muted up-down chevron until sorted, then a brand direction chevron beside ink text', () => {

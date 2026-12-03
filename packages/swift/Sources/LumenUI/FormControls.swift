@@ -4,7 +4,6 @@ import SwiftUI
 
 public struct LumenToggle<Label: View>: View {
     @Binding private var isOn: Bool
-    @Environment(\.lumenTheme) private var theme
 
     private let label: Label
 
@@ -20,8 +19,7 @@ public struct LumenToggle<Label: View>: View {
         Toggle(isOn: $isOn) {
             label
         }
-        .toggleStyle(.switch)
-        .tint(theme.colors.brandSolid)
+        .toggleStyle(LumenSwitchToggleStyle())
     }
 }
 
@@ -30,6 +28,137 @@ public extension LumenToggle where Label == Text {
         self.init(isOn: isOn) {
             Text(title)
         }
+    }
+}
+
+/// Switch geometry: the web `.ui-switch` proportions (a 1rem knob in a 2.5rem × 1.4rem track) at the
+/// 44-point touch width. The knob always sits inside the track.
+enum LumenSwitchMetrics {
+    static let trackWidth: CGFloat = 44
+    static let trackHeight: CGFloat = 26
+    static let knobSize: CGFloat = 20
+    /// The knob's inset from the track's outer edge.
+    static let knobInset: CGFloat = (trackHeight - knobSize) / 2
+    /// How far the knob slides between off and on.
+    static let travel: CGFloat = trackWidth - knobSize - 2 * knobInset
+    static let labelSpacing: CGFloat = LumenSpacing.md
+}
+
+/// Switch colors from the web `.ui-switch`. A checked switch fills its track with brand-solid and
+/// carries an on-brand knob, so the knob stays visible in dark mode where brand-solid is near white.
+/// An unchecked switch rests on surface-strong: the default theme draws its edge in muted ink with a
+/// flat knob, while named themes keep the line edge and the raised knob.
+struct LumenSwitchPalette: Equatable {
+    let track: Color
+    let border: Color
+    let knob: Color
+    let knobShadow: LumenResolvedShadow?
+
+    static func resolve(theme: LumenTheme, isOn: Bool) -> Self {
+        let colors = theme.colors
+        if isOn {
+            return Self(track: colors.brandSolid, border: colors.brandSolid, knob: colors.onBrand, knobShadow: nil)
+        }
+        let defaultTreatment = theme.usesDefaultActionTreatment
+        return Self(track: colors.surfaceStrong,
+                    border: defaultTreatment ? colors.inkMuted : colors.line,
+                    knob: colors.surface,
+                    knobShadow: defaultTreatment ? nil : theme.depthShadow(.sm))
+    }
+}
+
+/// The Lumen switch: a token-colored track drawn by Lumen, so the knob color follows the theme
+/// instead of the system's white knob. The whole row toggles, and assistive technologies get the
+/// native switch through the accessibility representation.
+struct LumenSwitchToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        LumenSwitchToggleBody(configuration: configuration)
+    }
+}
+
+private struct LumenSwitchToggleBody: View {
+    @Environment(\.isEnabled) private var isEnabled
+    let configuration: ToggleStyleConfiguration
+
+    var body: some View {
+        Button { configuration.isOn.toggle() } label: {
+            LumenSwitchRowLayout(spacing: LumenSwitchMetrics.labelSpacing) {
+                configuration.label
+                LumenSwitchTrack(isOn: configuration.isOn)
+            }
+            .frame(minHeight: LumenQuietControlMetrics.hitTarget)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(LumenSwitchButtonStyle())
+        .opacity(isEnabled ? 1 : LumenControlMetrics.disabledOpacity)
+        .accessibilityRepresentation {
+            Toggle(isOn: configuration.$isOn) { configuration.label }
+                .toggleStyle(.switch)
+        }
+    }
+}
+
+/// The row press keeps the switch's own look; the track animates the change instead.
+private struct LumenSwitchButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+    }
+}
+
+/// The decorative track and knob. The knob slides to the trailing edge when checked, so it
+/// mirrors in right-to-left layouts.
+struct LumenSwitchTrack: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.lumenTheme) private var theme
+    let isOn: Bool
+
+    var body: some View {
+        let palette = LumenSwitchPalette.resolve(theme: theme, isOn: isOn)
+        ZStack(alignment: isOn ? .trailing : .leading) {
+            Capsule().fill(palette.track)
+            Capsule().strokeBorder(palette.border, lineWidth: theme.controlBorderWidth)
+            Circle()
+                .fill(palette.knob)
+                .frame(width: LumenSwitchMetrics.knobSize, height: LumenSwitchMetrics.knobSize)
+                .lumenShadow(palette.knobShadow)
+                .padding(.horizontal, LumenSwitchMetrics.knobInset)
+        }
+        .frame(width: LumenSwitchMetrics.trackWidth, height: LumenSwitchMetrics.trackHeight)
+        .animation(reduceMotion ? nil : LumenMotion.bouncySpring.animation, value: isOn)
+        .accessibilityHidden(true)
+    }
+}
+
+/// A label at the leading edge and the switch track at the trailing edge, filling the offered width.
+/// A label hidden with `labelsHidden()` measures nothing, so the row shrinks to the track alone.
+struct LumenSwitchRowLayout: Layout {
+    let spacing: CGFloat
+
+    /// A finite offered width is filled; otherwise the row hugs its label and track.
+    static func rowWidth(proposed: CGFloat?, label: CGFloat, track: CGFloat, spacing: CGFloat) -> CGFloat {
+        guard label > 0 else { return track }
+        if let proposed, proposed.isFinite { return max(proposed, track) }
+        return label + spacing + track
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let track = subviews.last else { return .zero }
+        let trackSize = track.sizeThatFits(.unspecified)
+        guard subviews.count > 1, let label = subviews.first else { return trackSize }
+        let ideal = label.sizeThatFits(.unspecified)
+        let width = Self.rowWidth(proposed: proposal.width, label: ideal.width, track: trackSize.width, spacing: spacing)
+        guard ideal.width > 0 else { return trackSize }
+        let labelSize = label.sizeThatFits(ProposedViewSize(width: max(0, width - spacing - trackSize.width), height: nil))
+        return CGSize(width: width, height: max(labelSize.height, trackSize.height))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let track = subviews.last else { return }
+        let trackSize = track.sizeThatFits(.unspecified)
+        track.place(at: CGPoint(x: bounds.maxX, y: bounds.midY), anchor: .trailing, proposal: ProposedViewSize(trackSize))
+        guard subviews.count > 1, let label = subviews.first else { return }
+        label.place(at: CGPoint(x: bounds.minX, y: bounds.midY), anchor: .leading,
+                    proposal: ProposedViewSize(width: max(0, bounds.width - spacing - trackSize.width), height: nil))
     }
 }
 
@@ -305,12 +434,11 @@ public struct LumenSlider: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: LumenSpacing.sm) {
+        VStack(alignment: .leading, spacing: LumenSpacing.xs) {
             if showsLabel {
                 HStack(alignment: .firstTextBaseline, spacing: LumenSpacing.md) {
                     Text(label)
-                        .font(.callout.weight(.semibold))
-                        .foregroundStyle(theme.colors.ink)
+                        .lumenFieldLabel()
 
                     Spacer(minLength: LumenSpacing.md)
 
@@ -322,10 +450,29 @@ public struct LumenSlider: View {
                 }
             }
 
-            accessibleSlider
-                .labelsHidden()
-                .tint(theme.colors.brandSolid)
+            sliderControl
         }
+    }
+
+    @ViewBuilder
+    private var sliderControl: some View {
+        #if os(iOS)
+        if #available(iOS 17, *) {
+            drawnSlider
+        } else {
+            // Custom keyboard focus requires iOS 17. Retain the native interaction on iOS 16.
+            accessibleSlider.labelsHidden().tint(theme.colors.brand)
+                .frame(minHeight: LumenQuietControlMetrics.hitTarget)
+        }
+        #else
+        drawnSlider
+        #endif
+    }
+
+    private var drawnSlider: some View {
+        // The representation supplies accessibility elements only; the drawn control owns keyboard input.
+        LumenSliderTrack(value: $value, configuration: configuration, onEditingChanged: onEditingChanged)
+            .accessibilityRepresentation { accessibleSlider }
     }
 
     @ViewBuilder
@@ -355,6 +502,273 @@ public struct LumenSlider: View {
                 label: { Text(label) }
             )
         }
+    }
+}
+
+/// Slider geometry and the step-tick rule shared with Compose and React Native: a thin
+/// surface-strong track with a brand segment up to a brand thumb in a surface ring. Steps draw small
+/// ticks on the track itself, only when the slider has 10 or fewer of them.
+enum LumenSliderMetrics {
+    static let trackHeight: CGFloat = 4
+    static let thumbSize: CGFloat = 20
+    /// The surface ring around the brand disc of the thumb.
+    static let thumbRing: CGFloat = 2
+    static let tickSize: CGFloat = 2
+    static let maxTickedIntervals = 10
+    /// Ticks over the brand segment use the surface at this opacity; the rest use muted ink.
+    static let activeTickOpacity = 0.72
+    /// Movement before a drag commits to an axis, so vertical swipes keep scrolling the page.
+    static let dragSlop: CGFloat = 6
+
+    /// The whole steps that fit the span, ignoring floating-point noise such as `0.3 / 0.1`.
+    static func wholeIntervals(span: Double, step: Double) -> Double {
+        let intervals = span / step
+        let nearest = intervals.rounded()
+        return abs(intervals - nearest) <= 1e-9 * max(1, nearest) ? nearest : intervals.rounded(.down)
+    }
+
+    /// Track fractions of every reachable step, both ends included. Continuous sliders and
+    /// sliders with more than `maxTickedIntervals` steps draw none.
+    static func tickFractions(bounds: ClosedRange<Double>, step: Double?) -> [Double] {
+        let span = bounds.upperBound - bounds.lowerBound
+        guard let step, step.isFinite, step > 0, span.isFinite, span > 0 else { return [] }
+        let intervals = wholeIntervals(span: span, step: step)
+        guard intervals >= 1, intervals <= Double(maxTickedIntervals) else { return [] }
+        return (0...Int(intervals)).map { min(1, Double($0) * step / span) }
+    }
+
+    /// The fraction of the track at `value`, clamped to 0...1; an empty span is 0.
+    static func fraction(of value: Double, in bounds: ClosedRange<Double>) -> Double {
+        let span = bounds.upperBound - bounds.lowerBound
+        guard span.isFinite, span > 0, value.isFinite else { return 0 }
+        return min(1, max(0, (value - bounds.lowerBound) / span))
+    }
+
+    /// The value at a track fraction, snapped to the nearest reachable step.
+    static func value(at fraction: Double, in bounds: ClosedRange<Double>, step: Double?) -> Double {
+        let span = bounds.upperBound - bounds.lowerBound
+        guard span.isFinite, span > 0 else { return bounds.lowerBound }
+        let clamped = fraction.isFinite ? min(1, max(0, fraction)) : 0
+        let raw = bounds.lowerBound + clamped * span
+        guard let step, step.isFinite, step > 0 else { return raw }
+        let index = min(((raw - bounds.lowerBound) / step).rounded(), wholeIntervals(span: span, step: step))
+        return min(bounds.upperBound, bounds.lowerBound + index * step)
+    }
+
+    enum KeyboardDirection { case left, right, up, down }
+
+    /// Horizontal arrows follow the displayed track; vertical arrows increase/decrease its value.
+    /// Continuous controls move by one percent of their range, while stepped controls use one step.
+    static func keyboardValue(_ current: Double, in bounds: ClosedRange<Double>, step: Double?,
+                              direction: KeyboardDirection, rightToLeft: Bool) -> Double {
+        let span = bounds.upperBound - bounds.lowerBound
+        guard span.isFinite, span > 0 else { return bounds.lowerBound }
+        let increases = switch direction {
+        case .left: rightToLeft
+        case .right: !rightToLeft
+        case .up: true
+        case .down: false
+        }
+        let delta = step.flatMap { $0.isFinite && $0 > 0 ? $0 / span : nil } ?? 0.01
+        let fraction = fraction(of: current, in: bounds) + (increases ? delta : -delta)
+        return value(at: min(1, max(0, fraction)), in: bounds, step: step)
+    }
+
+    @MainActor
+    static func adjustKeyboardValue(_ value: Binding<Double>, configuration: LumenSliderConfiguration,
+                                    direction: KeyboardDirection, rightToLeft: Bool, enabled: Bool,
+                                    onEditingChanged: (Bool) -> Void) {
+        guard enabled else { return }
+        let next = keyboardValue(value.wrappedValue, in: configuration.bounds, step: configuration.step,
+                                 direction: direction, rightToLeft: rightToLeft)
+        guard next != value.wrappedValue else { return }
+        onEditingChanged(true)
+        value.wrappedValue = next
+        onEditingChanged(false)
+    }
+
+    /// The thumb center for a fraction on a track `width` wide. The thumb travels between its own
+    /// radius from each end, and right-to-left layouts start at the right.
+    static func thumbCenter(fraction: Double, width: CGFloat, rightToLeft: Bool) -> CGFloat {
+        let travel = max(0, width - thumbSize)
+        let shown = rightToLeft ? 1 - fraction : fraction
+        return thumbSize / 2 + travel * CGFloat(shown)
+    }
+
+    /// The fraction under a touch at `x`, the inverse of `thumbCenter`.
+    static func fraction(atX x: CGFloat, width: CGFloat, rightToLeft: Bool) -> Double {
+        let travel = width - thumbSize
+        guard travel > 0, x.isFinite else { return 0 }
+        let shown = min(1, max(0, Double((x - thumbSize / 2) / travel)))
+        return rightToLeft ? 1 - shown : shown
+    }
+
+    enum DragAxis: Equatable { case horizontal, vertical }
+
+    /// The axis a drag has committed to, or nil while it is still within the slop.
+    static func dragAxis(translation: CGSize) -> DragAxis? {
+        let dx = abs(translation.width), dy = abs(translation.height)
+        guard max(dx, dy) >= dragSlop else { return nil }
+        return dx >= dy ? .horizontal : .vertical
+    }
+}
+
+/// The drawn slider: track, brand segment, step ticks and thumb, with a drag that jumps to a tap
+/// and follows horizontal drags. Drawing happens left to right with explicit mirroring.
+private struct LumenSliderTrack: View {
+    @Binding var value: Double
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.layoutDirection) private var layoutDirection
+    @Environment(\.lumenTheme) private var theme
+    @GestureState private var touching = false
+    @FocusState private var focused: Bool
+    @State private var editing = false
+    let configuration: LumenSliderConfiguration
+    let onEditingChanged: (Bool) -> Void
+
+    var body: some View {
+        let rightToLeft = layoutDirection == .rightToLeft
+        let fraction = LumenSliderMetrics.fraction(of: value, in: configuration.bounds)
+        let ticks = LumenSliderMetrics.tickFractions(bounds: configuration.bounds, step: configuration.step)
+        let active = isEnabled ? theme.colors.brand : theme.colors.inkMuted
+        let rest = theme.colors.surfaceStrong
+        let tickRest = theme.colors.inkMuted
+        let tickActive = theme.colors.surface.opacity(LumenSliderMetrics.activeTickOpacity)
+        GeometryReader { proxy in
+            let width = proxy.size.width
+            let midY = proxy.size.height / 2
+            let thumbX = LumenSliderMetrics.thumbCenter(fraction: fraction, width: width, rightToLeft: rightToLeft)
+            ZStack(alignment: .topLeading) {
+                Canvas { context, size in
+                    let height = LumenSliderMetrics.trackHeight
+                    let y = size.height / 2 - height / 2
+                    let track = CGRect(x: 0, y: y, width: size.width, height: height)
+                    context.fill(Capsule().path(in: track), with: .color(rest))
+                    let filled = rightToLeft
+                        ? CGRect(x: thumbX, y: y, width: max(0, size.width - thumbX), height: height)
+                        : CGRect(x: 0, y: y, width: thumbX, height: height)
+                    context.fill(Capsule().path(in: filled), with: .color(active))
+                    for tick in ticks {
+                        let x = LumenSliderMetrics.thumbCenter(fraction: tick, width: size.width, rightToLeft: rightToLeft)
+                        let onActive = tick <= fraction
+                        let dot = CGRect(x: x - LumenSliderMetrics.tickSize / 2, y: size.height / 2 - LumenSliderMetrics.tickSize / 2,
+                                         width: LumenSliderMetrics.tickSize, height: LumenSliderMetrics.tickSize)
+                        context.fill(Circle().path(in: dot), with: .color(onActive ? tickActive : tickRest))
+                    }
+                }
+                Circle()
+                    .fill(theme.colors.surface)
+                    .overlay { Circle().fill(active).padding(LumenSliderMetrics.thumbRing) }
+                    .frame(width: LumenSliderMetrics.thumbSize, height: LumenSliderMetrics.thumbSize)
+                    .lumenShadow(theme.depthShadow(.sm))
+                    .offset(x: thumbX - LumenSliderMetrics.thumbSize / 2, y: midY - LumenSliderMetrics.thumbSize / 2)
+            }
+            .contentShape(Rectangle())
+            .simultaneousGesture(drag(width: width, rightToLeft: rightToLeft))
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .frame(height: LumenQuietControlMetrics.hitTarget)
+        .lumenOnValueChange(of: touching) { active in
+            // A drag the page's scroll view takes over ends without `onEnded`.
+            if !active && editing { editing = false; onEditingChanged(false) }
+        }
+        .modifier(LumenSliderKeyboardModifier(value: $value, focused: $focused, configuration: configuration,
+                                              editing: editing, onEditingChanged: onEditingChanged))
+    }
+
+    private func drag(width: CGFloat, rightToLeft: Bool) -> some Gesture {
+        DragGesture(minimumDistance: 0)
+            .updating($touching) { _, state, _ in state = true }
+            .onChanged { drag in
+                guard isEnabled else { return }
+                if !editing {
+                    guard LumenSliderMetrics.dragAxis(translation: drag.translation) == .horizontal else { return }
+                    focused = true
+                    editing = true
+                    onEditingChanged(true)
+                }
+                update(x: drag.location.x, width: width, rightToLeft: rightToLeft)
+            }
+            .onEnded { drag in
+                guard isEnabled else { return }
+                if editing {
+                    update(x: drag.location.x, width: width, rightToLeft: rightToLeft)
+                    editing = false
+                    onEditingChanged(false)
+                } else if LumenSliderMetrics.dragAxis(translation: drag.translation) == nil {
+                    // A tap moves the thumb to the touched step.
+                    focused = true
+                    onEditingChanged(true)
+                    update(x: drag.location.x, width: width, rightToLeft: rightToLeft)
+                    onEditingChanged(false)
+                }
+            }
+    }
+
+    private func update(x: CGFloat, width: CGFloat, rightToLeft: Bool) {
+        let fraction = LumenSliderMetrics.fraction(atX: x, width: width, rightToLeft: rightToLeft)
+        let next = LumenSliderMetrics.value(at: fraction, in: configuration.bounds, step: configuration.step)
+        if next != value { value = next }
+    }
+}
+
+private struct LumenSliderKeyboardModifier: ViewModifier {
+    @Binding var value: Double
+    var focused: FocusState<Bool>.Binding
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.layoutDirection) private var layoutDirection
+    @Environment(\.lumenTheme) private var theme
+    let configuration: LumenSliderConfiguration
+    let editing: Bool
+    let onEditingChanged: (Bool) -> Void
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(iOS 17, macOS 14, *) {
+            content.focusable(isEnabled, interactions: .edit)
+                .focused(focused)
+                .focusEffectDisabled()
+                .overlay {
+                    if focused.wrappedValue && isEnabled {
+                        RoundedRectangle(cornerRadius: theme.controlRadius)
+                            .strokeBorder(theme.colors.brand, lineWidth: 2)
+                            .allowsHitTesting(false)
+                    }
+                }
+                .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow]) { press in
+                    guard focused.wrappedValue, isEnabled, press.modifiers.isEmpty else { return .ignored }
+                    switch press.key {
+                    case .leftArrow: adjust(.left)
+                    case .rightArrow: adjust(.right)
+                    case .upArrow: adjust(.up)
+                    case .downArrow: adjust(.down)
+                    default: return .ignored
+                    }
+                    return .handled
+                }
+        } else {
+            #if os(macOS)
+            content.focusable(isEnabled).focused(focused)
+                .onMoveCommand { direction in
+                    guard focused.wrappedValue else { return }
+                    switch direction {
+                    case .left: adjust(.left)
+                    case .right: adjust(.right)
+                    case .up: adjust(.up)
+                    case .down: adjust(.down)
+                    @unknown default: break
+                    }
+                }
+            #else
+            content
+            #endif
+        }
+    }
+
+    private func adjust(_ direction: LumenSliderMetrics.KeyboardDirection) {
+        LumenSliderMetrics.adjustKeyboardValue($value, configuration: configuration, direction: direction,
+                                               rightToLeft: layoutDirection == .rightToLeft,
+                                               enabled: isEnabled && !editing, onEditingChanged: onEditingChanged)
     }
 }
 

@@ -1,7 +1,13 @@
 import { expect, test } from 'vitest'
 
 import { getLumenTableCell, type LumenTableCell } from './table-recipes.js'
-import { LumenTreeGridModel, type LumenTreeGridRecord } from './tree-grid-recipes.js'
+import {
+  LumenTreeGridModel,
+  type LumenTreeGridRecord,
+  lumenTreeGridMetrics,
+  resolveLumenTreeGridLabelInset,
+  resolveLumenTreeGridLayout
+} from './tree-grid-recipes.js'
 
 const columns = [{ key: 'status', label: 'Status' }]
 const records: readonly LumenTreeGridRecord[] = [
@@ -120,5 +126,82 @@ test('rejects malformed decoded grid records before extracting nested tree nodes
     if (!(model instanceof LumenTreeGridModel)) throw new Error('Unexpected model')
 
     expect(model.valid).toBe(false)
+  }
+})
+
+test('table tracks give the hierarchy two shares and scroll only when the minimum widths cannot fit', () => {
+  expect(resolveLumenTreeGridLayout(400, 2)).toEqual({
+    cellWidth: 100,
+    hierarchyWidth: 200,
+    scrolls: false,
+    tableWidth: 400
+  })
+  // Data columns keep their minimum; the hierarchy column takes the rest.
+  expect(resolveLumenTreeGridLayout(324, 2)).toEqual({
+    cellWidth: 88,
+    hierarchyWidth: 148,
+    scrolls: false,
+    tableWidth: 324
+  })
+
+  const minimum = lumenTreeGridMetrics.hierarchyMinWidth + 3 * lumenTreeGridMetrics.dataMinWidth
+
+  for (const width of [minimum - 1, 0, -10, Number.NaN, Number.POSITIVE_INFINITY]) {
+    expect(resolveLumenTreeGridLayout(width, 3)).toEqual({
+      cellWidth: lumenTreeGridMetrics.dataMinWidth,
+      hierarchyWidth: lumenTreeGridMetrics.hierarchyMinWidth,
+      scrolls: true,
+      tableWidth: minimum
+    })
+  }
+  expect(resolveLumenTreeGridLayout(200, Number.NaN)).toMatchObject({ hierarchyWidth: 200, scrolls: false })
+})
+
+test('hierarchy labels indent per level behind the disclosure slot and cap deep levels', () => {
+  const { cellPaddingHorizontal, chevronSlot, indent, maxIndentLevels } = lumenTreeGridMetrics
+
+  expect(resolveLumenTreeGridLabelInset(0)).toBe(cellPaddingHorizontal + chevronSlot)
+  expect(resolveLumenTreeGridLabelInset(2)).toBe(cellPaddingHorizontal + 2 * indent + chevronSlot)
+  expect(resolveLumenTreeGridLabelInset(40)).toBe(cellPaddingHorizontal + maxIndentLevels * indent + chevronSlot)
+  expect(resolveLumenTreeGridLabelInset(-3)).toBe(resolveLumenTreeGridLabelInset(0))
+  expect(resolveLumenTreeGridLabelInset(Number.NaN)).toBe(resolveLumenTreeGridLabelInset(0))
+})
+
+test('deep visible rows retain the root label space and all columns share the scroll width', () => {
+  const rootLabelWidth =
+    lumenTreeGridMetrics.hierarchyMinWidth -
+    resolveLumenTreeGridLabelInset(0) -
+    lumenTreeGridMetrics.cellPaddingHorizontal
+
+  for (const depth of [1, 6, 999]) {
+    const layout = resolveLumenTreeGridLayout(320, 2, depth)
+    const labelWidth =
+      layout.hierarchyWidth - resolveLumenTreeGridLabelInset(depth) - lumenTreeGridMetrics.cellPaddingHorizontal
+
+    expect(labelWidth).toBe(rootLabelWidth)
+    expect(layout.cellWidth).toBe(lumenTreeGridMetrics.dataMinWidth)
+    expect(layout.tableWidth).toBe(layout.hierarchyWidth + 2 * layout.cellWidth)
+    expect(layout.scrolls).toBe(true)
+  }
+  expect(resolveLumenTreeGridLayout(415, 2, 6)).toEqual({
+    cellWidth: 88,
+    hierarchyWidth: 240,
+    scrolls: true,
+    tableWidth: 416
+  })
+  expect(resolveLumenTreeGridLayout(440, 2, 6)).toEqual({
+    cellWidth: 100,
+    hierarchyWidth: 240,
+    scrolls: false,
+    tableWidth: 440
+  })
+  expect(resolveLumenTreeGridLayout(800, 2, 6)).toEqual({
+    cellWidth: 200,
+    hierarchyWidth: 400,
+    scrolls: false,
+    tableWidth: 800
+  })
+  for (const depth of [-1, Number.NaN, Number.POSITIVE_INFINITY]) {
+    expect(resolveLumenTreeGridLayout(320, 2, depth)).toEqual(resolveLumenTreeGridLayout(320, 2))
   }
 })

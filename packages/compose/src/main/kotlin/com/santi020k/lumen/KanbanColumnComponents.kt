@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -62,11 +63,7 @@ fun LumenKanbanColumn(
     val status = when { loading -> loadingLabel; error != null -> error; !model.valid -> invalidLabel; else -> null }
     Column(modifier.heightIn(min = 88.dp).onGloballyPositioned { bounds["column:${column.id}"] = it.boundsInRoot() }
         .semantics { contentDescription = column.label }.lumenKanbanColumn(frame), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-        Row(Modifier.padding(horizontal = LumenSpacing.Xs), horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
-            verticalAlignment = Alignment.CenterVertically) {
-            LumenKanbanColumnTitle(column.label, Modifier.weight(1f, fill = false))
-            if (status == null) LumenCountPill(formatCount(column.cards.size, column.capacity))
-        }
+        LumenKanbanColumnHeader(column.label, if (status == null) formatCount(column.cards.size, column.capacity) else null)
         if (status != null) LumenKanbanNote(status, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         else {
             if (column.cards.isEmpty()) LumenKanbanNote(emptyLabel)
@@ -89,10 +86,9 @@ fun LumenKanbanColumn(
                         )
                     }
                 val positions = listOf(index - 1, index + 1).filter { it in column.cards.indices }
-                Column(drag, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
-                    LumenKanbanCardSurface { cardContent(card) }
-                    if (onCardPress != null || positions.isNotEmpty()) {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                val footer: (@Composable () -> Unit)? = if (onCardPress != null || positions.isNotEmpty()) {
+                    {
+                        Row(Modifier.fillMaxWidth().padding(top = LumenSpacing.Xs), verticalAlignment = Alignment.CenterVertically) {
                             if (onCardPress != null) LumenButton(enabled = enabled && !column.disabled && !card.disabled,
                                 onClick = { if (enabled && !column.disabled && !card.disabled) onCardPress(card.id) },
                                 intent = LumenButtonIntent.Quiet, size = LumenControlSize.Sm) { LumenText(formatOpen(card.label)) }
@@ -109,12 +105,17 @@ fun LumenKanbanColumn(
                             }
                         }
                     }
-                }
+                } else null
+                LumenKanbanCardSurface(drag, draggable = movable, footer = footer) { cardContent(card) }
             } }
             if (onAdd != null) {
                 val canAdd = interactive && (column.capacity == null || column.cards.size < column.capacity)
                 LumenButton(enabled = canAdd, onClick = { if (canAdd) onAdd() }, intent = LumenButtonIntent.Quiet,
-                    size = LumenControlSize.Sm) { LumenText(addLabel) }
+                    size = LumenControlSize.Sm) {
+                    LumenIcon(LumenIconName.Plus, size = LumenIconSize.Sm)
+                    Spacer(Modifier.width(6.dp))
+                    LumenText(addLabel)
+                }
             }
         }
     }

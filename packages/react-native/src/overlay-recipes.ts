@@ -66,6 +66,31 @@ export const resolveLumenMenuPosition = ({
 export const resolveLumenScrimColor = (scheme: LumenColorScheme): string =>
   scheme === 'dark' ? 'rgba(0, 0, 0, 0.6)' : 'rgba(17, 17, 24, 0.48)'
 
+export interface LumenFocusRingStyle {
+  outlineColor?: string
+  outlineOffset?: number
+  outlineStyle?: 'solid'
+  outlineWidth: number
+}
+
+/** Web `:focus-visible` controls offset their outline 2px from the edge. */
+const focusRingOffset = 2
+
+/**
+ * The Lumen focus ring for overlay chrome controls (styles.css `:focus-visible`: a 2px brand outline
+ * offset 2px). Without visible focus the outline width is zero, which also removes the browser's default
+ * outline on react-native-web, so a programmatic or pointer focus never draws a foreign ring.
+ */
+export const resolveLumenFocusRingStyle = (theme: LumenTheme, visible: boolean): LumenFocusRingStyle =>
+  visible
+    ? {
+        outlineColor: theme.colors.brand,
+        outlineOffset: focusRingOffset,
+        outlineStyle: 'solid',
+        outlineWidth: lumenControlMetrics.focusRingWidth
+      }
+    : { outlineWidth: 0 }
+
 /**
  * Web dialog headings (styles.css `.ui-dialog-title`): an 18pt semibold title at 1.4 over a 14pt
  * description at 1.55, 6pt apart.

@@ -1,6 +1,8 @@
-import { LumenCheckbox, LumenKanbanBoard, type LumenKanbanColumnData } from '@santi020k/lumen-react-native'
+import { LumenKanbanBoard, type LumenKanbanColumnData } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
+
+import { DemoCheckbox, DemoControls } from './DemoControls'
 
 export const KanbanBoardParityExample = (): ReactElement => {
   const [columns, setColumns] = useState<readonly LumenKanbanColumnData[]>([
@@ -8,11 +10,16 @@ export const KanbanBoardParityExample = (): ReactElement => {
       id: 'todo',
       label: 'To do',
       cards: [
-        { id: 'design', label: 'Design mobile board', meta: 'Design · Due tomorrow' },
-        { id: 'test', label: 'Test keyboard moves', meta: 'Accessibility · 2 checks' }
+        { id: 'design', label: 'Design mobile board', meta: 'Due tomorrow', tag: 'Design' },
+        { id: 'test', label: 'Test keyboard moves', meta: '2 checks', tag: 'Accessibility' }
       ]
     },
-    { id: 'done', label: 'Done (capacity 1)', cards: [], capacity: 1 }
+    {
+      id: 'done',
+      label: 'Done',
+      cards: [{ id: 'docs', label: 'Publish board guide', meta: 'Shipped Monday', tag: 'Docs' }],
+      capacity: 2
+    }
   ])
 
   const [disabled, setDisabled] = useState(false)
@@ -22,12 +29,7 @@ export const KanbanBoardParityExample = (): ReactElement => {
   const [error, setError] = useState(false)
 
   return (
-    <View>
-      <LumenCheckbox label="Disable board" checked={disabled} onCheckedChange={setDisabled} />
-      <LumenCheckbox label="Empty board" checked={empty} onCheckedChange={setEmpty} />
-      <LumenCheckbox label="Read-only board" checked={readOnly} onCheckedChange={setReadOnly} />
-      <LumenCheckbox label="Loading" checked={loading} onCheckedChange={setLoading} />
-      <LumenCheckbox label="Error" checked={error} onCheckedChange={setError} />
+    <View style={{ gap: 16 }}>
       <LumenKanbanBoard
         label="Project board"
         columns={empty ? [] : columns}
@@ -37,6 +39,13 @@ export const KanbanBoardParityExample = (): ReactElement => {
         loading={loading}
         error={error ? 'Board unavailable' : null}
       />
+      <DemoControls>
+        <DemoCheckbox label="Disable board" checked={disabled} onCheckedChange={setDisabled} />
+        <DemoCheckbox label="Empty board" checked={empty} onCheckedChange={setEmpty} />
+        <DemoCheckbox label="Read-only board" checked={readOnly} onCheckedChange={setReadOnly} />
+        <DemoCheckbox label="Loading" checked={loading} onCheckedChange={setLoading} />
+        <DemoCheckbox label="Error" checked={error} onCheckedChange={setError} />
+      </DemoControls>
     </View>
   )
 }

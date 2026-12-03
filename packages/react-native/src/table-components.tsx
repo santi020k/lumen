@@ -19,6 +19,7 @@ import {
   nextLumenTableSort,
   resolveLumenTableCellAlignment,
   resolveLumenTableCellColor,
+  resolveLumenTableRecordColors,
   resolveLumenTableRowAppearance,
   resolveLumenTableSortIndicator,
   sortLumenTableRows,
@@ -81,6 +82,7 @@ const cellLineHeight = 20
 const headerFontSize = 13
 const recordPadding = 16
 const recordFieldMinWidth = 144
+const recordLabelLineHeight = 16
 const sortIconSize = 14
 const sortHitSlop = { bottom: 2, top: 2 }
 
@@ -100,7 +102,10 @@ const headerTextStyle = (theme: LumenTheme, color: string): TextStyle => ({
   ...resolveLumenFontFamilyStyle(theme, Platform.OS)
 })
 
-/** Body cell text. Stacked records keep the natural edge but still use the column's tabular digits. */
+/**
+ * Body cell text. Stacked records keep the natural edge but still use the column's tabular digits, and
+ * read every value in ink under a muted column name.
+ */
 const cellTextStyle = (
   theme: LumenTheme,
   column: LumenTableColumn,
@@ -110,7 +115,7 @@ const cellTextStyle = (
   const { fontVariant, textAlign } = resolveLumenTableCellAlignment(column.align).text
 
   return {
-    color: resolveLumenTableCellColor(theme, columnIndex),
+    color: stacked ? resolveLumenTableRecordColors(theme).value : resolveLumenTableCellColor(theme, columnIndex),
     fontSize: theme.fontSizes.sm,
     lineHeight: cellLineHeight,
     ...(fontVariant ? { fontVariant } : {}),
@@ -200,9 +205,10 @@ const RecordField = ({ column, columnIndex, missingLabel, row }: CellProps): Rea
     >
       <Text
         style={{
-          color: theme.colors.inkSoft,
+          color: resolveLumenTableRecordColors(theme).label,
           fontSize: theme.fontSizes.xs,
-          fontWeight: tableWeight(theme.fontWeights.semibold),
+          fontWeight: tableWeight(theme.fontWeights.medium),
+          lineHeight: recordLabelLineHeight,
           ...resolveLumenFontFamilyStyle(theme, Platform.OS)
         }}
       >

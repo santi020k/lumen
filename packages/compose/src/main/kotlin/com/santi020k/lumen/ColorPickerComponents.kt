@@ -59,7 +59,7 @@ fun LumenColorPicker(
         selection = candidate; selectionSource = encoded; publish(encoded)
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-        LumenText(label)
+        LumenFieldLabel(label)
         if (rgba != null) Box(Modifier.size(64.dp, 44.dp).background(rgba.composeColor(), RoundedCornerShape(LumenRadius.Sm))
             .border(1.dp, theme.colors.line, RoundedCornerShape(LumenRadius.Sm))
             .semantics { contentDescription = "${labels.preview}: $value" })

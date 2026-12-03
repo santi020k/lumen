@@ -7,7 +7,8 @@ import type {
   TextStyle,
   ViewStyle
 } from 'react-native'
-
+import { isLumenDefaultAppearance } from './default-appearance.js'
+import type { LumenBadgeVariant } from './foundation-primitives.js'
 import type {
   LumenBadgeProps,
   LumenButtonIntent,
@@ -236,17 +237,74 @@ const badgeLabelColor = (theme: LumenTheme, tone: Exclude<LumenBadgeTone, 'neutr
   return statusText ?? colors.ink
 }
 
-/** Neutral badges sit on the muted surface with a line edge; tone badges use opaque tone surfaces. */
-export const resolveLumenBadgeColors = (theme: LumenTheme, tone: LumenBadgeTone): LumenBadgeColors => {
+// Native theme colors are opaque hex tokens. Preserve a supplied readable foreground;
+// otherwise choose the higher-contrast black/white ink for a solid semantic fill.
+const readableButtonForeground = (background: string, preferred: string): string => {
+  if (!isHexColor(background)) return preferred
+
+  const luminance = (color: string): number =>
+    [1, 3, 5].reduce((sum, offset, index) => {
+      const channel = hexChannel(color, offset) / 255
+      const linear = channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+
+      return sum + linear * ([0.2126, 0.7152, 0.0722][index] ?? 0)
+    }, 0)
+
+  const fill = luminance(background)
+
+  if (isHexColor(preferred)) {
+    const ink = luminance(preferred)
+
+    if ((Math.max(fill, ink) + 0.05) / (Math.min(fill, ink) + 0.05) >= 4.5) return preferred
+  }
+
+  return (fill + 0.05) / 0.05 >= 1.05 / (fill + 0.05) ? '#000000' : '#FFFFFF'
+}
+
+const solidBadgeColors = (theme: LumenTheme, tone: LumenBadgeTone): LumenBadgeColors => {
   const { colors } = theme
 
   if (tone === 'neutral') {
-    return { backgroundColor: colors.surfaceMuted, borderColor: colors.line, color: colors.inkSoft }
+    return { backgroundColor: colors.brandSolid, borderColor: colors.brandSolid, color: colors.onBrand }
+  }
+
+  const fill = colors[tone]
+
+  if (tone === 'danger') return { backgroundColor: fill, borderColor: fill, color: colors.onDanger }
+
+  const preferred = tone === 'success' ? (theme.appearance?.onSuccess ?? colors.onBrand) : colors.onBrand
+
+  return { backgroundColor: fill, borderColor: fill, color: readableButtonForeground(fill, preferred) }
+}
+
+/**
+ * Soft badges (the default) sit on the muted surface or an opaque tone surface. Solid badges fill
+ * with the brand or tone, like web `.ui-badge--default`; outline badges keep only the edge and label,
+ * like web `.ui-badge--outline`.
+ */
+export const resolveLumenBadgeColors = (
+  theme: LumenTheme,
+  tone: LumenBadgeTone,
+  variant: LumenBadgeVariant = 'soft'
+): LumenBadgeColors => {
+  const { colors } = theme
+
+  if (variant === 'solid') return solidBadgeColors(theme, tone)
+
+  if (tone === 'neutral') {
+    return {
+      backgroundColor: variant === 'outline' ? 'transparent' : colors.surfaceMuted,
+      borderColor: colors.line,
+      color: colors.inkSoft
+    }
   }
 
   const surface = resolveLumenToneSurface(colors, colors[tone], tone === 'accent' ? 'success' : tone)
+  const color = badgeLabelColor(theme, tone)
 
-  return { ...surface, color: badgeLabelColor(theme, tone) }
+  return variant === 'outline'
+    ? { backgroundColor: 'transparent', borderColor: surface.borderColor, color }
+    : { ...surface, color }
 }
 
 /** Card edges sit a step lighter than controls; named depth treatments keep the full-strength line. */
@@ -426,30 +484,6 @@ export const resolveLumenSurfaceColor = (theme: LumenTheme, tone: LumenSurfaceTo
   return theme.colors[tone]
 }
 
-// Native theme colors are opaque hex tokens. Preserve a supplied readable foreground;
-// otherwise choose the higher-contrast black/white ink for a solid semantic fill.
-const readableButtonForeground = (background: string, preferred: string): string => {
-  if (!isHexColor(background)) return preferred
-
-  const luminance = (color: string): number =>
-    [1, 3, 5].reduce((sum, offset, index) => {
-      const channel = hexChannel(color, offset) / 255
-      const linear = channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
-
-      return sum + linear * ([0.2126, 0.7152, 0.0722][index] ?? 0)
-    }, 0)
-
-  const fill = luminance(background)
-
-  if (isHexColor(preferred)) {
-    const ink = luminance(preferred)
-
-    if ((Math.max(fill, ink) + 0.05) / (Math.min(fill, ink) + 0.05) >= 4.5) return preferred
-  }
-
-  return (fill + 0.05) / 0.05 >= 1.05 / (fill + 0.05) ? '#000000' : '#FFFFFF'
-}
-
 export interface LumenButtonColors {
   backgroundColor: string
   borderColor: string
@@ -471,6 +505,15 @@ const resolveLumenButtonToneColors = (
   const foreground = appearance?.statusText ?? mixLumenColors(accent, colors.ink, toneLabelWeight)
 
   if (intent === 'quiet') return { backgroundColor: 'transparent', borderColor: 'transparent', color: foreground }
+
+  // Web `.ui-button--outline` with a tone: surface fill and 55% of the tone mixed into the line.
+  if (intent === 'outline') {
+    return {
+      backgroundColor: colors.surface,
+      borderColor: tintLumenColor(colors.line, accent, toneLabelWeight),
+      color: foreground
+    }
+  }
 
   if (intent === 'secondary') {
     return {
@@ -504,6 +547,11 @@ export const resolveLumenButtonColors = (
 
   if (intent === 'quiet') {
     return { backgroundColor: 'transparent', borderColor: 'transparent', color: colors.inkSoft }
+  }
+
+  // Web `.ui-button--outline`: a surface fill inside the line border with an ink label.
+  if (intent === 'outline') {
+    return { backgroundColor: colors.surface, borderColor: colors.line, color: colors.ink }
   }
 
   // The tinted muted fill carries the secondary action; its edge stays transparent, like web.
@@ -594,20 +642,65 @@ export interface LumenActionAppearance extends LumenButtonColors {
  * full opacity; loading actions keep their palette and dim. Primary actions rest on the small shadow,
  * and offset themes outline every visible action with a hard shadow that settles on press.
  */
+// Default Lumen pressed secondary fill: 12% of the brand mixed into the surface (web hover).
+const secondaryPressedBrandWeight = 0.12
+// Pressed outline actions tint their border with the brand at 48% (web `.ui-button--outline:hover`).
+const outlinePressedBorderAlpha = 0.48
+
+/**
+ * Enabled action colors, including the pressed treatments: default Lumen secondary actions sit on the
+ * brand-soft fill with a brand label (web default `@scope`), and outline actions take a brand border
+ * and label while pressed. Tone variants keep their tonal colors.
+ */
+const resolveLumenEnabledActionColors = (
+  theme: LumenTheme,
+  state: LumenActionState
+): LumenButtonColors & { pressedColors: boolean } => {
+  const base = resolveLumenButtonColors(theme.colors, state.intent, theme.appearance, state.tone)
+  const { colors } = theme
+
+  if (state.tone) return { ...base, pressedColors: false }
+
+  if (state.intent === 'secondary' && isLumenDefaultAppearance(theme)) {
+    return {
+      backgroundColor: state.pressed
+        ? tintLumenColor(colors.surface, colors.brand, secondaryPressedBrandWeight)
+        : colors.brandSoft,
+      borderColor: 'transparent',
+      color: colors.brand,
+      pressedColors: true
+    }
+  }
+
+  if (state.intent === 'outline') {
+    return state.pressed
+      ? {
+          ...base,
+          borderColor: withAlpha(colors.brand, outlinePressedBorderAlpha),
+          color: colors.brand,
+          pressedColors: true
+        }
+      : { ...base, pressedColors: true }
+  }
+
+  return { ...base, pressedColors: false }
+}
+
 export const resolveLumenActionAppearance = (theme: LumenTheme, state: LumenActionState): LumenActionAppearance => {
   const neutral = state.disabled && !state.loading
 
-  const colors = neutral
-    ? resolveLumenDisabledButtonColors(theme.colors, state.intent)
-    : resolveLumenButtonColors(theme.colors, state.intent, theme.appearance, state.tone)
+  const { pressedColors, ...colors } = neutral
+    ? { ...resolveLumenDisabledButtonColors(theme.colors, state.intent), pressedColors: false }
+    : resolveLumenEnabledActionColors(theme, state)
 
   const outlined = theme.appearance?.elevation === 'offset' && state.intent !== 'quiet'
   const raised = !neutral && (outlined ? !state.pressed : state.intent === 'primary')
 
   return {
     ...colors,
-    borderColor: outlined ? theme.colors.line : colors.borderColor,
-    opacity: state.loading ? loadingActionOpacity : resolveLumenButtonOpacity(false, state.pressed),
+    borderColor: outlined && !(pressedColors && state.pressed) ? theme.colors.line : colors.borderColor,
+    // Actions with their own pressed colors skip the press fade, so the label stays at full contrast.
+    opacity: state.loading ? loadingActionOpacity : resolveLumenButtonOpacity(false, state.pressed && !pressedColors),
     shadow: raised ? resolveLumenShadowStyle(theme, 'sm') : {}
   }
 }

@@ -48,10 +48,11 @@ private struct LumenComparisonChart: View {
     let domain: ClosedRange<Double>?
     let heading: String?
     let description: String?
-    let labels: LumenChartLabels
+    let suppliedLabels: LumenChartLabels
     let referenceLabel: String
     let valueLabel: String
     let showData: Bool
+    private var labels: LumenChartLabels { suppliedLabels.resolvingLocale(locale) }
     private func format(_ value: Double?) -> String { value.map(labels.formatValue) ?? labels.notAvailable }
     var body: some View {
         let model = lumenComparisonModel(data, paired: paired, domain: domain)
@@ -111,14 +112,14 @@ private func lumenComparisonTone(_ index: Int) -> LumenChartTone { [.series1, .s
 public struct LumenLollipopChart: View {
     private let content: LumenComparisonChart
     public init(data: [LumenComparisonDatum], label: String, domain: ClosedRange<Double>? = nil, heading: String? = nil, description: String? = nil, labels: LumenChartLabels = .english, valueLabel: String? = nil, showData: Bool = true) {
-        content = LumenComparisonChart(data: data, label: label, paired: false, domain: domain, heading: heading, description: description, labels: labels, referenceLabel: "", valueLabel: valueLabel ?? labels.value, showData: showData)
+        content = LumenComparisonChart(data: data, label: label, paired: false, domain: domain, heading: heading, description: description, suppliedLabels: labels, referenceLabel: "", valueLabel: valueLabel ?? labels.value, showData: showData)
     }
     public var body: some View { content }
 }
 public struct LumenDumbbellChart: View {
     private let content: LumenComparisonChart
     public init(data: [LumenComparisonDatum], label: String, domain: ClosedRange<Double>? = nil, heading: String? = nil, description: String? = nil, labels: LumenChartLabels = .english, referenceLabel: String = "Before", valueLabel: String? = nil, showData: Bool = true) {
-        content = LumenComparisonChart(data: data, label: label, paired: true, domain: domain, heading: heading, description: description, labels: labels, referenceLabel: referenceLabel, valueLabel: valueLabel ?? labels.value, showData: showData)
+        content = LumenComparisonChart(data: data, label: label, paired: true, domain: domain, heading: heading, description: description, suppliedLabels: labels, referenceLabel: referenceLabel, valueLabel: valueLabel ?? labels.value, showData: showData)
     }
     public var body: some View { content }
 }

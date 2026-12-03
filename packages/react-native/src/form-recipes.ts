@@ -1,3 +1,39 @@
+import { isLumenDefaultAppearance } from './default-appearance.js'
+import type { LumenTheme } from './theme.js'
+
+// Web `.ui-switch`: a 2.5rem by 1.4rem track holding a 1rem knob inset 0.16rem from the edge.
+export const lumenSwitchMetrics = { knob: 16, trackHeight: 22, trackWidth: 40 } as const
+
+export interface LumenSwitchColors {
+  knob: string
+  knobShadow: boolean
+  track: string
+  trackBorder: string
+}
+
+/**
+ * Switch colors shared with web `.ui-switch`: the checked track fills with brand-solid and carries an
+ * on-brand knob that stays visible in dark mode. The unchecked track sits on surface-strong; the
+ * default Lumen theme draws its edge in ink-muted with a flat knob, named themes keep the line edge
+ * and the raised knob.
+ */
+export const resolveLumenSwitchColors = (theme: LumenTheme, checked: boolean): LumenSwitchColors => {
+  const { colors } = theme
+
+  if (checked) {
+    return { knob: colors.onBrand, knobShadow: false, track: colors.brandSolid, trackBorder: colors.brandSolid }
+  }
+
+  const defaultAppearance = isLumenDefaultAppearance(theme)
+
+  return {
+    knob: colors.surface,
+    knobShadow: !defaultAppearance,
+    track: colors.surfaceStrong,
+    trackBorder: defaultAppearance ? colors.inkMuted : colors.line
+  }
+}
+
 export interface LumenSearchFieldState {
   showClearAction: boolean
 }

@@ -124,7 +124,7 @@ public struct LumenWaterfallChart: View {
     private let label: String
     private let heading: String?
     private let description: String?
-    private let labels: LumenChartLabels
+    private let suppliedLabels: LumenChartLabels
     private let showData: Bool
     private let valueLabel: String?
 
@@ -133,10 +133,12 @@ public struct LumenWaterfallChart: View {
         self.label = label
         self.heading = heading
         self.description = description
-        self.labels = labels
+        self.suppliedLabels = labels
         self.showData = showData
         self.valueLabel = valueLabel
     }
+
+    private var labels: LumenChartLabels { suppliedLabels.resolvingLocale(locale) }
 
     public var body: some View {
         let model = lumenWaterfallModel(data)
@@ -197,27 +199,28 @@ public struct LumenHistogram: View {
     private let label: String
     private let heading: String?
     private let description: String?
-    private let labels: LumenChartLabels
+    private let suppliedLabels: LumenChartLabels
     private let frequency: LumenHistogramFrequency
     private let tone: LumenChartTone
     private let showData: Bool
-    private let formatBoundary: (Double) -> String
-    private let customFormatBoundary: ((Double) -> String)?
+    private let suppliedFormatBoundary: ((Double) -> String)?
 
     public init(label: String, data: [LumenHistogramBin], heading: String? = nil, description: String? = nil, labels: LumenChartLabels = .english, frequency: LumenHistogramFrequency = .count, tone: LumenChartTone = .series1, showData: Bool = true, formatBoundary: ((Double) -> String)? = nil) {
         self.data = data
         self.label = label
         self.heading = heading
         self.description = description
-        self.labels = labels
+        self.suppliedLabels = labels
         self.frequency = frequency
         self.tone = tone
         self.showData = showData
-        self.formatBoundary = formatBoundary ?? { $0.formatted() }
-        self.customFormatBoundary = formatBoundary
+        self.suppliedFormatBoundary = formatBoundary
     }
 
+    private var labels: LumenChartLabels { suppliedLabels.resolvingLocale(locale) }
+
     public var body: some View {
+        let formatBoundary: (Double) -> String = suppliedFormatBoundary ?? { [locale] in lumenChartNumber($0, locale: locale) }
         let model = lumenHistogramModel(data, frequency: frequency, tone: tone, formatBoundary: formatBoundary)
         let title = frequency == .density ? labels.density : labels.count
         let axis = LumenChartValueAxis(
@@ -228,7 +231,7 @@ public struct LumenHistogram: View {
         )
         // Boundary labels share one rule, as core formats histogram edges with its tick formatter.
         let boundaries = Array(Set(model.marks.flatMap { [$0.start, $0.end] })).sorted()
-        let boundaryLabel = LumenChartAxisScale.tickLabelFormatter(for: boundaries, format: customFormatBoundary, locale: locale)
+        let boundaryLabel = LumenChartAxisScale.tickLabelFormatter(for: boundaries, format: suppliedFormatBoundary, locale: locale)
         LumenChartFrame(label: label, heading: heading, description: description, summary: intervalSummary(model, labels: labels, valueLabel: title)) {
             if model.marks.isEmpty {
                 Text(model.valid ? labels.empty : labels.invalidData).foregroundStyle(theme.colors.inkSoft)

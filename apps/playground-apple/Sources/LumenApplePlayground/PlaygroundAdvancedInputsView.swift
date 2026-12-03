@@ -33,6 +33,7 @@ struct PlaygroundAdvancedInputsView: View {
                     if matches("Number field") { numberField }
                     if matches("Password field") {
                         LumenPasswordField(copy("Example password", "Contraseña de ejemplo"), text: $password,
+                                           description: copy("Use 12 or more characters.", "Usa 12 caracteres o más."),
                                            showLabel: copy("Show password", "Mostrar contraseña"), hideLabel: copy("Hide password", "Ocultar contraseña"),
                                            newPassword: true, readOnly: readOnly)
                     }
@@ -61,9 +62,9 @@ struct PlaygroundAdvancedInputsView: View {
                     if matches("Image comparison") {
                         LumenImageComparison(copy("Compare images", "Comparar imágenes"), value: $comparison,
                                              beforeLabel: copy("Before", "Antes"), afterLabel: copy("After", "Después")) {
-                            Rectangle().fill(.gray.gradient).overlay { PlaygroundSampleArtwork(icon: .mountain) }
+                            PlaygroundLandscapeArt(scene: .dusk, muted: true)
                         } after: {
-                            Rectangle().fill(.blue.gradient).overlay { PlaygroundSampleArtwork(icon: .mountainSnow) }
+                            PlaygroundLandscapeArt(scene: .dusk)
                         }
                         .disabled(readOnly)
                     }

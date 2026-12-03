@@ -1,6 +1,24 @@
 import SwiftUI
 import LumenUI
 struct CalendarParityExample: View {
+    @Environment(\.locale) private var locale
+    @Environment(\.timeZone) private var timeZone
+
+    private var selectedDateLabel: String {
+        guard let day else { return String(localized: "None", locale: locale) }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        guard let date = calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day, hour: 12)) else {
+            return day.key
+        }
+        let formatter = DateFormatter()
+        formatter.calendar = calendar
+        formatter.locale = locale
+        formatter.timeZone = timeZone
+        formatter.dateStyle = .long
+        return formatter.string(from: date)
+    }
+
     @State private var month = LumenCalendarDay(year: 2026, month: 3, day: 1)
     @State private var day = LumenCalendarDay(year: 2026, month: 3, day: 8)
     @State private var readOnly = false
@@ -17,7 +35,7 @@ struct CalendarParityExample: View {
                     min: LumenCalendarDay(year: 2026, month: 3, day: 5), max: LumenCalendarDay(year: 2026, month: 4, day: 20),
                     readOnly: readOnly, loading: loading, error: error ? "Calendar unavailable" : nil)
             }
-            LumenText(.verbatim("Selected: \(day?.key ?? "None")"))
+            LumenText(.verbatim("Selected: \(selectedDateLabel)"), variant: .caption, tone: .muted)
         }
     }
 }

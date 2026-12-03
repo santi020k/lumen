@@ -36,7 +36,8 @@ a native sheet. Demo effects respect the system motion preference and a local re
 sheet presentation follows the operating system. Components combines
 search and category filters with compact grouped rows. Open a row to mount its interactive detail;
 Back to catalog retains the search, category, scroll position, and originating control focus.
-Normal details isolate the selected control; embedded captures retain their composed fixtures.
+Details and embedded component previews isolate the selected control; category embeds keep the
+composed section.
 Exact component links still open directly. Settings includes nine themes, a locally themed Harbor sheet, system/light/dark appearance, live accessibility context, runtime
 localization, app details, privacy, and resources.
 
@@ -152,6 +153,11 @@ repository root:
 ```bash
 pnpm playground:react-native:capture
 ```
+
+Each capture uses a 390pt phone viewport at 2x and grows to fit tall examples. Pass an output
+directory first, then `--components=button,badge` to capture a subset or `--scheme=dark` for the
+dark appearance. Image, avatar and media demos paint their art from the active theme's brand and
+accent colors (`src/demo-art.ts`) instead of loading photos.
 
 Use the gallery search before capturing a native simulator or device so one component family fills
 the viewport. Native captures retain platform rendering and system sheets that Expo Web cannot

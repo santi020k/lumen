@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import type { LayoutChangeEvent } from 'react-native'
 
 /** Recompute geometry at container size instead of shrinking text or hiding points offscreen. */
@@ -18,4 +18,24 @@ export const useLumenChartLayout = (): {
     },
     width
   }
+}
+
+const isChartIdCharacter = (character: string): boolean =>
+  (character >= 'a' && character <= 'z') ||
+  (character >= 'A' && character <= 'Z') ||
+  (character >= '0' && character <= '9') ||
+  character === '-' ||
+  character === '_'
+
+/**
+ * A document-unique SVG id for chart gradients. React ids contain characters that are not valid in
+ * an SVG `url(#…)` reference on the web renderer, so only letters, digits, `-` and `_` are kept.
+ */
+export const useLumenChartId = (prefix: string): string => {
+  const id = useId()
+  let safe = ''
+
+  for (const character of id) if (isChartIdCharacter(character)) safe += character
+
+  return `${prefix}-${safe}`
 }

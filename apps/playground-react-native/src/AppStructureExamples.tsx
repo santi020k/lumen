@@ -57,8 +57,9 @@ export const EntranceExample = (): ReactElement => {
         </LumenEntrance>
       ))}
       <LumenButton
-        intent="secondary"
+        intent="quiet"
         size="sm"
+        style={{ alignSelf: 'flex-start' }}
         onPress={() => {
           setGeneration(previous => previous + 1)
         }}
@@ -76,7 +77,8 @@ export const AdaptiveModalExample = ({ initiallyVisible }: { initiallyVisible: b
   return (
     <View testID="component-adaptive-modal">
       <LumenButton
-        intent="secondary"
+        intent="outline"
+        style={{ alignSelf: 'flex-start' }}
         onPress={() => {
           setVisible(true)
         }}

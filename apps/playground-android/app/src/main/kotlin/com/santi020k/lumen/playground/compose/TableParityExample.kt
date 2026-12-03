@@ -27,17 +27,18 @@ internal fun TableParityExample() {
         LumenTableRow("engineering", if (spanish) "Registro de ingeniería" else "Engineering record", mapOf(
             "description" to LumenTableCell(if (spanish) "Verificación de etiquetas extensas y contenido sin truncar." else
                 "Verification of long labels and content without truncation."), "status" to LumenTableCell(if (spanish) "Pendiente" else "Pending"))))
-    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-        LumenButton(onClick = { spanish = !spanish }) { LumenText("English / Español") }
-        LumenButton(onClick = { scroll = !scroll }) { LumenText(if (spanish) (if (scroll) "Desplazamiento" else "Registros") else (if (scroll) "Scroll" else "Records")) }
-        LumenButton(onClick = { empty = !empty }) { LumenText(if (spanish) "Vacío" else "Empty") }
-        LumenButton(onClick = { invalid = !invalid }) { LumenText(if (spanish) "Datos inválidos" else "Invalid data") }
-        LumenButton(onClick = { empty = false; invalid = false; scroll = false }) { LumenText(if (spanish) "Restaurar" else "Restore") }
+    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
         LumenTable(if (spanish) "Registros de ejemplo" else "Example records", columns,
             if (invalid) rows + rows.first() else if (empty) emptyList() else rows,
             layout = if (scroll) LumenTableLayout.Scroll else LumenTableLayout.Records,
             emptyLabel = if (spanish) "Sin registros" else "No records",
             invalidLabel = if (spanish) "Identidades de registros inválidas" else "Invalid record identities",
             missingLabel = if (spanish) "Faltante" else "Missing")
+        PlaygroundTestControls(if (spanish) "Controles de prueba" else "Test controls") {
+            LumenCheckbox("Español", spanish, { spanish = it })
+            LumenCheckbox(if (spanish) "Tabla horizontal" else "Horizontal table", scroll, { scroll = it })
+            LumenCheckbox(if (spanish) "Vacío" else "Empty", empty, { empty = it })
+            LumenCheckbox(if (spanish) "Datos inválidos" else "Invalid data", invalid, { invalid = it })
+        }
     }
 }

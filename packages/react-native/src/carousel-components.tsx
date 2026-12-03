@@ -18,6 +18,7 @@ import { useLumenRadioKeyboard } from './radio-keyboard.js'
 import { LumenChevronLeftIconGraphic } from './static-icons/chevron-left.generated.js'
 import { LumenChevronRightIconGraphic } from './static-icons/chevron-right.generated.js'
 import { useLumenTheme } from './theme-context.js'
+import { lumenControlMetrics } from './tokens.generated.js'
 
 export interface LumenCarouselLabels {
   previous: string
@@ -39,6 +40,13 @@ export interface LumenCarouselProps extends Omit<ViewProps, 'children'> {
   status?: 'ready' | 'loading' | 'error'
   labels?: Partial<LumenCarouselLabels>
 }
+
+// Each indicator keeps a 44pt target around a compact dot; the current slide stretches into a pill.
+const carouselDotTarget = 44
+const carouselDotSize = 8
+const carouselActiveDotWidth = 20
+// Web `.ui-carousel footer` spaces its actions 0.375rem apart.
+const carouselActionGap = 6
 
 const defaults: LumenCarouselLabels = {
   previous: 'Previous slide',
@@ -151,63 +159,76 @@ export const LumenCarousel = ({
               </View>
             ))}
           </ScrollView>
-          <View style={{ flexDirection: 'row', gap: theme.spacing.xs }}>
-            <LumenStaticIconButton
-              icon={rtl ? LumenChevronRightIconGraphic : LumenChevronLeftIconGraphic}
-              label={text.previous}
-              disabled={disabled || index === 0}
-              onPress={() => {
-                navigate(index - 1)
-              }}
-            />
-            <LumenStaticIconButton
-              icon={rtl ? LumenChevronLeftIconGraphic : LumenChevronRightIconGraphic}
-              label={text.next}
-              disabled={disabled || index === slides.length - 1}
-              onPress={() => {
-                navigate(index + 1)
-              }}
-            />
-          </View>
-          <View
-            accessibilityRole="radiogroup"
-            accessibilityLabel={label}
-            style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.xs }}
-          >
-            {slides.map((slide, slideIndex) => (
-              <Pressable
-                key={slide.id}
-                ref={instance => {
-                  radioKeys.setRef(slideIndex, instance)
-                }}
-                onKeyDown={event => {
-                  radioKeys.onKeyDown(slideIndex, event)
-                }}
-                accessibilityRole="radio"
-                accessibilityLabel={text.position(slide, slideIndex, slides.length)}
-                aria-checked={slideIndex === index}
-                aria-selected={slideIndex === index}
-                aria-disabled={disabled}
-                accessibilityState={{ checked: slideIndex === index, selected: slideIndex === index, disabled }}
-                disabled={disabled}
+          {/* Web carousel footer: outline previous and next actions at the end of the row. The slide
+              indicators stay a keyboard radio group, drawn as compact dots with full touch targets. */}
+          <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.spacing.sm }}>
+            <View
+              accessibilityRole="radiogroup"
+              accessibilityLabel={label}
+              style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', minWidth: 0 }}
+            >
+              {slides.map((slide, slideIndex) => {
+                const current = slideIndex === index
+
+                return (
+                  <Pressable
+                    key={slide.id}
+                    ref={instance => {
+                      radioKeys.setRef(slideIndex, instance)
+                    }}
+                    onKeyDown={event => {
+                      radioKeys.onKeyDown(slideIndex, event)
+                    }}
+                    accessibilityRole="radio"
+                    accessibilityLabel={text.position(slide, slideIndex, slides.length)}
+                    aria-checked={current}
+                    aria-selected={current}
+                    aria-disabled={disabled}
+                    accessibilityState={{ checked: current, selected: current, disabled }}
+                    disabled={disabled}
+                    onPress={() => {
+                      navigate(slideIndex)
+                    }}
+                    style={{
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      minHeight: carouselDotTarget,
+                      minWidth: carouselDotTarget,
+                      opacity: disabled ? lumenControlMetrics.disabledOpacity : 1
+                    }}
+                  >
+                    <View
+                      style={{
+                        backgroundColor: current ? theme.colors.brand : theme.colors.line,
+                        borderRadius: theme.radii.full,
+                        height: carouselDotSize,
+                        width: current ? carouselActiveDotWidth : carouselDotSize
+                      }}
+                    />
+                  </Pressable>
+                )
+              })}
+            </View>
+            <View style={{ flexDirection: 'row', gap: carouselActionGap }}>
+              <LumenStaticIconButton
+                icon={rtl ? LumenChevronRightIconGraphic : LumenChevronLeftIconGraphic}
+                intent="outline"
+                label={text.previous}
+                disabled={disabled || index === 0}
                 onPress={() => {
-                  navigate(slideIndex)
+                  navigate(index - 1)
                 }}
-                style={{
-                  minHeight: 44,
-                  minWidth: 44,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  borderRadius: theme.radii.sm,
-                  borderWidth: 1,
-                  borderColor: theme.colors.line,
-                  backgroundColor: slideIndex === index ? theme.colors.brandSoft : theme.colors.surface,
-                  opacity: disabled ? 0.5 : 1
+              />
+              <LumenStaticIconButton
+                icon={rtl ? LumenChevronLeftIconGraphic : LumenChevronRightIconGraphic}
+                intent="outline"
+                label={text.next}
+                disabled={disabled || index === slides.length - 1}
+                onPress={() => {
+                  navigate(index + 1)
                 }}
-              >
-                <LumenText>{slideIndex + 1}</LumenText>
-              </Pressable>
-            ))}
+              />
+            </View>
           </View>
         </>
       ) : (

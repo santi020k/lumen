@@ -37,7 +37,7 @@ public struct LumenTreeSelect: View {
     private var selection: String { model.selectionLabel(value, placeholder: placeholder, unknownLabel: unknownSelectionLabel) }
     public var body: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-            LumenText(.verbatim(label))
+            Text(verbatim: label).lumenFieldLabel()
             if loading || error != nil || !model.valid { LumenText(.verbatim(selection)) }
             if loading { LumenText(.verbatim(loadingLabel)) }
             else if let error { LumenText(.verbatim(error)) }

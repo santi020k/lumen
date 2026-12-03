@@ -10,6 +10,7 @@ import {
   LumenSpinner
 } from './foundation-primitives.js'
 import type { LumenViewRef } from './native-ref-types.js'
+import { useLumenPressedContent } from './pressed-content.js'
 import {
   resolveLumenActionAppearance,
   resolveLumenControlBorderWidth,
@@ -114,6 +115,8 @@ export const LumenStaticIconButton = ({
   intent = 'quiet',
   label,
   loading = false,
+  onPressIn,
+  onPressOut,
   ref,
   size = 'md',
   strokeWidth = 2,
@@ -124,13 +127,17 @@ export const LumenStaticIconButton = ({
   const theme = useLumenTheme()
   const isDisabled = disabled || loading
   const action = { disabled, intent, loading, tone }
-  const colors = resolveLumenActionAppearance(theme, { ...action, pressed: false })
+  // The glyph follows the press so an outline action's icon turns brand with its border.
+  const press = useLumenPressedContent(onPressIn, onPressOut, isDisabled)
+  const colors = resolveLumenActionAppearance(theme, { ...action, pressed: press.pressed })
   const metrics = resolveLumenIconButtonSize(size)
 
   return (
     <Pressable
       ref={ref}
       {...props}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}
       {...iconButtonAccessibility(props['aria-busy'], accessibilityState, isDisabled, loading)}
       accessibilityLabel={label}
       accessibilityRole="button"

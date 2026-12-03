@@ -27,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -48,6 +49,10 @@ data class LumenSearchFieldState(val showClearAction: Boolean) {
         )
     }
 }
+
+/** The unchecked switch edge: muted ink on the default theme, as the web v6 switch; else the line. */
+internal fun lumenSwitchUncheckedBorder(colors: LumenColorPalette, defaultTheme: Boolean): Color =
+    if (defaultTheme) colors.inkMuted else colors.line
 
 @Composable
 fun LumenToggle(
@@ -101,7 +106,7 @@ fun LumenToggle(
                 checkedTrackColor = colors.brandSolid,
                 uncheckedThumbColor = colors.surface,
                 uncheckedTrackColor = colors.surfaceStrong,
-                uncheckedBorderColor = colors.line
+                uncheckedBorderColor = lumenSwitchUncheckedBorder(colors, defaultTheme = LocalLumenNamedTheme.current == null)
             )
         )
     }
@@ -253,11 +258,7 @@ private fun LumenDateFieldLayout(
         },
         verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
     ) {
-        Text(
-            text = label,
-            color = colors.ink,
-            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
-        )
+        LumenFieldLabel(label)
         LumenFieldTrigger(
             text = value,
             trailingIcon = LumenIconName.Calendar,

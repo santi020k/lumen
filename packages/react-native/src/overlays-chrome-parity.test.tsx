@@ -493,6 +493,7 @@ describe('schedule and agenda chrome', () => {
           }
         ]}
         label="Schedule"
+        locale="en-US"
         onEventPress={vi.fn()}
         onSelectedDayChange={vi.fn()}
         selectedDay={{ day: 8, month: 3, year: 2026 }}
@@ -501,7 +502,7 @@ describe('schedule and agenda chrome', () => {
     const event = one(
       root,
       instance =>
-        instance.type === 'Pressable' && read(instance, 'accessibilityLabel') === '2026-03-08, 10:00 – 11:00, Review'
+        instance.type === 'Pressable' && read(instance, 'accessibilityLabel') === 'Sun, Mar 8, 10:00 – 11:00, Review'
     )
     const panel = one(root, instance => instance.type === 'View' && read(instance, 'accessibilityLabel') === 'Schedule')
 
@@ -546,7 +547,11 @@ describe('kanban chrome', () => {
     expect(resolveLumenKanbanCardChrome(dark)).toEqual({
       card: { gap: 8, paddingHorizontal: 14, paddingVertical: 12 },
       controls: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -13 },
+      // The drag handle sits in the title row's end corner, bleeding only into the card padding.
+      grip: { flexShrink: 0, marginEnd: -13, marginVertical: -12 },
+      header: { alignItems: 'flex-start', flexDirection: 'row', gap: 8 },
       meta: { color: dark.colors.inkMuted, fontSize: 12, lineHeight: 18 },
+      tag: { alignSelf: 'flex-start' },
       title: { color: dark.colors.ink, fontSize: 14, fontWeight: '500', lineHeight: 20 }
     })
   })

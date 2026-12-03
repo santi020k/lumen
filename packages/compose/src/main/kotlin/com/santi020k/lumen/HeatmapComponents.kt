@@ -165,12 +165,37 @@ private fun LumenHeatmapLegend(model: LumenHeatmapModel, scale: LumenHeatmapColo
     val values = if (diverging) listOf(model.domain.start, model.domain.endInclusive, model.midpoint) else listOf(model.domain.start, model.domain.endInclusive)
     val description = "${labels.start}: ${labels.formatValue(model.domain.start)}, ${labels.end}: ${labels.formatValue(model.domain.endInclusive)}" +
         if (diverging) ", ${labels.value}: ${labels.formatValue(model.midpoint)}" else ""
-    Canvas(Modifier.fillMaxWidth().height(if (diverging) 60.dp else 40.dp).clearAndSetSemantics { contentDescription = description }) {
+    Canvas(Modifier.fillMaxWidth().height(40.dp).clearAndSetSemantics { contentDescription = description }) {
         drawRoundRect(Brush.horizontalGradient(*stops), size = Size(size.width, 8.dp.toPx()), cornerRadius = CornerRadius(4.dp.toPx()))
-        values.forEachIndexed { index, value ->
-            val text = measurer.measure(labels.formatValue(value), style)
-            val x = when (index) { 0 -> 0f; 1 -> size.width - text.size.width; else -> size.width * ratio - text.size.width / 2 }
-            drawText(text, topLeft = Offset(x.coerceIn(0f, max(0f, size.width - text.size.width)), (if (index == 2) 36.dp else 12.dp).toPx()))
+        // Every label shares one baseline under the scale; the midpoint sits under its gradient stop.
+        val texts = values.map { measurer.measure(labels.formatValue(it), style) }
+        val positions = lumenHeatmapLegendLabelPositions(
+            texts.map { it.size.width.toFloat() }, size.width, ratio, 8.dp.toPx()
+        )
+        texts.forEachIndexed { index, text ->
+            val x = positions.getOrNull(index) ?: return@forEachIndexed
+            drawText(text, topLeft = Offset(x, 12.dp.toPx()))
         }
     }
+}
+
+/**
+ * Left edges of the legend labels on one row: start at the left, end at the right and, for a
+ * diverging scale, the midpoint centered under [midpointRatio]. The midpoint label is dropped
+ * (null) when it would come within [gap] of either end label.
+ */
+internal fun lumenHeatmapLegendLabelPositions(
+    widths: List<Float>,
+    totalWidth: Float,
+    midpointRatio: Float,
+    gap: Float
+): List<Float?> {
+    val start = 0f
+    val end = max(0f, totalWidth - (widths.getOrNull(1) ?: 0f))
+    val positions = mutableListOf<Float?>(start, end)
+    val midWidth = widths.getOrNull(2) ?: return positions.take(widths.size)
+    val mid = (totalWidth * midpointRatio - midWidth / 2).coerceIn(0f, max(0f, totalWidth - midWidth))
+    val clear = mid >= start + widths[0] + gap && mid + midWidth + gap <= end
+    positions += if (clear) mid else null
+    return positions
 }

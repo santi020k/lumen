@@ -58,7 +58,7 @@ fun LumenCascader(
     }
     LaunchedEffect(enabled) { if (!enabled) open = false }
     Column(modifier.semantics { contentDescription = label }, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-        LumenText(label)
+        LumenFieldLabel(label)
         if (status != null) {
             // Status replaces the trigger, so no stale action stays reachable.
             LumenText(selectionLabel, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
@@ -67,7 +67,7 @@ fun LumenCascader(
             val expanded = lumenCascaderPanelVisible(open, enabled)
             LumenFieldTrigger(
                 text = selectionLabel,
-                trailingIcon = LumenIconName.ChevronsUpDown,
+                trailingIcon = LumenIconName.ChevronDown,
                 placeholder = selectedPath.isEmpty(),
                 expanded = expanded,
                 enabled = enabled,

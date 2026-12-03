@@ -1,6 +1,7 @@
 package com.santi020k.lumen
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -206,7 +207,7 @@ class ChartComponentsTest {
         )
         val datum = LumenChartDatum("aug", LumenChartX.Number(1.0), 98.0, size = 64.0)
 
-        assertEquals("1.0, Quality: 98.0, Size: 64.0", lumenChartDataLabel(series, datum, includeSize = true))
+        assertEquals("1, Quality: 98, Size: 64", lumenChartDataLabel(series, datum, includeSize = true))
     }
 
     @Test
@@ -227,7 +228,7 @@ class ChartComponentsTest {
 
         assertEquals(listOf("valid", "negative-size", "large"), available.single().data.map(LumenChartDatum::id))
         assertEquals(listOf(1.0, 2.0), lumenScatterSizeValues(available))
-        assertTrue(lumenScatterSummary(series).contains("Values range from 1.0 to 3.0"))
+        assertTrue(lumenScatterSummary(series).contains("Values range from 1 to 3"))
         assertTrue(
             lumenChartDataLabel(series.single(), series.single().data[2], includeSize = true)
                 .endsWith("Size: Not available")
@@ -269,5 +270,37 @@ class ChartComponentsTest {
         assertEquals(listOf(21.0, 0.0, 0.0, -11.0, 0.0, 0.0), stacked)
         assertEquals(LumenChartDomain(-20.0, 30.0), lumenChartAxisDomain(stacked))
         assertEquals(LumenChartDomain(-10.0, 15.0), lumenChartAxisDomain(lumenBarDomainValues(series, LumenBarChartLayout.Grouped)))
+    }
+
+    @Test
+    fun laterLineSeriesTakeTheWebDashesAndTheFirstStaysSolid() {
+        assertEquals(null, lumenChartLineDash(LumenChartTone.Series1))
+        assertEquals(listOf(8f, 5f), lumenChartLineDash(LumenChartTone.Series2))
+        assertEquals(listOf(3f, 4f), lumenChartLineDash(LumenChartTone.Series3))
+        assertEquals(listOf(10f, 4f, 2f, 4f), lumenChartLineDash(LumenChartTone.Series4))
+        assertEquals(listOf(2f, 5f), lumenChartLineDash(LumenChartTone.Series8))
+        assertEquals(null, lumenChartLineDash(LumenChartTone.Brand))
+    }
+
+    @Test
+    fun legendsAppearOnlyForTwoOrMoreSeriesAndComboOverlaysFollowTheBars() {
+        val theme = LumenThemeValues.preset(LumenThemePreset.Default, false)
+        fun series(id: String, mark: LumenComboMark) = LumenChartSeries(id, id.uppercase(), emptyList(), mark = mark)
+
+        assertFalse(lumenChartShowsLegend(lumenSeriesLegendItems(theme, listOf(series("a", LumenComboMark.Line)))))
+        assertTrue(lumenChartShowsLegend(lumenSeriesLegendItems(theme, listOf(series("a", LumenComboMark.Line), series("b", LumenComboMark.Line)))))
+
+        val combo = lumenComboLegendItems(theme, listOf(series("line", LumenComboMark.Line), series("bar", LumenComboMark.Bar)))
+        assertEquals(listOf("LINE", "BAR"), combo.map(LumenChartLegendItem::label))
+        // The bar takes the first series color; the overlay line takes the second, as drawn.
+        assertEquals(theme.chartColors.series2, combo[0].color)
+        assertEquals(theme.chartColors.series1, combo[1].color)
+    }
+
+    @Test
+    fun numericCoordinatesAndRangeRowsUseTheChartValueFormat() {
+        assertEquals(lumenFormatChartValue(1_200.0), LumenChartX.Number(1_200.0).label)
+        assertEquals("2", LumenChartX.Number(2.0).label)
+        assertEquals("0.25", LumenChartX.Number(0.25).label)
     }
 }

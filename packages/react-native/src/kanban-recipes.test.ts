@@ -101,3 +101,29 @@ test('rejects decoded columns and cards before constructing or moving', () => {
     expect(model.moving('a', 'b', 0)).toBeNull()
   }
 })
+
+test('card tags are optional strings that survive moves, and malformed tags invalidate the data', () => {
+  const tagged: readonly LumenKanbanColumnData[] = [
+    {
+      id: 'todo',
+      label: 'To do',
+      cards: [
+        { id: 'a', label: 'A', tag: 'Docs' },
+        { id: 'b', label: 'B' }
+      ]
+    }
+  ]
+  const model = new LumenKanbanModel(tagged)
+
+  expect(model.valid).toBe(true)
+  expect(model.moving('a', 'todo', 1)?.[0]?.cards).toEqual([
+    { id: 'b', label: 'B' },
+    { id: 'a', label: 'A', tag: 'Docs' }
+  ])
+
+  // Decoded data can carry a non-string tag even though the type forbids it.
+  const card = Object.defineProperty({ id: 'a', label: 'A' }, 'tag', { enumerable: true, value: 7 })
+  const malformed = new LumenKanbanModel([{ id: 'todo', label: 'To do', cards: [card] }])
+
+  expect(malformed.valid).toBe(false)
+})

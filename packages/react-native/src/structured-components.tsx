@@ -36,6 +36,7 @@ import {
   resolveLumenStatusBarIconName
 } from './structured-recipes.js'
 import { useLumenTheme } from './theme-context.js'
+import { lumenControlHeights } from './tokens.generated.js'
 
 export interface LumenEmptyStateProps extends ViewProps {
   actions?: ReactNode
@@ -254,6 +255,9 @@ export const LumenErrorState = ({
   )
 }
 
+// Web `.ui-item` pads 0.65rem vertically; native rounds that to 10pt.
+const listRowPaddingVertical = 10
+
 export interface LumenListRowProps extends ViewProps {
   children: ReactNode
   leading?: ReactNode
@@ -271,6 +275,8 @@ export const LumenListRow = ({
 }: LumenListRowProps): ReactElement => {
   const theme = useLumenTheme()
 
+  // Web `.ui-item`: a compact, transparent row (about 10×12 padding, 12pt gap) with a centered leading
+  // icon or avatar; native keeps the 44pt minimum height for a comfortable touch row.
   return (
     <View
       ref={ref}
@@ -278,16 +284,20 @@ export const LumenListRow = ({
       style={[
         {
           alignItems: 'center',
+          backgroundColor: 'transparent',
+          borderRadius: theme.radii.md,
           flexDirection: 'row',
           gap: theme.spacing.md,
-          minHeight: 56,
-          paddingHorizontal: theme.spacing.lg,
-          paddingVertical: theme.spacing.md
+          minHeight: lumenControlHeights.md,
+          paddingHorizontal: theme.spacing.md,
+          paddingVertical: listRowPaddingVertical
         },
         style
       ]}
     >
-      {leading ? <View>{leading}</View> : null}
+      {leading ? (
+        <View style={{ alignItems: 'center', flexShrink: 0, justifyContent: 'center' }}>{leading}</View>
+      ) : null}
       <View style={{ flex: 1, minWidth: 0 }}>{children}</View>
       {trailing ? <View style={{ flexShrink: 1, maxWidth: '45%' }}>{trailing}</View> : null}
     </View>

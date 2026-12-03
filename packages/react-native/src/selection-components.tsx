@@ -28,6 +28,7 @@ import {
   resolveLumenTabAppearance
 } from './selection-recipes.js'
 import { LumenCheckIconGraphic } from './static-icons/check.generated.js'
+import { LumenMinusIconGraphic } from './static-icons/minus.generated.js'
 import { useLumenTheme } from './theme-context.js'
 
 // Web checkboxes are a 1rem box; native draws an 18pt box inside the 44pt row target.
@@ -55,6 +56,11 @@ export interface LumenCheckboxProps extends Omit<PressableProps, 'children' | 'd
   checked: boolean
   description?: string
   disabled?: boolean
+  /**
+   * Shows a mixed state, such as a parent of partly selected rows, with a minus mark. Pressing an
+   * indeterminate checkbox requests `true`, like web. Defaults to `false`.
+   */
+  indeterminate?: boolean
   label: string
   onCheckedChange: (checked: boolean) => void
   ref?: LumenViewRef
@@ -64,6 +70,7 @@ export const LumenCheckbox = ({
   checked,
   description,
   disabled = false,
+  indeterminate = false,
   label,
   onCheckedChange,
   onKeyDown,
@@ -73,6 +80,9 @@ export const LumenCheckbox = ({
 }: LumenCheckboxProps): ReactElement => {
   const theme = useLumenTheme()
   const state = resolveLumenSelectionState(checked, disabled)
+  const ariaChecked = indeterminate ? 'mixed' : checked
+  const nextChecked = indeterminate || !checked
+  const marked = indeterminate || checked
 
   return (
     <Pressable
@@ -82,9 +92,9 @@ export const LumenCheckbox = ({
       // An explicit native label hides the visible description, so it is announced as the hint, like LumenToggle.
       accessibilityHint={props.accessibilityHint ?? description}
       accessibilityLabel={props.accessibilityLabel ?? label}
-      aria-checked={checked}
+      aria-checked={ariaChecked}
       aria-disabled={disabled}
-      accessibilityState={{ checked, disabled }}
+      accessibilityState={{ checked: ariaChecked, disabled }}
       disabled={disabled}
       onKeyDown={event => {
         onKeyDown?.(event)
@@ -97,10 +107,10 @@ export const LumenCheckbox = ({
 
         const repeated = 'repeat' in event.nativeEvent && event.nativeEvent.repeat === true
 
-        if (!disabled && !repeated) onCheckedChange(!checked)
+        if (!disabled && !repeated) onCheckedChange(nextChecked)
       }}
       onPress={() => {
-        if (!disabled) onCheckedChange(!checked)
+        if (!disabled) onCheckedChange(nextChecked)
       }}
       style={pressState => [
         {
@@ -121,20 +131,21 @@ export const LumenCheckbox = ({
             importantForAccessibility="no-hide-descendants"
             style={{
               alignItems: 'center',
-              ...resolveLumenCheckboxBox(theme, checked),
+              ...resolveLumenCheckboxBox(theme, marked),
               borderRadius: Math.min(4, theme.radii.sm),
               borderWidth: resolveLumenControlBorderWidth(theme),
               height: checkboxBoxSize,
               justifyContent: 'center',
               marginTop: (checkboxLabelLineHeight - checkboxBoxSize) / 2,
-              opacity: resolveLumenButtonOpacity(disabled, pressed),
+              // The row already carries the disabled fade; the box only adds press feedback.
+              opacity: resolveLumenButtonOpacity(false, pressed),
               width: checkboxBoxSize
             }}
           >
-            {checked ? (
+            {marked ? (
               <LumenGlyphIcon
                 color={theme.colors.onBrand}
-                icon={LumenCheckIconGraphic}
+                icon={indeterminate ? LumenMinusIconGraphic : LumenCheckIconGraphic}
                 size={checkboxCheckSize}
                 strokeWidth={3}
               />
@@ -415,7 +426,11 @@ export const LumenSegmentedControl = ({
                   alignItems: 'center',
                   backgroundColor: appearance.backgroundColor,
                   borderRadius: Math.max(0, theme.radii.sm - 2),
-                  flex: 1,
+                  // Segments start from their label width, like web's inline segments, then share the
+                  // remaining track, so a longer label is not truncated to keep equal widths.
+                  flexBasis: 'auto',
+                  flexGrow: 1,
+                  flexShrink: 1,
                   justifyContent: 'center',
                   opacity: state.disabled ? lumenSegmentDisabledOpacity : resolveLumenButtonOpacity(false, pressed),
                   paddingHorizontal: 14,

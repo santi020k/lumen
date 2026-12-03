@@ -64,7 +64,7 @@ public struct LumenBulletChart: View {
     private let domain: ClosedRange<Double>?
     private let heading: String?
     private let description: String?
-    private let labels: LumenChartLabels
+    private let suppliedLabels: LumenChartLabels
     private let targetLabel: String
     private let valueLabel: String
     private let tone: LumenChartTone
@@ -78,12 +78,14 @@ public struct LumenBulletChart: View {
         self.domain = domain
         self.heading = heading
         self.description = description
-        self.labels = labels
+        self.suppliedLabels = labels
         self.targetLabel = targetLabel
         self.valueLabel = valueLabel ?? labels.value
         self.tone = tone
         self.showData = showData
     }
+
+    private var labels: LumenChartLabels { suppliedLabels.resolvingLocale(locale) }
 
     public var body: some View {
         let model = lumenBulletModel(value: value, target: target, ranges: ranges, domain: domain)
@@ -147,13 +149,15 @@ public struct LumenBulletChart: View {
     }
 
     private func plot(_ model: LumenBulletModel) -> some View {
+        let trackRadius = theme.surfaceRadius(.sm)
         let tickLabel = LumenChartAxisScale.tickLabelFormatter(for: model.ticks, format: labels.customFormatValue, locale: locale)
 
         return VStack(spacing: LumenSpacing.md) {
             Canvas { context, size in
                 let top = 6.0
                 let height = 40.0
-                let track = Path(roundedRect: CGRect(x: 0, y: top, width: size.width, height: height), cornerRadius: height / 2, style: .continuous)
+                // A softly rounded track, the web's small radius, never a capsule.
+                let track = Path(roundedRect: CGRect(x: 0, y: top, width: size.width, height: height), cornerRadius: trackRadius, style: .continuous)
                 context.fill(track, with: .color(theme.colors.surfaceMuted))
                 // Bands and the value bar stay inside the rounded track.
                 var plot = context

@@ -5,6 +5,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
@@ -49,6 +51,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -99,7 +102,7 @@ fun LumenFieldGroup(
                 Modifier
             },
             color = colors.ink,
-            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
+            style = lumenFieldLabelStyle()
         )
         if (description != null) {
             Text(description, color = colors.inkMuted, style = MaterialTheme.typography.bodySmall)
@@ -182,7 +185,14 @@ fun LumenChip(
             horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Xs),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(label, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold))
+            // A chip label stays on one line at its intrinsic width, as the web tag's nowrap label.
+            Text(
+                label,
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
+            )
             if (onRemove != null) LumenChipRemoveButton(removeLabel, enabled, onRemove)
         }
     }
@@ -335,6 +345,12 @@ fun <T> LumenPicker(
     }
 }
 
+/**
+ * A labeled slider with a thin strong-surface track, a brand active segment and a brand thumb, as
+ * the web range input with a brand accent. Step ticks show on the track only when there are ten
+ * or fewer intervals.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LumenSlider(
     label: String,
@@ -346,18 +362,33 @@ fun LumenSlider(
     valueLabel: String = value.toString(),
     enabled: Boolean = true
 ) {
+    val interaction = remember { MutableInteractionSource() }
+    val stepCount = steps.coerceAtLeast(0)
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(label)
-            Text(valueLabel, color = LocalLumenTheme.current.colors.inkMuted)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            LumenFieldLabel(label, modifier = Modifier.weight(1f, fill = false))
+            Text(
+                valueLabel,
+                color = LocalLumenTheme.current.colors.inkMuted,
+                style = lumenTextStyle(14.sp, lineHeight = 19.6.sp).copy(fontFeatureSettings = "tnum")
+            )
         }
         Slider(
             value = value.coerceIn(valueRange.start, valueRange.endInclusive),
             onValueChange = onValueChange,
             enabled = enabled,
             valueRange = valueRange,
-            steps = steps.coerceAtLeast(0),
-            modifier = Modifier.semantics { stateDescription = valueLabel }
+            steps = stepCount,
+            interactionSource = interaction,
+            modifier = Modifier.semantics { stateDescription = valueLabel },
+            thumb = { LumenSliderThumb(enabled) },
+            track = { state ->
+                LumenSliderTrack(0f, lumenSliderFraction(state.value, state.valueRange), stepCount, enabled)
+            }
         )
     }
 }

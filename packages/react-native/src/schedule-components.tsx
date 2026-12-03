@@ -10,6 +10,7 @@ import {
 } from './agenda-recipes.js'
 import {
   addLumenCalendarDays,
+  formatLumenCalendarDayLabel,
   isLumenCalendarDay,
   type LumenCalendarDay,
   lumenCalendarDayKey
@@ -52,6 +53,9 @@ export interface LumenScheduleProps extends Pick<ViewProps, 'style' | 'testID'> 
   previousDayLabel?: string
   nextDayLabel?: string
   allDayLabel?: string
+  /** Locale for the default day headings, such as "Tue, Jul 14". Defaults to the runtime locale. */
+  locale?: string
+  /** Formats each day heading; overrides the localized default. */
   formatDay?: (day: LumenCalendarDay) => string
   formatTime?: (minute: number) => string
 }
@@ -140,7 +144,7 @@ export const LumenSchedule = (input: LumenScheduleProps): ReactElement => {
     dayCount: 7,
     startHour: 8,
     endHour: 18,
-    formatDay: lumenCalendarDayKey,
+    formatDay: (day: LumenCalendarDay): string => formatLumenCalendarDayLabel(day, 'short', input.locale),
     formatTime: formatLumenAgendaMinute,
     emptyLabel: 'No events in this time range',
     allDayLabel: 'All day',

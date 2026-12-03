@@ -18,7 +18,8 @@ import {
   resolveLumenShadowStyle,
   resolveLumenSurfaceColor,
   resolveLumenTextColor,
-  resolveLumenToneSurface
+  resolveLumenToneSurface,
+  withLumenAlpha
 } from './recipes.js'
 import { createLumenTheme, lumenDarkTheme, lumenLightTheme } from './theme.js'
 import { luminousTheme } from './themes/luminous.js'
@@ -306,6 +307,88 @@ describe('Lumen React Native primitive recipes', () => {
     expect(resolveLumenButtonColors(colors, 'success').color).toBe(expected)
   })
 
+  it('draws outline actions on the surface inside the line and tints them with the brand while pressed', () => {
+    for (const theme of [lumenLightTheme, lumenDarkTheme]) {
+      const { colors } = theme
+      const outline = { disabled: false, intent: 'outline', loading: false, pressed: false } as const
+
+      expect(resolveLumenButtonColors(colors, 'outline')).toEqual({
+        backgroundColor: colors.surface,
+        borderColor: colors.line,
+        color: colors.ink
+      })
+      expect(resolveLumenActionAppearance(theme, outline)).toMatchObject({
+        backgroundColor: colors.surface,
+        borderColor: colors.line,
+        color: colors.ink,
+        opacity: 1,
+        shadow: {}
+      })
+      // Pressed: the border takes the brand at 48% and the label turns brand, without the press fade.
+      expect(resolveLumenActionAppearance(theme, { ...outline, pressed: true })).toMatchObject({
+        backgroundColor: colors.surface,
+        borderColor: withLumenAlpha(colors.brand, 0.48),
+        color: colors.brand,
+        opacity: 1
+      })
+      expect(resolveLumenActionAppearance(theme, { ...outline, disabled: true })).toMatchObject(
+        resolveLumenDisabledButtonColors(colors, 'outline')
+      )
+    }
+
+    const { colors } = lumenLightTheme
+
+    // Tone outline actions mix 55% of the tone into the line and label, like web tone outlines.
+    expect(resolveLumenButtonColors(colors, 'outline', undefined, 'danger')).toEqual({
+      backgroundColor: colors.surface,
+      borderColor: mixLumenColors(colors.danger, colors.line, 0.55),
+      color: mixLumenColors(colors.danger, colors.ink, 0.55)
+    })
+  })
+
+  it('gives default Lumen secondary actions the brand-soft fill and keeps named themes on their fill', () => {
+    const secondary = { disabled: false, intent: 'secondary', loading: false, pressed: false } as const
+
+    for (const theme of [lumenLightTheme, lumenDarkTheme]) {
+      const { colors } = theme
+
+      expect(resolveLumenActionAppearance(theme, secondary)).toMatchObject({
+        backgroundColor: colors.brandSoft,
+        borderColor: 'transparent',
+        color: colors.brand,
+        opacity: 1
+      })
+      expect(resolveLumenActionAppearance(theme, { ...secondary, pressed: true })).toMatchObject({
+        backgroundColor: mixLumenColors(colors.brand, colors.surface, 0.12),
+        color: colors.brand,
+        opacity: 1
+      })
+      // Loading keeps the palette and dims; tone and disabled actions keep their own colors.
+      expect(resolveLumenActionAppearance(theme, { ...secondary, disabled: true, loading: true })).toMatchObject({
+        backgroundColor: colors.brandSoft,
+        opacity: 0.8
+      })
+      expect(resolveLumenActionAppearance(theme, { ...secondary, tone: 'danger' })).toMatchObject(
+        resolveLumenButtonColors(colors, 'secondary', theme.appearance, 'danger')
+      )
+      expect(resolveLumenActionAppearance(theme, { ...secondary, disabled: true })).toMatchObject(
+        resolveLumenDisabledButtonColors(colors, 'secondary')
+      )
+    }
+
+    for (const theme of [
+      createLumenTheme('light', { definition: luminousTheme }),
+      createLumenTheme('dark', { definition: studioTheme }),
+      createLumenTheme('light', { preset: 'glass' })
+    ]) {
+      expect(resolveLumenActionAppearance(theme, secondary)).toMatchObject({
+        backgroundColor: theme.colors.surfaceMuted,
+        color: theme.colors.ink
+      })
+      expect(resolveLumenActionAppearance(theme, { ...secondary, pressed: true }).opacity).toBe(0.84)
+    }
+  })
+
   it('repaints disabled actions with a neutral palette at full opacity', () => {
     const { colors } = lumenLightTheme
     const neutral = { backgroundColor: colors.surfaceMuted, borderColor: colors.line, color: colors.inkMuted }
@@ -385,6 +468,49 @@ describe('Lumen React Native primitive recipes', () => {
     const branded = createLumenTheme('light', { appearance: { statusText: '#111111' } })
 
     expect(resolveLumenBadgeColors(branded, 'warning').color).toBe('#111111')
+  })
+
+  it('adds solid and outline badge variants while soft stays the default look', () => {
+    const { colors } = lumenLightTheme
+
+    for (const tone of ['neutral', 'accent', 'danger', 'success', 'warning'] as const) {
+      expect(resolveLumenBadgeColors(lumenLightTheme, tone, 'soft')).toEqual(
+        resolveLumenBadgeColors(lumenLightTheme, tone)
+      )
+    }
+
+    // Web `.ui-badge--default` fills with brand-solid and an on-brand label.
+    expect(resolveLumenBadgeColors(lumenLightTheme, 'neutral', 'solid')).toEqual({
+      backgroundColor: colors.brandSolid,
+      borderColor: colors.brandSolid,
+      color: colors.onBrand
+    })
+    expect(resolveLumenBadgeColors(lumenLightTheme, 'danger', 'solid')).toEqual({
+      backgroundColor: colors.danger,
+      borderColor: colors.danger,
+      color: colors.onDanger
+    })
+    expect(resolveLumenBadgeColors(lumenLightTheme, 'success', 'solid')).toMatchObject({
+      backgroundColor: colors.success,
+      color: resolveLumenButtonColors(colors, 'success').color
+    })
+    // Solid tone fills keep the on-brand label while it reaches 4.5:1, in both schemes.
+    expect(resolveLumenBadgeColors(lumenLightTheme, 'warning', 'solid').color).toBe(colors.onBrand)
+    expect(resolveLumenBadgeColors(lumenDarkTheme, 'warning', 'solid').color).toBe(lumenDarkTheme.colors.onBrand)
+
+    // Web `.ui-badge--outline` keeps only the edge and the label.
+    expect(resolveLumenBadgeColors(lumenLightTheme, 'neutral', 'outline')).toEqual({
+      backgroundColor: 'transparent',
+      borderColor: colors.line,
+      color: colors.inkSoft
+    })
+    const softDanger = resolveLumenBadgeColors(lumenLightTheme, 'danger')
+
+    expect(resolveLumenBadgeColors(lumenLightTheme, 'danger', 'outline')).toEqual({
+      backgroundColor: 'transparent',
+      borderColor: softDanger.borderColor,
+      color: softDanger.color
+    })
   })
 
   it('maps content and surfaces without platform-specific color literals', () => {

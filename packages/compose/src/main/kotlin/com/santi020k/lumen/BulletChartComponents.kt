@@ -2,16 +2,25 @@
 package com.santi020k.lumen
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.LastBaseline
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
@@ -20,8 +29,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -76,22 +90,35 @@ fun LumenBulletChart(
         if (!model.valid) {
             Text(labels.invalidData, color = theme.colors.inkSoft)
         } else {
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-                Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
-                    Text(valueLabel, color = theme.colors.inkSoft, style = MaterialTheme.typography.labelMedium)
+            // The actual value and the target key share the big number's last baseline, as on the web.
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Lg),
+            ) {
+                Column(Modifier.weight(1f).alignBy(LastBaseline), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
+                    Text(valueLabel, color = theme.colors.inkSoft, style = lumenTextStyle(12.sp))
                     Text(actual, color = theme.colors.ink, style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"), fontWeight = FontWeight.Bold)
                 }
-                Text("$targetLabel: ${labels.formatValue(target)}", color = theme.colors.inkSoft, style = MaterialTheme.typography.bodyMedium)
-            }
-            LumenBulletPlot(model, value, target, tone, labels)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Lg), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-                model.ranges.forEach { band ->
-                    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
-                        Text(band.range.label, color = theme.colors.ink, style = MaterialTheme.typography.labelMedium)
-                        Text("${labels.formatValue(band.start)}–${labels.formatValue(band.range.end)}", color = theme.colors.inkSoft, style = MaterialTheme.typography.labelSmall)
-                    }
+                Row(
+                    Modifier.alignBy(LastBaseline),
+                    horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(Modifier.size(LumenBulletTargetKeyWidth, 16.dp).background(theme.colors.ink, RoundedCornerShape(1.dp)))
+                    Text(
+                        buildAnnotatedString {
+                            withStyle(SpanStyle(color = theme.colors.inkSoft)) { append(targetLabel) }
+                            append(" ")
+                            withStyle(SpanStyle(color = theme.colors.ink, fontWeight = FontWeight(LumenTypography.SemiboldWeight))) {
+                                append(labels.formatValue(target))
+                            }
+                        },
+                        style = lumenTextStyle(14.sp).copy(fontFeatureSettings = "tnum")
+                    )
                 }
             }
+            LumenBulletPlot(model, value, target, tone, labels)
+            LumenBulletRangeLabels(model, labels)
             if (showData) LumenStructuredChartDataList(listOf(
                 LumenStructuredChartDataRow("actual", "$valueLabel: $actual"),
                 LumenStructuredChartDataRow("target", "$targetLabel: ${labels.formatValue(target)}")
@@ -99,6 +126,38 @@ fun LumenBulletChart(
         }
     }
 }
+
+/** The web target key: a 3 dp ink rule beside the target label. */
+internal val LumenBulletTargetKeyWidth = 3.dp
+
+/** The rule above a range label mixes the range tone (or soft ink) 25% into the surface, as on the web. */
+internal fun lumenBulletRangeRuleColor(theme: LumenThemeValues, tone: LumenChartTone?): Color =
+    lumenColorMix(tone?.let(theme::chartColor) ?: theme.colors.inkSoft, theme.colors.surface, 0.25f)
+
+/** Range labels in equal columns, each under a 3 dp rule, as web `.ui-bullet-chart__ranges`. */
+@Composable
+private fun LumenBulletRangeLabels(model: LumenBulletModel, labels: LumenChartLabels) {
+    val theme = LocalLumenTheme.current
+    val item: @Composable (LumenBulletBand, Modifier) -> Unit = { band, modifier ->
+        Column(modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
+            Box(Modifier.fillMaxWidth().height(3.dp).background(lumenBulletRangeRuleColor(theme, band.range.tone), RoundedCornerShape(1.dp)))
+            Text(band.range.label, color = theme.colors.ink, style = lumenTextStyle(12.sp, LumenTypography.SemiboldWeight), modifier = Modifier.padding(top = LumenSpacing.Xs))
+            Text("${labels.formatValue(band.start)}–${labels.formatValue(band.range.end)}", color = theme.colors.inkSoft, style = lumenTextStyle(12.sp).copy(fontFeatureSettings = "tnum"))
+        }
+    }
+    if (model.ranges.size <= LumenBulletRangeColumns) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Lg)) {
+            model.ranges.forEach { band -> item(band, Modifier.weight(1f)) }
+        }
+    } else {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Lg), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
+            model.ranges.forEach { band -> item(band, Modifier.width(96.dp)) }
+        }
+    }
+}
+
+/** Up to four ranges share the row in equal columns; more wrap. */
+internal const val LumenBulletRangeColumns = 4
 
 /**
  * A qualitative band fill. Bands without a tone step from `surfaceStrong` to `line` like the web's
@@ -122,8 +181,9 @@ private fun LumenBulletPlot(model: LumenBulletModel, value: Double?, target: Dou
             val top = 6.dp.toPx()
             val height = 40.dp.toPx()
             val separator = 1.dp.toPx()
+            // The web track keeps the small radius rather than a capsule.
             val track = Path().apply {
-                addRoundRect(RoundRect(0f, top, size.width, top + height, CornerRadius(height / 2)))
+                addRoundRect(RoundRect(0f, top, size.width, top + height, CornerRadius(LumenRadius.Sm.toPx())))
             }
             // The rounded track clips its bands and the value bar, so nothing squares off its ends.
             clipPath(track) {

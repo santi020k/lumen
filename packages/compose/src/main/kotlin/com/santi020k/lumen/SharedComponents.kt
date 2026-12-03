@@ -4,7 +4,9 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -141,30 +143,60 @@ internal data class LumenAlertPalette(
     val foreground: Color
 )
 
-/** Tones mix into the surface so an alert stays opaque; text keeps ink in every variant. */
+/**
+ * Tones mix into the surface so an alert stays opaque; text keeps ink in every variant. Inline tone
+ * alerts drop the border, as on the web: the tint alone marks the block, one step stronger than a
+ * floating toast's (9% danger and success, 12% warning).
+ */
 internal fun lumenAlertPalette(
     colors: LumenColorPalette,
     variant: LumenAlertVariant
 ): LumenAlertPalette {
-    val tone = when (variant) {
+    val (tone, mix) = when (variant) {
         LumenAlertVariant.Default -> return LumenAlertPalette(colors.surface, colors.line, colors.ink)
-        LumenAlertVariant.Destructive -> LumenMetricTone.Danger
-        LumenAlertVariant.Success -> LumenMetricTone.Success
-        LumenAlertVariant.Warning -> LumenMetricTone.Warning
+        LumenAlertVariant.Destructive -> colors.danger to LumenAlertToneFillMix
+        LumenAlertVariant.Success -> colors.success to LumenAlertToneFillMix
+        LumenAlertVariant.Warning -> colors.warning to LumenAlertWarningFillMix
     }
-    val surface = lumenToneSurface(colors, tone)
 
-    return LumenAlertPalette(surface.background, surface.border, colors.ink)
+    return LumenAlertPalette(lumenColorMix(tone, colors.surface, mix), Color.Transparent, colors.ink)
+}
+
+/** The share of danger or success in an inline alert's fill, as on the web. */
+internal const val LumenAlertToneFillMix = 0.09f
+
+/** The share of warning in an inline alert's fill, as on the web. */
+internal const val LumenAlertWarningFillMix = 0.12f
+
+/** The leading status icon for each alert tone. */
+internal fun lumenAlertIconName(variant: LumenAlertVariant): LumenIconName = when (variant) {
+    LumenAlertVariant.Default -> LumenIconName.Info
+    LumenAlertVariant.Destructive -> LumenIconName.CircleExclamationPoint
+    LumenAlertVariant.Success -> LumenIconName.CircleCheck
+    LumenAlertVariant.Warning -> LumenIconName.TriangleExclamationPoint
+}
+
+/** The alert icon color: brand for a neutral alert, else the tone. */
+internal fun lumenAlertIconColor(colors: LumenColorPalette, variant: LumenAlertVariant): Color = when (variant) {
+    LumenAlertVariant.Default -> colors.brand
+    LumenAlertVariant.Destructive -> colors.danger
+    LumenAlertVariant.Success -> colors.success
+    LumenAlertVariant.Warning -> colors.warning
 }
 
 /** A neutral alert floats at the small depth; tone alerts sit flat in the page. */
 internal fun lumenAlertShadowLevel(variant: LumenAlertVariant): LumenShadowLevel? =
     if (variant == LumenAlertVariant.Default) LumenShadowLevel.Sm else null
 
+/**
+ * An inline message. A leading [icon] in the tone color sits in its own column beside the content,
+ * as the web alert with a first-child icon; pass `null` to hide it.
+ */
 @Composable
 fun LumenAlert(
     modifier: Modifier = Modifier,
     variant: LumenAlertVariant = LumenAlertVariant.Default,
+    icon: LumenIconName? = lumenAlertIconName(variant),
     content: @Composable () -> Unit
 ) {
     val theme = LocalLumenTheme.current
@@ -180,10 +212,22 @@ fun LumenAlert(
         shape = shape,
         border = androidx.compose.foundation.BorderStroke(borderWidth, palette.border)
     ) {
-        Box(
-            modifier = Modifier.padding(horizontal = LumenSpacing.Lg, vertical = LumenSpacing.Md)
+        Row(
+            modifier = Modifier.padding(horizontal = LumenSpacing.Lg, vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md),
+            verticalAlignment = Alignment.Top
         ) {
-            content()
+            if (icon != null) {
+                LumenIcon(
+                    name = icon,
+                    contentDescription = null,
+                    modifier = Modifier.padding(top = 1.dp),
+                    tint = lumenAlertIconColor(theme.colors, variant)
+                )
+            }
+            Box(modifier = Modifier.weight(1f)) {
+                content()
+            }
         }
     }
 }

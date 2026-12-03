@@ -28,17 +28,28 @@ struct TourParityExample: View {
     var body: some View {
         LumenTour("Example tour", steps: steps, anchors: anchors, open: $open, index: $index,
             onFinish: { step in message = "Completed \(step.title)"; open = false; triggerFocused = true }, onDismiss: { triggerFocused = true },
-            readOnly: readOnly, loading: loading, error: error ? "Tour unavailable" : nil, formatProgress: { "Step \($0 + 1) of \($1)" }) {
-            VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-                LumenCheckbox("Read only", isChecked: $readOnly)
-                LumenCheckbox("Loading", isChecked: $loading)
-                LumenCheckbox("Error", isChecked: $error)
-                LumenButton(action: { index = 0; open = true }) { LumenText(.verbatim("Start tour")) }.accessibilityFocused($triggerFocused)
-                LumenButton(action: { preview.toggle() }) { LumenText(.verbatim(preview ? "Preview enabled" : "Preview disabled")) }.exampleTourAnchor("preview")
-                LumenButton(action: { message = "Local example saved" }) { LumenText(.verbatim("Save example")) }.exampleTourAnchor("save")
-                LumenText(.verbatim(message))
-                Spacer(minLength: 120)
-            }.padding(LumenSpacing.sm).frame(maxWidth: .infinity, minHeight: 520, alignment: .topLeading)
+            readOnly: readOnly, loading: loading, error: error ? "Tour unavailable" : nil, previousLabel: "Back",
+            formatProgress: { "Step \($0 + 1) of \($1)" }) {
+            VStack(alignment: .leading, spacing: LumenSpacing.md) {
+                LumenButton(.verbatim("Start tour"), action: { index = 0; open = true }).accessibilityFocused($triggerFocused)
+                FlowLayout {
+                    LumenButton(.verbatim(preview ? "Preview enabled" : "Preview disabled"), intent: .outline,
+                                action: { preview.toggle() }).exampleTourAnchor("preview")
+                    LumenButton(.verbatim("Save example"), intent: .outline,
+                                action: { message = "Local example saved" }).exampleTourAnchor("save")
+                }
+                LumenText(.verbatim(message), variant: .caption, tone: .muted)
+                VStack(alignment: .leading, spacing: 0) {
+                    LumenCheckbox("Read only", isChecked: $readOnly)
+                    LumenCheckbox("Loading", isChecked: $loading)
+                    LumenCheckbox("Error", isChecked: $error)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            #if os(macOS)
+            // macOS draws the tour over this content, so it keeps room for the popover.
+            .frame(minHeight: 520, alignment: .topLeading)
+            #endif
         }.coordinateSpace(name: "tour-example").onPreferenceChange(TourExampleAnchorKey.self) { frames in
             anchors = frames.mapValues { .init(x: Double($0.minX), y: Double($0.minY), width: Double($0.width), height: Double($0.height)) }
         }

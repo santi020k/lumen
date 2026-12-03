@@ -24,12 +24,12 @@ struct TimelineParityExample: View {
     }
     var body: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-            LumenButton("English / Español") { spanish.toggle() }
-            LumenButton(spanish ? "Marcador personalizado" : "Custom marker") { custom.toggle() }
-            LumenButton(spanish ? "Invertir orden" : "Reverse order") { reverse.toggle() }
-            LumenButton(spanish ? "Vacío" : "Empty") { empty.toggle() }
-            LumenButton(spanish ? "Deshabilitar acciones" : "Disable actions") { disabled.toggle() }
-            LumenButton(spanish ? "Restaurar" : "Restore") { empty = false; reverse = false; custom = false; disabled = false; selected = "" }
+            LumenCheckbox("Español", isChecked: $spanish)
+            LumenCheckbox(spanish ? "Marcador personalizado" : "Custom marker", isChecked: $custom)
+            LumenCheckbox(spanish ? "Invertir orden" : "Reverse order", isChecked: $reverse)
+            LumenCheckbox(spanish ? "Vacío" : "Empty", isChecked: $empty)
+            LumenCheckbox(spanish ? "Deshabilitar acciones" : "Disable actions", isChecked: $disabled)
+            LumenButton(spanish ? "Restaurar" : "Restore", intent: .quiet) { empty = false; reverse = false; custom = false; disabled = false; selected = "" }
             LumenTimeline(spanish ? "Cronología de ejemplo" : "Example timeline") {
                 ForEach(events) { event in
                     if custom {
@@ -45,9 +45,10 @@ struct TimelineParityExample: View {
     }
     private func content(_ event: TimelineExampleEvent) -> some View {
         VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-            LumenText(.verbatim(event.time + " " + event.title), variant: .title)
-            Text(event.detail)
-            LumenButton(disabled: disabled, action: { selected = event.id }) { Text((spanish ? "Ver detalles " : "View details ") + event.time) }
+            LumenText(.verbatim(event.title), variant: .label)
+            LumenText(.verbatim(event.time), variant: .caption, tone: .muted)
+            LumenText(.verbatim(event.detail), tone: .soft)
+            LumenButton(intent: .quiet, disabled: disabled, action: { selected = event.id }) { Text((spanish ? "Ver detalles " : "View details ") + event.time) }
         }
     }
 }

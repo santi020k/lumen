@@ -9,7 +9,8 @@ import { nativeComponentDocs } from '../../docs/src/data/native-components.ts'
 const scriptDirectory = dirname(fileURLToPath(import.meta.url))
 const repositoryRoot = resolve(scriptDirectory, '../../..')
 
-const outputDirectory = resolve(process.argv[2] ?? join(repositoryRoot, 'test-results/react-native-components'))
+const outputArgument = process.argv.slice(2).find(argument => !argument.startsWith('--'))
+const outputDirectory = resolve(outputArgument ?? join(repositoryRoot, 'test-results/react-native-components'))
 
 const focusedCaptureSlugs = [
   'range-slider',
@@ -54,10 +55,12 @@ const phoneExampleSlugs = [
   'qr-code'
 ]
 const baseURL = process.env.LUMEN_REACT_NATIVE_URL ?? 'http://127.0.0.1:8081/'
-const requested = process.argv
-  .find(argument => argument.startsWith('--components='))
-  ?.slice('--components='.length)
-  .split(',')
+const readOption = name => process.argv.find(argument => argument.startsWith(`--${name}=`))?.slice(`--${name}=`.length)
+const requested = readOption('components')?.split(',')
+// `--scheme=dark` captures the dark appearance; the default follows the light capture baseline.
+const scheme = readOption('scheme') ?? 'light'
+
+if (!['dark', 'light'].includes(scheme)) throw new Error('Use --scheme=light or --scheme=dark')
 const available = nativeComponentDocs.filter(component => component.implementations['react-native'])
 
 if (requested?.some(slug => !available.some(component => component.slug === slug)))
@@ -73,7 +76,7 @@ const browser = await chromium.launch(channel ? { channel } : {})
 // Every capture uses the same phone viewport at 2x, so the docs show React Native at the size people
 // use it and its posters match the iOS and Android captures.
 const phoneViewport = { height: 900, width: 390 }
-const page = await browser.newPage({ deviceScaleFactor: 2, viewport: phoneViewport })
+const page = await browser.newPage({ colorScheme: scheme, deviceScaleFactor: 2, viewport: phoneViewport })
 
 try {
   for (const component of components) {
@@ -86,6 +89,8 @@ try {
     url.searchParams.set('component', component.name)
 
     url.searchParams.set('embed', 'true')
+
+    url.searchParams.set('scheme', scheme)
 
     await page.goto(url.href, { waitUntil: 'load' })
 
@@ -146,6 +151,18 @@ try {
     }
 
     await page.waitForTimeout(500)
+
+    // The preview scrolls inside a fixed-height root, so a full-page capture would clip a tall
+    // example. Grow the phone viewport to the preview's content height first.
+    const contentHeight = await page
+      .getByTestId('component-preview')
+      .evaluate(element => Math.max(element.scrollHeight, element.firstElementChild?.scrollHeight ?? 0))
+
+    if (contentHeight > phoneViewport.height) {
+      await page.setViewportSize({ height: Math.ceil(contentHeight), width: phoneViewport.width })
+
+      await page.waitForTimeout(300)
+    }
 
     await page.screenshot({
       fullPage: true,

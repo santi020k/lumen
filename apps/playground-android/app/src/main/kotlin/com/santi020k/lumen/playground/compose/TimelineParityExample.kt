@@ -28,23 +28,28 @@ internal fun TimelineParityExample() {
         TimelineExampleEvent("release", "14:30", if (spanish) "Preparación del lanzamiento" else "Release preparation",
             if (spanish) "Preparación del lanzamiento sintética. El marcador final no tiene conector." else "Synthetic release preparation. The terminal marker has no connector."))
     val events = if (empty) emptyList() else if (reverse) source.reversed() else source
-    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-        LumenButton(onClick = { spanish = !spanish }) { LumenText("English / Español") }
-        LumenButton(onClick = { custom = !custom }) { LumenText(if (spanish) "Marcador personalizado" else "Custom marker") }
-        LumenButton(onClick = { reverse = !reverse }) { LumenText(if (spanish) "Invertir orden" else "Reverse order") }
-        LumenButton(onClick = { empty = !empty }) { LumenText(if (spanish) "Vacío" else "Empty") }
-        LumenButton(onClick = { disabled = !disabled }) { LumenText(if (spanish) "Deshabilitar acciones" else "Disable actions") }
-        LumenButton(onClick = { empty = false; reverse = false; custom = false; disabled = false; selected = "" }) { LumenText(if (spanish) "Restaurar" else "Restore") }
+    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
         LumenTimeline(if (spanish) "Cronología de ejemplo" else "Example timeline") {
             events.forEach { event -> key(event.id) {
                 LumenTimelineItem(isLast = event.id == events.last().id, dot = if (custom) ({ LumenIcon(LumenIconName.Check, contentDescription = null, size = LumenIconSize.Sm) }) else null) {
-                    LumenText("${event.time} ${event.title}", variant = LumenTextVariant.Title)
-                    LumenText(event.detail)
-                    LumenButton(onClick = { selected = event.id }, enabled = !disabled) { LumenText("${if (spanish) "Ver detalles" else "View details"} ${event.time}") }
+                    // A small title with a muted time caption and a quiet action, as the web timeline item.
+                    LumenText(event.title, variant = LumenTextVariant.Label)
+                    LumenText(event.time, variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
+                    LumenText(event.detail, variant = LumenTextVariant.Caption, tone = LumenTextTone.Soft)
+                    LumenButton(onClick = { selected = event.id }, enabled = !disabled, intent = LumenButtonIntent.Quiet, size = LumenControlSize.Sm) {
+                        LumenText(if (spanish) "Ver detalles" else "View details")
+                    }
                 }
             } }
-            if (empty) LumenText(if (spanish) "Sin eventos" else "No events")
+            if (empty) LumenText(if (spanish) "Sin eventos" else "No events", tone = LumenTextTone.Muted)
         }
-        LumenText("${if (spanish) "Acción elegida" else "Selected action"}: $selected")
+        PlaygroundTestControls(if (spanish) "Controles de prueba" else "Test controls") {
+            LumenCheckbox("Español", spanish, { spanish = it })
+            LumenCheckbox(if (spanish) "Marcador personalizado" else "Custom marker", custom, { custom = it })
+            LumenCheckbox(if (spanish) "Invertir orden" else "Reverse order", reverse, { reverse = it })
+            LumenCheckbox(if (spanish) "Vacío" else "Empty", empty, { empty = it })
+            LumenCheckbox(if (spanish) "Deshabilitar acciones" else "Disable actions", disabled, { disabled = it })
+            LumenText("${if (spanish) "Acción elegida" else "Selected action"}: ${selected.ifEmpty { "—" }}", variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
+        }
     }
 }

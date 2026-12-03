@@ -14,7 +14,7 @@ final class QRCodeParityTests: XCTestCase {
             app.buttons["Unicode"].tap()
             reveal(code, app: app)
             assertQRCodeValue(app, expected: "https://lumen.santi020k.com/日本語?name=Molina🌞", name: dark ? "swift-dark-unicode" : "swift-light-unicode")
-            let language = app.buttons["English / Español"]
+            let language = app.buttons["Español"]
             reveal(language, app: app)
             language.tap()
             let empty = app.buttons["Vacío"]
@@ -27,7 +27,7 @@ final class QRCodeParityTests: XCTestCase {
             XCTAssertFalse(app.images["Código QR de ejemplo"].exists)
             app.buttons["Exceso"].tap()
             XCTAssertTrue(error.exists)
-            app.buttons["Restaurar"].tap()
+            app.buttons["Exceso"].tap()
             let restored = app.images["Código QR de ejemplo"]
             XCTAssertTrue(restored.waitForExistence(timeout: 5))
             reveal(restored, app: app)

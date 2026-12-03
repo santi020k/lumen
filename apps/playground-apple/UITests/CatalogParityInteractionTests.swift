@@ -3,6 +3,28 @@ import XCTest
 
 final class CatalogParityInteractionTests: XCTestCase {
     @MainActor
+    func testMixedCheckboxSelectsAndReadOnlyFieldsDoNotEdit() {
+        let checkboxApp = launch("Checkbox", dark: false)
+        let mixed = checkboxApp.buttons["Indeterminate"]
+        reveal(mixed, app: checkboxApp)
+        XCTAssertEqual(mixed.value as? String, "Mixed")
+        mixed.tap()
+        XCTAssertEqual(mixed.value as? String, "Checked")
+        checkboxApp.terminate()
+
+        for (component, identifier) in [("Text field", "read-only-email"), ("Textarea", "read-only-notes")] {
+            let app = launch(component, dark: false)
+            let input = component == "Textarea" ? app.textViews["Read-only notes"] : app.textFields[identifier]
+            reveal(input, app: app)
+            XCTAssertTrue(input.exists)
+            XCTAssertFalse(input.isEnabled)
+            input.tap()
+            XCTAssertFalse(app.keyboards.firstMatch.exists)
+            app.terminate()
+        }
+    }
+
+    @MainActor
     func testSettingsGroupKeepsIndependentControlsInBothSchemes() {
         for dark in [false, true] {
             let app = launch("Settings row", dark: dark)
@@ -79,15 +101,33 @@ final class CatalogParityInteractionTests: XCTestCase {
             let day = app.buttons["2026-03-09"]
             reveal(day, app: app)
             day.tap()
-            XCTAssertTrue(app.staticTexts["Selected: 2026-03-09"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.staticTexts["Selected: March 9, 2026"].waitForExistence(timeout: 5))
             let next = app.buttons["Next month"]
             reveal(next, app: app)
             next.tap()
-            XCTAssertTrue(app.staticTexts["2026-04"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.staticTexts["April 2026"].waitForExistence(timeout: 5))
             capture(app, name: "calendar-\(dark ? "dark" : "light")-selected")
             XCTAssertFalse(app.buttons["2026-04-21"].isEnabled)
             app.terminate()
         }
+    }
+
+    @MainActor
+    func testBreadcrumbOverflowKeepsHiddenDestinationsReachable() {
+        let app = launch("Breadcrumb", dark: false)
+        let longTrail = app.buttons["Long trail"]
+        reveal(longTrail, app: app)
+        longTrail.tap()
+        let overflow = app.buttons["Show hidden locations"]
+        reveal(overflow, app: app)
+        overflow.tap()
+        let library = app.buttons["Library"]
+        XCTAssertTrue(library.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Locked archive"].isEnabled)
+        library.tap()
+        XCTAssertTrue(app.staticTexts["Host navigation ID: library"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Current location"].exists)
+        app.terminate()
     }
 
     @MainActor
@@ -112,7 +152,7 @@ final class CatalogParityInteractionTests: XCTestCase {
             ("Agenda", "Project agenda"), ("Cascader", "Destination"),
             ("Color picker", "Accent color"), ("Data table", "Synthetic packages"),
             ("Kanban board", "Project board"), ("Kanban column", "To do"),
-            ("Schedule", "Launch schedule"), ("Tree grid", "Synthetic project status"),
+            ("Schedule", "Launch schedule"), ("Tree grid", "Workspace packages"),
             ("Transfer", "Project transfer"), ("Tree select", "Project"),
             ("Rating", "Example rating"), ("Mentions", "Example mentions")
         ]

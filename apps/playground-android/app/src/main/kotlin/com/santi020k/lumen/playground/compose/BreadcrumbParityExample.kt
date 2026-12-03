@@ -1,5 +1,6 @@
 package com.santi020k.lumen.playground.compose
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -9,7 +10,10 @@ import androidx.compose.runtime.setValue
 import com.santi020k.lumen.LumenBreadcrumb
 import com.santi020k.lumen.LumenBreadcrumbItem
 import com.santi020k.lumen.LumenCheckbox
+import com.santi020k.lumen.LumenSpacing
 import com.santi020k.lumen.LumenText
+import com.santi020k.lumen.LumenTextTone
+import com.santi020k.lumen.LumenTextVariant
 
 @Composable
 fun BreadcrumbParityExample() {
@@ -27,12 +31,15 @@ fun BreadcrumbParityExample() {
         }
         add(LumenBreadcrumbItem("current", if (spanish) "Ruta actual" else "Current location"))
     }
-    Column {
-        LumenCheckbox("Disable trail", disabled, { disabled = it })
-        LumenCheckbox("Long trail", longPath, { longPath = it })
-        LumenCheckbox("Español", spanish, { spanish = it })
+    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
         LumenBreadcrumb(if (spanish) "Ubicación" else "Location", items, { lastId = it },
-            currentLabel = if (spanish) "Página actual" else "Current page", enabled = !disabled)
-        LumenText("Host navigation ID: $lastId")
+            currentLabel = if (spanish) "Página actual" else "Current page", enabled = !disabled,
+            overflowLabel = if (spanish) "Mostrar ubicaciones ocultas" else "Show hidden locations")
+        PlaygroundTestControls(if (spanish) "Controles de prueba" else "Test controls") {
+            LumenCheckbox("Disable trail", disabled, { disabled = it })
+            LumenCheckbox("Long trail", longPath, { longPath = it })
+            LumenCheckbox("Español", spanish, { spanish = it })
+            LumenText("Host navigation ID: $lastId", variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
+        }
     }
 }

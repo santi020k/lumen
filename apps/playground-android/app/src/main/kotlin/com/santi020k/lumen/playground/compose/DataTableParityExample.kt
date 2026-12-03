@@ -41,17 +41,6 @@ fun DataTableParityExample() {
             "target" to LumenTableCell(copy("Archive", "Archivo")), "downloads" to LumenTableCell("—", LumenTableSortValue.Missing)), enabled = false)
     )
     val rows = if (empty) emptyList() else allRows.filter { !hideReact || it.id != "react" }
-    LumenCheckbox(copy("Sort locally", "Ordenar aquí"), checked = client, onCheckedChange = { client = it })
-    LumenCheckbox(copy("Horizontal table", "Tabla horizontal"), checked = scroll, onCheckedChange = { scroll = it })
-    LumenCheckbox(copy("Hide React", "Ocultar React"), checked = hideReact, onCheckedChange = { hideReact = it })
-    LumenCheckbox(copy("Read only", "Solo lectura"), checked = readOnly, onCheckedChange = { readOnly = it })
-    LumenCheckbox(copy("Disable table", "Deshabilitar tabla"), checked = disabled, onCheckedChange = { disabled = it })
-    LumenCheckbox(copy("Loading", "Cargando"), checked = loading, onCheckedChange = { loading = it })
-    LumenCheckbox("Error", checked = error, onCheckedChange = { error = it })
-    LumenCheckbox(copy("Empty records", "Sin registros"), checked = empty, onCheckedChange = { empty = it })
-    LumenCheckbox("Español", checked = spanish, onCheckedChange = { spanish = it })
-    LumenText("${copy("Selected IDs", "IDs seleccionados")}: ${selected.sorted().joinToString(", ")}")
-    LumenText("${if (client) "Client" else "Manual"}: ${formatSort(sort)}")
     LumenDataTable(copy("Synthetic packages", "Paquetes sintéticos"), columns, rows,
         layout = if (scroll) LumenTableLayout.Scroll else LumenTableLayout.Records, sort = sort,
         sortMode = if (client) LumenTableSortMode.Client else LumenTableSortMode.Manual, onSortChange = { sort = it },
@@ -60,4 +49,20 @@ fun DataTableParityExample() {
         onRetry = { error = false }, retryLabel = copy("Retry packages", "Reintentar paquetes"), emptyLabel = copy("No packages", "No hay paquetes"),
         missingLabel = copy("Unavailable", "Sin datos"), selectAllLabel = copy("Select visible packages", "Seleccionar visibles"),
         deselectAllLabel = copy("Deselect visible packages", "Deseleccionar visibles"), formatSort = ::formatSort)
+    // Debug switches and host state stay behind a collapsed disclosure, below the table.
+    PlaygroundTestControls(copy("Test controls", "Controles de prueba")) {
+        LumenCheckbox(copy("Sort locally", "Ordenar aquí"), checked = client, onCheckedChange = { client = it })
+        LumenCheckbox(copy("Horizontal table", "Tabla horizontal"), checked = scroll, onCheckedChange = { scroll = it })
+        LumenCheckbox(copy("Hide React", "Ocultar React"), checked = hideReact, onCheckedChange = { hideReact = it })
+        LumenCheckbox(copy("Read only", "Solo lectura"), checked = readOnly, onCheckedChange = { readOnly = it })
+        LumenCheckbox(copy("Disable table", "Deshabilitar tabla"), checked = disabled, onCheckedChange = { disabled = it })
+        LumenCheckbox(copy("Loading", "Cargando"), checked = loading, onCheckedChange = { loading = it })
+        LumenCheckbox("Error", checked = error, onCheckedChange = { error = it })
+        LumenCheckbox(copy("Empty records", "Sin registros"), checked = empty, onCheckedChange = { empty = it })
+        LumenCheckbox("Español", checked = spanish, onCheckedChange = { spanish = it })
+        LumenText("${copy("Selected IDs", "IDs seleccionados")}: ${selected.sorted().joinToString(", ")}",
+            variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
+        LumenText("${if (client) copy("Client", "Cliente") else copy("Manual", "Manual")}: ${formatSort(sort)}",
+            variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
+    }
 }

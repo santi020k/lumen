@@ -51,15 +51,17 @@ struct DataTableParityExample: View {
                 retryLabel: copy("Retry packages", "Reintentar paquetes"), selectAllLabel: copy("Select visible packages", "Seleccionar visibles"),
                 deselectAllLabel: copy("Deselect visible packages", "Deseleccionar visibles"), formatSort: formatSort)
                 .disabled(disabled).environment(\.locale, Locale(identifier: spanish ? "es" : "en"))
-            LumenCheckbox(copy("Sort locally", "Ordenar aquí"), isChecked: $client)
-            LumenCheckbox(copy("Horizontal table", "Tabla horizontal"), isChecked: $scroll)
-            LumenCheckbox(copy("Hide React", "Ocultar React"), isChecked: $hideReact)
-            LumenCheckbox(copy("Read only", "Solo lectura"), isChecked: $readOnly)
-            LumenCheckbox(copy("Disable table", "Deshabilitar tabla"), isChecked: $disabled)
-            LumenCheckbox(copy("Loading", "Cargando"), isChecked: $loading)
-            LumenCheckbox("Error", isChecked: $error)
-            LumenCheckbox(copy("Empty records", "Sin registros"), isChecked: $empty)
-            LumenCheckbox("Español", isChecked: $spanish)
+            LumenFieldGroup(copy("Example controls", "Controles del ejemplo")) {
+                LumenCheckbox(copy("Sort locally", "Ordenar aquí"), isChecked: $client)
+                LumenCheckbox(copy("Horizontal table", "Tabla horizontal"), isChecked: $scroll)
+                LumenCheckbox(copy("Hide React", "Ocultar React"), isChecked: $hideReact)
+                LumenCheckbox(copy("Read only", "Solo lectura"), isChecked: $readOnly)
+                LumenCheckbox(copy("Disable table", "Deshabilitar tabla"), isChecked: $disabled)
+                LumenCheckbox(copy("Loading", "Cargando"), isChecked: $loading)
+                LumenCheckbox("Error", isChecked: $error)
+                LumenCheckbox(copy("Empty records", "Sin registros"), isChecked: $empty)
+                LumenCheckbox("Español", isChecked: $spanish)
+            }
             LumenText(.verbatim("\(copy("Selected IDs", "IDs seleccionados")): \(selected.sorted().joined(separator: ", "))"))
             LumenText(.verbatim("\(client ? "Client" : "Manual"): \(formatSort(sort))"))
         }

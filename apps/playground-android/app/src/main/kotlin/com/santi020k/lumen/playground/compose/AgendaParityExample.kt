@@ -22,7 +22,7 @@ fun AgendaParityExample() {
             LumenAgendaEvent(LumenCalendarEvent("review", "Design review", start), 600, 660),
             LumenAgendaEvent(LumenCalendarEvent("release", "Release preparation", start, LumenCalendarDay(2026, 3, 10), "All-day work")),
             LumenAgendaEvent(LumenCalendarEvent("handoff", "Overnight handoff", start, LumenCalendarDay(2026, 3, 9)), 1380, 60)
-        ), dayCount = 3, onEventPress = { event, date -> message = "${event.event.label}: ${date.key}" }, readOnly = readOnly, loading = loading, error = if (error) "Agenda unavailable" else null)
-        LumenText(message)
+        ), dayCount = 3, formatDay = { playgroundDayLabel(it) }, onEventPress = { event, date -> message = "${event.event.label}: ${date.key}" }, readOnly = readOnly, loading = loading, error = if (error) "Agenda unavailable" else null)
+        LumenText(message, variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
     }
 }

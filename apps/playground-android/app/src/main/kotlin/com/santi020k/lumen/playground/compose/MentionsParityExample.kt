@@ -18,21 +18,29 @@ internal fun MentionsParityExample() {
     var status by remember { mutableStateOf(LumenMentionsStatus.Ready) }
     val options = listOf(LumenMentionOption("alice", "Alice — Design", "alice"), LumenMentionOption("alex", "Alex — Engineering", "alex"),
         LumenMentionOption("archived", "Albert — Archived", "albert", true))
-    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-        LumenButton(onClick = { spanish = !spanish }) { LumenText("English / Español") }
-        LumenButton(onClick = { disabled = !disabled }) { LumenText("${if (spanish) "Deshabilitado" else "Disabled"}: $disabled") }
-        LumenButton(onClick = { readOnly = !readOnly }) { LumenText("${if (spanish) "Solo lectura" else "Read-only"}: $readOnly") }
-        LumenButton(onClick = { status = if (status == LumenMentionsStatus.Loading) LumenMentionsStatus.Ready else LumenMentionsStatus.Loading }) { LumenText("Loading") }
-        LumenButton(onClick = { status = if (status == LumenMentionsStatus.Error) LumenMentionsStatus.Ready else LumenMentionsStatus.Error }) { LumenText("Error") }
-        LumenButton(onClick = { value = value.copy(selection = LumenMentionsSelection(-1, -1)) }) { LumenText(if (spanish) "Selección inválida" else "Invalid selection") }
-        LumenButton(onClick = {
-            value = LumenMentionsValue("Hello 😀 @al!", LumenMentionsSelection(12, 12))
-            disabled = false; readOnly = false; status = LumenMentionsStatus.Ready
-        }) { LumenText(if (spanish) "Restaurar" else "Restore") }
+    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
         LumenMentions(if (spanish) "Menciones de ejemplo" else "Example mentions", value, { value = it }, options,
             disabled = disabled, readOnly = readOnly, status = status,
             labels = if (spanish) LumenMentionsLabels("Sugerencias", "Sin coincidencias", "Cargando sugerencias",
                 "No se pudieron cargar las sugerencias", "Selección inválida", "Solo lectura") else LumenMentionsLabels())
-        LumenText(value.text)
+        PlaygroundTestControls(if (spanish) "Controles de prueba" else "Test controls") {
+            LumenCheckbox("Español", spanish, { spanish = it })
+            LumenCheckbox(if (spanish) "Deshabilitado" else "Disabled", disabled, { disabled = it })
+            LumenCheckbox(if (spanish) "Solo lectura" else "Read-only", readOnly, { readOnly = it })
+            LumenCheckbox(if (spanish) "Cargando" else "Loading", status == LumenMentionsStatus.Loading,
+                { status = if (it) LumenMentionsStatus.Loading else LumenMentionsStatus.Ready })
+            LumenCheckbox("Error", status == LumenMentionsStatus.Error,
+                { status = if (it) LumenMentionsStatus.Error else LumenMentionsStatus.Ready })
+            PlaygroundQuietActions {
+                PlaygroundQuietAction(if (spanish) "Selección inválida" else "Invalid selection") {
+                    value = value.copy(selection = LumenMentionsSelection(-1, -1))
+                }
+                PlaygroundQuietAction(if (spanish) "Restaurar" else "Restore") {
+                    value = LumenMentionsValue("Hello 😀 @al!", LumenMentionsSelection(12, 12))
+                    disabled = false; readOnly = false; status = LumenMentionsStatus.Ready
+                }
+            }
+            LumenText(value.text, variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
+        }
     }
 }

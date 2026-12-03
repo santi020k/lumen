@@ -26,6 +26,7 @@ import { LumenTreeFieldTrigger } from './tree-select-components.js'
 import {
   resolveLumenRangeValue,
   resolveLumenSliderPosition,
+  resolveLumenSliderTicks,
   resolveLumenSliderValue,
   stepLumenSliderValue
 } from './value-recipes.js'
@@ -133,6 +134,9 @@ export const LumenPicker = <Value extends number | string>(props: LumenPickerPro
   <LumenPickerControl key={String((props.enabled ?? true) && props.options.length > 0)} {...props} />
 )
 
+const sliderTrackHeight = 6
+const sliderTickSize = 2
+
 export interface LumenSliderProps extends Omit<ViewProps, 'children'> {
   enabled?: boolean
   label: string
@@ -162,6 +166,7 @@ export const LumenSlider = ({
   const [trackWidth, setTrackWidth] = useState(0)
   const resolved = resolveLumenSliderValue(value, min, max, step)
   const formattedValue = valueLabel ?? String(resolved.value)
+  const ticks = resolveLumenSliderTicks(resolved, step !== undefined)
 
   const updateFromTouch = (event: NativeSyntheticEvent<NativeTouchEvent>): void => {
     if (!enabled) return
@@ -233,21 +238,37 @@ export const LumenSlider = ({
           style={{
             backgroundColor: theme.colors.surfaceStrong,
             borderRadius: theme.radii.full,
-            height: 6,
+            height: sliderTrackHeight,
             overflow: 'visible'
           }}
         >
+          {/* The active range and thumb use the brand, like web `.ui-slider { accent-color: brand }`. */}
           <View
             style={{
-              backgroundColor: theme.colors.brandSolid,
+              backgroundColor: theme.colors.brand,
               borderRadius: theme.radii.full,
-              height: 6,
+              height: sliderTrackHeight,
               width: `${resolved.percentage}%`
             }}
           />
+          {ticks.map(tick => (
+            <View
+              key={tick}
+              style={{
+                backgroundColor: tick <= resolved.percentage ? theme.colors.onBrand : theme.colors.inkMuted,
+                borderRadius: theme.radii.full,
+                height: sliderTickSize,
+                marginStart: -sliderTickSize / 2,
+                position: 'absolute',
+                start: `${tick}%`,
+                top: (sliderTrackHeight - sliderTickSize) / 2,
+                width: sliderTickSize
+              }}
+            />
+          ))}
           <View
             style={{
-              backgroundColor: theme.colors.brandSolid,
+              backgroundColor: theme.colors.brand,
               borderColor: theme.colors.surface,
               borderRadius: 10,
               borderWidth: 2,
