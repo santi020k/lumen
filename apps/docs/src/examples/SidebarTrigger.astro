@@ -1,0 +1,31 @@
+---
+import { AppHeader, Icon, Sidebar, SidebarItem, SidebarTrigger, Stack, Typography } from '@santi020k/lumen-astro'
+
+const items = [
+  { current: true, href: '/docs', icon: 'inbox', label: 'Inbox' },
+  { href: '/docs', icon: 'folder', label: 'Projects' },
+  { href: '/docs', icon: 'settings', label: 'Settings' }
+]
+---
+
+<Stack gap="related">
+  <AppHeader>
+    <SidebarTrigger slot="leading" target="sidebar-trigger-example-nav" />
+    <span>Inbox</span>
+  </AppHeader>
+  <Stack direction="horizontal" gap="related">
+    <Sidebar aria-label="App" collapse="sheet" id="sidebar-trigger-example-nav">
+      <SidebarTrigger action="close" target="sidebar-trigger-example-nav" />
+      <nav aria-label="Workspace">
+        {items.map(({ icon, ...item }) => (
+          <SidebarItem {...item}>
+            <Icon slot="icon" name={icon} />
+          </SidebarItem>
+        ))}
+      </nav>
+    </Sidebar>
+    <Typography>
+      <p>Below 48rem, the menu button opens the sidebar as a sheet. From 48rem, it stays beside the content.</p>
+    </Typography>
+  </Stack>
+</Stack>

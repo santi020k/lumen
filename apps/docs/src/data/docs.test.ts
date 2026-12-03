@@ -191,6 +191,7 @@ describe('component docs snippets', () => {
       'SettingsRow',
       'ShareLinks',
       'SidebarItem',
+      'SidebarTrigger',
       'SiteFooter',
       'SiteHeader',
       'SplitText',
@@ -255,6 +256,39 @@ describe('component docs snippets', () => {
       'main content target'
     )
     expect(formattedDateExample).toContain('datetime="2026-07-23"')
+  })
+
+  it('documents the collapsible Sidebar with public triggers instead of a copied Sheet', () => {
+    const source = readFileSync(join(examplesDirectory, 'SidebarTrigger.astro'), 'utf8')
+    const sidebarIds = [...source.matchAll(/<Sidebar\b[^>]*\sid="([^"]+)"/g)].map(match => match[1])
+    const targets = [...source.matchAll(/<SidebarTrigger\b[^>]*\starget="([^"]+)"/g)].map(match => match[1])
+
+    expect(source).toContain('collapse="sheet"')
+    expect(source).toContain('slot="leading"')
+    expect(source).toContain('action="close"')
+    expect(sidebarIds).toHaveLength(1)
+    expect(targets).toHaveLength(2)
+    expect(new Set(targets)).toEqual(new Set(sidebarIds))
+
+    const reactSnippet = buildSnippets('SidebarTrigger', source).find(snippet => snippet.label === 'React')?.code ?? ''
+
+    expect(reactSnippet).toContain('leading={<SidebarTrigger target="app-nav" />}')
+    expect(reactSnippet).toContain('collapse="sheet" id="app-nav"')
+    expect(reactSnippet).toContain('<SidebarTrigger action="close" target="app-nav" />')
+
+    for (const name of ['SidebarItem', 'SidebarTrigger']) {
+      expect(readFileSync(join(examplesDirectory, `${name}.astro`), 'utf8')).not.toContain('<Sheet')
+    }
+
+    const sidebarCollapse = componentDocs
+      .find(component => component.name === 'Sidebar')
+      ?.apiReference.find(row => row.attribute === 'collapse')
+
+    expect(sidebarCollapse?.values).toBe('"none" | "sheet"')
+    expect(sidebarCollapse?.defaultValue).toBe('"none"')
+    expect(componentDocs.find(component => component.name === 'SidebarItem')?.guidance?.distinction).toContain(
+      'SidebarTrigger'
+    )
   })
 
   it('keeps the canonical logo path-based and consistent across surfaces', () => {

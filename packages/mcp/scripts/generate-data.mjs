@@ -577,6 +577,22 @@ export function NavigationProgress({ pending }: { pending: boolean }) {
 }`,
   SidebarItem:
     '<Sidebar><nav aria-label="Workspace"><SidebarItem href="/inbox" label="Inbox" description="Messages and mentions" badge={12} current icon={<Icon name="inbox" />} /><SidebarItem href="/billing" label="Billing" disabled /></nav></Sidebar>',
+  SidebarTrigger: `import { AppHeader, Sidebar, SidebarItem, SidebarTrigger } from '@santi020k/lumen-react'
+
+export function AppShell() {
+  return (
+    <>
+      <AppHeader leading={<SidebarTrigger target="app-nav" />}>Projects</AppHeader>
+      <Sidebar aria-label="App" collapse="sheet" id="app-nav">
+        <SidebarTrigger action="close" target="app-nav" />
+        <nav aria-label="Workspace">
+          <SidebarItem current href="/projects" label="Projects" />
+          <SidebarItem href="/settings" label="Settings" />
+        </nav>
+      </Sidebar>
+    </>
+  )
+}`,
   Tabs: `import { Tabs, TabsList, TabsPanel, TabsTrigger } from '@santi020k/lumen-react'
 
 export function SettingsTabs() {
@@ -722,6 +738,18 @@ const elementsExampleOverrides = {
     </lumen-sidebar-item>
     <lumen-sidebar-item disabled>
       <a data-slot="sidebar-item-link" href="/billing"><span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Billing</span></span></a>
+    </lumen-sidebar-item>
+  </nav>
+</lumen-sidebar>`,
+  SidebarTrigger: `<lumen-app-header sticky>
+  <div data-slot="app-header-leading"><lumen-sidebar-trigger target="app-nav"></lumen-sidebar-trigger></div>
+  <h1>Projects</h1>
+</lumen-app-header>
+<lumen-sidebar collapse="sheet" id="app-nav">
+  <lumen-sidebar-trigger target="app-nav" action="close"></lumen-sidebar-trigger>
+  <nav aria-label="Workspace">
+    <lumen-sidebar-item current>
+      <a data-slot="sidebar-item-link" href="/projects"><span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Projects</span></span></a>
     </lumen-sidebar-item>
   </nav>
 </lumen-sidebar>`,

@@ -1,5 +1,5 @@
 ---
-import { Button, Icon, Sheet, Sidebar, SidebarItem } from '@santi020k/lumen-astro'
+import { Icon, Sidebar, SidebarItem } from '@santi020k/lumen-astro'
 
 const items = [
   { badge: 12, current: true, description: 'Messages and mentions', href: '/docs', icon: 'inbox', label: 'Inbox' },
@@ -9,49 +9,13 @@ const items = [
 ]
 ---
 
-<div class="sidebar-item-example">
-  <Button
-    aria-label="Open navigation"
-    class="sidebar-item-example__trigger"
-    data-ui-sheet-trigger="sidebar-item-example-sheet"
-    size="sm"
-    variant="outline"
-  >
-    <Icon decorative name="panel-left" /> Menu
-  </Button>
-  <Sidebar class="sidebar-item-example__sidebar">
-    <nav aria-label="Workspace">
-      {items.map(({ icon, ...item }) => (
-        <SidebarItem {...item}>
-          <Icon slot="icon" name={icon} />
-        </SidebarItem>
-      ))}
-    </nav>
-  </Sidebar>
-  <Sheet aria-label="Workspace navigation" id="sidebar-item-example-sheet">
-    <nav aria-label="Workspace">
-      {items.map(({ icon, ...item }) => (
-        <SidebarItem {...item}>
-          <Icon slot="icon" name={icon} />
-        </SidebarItem>
-      ))}
-    </nav>
-    <Button data-ui-sheet-close size="sm" variant="ghost">Close</Button>
-  </Sheet>
-</div>
-
-<style>
-  .sidebar-item-example__trigger {
-    display: none;
-  }
-
-  @media (max-width: 47.99rem) {
-    .sidebar-item-example__trigger {
-      display: inline-flex;
-    }
-
-    .sidebar-item-example__sidebar {
-      display: none;
-    }
-  }
-</style>
+{/* On narrow screens, give the Sidebar collapse="sheet" and an id, and open it with a SidebarTrigger. */}
+<Sidebar>
+  <nav aria-label="Workspace">
+    {items.map(({ icon, ...item }) => (
+      <SidebarItem {...item}>
+        <Icon slot="icon" name={icon} />
+      </SidebarItem>
+    ))}
+  </nav>
+</Sidebar>
