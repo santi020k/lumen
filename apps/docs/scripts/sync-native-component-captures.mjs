@@ -129,10 +129,10 @@ const platformSources = {
     default: join(repositoryRoot, 'apps/playground-apple/Screenshots'),
     device: 'iPhone simulator',
     mappings: {
-      'widget-text': ['widgets', 'widget-text.png', 'macOS SwiftUI preview (WidgetKit primitives)'],
-      'widget-icon': ['widgets', 'widget-icon.png', 'macOS SwiftUI preview (WidgetKit primitives)'],
-      'widget-badge': ['widgets', 'widget-badge.png', 'macOS SwiftUI preview (WidgetKit primitives)'],
-      'widget-compact-stat': ['widgets', 'widget-compact-stat.png', 'macOS SwiftUI preview (WidgetKit primitives)'],
+      'widget-text': ['widgetHost', 'widget-text.png', 'iPhone simulator (WidgetKit Home Screen)'],
+      'widget-icon': ['widgetHost', 'widget-icon.png', 'iPhone simulator (WidgetKit Home Screen)'],
+      'widget-badge': ['widgetHost', 'widget-badge.png', 'iPhone simulator (WidgetKit Home Screen)'],
+      'widget-compact-stat': ['widgetHost', 'widget-compact-stat.png', 'iPhone simulator (WidgetKit Home Screen)'],
       'shortcut-recorder': ['macos', 'shortcut-recorder.png', 'macOS'],
       'symbol-picker': ['macos', 'symbol-picker.png', 'macOS'],
       'wearable-action': ['watchos', 'wearable-action.png', 'watchOS simulator'],
@@ -142,7 +142,7 @@ const platformSources = {
       'wearable-status': ['watchos', 'wearable-status.png', 'watchOS simulator']
     },
     variants: {
-      widgets: join(repositoryRoot, 'apps/playground-apple/Screenshots/widgets'),
+      widgetHost: join(repositoryRoot, 'apps/playground-apple/Screenshots/widget-host'),
       macos: join(repositoryRoot, 'apps/playground-apple/Screenshots/macOS'),
       watchos: join(repositoryRoot, 'apps/playground-apple/Screenshots/watchOS')
     }

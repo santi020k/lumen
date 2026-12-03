@@ -386,3 +386,10 @@ For a focused refresh, run `node apps/docs/scripts/sync-native-component-capture
 `--platform=android`, or `--platform=react-native` when refreshing one adapter. Specialized device
 captures retain their declared device provenance; WidgetKit primitive previews do not establish
 widget-host or physical-device qualification. Keep Store screenshots separate from docs refreshes.
+
+Widget component images use the real medium WidgetKit widget on the iPhone simulator Home Screen.
+It contains the text, icon, badge and compact-stat primitives in one shared example. Save crops
+from the actual host in `apps/playground-apple/Screenshots/widget-host/<slug>.png`, with optional
+dark companions in its `dark/` directory. Keep the full-device screenshot and crop bounds as
+verification evidence. The standalone SwiftUI renderer writes to `Screenshots/widgets/`; those
+primitive previews are kept separate so they cannot replace images labeled as WidgetKit host captures.

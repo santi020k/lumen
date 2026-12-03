@@ -2998,9 +2998,9 @@
     {
       "alt": "Shortcut recorder rendered in the macOS Lumen playground",
       "device": "macOS",
-      "height": 634,
+      "height": 594,
       "platform": "apple",
-      "sha256": "ddee72c18be821105769d3a1663ffaa846382ed6fc4230500c1d08151ad6f00f",
+      "sha256": "ca0756628392306571e329ff24599aefaf48e8a992685080df2fee425de42a88",
       "slug": "shortcut-recorder",
       "src": "/native-components/apple/shortcut-recorder.webp",
       "width": 900
@@ -3136,9 +3136,9 @@
     {
       "alt": "Symbol picker rendered in the macOS Lumen playground",
       "device": "macOS",
-      "height": 634,
+      "height": 594,
       "platform": "apple",
-      "sha256": "4b50b68bfbe069a577202121a7efad6b75a3c900b43822cbda4781def2a7d8e3",
+      "sha256": "5cba2f59d86e50677e73cf0635f4b56242e0befbcca1ec64c5e9f5609bfdb720",
       "slug": "symbol-picker",
       "src": "/native-components/apple/symbol-picker.webp",
       "width": 900
@@ -3498,44 +3498,68 @@
       "width": 416
     },
     {
-      "alt": "Widget badge rendered in the macOS SwiftUI preview (WidgetKit primitives) Lumen playground",
-      "device": "macOS SwiftUI preview (WidgetKit primitives)",
-      "height": 360,
+      "alt": "Widget badge rendered in the iPhone simulator (WidgetKit Home Screen) Lumen playground",
+      "device": "iPhone simulator (WidgetKit Home Screen)",
+      "dark": {
+        "src": "/native-components/apple/widget-badge-dark.webp",
+        "sha256": "f9759afaad781f462a50c0f64396ef5e0a66e33b8a7043fac5f01511b552e073",
+        "width": 900,
+        "height": 426
+      },
+      "height": 426,
       "platform": "apple",
-      "sha256": "c54e3402296d3bfc6adb58ac32cfc1a4eb2766daa86bdf1ea897b281b575a0b7",
+      "sha256": "b6c5275d24114221981aa1c79d9c03b64babe1bca200a9a19ff38d4fa8761432",
       "slug": "widget-badge",
       "src": "/native-components/apple/widget-badge.webp",
-      "width": 720
+      "width": 900
     },
     {
-      "alt": "Widget compact stat rendered in the macOS SwiftUI preview (WidgetKit primitives) Lumen playground",
-      "device": "macOS SwiftUI preview (WidgetKit primitives)",
-      "height": 360,
+      "alt": "Widget compact stat rendered in the iPhone simulator (WidgetKit Home Screen) Lumen playground",
+      "device": "iPhone simulator (WidgetKit Home Screen)",
+      "dark": {
+        "src": "/native-components/apple/widget-compact-stat-dark.webp",
+        "sha256": "f9759afaad781f462a50c0f64396ef5e0a66e33b8a7043fac5f01511b552e073",
+        "width": 900,
+        "height": 426
+      },
+      "height": 426,
       "platform": "apple",
-      "sha256": "78021fe5c0ba07712c576598692ed90097b59906273ca73df5a8ecf4a05959aa",
+      "sha256": "b6c5275d24114221981aa1c79d9c03b64babe1bca200a9a19ff38d4fa8761432",
       "slug": "widget-compact-stat",
       "src": "/native-components/apple/widget-compact-stat.webp",
-      "width": 720
+      "width": 900
     },
     {
-      "alt": "Widget icon rendered in the macOS SwiftUI preview (WidgetKit primitives) Lumen playground",
-      "device": "macOS SwiftUI preview (WidgetKit primitives)",
-      "height": 360,
+      "alt": "Widget icon rendered in the iPhone simulator (WidgetKit Home Screen) Lumen playground",
+      "device": "iPhone simulator (WidgetKit Home Screen)",
+      "dark": {
+        "src": "/native-components/apple/widget-icon-dark.webp",
+        "sha256": "f9759afaad781f462a50c0f64396ef5e0a66e33b8a7043fac5f01511b552e073",
+        "width": 900,
+        "height": 426
+      },
+      "height": 426,
       "platform": "apple",
-      "sha256": "96e4f2ce03b5d3663f7fcf367330e6bebb82fe605fa156ffa89906da1d9ec374",
+      "sha256": "b6c5275d24114221981aa1c79d9c03b64babe1bca200a9a19ff38d4fa8761432",
       "slug": "widget-icon",
       "src": "/native-components/apple/widget-icon.webp",
-      "width": 720
+      "width": 900
     },
     {
-      "alt": "Widget text rendered in the macOS SwiftUI preview (WidgetKit primitives) Lumen playground",
-      "device": "macOS SwiftUI preview (WidgetKit primitives)",
-      "height": 360,
+      "alt": "Widget text rendered in the iPhone simulator (WidgetKit Home Screen) Lumen playground",
+      "device": "iPhone simulator (WidgetKit Home Screen)",
+      "dark": {
+        "src": "/native-components/apple/widget-text-dark.webp",
+        "sha256": "f9759afaad781f462a50c0f64396ef5e0a66e33b8a7043fac5f01511b552e073",
+        "width": 900,
+        "height": 426
+      },
+      "height": 426,
       "platform": "apple",
-      "sha256": "764b62059df54e54d5dd0a6081aa3dbd4126bb823275e41f8cf6c385739c169a",
+      "sha256": "b6c5275d24114221981aa1c79d9c03b64babe1bca200a9a19ff38d4fa8761432",
       "slug": "widget-text",
       "src": "/native-components/apple/widget-text.webp",
-      "width": 720
+      "width": 900
     },
     {
       "alt": "Adaptive modal rendered in the Expo web renderer Lumen playground",

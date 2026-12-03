@@ -12,6 +12,55 @@ import { expect, test } from 'vitest'
 const execute = promisify(execFile)
 const digest = (contents: Buffer): string => createHash('sha256').update(contents).digest('hex')
 
+test.each(['widget-text', 'widget-icon', 'widget-badge', 'widget-compact-stat'])(
+  '%s sync requires a WidgetKit host capture instead of a standalone primitive preview',
+  async slug => {
+    const root = await mkdtemp(join(tmpdir(), 'lumen-widget-host-'))
+    const docs = join(root, 'apps/docs')
+    const script = join(docs, 'scripts/sync-native-component-captures.mjs')
+    const manifest = join(docs, 'src/data/native-component-captures.json')
+    const previewDirectory = join(root, 'apps/playground-apple/Screenshots/widgets')
+    const hostDirectory = join(root, 'apps/playground-apple/Screenshots/widget-host')
+
+    try {
+      for (const directory of [dirname(script), dirname(manifest), previewDirectory, hostDirectory]) {
+        await mkdir(directory, { recursive: true })
+      }
+      await writeFile(
+        script,
+        await readFile(new URL('../../scripts/sync-native-component-captures.mjs', import.meta.url))
+      )
+      await symlink(fileURLToPath(new URL('../../node_modules', import.meta.url)), join(docs, 'node_modules'), 'dir')
+      await writeFile(
+        join(dirname(manifest), 'native-components.ts'),
+        `export const getNativeComponentsForPlatform = (platform: string) => platform === 'apple' ? [{ name: 'Widget', slug: ${JSON.stringify(slug)} }] : []\n`
+      )
+      await writeFile(manifest, JSON.stringify({ schemaVersion: 1, captures: [] }))
+      const preview = await sharp({ create: { width: 40, height: 20, channels: 3, background: '#ffffff' } })
+        .png()
+        .toBuffer()
+      await writeFile(join(previewDirectory, `${slug}.png`), preview)
+      const arguments_ = [script, '--platform=apple', `--components=${slug}`]
+
+      await expect(execute(process.execPath, arguments_)).rejects.toThrow(
+        'Native component capture coverage is incomplete'
+      )
+
+      await sharp({ create: { width: 80, height: 40, channels: 3, background: '#223344' } })
+        .png()
+        .toFile(join(hostDirectory, `${slug}.png`))
+      await execute(process.execPath, arguments_)
+      const updated: unknown = JSON.parse(await readFile(manifest, 'utf8'))
+      expect(updated).toMatchObject({
+        captures: [{ slug, device: 'iPhone simulator (WidgetKit Home Screen)', width: 80, height: 40 }]
+      })
+      expect(await readFile(join(previewDirectory, `${slug}.png`))).toEqual(preview)
+    } finally {
+      await rm(root, { force: true, recursive: true })
+    }
+  }
+)
+
 test.each([
   { name: 'focused', arguments: ['--platform=android', '--components=stat'] },
   { name: 'full', arguments: [] }
