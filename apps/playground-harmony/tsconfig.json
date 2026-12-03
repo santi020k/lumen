@@ -15,5 +15,5 @@
     "strict": true,
     "target": "ESNext"
   },
-  "include": ["index.ts", "src/**/*.ts", "src/**/*.tsx"]
+  "include": ["index.ts", "src/**/*.ts", "src/**/*.tsx", "../playground-react-native/src/assets.d.ts"]
 }
