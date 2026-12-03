@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateMapOf
@@ -47,8 +49,11 @@ fun LumenKanbanBoard(
     emptyLabel: String = "No cards",
     invalidLabel: String = "Invalid board data",
     formatMove: (String, String, Int) -> String = { card, column, position -> "Move $card to $column, position $position" },
+    onMove: ((LumenKanbanMoveDetail) -> Unit)? = null,
     cardContent: @Composable (LumenKanbanCard) -> Unit = { LumenKanbanCardLabel(it) }
 ) {
+    val reportMove by rememberUpdatedState(onMove)
+    val reportColumns by rememberUpdatedState(onColumnsChange)
     val model = LumenKanbanModel(columns)
     val columnBounds = remember { mutableStateMapOf<String, Rect>() }
     val cardBounds = remember { mutableStateMapOf<String, Rect>() }
@@ -81,8 +86,8 @@ fun LumenKanbanBoard(
                                                 val before = remaining.indexOfFirst { candidate ->
                                                     cardBounds[candidate.id]?.let { position.y < it.center.y } == true
                                                 }
-                                                val next = model.moving(card.id, target.id, if (before < 0) remaining.size else before)
-                                                if (next != null) onColumnsChange(next)
+                                                val next = model.movingWithDetail(card.id, target.id, if (before < 0) remaining.size else before)
+                                                if (next != null) { reportColumns(next.columns); reportMove?.invoke(next.detail) }
                                             }
                                         }
                                     }
@@ -94,11 +99,11 @@ fun LumenKanbanBoard(
                                 columns.forEachIndexed { targetIndex, target ->
                                     val positions = if (target.id == column.id) listOf(index - 1, index + 1).filter { it in column.cards.indices } else listOf(target.cards.size)
                                     positions.forEach { position ->
-                                        val next = model.moving(card.id, target.id, position)
+                                        val next = model.movingWithDetail(card.id, target.id, position)
                                         LumenGhostIconButton(
                                             name = lumenKanbanMoveIcon(columnIndex, targetIndex, index, position),
                                             contentDescription = formatMove(card.label, target.label, position + 1),
-                                            onClick = { if (interactive && next != null) onColumnsChange(next) },
+                                            onClick = { if (interactive && next != null) { reportColumns(next.columns); reportMove?.invoke(next.detail) } },
                                             enabled = interactive && next != null,
                                             visualSize = LumenKanbanMoveVisualSize,
                                             iconSize = LumenKanbanMoveIconSize,

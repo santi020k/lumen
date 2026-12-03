@@ -55,6 +55,7 @@ Error state
 Banner
 Stepper
 Timeline
+Timer
 Card
 Sparkline
 Line chart

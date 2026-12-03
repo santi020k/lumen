@@ -1429,6 +1429,7 @@ private fun DataExample(saved: Boolean, onToggleSaved: () -> Unit, visibleName: 
         }
         if (visibleName == "Gauge") {
             LumenGauge(label = "Coverage", value = 86f, valueLabel = "86%", tone = LumenMetricTone.Success)
+            LumenGauge(label = "Segmented readiness", value = 62.5f, valueLabel = "62.5%", tone = LumenMetricTone.Success, segments = 8)
         }
         if (visibleName == "Avatar") {
             LumenAvatar(fallback = "LU", size = LumenAvatarSize.Lg, label = "Lumen UI")

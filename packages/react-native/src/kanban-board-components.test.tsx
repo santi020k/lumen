@@ -244,3 +244,27 @@ test('cross-column moves point back toward earlier columns and mirror in right-t
   if (!mirroredBack) throw new Error('Missing mirrored backward move')
   expect(paths(mirroredBack)).toEqual(graphicPaths(LumenArrowRightIconGraphic))
 })
+
+test('board callbacks report one detailed request after the controlled next state', () => {
+  const move = vi.fn()
+  const { root, change } = render({ onMove: move })
+  const action = controls(root).find(instance => read(instance, 'accessibilityLabel') === 'Move B to Done, position 1')
+  if (!action) throw new Error('Missing cross-column move')
+  press(action)
+  expect(change).toHaveBeenCalledTimes(1)
+  expect(move).toHaveBeenCalledExactlyOnceWith({
+    card: { id: 'b', label: 'B' },
+    fromColumnId: 'todo',
+    toColumnId: 'done',
+    fromIndex: 1,
+    toIndex: 0
+  })
+  expect(change.mock.invocationCallOrder[0]).toBeLessThan(move.mock.invocationCallOrder[0] ?? 0)
+  const blocked = render({ onMove: move, readOnly: true })
+  const disabled = controls(blocked.root).find(
+    instance => read(instance, 'accessibilityLabel') === 'Move A to Done, position 1'
+  )
+  if (!disabled) throw new Error('Missing disabled move')
+  press(disabled)
+  expect(move).toHaveBeenCalledTimes(1)
+})

@@ -26,6 +26,7 @@ import { ScheduleParityExample } from './ScheduleParityExample'
 import { StepperParityExample } from './StepperParityExample'
 import { TableParityExample } from './TableParityExample'
 import { TimelineParityExample } from './TimelineParityExample'
+import { TimerParityExample } from './TimerParityExample'
 import { TooltipParityExample } from './TooltipParityExample'
 import { TourParityExample } from './TourParityExample'
 import { TransferParityExample } from './TransferParityExample'
@@ -35,6 +36,12 @@ import { TreeSelectParityExample } from './TreeSelectParityExample'
 
 /** Parity fixtures, each with the open header the Components catalog renders above its preview. */
 export const catalogParityExamples = [
+  {
+    Component: TimerParityExample,
+    description: 'Countdown and elapsed time with localized output and quiet completion feedback.',
+    name: 'Timer',
+    slug: 'timer'
+  },
   {
     Component: TimelineParityExample,
     description: 'Ordered events with markers, connectors, and host-owned actions.',

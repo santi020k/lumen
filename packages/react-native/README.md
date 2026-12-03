@@ -1248,3 +1248,34 @@ and an adaptive modal's pending confirmation state.
 
 The Classic and Studio named themes set `flatCards`, which keeps full card borders without card
 shadows. Other surfaces, controls and overlays retain their own depth treatments.
+
+### Countdown and elapsed time
+
+`LumenTimer` reuses the web Timer's date parsing, formatting and rounding. Pass a stable `to`
+instant for a countdown, or `mode="elapsed"` and `from` for elapsed time. Instants accept a
+`Date`, epoch milliseconds or an ISO date-time with an explicit offset. Invalid input shows
+`--:--`; elapsed time before its start clamps to zero.
+
+```tsx
+;<LumenTimer label="Time remaining" to={deadline} announce="minute" completeLabel="Finished" onComplete={finish} />
+```
+
+Ticks pause while the app is inactive and refresh immediately on return. `onComplete` fires once
+for a running countdown, including one that expires in the background; initially expired timers
+stay silent. Changing the target starts a new timer. `announce` is `off` by default, `complete`
+for completion only, or `minute` for minute changes and completion. Digits never announce each
+second, and updates use no animation. `format="units"`, `units` and `locale` match the web Timer.
+The callback is UI feedback, not a guaranteed background alarm or task scheduler.
+
+### Segmented gauges and detailed board moves
+
+`LumenGauge` accepts `segments={5}` for a quota ring. Integer counts from 2 through 24 match web
+Meter; invalid counts retain the continuous ring. Gaps do not round partial values. Keep a localized
+`valueLabel`, such as "3 of 5 seats", for the single accessible measurement.
+
+`LumenKanbanBoard` and `LumenKanbanColumn` accept `onMove(detail)` in addition to their existing
+controlled-state callbacks. `LumenKanbanMoveDetail` contains `card`, `fromColumnId`, `toColumnId`,
+`fromIndex` and `toIndex`. Indices are zero-based and the destination is measured after removal.
+The detail callback follows the state callback for valid drag or accessible-control requests;
+no-op, disabled, read-only or capacity-blocked requests emit nothing. The host still owns persistence
+and confirmation: a move request is not evidence that saving succeeded.

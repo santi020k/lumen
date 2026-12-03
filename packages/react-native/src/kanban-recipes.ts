@@ -18,6 +18,20 @@ export interface LumenKanbanColumnData {
   disabled?: boolean | undefined
 }
 
+/** A validated move request. Indices are zero-based; the destination is measured after removal. */
+export interface LumenKanbanMoveDetail {
+  card: LumenKanbanCard
+  fromColumnId: string
+  toColumnId: string
+  fromIndex: number
+  toIndex: number
+}
+
+interface LumenKanbanMoveResult {
+  columns: readonly LumenKanbanColumnData[]
+  detail: LumenKanbanMoveDetail
+}
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 const optionalBoolean = (value: unknown): boolean => value === undefined || typeof value === 'boolean'
@@ -113,6 +127,10 @@ export class LumenKanbanModel {
   }
 
   moving(cardId: string, toColumnId: string, toIndex: number): readonly LumenKanbanColumnData[] | null {
+    return this.movingWithDetail(cardId, toColumnId, toIndex)?.columns ?? null
+  }
+
+  movingWithDetail(cardId: string, toColumnId: string, toIndex: number): LumenKanbanMoveResult | null {
     if (!this.valid || !Number.isSafeInteger(toIndex)) return null
 
     const destination = this.destination(cardId, toColumnId)
@@ -129,7 +147,7 @@ export class LumenKanbanModel {
 
     targetCards.splice(toIndex, 0, card)
 
-    return this.columns.map(column => {
+    const columns = this.columns.map(column => {
       if (column.id === target.id) return { ...column, cards: targetCards }
 
       if (column.id === source.id) {
@@ -138,6 +156,17 @@ export class LumenKanbanModel {
 
       return column
     })
+
+    return {
+      columns,
+      detail: {
+        card,
+        fromColumnId: source.id,
+        toColumnId: target.id,
+        fromIndex: source.cards.findIndex(candidate => candidate.id === cardId),
+        toIndex
+      }
+    }
   }
 }
 

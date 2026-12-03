@@ -11,6 +11,7 @@ struct KanbanBoardParityExample: View {
     @State private var readOnly = false
     @State private var loading = false
     @State private var error = false
+    @State private var lastMove = "No move requested"
     var body: some View {
         VStack(alignment: .leading) {
             LumenCheckbox("Disable board", isChecked: $disabled)
@@ -19,7 +20,10 @@ struct KanbanBoardParityExample: View {
             LumenCheckbox("Loading", isChecked: $loading)
             LumenCheckbox("Error", isChecked: $error)
             LumenKanbanBoard("Project board", columns: empty ? .constant([]) : $columns, readOnly: readOnly,
-                             loading: loading, error: error ? "Board unavailable" : nil).disabled(disabled)
+                             loading: loading, error: error ? "Board unavailable" : nil, onMove: { move in
+                lastMove = "\(move.card.label): \(move.fromColumnId) → \(move.toColumnId), position \(move.toIndex + 1)"
+            }).disabled(disabled)
+            LumenText(.verbatim(lastMove))
         }
     }
 }

@@ -101,3 +101,23 @@ test('rejects decoded columns and cards before constructing or moving', () => {
     expect(model.moving('a', 'b', 0)).toBeNull()
   }
 })
+
+test('move detail describes source and final insertion position without changing host data', () => {
+  const model = new LumenKanbanModel(columns)
+  expect(model.movingWithDetail('b', 'done', 0)?.detail).toEqual({
+    card: { id: 'b', label: 'B' },
+    fromColumnId: 'todo',
+    toColumnId: 'done',
+    fromIndex: 1,
+    toIndex: 0
+  })
+  expect(model.movingWithDetail('a', 'todo', 1)?.detail).toEqual({
+    card: { id: 'a', label: 'A' },
+    fromColumnId: 'todo',
+    toColumnId: 'todo',
+    fromIndex: 0,
+    toIndex: 1
+  })
+  expect(model.movingWithDetail('a', 'todo', 0)).toBeNull()
+  expect(model.movingWithDetail('a', 'done', 2)).toBeNull()
+})

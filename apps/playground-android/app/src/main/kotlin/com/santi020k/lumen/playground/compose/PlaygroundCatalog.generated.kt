@@ -91,6 +91,7 @@ internal val playgroundSections = listOf(
             "Banner",
             "Stepper",
             "Timeline",
+            "Timer",
             "Pull to refresh"
         )
     ),

@@ -274,6 +274,11 @@ Material or product-specific escape hatches. They remain decorative when their c
 is omitted and require a description inside `LumenIconButton`. See `THIRD_PARTY_NOTICES.md` for
 artwork licenses, attribution, and the brand-trademark boundary.
 
+Both `LumenIconButton` overloads accept `loading` and a localized `loadingLabel` (default
+`"Loading"`). Loading replaces the icon with a decorative spinner, preserves the action’s
+`contentDescription` and semantic tone, and disables activation. The button exposes the busy copy
+as its state description; completing the operation restores the icon and its requested enabled state.
+
 Catalog names work wherever these components take an icon: `lumenNavigationItem` builds a
 navigation item from `iconName` and an optional `selectedIconName`, `LumenMenuItem` takes
 `leadingIconName`, and `LumenFloatingActionButton` has a `name` overload. `lumenIconPainter` returns
@@ -996,3 +1001,32 @@ accepts optional `meta` text below its label, while existing visible move contro
 The generated `flatCards` treatment of Classic and Studio preserves full-strength surface borders and
 removes card shadows. Other themes retain their current depth, and overlay depth remains
 independent, so Studio's menus and lists keep their ring outline.
+
+### Countdown and elapsed time
+
+`LumenTimer(label = "Time remaining", to = deadlineMillis, announce = LumenTimerAnnounce.Minute)`
+counts toward a stable epoch-millisecond `Long`. Use `mode = LumenTimerMode.Elapsed` and `from`
+for elapsed time. Countdown seconds round up and elapsed seconds round down; missing/out-of-range
+instants show `--:--`, and future elapsed starts display zero. `format = LumenTimerFormat.Units`
+and the `units` list customize duration display. `locale` formats digits and, on Android API 24+, short and spoken units through platform ICU.
+Localize `completeLabel`; override `formatUnit(value, unit, spoken)` when needed. Android API 23
+uses English unit labels unless the host supplies that formatter.
+
+Ticks pause below the host lifecycle's started state and refresh immediately on return. `onComplete`
+fires once for a running countdown, including background expiry; initially expired timers stay
+silent, and changing the target starts a new timer. `announce` defaults to `Off`; `Complete` speaks
+completion only and `Minute` adds minute changes. Ticking digits are never a live region and use
+no animation. This is UI feedback, not a guaranteed background alarm or task scheduler.
+
+### Segmented gauges and detailed board moves
+
+`LumenGauge(label = "Seats", value = 3f, max = 5f, valueLabel = "3 of 5 seats", segments = 5)`
+draws a quota ring. Counts from 2 through 24 match web Meter; other counts preserve the continuous
+ring. Partial values remain proportional. Keep the host-localized `valueLabel` meaningful for the
+single accessible measurement.
+
+Both Kanban board and column accept `onMove`, called after the controlled-state callback for valid
+drag and accessible-control requests. `LumenKanbanMoveDetail` supplies `card`, `fromColumnId`,
+`toColumnId`, `fromIndex` and `toIndex`. Indices are zero-based, and the destination is measured after
+removal. No-op, disabled, read-only or capacity-blocked moves emit nothing. Hosts still own saving
+and confirmation: a request does not prove persistence succeeded.

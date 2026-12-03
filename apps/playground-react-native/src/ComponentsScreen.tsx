@@ -1704,6 +1704,7 @@ export const ComponentsScreen = ({
               <Visibility visible={showExample('Gauge')}>
                 <View style={styles.statItem} testID="component-gauge">
                   <LumenGauge label="Platform readiness" tone="success" value={57} valueLabel="57 shared" />
+                  <LumenGauge label="Segmented readiness" tone="success" value={62.5} valueLabel="62.5%" segments={8} />
                 </View>
               </Visibility>
             </View>

@@ -112,7 +112,8 @@ enum PlaygroundCatalog {
                 "Error state",
                 "Banner",
                 "Stepper",
-                "Timeline"
+                "Timeline",
+                "Timer"
             ]
         ),
         (

@@ -71,8 +71,8 @@
     {
       "id": "icon-button",
       "tier": "universal",
-      "contract": "Shared intent and native touch target; React Native and SwiftUI support loading",
-      "accessibility": "Requires an action label; React Native and SwiftUI loading preserve the name and disable repeat activation",
+      "contract": "Shared intent, native touch targets, and loading states",
+      "accessibility": "Requires an action label; loading preserves the name and disables repeat activation",
       "symbols": {
         "reactNative": "LumenIconButton",
         "swiftUI": "LumenIconButton",
@@ -679,12 +679,23 @@
     {
       "id": "gauge",
       "tier": "shared",
-      "contract": "Clamped circular metric with a formatted accessible value",
-      "accessibility": "Exposes a label, normalized range, and formatted current value",
+      "contract": "Normalized bounded metric with a formatted value and optional equal ring segments",
+      "accessibility": "One named metric exposes its formatted value; visual segmentation does not create extra focus stops",
       "symbols": {
         "reactNative": "LumenGauge",
         "swiftUI": "LumenGauge",
         "compose": "LumenGauge"
+      }
+    },
+    {
+      "id": "timer",
+      "tier": "shared",
+      "contract": "Countdown or elapsed time from an absolute instant with localized clock or unit formatting and once-only completion",
+      "accessibility": "Named timer with opt-in polite minute or completion announcements; ticking digits are not live regions",
+      "symbols": {
+        "reactNative": "LumenTimer",
+        "swiftUI": "LumenTimer",
+        "compose": "LumenTimer"
       }
     },
     {
@@ -1075,7 +1086,7 @@
     {
       "id": "kanban-board",
       "tier": "shared",
-      "contract": "Controlled stable-ID columns and cards with bounded immutable moves, capacity guards and native dragging",
+      "contract": "Controlled native card movement with capacity guards, next columns, and detailed move requests",
       "accessibility": "Localized accessible move alternatives, named cards and safe loading/error/empty states",
       "symbols": {
         "reactNative": "LumenKanbanBoard",

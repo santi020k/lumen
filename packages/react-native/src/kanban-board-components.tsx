@@ -8,6 +8,7 @@ import {
   type LumenKanbanCard,
   type LumenKanbanColumnData,
   LumenKanbanModel,
+  type LumenKanbanMoveDetail,
   resolveLumenKanbanCardChrome,
   resolveLumenKanbanColumnChrome
 } from './kanban-recipes.js'
@@ -24,6 +25,8 @@ export interface LumenKanbanBoardProps extends Pick<ViewProps, 'style' | 'testID
   label: string
   columns: readonly LumenKanbanColumnData[]
   onColumnsChange: (columns: readonly LumenKanbanColumnData[]) => void
+  /** Reports a validated request after onColumnsChange, for drag and accessible controls alike. */
+  onMove?: (detail: LumenKanbanMoveDetail) => void
   disabled?: boolean | undefined
   readOnly?: boolean | undefined
   loading?: boolean | undefined
@@ -172,9 +175,12 @@ const BoardCard = ({
         return bounds !== undefined && gesture.moveY < bounds.y + bounds.height / 2
       })
 
-      const next = model.moving(card.id, target.id, before < 0 ? remaining.length : before)
+      const next = model.movingWithDetail(card.id, target.id, before < 0 ? remaining.length : before)
 
-      if (next !== null) props.onColumnsChange(next)
+      if (next !== null) {
+        props.onColumnsChange(next.columns)
+        props.onMove?.(next.detail)
+      }
     },
     onPanResponderTerminate: () => {
       setDragActive(false)
@@ -223,7 +229,7 @@ const BoardCard = ({
             }}
           />
           {actions.map(({ target, position }) => {
-            const next = model.moving(card.id, target.id, position)
+            const next = model.movingWithDetail(card.id, target.id, position)
             const actionLabel = formatMove(card.label, target.label, position + 1)
 
             return (
@@ -239,7 +245,10 @@ const BoardCard = ({
                   toColumn: target.id
                 })}
                 onPress={() => {
-                  if (!blocked && next !== null) props.onColumnsChange(next)
+                  if (!blocked && next !== null) {
+                    props.onColumnsChange(next.columns)
+                    props.onMove?.(next.detail)
+                  }
                 }}
               />
             )

@@ -74,7 +74,8 @@
         "error-state",
         "banner",
         "stepper",
-        "timeline"
+        "timeline",
+        "timer"
       ]
     },
     {

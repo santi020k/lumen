@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
@@ -250,11 +251,13 @@ fun LumenIconButton(
     intent: LumenButtonIntent = LumenButtonIntent.Quiet,
     size: LumenControlSize = LumenControlSize.Md,
     enabled: Boolean = true,
-    tone: LumenButtonTone? = null
+    tone: LumenButtonTone? = null,
+    loading: Boolean = false,
+    loadingLabel: String = "Loading"
 ) {
     val colors = LocalLumenTheme.current.colors
     val palette = lumenShownButtonPalette(
-        buttonPalette(colors, intent, tone), colors, intent, enabled = enabled, loading = false
+        buttonPalette(colors, intent, tone), colors, intent, enabled = enabled, loading = loading
     )
     val metrics = LumenIconButtonMetrics.resolve(size)
     val named = LocalLumenNamedTheme.current
@@ -264,11 +267,15 @@ fun LumenIconButton(
         onClick = onClick,
         modifier = modifier
             .size(metrics.touchTarget)
-            .lumenDepth(lumenButtonDepth(intent, enabled = enabled, loading = false), shape)
+            .semantics {
+                this.contentDescription = contentDescription
+                if (loading) stateDescription = loadingLabel
+            }
+            .lumenDepth(lumenButtonDepth(intent, enabled = enabled, loading = loading), shape)
             .clip(shape)
             .background(palette.background, shape)
             .border(lumenStructuralBorderWidth(named, 1.dp), palette.border, shape),
-        enabled = enabled,
+        enabled = enabled && !loading,
         colors = IconButtonDefaults.iconButtonColors(
             containerColor = Color.Transparent,
             contentColor = palette.foreground,
@@ -276,12 +283,19 @@ fun LumenIconButton(
             disabledContentColor = palette.foreground
         )
     ) {
-        LumenIcon(
-            imageVector = imageVector,
-            contentDescription = contentDescription,
-            size = metrics.iconSize,
-            tint = palette.foreground
-        )
+        if (loading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(metrics.iconSize.dimension).clearAndSetSemantics { },
+                color = palette.foreground,
+                strokeWidth = 2.dp
+            )
+        } else {
+            LumenIcon(
+                imageVector = imageVector,
+                size = metrics.iconSize,
+                tint = palette.foreground
+            )
+        }
     }
 }
 
@@ -294,11 +308,13 @@ fun LumenIconButton(
     intent: LumenButtonIntent = LumenButtonIntent.Quiet,
     size: LumenControlSize = LumenControlSize.Md,
     enabled: Boolean = true,
-    tone: LumenButtonTone? = null
+    tone: LumenButtonTone? = null,
+    loading: Boolean = false,
+    loadingLabel: String = "Loading"
 ) {
     val colors = LocalLumenTheme.current.colors
     val palette = lumenShownButtonPalette(
-        buttonPalette(colors, intent, tone), colors, intent, enabled = enabled, loading = false
+        buttonPalette(colors, intent, tone), colors, intent, enabled = enabled, loading = loading
     )
     val metrics = LumenIconButtonMetrics.resolve(size)
     val named = LocalLumenNamedTheme.current
@@ -308,11 +324,15 @@ fun LumenIconButton(
         onClick = onClick,
         modifier = modifier
             .size(metrics.touchTarget)
-            .lumenDepth(lumenButtonDepth(intent, enabled = enabled, loading = false), shape)
+            .semantics {
+                this.contentDescription = contentDescription
+                if (loading) stateDescription = loadingLabel
+            }
+            .lumenDepth(lumenButtonDepth(intent, enabled = enabled, loading = loading), shape)
             .clip(shape)
             .background(palette.background, shape)
             .border(lumenStructuralBorderWidth(named, 1.dp), palette.border, shape),
-        enabled = enabled,
+        enabled = enabled && !loading,
         colors = IconButtonDefaults.iconButtonColors(
             containerColor = Color.Transparent,
             contentColor = palette.foreground,
@@ -320,12 +340,19 @@ fun LumenIconButton(
             disabledContentColor = palette.foreground
         )
     ) {
-        LumenIcon(
-            name = name,
-            contentDescription = contentDescription,
-            size = metrics.iconSize,
-            tint = palette.foreground
-        )
+        if (loading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(metrics.iconSize.dimension).clearAndSetSemantics { },
+                color = palette.foreground,
+                strokeWidth = 2.dp
+            )
+        } else {
+            LumenIcon(
+                name = name,
+                size = metrics.iconSize,
+                tint = palette.foreground
+            )
+        }
     }
 }
 

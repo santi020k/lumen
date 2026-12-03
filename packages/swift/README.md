@@ -1096,3 +1096,30 @@ elevation, so like Voltage it draws no blurred shadows.
 Small comparison, bullet, and box-plot charts use the shared value-axis rules: automatic domains
 round outward to readable bounds and target five ticks. Explicit bounds remain exact; marks and
 ticks share the same numeric positions.
+
+### Countdown and elapsed time
+
+`LumenTimer("Time remaining", to: deadline, announce: .minute, completeLabel: "Finished")`
+counts toward a stable `Date`. Use `mode: .elapsed, from: started` to count elapsed time.
+`format: .units` and `units: [.hours, .minutes, .seconds]` customize the display; the environment
+locale formats numbers and durations. Countdown seconds round up and elapsed seconds round down.
+Invalid dates display `--:--`; future elapsed starts display zero.
+
+The timer pauses ticks in inactive scenes and refreshes on return without losing elapsed time.
+`onComplete` fires once when a running countdown completes, including across backgrounding.
+Initially expired and newly retargeted timers stay silent. `announce` defaults to `.off`;
+`.complete` speaks only completion and `.minute` speaks minute changes plus completion, using the
+host-localized `completeLabel`. No animation is used. watchOS 9 has no polite announcement API;
+its accessible value still updates. This component is UI feedback, not a background alarm.
+
+### Segmented gauges and detailed board moves
+
+`LumenGauge("Seats", value: 3, max: 5, valueLabel: "3 of 5 seats", segments: 5)` draws a quota
+ring. Counts from 2 through 24 match web Meter; other counts preserve a continuous ring. Partial
+values remain proportional, and the host-localized `valueLabel` describes one accessible measurement.
+
+Both `LumenKanbanBoard` and `LumenKanbanColumn` accept `onMove`, called after updating their binding
+for a valid drag or accessible-control request. `LumenKanbanMoveDetail` provides the original `card`,
+`fromColumnId`, `toColumnId`, `fromIndex` and `toIndex`. Indices are zero-based, with the destination
+measured after removing the card. No-op, disabled, read-only or capacity-blocked moves emit nothing.
+The host owns persistence and confirmation; this callback reports a request, not a successful save.

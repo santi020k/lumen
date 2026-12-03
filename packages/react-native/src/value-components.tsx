@@ -13,6 +13,7 @@ import {
 import { Circle, Svg } from 'react-native-svg'
 
 import { type LumenFieldContextValue, useLumenFieldContext } from './field-context.js'
+import { resolveLumenGaugeArcs } from './gauge-recipes.js'
 import { LumenListBoxOption, LumenListBoxPanel } from './list-box.js'
 import { lumenListBoxMetrics } from './list-box-recipes.js'
 import type { LumenViewRef } from './native-ref-types.js'
@@ -266,6 +267,8 @@ export const LumenSlider = ({
 }
 
 export interface LumenGaugeProps extends Omit<ViewProps, 'children'> {
+  /** Ring segments, matching web Meter: 2–24; other counts keep a continuous ring. */
+  segments?: number
   center?: ReactNode
   label: string
   max?: number
@@ -276,6 +279,7 @@ export interface LumenGaugeProps extends Omit<ViewProps, 'children'> {
 }
 
 export const LumenGauge = ({
+  segments,
   center,
   label,
   max = 100,
@@ -289,7 +293,7 @@ export const LumenGauge = ({
   const theme = useLumenTheme()
   const progress = resolveLumenProgressValue(value, max)
   const circumference = 2 * Math.PI * 44
-  const strokeDashoffset = circumference * (1 - progress.percentage / 100)
+  const arcs = resolveLumenGaugeArcs(progress.percentage / 100, segments)
 
   return (
     <View
@@ -305,19 +309,37 @@ export const LumenGauge = ({
         style={{ alignItems: 'center', height: 108, justifyContent: 'center', width: 108 }}
       >
         <Svg height={108} style={{ position: 'absolute' }} viewBox="0 0 108 108" width={108}>
-          <Circle cx={54} cy={54} fill="none" r={44} stroke={theme.colors.surfaceStrong} strokeWidth={10} />
-          <Circle
-            cx={54}
-            cy={54}
-            fill="none"
-            r={44}
-            stroke={resolveLumenMetricColor(theme.colors, tone)}
-            strokeDasharray={`${circumference} ${circumference}`}
-            strokeDashoffset={strokeDashoffset}
-            strokeLinecap="round"
-            strokeWidth={10}
-            transform="rotate(-90 54 54)"
-          />
+          {arcs.map(arc => (
+            <Circle
+              key={`track:${arc.start}`}
+              cx={54}
+              cy={54}
+              fill="none"
+              r={44}
+              stroke={theme.colors.surfaceStrong}
+              strokeWidth={10}
+              strokeDasharray={`${(arc.end - arc.start) * circumference} ${circumference}`}
+              strokeDashoffset={-arc.start * circumference}
+              transform="rotate(-90 54 54)"
+            />
+          ))}
+          {arcs.map(arc =>
+            arc.filledEnd > arc.start ? (
+              <Circle
+                key={`fill:${arc.start}`}
+                cx={54}
+                cy={54}
+                fill="none"
+                r={44}
+                stroke={resolveLumenMetricColor(theme.colors, tone)}
+                strokeDasharray={`${(arc.filledEnd - arc.start) * circumference} ${circumference}`}
+                strokeDashoffset={-arc.start * circumference}
+                strokeLinecap={arcs.length === 1 ? 'round' : 'butt'}
+                strokeWidth={10}
+                transform="rotate(-90 54 54)"
+              />
+            ) : null
+          )}
         </Svg>
         {center ?? (
           <Text
