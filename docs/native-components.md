@@ -99,7 +99,7 @@ Platform-native availability still applies outside iOS, macOS, and visionOS. `Lu
 `LumenShareButton` are unavailable on tvOS because SwiftUI does not provide their underlying text
 editor and share surfaces there. `LumenMenu` requires tvOS 17 or newer. Wearable components are
 watchOS-only, and non-wearable controls that are unavailable on watchOS are excluded from that
-target. `LumenWidgetUI` does not claim visionOS support in Lumen 2 because its rendering-mode
+target. `LumenWidgetUI` does not claim visionOS support in Lumen 6 because its rendering-mode
 contract requires visionOS 26; application widgets remain supported on iOS, iPadOS, macOS, and
 watchOS.
 
@@ -322,6 +322,7 @@ They use Lumen tokens and accessibility rules without promising artificial API p
 | `LumenWidgetIcon`                 | WidgetKit    | iOS, macOS, watchOS  | Rendering-mode-aware SF Symbol treatment                               |
 | `LumenWidgetBadge`                | WidgetKit    | iOS, macOS, watchOS  | Compact semantic status badge with increased-contrast treatment        |
 | `LumenWidgetCompactStat`          | WidgetKit    | iOS, macOS, watchOS  | Compact label and metric composition                                   |
+| `LumenWidgetProgress`             | WidgetKit    | iOS, macOS, watchOS  | Bounded determinate progress with a localized accessible value         |
 | `LumenFloatingActionButton`       | Compose      | Android              | Material floating action with semantic intent and native sizing        |
 | `LumenNavigationBarScrollState`   | Compose      | Android              | Nested-scroll visibility behavior for a Material navigation bar        |
 | `LumenNavigationBarAccessory`     | Compose      | Android              | Compact content coordinated with Material bottom navigation            |
@@ -1082,8 +1083,9 @@ adapter-specific usage, API types and captured example. Start with the
 [Apple catalog](https://lumen.santi020k.com/docs/apple/components) or
 [Android catalog](https://lumen.santi020k.com/docs/android/components).
 React Native interactive previews and captures use Expo web; Apple phone captures use the iPhone
-simulator and Android captures use emulators. The four WidgetKit examples are explicitly labeled
-macOS SwiftUI previews, not extension or physical-device qualification.
+simulator and Android captures use emulators. The five WidgetKit examples use a medium
+widget captured in the iPhone simulator Home Screen host. Separate macOS ImageRenderer fixtures
+cover primitive states; neither source establishes physical-device qualification.
 
 The documentation coverage test compares both shared and platform-specific contracts against the
 native registry. The capture check then requires an image for every documented adapter component,
