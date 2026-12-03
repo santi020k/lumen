@@ -5,6 +5,7 @@ import { luminousTheme } from '@santi020k/lumen-react-native/themes/luminous'
 import { paperTheme } from '@santi020k/lumen-react-native/themes/paper'
 import { santi020kTheme } from '@santi020k/lumen-react-native/themes/santi020k'
 import { signalTheme } from '@santi020k/lumen-react-native/themes/signal'
+import { studioTheme } from '@santi020k/lumen-react-native/themes/studio'
 import { voltageTheme } from '@santi020k/lumen-react-native/themes/voltage'
 
 export type ThemePreset = (typeof themePresetOptions)[number]['value']
@@ -24,6 +25,11 @@ export const themePresetOptions = [
   { description: 'Bright accents, pill buttons, soft depth and Manrope.', label: 'Luminous', value: 'luminous' },
   { description: 'Bold contrast, compact density, hairline rings and Inter.', label: 'Voltage', value: 'voltage' },
   { description: 'Offset outlines, strong color and Bricolage Grotesque.', label: 'Signal', value: 'signal' },
+  {
+    description: 'Quiet grays, ink actions, blue focus, flat bordered cards, compact density and Inter.',
+    label: 'Studio',
+    value: 'studio'
+  },
   { description: 'Ink buttons and violet accents.', label: 'santi020k', value: 'santi020k' }
 ] as const
 
@@ -43,6 +49,7 @@ const namedThemes = {
   paper: paperTheme,
   santi020k: santi020kTheme,
   signal: signalTheme,
+  studio: studioTheme,
   voltage: voltageTheme
 } satisfies Record<NamedThemePreset, LumenThemeDefinition>
 

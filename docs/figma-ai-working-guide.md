@@ -215,7 +215,8 @@ Use:
 - **Color** exposes public semantic roles. Light and Dark select the scheme and resolve through
   **Theme extension**. The two original santi020k modes retain their stored values for older designs.
 - **Theme** contains ten modes: Lumen, Studio, Paper, Field, santi020k, Glass, Classic, Clay,
-  Luminous and Voltage.
+  Luminous and Voltage. The Studio mode predates the Lumen 6 Studio product theme; refresh it from
+  the canonical `studio` reading theme before treating it as the runtime reference.
 - **Theme extension** contains Inherit, Signal and Kinjar. Inherit is the default and aliases
   **Theme**; the other modes supply their own appearance values. Public Light/Dark colors and
   shared font and radius roles use this collection so all twelve appearances remain selectable.

@@ -11,6 +11,7 @@ import androidx.compose.ui.text.font.ResourceFont
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -99,6 +100,55 @@ class NamedThemeTest {
         assertEquals(Color(0xFF115869), classic.light.brandSolid)
         assertEquals(Color.White, classic.lightOnSuccess)
         assertEquals(classic.dark.canvas, classic.darkOnSuccess)
+
+        val studio = LumenNamedThemes.Studio
+        assertEquals("Inter", studio.typography?.family)
+        assertEquals(R.font.lumen_inter, studio.typography?.fontResource)
+        assertEquals(600, studio.typography?.headingWeight)
+        assertEquals(-0.02f, studio.typography?.headingTracking)
+        assertEquals(LumenThemeRadii(4f, 6f, 8f), studio.radii)
+        assertEquals(LumenControlShape.Rounded, studio.controlShape)
+        assertEquals(RoundedCornerShape(4.dp), lumenActionShape(studio))
+        assertEquals(LumenThemeElevation.Ring, studio.elevation)
+        assertEquals(LumenThemeDensity.Compact, studio.density)
+        assertTrue(studio.flatCards)
+    }
+
+    @Test
+    fun studioUsesInkActionsBlueBrandVioletAccentFlatCardsAndRingedOverlays() {
+        val studio = LumenNamedThemes.Studio
+        for (dark in listOf(false, true)) {
+            val values = studio.values(dark)
+            val colors = values.colors
+            assertEquals(colors.ink, colors.brandSolid)
+            assertEquals(
+                colors.ink,
+                lumenIntentButtonPalette(colors, LumenButtonIntent.Primary, studio.inkActions).background
+            )
+            assertEquals(colors.brand, values.chartColors.series1)
+            assertTrue(colors.brand.blue > colors.brand.red && colors.brand.blue > colors.brand.green)
+            assertNotEquals(colors.brand, colors.accent)
+            assertEquals(colors.accent, values.chartColors.series2)
+            assertTrue(colors.accent.blue > colors.accent.green && colors.accent.red > colors.accent.green)
+            assertEquals(
+                colors.line,
+                lumenCardPalette(colors, LumenCardVariant.Default, studio.elevation, studio.flatCards).border
+            )
+            assertNull(lumenCardShadowLevel(LumenCardVariant.Default, studio.flatCards))
+            assertEquals(
+                LumenDepth.Ring(colors.ink.copy(alpha = LumenRingOpacity)),
+                lumenDepth(studio.elevation, LumenShadowLevel.Md, colors, dark)
+            )
+        }
+        assertEquals(Color(0xFF115FC5), studio.lightChartBrand)
+        assertEquals(Color(0xFF6BABFA), studio.darkChartBrand)
+        assertEquals(Color(0xFF6F42BD), studio.light.accent)
+        assertEquals(Color(0xFFB697ED), studio.dark.accent)
+        assertEquals(
+            lumenButtonMetrics(LumenControlSize.Md, LumenThemeDensity.Compact),
+            lumenButtonMetrics(LumenControlSize.Md, studio.density)
+        )
+        assertEquals(LumenSpacing.Xs, lumenButtonVerticalPadding(studio.density))
     }
 
     @Test

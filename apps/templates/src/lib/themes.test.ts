@@ -12,7 +12,6 @@ describe('template appearance preferences', () => {
     null,
     undefined,
     'removed-dark',
-    'studio-dark',
     'field-light',
     'clay-dark',
     'kinjar-light',

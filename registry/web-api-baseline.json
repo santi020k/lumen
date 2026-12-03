@@ -267,6 +267,7 @@
         "./styles/themes/paper.css": "./styles/themes/paper.css",
         "./styles/themes/santi020k.css": "./styles/themes/santi020k.css",
         "./styles/themes/signal.css": "./styles/themes/signal.css",
+        "./styles/themes/studio.css": "./styles/themes/studio.css",
         "./styles/themes/voltage.css": "./styles/themes/voltage.css",
         "./tailwind.css": "./styles/tailwind.css"
       },
@@ -896,6 +897,7 @@
         "./styles/themes/paper.css": "./styles/themes/paper.css",
         "./styles/themes/santi020k.css": "./styles/themes/santi020k.css",
         "./styles/themes/signal.css": "./styles/themes/signal.css",
+        "./styles/themes/studio.css": "./styles/themes/studio.css",
         "./styles/themes/voltage.css": "./styles/themes/voltage.css",
         "./styles/world-map.css": "./styles/world-map.css",
         "./swipe-card": {
@@ -3030,6 +3032,7 @@
         "./styles/themes/paper.css": "./styles/themes/paper.css",
         "./styles/themes/santi020k.css": "./styles/themes/santi020k.css",
         "./styles/themes/signal.css": "./styles/themes/signal.css",
+        "./styles/themes/studio.css": "./styles/themes/studio.css",
         "./styles/themes/voltage.css": "./styles/themes/voltage.css",
         "./tailwind.css": "./tailwind.css"
       },
@@ -3649,6 +3652,7 @@
         "./styles/themes/paper.css": "./styles/themes/paper.css",
         "./styles/themes/santi020k.css": "./styles/themes/santi020k.css",
         "./styles/themes/signal.css": "./styles/themes/signal.css",
+        "./styles/themes/studio.css": "./styles/themes/studio.css",
         "./styles/themes/voltage.css": "./styles/themes/voltage.css",
         "./styles/world-map.css": "./styles/world-map.css",
         "./tailwind.css": "./tailwind.css",
@@ -4418,6 +4422,7 @@
         "./styles/themes/paper.css": "./styles/themes/paper.css",
         "./styles/themes/santi020k.css": "./styles/themes/santi020k.css",
         "./styles/themes/signal.css": "./styles/themes/signal.css",
+        "./styles/themes/studio.css": "./styles/themes/studio.css",
         "./styles/themes/voltage.css": "./styles/themes/voltage.css",
         "./tailwind.css": "./tailwind.css"
       },

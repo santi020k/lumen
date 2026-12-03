@@ -807,6 +807,15 @@
           "precise": "s:7LumenUI0A10NamedThemeV6signalACvpZ"
         },
         {
+          "declaration": "static let studio: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "studio"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV6studioACvpZ"
+        },
+        {
           "declaration": "static let classic: LumenNamedTheme",
           "kind": "swift.type.property",
           "path": [
@@ -38482,6 +38491,15 @@
           "precise": "s:7LumenUI0A10NamedThemeV6signalACvpZ"
         },
         {
+          "declaration": "static let studio: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "studio"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV6studioACvpZ"
+        },
+        {
           "declaration": "static let classic: LumenNamedTheme",
           "kind": "swift.type.property",
           "path": [
@@ -76000,6 +76018,15 @@
           "precise": "s:7LumenUI0A10NamedThemeV6signalACvpZ"
         },
         {
+          "declaration": "static let studio: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "studio"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV6studioACvpZ"
+        },
+        {
           "declaration": "static let classic: LumenNamedTheme",
           "kind": "swift.type.property",
           "path": [
@@ -110157,6 +110184,15 @@
             "signal"
           ],
           "precise": "s:7LumenUI0A10NamedThemeV6signalACvpZ"
+        },
+        {
+          "declaration": "static let studio: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "studio"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV6studioACvpZ"
         },
         {
           "declaration": "static let classic: LumenNamedTheme",
@@ -147675,6 +147711,15 @@
             "signal"
           ],
           "precise": "s:7LumenUI0A10NamedThemeV6signalACvpZ"
+        },
+        {
+          "declaration": "static let studio: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "studio"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV6studioACvpZ"
         },
         {
           "declaration": "static let classic: LumenNamedTheme",

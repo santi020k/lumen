@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 
 import { chromium, expect } from '@playwright/test'
 import { santi020kTheme } from '@santi020k/lumen-react-native/themes/santi020k'
+import { studioTheme } from '@santi020k/lumen-react-native/themes/studio'
 
 const rgb = value => {
   const channels = [1, 3, 5].map(index => Number.parseInt(value.slice(index, index + 2), 16))
@@ -29,7 +30,7 @@ try {
     await note.fill('Keep my appearance review draft')
 
     const scenarios = ['Light', 'Dark'].flatMap(scheme =>
-      ['Lumen', 'Classic', 'Glass', 'Paper', 'Luminous', 'Voltage', 'Signal', 'santi020k'].map(preset => ({
+      ['Lumen', 'Classic', 'Glass', 'Paper', 'Luminous', 'Voltage', 'Signal', 'Studio', 'santi020k'].map(preset => ({
         preset,
         scheme
       }))
@@ -68,6 +69,16 @@ try {
         await note.fill('Keep my appearance review draft')
       }
 
+      if (preset === 'Studio') {
+        // Studio fills primary actions with ink through its brand-solid color and keeps the on-brand label.
+        const colors = studioTheme[scheme === 'Dark' ? 'dark' : 'light']
+        const action = page.getByRole('button', { name: 'Validate note' })
+
+        await expect(action).toHaveCSS('background-color', rgb(colors.ink))
+
+        await expect(action.getByText('Validate note')).toHaveCSS('color', rgb(colors.onBrand))
+      }
+
       const canvas = await page.locator('body').evaluate(element => element.scrollWidth)
 
       assert.ok(canvas <= width, `Settings overflow at ${width}px with ${preset}`)
@@ -80,7 +91,17 @@ try {
       }
     }
 
-    for (const preset of ['lumen', 'classic', 'glass', 'paper', 'luminous', 'voltage', 'signal', 'santi020k']) {
+    for (const preset of [
+      'lumen',
+      'classic',
+      'glass',
+      'paper',
+      'luminous',
+      'voltage',
+      'signal',
+      'studio',
+      'santi020k'
+    ]) {
       url.searchParams.set('theme', preset)
 
       await page.goto(url.href)

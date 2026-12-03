@@ -3333,6 +3333,13 @@
           "experimental": [],
           "deprecated": []
         },
+        "./themes/studio": {
+          "maturity": "stable",
+          "entrypoint": "packages/react-native/src/themes/studio.ts",
+          "supported": ["studioTheme"],
+          "experimental": [],
+          "deprecated": []
+        },
         "./fonts": {
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/fonts.ts",

@@ -55,8 +55,8 @@ import UIPrimitives from '@santi020k/lumen-astro/runtime'
 Install the optional @santi020k/lumen CLI separately as a development dependency. React and
 Elements import styles/foundation.css once plus styles/components/<component>.css. Full styles.css
 includes all appearances. For selective styles, import styles/themes/paper.css, styles/themes/luminous.css, styles/themes/voltage.css,
-styles/themes/signal.css, styles/themes/classic.css, styles/themes/santi020k.css or styles/effects/glass.css from the web adapter when using
-that appearance. For brand colors, generate a palette with createLumenPalette from @santi020k/lumen-core, emit it with exportLumenPaletteCss and
+styles/themes/signal.css, styles/themes/classic.css, styles/themes/studio.css, styles/themes/santi020k.css or styles/effects/glass.css from the web adapter when using
+that appearance. Studio (data-lumen-preset="studio") is the dense, quiet theme for pro tools such as editors, consoles and admin workspaces. For brand colors, generate a palette with createLumenPalette from @santi020k/lumen-core, emit it with exportLumenPaletteCss and
 apply it with data-lumen-palette on top of any data-lumen-preset; lumenPaletteStarters has field, clay, kinjar and studio starting points. Use only public selective JavaScript exports; catalog fallbacks may traverse more
 modules. Include styles and registration for conditional content, compound children and runtime markup.
 

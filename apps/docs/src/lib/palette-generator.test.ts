@@ -41,11 +41,12 @@ describe('palette generator page model', () => {
     expect(starterHex(lumenPaletteStarters.studio.seeds.brand)).toMatch(/^#[\da-f]{6}$/u)
   })
 
-  it('offers only the retained style presets and native targets', () => {
-    expect(paletteStyles).toEqual(['default', 'paper', 'luminous', 'voltage', 'signal', 'classic'])
+  it('offers the style presets and native targets', () => {
+    expect(paletteStyles).toEqual(['default', 'paper', 'luminous', 'voltage', 'studio', 'signal', 'classic'])
     expect(paletteStyles.every(isPaletteStyle)).toBe(true)
-    expect(isPaletteStyle('field')).toBe(false)
-    expect(isPaletteStyle('studio')).toBe(false)
+    // Studio returns as a product theme; the color-only Lumen 5 themes stay retired.
+    expect(isPaletteStyle('studio')).toBe(true)
+    for (const retired of ['field', 'clay', 'kinjar']) expect(isPaletteStyle(retired)).toBe(false)
     expect(['react-native', 'swiftui', 'compose'].every(isNativeTarget)).toBe(true)
     expect(isNativeTarget('flutter')).toBe(false)
   })

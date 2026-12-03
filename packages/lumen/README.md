@@ -118,12 +118,12 @@ Lumen's foundation self-hosts variable Inter with `font-display: swap`; importin
 stylesheet is enough. There is no font-service request or separate font installation. Browsers fetch
 only the faces and Latin or Latin Extended subsets used by the page.
 
-| Appearance       | Bundled family      |
-| ---------------- | ------------------- |
-| Default, Voltage | Inter               |
-| Luminous         | Manrope             |
-| Signal           | Bricolage Grotesque |
-| Classic          | Montserrat          |
+| Appearance               | Bundled family      |
+| ------------------------ | ------------------- |
+| Default, Voltage, Studio | Inter               |
+| Luminous                 | Manrope             |
+| Signal                   | Bricolage Grotesque |
+| Classic                  | Montserrat          |
 
 The named-theme stylesheets register their own fonts. To use one of these families without adopting
 its palette, import its face stylesheet and set the existing font token:
@@ -208,7 +208,7 @@ Lumen 5 wrappers use verified selective component entries and their required CSS
 register only the selected constructor. Unavailable selective entries carry a catalog-fallback
 comment. See [selective installation](../../docs/selective-installation.md) for automatic Astro CSS,
 manual markup setup, source doctor version evidence, and the full stylesheet convenience option.
-For selective styles, add Paper, Luminous, Voltage, Signal, Classic, santi020k or glass using the [appearance imports](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#web).
+For selective styles, add Paper, Luminous, Voltage, Signal, Classic, Studio, santi020k or glass using the [appearance imports](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#web).
 
 Use `lumen add <component>` for a local Astro wrapper, `--target react` for a React wrapper, or
 `--target elements` for a custom-elements starter. Recipe availability varies by family; the editorial family supports Astro. With `--fail-on-conflict`, existing target files are checked before any recipe

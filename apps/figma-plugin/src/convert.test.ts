@@ -260,6 +260,17 @@ describe('versioned Astro exports', () => {
     expect(layoutFor({ version: '6.0.0', appearance: 'project' }, true)).toContain('/styles/effects/glass.css')
   })
 
+  it('exports the v6 Studio theme and keeps the Lumen 5 Studio preset on older contracts', () => {
+    for (const version of versions) {
+      expect(supportsAppearance(version, 'studio')).toBe(true)
+    }
+    for (const platform of ['astro', 'react', 'elements'] as const) {
+      const result = analyzeSelection(componentNode('Card'), { platform, version: '6.0.0', appearance: 'studio' })
+      expect(result.layout).toContain(`@santi020k/lumen-${platform}/styles/themes/studio.css`)
+      expect(result.layout).toContain(platform === 'astro' ? 'data-lumen-preset="studio"' : '"studio"')
+    }
+  })
+
   it.each(['astro', 'react', 'elements'] as const)('exports v6 starting modes and explicit Lumen in %s', platform => {
     const selection = componentNode('Card')
     for (const appearance of [
@@ -270,6 +281,7 @@ describe('versioned Astro exports', () => {
       'luminous',
       'voltage',
       'signal',
+      'studio',
       'glass'
     ] as const) {
       for (const scheme of ['light', 'dark'] as const) {
@@ -374,9 +386,10 @@ describe('versioned Astro exports', () => {
     expect(supportsAppearance('4.4.0', 'field')).toBe(false)
     expect(supportsAppearance('5.0.0', 'field')).toBe(true)
     expect(supportsAppearance('5.0.0', 'studio')).toBe(true)
-    for (const appearance of ['field', 'clay', 'kinjar', 'studio']) {
+    for (const appearance of ['field', 'clay', 'kinjar']) {
       expect(supportsAppearance('6.0.0', appearance)).toBe(false)
     }
+    expect(supportsAppearance('6.0.0', 'studio')).toBe(true)
     expect(appearancesFor('6.0.0').map(option => option.value)).toEqual([
       'project',
       'lumen',
@@ -385,6 +398,7 @@ describe('versioned Astro exports', () => {
       'luminous',
       'voltage',
       'signal',
+      'studio',
       'glass',
       'santi020k'
     ])

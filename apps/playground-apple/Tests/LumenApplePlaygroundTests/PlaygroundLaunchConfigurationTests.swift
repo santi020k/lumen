@@ -11,7 +11,7 @@ func themePresets() {
     let lumenLight = PlaygroundThemePreset.lumen.theme(for: .light)
     let lumenDark = PlaygroundThemePreset.lumen.theme(for: .dark)
 
-    #expect(PlaygroundThemePreset.allCases.map(\.title) == ["Lumen", "Classic", "Glass", "Paper", "Luminous", "Voltage", "Signal", "santi020k"])
+    #expect(PlaygroundThemePreset.allCases.map(\.title) == ["Lumen", "Classic", "Glass", "Paper", "Luminous", "Voltage", "Signal", "Studio", "santi020k"])
     #expect(lumenLight.scheme == .light)
     #expect(lumenLight.colors.brand == LumenColors.light.brand)
     #expect(lumenLight.colors.canvas == LumenColors.light.canvas)
@@ -20,6 +20,14 @@ func themePresets() {
     #expect(lumenDark.colors.canvas == LumenColors.dark.canvas)
     #expect(PlaygroundThemePreset.santi020k.theme(for: .light).scheme == .light)
     #expect(PlaygroundThemePreset.santi020k.theme(for: .dark).scheme == .dark)
+    for scheme in [LumenColorScheme.light, .dark] {
+        let studio = PlaygroundThemePreset.studio.theme(for: scheme)
+        #expect(studio.scheme == scheme)
+        // Ink primary actions, one blue for links and selection, and a separate violet accent.
+        #expect(studio.colors.brandSolid == studio.colors.ink)
+        #expect(studio.colors.brand != studio.colors.ink)
+        #expect(studio.colors.accent != studio.colors.brand)
+    }
 }
 
 @Suite("Playground launch configuration")
@@ -30,7 +38,7 @@ struct PlaygroundLaunchConfigurationTests {
             #expect(PlaygroundLaunchConfiguration(arguments: ["--theme", preset.rawValue]).themePreset == preset)
         }
         #expect(PlaygroundLaunchConfiguration(arguments: ["--theme", "retired"]).themePreset == .lumen)
-        #expect(PlaygroundLaunchConfiguration(arguments: ["--theme", "studio"]).themePreset == .lumen)
+        #expect(PlaygroundLaunchConfiguration(arguments: ["--theme", "Studio"]).themePreset == .studio)
         #expect(PlaygroundLaunchConfiguration(arguments: ["--theme", "field"]).themePreset == .lumen)
         #expect(PlaygroundLaunchConfiguration(arguments: ["--theme"]).themePreset == .lumen)
     }

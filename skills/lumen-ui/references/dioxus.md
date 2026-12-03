@@ -28,8 +28,8 @@ fn SaveAction() -> Element {
 }
 ```
 
-- `LumenTheme` takes `scheme` and `preset` (`LumenPreset::Classic`, `Paper`, `Field`, `Clay`,
-  `Luminous`, `Voltage`, `Signal`, `KinJar`, or `Studio`) and can be nested to theme one section.
+- `LumenTheme` takes `scheme` and `preset` (`LumenPreset::Default`, `Classic`, `Paper`, `Luminous`,
+  `Voltage`, `Signal`, or `Studio`) and can be nested to theme one section.
   Glass stays opt-in per component through `glass`.
 - Stateful components accept a controlled value (`value`, `checked`, `open`) or a default
   (`default_value`, `default_checked`, `default_open`) and report changes through
