@@ -13,8 +13,13 @@ included MIT license.
 
 Use Node.js 22.23.4 or newer.
 
+This source checkout targets the unpublished Lumen 6 release. Standalone installation requires
+`@santi020k/lumen-astro` and `@santi020k/lumen-core` 6.0.0 to be available on npm. Its lockfile still
+resolves Lumen 5.3.0 and lacks the direct Core and sitemap dependencies, so frozen installation
+does not yet reproduce this source checkout.
+
 [Download the ZIP](https://lumen.santi020k.com/downloads/lumen-astro-starter.zip), unzip it, and
-run:
+run these commands once the v6 packages and refreshed starter are published:
 
 ```bash
 pnpm install
@@ -22,8 +27,8 @@ pnpm dev
 ```
 
 The starter declares plain version ranges, so npm and Bun can install it too. pnpm 12 is the
-reference toolchain: `pnpm-lock.yaml` pins every version, and `pnpm install --frozen-lockfile`
-reproduces it.
+reference toolchain. After Lumen 6 is published, refresh and commit `pnpm-lock.yaml` with
+`pnpm install`, then verify `pnpm install --frozen-lockfile` before distributing the v6 starter.
 
 To work from Git without downloading the whole Lumen repository, use a sparse clone:
 
