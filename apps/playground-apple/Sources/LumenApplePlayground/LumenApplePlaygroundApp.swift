@@ -918,6 +918,9 @@ struct ComponentsCatalogView: View {
                             count: String(componentNames.count)
                         )
                     }
+                    if matches("Status bar") {
+                        LumenStatusBar("All changes saved", tone: .success, icon: .circleCheck)
+                    }
                     if matches("Stat", "Gauge") {
                         HStack(spacing: LumenSpacing.md) {
                             if matches("Stat") {
@@ -1059,7 +1062,7 @@ private enum CatalogSection {
     ]
     static let feedback = ["Badge", "Divider", "Spinner", "Alert", "Progress", "Banner", "Toast"]
     static let contentStates = ["Skeleton", "Disclosure"]
-    static let data = ["Card", "Avatar", "List row", "Stat", "Gauge", "Section header"]
+    static let data = ["Card", "Avatar", "List row", "Stat", "Gauge", "Section header", "Status bar"]
     static let charts = [
         "Sparkline", "Line chart", "Bar chart", "Pie chart", "Scatter chart", "Waterfall chart", "Histogram",
         "Bullet chart", "Lollipop chart", "Dumbbell chart", "Calendar heatmap", "Funnel chart", "Box plot",

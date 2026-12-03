@@ -98,10 +98,8 @@ for component in "${components[@]}"; do
         "Toggle"|"Checkbox") scroll_count=2 ;;
         "Radio group") scroll_count=3 ;;
         "Segmented control") scroll_count=4 ;;
-        "Tabs") scroll_count=5 ;;
-        "Slider") scroll_count=7 ;;
-        "Progress"|"Banner") scroll_count=1 ;;
-        "Toast"|"Data table") scroll_count=2 ;;
+        "Banner") scroll_count=1 ;;
+        "Data table") scroll_count=2 ;;
         "Backdrop") scroll_count=1 ;;
         "Illustration") scroll_count=2 ;;
         "Image") scroll_count=2 ;;
@@ -117,7 +115,9 @@ for component in "${components[@]}"; do
     $adb shell wm dismiss-keyguard
     sleep 0.5
     $adb shell am force-stop com.santi020k.lumen.playground.compose
-    $adb shell am start -W -n "$phone_activity" --es component "\"$component\"" --ez darkTheme "$capture_dark" --es theme "$capture_theme" >/dev/null
+    # CLEAR_TASK | NEW_TASK prevents a previous capture's saved scroll position
+    # from being restored when the component activity restarts.
+    $adb shell am start -W -f 0x10008000 -n "$phone_activity" --es component "\"$component\"" --ez darkTheme "$capture_dark" --es theme "$capture_theme" >/dev/null
     sleep "$capture_settle"
     for ((index = 0; index < scroll_count; index += 1)); do
         $adb shell input swipe 100 1500 100 650 250
