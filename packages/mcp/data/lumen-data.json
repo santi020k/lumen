@@ -387,7 +387,7 @@
       "Checkbox group": "c48d14519e0c74419a4529e4fe9bca4a19188724111f2d3aa0d2b68cf581f1d5",
       "Checkbox card": "e77cb82ae45e6d8f6634e63f219cb2bfddbdcf330ed9bfbccedd402ca8a31cea",
       "Radio card": "ab79ff94bcd90de5265e014e4c7c3a4745ca6c551380ca347ab34ea3d4ec6d9f",
-      "Tag group": "628b7194732be2880aa730f9ece2d366a051ce9c01dfbc79e59aecf8a7805f4d",
+      "Tag group": "a00c91eba4874f6a807bbfdb60011e3c4f9b09fb64c73b4da02d8565669de984",
       "Descriptions": "4f1e21d8e9eddd7ab260daa295d4ac549d5999b25909a59d7cd86dfe303ff5ec",
       "Status dot": "7d76c1027e9986509f62c0116f3127778c03a34f945cb1ed8be0d888e42159e3"
     },
@@ -76461,7 +76461,7 @@
     }
   },
   "meta": {
-    "catalogHash": "211fcbffb1ee257e4a21f465c2b15b40a3bc6c4c0e2e389d929e05258415eb14",
+    "catalogHash": "3ece09a19d0ec91ba774f9130f900df3e094b6f805b50b6d618bc0d3f7b3acb1",
     "componentCount": 235,
     "nativeComponentCount": 152,
     "packages": [
@@ -105472,7 +105472,7 @@
       "tier": "shared"
     },
     {
-      "accessibility": "List semantics; remove buttons are named, and focus moves to a neighbor after a removal.",
+      "accessibility": "Named group; remove buttons are named, and focus moves to a remaining removable tag or the group after removal.",
       "category": "Data display",
       "contract": "Wrapping list of tags that the host can remove by value",
       "guidance": "The host owns the tags and removes them in onRemove (value in React Native/Compose, id in SwiftUI).",

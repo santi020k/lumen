@@ -151,17 +151,18 @@ historical staging and does not need removal. Templates and Playgrounds retain t
 component references. All six template families have refreshed editable desktop and mobile
 compositions. Both companions have accepted the current published library update.
 
-The working library exposes ten appearances, including the optional Glass effect. Native
-Playgrounds Figma menus still show the earlier six-preset capture: Normal, Studio, Glass, santi020k,
-Paper and Field. Reconcile them with the final app menus before publication. All published adapters
+The working library exposes ten appearances, including the optional Glass effect. The December 3
+native Playgrounds working-file update aligns menus with Lumen, Classic, Glass, Paper, Luminous,
+Voltage, Signal, Studio and santi020k. The legacy Field mode remains a migration reference. This
+menu reconciliation is complete in the working file and is not published. All published adapters
 share major 6; preview labels must still match their actual source revision.
 
 Native Home and Settings, plus all six Examples and Components (Catalog) screens across React
 Native, SwiftUI and Compose, are rebuilt editable source previews, not runtime captures. Catalog
 previews include discovery controls and initial source sections; remaining component demonstrations
 stay in the apps. Preview modes do not execute system appearance, platform actions, screen-reader
-behavior or Dynamic Type. The iOS Figma body and heading roles use Inter instead of SF Pro, with
-Paper's Tinos heading preserved. No Apple font spans remain: unused SF Symbols text placeholders
+behavior or Dynamic Type. Theme typography follows the declared Inter, Montserrat, Manrope and
+Bricolage Grotesque assignments, with Paper's Tinos heading substitute preserved. No Apple font spans remain: unused SF Symbols text placeholders
 were removed while their visible editable Lumen vector substitutes stayed intact. Android keeps its
 source font roles, and Compose uses documented Lumen icon substitutes. These design-preview choices
 do not change the native runtime's platform fonts or icons. The Figma audit passed 42 native radius

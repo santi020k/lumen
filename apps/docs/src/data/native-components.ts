@@ -11724,7 +11724,8 @@ const everydayDefinitions: ComponentDefinition[] = [
     ]
   },
   {
-    accessibility: 'List semantics; remove buttons are named, and focus moves to a neighbor after a removal.',
+    accessibility:
+      'Named group; remove buttons are named, and focus moves to a remaining removable tag or the group after removal.',
     category: 'Data display',
     examples: {
       android:

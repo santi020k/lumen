@@ -19,10 +19,10 @@
           "precise": "s:13LumenWidgetUI0aB11CompactStatV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init(label: LumenWidgetTextContent, value: LumenWidgetTextContent, iconSystemName: String? = nil, tone: LumenWidgetTone = .accent)",
+          "declaration": "@MainActor init(label: LumenWidgetTextContent, value: LumenWidgetTextContent, iconSystemName: String? = nil, tone: LumenWidgetTone = .accent, detail: LumenWidgetTextContent? = nil)",
           "kind": "swift.init",
-          "path": ["LumenWidgetCompactStat", "init(label:value:iconSystemName:tone:)"],
-          "precise": "s:13LumenWidgetUI0aB11CompactStatV5label5value14iconSystemName4toneAcA0aB11TextContentO_AISSSgAA0aB4ToneOtcfc"
+          "path": ["LumenWidgetCompactStat", "init(label:value:iconSystemName:tone:detail:)"],
+          "precise": "s:13LumenWidgetUI0aB11CompactStatV5label5value14iconSystemName4tone6detailAcA0aB11TextContentO_AJSSSgAA0aB4ToneOAJSgtcfc"
         },
         {
           "declaration": "enum LumenWidgetTextContent",
@@ -398,6 +398,24 @@
           "kind": "swift.type.property",
           "path": ["LumenWidgetSpacing", "size3xl"],
           "precise": "s:13LumenWidgetUI0aB7SpacingO7size3xl14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "@MainActor struct LumenWidgetProgress",
+          "kind": "swift.struct",
+          "path": ["LumenWidgetProgress"],
+          "precise": "s:13LumenWidgetUI0aB8ProgressV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: LumenWidgetTextContent, value: Double, maximum: Double = 1, tone: LumenWidgetTone = .accent, showsValue: Bool = true, valueLabel: LumenWidgetTextContent? = nil)",
+          "kind": "swift.init",
+          "path": ["LumenWidgetProgress", "init(_:value:maximum:tone:showsValue:valueLabel:)"],
+          "precise": "s:13LumenWidgetUI0aB8ProgressV_5value7maximum4tone10showsValue0E5LabelAcA0aB11TextContentO_S2dAA0aB4ToneOSbAJSgtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": ["LumenWidgetProgress", "body"],
+          "precise": "s:13LumenWidgetUI0aB8ProgressV4bodyQrvp"
         },
         {
           "declaration": "enum LumenWidgetTextStyle",
@@ -456,10 +474,10 @@
           "precise": "s:13LumenWidgetUI0aB11CompactStatV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init(label: LumenWidgetTextContent, value: LumenWidgetTextContent, iconSystemName: String? = nil, tone: LumenWidgetTone = .accent)",
+          "declaration": "@MainActor init(label: LumenWidgetTextContent, value: LumenWidgetTextContent, iconSystemName: String? = nil, tone: LumenWidgetTone = .accent, detail: LumenWidgetTextContent? = nil)",
           "kind": "swift.init",
-          "path": ["LumenWidgetCompactStat", "init(label:value:iconSystemName:tone:)"],
-          "precise": "s:13LumenWidgetUI0aB11CompactStatV5label5value14iconSystemName4toneAcA0aB11TextContentO_AISSSgAA0aB4ToneOtcfc"
+          "path": ["LumenWidgetCompactStat", "init(label:value:iconSystemName:tone:detail:)"],
+          "precise": "s:13LumenWidgetUI0aB11CompactStatV5label5value14iconSystemName4tone6detailAcA0aB11TextContentO_AJSSSgAA0aB4ToneOAJSgtcfc"
         },
         {
           "declaration": "enum LumenWidgetTextContent",
@@ -835,6 +853,24 @@
           "kind": "swift.type.property",
           "path": ["LumenWidgetSpacing", "size3xl"],
           "precise": "s:13LumenWidgetUI0aB7SpacingO7size3xl14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "@MainActor struct LumenWidgetProgress",
+          "kind": "swift.struct",
+          "path": ["LumenWidgetProgress"],
+          "precise": "s:13LumenWidgetUI0aB8ProgressV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: LumenWidgetTextContent, value: Double, maximum: Double = 1, tone: LumenWidgetTone = .accent, showsValue: Bool = true, valueLabel: LumenWidgetTextContent? = nil)",
+          "kind": "swift.init",
+          "path": ["LumenWidgetProgress", "init(_:value:maximum:tone:showsValue:valueLabel:)"],
+          "precise": "s:13LumenWidgetUI0aB8ProgressV_5value7maximum4tone10showsValue0E5LabelAcA0aB11TextContentO_S2dAA0aB4ToneOSbAJSgtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": ["LumenWidgetProgress", "body"],
+          "precise": "s:13LumenWidgetUI0aB8ProgressV4bodyQrvp"
         },
         {
           "declaration": "enum LumenWidgetTextStyle",
@@ -893,10 +929,10 @@
           "precise": "s:13LumenWidgetUI0aB11CompactStatV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init(label: LumenWidgetTextContent, value: LumenWidgetTextContent, iconSystemName: String? = nil, tone: LumenWidgetTone = .accent)",
+          "declaration": "@MainActor init(label: LumenWidgetTextContent, value: LumenWidgetTextContent, iconSystemName: String? = nil, tone: LumenWidgetTone = .accent, detail: LumenWidgetTextContent? = nil)",
           "kind": "swift.init",
-          "path": ["LumenWidgetCompactStat", "init(label:value:iconSystemName:tone:)"],
-          "precise": "s:13LumenWidgetUI0aB11CompactStatV5label5value14iconSystemName4toneAcA0aB11TextContentO_AISSSgAA0aB4ToneOtcfc"
+          "path": ["LumenWidgetCompactStat", "init(label:value:iconSystemName:tone:detail:)"],
+          "precise": "s:13LumenWidgetUI0aB11CompactStatV5label5value14iconSystemName4tone6detailAcA0aB11TextContentO_AJSSSgAA0aB4ToneOAJSgtcfc"
         },
         {
           "declaration": "enum LumenWidgetTextContent",
@@ -1272,6 +1308,24 @@
           "kind": "swift.type.property",
           "path": ["LumenWidgetSpacing", "size3xl"],
           "precise": "s:13LumenWidgetUI0aB7SpacingO7size3xl14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "@MainActor struct LumenWidgetProgress",
+          "kind": "swift.struct",
+          "path": ["LumenWidgetProgress"],
+          "precise": "s:13LumenWidgetUI0aB8ProgressV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: LumenWidgetTextContent, value: Double, maximum: Double = 1, tone: LumenWidgetTone = .accent, showsValue: Bool = true, valueLabel: LumenWidgetTextContent? = nil)",
+          "kind": "swift.init",
+          "path": ["LumenWidgetProgress", "init(_:value:maximum:tone:showsValue:valueLabel:)"],
+          "precise": "s:13LumenWidgetUI0aB8ProgressV_5value7maximum4tone10showsValue0E5LabelAcA0aB11TextContentO_S2dAA0aB4ToneOSbAJSgtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": ["LumenWidgetProgress", "body"],
+          "precise": "s:13LumenWidgetUI0aB8ProgressV4bodyQrvp"
         },
         {
           "declaration": "enum LumenWidgetTextStyle",
