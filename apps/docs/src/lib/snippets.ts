@@ -1299,7 +1299,7 @@ export const Example = () => (
     alt="Lumen UI logo"
     height={80}
     src="/logo.svg"
-    width={310}
+    width={268}
   />
 )
 `
@@ -1830,7 +1830,7 @@ const accent = "hsl(var(--accent))";</code></pre>
   height="80"
   loading="lazy"
   src="/logo.svg"
-  width="310"
+  width="268"
 />
 `,
   ScrollCue: `${elementsHeader}
