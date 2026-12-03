@@ -504,9 +504,10 @@ Changesets reach `main`. Integrate that generated preparation into the selected 
 its automatic branch does not replace the reviewed release pull request. Never publish a subsequent
 release directly from a developer machine.
 
-Initial coordinated npm releases at 2.0.0, 3.0.0, and 4.0.0 verify the complete release-manifest
-family from the registry before creating the repository release. The mixed-version 5.0.0 release
-verifies its immutable `npmPublicationVersions` set from `registry/lumen-5-contract.json` against
+Every initial major npm release from 2.0.0 onward verifies from the registry that the complete
+release-manifest family was published at exactly `X.0.0` before creating the repository release.
+The mixed-version 5.0.0 release predates the shared-major policy and instead verifies its immutable
+`npmPublicationVersions` set from `registry/lumen-5-contract.json` against
 the release manifest and registry, including updated companions and excluding unchanged packages. Every publication attempt includes
 this audit, including recovery after partial publication and retries with no newly published packages.
 The audit installs every expected version and verifies its signed provenance against the merged
@@ -515,7 +516,7 @@ and incorrect source provenance stop release creation. Version-preparation pull 
 publication attempts; ordinary releases continue auditing their newly published packages. After an
 initial major release, prepare a new umbrella patch or minor version before publishing further companion
 updates. The initial publication set stays immutable; new release manifests and provenance must belong
-to the new release revision even when companion packages retain independent version numbers.
+to the new release revision even when companion packages keep their own minor or patch versions.
 
 Ordinary pull requests run affected builds, type checks, lint, and tests. Release pull requests run
 those four tasks for the full workspace. Both retain the platform and integration gates selected
@@ -528,3 +529,39 @@ from the actual Node and pnpm versions, platform, and architecture. This prevent
 a broad cache restore from reusing outputs after a runtime patch changes, even
 when the declared Node selector remains unchanged. Local runs without that
 variable use a separate task identity.
+
+### Shared major versions
+
+Every published Lumen package shares the major version of the umbrella package, `@santi020k/lumen`
+in `packages/lumen`. Minor and patch versions may differ between packages, but a major release
+publishes every member at exactly `X.0.0`. The family is:
+
+- every `packages/*/package.json` named `@santi020k/lumen*` that isn't `"private": true`;
+- the Compose and Wear Maven artifacts, versioned by `lumenComposeVersion` in
+  `packages/compose/gradle.properties`;
+- the `lumen-dioxus` crate, versioned in the `[package]` table of `packages/dioxus/Cargo.toml`;
+- the Swift package, tagged from `release.swift.tag` in `registry/release-manifest.json`.
+
+Private packages, such as the apps, `@santi020k/lumen-templates` and the ArkUI pilot, are outside
+the policy. A private pilot joins at the current major when it first publishes.
+
+Three checks enforce the policy:
+
+- `pnpm run check:package-majors` fails when a member's major differs from the umbrella's, or when
+  pending Changesets give only part of the npm family a `major` bump. Pull request CI (next to the
+  changeset requirement), `validate:repo`, the release canary and the release workflow run it.
+- The npm members share one `linked` group in `.changeset/config.json`, so packages released
+  together converge on the same version.
+- `scripts/check-published-package-family.mjs` verifies that every initial `X.0.0` release
+  published the whole npm family at exactly that version.
+
+For a major release:
+
+1. Add a `major` changeset for every npm member. A package with no breaking change still takes the
+   major; its changelog entry says it is version-aligned with no API changes.
+2. In the same change as `pnpm run version-packages`, bump `lumenComposeVersion` and the Dioxus
+   crate `version` to `X.0.0` by hand. Bump them first, because `version-packages` regenerates the
+   release manifest from both files. Then run `pnpm run sync:compose-version` and
+   `node scripts/sync-dioxus-version.mjs`.
+3. Leave the Swift tag to the tooling: `version-packages` regenerates the release manifest, whose tag
+   follows the umbrella version, and runs `sync:swift-version`.

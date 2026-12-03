@@ -71,6 +71,8 @@ on:
       - "scripts/check-npm-release-provenance.test.mjs"
       - "scripts/check-published-package-family.mjs"
       - "scripts/check-published-package-family.test.mjs"
+      - "scripts/check-package-majors.mjs"
+      - "scripts/check-package-majors.test.mjs"
       - "scripts/check-release-workflows.test.mjs"
       - "scripts/check-web-api-baseline.mjs"
       - "scripts/check-web-api-baseline.test.mjs"
@@ -165,6 +167,7 @@ jobs:
         if: needs.classify.outputs.ci-preflight != 'true'
         run: pnpm run ci:preflight
       - run: pnpm run check:release-manifest
+      - run: pnpm run check:package-majors && pnpm run test:package-majors
       - run: node --test scripts/generate-release-manifest.test.mjs
       - run: pnpm run check:web-api-baseline && pnpm run test:web-api-baseline && pnpm run check:v5-migration
         if: needs.classify.outputs.web-contracts == 'true'

@@ -103,6 +103,8 @@ const releaseInputs = [
   'scripts/check-npm-release-provenance.test.mjs',
   'scripts/check-published-package-family.mjs',
   'scripts/check-published-package-family.test.mjs',
+  'scripts/check-package-majors.mjs',
+  'scripts/check-package-majors.test.mjs',
   'scripts/check-release-workflows.test.mjs'
 ]
 
