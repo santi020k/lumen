@@ -223,7 +223,7 @@ const latestPosts = (await getPublishedPosts()).slice(0, 3)
       footnote="Sample portfolio. Alex, the clients, and the quotes are fictional."
     >
       <Fragment slot="title">
-        <SplitText text="Good design" trigger="load" />
+        <SplitText text="Good design" trigger="load" />{' '}
         <span class="starter-title-quiet"><SplitText offset={2} text="makes space." trigger="load" /></span>
       </Fragment>
       <Fragment slot="actions">
@@ -275,14 +275,15 @@ const latestPosts = (await getPublishedPosts()).slice(0, 3)
     eyebrow="Selected work, 2025 to 2026"
   >
     <span slot="title" id="work-heading">Things I’ve made lately</span>
-    <Segmented
-      slot="actions"
-      aria-label="Filter projects"
-      name="project-category"
-      options={[...categories]}
-      value="All"
-      data-project-filters
-    />
+    <div class="starter-folio-filter" slot="actions">
+      <Segmented
+        aria-label="Filter projects"
+        name="project-category"
+        options={[...categories]}
+        value="All"
+        data-project-filters
+      />
+    </div>
   </SectionHeader>
   <VisuallyHidden data-project-status role="status">Showing all 4 projects.</VisuallyHidden>
   <MotionGroup class="starter-folio-work" data-project-list stagger={60}>

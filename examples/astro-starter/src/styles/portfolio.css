@@ -191,6 +191,17 @@
 }
 
 /* Selected work: an editorial 7/5 rhythm on wide screens, even columns while filtered. */
+.starter-folio-filter {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+
+.starter-folio-filter .ui-segmented {
+  width: max-content;
+}
+
 .starter-folio-work {
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(2.5rem, 5vw, 3.5rem) clamp(1.5rem, 3vw, 2.5rem);

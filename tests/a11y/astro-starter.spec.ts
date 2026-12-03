@@ -3,6 +3,19 @@ import { expect, test } from '@playwright/test'
 
 import { starterThemes } from '../../examples/astro-starter/src/scripts/themes.js'
 
+const starterRoutes = [
+  '',
+  '/ecommerce',
+  '/dashboard',
+  '/portfolio',
+  '/blog',
+  '/blog/start-with-the-page-you-need',
+  '/blog/accessible-defaults',
+  '/blog/write-posts-in-markdown',
+  '/blog/theme-with-semantic-tokens',
+  '/blog/a-design-process-that-fits-on-one-page'
+]
+
 test('starter keeps appearance across templates and supports keyboard theme selection', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })
   await page.goto('/starters/astro')
@@ -273,13 +286,90 @@ test('view transition names stay unique on every template', async ({ page }) => 
   }
 })
 
-for (const width of [390, 1440]) {
+for (const width of [320, 390, 480, 640, 768, 1024, 1280, 1440, 1920, 2560]) {
   test(`all starter templates fit at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
-    for (const route of ['', '/ecommerce', '/dashboard', '/portfolio', '/blog', '/blog/start-with-the-page-you-need']) {
+    for (const route of starterRoutes) {
       await page.goto(`/starters/astro${route}`)
       await expect(page.locator('main h1')).toBeVisible()
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+      await page.evaluate(() => document.fonts.ready)
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), {
+          message: `${route || '/'} overflows at ${width}px`
+        })
+        .toBe(true)
     }
   })
 }
+
+for (const viewport of [
+  { width: 320, height: 568 },
+  { width: 640, height: 360 },
+  { width: 768, height: 1024 }
+]) {
+  test(`starter navigation and themes remain reachable at ${viewport.width}×${viewport.height}`, async ({ page }) => {
+    await page.setViewportSize(viewport)
+    await page.goto('/starters/astro/blog')
+    const menu = page.getByRole('button', { name: 'Pages and themes' })
+    const navigation = page.getByRole('navigation', { name: 'Template previews' })
+    await expect(menu).toBeVisible()
+    await expect(navigation).toBeHidden()
+    await menu.click()
+    await page.locator('#starter-theme-trigger').click()
+    // Pointer selection must reach the last option, including in a short landscape menu.
+    await page.getByRole('option', { name: 'Harbor', exact: true }).click()
+    await expect(page.locator('#starter-theme-trigger')).toContainText('Harbor')
+    await page.locator('#starter-theme-trigger').click()
+    await page.keyboard.press('Escape')
+    await expect(navigation).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(navigation).toBeHidden()
+    await expect(menu).toBeFocused()
+    await menu.click()
+    await page.locator('#starter-command-trigger').click()
+    await expect(page.getByRole('dialog', { name: 'Search the starter' })).toBeVisible()
+    await page.locator('#starter-command-input').fill('portfolio')
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL(/\/portfolio$/u)
+    await expect(page.locator('html')).toHaveAttribute('data-lumen-preset', 'example-harbor')
+  })
+}
+
+for (const theme of starterThemes) {
+  test(`starter content fits narrow phones with the ${theme.label} font and density`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 900 })
+    await page.addInitScript(family => {
+      localStorage.setItem('lumen-starter-family', family)
+    }, theme.value)
+    for (const route of ['', '/ecommerce', '/dashboard', '/portfolio', '/blog']) {
+      await page.goto(`/starters/astro${route}`)
+      await page.evaluate(() => document.fonts.ready)
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), {
+          message: `${route || '/'} overflows in ${theme.label}`
+        })
+        .toBe(true)
+      if (route === '/dashboard') {
+        await expect(page.locator('[data-period-panel]:visible .starter-metrics .ui-stat')).toHaveCount(4)
+        const clipped = await page
+          .locator('[data-period-panel]:visible .starter-metrics .ui-stat')
+          .evaluateAll(stats =>
+            stats.flatMap(stat =>
+              [...stat.querySelectorAll<HTMLElement>('.ui-stat-value, .ui-stat-label')]
+                .filter(element => element.scrollWidth > element.clientWidth + 1)
+                .map(element => element.textContent)
+            )
+          )
+        expect(clipped, `clipped dashboard text in ${theme.label}`).toEqual([])
+      }
+    }
+  })
+}
+
+test('expanded landing answers and source paths fit narrow phones', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 })
+  await page.goto('/starters/astro')
+  await expect(page.locator('main details > summary')).not.toHaveCount(0)
+  for (const summary of await page.locator('main details > summary').all()) await summary.click()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+})

@@ -67,6 +67,13 @@ its own styles and scripts. Sample data sits at the top of each template, or in
 Remove a template by deleting its entry in `starterPages` in `src/site.ts`, its route file in
 `src/pages/`, and its component and stylesheet.
 
+Layouts adapt from narrow 320px phones through tablets, laptops, desktops, and 2560px widescreens.
+The header collapses below 960px; its navigation and theme list scroll within short screens.
+Dashboard metrics stack when their content area is narrow, storefront filters wrap, and portfolio
+and blog filters scroll horizontally without widening the page. Wide layouts keep a bounded content
+width for readable text. Preview your own content in every theme after editing it, especially long
+headlines, prices, and filter labels.
+
 ## Project structure
 
 ```text

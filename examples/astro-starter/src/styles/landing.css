@@ -28,8 +28,8 @@
 /* An open metric strip: hairlines instead of a box. */
 .starter-landing-stats {
   --ui-stat-group-gap: 0;
-  --ui-stat-group-min-width: 9rem;
 
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   border-block: 1px solid color-mix(in oklab, hsl(var(--line)) 55%, transparent);
 }
 
@@ -42,6 +42,10 @@
 }
 
 @media (width < 40rem) {
+  .starter-landing-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .starter-landing-stats .ui-stat:nth-child(odd) {
     border-inline-start: 0;
   }
@@ -227,6 +231,10 @@
 }
 
 @container (width < 26rem) {
+  .starter-landing-preview-checklist {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .starter-landing-preview-note--theme {
     display: none;
   }
@@ -239,6 +247,12 @@
 /* Shared section rhythm */
 .starter-landing-section {
   border-block-start: 1px solid color-mix(in oklab, hsl(var(--line)) 55%, transparent);
+}
+
+/* Source paths in the pricing copy and expanded questions must fit narrow phones. */
+.starter-landing-section .ui-code--inline {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 /* Template gallery */
