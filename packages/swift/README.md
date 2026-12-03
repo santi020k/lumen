@@ -507,8 +507,8 @@ Swift, and Xcode baselines, and use the
 ## Appearance presets
 
 Use `.lumenThemeScope(.paper)`, `.lumenThemeScope(.luminous)`, `.lumenThemeScope(.voltage)`,
-`.lumenThemeScope(.signal)`, `.lumenThemeScope(.classic)`, or `.lumenThemeScope(.santi020k)` on a
-view.
+`.lumenThemeScope(.signal)`, `.lumenThemeScope(.classic)`, `.lumenThemeScope(.studio)`, or
+`.lumenThemeScope(.santi020k)` on a view.
 At the root the view follows the system. A nested scope follows the nearest Lumen theme. Pass
 `scheme: .light` or `.dark` to pin that subtree, including its controls. A `.lumenSheet` presented
 inside the scope takes its appearance from that scope. Apply the scope outside the presentation
@@ -539,11 +539,16 @@ struct ReadingNotes: View {
 Paper uses a scalable serif title and tighter corners. The santi020k theme gives primary
 buttons an ink fill and uses violet for links and charts. Its status labels in light mode use readable ink while icons and borders carry their status colors.
 
-Luminous, Voltage, and Signal also bundle a font family and component treatments. Luminous
+Luminous, Voltage, Signal, and Studio also bundle a font family and component treatments. Luminous
 uses Manrope, pill buttons, and soft brand-tinted card shadows. Voltage uses Inter, hairline ink
 rings, and compact button chrome that keeps the full hit target. Signal uses Bricolage Grotesque,
 1.5 pt outlines, and solid offset shadows on cards and outlined actions. Classic keeps the Lumen 5 default look: warm paper neutrals, a deep teal brand, Montserrat,
-and a 10 pt base radius with the default control shape and flat surfaces. LumenUI registers the bundled
+and a 10 pt base radius with the default control shape and flat surfaces. Studio is a dense, quiet
+theme for pro tools such as editors, consoles and admin workspaces. It uses Inter, pure grays, ink
+primary actions, and one blue for links, selection, focus and the first chart series. A violet
+accent leads the second chart series. Its corners are 4, 6 and 8 pt, its controls use the compact
+chrome that keeps the full hit target, and its cards are flat, with full line borders and no
+shadow. LumenUI registers the bundled
 variable fonts for the process on first use and falls back to the system font when registration
 fails. Text keeps Dynamic Type scaling. The fonts are licensed under the SIL Open Font License; see
 [FONT_NOTICES.md](Sources/LumenUI/Resources/FONT_NOTICES.md).
@@ -569,7 +574,7 @@ let harbor = LumenNamedTheme.paper.overridingColors { palette, scheme in
 See [appearance presets](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md)
 for shared semantic roles and platform differences.
 
-### Retired Field, Clay, KinJar and Studio
+### Retired Field, Clay, KinJar and the Studio preset
 
 Lumen 6 removes `LumenNamedTheme.field`, `.clay` and `.kinjar` and the `LumenThemePreset.studio`
 case. The palette generator in `@santi020k/lumen-core` replaces them. `lumenPaletteStarters` holds
@@ -582,7 +587,8 @@ write a Swift source file with your app's themes.
 - Field and Clay: generate a pack from the matching starter.
 - KinJar: use `.luminous` for Manrope, pill actions and soft depth, with a palette pack generated
   from the `kinjar` starter.
-- Studio: keep the default preset and apply a pack generated from the `studio` starter.
+- Studio: use the Studio named theme, `.studio`. For a look closer to the Lumen 5 preset, keep the
+  default preset and apply a pack generated from the `studio` starter instead.
 
 ## Data visualization
 
@@ -973,8 +979,9 @@ The host owns time-zone conversion, localized label, and clock updates. Invalid 
 outside the visible range are omitted. `LumenKanbanCard` accepts optional host-localized `meta`
 text beneath its content. Visible movement controls remain available.
 
-Classic uses the named theme's `flatCards` treatment: full line borders and no card shadow.
-Overlay depth remains intact, and color overrides preserve this treatment.
+Classic and Studio use the named theme's `flatCards` treatment: full line borders and no card shadow.
+Color overrides preserve this treatment. Classic keeps its overlay depth; Studio uses ring
+elevation, so like Voltage it draws no blurred shadows.
 
 Small comparison, bullet, and box-plot charts use the shared value-axis rules: automatic domains
 round outward to readable bounds and target five ticks. Explicit bounds remain exact; marks and

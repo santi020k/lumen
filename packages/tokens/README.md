@@ -71,7 +71,7 @@ Platform packages expose native generated values, so most application code shoul
 `@santi020k/lumen-react-native`, `LumenUI`, or the Compose module instead of parsing this file.
 
 The `$extensions["com.santi020k.lumen"].readingThemes` object contains Paper, Luminous, Voltage,
-Signal and Classic light and dark colors as opaque HSL channels, corner radii in
+Signal, Classic and Studio light and dark colors as opaque HSL channels, corner radii in
 logical pixels, and the editorial heading preference. See the [appearance guide](../../docs/appearance-presets.md#named-themes-on-mobile)
 to use the generated definitions on a phone or tablet.
 

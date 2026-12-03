@@ -167,12 +167,14 @@ import { paperTheme } from '@santi020k/lumen-react-native/themes/paper'
 import { classicTheme } from '@santi020k/lumen-react-native/themes/classic'
 import { luminousTheme } from '@santi020k/lumen-react-native/themes/luminous'
 import { signalTheme } from '@santi020k/lumen-react-native/themes/signal'
+import { studioTheme } from '@santi020k/lumen-react-native/themes/studio'
 import { voltageTheme } from '@santi020k/lumen-react-native/themes/voltage'
 import { type LumenFontAsset, lumenThemeFonts, lumenThemeFontSources } from '@santi020k/lumen-react-native/fonts'
 import { santi020kTheme } from '@santi020k/lumen-react-native/themes/santi020k'
 
 const SearchGraphic = ({ size }: LumenIconGraphicProps): ReactElement => <LumenText>{size}</LumenText>
-const themeFonts: Record<string, LumenFontAsset> = lumenThemeFontSources(luminousTheme, voltageTheme, signalTheme)
+const themeFonts: Record<string, LumenFontAsset> = lumenThemeFontSources(luminousTheme, voltageTheme, signalTheme, studioTheme)
+const studioFlatCards: true = studioTheme.flatCards
 const manropeWeights: readonly [number, number] = lumenThemeFonts.manrope.weights
 
 export function PackedConsumer(): ReactElement {
@@ -196,6 +198,9 @@ export function PackedConsumer(): ReactElement {
       </LumenThemeScope>
       <LumenThemeScope definition={{ ...signalTheme, typography: null }} scheme="light">
         <LumenButton onPress={() => setEnabled(false)}>System font</LumenButton>
+      </LumenThemeScope>
+      <LumenThemeScope definition={studioTheme} scheme={enabled ? 'dark' : 'light'}>
+        <LumenButton onPress={() => setEnabled(studioFlatCards)}>Ink action</LumenButton>
       </LumenThemeScope>
       <LumenSurface padding="md">
         <LumenText variant="title">Packed consumer {range.start?.toISOString()}</LumenText>

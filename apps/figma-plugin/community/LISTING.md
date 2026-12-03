@@ -20,7 +20,7 @@ Publish only after the target packages and documentation are live and verified, 
 
 Select a frame in a design that uses the [Lumen UI library](https://www.figma.com/community/file/1662337342676541513). Lumen for Figma identifies linked components, shows which layers need work, and exports a starter you can edit.
 
-**For the web:** Export Astro, React TSX, or HTML with Lumen Web Components. Preview the Lumen 6.0.0 contract, or choose the supported Lumen 5.0.0 and 4.4.0 targets. Match your project's appearance, including Classic, Clay, Luminous, Voltage, Signal and Kinjar themes on v6. Lumen 4.4 uses Astro 4.4.0 and React or Elements 4.3.0.
+**For the web:** Export Astro, React TSX, or HTML with Lumen Web Components. Preview the Lumen 6.0.0 contract, or choose the supported Lumen 5.0.0 and 4.4.0 targets. Match your project's appearance, including Classic, Luminous, Voltage, Signal and Studio themes on v6. Lumen 4.4 uses Astro 4.4.0 and React or Elements 4.3.0.
 
 **For native apps:** Export React Native, Jetpack Compose for Android, or SwiftUI for iPhone and Mac. Native starters include labeled fields, editable checkboxes, and nested layouts. In the Lumen onboarding template, Back and Continue retain the entered name, email and workspace choices. They flag inferred progress indicators for review. The v6 preview targets React Native 4.3.0, Compose 5.0.0 and SwiftUI v6.0.0, reflecting each adapter's release schedule.
 

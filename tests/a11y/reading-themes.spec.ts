@@ -9,11 +9,12 @@ const brands = {
   paper: { light: '354 43% 34%', dark: '8 58% 74%' },
   luminous: { light: '186 94% 26%', dark: '178 76% 56%' },
   voltage: { light: '236 80% 54%', dark: '234 100% 76%' },
+  studio: { light: '0 0% 9%', dark: '0 0% 95%' },
   signal: { light: '12 88% 42%', dark: '16 100% 64%' },
   classic: { light: '192 72% 24%', dark: '189 66% 30%' }
 }
 
-for (const theme of ['paper', 'luminous', 'voltage', 'signal', 'classic'] as const) {
+for (const theme of ['paper', 'luminous', 'voltage', 'studio', 'signal', 'classic'] as const) {
   for (const scheme of ['light', 'dark'] as const) {
     for (const width of [390, 1440]) {
       test(`${theme} article and form in ${scheme} at ${width}px`, async ({ page }, testInfo) => {
@@ -69,7 +70,7 @@ for (const theme of ['paper', 'luminous', 'voltage', 'signal', 'classic'] as con
   }
 }
 
-for (const theme of ['paper', 'luminous', 'voltage', 'signal', 'classic'] as const) {
+for (const theme of ['paper', 'luminous', 'voltage', 'studio', 'signal', 'classic'] as const) {
   test(`${theme} follows the nearest scheme and respects a nested default preset`, async ({ page }) => {
     await page.goto(`/internal/reading-themes/${theme}`)
     await page.evaluate(preset => {
@@ -95,7 +96,7 @@ for (const theme of ['paper', 'luminous', 'voltage', 'signal', 'classic'] as con
   })
 }
 
-for (const theme of ['luminous', 'voltage', 'signal'] as const) {
+for (const theme of ['luminous', 'voltage', 'studio', 'signal'] as const) {
   test(`a preset nested inside ${theme} starts again from the foundation appearance`, async ({ page }) => {
     await page.goto(`/internal/reading-themes/${theme}`)
     await page.evaluate(preset => {
@@ -118,7 +119,7 @@ for (const theme of ['luminous', 'voltage', 'signal'] as const) {
   })
 }
 
-for (const theme of ['luminous', 'voltage', 'signal'] as const) {
+for (const theme of ['luminous', 'voltage', 'studio', 'signal'] as const) {
   test(`${theme} gives phones readable fields, 44px targets and wider card content`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(`/internal/reading-themes/${theme}`)
@@ -126,13 +127,38 @@ for (const theme of ['luminous', 'voltage', 'signal'] as const) {
     await expect(page.getByRole('textbox')).toHaveCSS('font-size', '16px')
     const button = await page.getByRole('button', { name: 'Save article' }).boundingBox()
     expect(button?.height).toBeGreaterThanOrEqual(44)
-    await expect(page.getByRole('article')).toHaveCSS('padding-left', '16px')
+    // Studio cards keep their 12px compact padding at every width.
+    await expect(page.getByRole('article')).toHaveCSS('padding-left', theme === 'studio' ? '12px' : '16px')
 
     await page.setViewportSize({ width: 1280, height: 900 })
     // Voltage is compact on fine pointers, so its desktop cards already use the phone inset.
-    await expect(page.getByRole('article')).toHaveCSS('padding-left', theme === 'voltage' ? '16px' : '24px')
+    const desktopPadding = { luminous: '24px', voltage: '16px', studio: '12px', signal: '24px' }[theme]
+    await expect(page.getByRole('article')).toHaveCSS('padding-left', desktopPadding)
   })
 }
+
+test('studio uses 32px controls, 13px control text and flat cards on fine pointers', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/internal/reading-themes/studio')
+  const button = page.getByRole('button', { name: 'Save article' })
+  const input = page.getByRole('textbox', { name: 'List name' })
+
+  await expect(button).toHaveCSS('min-height', '32px')
+  await expect(button).toHaveCSS('font-size', '13px')
+  await expect(input).toHaveCSS('min-height', '32px')
+  await expect(input).toHaveCSS('font-size', '13px')
+  await expect(input).toHaveCSS('border-top-left-radius', '4px')
+  // Full-strength hairlines define the card edge instead of a shadow.
+  await expect(page.getByRole('article')).toHaveCSS('box-shadow', 'none')
+  await expect(page.locator('html')).toHaveCSS('--ui-shadow-lg', /^0 0 0 1px /u)
+
+  // An explicit density on the same element still wins over the theme's compact default.
+  await page.evaluate(() => {
+    document.documentElement.dataset.uiDensity = 'comfortable'
+  })
+  await expect(page.locator('html')).toHaveCSS('--ui-density-control-height', '2.75rem')
+  await expect(button).toHaveCSS('min-height', '44px')
+})
 
 test('voltage keeps an explicit density on the same element and shields reduced motion in signal', async ({ page }) => {
   await page.goto('/internal/reading-themes/voltage')

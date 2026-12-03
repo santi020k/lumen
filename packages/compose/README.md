@@ -147,10 +147,10 @@ Compose 5.0.0 ships with Lumen 6. It contains breaking changes, so review these 
 - The hidden Compose 4.1 `LumenNamedTheme` constructor and `copy` overloads are removed. Recompile
   binaries built against 4.1; source code needs no change.
 - `LumenNamedThemes.Field`, `LumenThemePreset.Studio` and `LumenPresetColors.StudioLight` /
-  `StudioDark` are removed. See [Retired Field, Clay, KinJar and Studio](#retired-field-clay-kinjar-and-studio)
-  for generated replacements.
+  `StudioDark` are removed. See [Retired Field, Clay, KinJar and the Studio preset](#retired-field-clay-kinjar-and-the-studio-preset)
+  for generated replacements and the new `LumenNamedThemes.Studio`.
 
-It also adds the Luminous, Voltage, Signal and Classic named themes, and tone-aware
+It also adds the Luminous, Voltage, Signal, Classic and Studio named themes, and tone-aware
 button overloads that take an explicit tone. Existing button signatures keep working.
 Compose and Wear share the 5.0.0 release coordinate. To return to the previous release, restore the
 4.1.1 dependency pin and the previous icon names.
@@ -390,7 +390,10 @@ Paper uses compact corners and serif titles.
 targets stay at least 48 dp. `LumenNamedThemes.Signal` uses Bricolage Grotesque, 1.5 dp line
 outlines on actions and cards, and a solid offset card shadow. `LumenNamedThemes.Classic` keeps
 the Lumen 5 default look: warm paper neutrals, a deep teal brand, Montserrat and a 10 dp base
-radius. These four themes apply their
+radius. `LumenNamedThemes.Studio` is a dense, quiet theme for pro tools: pure grays, ink primary
+actions, one blue for links, selection, focus and the first chart series, a violet accent for the
+second series, Inter, 4/6/8 dp radii and compact control padding. Its cards are flat with full-strength borders, while menus and other
+overlays keep the ring outline. These five themes apply their
 heading weight and tracking to display, headline and large title styles. When the scope inherits
 its typography, they also apply their bundled variable font; a `typography` passed to
 `LumenThemeScope` keeps its own font families. Variable fonts need Android 8.0 or later; earlier
@@ -425,7 +428,7 @@ Read the selected scheme and semantic colors from `LocalLumenTheme.current`.
 Use `LumenThemeScope(theme = null, preset = LumenThemePreset.Glass)` when a single
 picker switches between named themes and the existing presets.
 
-### Retired Field, Clay, KinJar and Studio
+### Retired Field, Clay, KinJar and the Studio preset
 
 Lumen 6 removes `LumenNamedThemes.Field`, the unreleased Clay and KinJar themes, and
 `LumenThemePreset.Studio`. The palette generator in `@santi020k/lumen-core` replaces them.
@@ -437,7 +440,8 @@ and dark color tokens. Pass the result to `lumenPaletteToThemePack(name, palette
 - Field and Clay: generate a pack from the matching starter.
 - KinJar: use `LumenNamedThemes.Luminous` for Manrope, pill actions and soft depth, with a palette
   pack generated from the `kinjar` starter.
-- Studio: keep the default preset and apply a pack generated from the `studio` starter.
+- Studio: switch to the `LumenNamedThemes.Studio` product theme. For a look closer to Lumen 5, keep
+  the default preset and apply a pack generated from the `studio` starter instead.
 
 ## Data visualization
 
@@ -900,5 +904,6 @@ only on that day and within the visible hours. The caller supplies and updates c
 localized label; the component never assumes a timezone or runs its own clock. `LumenKanbanCard`
 accepts optional `meta` text below its label, while existing visible move controls remain available.
 
-Classic's generated `flatCards` treatment preserves full-strength surface borders and removes card
-shadows. Other themes retain their current depth, and overlay shadows remain independent.
+The generated `flatCards` treatment of Classic and Studio preserves full-strength surface borders and
+removes card shadows. Other themes retain their current depth, and overlay depth remains
+independent, so Studio's menus and lists keep their ring outline.

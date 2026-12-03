@@ -57,7 +57,7 @@ Lumen Classic is the opt-in previous identity: warm paper, deep cyan/teal action
 and 6/10/12px corners. Use `data-lumen-preset="classic"` to retain that appearance.
 
 These are the default foundations, not a docs-only preset. The same semantic palette and font
-mapping reach the web and native adapters. Paper, Luminous, Voltage, Signal, Classic and the
+mapping reach the web and native adapters. Paper, Luminous, Voltage, Signal, Classic, Studio and the
 santi020k themes retain their separate identities. Product colors come from generated palettes
 rather than new color-only themes; see [custom palettes](appearance-presets.md#custom-palettes).
 The docs shell follows the selected Lumen typography; santi020k modes retain Theme 4 typography.
@@ -113,11 +113,11 @@ provide pause controls, and honor reduced motion. See the [integration guide](ht
 These are curated uses of existing themes, not additional theme names or new component APIs.
 The default Lumen identity stays precise, tactile, and editorial across all three directions.
 
-| Direction  | Starting theme   | Composition                                                                           | Interaction                                        |
-| ---------- | ---------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Product    | Voltage or Lumen | Compact controls, open metric strips, grouped rows, one focal work area               | Immediate feedback, quiet secondary actions        |
-| Editorial  | Paper            | Confident headings, generous reading rhythm, image-led features, unboxed lists        | Subtle disclosures and purposeful navigation       |
-| Expressive | Signal           | Selective color and shape emphasis, bold focal content, restrained supporting regions | Tactile press feedback and short state transitions |
+| Direction  | Starting theme           | Composition                                                                           | Interaction                                        |
+| ---------- | ------------------------ | ------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Product    | Voltage, Studio or Lumen | Compact controls, open metric strips, grouped rows, one focal work area               | Immediate feedback, quiet secondary actions        |
+| Editorial  | Paper                    | Confident headings, generous reading rhythm, image-led features, unboxed lists        | Subtle disclosures and purposeful navigation       |
+| Expressive | Signal                   | Selective color and shape emphasis, bold focal content, restrained supporting regions | Tactile press feedback and short state transitions |
 
 Choose a direction for the whole screen before styling individual components. Compare the same
 content at phone and desktop widths in both schemes; a theme must not change information order or

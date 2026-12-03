@@ -2,8 +2,8 @@
 
 Studio media workflows compose public Lumen components; photo access, image processing, drafts
 and publishing stay owned by the application. The recipes work with any appearance. For neutral
-surfaces and monochrome actions, apply the `studio` starter palette with flat elevation from
-[custom palettes](appearance-presets.md#custom-palettes). Keep the preview opaque. Use glass
+surfaces, ink actions and compact controls, set `data-lumen-preset="studio"` from the
+[Studio product theme](appearance-presets.md#web). Keep the preview opaque. Use glass
 selectively on a supporting tool rail.
 
 ## Workspace recipe

@@ -616,17 +616,24 @@ a deep teal brand, a 10pt base radius and Montserrat with 700 headings. Classic 
 rounded controls, token depth and comfortable density. Register its bundled Montserrat font as
 described below, or set `typography: null` to keep system fonts.
 
-### Luminous, Voltage and Signal
+### Luminous, Voltage, Signal and Studio
 
-Import `luminousTheme`, `voltageTheme` and `signalTheme` from `/themes/luminous`, `/themes/voltage`
-and `/themes/signal`. Each one also carries typography, control shape, depth, outline width and
-density:
+Import `luminousTheme`, `voltageTheme`, `signalTheme` and `studioTheme` from `/themes/luminous`,
+`/themes/voltage`, `/themes/signal` and `/themes/studio`. Each one also carries typography, control
+shape, depth, outline width and density:
 
 | Theme    | Font                              | Actions                        | Depth                       | Density     |
 | -------- | --------------------------------- | ------------------------------ | --------------------------- | ----------- |
 | Luminous | Manrope, 700 headings             | Pill buttons                   | Soft shadows                | Comfortable |
 | Voltage  | Inter, 600 headings               | Rounded                        | Hairline rings              | Compact     |
 | Signal   | Bricolage Grotesque, 800 headings | Outlined with an offset shadow | Hard offset, 1.5pt outlines | Comfortable |
+| Studio   | Inter, 600 headings               | Rounded, ink fill              | Hairline rings, flat cards  | Compact     |
+
+Studio is a dense, quiet theme for pro tools. It uses pure grays and sets `brandSolid` to the ink
+color, so primary actions fill with ink. One blue, shared by `brand` and `chartBrand`, marks links,
+selection, focus and the first chart series, and a violet `accent` keeps the second series distinct.
+Radii are 4, 6 and 8pt. Its `flatCards` flag keeps cards at full-strength borders without a shadow,
+while menus, dialogs and sheets keep a ring and shadow.
 
 `LumenText`, `LumenButton`, `LumenIconButton`, `LumenTextField`, `LumenBadge` and `LumenCard` apply
 these treatments. Heading tracking is stored in em and multiplied by the rendered size. Depth uses the
@@ -695,10 +702,10 @@ app target and list them under `UIAppFonts` in `Info.plist`. Their family names 
 
 Start with `createLumenTheme(scheme, { preset: 'glass' })` or `<LumenProvider preset="glass">`. Theme options support custom numeric scales and semantic colors. See [appearance presets](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md) for the opaque material fallback.
 
-### Retired Field, Clay, KinJar and Studio
+### Retired Field, Clay, KinJar and the Studio preset
 
 Lumen 6 removes the Field, Clay and KinJar themes, their `/themes/field`, `/themes/clay` and
-`/themes/kinjar` entry points, and the `studio` preset. The palette generator in
+`/themes/kinjar` entry points, and the color-only `studio` preset. The palette generator in
 `@santi020k/lumen-core` replaces them. `lumenPaletteStarters` holds `field`, `clay`, `kinjar` and
 `studio` entries, which are starting points based on the retired themes. Pass an entry's `seeds` to
 `createLumenPalette(seeds)` for light and dark color tokens. Pass the result to `lumenPaletteToThemePack(name, palette)`,
@@ -708,7 +715,8 @@ app.
 - Field and Clay: generate a pack from the matching starter.
 - KinJar: use `luminousTheme` for Manrope, pill actions and soft depth, with a palette pack
   generated from the `kinjar` starter.
-- Studio: keep the default preset and apply a pack generated from the `studio` starter.
+- Studio: use `studioTheme` from `/themes/studio`. For a look closer to the Lumen 5 preset, keep the
+  default preset and apply a pack generated from the `studio` starter instead.
 
 ## Data visualization
 
@@ -1171,5 +1179,5 @@ localized content, retained when a card moves; a custom `renderCard` owns its ow
 The visible Kanban move buttons remain available. Sheet close buttons respect `dismissible`
 and an adaptive modal's pending confirmation state.
 
-Classic's named-theme `flatCards` flag keeps full card borders without card shadows. Other
-surfaces, controls and overlays retain their own depth treatments.
+The Classic and Studio named themes set `flatCards`, which keeps full card borders without card
+shadows. Other surfaces, controls and overlays retain their own depth treatments.

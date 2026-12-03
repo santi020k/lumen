@@ -802,6 +802,16 @@ test.each([
     true
   ],
   [
+    'studio-missing',
+    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nconst View = () => <section data-lumen-preset=\"studio\"><Card>Preview</Card></section>",
+    false
+  ],
+  [
+    'studio-imported',
+    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nimport '@santi020k/lumen-react/styles/themes/studio.css'\nconst View = () => <section data-lumen-preset=\"studio\"><Card>Preview</Card></section>",
+    true
+  ],
+  [
     'signal-missing',
     "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nconst View = () => <section data-lumen-preset=\"signal\"><Card>Preview</Card></section>",
     false
