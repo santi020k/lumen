@@ -87,14 +87,18 @@
   }
 }
 
-@media (max-width: 40rem) {
-  .ui-transfer__controls .ui-icon {
-    transform: rotate(90deg);
+@layer lumen.components {
+  @media (max-width: 40rem) {
+    .ui-transfer__controls .ui-icon {
+      transform: rotate(90deg);
+    }
   }
 }
 
-.ui-cascader__option > .ui-icon:dir(rtl) {
-  transform: scaleX(-1);
+@layer lumen.components {
+  .ui-cascader__option > .ui-icon:dir(rtl) {
+    transform: scaleX(-1);
+  }
 }
 
 @layer lumen.components {

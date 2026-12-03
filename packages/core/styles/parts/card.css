@@ -199,8 +199,10 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ui-card--interactive:hover {
-    transform: none;
+@layer lumen.components {
+  @media (prefers-reduced-motion: reduce) {
+    .ui-card--interactive:hover {
+      transform: none;
+    }
   }
 }

@@ -248,6 +248,80 @@ test('every independent CSS chunk establishes the complete public order before T
   }
 })
 
+const conditionalAtRules = ['@media', '@supports', '@starting-style', '@container', '@scope']
+
+const isConditionalAtRule = header =>
+  conditionalAtRules.some(name => header === name || header.startsWith(`${name} `) || header.startsWith(`${name}(`))
+
+/** Whether a block styles a `.ui-*` selector, looking through nested at-rules. */
+const stylesComponent = body =>
+  readCssNodes(body).some(node =>
+    node.header.startsWith('@') ? node.body !== null && stylesComponent(node.body) : node.header.includes('.ui-')
+  )
+
+const countNewlines = text => text.split('\n').length - 1
+
+/** List top-level style rules, and conditions around component rules, that sit outside every layer. */
+const findUnlayeredRules = source => {
+  const unlayered = []
+  let offset = 0
+  let line = 1
+
+  for (const { header, body, text } of readCssNodes(source)) {
+    const start = source.indexOf(text, offset)
+
+    line += countNewlines(source.slice(offset, start))
+
+    const escapesLayers =
+      body !== null &&
+      !header.startsWith('@layer') &&
+      (!header.startsWith('@') || (isConditionalAtRule(header) && stylesComponent(body)))
+
+    if (escapesLayers) unlayered.push(`line ${line}: ${header.split('\n')[0]}`)
+
+    line += countNewlines(text)
+    offset = start + text.length
+  }
+
+  return unlayered
+}
+
+test('the layer audit reports unlayered component rules but not global at-rules', () => {
+  const css = [
+    '@layer lumen.components { .ui-card { color: red; } }',
+    '@font-face { font-family: Demo; }',
+    '@keyframes ui-spin { to { rotate: 1turn; } }',
+    '@media (forced-colors: active) { * { forced-color-adjust: auto; } }',
+    '.ui-note {\n  color: red;\n}',
+    '@media (prefers-reduced-motion: reduce) {\n  .ui-tour { transition: none; }\n}',
+    '@supports (display: grid) { @starting-style { .ui-tour__popover { opacity: 0; } } }'
+  ].join('\n')
+
+  assert.deepEqual(findUnlayeredRules(css), [
+    'line 5: .ui-note',
+    'line 8: @media (prefers-reduced-motion: reduce)',
+    'line 11: @supports (display: grid)'
+  ])
+
+  assert.deepEqual(findUnlayeredRules(`/*${'}'.repeat(100_000)}*/ @layer demo { .ui-card { color: red; } }`), [])
+})
+
+test('component rules stay in a cascade layer so themes, glass and consumer CSS can override them', async () => {
+  const paths = [
+    'packages/lumen/styles.css',
+    ...['lumen', 'astro', 'react', 'elements'].map(adapter => `packages/${adapter}/styles/critical.css`),
+    ...(await readdir(new URL('../packages/core/styles/parts/', import.meta.url))).map(
+      name => `packages/core/styles/parts/${name}`
+    )
+  ]
+
+  for (const path of paths) {
+    const unlayered = findUnlayeredRules(await read(path))
+
+    assert.deepEqual(unlayered, [], `${path}: move these rules into @layer lumen.components:\n${unlayered.join('\n')}`)
+  }
+})
+
 test('map animation keyframes travel with the map instead of the foundation', () => {
   const result = partitionComponentCss([
     '.ui-world-map { animation: ui-map-enter 1s; } @keyframes ui-map-enter { from { opacity: 0; } }'

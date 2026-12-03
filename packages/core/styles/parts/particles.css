@@ -44,9 +44,11 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ui-particles__particle {
-    display: none;
-    animation: none;
+@layer lumen.components {
+  @media (prefers-reduced-motion: reduce) {
+    .ui-particles__particle {
+      display: none;
+      animation: none;
+    }
   }
 }

@@ -341,8 +341,9 @@
       box-shadow: none;
     }
 
+    /* Labelled actions get the taller touch height; icon links stay square at the icon Button size. */
     .ui-button--default-size:not(.ui-button--link),
-    .ui-button-link.ui-button:where(:not(.ui-button--inline)) {
+    .ui-button-link.ui-button:where(:not(.ui-button--inline, .ui-button-link--icon)) {
       min-height: 2.75rem;
     }
 

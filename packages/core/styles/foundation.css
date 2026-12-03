@@ -746,9 +746,11 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .card-interactive:hover {
-    transform: none;
+@layer lumen.components {
+  @media (prefers-reduced-motion: reduce) {
+    .card-interactive:hover {
+      transform: none;
+    }
   }
 }
 

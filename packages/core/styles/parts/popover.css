@@ -73,14 +73,16 @@
   }
 }
 
-.ui-popover__panel {
-  position: absolute;
-  z-index: 40;
-  margin-block-start: 0.5rem;
-  min-width: 15rem;
-  padding: 1rem;
-  border-radius: var(--ui-radius);
-  background: hsl(var(--surface));
-  border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
-  box-shadow: var(--ui-shadow-sm), var(--ui-shadow-lg);
+@layer lumen.components {
+  .ui-popover__panel {
+    position: absolute;
+    z-index: 40;
+    margin-block-start: 0.5rem;
+    min-width: 15rem;
+    padding: 1rem;
+    border-radius: var(--ui-radius);
+    background: hsl(var(--surface));
+    border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
+    box-shadow: var(--ui-shadow-sm), var(--ui-shadow-lg);
+  }
 }
