@@ -7,6 +7,7 @@ import { defineConfig } from 'astro/config'
 
 import { cachedLumenThemes } from './src/lib/lumen-shiki-themes'
 import { heroDocumentTitles, repositoryMarkdownLinks } from './src/lib/repository-markdown'
+import { isIndexablePath } from './src/lib/seo'
 
 export default defineConfig({
   // CI measures application layout without the development toolbar's overlay.
@@ -17,11 +18,7 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      filter: page => {
-        const { pathname } = new URL(page)
-
-        return !pathname.startsWith('/internal/')
-      }
+      filter: page => isIndexablePath(new URL(page).pathname)
     })
   ],
   ...(process.env.LUMEN_DOCS_OUT_DIR ? { outDir: process.env.LUMEN_DOCS_OUT_DIR } : {}),

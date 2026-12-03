@@ -1,7 +1,7 @@
 ---
 import { ButtonLink, Card, CodeTabs, Icon } from '@santi020k/lumen-astro'
 
-import type { PlatformGuide } from '../data/platforms'
+import type { DocsPlatformId, PlatformGuide } from '../data/platforms'
 import DocsLayout from '../layouts/DocsLayout.astro'
 
 import CommunityFeedback from './CommunityFeedback.astro'
@@ -15,8 +15,38 @@ interface Props {
   guide: PlatformGuide
 }
 
+interface PlaygroundMetadata {
+  description: string
+  /** Document title before the site suffix. */
+  title: string
+}
+
+// Search metadata names each native toolkit and the ways this page offers to run its gallery.
+const playgroundMetadata: Partial<Record<DocsPlatformId, PlaygroundMetadata>> = {
+  android: {
+    description:
+      'Run the Lumen Playground from Android Studio, build a debug APK, or get it on Google Play to try Jetpack Compose components and read the open-source app.',
+    title: 'Android Playground: Jetpack Compose Gallery'
+  },
+  apple: {
+    description:
+      'Run the Lumen Playground on iOS from Xcode or on macOS with Swift Package Manager, or get it on the App Store, to try SwiftUI components and read the source.',
+    title: 'Apple Playground: SwiftUI Component Gallery'
+  },
+  'react-native': {
+    description:
+      'Try Lumen React Native components in a browser preview, then clone the repository to run the playground with Expo, a simulator, an emulator, or an Android APK.',
+    title: 'React Native Playground: Browser and Expo'
+  }
+}
+
 const { guide } = Astro.props
 const commands = guide.playgroundCommands ?? []
+
+const metadata = playgroundMetadata[guide.id] ?? {
+  description: `Try the ${guide.label} playground and use its source as a reference for your own Lumen app.`,
+  title: `${guide.shortLabel} Playground`
+}
 ---
 
 <DocsLayout
@@ -24,8 +54,8 @@ const commands = guide.playgroundCommands ?? []
     { href: guide.href, label: guide.shortLabel },
     { href: `${guide.href}/playground`, label: 'Playground' }
   ]}
-  description={`Try the ${guide.label} playground and use its source as a reference for your own Lumen app.`}
-  title={`${guide.shortLabel} playground - Lumen UI`}
+  description={metadata.description}
+  title={`${metadata.title} - Lumen UI`}
 >
   <DocsPageHero
     description={guide.playgroundNote ?? `Open the ${guide.shortLabel} gallery and explore Lumen components in their native runtime.`}

@@ -16,6 +16,7 @@ import { deviceFrameQuickStart } from '../../../data/device-frame'
 import { componentCollections, componentDocs, frameworkSetups, getFigmaComponentUrl } from '../../../data/docs'
 import { astroImageOptimizationExample } from '../../../data/snippets/component-image'
 import DocsLayout from '../../../layouts/DocsLayout.astro'
+import { getWebComponentMetadata } from '../../../lib/component-seo'
 import { getExample, getGlassExample } from '../../../lib/examples'
 import { toSlug } from '../../../lib/routes'
 import { buildSnippets } from '../../../lib/snippets'
@@ -77,6 +78,7 @@ const relatedComponents =
 
 const figmaUrl = getFigmaComponentUrl(component.figmaNodeId)
 const componentNameParts = component.name.split(/(?<=[a-z])(?=[A-Z])/)
+const metadata = getWebComponentMetadata(component)
 const isImage = component.name === 'Image'
 
 const nextImageOptimizationExample = `import NextImage from 'next/image'
@@ -117,8 +119,8 @@ undefined}
     { href: '/docs/components', label: 'Components' },
     { href: `/docs/components/${componentSlug}`, label: component.name }
   ]}
-  description={chartGuide ? `${chartGuide.description} Live examples, data shapes, and code for Astro, React, and Web Components.` : `${component.name}: ${component.summary} Usage examples for Astro, React, and Elements.`}
-  title={`${componentNameParts.join(' ')} Component - Lumen UI`}
+  description={metadata.description}
+  title={metadata.title}
 >
   <div class="component-doc-page">
     <Breadcrumb class="docs-breadcrumb">

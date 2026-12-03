@@ -1,3 +1,5 @@
+import { nativePlatformSearchLabels } from '../lib/seo.ts'
+
 import type { NativePlatformId } from './native-components'
 import { getPlatformGuide } from './platforms.ts'
 
@@ -8,6 +10,8 @@ export interface NativeGuideTopic {
   readonly id: NativeGuideTopicId
   readonly href: string
   readonly title: string
+  /** Document title before the site suffix, naming the UI toolkit people search for when it helps. */
+  readonly metaTitle: string
   /** Page and meta description, naming the platform for search results. */
   readonly description: string
   /** Platform-neutral sentence for lists that already name the platform. */
@@ -18,7 +22,7 @@ export interface NativeGuideTopic {
 
 export const nativeGuidePlatforms: readonly NativePlatformId[] = ['react-native', 'apple', 'android']
 
-const topics: readonly Omit<NativeGuideTopic, 'platform' | 'href' | 'summary'>[] = [
+const topics: readonly Omit<NativeGuideTopic, 'platform' | 'href' | 'metaTitle' | 'summary'>[] = [
   {
     id: 'installation',
     title: 'Installation',
@@ -45,14 +49,19 @@ const topics: readonly Omit<NativeGuideTopic, 'platform' | 'href' | 'summary'>[]
 export const nativeGuideTopics: readonly NativeGuideTopic[] = nativeGuidePlatforms.flatMap(platform => {
   const guide = getPlatformGuide(platform)
 
-  return topics.map(topic => ({
-    ...topic,
-    platform,
-    href: `${guide.href}/${topic.id}`,
-    title: `${guide.shortLabel} ${topic.title}`,
-    description: `${topic.description} Learn how with Lumen for ${guide.label}.`,
-    summary: topic.description
-  }))
+  return topics.map(topic => {
+    const title = `${guide.shortLabel} ${topic.title}`
+
+    return {
+      ...topic,
+      platform,
+      href: `${guide.href}/${topic.id}`,
+      title,
+      metaTitle: topic.id === 'theming' ? `${nativePlatformSearchLabels[platform]} Theming and Dark Mode` : title,
+      description: `${topic.description} Learn how with Lumen for ${guide.label}.`,
+      summary: topic.description
+    }
+  })
 })
 
 export const getNativeGuideTopics = (platform: NativePlatformId): readonly NativeGuideTopic[] =>

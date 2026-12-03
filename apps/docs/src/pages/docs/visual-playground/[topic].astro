@@ -70,7 +70,7 @@ const adapters = [
   { href: '/docs/frameworks/elements', label: 'Elements' }
 ]
 ---
-<DocsLayout title={`${guide.label} guide — Lumen UI`} description={guide.description} breadcrumbs={[{ href: '/docs', label: 'Docs' }, { href: '/docs/visual-playground', label: 'Visual guides' }, { href: visualGuideHref(guide.id), label: guide.label }]}>
+<DocsLayout title={`${guide.metaTitle} - Lumen UI`} description={guide.metaDescription} breadcrumbs={[{ href: '/docs', label: 'Docs' }, { href: '/docs/visual-playground', label: 'Visual guides' }, { href: visualGuideHref(guide.id), label: guide.label }]}>
   <div class="visual-guide-page">
     <div class="visual-guide-intro">
       <DocsPageHero compact eyebrow={`Visual guides / ${guide.label}`} title={guide.title} description={guide.description} />

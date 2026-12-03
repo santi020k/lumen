@@ -2,17 +2,22 @@
 import { Icon, Link } from '@santi020k/lumen-astro'
 
 import ChartGuideNavigation from '../components/ChartGuideNavigation.astro'
+import { siteTitleSuffix } from '../lib/seo'
 
 import DocsLayout from './DocsLayout.astro'
 
 interface Props {
   title: string
   description: string
+  /** Search-result description; the page header shows `description`. */
+  metaDescription: string
+  /** Document title before the site suffix; the visible heading uses `title`. */
+  metaTitle: string
 }
 
-const { title, description } = Astro.props
+const { title, description, metaDescription, metaTitle } = Astro.props
 ---
-<DocsLayout title={`${title} — Lumen UI`} description={description} breadcrumbs={[{ href: '/docs', label: 'Docs' }, { href: '/docs/web/data-visualization', label: 'Data visualization' }, { href: Astro.url.pathname, label: title }]}>
+<DocsLayout title={`${metaTitle}${siteTitleSuffix}`} description={metaDescription} breadcrumbs={[{ href: '/docs', label: 'Docs' }, { href: '/docs/web/data-visualization', label: 'Data visualization' }, { href: Astro.url.pathname, label: title }]}>
   <div class="chart-topic">
     <header><p class="chart-topic-eyebrow">Data visualization / Guide</p><h1>{title}</h1><p>{description}</p></header>
     <ChartGuideNavigation />

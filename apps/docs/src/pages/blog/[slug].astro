@@ -84,6 +84,10 @@ const initials = post.author
   .map(part => part.charAt(0))
   .join('')
   .slice(0, 2)
+
+// Search results truncate titles near 60 characters; a long article title keeps its wording without the suffix.
+const titleSuffix = ' - Lumen UI'
+const documentTitle = post.title.length + titleSuffix.length > 60 ? post.title : `${post.title}${titleSuffix}`
 ---
 
 <BaseLayout
@@ -99,7 +103,7 @@ const initials = post.author
   ]}
   description={post.description}
   noindex={post.draft ?? false}
-  title={`${post.title} — Lumen UI`}
+  title={documentTitle}
 >
   <main class="blog-page blog-article">
     <header class="blog-stage blog-shell">

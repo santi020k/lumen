@@ -26,6 +26,7 @@ import TemplatePreviewToolbar from '../components/TemplatePreviewToolbar.astro'
 import { figmaCommunityFiles } from '../data/community'
 import { siteThemePreferences, themeStorageKey } from '../data/site-themes'
 import { latinFontUrl } from '../data/web-font'
+import { isIndexablePath } from '../lib/seo'
 import { getSocialImageUrl } from '../lib/social-image'
 
 // The site header and footer render `brand:github`. Registering here runs before either renders on
@@ -92,7 +93,7 @@ const page = site.page({
   description,
   image: { alt: `${title} social preview`, height: 630, type: 'image/webp', url: socialImageUrl, width: 1200 },
   pathname: Astro.url.pathname,
-  robots: { index: !noindex, maxImagePreview: 'large' },
+  robots: { index: !noindex && isIndexablePath(Astro.url.pathname), maxImagePreview: 'large' },
   title,
   type: article ? 'article' : 'website'
 })

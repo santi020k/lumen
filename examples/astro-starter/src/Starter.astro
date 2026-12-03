@@ -65,9 +65,20 @@ const titles = {
   portfolio: 'Good design makes space'
 }
 
+// Each page describes its own template so search results do not repeat one description four times.
+const descriptions = {
+  landing:
+    'A free Astro landing page template built with Lumen UI, linking the storefront, dashboard, and portfolio templates, with a picker for ten light and dark themes.',
+  ecommerce:
+    'A free Astro ecommerce template built with Lumen UI: a sample product collection and a working browser cart, ready for your products and commerce backend.',
+  dashboard:
+    'A free Astro dashboard template built with Lumen UI, with key metrics, period comparisons, a revenue chart, and a filterable orders table in ten themes.',
+  portfolio:
+    'A free Astro portfolio template built with Lumen UI, with filterable projects, an about section, and a testimonial, shown in ten light and dark themes.'
+}
+
 const title = `${titles[page]} · Lumen Astro Starter`
-const description =
-  'Four free Astro templates built with Lumen UI. Explore a storefront, dashboard, landing page, and portfolio in ten themes.'
+const description = descriptions[page]
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined
 const imageAlt = `${title} social preview`
 const sourceUrl = 'https://github.com/santi020k/lumen/tree/main/examples/astro-starter'
