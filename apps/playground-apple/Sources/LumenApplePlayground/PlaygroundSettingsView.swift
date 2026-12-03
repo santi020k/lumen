@@ -65,8 +65,10 @@ struct PlaygroundSettingsView: View {
     @State private var note = ""
     @State private var followApp = false
 
-    /// Rows inset their divider past the leading icon, as grouped platform lists do.
-    private let rowDividerInset: CGFloat = 52
+    private let rowIconWidth: CGFloat = 20
+    /// Rows inset their divider to the text's leading edge, past the icon, as grouped platform lists do:
+    /// the row's horizontal padding, the icon slot, and the row's icon-to-content spacing.
+    private var rowDividerInset: CGFloat { LumenSpacing.lg + rowIconWidth + LumenSpacing.md }
 
     var body: some View {
         PlaygroundPage(
@@ -179,19 +181,19 @@ struct PlaygroundSettingsView: View {
             preferenceRow(
                 "Reduce motion",
                 detail: reduceMotion ? "On" : "Off",
-                systemName: "figure.walk.motion"
+                icon: .zapOff
             )
             rowDivider
             preferenceRow(
                 "Differentiate without color",
                 detail: differentiateWithoutColor ? "On" : "Off",
-                systemName: "circle.lefthalf.filled"
+                icon: .contrast
             )
             rowDivider
             preferenceRow(
                 "Dynamic Type",
                 detail: dynamicTypeDescription,
-                systemName: "textformat.size"
+                icon: .aLargeSmall
             )
         }
     }
@@ -203,17 +205,17 @@ struct PlaygroundSettingsView: View {
             padding: .none,
             footer: "A local reference app. It works offline and needs no account."
         ) {
-            detailRow("Version", value: appVersion, systemName: "number")
+            detailRow("Version", value: appVersion, icon: .hash)
             rowDivider
-            detailRow("Platform", value: platformName, systemName: "apple.logo")
+            detailRow("Platform", value: platformName, icon: platformIcon)
             rowDivider
             detailRow(
                 "Catalog",
                 value: "\(PlaygroundCatalog.componentNames.count) entries",
-                systemName: "square.grid.2x2"
+                icon: .blocks
             )
             rowDivider
-            detailRow("Data collection", value: "None", systemName: "hand.raised")
+            detailRow("Data collection", value: "None", icon: .shieldCheck)
         }
     }
 
@@ -262,7 +264,7 @@ struct PlaygroundSettingsView: View {
             padding: .none
         ) {
             LumenListRow {
-                rowIcon("hand.raised.fill")
+                rowIcon(.lockKeyhole)
             } content: {
                 VStack(alignment: .leading, spacing: 2) {
                     LumenText("Private by default", variant: .label)
@@ -280,28 +282,28 @@ struct PlaygroundSettingsView: View {
             resourceRow(
                 "Apple documentation",
                 detail: "Components, installation, and platform guidance",
-                systemName: "book.closed",
+                icon: .bookOpen,
                 destination: PlaygroundLinks.documentation
             )
             rowDivider
             resourceRow(
                 "Privacy",
                 detail: "Data handling and playground expectations",
-                systemName: "lock.shield",
+                icon: .shieldCheck,
                 destination: PlaygroundLinks.privacy
             )
             rowDivider
             resourceRow(
                 "Feedback & support",
                 detail: "Ideas, questions, bug reports, and the public roadmap",
-                systemName: "bubble.left.and.bubble.right",
+                icon: .lifeBuoy,
                 destination: PlaygroundLinks.support
             )
             rowDivider
             resourceRow(
                 "Santiago Molina",
                 detail: "Author and maintainer",
-                systemName: "person.crop.circle",
+                icon: .globe,
                 destination: PlaygroundLinks.author
             )
         }
@@ -312,18 +314,18 @@ struct PlaygroundSettingsView: View {
             .padding(.leading, rowDividerInset)
     }
 
-    private func rowIcon(_ systemName: String) -> some View {
-        LumenIcon(systemName: systemName, size: .sm, color: theme.colors.inkSoft)
-            .frame(width: 20)
+    private func rowIcon(_ icon: LumenIconName) -> some View {
+        LumenIcon(name: icon, size: .sm, color: theme.colors.inkSoft)
+            .frame(width: rowIconWidth)
     }
 
     private func preferenceRow(
         _ title: LocalizedStringKey,
         detail: String,
-        systemName: String
+        icon: LumenIconName
     ) -> some View {
         LumenListRow {
-            rowIcon(systemName)
+            rowIcon(icon)
         } content: {
             VStack(alignment: .leading, spacing: 2) {
                 LumenText(title, variant: .label)
@@ -334,9 +336,9 @@ struct PlaygroundSettingsView: View {
         }
     }
 
-    private func detailRow(_ title: LocalizedStringKey, value: String, systemName: String) -> some View {
+    private func detailRow(_ title: LocalizedStringKey, value: String, icon: LumenIconName) -> some View {
         LumenListRow {
-            rowIcon(systemName)
+            rowIcon(icon)
         } content: {
             LumenText(title, variant: .label)
         } trailing: {
@@ -347,11 +349,11 @@ struct PlaygroundSettingsView: View {
     private func resourceRow(
         _ title: LocalizedStringKey,
         detail: LocalizedStringKey,
-        systemName: String,
+        icon: LumenIconName,
         destination: URL
     ) -> some View {
         LumenListRow {
-            rowIcon(systemName)
+            rowIcon(icon)
         } content: {
             VStack(alignment: .leading, spacing: 2) {
                 LumenLink(title, destination: destination, showsExternalIndicator: true)
@@ -376,6 +378,15 @@ struct PlaygroundSettingsView: View {
         "macOS"
         #else
         UIDevice.current.userInterfaceIdiom == .pad ? "iPadOS" : "iOS"
+        #endif
+    }
+
+    /// The running device class, so the platform row never pairs a phone with macOS.
+    private var platformIcon: LumenIconName {
+        #if os(macOS)
+        .laptop
+        #else
+        UIDevice.current.userInterfaceIdiom == .pad ? .tablet : .smartphone
         #endif
     }
 }

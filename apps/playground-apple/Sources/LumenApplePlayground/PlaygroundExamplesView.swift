@@ -12,13 +12,14 @@ enum PlaygroundExamplePattern: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String { rawValue.capitalized }
 
-    var systemName: String {
+    /// The pattern icon shared with the Compose and React Native playgrounds.
+    var icon: LumenIconName {
         switch self {
-        case .release: "checkmark.seal"
-        case .health: "chart.xyaxis.line"
-        case .profile: "person.crop.circle"
-        case .workspace: "rectangle.split.2x1"
-        case .motion: "sparkles"
+        case .release: .badgeCheck
+        case .health: .chartLine
+        case .profile: .circleUser
+        case .workspace: .layoutDashboard
+        case .motion: .sparkles
         }
     }
 
@@ -49,6 +50,7 @@ private enum ReferenceState: String, CaseIterable, Identifiable {
 }
 
 struct PlaygroundExamplesView: View {
+    @Environment(\.lumenTheme) private var theme
     @Binding var pattern: PlaygroundExamplePattern
     @State private var accessibilityReviewed = true
     @State private var email = "release@lumen.dev"
@@ -214,14 +216,14 @@ struct PlaygroundExamplesView: View {
             "Catalog entries",
             value: String(PlaygroundCatalog.componentNames.count),
             detail: "Public examples",
-            systemName: "square.grid.2x2",
+            icon: .blocks,
             tone: .brand
         )
         LumenStat(
             "Categories",
             value: "6",
             detail: "Product intent",
-            systemName: "rectangle.3.group",
+            icon: .tags,
             tone: .accent
         )
     }
@@ -252,7 +254,7 @@ struct PlaygroundExamplesView: View {
                         LumenSettingsRow(
                             "Review notifications",
                             description: "Example preference stored only for this session.",
-                            systemName: "bell"
+                            icon: .bell
                         ) {
                             LumenToggle(isOn: $notificationsEnabled) { Text("Review notifications") }
                                 .labelsHidden()
@@ -360,7 +362,7 @@ struct PlaygroundExamplesView: View {
         case .empty:
             LumenEmptyState(
                 "Nothing needs attention",
-                systemName: "tray",
+                icon: .inbox,
                 description: "The current reference queue has no pending items."
             ) {
                 LumenButton("Create sample item", intent: .secondary) { state.wrappedValue = .success }
@@ -370,7 +372,7 @@ struct PlaygroundExamplesView: View {
             LumenBanner(
                 "Refresh could not finish",
                 description: "Existing local data remains safe. Retry to restore the successful state.",
-                systemName: "exclamationmark.triangle",
+                icon: .triangleExclamationPoint,
                 variant: .destructive
             ) {
                 LumenButton("Retry", intent: .danger) { state.wrappedValue = .loading }
@@ -379,7 +381,8 @@ struct PlaygroundExamplesView: View {
             LumenCard(variant: .success) {
                 VStack(alignment: .leading, spacing: LumenSpacing.md) {
                     LumenListRow {
-                        LumenIcon(systemName: "checkmark.circle.fill", label: "Complete")
+                        // Decorative: the title and the Success badge already state the outcome.
+                        LumenIcon(name: .circleCheck, color: theme.colors.success)
                     } content: {
                         VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                             LumenText("Reference is current", variant: .label, tone: .success)
