@@ -1,22 +1,22 @@
-//! Explicit paints inside isolated SVG images on renderers without scripting. The stylesheet
-//! is generated from Lumen's canonical tokens and paint rules, not a second chart palette.
+//! Literal SVG presentation attributes for renderers without scripting. Paints come from
+//! canonical chart CSS and theme tokens; no external selector or computed color is required.
 
 use dioxus::prelude::*;
 
 use super::model::ChartTone;
-use super::native_paints_data::PAINTS;
+use super::native_paints_data::{PAINTS, Paints};
 use crate::inputs::number_field_host::use_scripting;
 use crate::theme::ThemeContext;
 
+#[derive(Clone, Copy)]
 pub(super) struct NativeChartPaints {
-    pub id: String,
-    pub css: String,
+    palette: &'static Paints,
+    tone: ChartTone,
 }
 
 /// Keep web/SSR SVG markup unchanged. On Native, react to the nearest LumenTheme just as the
 /// outside CSS does. Custom CSS variables cannot be read from Blitz's computed style yet.
 pub(super) fn use_native_chart_paints(tone: ChartTone) -> Option<NativeChartPaints> {
-    let id = crate::hooks::use_unique_id();
     let scripting = use_scripting();
     let (scheme, preset) = try_consume_context::<ThemeContext>()
         .map(|context| *context.0.read())
@@ -24,15 +24,30 @@ pub(super) fn use_native_chart_paints(tone: ChartTone) -> Option<NativeChartPain
     if scripting != Some(false) {
         return None;
     }
-    let paints = PAINTS.iter().find(|paints| paints.scheme == scheme.as_str() && paints.preset == preset.as_str())?;
-    let color = paints.tones.iter().find(|(name, _)| *name == tone.as_str())?.1;
-    // Blitz also registers <style> elements in the document stylesheet. Scope every rule to
-    // this SVG's stable id so a nested theme cannot repaint neighboring charts or icons.
-    let mut css = format!("#{id}{{color:{color}}}");
-    for rule in paints.css.lines() {
-        css.push_str(&format!("\n#{id} {rule}"));
-    }
-    Some(NativeChartPaints { id, css })
+    let palette = PAINTS.iter().find(|paints| {
+        paints.scheme == scheme.as_str() && paints.preset == preset.as_str()
+    })?;
+    Some(NativeChartPaints { palette, tone })
+}
+
+/// Attach each part's canonical paints directly to the SVG node. Resolving currentColor here
+/// also prevents Blitz's serializer from replacing it with an unrelated outer computed color.
+pub(super) fn paint_attributes(
+    paints: Option<NativeChartPaints>,
+    part: &str,
+    tone: Option<ChartTone>,
+) -> Vec<Attribute> {
+    let Some(paints) = paints else { return Vec::new(); };
+    let tone = tone.unwrap_or(paints.tone);
+    let Some((_, color)) = paints.palette.tones.iter().find(|(name, _)| *name == tone.as_str()) else {
+        return Vec::new();
+    };
+    let Some((_, entries)) = paints.palette.parts.iter().find(|(name, _)| *name == part) else {
+        return Vec::new();
+    };
+    entries.iter().map(|(name, value)| {
+        Attribute::new(name, value.replace("currentColor", color), None, false)
+    }).collect()
 }
 
 #[cfg(test)]
@@ -42,13 +57,23 @@ mod tests {
     use crate::inputs::number_field_host::set_scripting_for_tests;
     use super::super::native_paints_data::PAINTS;
 
-    fn charts() -> Element {
+    #[component]
+    fn Charts() -> Element {
         let series = ChartSeries::new("values", "Values", [ChartDatum::new("A", 1.0), ChartDatum::new("B", 2.0)]);
         rsx! {
-            BarChart { series: vec![series.clone()] }
+            BarChart { series: vec![series.clone()], on_datum_activate: |_| {} }
             PieChart { series }
-            Sparkline { values: vec![1.0, 2.0], tone: ChartTone::Danger }
+            Sparkline { values: vec![1.0, 2.0], tone: ChartTone::Danger, area: true }
         }
+    }
+
+    fn tags<'a>(html: &'a str, class: &str) -> Vec<&'a str> {
+        let class = format!("class=\"{class}\"");
+        html.split('<').filter_map(|fragment| {
+            let end = fragment.find('>')?;
+            let tag = &fragment[..end];
+            tag.contains(&class).then_some(tag)
+        }).collect()
     }
 
     #[test]
@@ -56,22 +81,34 @@ mod tests {
         set_scripting_for_tests(Some(false));
         let html = dioxus_ssr::render_element(rsx! {
             LumenTheme { scheme: LumenScheme::Dark, preset: LumenPreset::Classic,
-                {charts()}
-                LumenTheme { scheme: LumenScheme::Light, {charts()} }
+                Charts {}
+                LumenTheme { scheme: LumenScheme::Light, Charts {} }
             }
         });
         set_scripting_for_tests(None);
-        assert_eq!(html.matches("<style").count(), 6, "{html}");
+        assert!(!html.contains("<style"), "{html}");
+        assert!(!html.contains("currentColor"), "{html}");
         for (scheme, preset) in [("dark", "classic"), ("light", "default")] {
             let paints = PAINTS.iter().find(|entry| entry.scheme == scheme && entry.preset == preset).unwrap();
-            assert!(html.contains(paints.tones.iter().find(|(tone, _)| *tone == "danger").unwrap().1));
+            let danger = paints.tones.iter().find(|(tone, _)| *tone == "danger").unwrap().1;
+            assert!(html.contains(&format!("stroke=\"{danger}\"")), "{html}");
         }
         assert!(html.contains("View chart data"));
-        assert!(html.contains("rect.ui-chart__datum-hit{fill:transparent;stroke:none}"));
-        assert!(!html.contains("var(--ui-chart-color)"));
-        for style in html.split("<style>").skip(1) {
-            let css = style.split("</style>").next().unwrap();
-            assert!(css.lines().all(|rule| rule.starts_with("#lumen-uid-")), "{css}");
+        let lines = tags(&html, "ui-sparkline__line");
+        assert_eq!(lines.len(), 2);
+        assert!(lines.iter().all(|tag| tag.contains("fill=\"none\"") && tag.contains("stroke-width=\"2.5\"")));
+        let areas = tags(&html, "ui-sparkline__area");
+        assert_eq!(areas.len(), 2);
+        assert!(areas.iter().all(|tag| tag.contains("fill-opacity=\"0.2\"") && tag.contains("stroke=\"none\"")));
+        let hits = tags(&html, "ui-chart__datum-hit");
+        assert_eq!(hits.len(), 4);
+        assert!(hits.iter().all(|tag| tag.contains("fill=\"transparent\"") && tag.contains("stroke=\"none\"")));
+        let svg_tags: Vec<&str> = html.split('<')
+            .filter_map(|fragment| fragment.strip_prefix("svg ").and_then(|svg| svg.split('>').next()))
+            .collect();
+        for (width, height) in [("640", "240"), ("320", "320"), ("120", "40")] {
+            assert!(svg_tags.iter().any(|tag| tag.contains(&format!("width=\"{width}\""))
+                && tag.contains(&format!("height=\"{height}\""))), "{html}");
         }
     }
 
@@ -79,8 +116,11 @@ mod tests {
     fn web_and_ssr_before_capability_detection_keep_the_css_cascade() {
         for scripting in [None, Some(true)] {
             set_scripting_for_tests(scripting);
-            let html = dioxus_ssr::render_element(rsx! { {charts()} });
+            let html = dioxus_ssr::render_element(rsx! { Charts {} });
             assert!(!html.contains("<style"), "{html}");
+            assert!(tags(&html, "ui-sparkline__line").iter().all(|tag| !tag.contains("stroke=")));
+            assert!(tags(&html, "ui-sparkline__area").iter().all(|tag| !tag.contains("fill=")));
+            assert!(!html.contains("aspect-ratio:"), "{html}");
         }
         set_scripting_for_tests(None);
     }
@@ -102,12 +142,12 @@ mod tests {
         dom.render_immediate_to_vec();
         let after = dioxus_ssr::render(&dom);
         set_scripting_for_tests(None);
-        let root_color = |scheme| {
+        let stroke = |scheme| {
             let paints = PAINTS.iter().find(|entry| entry.scheme == scheme && entry.preset == "default").unwrap();
-            format!("{{color:{}}}", paints.tones.iter().find(|(tone, _)| *tone == "series-1").unwrap().1)
+            format!("stroke=\"{}\"", paints.tones.iter().find(|(tone, _)| *tone == "series-1").unwrap().1)
         };
-        assert!(before.contains(&root_color("light")));
-        assert!(after.contains(&root_color("dark")));
-        assert!(!after.contains(&root_color("light")));
+        assert!(before.contains(&stroke("light")));
+        assert!(after.contains(&stroke("dark")));
+        assert!(!after.contains(&stroke("light")));
     }
 }

@@ -920,10 +920,12 @@ dictionaryDefinitions:
 overrides:
   - filename:
       - cspell.config.yaml
+      - packages/dioxus/src/content/formatted.rs
       - packages/dioxus/src/content/localized_number.rs
       - scripts/lib/dioxus-chart-paints.mjs
     words:
       - Canonicalizer
+      - colombianos
       - decimalquantity
       - kilómetros
       - plurrule

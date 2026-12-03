@@ -9,6 +9,7 @@ use super::frame::{
 };
 use super::geometry::{PieChartVariant, pie_geometry, pie_values};
 use super::model::{ChartLabels, ChartSeries, format_with, summarize};
+use super::native_paints::paint_attributes;
 use crate::class::{Glass, compose};
 
 fn default_pie_series() -> ChartSeries {
@@ -72,6 +73,7 @@ pub struct PieChartProps {
 }
 
 struct SliceView {
+    paints: Vec<Attribute>,
     key: String,
     class: &'static str,
     label: String,
@@ -109,6 +111,7 @@ pub fn PieChart(props: PieChartProps) -> Element {
             });
 
             SliceView {
+                paints: paint_attributes(native_paints, "pie", Some(slice.tone)),
                 key: slice.datum.x.key(),
                 class: slice.tone.class_name(),
                 label: slice.label.clone(),
@@ -165,13 +168,12 @@ pub fn PieChart(props: PieChartProps) -> Element {
         }
         div { class: "ui-chart__plot ui-pie-chart__plot", hidden: !has_data,
             svg {
-                id: native_paints.as_ref().map(|paints| paints.id.clone()),
                 "aria-hidden": "true",
                 "preserveAspectRatio": "xMidYMid meet",
                 "viewBox": "0 0 320 320",
-                if let Some(ref paints) = native_paints {
-                    style { "{paints.css}" }
-                }
+                width: native_paints.map(|_| "320"),
+                height: native_paints.map(|_| "320"),
+                style: native_paints.map(|_| "width:320px;height:auto;max-width:100%;min-width:0;aspect-ratio:1"),
                 g { class: "ui-pie-chart__slices",
                     for slice in slices.iter() {
                         path {
@@ -181,6 +183,7 @@ pub fn PieChart(props: PieChartProps) -> Element {
                             d: "{slice.path}",
                             "fill-rule": "evenodd",
                             onclick: activate_on_click(slice.action.as_ref(), on_activate),
+                            ..slice.paints.clone(),
                             title { "{slice.label}: {slice.value} ({slice.share})" }
                         }
                     }

@@ -6,7 +6,7 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 import { addAriaStateAliases, buildDioxusCss, embedLocalFontUrls, inlineImports } from './generate-dioxus-css.mjs'
-import { buildDioxusChartPaints } from './lib/dioxus-chart-paints.mjs'
+import { buildDioxusChartPaints, readDioxusChartPaints } from './lib/dioxus-chart-paints.mjs'
 
 test('checkbox and switch state rules gain aria-checked twins', () => {
   const css = addAriaStateAliases('.ui-checkbox:checked { color: red; }\n.ui-switch:checked::before { x: 1; }')
@@ -133,16 +133,31 @@ test('the bundled stylesheet is self-contained and carries the button resets', a
   assert.match(css, /\.ui-checkbox\[aria-checked="mixed"\]/u)
 })
 
-test('isolated Native SVG paints resolve theme aliases and keep activation hit zones invisible', async () => {
-  const source = await buildDioxusChartPaints(fileURLToPath(new URL('../', import.meta.url)))
-
-  assert.doesNotMatch(source, /var\(|hsl\(|@container|@media/u)
+test('Native SVG presentation attributes preserve canonical paints without selectors', async () => {
+  const root = fileURLToPath(new URL('../', import.meta.url))
+  const source = await buildDioxusChartPaints(root)
+  const records = await readDioxusChartPaints(root)
+  assert.doesNotMatch(source, /var\(|hsl\(|@container|@media|css:|ui-chart__/u)
   assert.match(source, /preset: "classic", scheme: "dark"/u)
   assert.match(source, /preset: "default", scheme: "light"/u)
-  assert.match(source, /ui-sparkline__line\{fill:none;stroke:currentColor;stroke-width:2.5\}/u)
-  assert.match(source, /ui-chart__category-labels--compact\{display:none\}/u)
-  assert.match(
-    source,
-    /ui-bar-chart__marks rect\{[^}]+\}[^\n]+rect\.ui-chart__datum-hit\{fill:transparent;stroke:none\}/u
-  )
+  for (const record of records) {
+    const part = name => Object.fromEntries(record.parts.find(([key]) => key === name)?.[1] ?? [])
+    assert.deepEqual(part('sparkline-line'), {
+      'vector-effect': 'non-scaling-stroke',
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round',
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': '2.5'
+    })
+    assert.deepEqual(part('sparkline-area'), { fill: 'currentColor', 'fill-opacity': '0.2', stroke: 'none' })
+    assert.deepEqual(part('datum-hit'), { fill: 'transparent', stroke: 'none' })
+    assert.equal(part('bar').fill, 'currentColor')
+    assert.equal(part('pie').fill, 'currentColor')
+    assert.match(part('pie').stroke, /^rgb\(/u)
+    assert.equal(part('grid-label')['font-size'], '11')
+    assert.match(part('grid-label').fill, /^rgb\(/u)
+    assert.equal(part('grid-label')['text-anchor'], 'end')
+    assert.equal(part('compact-labels').display, 'none')
+  }
 })

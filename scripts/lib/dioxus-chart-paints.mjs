@@ -1,21 +1,23 @@
 // Native SVGs are isolated images. Resolve the existing chart paint rules and theme tokens
-// into a small embedded stylesheet; web renderers keep their normal CSS cascade.
+// into SVG presentation attributes; web renderers keep their normal CSS cascade.
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { readCssNodes, splitCssSelectors } from './css-source.mjs'
 
-const selectors = new Set([
-  '.ui-chart__grid line',
-  '.ui-chart__grid text',
-  '.ui-chart__axis-labels text',
-  '.ui-chart__category-labels--compact',
-  '.ui-chart svg .ui-chart__datum-hit',
-  '.ui-bar-chart__marks rect',
-  '.ui-pie-chart__slices path',
-  '.ui-sparkline__line',
-  '.ui-sparkline__area'
+const shape = '.ui-chart svg :where(path, polyline, line)'
+const parts = new Map([
+  ['grid-line', [shape, '.ui-chart__grid line']],
+  ['grid-label', ['.ui-chart__grid text']],
+  ['axis-label', ['.ui-chart__axis-labels text']],
+  ['compact-labels', ['.ui-chart__category-labels--compact']],
+  ['datum-hit', ['.ui-chart svg .ui-chart__datum-hit']],
+  ['bar', ['.ui-bar-chart__marks rect']],
+  ['pie', [shape, '.ui-pie-chart__slices path']],
+  ['sparkline-line', ['.ui-sparkline__line']],
+  ['sparkline-area', ['.ui-sparkline__area']]
 ])
+const selectors = new Set([...parts.values()].flat())
 const paints = new Set([
   'fill',
   'fill-opacity',
@@ -63,7 +65,7 @@ const literalColor = value =>
     }
   )
 
-export const buildDioxusChartPaints = async root => {
+export const readDioxusChartPaints = async root => {
   const tokens = JSON.parse(await readFile(join(root, 'tokens/lumen.tokens.json'), 'utf8'))
   const names = ['default', ...Object.keys(tokens.$extensions['com.santi020k.lumen'].readingThemes)]
   const sources = await Promise.all(
@@ -71,19 +73,11 @@ export const buildDioxusChartPaints = async root => {
       readFile(join(root, `packages/core/styles/parts/${name}.css`), 'utf8')
     )
   )
-  const paintRules = sources
-    .flatMap(rules)
-    .flatMap(rule =>
-      splitCssSelectors(rule.header)
-        .filter(selector => selectors.has(selector))
-        .map(selector => [
-          selector === '.ui-chart svg .ui-chart__datum-hit' ? 'rect.ui-chart__datum-hit' : selector,
-          declarations(rule.body).filter(([name]) => paints.has(name))
-        ])
-    )
-    // Removing the external figure selector lowers specificity. Keep hit rectangles transparent
-    // after equally-specific bar rules; inline caller paints retain normal CSS precedence.
-    .sort(([left], [right]) => Number(left.includes('datum-hit')) - Number(right.includes('datum-hit')))
+  const paintRules = sources.flatMap(rules).flatMap(rule =>
+    splitCssSelectors(rule.header)
+      .filter(selector => selectors.has(selector))
+      .map(selector => [selector, declarations(rule.body).filter(([name]) => paints.has(name))])
+  )
   const records = []
   for (const name of names) {
     const themeRules =
@@ -124,25 +118,41 @@ export const buildDioxusChartPaints = async root => {
         else if (tone === 'neutral') role = 'ink-soft'
         return [tone, literalColor(resolve(`hsl(var(--${role}))`, variables))]
       })
-      const css = [
-        ...tones.map(([tone, color]) => `.ui-chart-tone--${tone}{color:${color}}`),
-        ...paintRules.map(
-          ([selector, entries]) =>
-            `${selector}{${entries.map(([key, value]) => `${key}:${literalColor(resolve(value, variables))}`).join(';')}}`
-        )
-      ].join('\n')
-      if (css.includes('var(') || css.includes('hsl(')) throw new Error(`Unresolved ${name}/${scheme} chart paints`)
-      records.push(
-        `    Paints { preset: ${JSON.stringify(name)}, scheme: ${JSON.stringify(scheme)}, css: ${JSON.stringify(css)}, tones: &[${tones.map(([tone, color]) => `(${JSON.stringify(tone)}, ${JSON.stringify(color)})`).join(', ')}] },`
-      )
+      const attributes = [...parts].map(([part, selected]) => {
+        const merged = new Map()
+        for (const [selector, entries] of paintRules) {
+          if (!selected.includes(selector)) continue
+          for (const [key, value] of entries) {
+            let literal = literalColor(resolve(value, variables))
+            // SVG presentation lengths do not understand CSS rem units. The canonical chart
+            // label size uses the standard 16px root; custom CSS typography remains external.
+            if (key === 'font-size' && literal.endsWith('rem')) literal = String(Number(literal.slice(0, -3)) * 16)
+            if (literal.includes('var(') || literal.includes('hsl('))
+              throw new Error(`Unresolved ${name}/${scheme} ${part} paint`)
+            merged.set(key, literal)
+          }
+        }
+        if (merged.size === 0) throw new Error(`Missing canonical Native chart paints for ${part}`)
+        return [part, [...merged]]
+      })
+      records.push({ preset: name, scheme, parts: attributes, tones })
     }
   }
+  return records
+}
+
+export const buildDioxusChartPaints = async root => {
+  const records = await readDioxusChartPaints(root)
+  const pair = ([name, value]) => `(${JSON.stringify(name)}, ${JSON.stringify(value)})`
   return [
     '// Generated by scripts/generate-dioxus-css.mjs from canonical theme tokens and chart CSS.',
     '// Do not edit. Conditional responsive, animation, and custom-palette rules remain renderer limitations.',
-    "pub(super) struct Paints { pub preset: &'static str, pub scheme: &'static str, pub css: &'static str, pub tones: &'static [(&'static str, &'static str)] }",
+    "pub(super) struct Paints { pub preset: &'static str, pub scheme: &'static str, pub parts: &'static [(&'static str, &'static [(&'static str, &'static str)])], pub tones: &'static [(&'static str, &'static str)] }",
     'pub(super) const PAINTS: &[Paints] = &[',
-    ...records,
+    ...records.map(
+      record =>
+        `    Paints { preset: ${JSON.stringify(record.preset)}, scheme: ${JSON.stringify(record.scheme)}, parts: &[${record.parts.map(([part, entries]) => `(${JSON.stringify(part)}, &[${entries.map(pair).join(', ')}])`).join(', ')}], tones: &[${record.tones.map(pair).join(', ')}] },`
+    ),
     '];',
     ''
   ].join('\n')

@@ -5,6 +5,7 @@ use dioxus::prelude::*;
 use super::format::js_number;
 use super::geometry::{LineGeometryOptions, line_geometry};
 use super::model::{ChartDatum, ChartTone};
+use super::native_paints::paint_attributes;
 use crate::class::compose;
 
 /// Props for [`Sparkline`].
@@ -73,17 +74,21 @@ pub fn Sparkline(props: SparklineProps) -> Element {
             role: "img",
             ..props.attributes,
             svg {
-                id: native_paints.as_ref().map(|paints| paints.id.clone()),
                 "aria-hidden": "true",
                 "preserveAspectRatio": "none",
                 "viewBox": "0 0 120 40",
-                if let Some(ref paints) = native_paints {
-                    style { "{paints.css}" }
-                }
+                width: native_paints.map(|_| "120"),
+                height: native_paints.map(|_| "40"),
                 for path in area_paths {
-                    path { key: "{path}", class: "ui-sparkline__area", d: "{path}" }
+                    path {
+                        key: "{path}", class: "ui-sparkline__area", d: "{path}",
+                        ..paint_attributes(native_paints, "sparkline-area", None),
+                    }
                 }
-                path { class: "ui-sparkline__line", d: "{geometry.path}" }
+                path {
+                    class: "ui-sparkline__line", d: "{geometry.path}",
+                    ..paint_attributes(native_paints, "sparkline-line", None),
+                }
             }
             if let Some(style) = endpoint {
                 span { aria_hidden: "true", class: "ui-sparkline__endpoint", style }
