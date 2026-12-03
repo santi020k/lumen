@@ -4507,9 +4507,13 @@ public final class com/santi020k/lumen/LumenMotion {
 	public static final field SlowDurationMillis I
 	public static final field StandardDurationMillis I
 	public final fun getAccelerateEasing ()Lcom/santi020k/lumen/LumenCubicBezier;
+	public final fun getBouncySpring ()Lcom/santi020k/lumen/LumenSpring;
 	public final fun getEmphasizedEasing ()Lcom/santi020k/lumen/LumenCubicBezier;
+	public final fun getFastSpring ()Lcom/santi020k/lumen/LumenSpring;
 	public final fun getInOutEasing ()Lcom/santi020k/lumen/LumenCubicBezier;
+	public final fun getSlowSpring ()Lcom/santi020k/lumen/LumenSpring;
 	public final fun getStandardEasing ()Lcom/santi020k/lumen/LumenCubicBezier;
+	public final fun getStandardSpring ()Lcom/santi020k/lumen/LumenSpring;
 }
 
 public final class com/santi020k/lumen/LumenNamedTheme {
@@ -4559,9 +4563,6 @@ public final class com/santi020k/lumen/LumenNamedThemes {
 	public static final field $stable I
 	public static final field INSTANCE Lcom/santi020k/lumen/LumenNamedThemes;
 	public final fun getClassic ()Lcom/santi020k/lumen/LumenNamedTheme;
-	public final fun getClay ()Lcom/santi020k/lumen/LumenNamedTheme;
-	public final fun getField ()Lcom/santi020k/lumen/LumenNamedTheme;
-	public final fun getKinjar ()Lcom/santi020k/lumen/LumenNamedTheme;
 	public final fun getLuminous ()Lcom/santi020k/lumen/LumenNamedTheme;
 	public final fun getPaper ()Lcom/santi020k/lumen/LumenNamedTheme;
 	public final fun getSanti020k ()Lcom/santi020k/lumen/LumenNamedTheme;
@@ -4704,8 +4705,6 @@ public final class com/santi020k/lumen/LumenPresetColors {
 	public final fun getDefaultLight ()Lcom/santi020k/lumen/LumenColorPalette;
 	public final fun getGlassDark ()Lcom/santi020k/lumen/LumenColorPalette;
 	public final fun getGlassLight ()Lcom/santi020k/lumen/LumenColorPalette;
-	public final fun getStudioDark ()Lcom/santi020k/lumen/LumenColorPalette;
-	public final fun getStudioLight ()Lcom/santi020k/lumen/LumenColorPalette;
 }
 
 public final class com/santi020k/lumen/LumenProgressValue {
@@ -5035,6 +5034,22 @@ public final class com/santi020k/lumen/LumenSpacing {
 	public final fun getZero-D9Ej5fM ()F
 }
 
+public final class com/santi020k/lumen/LumenSpring {
+	public static final field $stable I
+	public fun <init> (FF)V
+	public final fun component1 ()F
+	public final fun component2 ()F
+	public final fun copy (FF)Lcom/santi020k/lumen/LumenSpring;
+	public static synthetic fun copy$default (Lcom/santi020k/lumen/LumenSpring;FFILjava/lang/Object;)Lcom/santi020k/lumen/LumenSpring;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDampingRatio ()F
+	public final fun getStiffness ()F
+	public fun hashCode ()I
+	public final fun spec (Ljava/lang/Object;)Landroidx/compose/animation/core/SpringSpec;
+	public static synthetic fun spec$default (Lcom/santi020k/lumen/LumenSpring;Ljava/lang/Object;ILjava/lang/Object;)Landroidx/compose/animation/core/SpringSpec;
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/santi020k/lumen/LumenStatDensity : java/lang/Enum {
 	public static final field Compact Lcom/santi020k/lumen/LumenStatDensity;
 	public static final field Default Lcom/santi020k/lumen/LumenStatDensity;
@@ -5344,7 +5359,6 @@ public final class com/santi020k/lumen/LumenThemeKt {
 public final class com/santi020k/lumen/LumenThemePreset : java/lang/Enum {
 	public static final field Default Lcom/santi020k/lumen/LumenThemePreset;
 	public static final field Glass Lcom/santi020k/lumen/LumenThemePreset;
-	public static final field Studio Lcom/santi020k/lumen/LumenThemePreset;
 	public final fun colors (Z)Lcom/santi020k/lumen/LumenColorPalette;
 	public final fun getAppearance ()Lcom/santi020k/lumen/LumenAppearance;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;

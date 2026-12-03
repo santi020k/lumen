@@ -236,6 +236,12 @@ export interface LumenCubicBezier {
   readonly y2: number
 }
 
+export interface LumenSpring {
+  readonly stiffness: number
+  readonly dampingRatio: number
+  readonly damping: number
+}
+
 export interface LumenMotionTokens {
   readonly fastDurationMillis: number
   readonly standardDurationMillis: number
@@ -246,6 +252,10 @@ export interface LumenMotionTokens {
   readonly emphasizedEasing: LumenCubicBezier
   readonly inOutEasing: LumenCubicBezier
   readonly accelerateEasing: LumenCubicBezier
+  readonly fastSpring: LumenSpring
+  readonly standardSpring: LumenSpring
+  readonly slowSpring: LumenSpring
+  readonly bouncySpring: LumenSpring
 }
 
 export const LumenMotion: LumenMotionTokens = {
@@ -257,7 +267,11 @@ export const LumenMotion: LumenMotionTokens = {
   standardEasing: { x1: 0.32, y1: 0.72, x2: 0, y2: 1 },
   emphasizedEasing: { x1: 0.22, y1: 1, x2: 0.36, y2: 1 },
   inOutEasing: { x1: 0.76, y1: 0, x2: 0.24, y2: 1 },
-  accelerateEasing: { x1: 0.4, y1: 0, x2: 1, y2: 1 }
+  accelerateEasing: { x1: 0.4, y1: 0, x2: 1, y2: 1 },
+  fastSpring: { stiffness: 1400, dampingRatio: 0.9, damping: 67.3498 },
+  standardSpring: { stiffness: 700, dampingRatio: 0.9, damping: 47.6235 },
+  slowSpring: { stiffness: 300, dampingRatio: 0.9, damping: 31.1769 },
+  bouncySpring: { stiffness: 800, dampingRatio: 0.6, damping: 33.9411 }
 }
 
 export interface LumenElevationTokens {

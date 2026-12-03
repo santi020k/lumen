@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-for (const preset of ['default', 'studio', 'glass']) {
+for (const preset of ['default', 'glass']) {
   for (const scheme of ['light', 'dark']) {
     test(`small card descriptions keep readable contrast in ${preset} ${scheme}`, async ({ page }) => {
       await page.goto('/internal/content-flow')
@@ -63,29 +63,42 @@ test('appearance presets keep preview, dimensions and exports in sync', async ({
   const originalPageBrand = await page
     .locator('html')
     .evaluate(element => getComputedStyle(element).getPropertyValue('--brand'))
-  const studio = builder.locator('[data-ui-theme-preset="studio"]')
-  await studio.focus()
+  const glass = builder.locator('[data-ui-theme-preset="glass"]')
+  await glass.focus()
   await page.keyboard.press('Enter')
-  await expect(studio).toHaveAttribute('aria-pressed', 'true')
-  await expect(output).toHaveValue(/--brand: 0 0% 9%;/)
+  await expect(glass).toHaveAttribute('aria-pressed', 'true')
+  await expect(output).toHaveValue(/--brand: 250 72% 52%;/)
+  await expect(output).toHaveValue(/--glass-blur: 22px;/)
   await builder.locator('[data-ui-theme-radius-scale]').fill('2')
   await builder.locator('[data-ui-theme-spacing-scale]').fill('1.5')
   await builder.locator('[data-ui-theme-border-width]').fill('0')
-  // Studio scales the 12px default radius by 0.6; doubling it exports 0.9rem.
+  // Glass scales the 12px default radius by 1.4; doubling it exports 2.1rem.
   await expect(output).toHaveValue(/--ui-space-lg: 1.5rem;/)
   await expect(output).toHaveValue(/--ui-border-width: 0px;/)
   const exportedRadius = Number(/--ui-radius: ([\d.]+)rem;/u.exec(await output.inputValue())?.[1])
-  expect(exportedRadius).toBeCloseTo(0.9, 4)
+  expect(exportedRadius).toBeCloseTo(2.1, 4)
   const previewRadius = await preview.evaluate(element =>
     Number.parseFloat(getComputedStyle(element).getPropertyValue('--ui-radius'))
   )
-  expect(previewRadius).toBeCloseTo(0.9, 4)
+  expect(previewRadius).toBeCloseTo(2.1, 4)
   await builder.locator('[data-ui-theme-scheme="dark"]').click()
-  await expect(output).toHaveValue(/--canvas: 0 0% 7%;/)
-  await expect(preview.locator('.ui-toggle[aria-pressed="false"]').first()).toHaveCSS('color', 'rgb(204, 204, 204)')
-  await expect(preview.locator('.ui-toggle[aria-pressed="true"]').first()).toHaveCSS('color', 'rgb(245, 245, 245)')
-  await builder.locator('[data-ui-theme-preset="glass"]').click()
-  await expect(output).toHaveValue(/--glass-blur: 22px;/)
+  await expect(output).toHaveValue(/--canvas: 240 12% 7%;/)
+  // Toggles in the preview follow its dark tokens, not the light page around it.
+  const darkInk = await preview.evaluate(element => {
+    const probe = document.createElement('span')
+    element.append(probe)
+    const read = (token: string) => {
+      probe.style.color = `hsl(var(--${token}))`
+
+      return getComputedStyle(probe).color
+    }
+    const colors = { soft: read('ink-soft'), strong: read('ink') }
+    probe.remove()
+
+    return colors
+  })
+  await expect(preview.locator('.ui-toggle[aria-pressed="false"]').first()).toHaveCSS('color', darkInk.soft)
+  await expect(preview.locator('.ui-toggle[aria-pressed="true"]').first()).toHaveCSS('color', darkInk.strong)
   await builder.locator('[data-ui-theme-preset="custom"]').click()
   await expect(output).toHaveValue(/--brand: 264 /)
   expect(await page.locator('html').evaluate(element => getComputedStyle(element).getPropertyValue('--brand'))).toBe(
@@ -98,7 +111,7 @@ test('scoped CSS presets reset palettes and remain opaque without explicit glass
   await page.evaluate(() => {
     const parent = document.createElement('section')
     parent.id = 'scoped-preset-test'
-    parent.dataset.lumenPreset = 'studio'
+    parent.dataset.lumenPreset = 'paper'
     parent.dataset.lumenScheme = 'dark'
     const child = document.createElement('section')
     child.dataset.lumenPreset = 'default'
@@ -107,17 +120,16 @@ test('scoped CSS presets reset palettes and remain opaque without explicit glass
     document.body.append(parent)
   })
   const parent = page.locator('#scoped-preset-test')
-  await expect(parent).toHaveCSS('--brand', '0 0% 96%')
-  await expect(parent).toHaveCSS('--ui-shadow-md', 'none')
+  await expect(parent).toHaveCSS('--brand', '8 58% 74%')
   const child = parent.locator('[data-lumen-preset="default"]')
   await expect(child).toHaveCSS('--brand', '250 72% 52%')
   expect(await child.evaluate(element => getComputedStyle(element).getPropertyValue('--ui-shadow-md'))).not.toBe('none')
 })
 
-test('Studio preview stays within a narrow mobile viewport', async ({ page }) => {
+test('Glass preview stays within a narrow mobile viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/docs/theme-playground')
-  await page.locator('[data-ui-theme-preset="studio"]').click()
+  await page.locator('[data-ui-theme-preset="glass"]').click()
   const dimensions = await page.evaluate(() => ({ width: innerWidth, content: document.documentElement.scrollWidth }))
   expect(dimensions.content).toBeLessThanOrEqual(dimensions.width + 1)
   await expect(page.locator('#studio-reference-title')).toBeVisible()
@@ -165,7 +177,7 @@ test('the default Badge label stays readable when the brand fill changes theme',
   await badge.scrollIntoViewIfNeeded()
   await page.addScriptTag({ path: 'packages/elements/node_modules/axe-core/axe.min.js' })
 
-  for (const preset of ['studio', 'paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 'kinjar', 'classic']) {
+  for (const preset of ['glass', 'paper', 'luminous', 'voltage', 'signal', 'classic']) {
     for (const scheme of ['light', 'dark']) {
       await badge.evaluate(
         (element, appearance) => {

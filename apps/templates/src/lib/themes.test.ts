@@ -8,12 +8,20 @@ describe('template appearance preferences', () => {
     expect(resolveTemplateTheme('light', 'dark').key).toBe('lumen-light')
   })
 
-  it.each([null, undefined, 'removed-dark', '__proto__', 'constructor', 12])(
-    'falls back to the system scheme for invalid preference %s',
-    preference => {
-      expect(resolveTemplateTheme(preference, 'dark').key).toBe('lumen-dark')
-    }
-  )
+  it.each([
+    null,
+    undefined,
+    'removed-dark',
+    'studio-dark',
+    'field-light',
+    'clay-dark',
+    'kinjar-light',
+    '__proto__',
+    'constructor',
+    12
+  ])('falls back to the system scheme for invalid preference %s', preference => {
+    expect(resolveTemplateTheme(preference, 'dark').key).toBe('lumen-dark')
+  })
 
   it('restores every supported family in both color modes', () => {
     for (const family of templateThemeFamilies) {

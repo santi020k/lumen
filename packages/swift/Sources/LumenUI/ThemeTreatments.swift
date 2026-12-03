@@ -237,7 +237,7 @@ struct LumenResolvedShadow: Equatable, Sendable {
 
 extension LumenTheme {
     /// The shared depth token for the active scheme, faded by the appearance's elevation scale.
-    /// Flat appearances, such as the studio preset, return nil.
+    /// Themes with zero elevation return nil.
     func tokenShadow(_ level: LumenDepthLevel) -> LumenResolvedShadow? {
         let scale = Double(appearance.elevationScale)
         guard scale > 0 else { return nil }

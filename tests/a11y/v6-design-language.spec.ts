@@ -182,7 +182,7 @@ test('checkbox marks follow semantic ink across inherited default and named them
     { root: 'light', preset: 'default', scheme: 'dark' },
     { root: 'dark', preset: 'default', scheme: 'light' },
     { root: 'dark', preset: 'glass', scheme: '' },
-    { root: 'dark', preset: 'studio', scheme: '' }
+    { root: 'dark', preset: 'paper', scheme: '' }
   ]) {
     await preview.evaluate((element, value) => {
       document.documentElement.setAttribute('data-theme', value.root)

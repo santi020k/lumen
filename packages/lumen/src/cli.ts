@@ -225,7 +225,7 @@ const help = [
   '  --registry-token <key> Use a bearer token for private remote registries',
   '  --target <framework>   Generate wrappers or recipe starters for astro, react, or elements',
   '  --framework <name>     Select astro, react, or elements; create also supports react-native, swiftui, compose',
-  '  --theme <name>         Create: default, studio, glass, paper, field, santi020k, or custom (web)',
+  '  --theme <name>         Create: default, glass, paper, santi020k, or custom (web)',
   '  --template <name>      Create: blank, analytics-dashboard, saas-admin, or auth-onboarding (web)',
   '  --scheme <name>        Create: light or dark; --hue and --accent-hue customize web colors',
   '  --config <file>        Create: read a downloaded lumen-create.json configuration',

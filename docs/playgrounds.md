@@ -30,26 +30,25 @@ privacy declarations, signed release candidates, staged testing, and production 
 ## Appearance comparison
 
 In the Apple, Compose and React Native phone playgrounds, open **Settings → Appearance**
-and select **Normal**, **Studio**, **Glass**, **santi020k**, **Paper** or **Field**. Change the
-appearance separately to compare the same screen in light and dark. Try Paper's serif headings
-and small corners, Field's rounded controls, and the ink-colored action in santi020k.
+and select **Lumen**, **Classic**, **Glass**, **Paper**, **Luminous**, **Voltage**, **Signal** or **santi020k**. Change the appearance separately
+to compare the same screen in light and dark. Try Paper's serif headings and small corners and
+the ink-colored action in santi020k.
 Open the scoped preview, enter a draft, then dismiss and reopen the sheet to check the draft.
 
-Studio uses PostLens-inspired neutral surfaces, monochrome actions and compact corners. Glass
-uses the shared rounded appearance. Apple Settings includes an explicit supporting material preview
-with Reduce Transparency and increased-contrast fallbacks; Compose and React Native use opaque
-material fallbacks. Dense content and status surfaces remain legible. See
+Glass uses the shared rounded appearance. Apple Settings includes an explicit supporting material
+preview with Reduce Transparency and increased-contrast fallbacks; Compose and React Native use
+opaque material fallbacks. Dense content and status surfaces remain legible. See
 [appearance presets](appearance-presets.md) for the public theme APIs and customization options.
 
-The React Native web preview also accepts `?destination=settings&theme=studio` or `theme=paper`, `theme=field` and `theme=glass`
+The React Native web preview also accepts `?destination=settings&theme=paper` or `theme=glass`
 for reproducible appearance review. Existing `theme=lumen` and `theme=santi020k` links still work.
 With the React Native web preview running, verify keyboard selection, retained input and responsive
 layouts with `pnpm --filter @santi020k/lumen-playground-react-native test:appearance:web`.
 Set `LUMEN_REACT_NATIVE_URL` when the preview uses a different port.
 
-## Lumen 4 workspace
+## Lumen 6 workspace
 
-The repository playground consumes the current local Lumen 4 adapter; it does not depend on
+The repository playground consumes the current local Lumen adapter; it does not depend on
 a published adapter artifact. The Components header displays the adapter release version generated
 from the workspace manifest. Search accepts labels and component IDs (for example,
 `date-range-field` or `DateRangeField`), ignores surrounding whitespace, and supports
@@ -70,8 +69,12 @@ browser preview for a quick evaluation or install a native gallery to explore de
 | React Native and Expo        | [Browser preview](https://lumen.santi020k.com/docs/react-native/playground#preview)                 | [Local Expo guide](https://lumen.santi020k.com/docs/react-native/playground#run) and [app source](../apps/playground-react-native)  |
 
 The web playground opens with a live release workspace. Switch between Astro, React, and Web
-Components, advance the readiness state, and try keyboard navigation in the detail tabs. The
-illustrated cards below lead to component examples, theme customization, and complete templates.
+Components, choose any of the seven scoped Lumen 6 appearances and a light or dark scheme for the
+preview, advance the readiness state, and try keyboard navigation in the detail tabs. The preview
+applies the theme with `data-lumen-preset` and `data-lumen-scheme`, the same attributes an
+application uses on any container. The illustrated cards below lead to component examples, theme
+customization, and complete templates. The [theme playground](https://lumen.santi020k.com/docs/theme-playground)
+starts with a gallery of the same appearances, in light and dark, before its token workbench.
 
 Use the playgrounds as a practical adoption path:
 

@@ -144,7 +144,7 @@ Image-comparison helpers use `/image-comparison`; DOM windowing uses
 
 ## Shared web styles
 
-The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
+The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](#palettes) instead of a theme.
 
 Core publishes the generated web foundation, full stylesheet, and component CSS. Adapter exports
 forward these files without installing CLI tooling. `styles/manifest.json` records component style
@@ -193,7 +193,37 @@ date-times so applications can repair the original data; these helpers do not re
 
 ## Appearance presets
 
-Use `createThemePreset('studio', { scheme: 'dark', overrides: { 'ui-radius': '0.75rem' } })` for a named starting point. Default, Studio and Glass share the [appearance contract](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md).
+Use `createThemePreset('glass', { scheme: 'dark', overrides: { 'ui-radius': '0.75rem' } })` for a named starting point. Default and Glass share the [appearance contract](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md).
+
+## Palettes
+
+A palette changes only colors, so it works on its own or on top of any style preset. `createLumenPalette`
+builds light and dark semantic colors from a brand color and meets the contrast target for every text and
+action pair in both schemes:
+
+```ts
+import { createLumenPalette, exportLumenPaletteCss, lumenPaletteToThemePack } from '@santi020k/lumen-core'
+
+const palette = createLumenPalette({
+  brand: '#0f766e', // #rrggbb, #rgb or "H S% L%"
+  accent: '#b45309', // optional; defaults to the brand hue rotated 150 degrees
+  neutralHue: 40, // optional; defaults to the brand hue
+  neutralTint: 0.4, // 0 is pure grey, 1 is strongly tinted
+  actions: 'brand', // or 'ink' for monochrome actions
+  contrast: 'AA' // or 'AAA'
+})
+
+// Load after the Lumen stylesheet and set data-lumen-palette="brand", with or without data-lumen-preset.
+const css = exportLumenPaletteCss('brand', palette)
+// Feed the Figma and native exporters below.
+const pack = lumenPaletteToThemePack('Brand', palette)
+```
+
+- Validate seeds or palettes from forms or storage with `parseLumenPaletteSeeds` and `parseLumenPalette`.
+- `auditLumenPalette` reports contrast findings for both schemes.
+- `lumenPaletteStarters` offers Field, Clay, KinJar and Studio seeds, which are starting points based on the
+  color-only themes that Lumen 6 retired.
+- Palettes don't change chart, typography, shape or elevation tokens.
 
 ## Language Helpers
 
@@ -406,6 +436,31 @@ Color export accepts three finite HSL channels, with optional percent suffixes o
 lightness, and an optional finite numeric alpha after `/`. Hue wraps, saturation/lightness clamp
 to 0–100, and alpha clamps to 0–1. Malformed channels, missing alpha after `/`, and extra channels
 or slash segments throw the existing HSL parsing error instead of producing invalid color values.
+
+### Springs and OKLCH values
+
+`lumenSprings` exposes the canonical motion springs (`fast`, `standard`, `slow` and `bouncy`).
+Each one carries its unit-mass `stiffness`, `dampingRatio` and physical `damping`, plus a CSS
+`linear()` `easing` and the `durationMs` that easing needs. `lumenMotion` also has `springFast`,
+`springFastDuration` and the other spring pairs as CSS strings, matching `--ui-spring-<name>` and
+`--ui-spring-<name>-duration` in the shared stylesheet. Use springs for movement and keep the
+cubic Bézier easings for color and opacity.
+
+```ts
+import { lumenMotion, lumenOklchColorTokens, lumenSprings } from '@santi020k/lumen-core'
+
+element.style.transition = `transform ${lumenMotion.springStandardDuration} ${lumenMotion.springStandard}`
+lumenSprings.standard.stiffness // 700, for a native or JS spring
+lumenOklchColorTokens.light.brand // 'oklch(0.4666 0.2456 278.73)'
+```
+
+`lumenOklchColorTokens` and `lumenChartOklchColorTokens` are generated from the same canonical
+sRGB colors as `lumenColorTokens`. In CSS, each semantic color also has a `--ui-color-<name>`
+alias derived in OKLCH from its HSL channel token, so `color-mix(in oklch, var(--ui-color-brand)
+20%, transparent)` and relative colors such as `oklch(from var(--ui-color-brand) calc(l - 0.05) c
+h)` work in every Lumen theme. The aliases recompute on elements that set `data-theme`,
+`data-lumen-preset` or `data-lumen-scheme`. When you override a channel token such as `--brand`
+on another element, use `hsl(var(--brand))` there or set the theme attribute on it too.
 
 ### Portable light and dark theme packs
 

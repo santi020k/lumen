@@ -41,17 +41,18 @@ class PrimitivesTest {
     }
 
     @Test
-    fun studioPresetsRetainStatusRolesAndAllowAppearanceOverrides() {
+    fun glassPresetsRetainStatusRolesAndAllowAppearanceOverrides() {
         for (isDark in listOf(false, true)) {
-            val theme = LumenThemeValues.preset(LumenThemePreset.Studio, isDark)
+            val theme = LumenThemeValues.preset(LumenThemePreset.Glass, isDark)
             val defaults = if (isDark) LumenColors.Dark else LumenColors.Light
-            assertEquals(theme.colors.ink, theme.colors.brandSolid)
+            assertEquals(defaults.brandSolid, theme.colors.brandSolid)
             assertEquals(defaults.danger, theme.colors.danger)
-            assertEquals(0.6f, theme.appearance.radiusScale)
-            assertEquals(0f, theme.appearance.elevationScale)
+            assertEquals(1.4f, theme.appearance.radiusScale)
+            assertEquals(1f, theme.appearance.elevationScale)
+            assertEquals(LumenSurfaceMaterial.Glass, theme.appearance.material)
             assertEquals(isDark, theme.isDark)
         }
-        val custom = LumenThemeValues.preset(LumenThemePreset.Studio, false)
+        val custom = LumenThemeValues.preset(LumenThemePreset.Glass, false)
             .copy(appearance = LumenAppearance(radiusScale = 2f, borderWidth = 0f))
         assertEquals(2f, custom.appearance.radiusScale)
         assertEquals(0f, custom.appearance.borderWidth)

@@ -753,24 +753,6 @@
           "precise": "s:7LumenUI0A10NamedThemeV16overridingColorsyAcA0A12ColorPaletteVAF_AA0aG6SchemeOtXEF"
         },
         {
-          "declaration": "static let clay: LumenNamedTheme",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenNamedTheme",
-            "clay"
-          ],
-          "precise": "s:7LumenUI0A10NamedThemeV4clayACvpZ"
-        },
-        {
-          "declaration": "static let field: LumenNamedTheme",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenNamedTheme",
-            "field"
-          ],
-          "precise": "s:7LumenUI0A10NamedThemeV5fieldACvpZ"
-        },
-        {
           "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable)",
           "kind": "swift.init",
           "path": [
@@ -787,15 +769,6 @@
             "paper"
           ],
           "precise": "s:7LumenUI0A10NamedThemeV5paperACvpZ"
-        },
-        {
-          "declaration": "static let kinjar: LumenNamedTheme",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenNamedTheme",
-            "kinjar"
-          ],
-          "precise": "s:7LumenUI0A10NamedThemeV6kinjarACvpZ"
         },
         {
           "declaration": "static let signal: LumenNamedTheme",
@@ -3314,15 +3287,6 @@
           "precise": "s:7LumenUI0A11ThemePresetO6colors3forAA0A12ColorPaletteVAA0aG6SchemeO_tF"
         },
         {
-          "declaration": "case studio",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenThemePreset",
-            "studio"
-          ],
-          "precise": "s:7LumenUI0A11ThemePresetO6studioyA2CmF"
-        },
-        {
           "declaration": "case `default`",
           "kind": "swift.enum.case",
           "path": [
@@ -4331,15 +4295,6 @@
           "precise": "s:7LumenUI0A12PresetColorsO10glassLightAA0A12ColorPaletteVvpZ"
         },
         {
-          "declaration": "static let studioDark: LumenColorPalette",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenPresetColors",
-            "studioDark"
-          ],
-          "precise": "s:7LumenUI0A12PresetColorsO10studioDarkAA0A12ColorPaletteVvpZ"
-        },
-        {
           "declaration": "static let defaultDark: LumenColorPalette",
           "kind": "swift.type.property",
           "path": [
@@ -4347,15 +4302,6 @@
             "defaultDark"
           ],
           "precise": "s:7LumenUI0A12PresetColorsO11defaultDarkAA0A12ColorPaletteVvpZ"
-        },
-        {
-          "declaration": "static let studioLight: LumenColorPalette",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenPresetColors",
-            "studioLight"
-          ],
-          "precise": "s:7LumenUI0A12PresetColorsO11studioLightAA0A12ColorPaletteVvpZ"
         },
         {
           "declaration": "static let defaultLight: LumenColorPalette",
@@ -9354,7 +9300,7 @@
           "precise": "s:7LumenUI0A4StatV"
         },
         {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, systemName: String? = nil, tone: LumenMetricTone = .brand)",
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, systemName: String? = nil, tone: LumenMetricTone = .neutral)",
           "kind": "swift.init",
           "path": [
             "LumenStat",
@@ -9363,7 +9309,7 @@
           "precise": "s:7LumenUI0A4StatV_5value6detail10systemName4toneAC05SwiftB018LocalizedStringKeyV_SSAJSgSSSgAA0A10MetricToneOtcfc"
         },
         {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, density: LumenStatDensity = .default, systemName: String? = nil, tone: LumenMetricTone = .brand)",
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, density: LumenStatDensity = .default, systemName: String? = nil, tone: LumenMetricTone = .neutral)",
           "kind": "swift.init",
           "path": [
             "LumenStat",
@@ -10055,6 +10001,24 @@
           "precise": "s:7LumenUI0A6MotionO"
         },
         {
+          "declaration": "static let fastSpring: LumenSpring",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "fastSpring"
+          ],
+          "precise": "s:7LumenUI0A6MotionO10fastSpringAA0aE0VvpZ"
+        },
+        {
+          "declaration": "static let slowSpring: LumenSpring",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "slowSpring"
+          ],
+          "precise": "s:7LumenUI0A6MotionO10slowSpringAA0aE0VvpZ"
+        },
+        {
           "declaration": "static let inOutEasing: LumenCubicBezier",
           "kind": "swift.type.property",
           "path": [
@@ -10062,6 +10026,15 @@
             "inOutEasing"
           ],
           "precise": "s:7LumenUI0A6MotionO11inOutEasingAA0A11CubicBezierVvpZ"
+        },
+        {
+          "declaration": "static let bouncySpring: LumenSpring",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "bouncySpring"
+          ],
+          "precise": "s:7LumenUI0A6MotionO12bouncySpringAA0aE0VvpZ"
         },
         {
           "declaration": "static let fastDuration: Double",
@@ -10098,6 +10071,15 @@
             "standardEasing"
           ],
           "precise": "s:7LumenUI0A6MotionO14standardEasingAA0A11CubicBezierVvpZ"
+        },
+        {
+          "declaration": "static let standardSpring: LumenSpring",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "standardSpring"
+          ],
+          "precise": "s:7LumenUI0A6MotionO14standardSpringAA0aE0VvpZ"
         },
         {
           "declaration": "static let accelerateEasing: LumenCubicBezier",
@@ -10327,6 +10309,59 @@
             "body"
           ],
           "precise": "s:7LumenUI0A6SliderV4bodyQrvp"
+        },
+        {
+          "declaration": "struct LumenSpring",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSpring"
+          ],
+          "precise": "s:7LumenUI0A6SpringV"
+        },
+        {
+          "declaration": "let dampingRatio: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpring",
+            "dampingRatio"
+          ],
+          "precise": "s:7LumenUI0A6SpringV12dampingRatioSdvp"
+        },
+        {
+          "declaration": "let damping: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpring",
+            "damping"
+          ],
+          "precise": "s:7LumenUI0A6SpringV7dampingSdvp"
+        },
+        {
+          "declaration": "var animation: Animation { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpring",
+            "animation"
+          ],
+          "precise": "s:7LumenUI0A6SpringV9animation05SwiftB09AnimationVvp"
+        },
+        {
+          "declaration": "init(stiffness: Double, dampingRatio: Double)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSpring",
+            "init(stiffness:dampingRatio:)"
+          ],
+          "precise": "s:7LumenUI0A6SpringV9stiffness12dampingRatioACSd_Sdtcfc"
+        },
+        {
+          "declaration": "let stiffness: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpring",
+            "stiffness"
+          ],
+          "precise": "s:7LumenUI0A6SpringV9stiffnessSdvp"
         },
         {
           "declaration": "@MainActor struct LumenToggle<Label> where Label : View",
@@ -38101,24 +38136,6 @@
           "precise": "s:7LumenUI0A10NamedThemeV16overridingColorsyAcA0A12ColorPaletteVAF_AA0aG6SchemeOtXEF"
         },
         {
-          "declaration": "static let clay: LumenNamedTheme",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenNamedTheme",
-            "clay"
-          ],
-          "precise": "s:7LumenUI0A10NamedThemeV4clayACvpZ"
-        },
-        {
-          "declaration": "static let field: LumenNamedTheme",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenNamedTheme",
-            "field"
-          ],
-          "precise": "s:7LumenUI0A10NamedThemeV5fieldACvpZ"
-        },
-        {
           "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable)",
           "kind": "swift.init",
           "path": [
@@ -38135,15 +38152,6 @@
             "paper"
           ],
           "precise": "s:7LumenUI0A10NamedThemeV5paperACvpZ"
-        },
-        {
-          "declaration": "static let kinjar: LumenNamedTheme",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenNamedTheme",
-            "kinjar"
-          ],
-          "precise": "s:7LumenUI0A10NamedThemeV6kinjarACvpZ"
         },
         {
           "declaration": "static let signal: LumenNamedTheme",
@@ -40662,15 +40670,6 @@
           "precise": "s:7LumenUI0A11ThemePresetO6colors3forAA0A12ColorPaletteVAA0aG6SchemeO_tF"
         },
         {
-          "declaration": "case studio",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenThemePreset",
-            "studio"
-          ],
-          "precise": "s:7LumenUI0A11ThemePresetO6studioyA2CmF"
-        },
-        {
           "declaration": "case `default`",
           "kind": "swift.enum.case",
           "path": [
@@ -41679,15 +41678,6 @@
           "precise": "s:7LumenUI0A12PresetColorsO10glassLightAA0A12ColorPaletteVvpZ"
         },
         {
-          "declaration": "static let studioDark: LumenColorPalette",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenPresetColors",
-            "studioDark"
-          ],
-          "precise": "s:7LumenUI0A12PresetColorsO10studioDarkAA0A12ColorPaletteVvpZ"
-        },
-        {
           "declaration": "static let defaultDark: LumenColorPalette",
           "kind": "swift.type.property",
           "path": [
@@ -41695,15 +41685,6 @@
             "defaultDark"
           ],
           "precise": "s:7LumenUI0A12PresetColorsO11defaultDarkAA0A12ColorPaletteVvpZ"
-        },
-        {
-          "declaration": "static let studioLight: LumenColorPalette",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenPresetColors",
-            "studioLight"
-          ],
-          "precise": "s:7LumenUI0A12PresetColorsO11studioLightAA0A12ColorPaletteVvpZ"
         },
         {
           "declaration": "static let defaultLight: LumenColorPalette",
@@ -46694,7 +46675,7 @@
           "precise": "s:7LumenUI0A4StatV"
         },
         {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, systemName: String? = nil, tone: LumenMetricTone = .brand)",
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, systemName: String? = nil, tone: LumenMetricTone = .neutral)",
           "kind": "swift.init",
           "path": [
             "LumenStat",
@@ -46703,7 +46684,7 @@
           "precise": "s:7LumenUI0A4StatV_5value6detail10systemName4toneAC05SwiftB018LocalizedStringKeyV_SSAJSgSSSgAA0A10MetricToneOtcfc"
         },
         {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, density: LumenStatDensity = .default, systemName: String? = nil, tone: LumenMetricTone = .brand)",
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, density: LumenStatDensity = .default, systemName: String? = nil, tone: LumenMetricTone = .neutral)",
           "kind": "swift.init",
           "path": [
             "LumenStat",
@@ -47395,6 +47376,24 @@
           "precise": "s:7LumenUI0A6MotionO"
         },
         {
+          "declaration": "static let fastSpring: LumenSpring",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "fastSpring"
+          ],
+          "precise": "s:7LumenUI0A6MotionO10fastSpringAA0aE0VvpZ"
+        },
+        {
+          "declaration": "static let slowSpring: LumenSpring",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "slowSpring"
+          ],
+          "precise": "s:7LumenUI0A6MotionO10slowSpringAA0aE0VvpZ"
+        },
+        {
           "declaration": "static let inOutEasing: LumenCubicBezier",
           "kind": "swift.type.property",
           "path": [
@@ -47402,6 +47401,15 @@
             "inOutEasing"
           ],
           "precise": "s:7LumenUI0A6MotionO11inOutEasingAA0A11CubicBezierVvpZ"
+        },
+        {
+          "declaration": "static let bouncySpring: LumenSpring",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "bouncySpring"
+          ],
+          "precise": "s:7LumenUI0A6MotionO12bouncySpringAA0aE0VvpZ"
         },
         {
           "declaration": "static let fastDuration: Double",
@@ -47438,6 +47446,15 @@
             "standardEasing"
           ],
           "precise": "s:7LumenUI0A6MotionO14standardEasingAA0A11CubicBezierVvpZ"
+        },
+        {
+          "declaration": "static let standardSpring: LumenSpring",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "standardSpring"
+          ],
+          "precise": "s:7LumenUI0A6MotionO14standardSpringAA0aE0VvpZ"
         },
         {
           "declaration": "static let accelerateEasing: LumenCubicBezier",
@@ -47667,6 +47684,59 @@
             "body"
           ],
           "precise": "s:7LumenUI0A6SliderV4bodyQrvp"
+        },
+        {
+          "declaration": "struct LumenSpring",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSpring"
+          ],
+          "precise": "s:7LumenUI0A6SpringV"
+        },
+        {
+          "declaration": "let dampingRatio: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpring",
+            "dampingRatio"
+          ],
+          "precise": "s:7LumenUI0A6SpringV12dampingRatioSdvp"
+        },
+        {
+          "declaration": "let damping: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpring",
+            "damping"
+          ],
+          "precise": "s:7LumenUI0A6SpringV7dampingSdvp"
+        },
+        {
+          "declaration": "var animation: Animation { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpring",
+            "animation"
+          ],
+          "precise": "s:7LumenUI0A6SpringV9animation05SwiftB09AnimationVvp"
+        },
+        {
+          "declaration": "init(stiffness: Double, dampingRatio: Double)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSpring",
+            "init(stiffness:dampingRatio:)"
+          ],
+          "precise": "s:7LumenUI0A6SpringV9stiffness12dampingRatioACSd_Sdtcfc"
+        },
+        {
+          "declaration": "let stiffness: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpring",
+            "stiffness"
+          ],
+          "precise": "s:7LumenUI0A6SpringV9stiffnessSdvp"
         },
         {
           "declaration": "@MainActor struct LumenToggle<Label> where Label : View",
@@ -75292,24 +75362,6 @@
           "precise": "s:7LumenUI0A10NamedThemeV16overridingColorsyAcA0A12ColorPaletteVAF_AA0aG6SchemeOtXEF"
         },
         {
-          "declaration": "static let clay: LumenNamedTheme",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenNamedTheme",
-            "clay"
-          ],
-          "precise": "s:7LumenUI0A10NamedThemeV4clayACvpZ"
-        },
-        {
-          "declaration": "static let field: LumenNamedTheme",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenNamedTheme",
-            "field"
-          ],
-          "precise": "s:7LumenUI0A10NamedThemeV5fieldACvpZ"
-        },
-        {
           "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable)",
           "kind": "swift.init",
           "path": [
@@ -75326,15 +75378,6 @@
             "paper"
           ],
           "precise": "s:7LumenUI0A10NamedThemeV5paperACvpZ"
-        },
-        {
-          "declaration": "static let kinjar: LumenNamedTheme",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenNamedTheme",
-            "kinjar"
-          ],
-          "precise": "s:7LumenUI0A10NamedThemeV6kinjarACvpZ"
         },
         {
           "declaration": "static let signal: LumenNamedTheme",
@@ -77112,15 +77155,6 @@
           "precise": "s:7LumenUI0A11ThemePresetO6colors3forAA0A12ColorPaletteVAA0aG6SchemeO_tF"
         },
         {
-          "declaration": "case studio",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenThemePreset",
-            "studio"
-          ],
-          "precise": "s:7LumenUI0A11ThemePresetO6studioyA2CmF"
-        },
-        {
           "declaration": "case `default`",
           "kind": "swift.enum.case",
           "path": [
@@ -77901,15 +77935,6 @@
           "precise": "s:7LumenUI0A12PresetColorsO10glassLightAA0A12ColorPaletteVvpZ"
         },
         {
-          "declaration": "static let studioDark: LumenColorPalette",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenPresetColors",
-            "studioDark"
-          ],
-          "precise": "s:7LumenUI0A12PresetColorsO10studioDarkAA0A12ColorPaletteVvpZ"
-        },
-        {
           "declaration": "static let defaultDark: LumenColorPalette",
           "kind": "swift.type.property",
           "path": [
@@ -77917,15 +77942,6 @@
             "defaultDark"
           ],
           "precise": "s:7LumenUI0A12PresetColorsO11defaultDarkAA0A12ColorPaletteVvpZ"
-        },
-        {
-          "declaration": "static let studioLight: LumenColorPalette",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenPresetColors",
-            "studioLight"
-          ],
-          "precise": "s:7LumenUI0A12PresetColorsO11studioLightAA0A12ColorPaletteVvpZ"
         },
         {
           "declaration": "static let defaultLight: LumenColorPalette",
@@ -81485,7 +81501,7 @@
           "precise": "s:7LumenUI0A4StatV"
         },
         {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, systemName: String? = nil, tone: LumenMetricTone = .brand)",
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, systemName: String? = nil, tone: LumenMetricTone = .neutral)",
           "kind": "swift.init",
           "path": [
             "LumenStat",
@@ -81494,7 +81510,7 @@
           "precise": "s:7LumenUI0A4StatV_5value6detail10systemName4toneAC05SwiftB018LocalizedStringKeyV_SSAJSgSSSgAA0A10MetricToneOtcfc"
         },
         {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, density: LumenStatDensity = .default, systemName: String? = nil, tone: LumenMetricTone = .brand)",
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, density: LumenStatDensity = .default, systemName: String? = nil, tone: LumenMetricTone = .neutral)",
           "kind": "swift.init",
           "path": [
             "LumenStat",
@@ -82056,6 +82072,24 @@
           "precise": "s:7LumenUI0A6MotionO"
         },
         {
+          "declaration": "static let fastSpring: LumenSpring",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "fastSpring"
+          ],
+          "precise": "s:7LumenUI0A6MotionO10fastSpringAA0aE0VvpZ"
+        },
+        {
+          "declaration": "static let slowSpring: LumenSpring",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "slowSpring"
+          ],
+          "precise": "s:7LumenUI0A6MotionO10slowSpringAA0aE0VvpZ"
+        },
+        {
           "declaration": "static let inOutEasing: LumenCubicBezier",
           "kind": "swift.type.property",
           "path": [
@@ -82063,6 +82097,15 @@
             "inOutEasing"
           ],
           "precise": "s:7LumenUI0A6MotionO11inOutEasingAA0A11CubicBezierVvpZ"
+        },
+        {
+          "declaration": "static let bouncySpring: LumenSpring",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "bouncySpring"
+          ],
+          "precise": "s:7LumenUI0A6MotionO12bouncySpringAA0aE0VvpZ"
         },
         {
           "declaration": "static let fastDuration: Double",
@@ -82099,6 +82142,15 @@
             "standardEasing"
           ],
           "precise": "s:7LumenUI0A6MotionO14standardEasingAA0A11CubicBezierVvpZ"
+        },
+        {
+          "declaration": "static let standardSpring: LumenSpring",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "standardSpring"
+          ],
+          "precise": "s:7LumenUI0A6MotionO14standardSpringAA0aE0VvpZ"
         },
         {
           "declaration": "static let accelerateEasing: LumenCubicBezier",
@@ -82206,6 +82258,59 @@
             "size3xl"
           ],
           "precise": "s:7LumenUI0A6RadiusO7size3xl14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "struct LumenSpring",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSpring"
+          ],
+          "precise": "s:7LumenUI0A6SpringV"
+        },
+        {
+          "declaration": "let dampingRatio: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpring",
+            "dampingRatio"
+          ],
+          "precise": "s:7LumenUI0A6SpringV12dampingRatioSdvp"
+        },
+        {
+          "declaration": "let damping: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpring",
+            "damping"
+          ],
+          "precise": "s:7LumenUI0A6SpringV7dampingSdvp"
+        },
+        {
+          "declaration": "var animation: Animation { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpring",
+            "animation"
+          ],
+          "precise": "s:7LumenUI0A6SpringV9animation05SwiftB09AnimationVvp"
+        },
+        {
+          "declaration": "init(stiffness: Double, dampingRatio: Double)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSpring",
+            "init(stiffness:dampingRatio:)"
+          ],
+          "precise": "s:7LumenUI0A6SpringV9stiffness12dampingRatioACSd_Sdtcfc"
+        },
+        {
+          "declaration": "let stiffness: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpring",
+            "stiffness"
+          ],
+          "precise": "s:7LumenUI0A6SpringV9stiffnessSdvp"
         },
         {
           "declaration": "@MainActor struct LumenBoxPlot",
@@ -109159,24 +109264,6 @@
           "precise": "s:7LumenUI0A10NamedThemeV16overridingColorsyAcA0A12ColorPaletteVAF_AA0aG6SchemeOtXEF"
         },
         {
-          "declaration": "static let clay: LumenNamedTheme",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenNamedTheme",
-            "clay"
-          ],
-          "precise": "s:7LumenUI0A10NamedThemeV4clayACvpZ"
-        },
-        {
-          "declaration": "static let field: LumenNamedTheme",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenNamedTheme",
-            "field"
-          ],
-          "precise": "s:7LumenUI0A10NamedThemeV5fieldACvpZ"
-        },
-        {
           "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable)",
           "kind": "swift.init",
           "path": [
@@ -109193,15 +109280,6 @@
             "paper"
           ],
           "precise": "s:7LumenUI0A10NamedThemeV5paperACvpZ"
-        },
-        {
-          "declaration": "static let kinjar: LumenNamedTheme",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenNamedTheme",
-            "kinjar"
-          ],
-          "precise": "s:7LumenUI0A10NamedThemeV6kinjarACvpZ"
         },
         {
           "declaration": "static let signal: LumenNamedTheme",
@@ -111720,15 +111798,6 @@
           "precise": "s:7LumenUI0A11ThemePresetO6colors3forAA0A12ColorPaletteVAA0aG6SchemeO_tF"
         },
         {
-          "declaration": "case studio",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenThemePreset",
-            "studio"
-          ],
-          "precise": "s:7LumenUI0A11ThemePresetO6studioyA2CmF"
-        },
-        {
           "declaration": "case `default`",
           "kind": "swift.enum.case",
           "path": [
@@ -112737,15 +112806,6 @@
           "precise": "s:7LumenUI0A12PresetColorsO10glassLightAA0A12ColorPaletteVvpZ"
         },
         {
-          "declaration": "static let studioDark: LumenColorPalette",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenPresetColors",
-            "studioDark"
-          ],
-          "precise": "s:7LumenUI0A12PresetColorsO10studioDarkAA0A12ColorPaletteVvpZ"
-        },
-        {
           "declaration": "static let defaultDark: LumenColorPalette",
           "kind": "swift.type.property",
           "path": [
@@ -112753,15 +112813,6 @@
             "defaultDark"
           ],
           "precise": "s:7LumenUI0A12PresetColorsO11defaultDarkAA0A12ColorPaletteVvpZ"
-        },
-        {
-          "declaration": "static let studioLight: LumenColorPalette",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenPresetColors",
-            "studioLight"
-          ],
-          "precise": "s:7LumenUI0A12PresetColorsO11studioLightAA0A12ColorPaletteVvpZ"
         },
         {
           "declaration": "static let defaultLight: LumenColorPalette",
@@ -117752,7 +117803,7 @@
           "precise": "s:7LumenUI0A4StatV"
         },
         {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, systemName: String? = nil, tone: LumenMetricTone = .brand)",
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, systemName: String? = nil, tone: LumenMetricTone = .neutral)",
           "kind": "swift.init",
           "path": [
             "LumenStat",
@@ -117761,7 +117812,7 @@
           "precise": "s:7LumenUI0A4StatV_5value6detail10systemName4toneAC05SwiftB018LocalizedStringKeyV_SSAJSgSSSgAA0A10MetricToneOtcfc"
         },
         {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, density: LumenStatDensity = .default, systemName: String? = nil, tone: LumenMetricTone = .brand)",
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, density: LumenStatDensity = .default, systemName: String? = nil, tone: LumenMetricTone = .neutral)",
           "kind": "swift.init",
           "path": [
             "LumenStat",
@@ -118453,6 +118504,24 @@
           "precise": "s:7LumenUI0A6MotionO"
         },
         {
+          "declaration": "static let fastSpring: LumenSpring",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "fastSpring"
+          ],
+          "precise": "s:7LumenUI0A6MotionO10fastSpringAA0aE0VvpZ"
+        },
+        {
+          "declaration": "static let slowSpring: LumenSpring",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "slowSpring"
+          ],
+          "precise": "s:7LumenUI0A6MotionO10slowSpringAA0aE0VvpZ"
+        },
+        {
           "declaration": "static let inOutEasing: LumenCubicBezier",
           "kind": "swift.type.property",
           "path": [
@@ -118460,6 +118529,15 @@
             "inOutEasing"
           ],
           "precise": "s:7LumenUI0A6MotionO11inOutEasingAA0A11CubicBezierVvpZ"
+        },
+        {
+          "declaration": "static let bouncySpring: LumenSpring",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "bouncySpring"
+          ],
+          "precise": "s:7LumenUI0A6MotionO12bouncySpringAA0aE0VvpZ"
         },
         {
           "declaration": "static let fastDuration: Double",
@@ -118496,6 +118574,15 @@
             "standardEasing"
           ],
           "precise": "s:7LumenUI0A6MotionO14standardEasingAA0A11CubicBezierVvpZ"
+        },
+        {
+          "declaration": "static let standardSpring: LumenSpring",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "standardSpring"
+          ],
+          "precise": "s:7LumenUI0A6MotionO14standardSpringAA0aE0VvpZ"
         },
         {
           "declaration": "static let accelerateEasing: LumenCubicBezier",
@@ -118725,6 +118812,59 @@
             "body"
           ],
           "precise": "s:7LumenUI0A6SliderV4bodyQrvp"
+        },
+        {
+          "declaration": "struct LumenSpring",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSpring"
+          ],
+          "precise": "s:7LumenUI0A6SpringV"
+        },
+        {
+          "declaration": "let dampingRatio: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpring",
+            "dampingRatio"
+          ],
+          "precise": "s:7LumenUI0A6SpringV12dampingRatioSdvp"
+        },
+        {
+          "declaration": "let damping: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpring",
+            "damping"
+          ],
+          "precise": "s:7LumenUI0A6SpringV7dampingSdvp"
+        },
+        {
+          "declaration": "var animation: Animation { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpring",
+            "animation"
+          ],
+          "precise": "s:7LumenUI0A6SpringV9animation05SwiftB09AnimationVvp"
+        },
+        {
+          "declaration": "init(stiffness: Double, dampingRatio: Double)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSpring",
+            "init(stiffness:dampingRatio:)"
+          ],
+          "precise": "s:7LumenUI0A6SpringV9stiffness12dampingRatioACSd_Sdtcfc"
+        },
+        {
+          "declaration": "let stiffness: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpring",
+            "stiffness"
+          ],
+          "precise": "s:7LumenUI0A6SpringV9stiffnessSdvp"
         },
         {
           "declaration": "@MainActor struct LumenToggle<Label> where Label : View",
@@ -146350,24 +146490,6 @@
           "precise": "s:7LumenUI0A10NamedThemeV16overridingColorsyAcA0A12ColorPaletteVAF_AA0aG6SchemeOtXEF"
         },
         {
-          "declaration": "static let clay: LumenNamedTheme",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenNamedTheme",
-            "clay"
-          ],
-          "precise": "s:7LumenUI0A10NamedThemeV4clayACvpZ"
-        },
-        {
-          "declaration": "static let field: LumenNamedTheme",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenNamedTheme",
-            "field"
-          ],
-          "precise": "s:7LumenUI0A10NamedThemeV5fieldACvpZ"
-        },
-        {
           "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable)",
           "kind": "swift.init",
           "path": [
@@ -146384,15 +146506,6 @@
             "paper"
           ],
           "precise": "s:7LumenUI0A10NamedThemeV5paperACvpZ"
-        },
-        {
-          "declaration": "static let kinjar: LumenNamedTheme",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenNamedTheme",
-            "kinjar"
-          ],
-          "precise": "s:7LumenUI0A10NamedThemeV6kinjarACvpZ"
         },
         {
           "declaration": "static let signal: LumenNamedTheme",
@@ -148238,15 +148351,6 @@
           "precise": "s:7LumenUI0A11ThemePresetO6colors3forAA0A12ColorPaletteVAA0aG6SchemeO_tF"
         },
         {
-          "declaration": "case studio",
-          "kind": "swift.enum.case",
-          "path": [
-            "LumenThemePreset",
-            "studio"
-          ],
-          "precise": "s:7LumenUI0A11ThemePresetO6studioyA2CmF"
-        },
-        {
           "declaration": "case `default`",
           "kind": "swift.enum.case",
           "path": [
@@ -149079,15 +149183,6 @@
           "precise": "s:7LumenUI0A12PresetColorsO10glassLightAA0A12ColorPaletteVvpZ"
         },
         {
-          "declaration": "static let studioDark: LumenColorPalette",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenPresetColors",
-            "studioDark"
-          ],
-          "precise": "s:7LumenUI0A12PresetColorsO10studioDarkAA0A12ColorPaletteVvpZ"
-        },
-        {
           "declaration": "static let defaultDark: LumenColorPalette",
           "kind": "swift.type.property",
           "path": [
@@ -149095,15 +149190,6 @@
             "defaultDark"
           ],
           "precise": "s:7LumenUI0A12PresetColorsO11defaultDarkAA0A12ColorPaletteVvpZ"
-        },
-        {
-          "declaration": "static let studioLight: LumenColorPalette",
-          "kind": "swift.type.property",
-          "path": [
-            "LumenPresetColors",
-            "studioLight"
-          ],
-          "precise": "s:7LumenUI0A12PresetColorsO11studioLightAA0A12ColorPaletteVvpZ"
         },
         {
           "declaration": "static let defaultLight: LumenColorPalette",
@@ -152697,7 +152783,7 @@
           "precise": "s:7LumenUI0A4StatV"
         },
         {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, systemName: String? = nil, tone: LumenMetricTone = .brand)",
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, systemName: String? = nil, tone: LumenMetricTone = .neutral)",
           "kind": "swift.init",
           "path": [
             "LumenStat",
@@ -152706,7 +152792,7 @@
           "precise": "s:7LumenUI0A4StatV_5value6detail10systemName4toneAC05SwiftB018LocalizedStringKeyV_SSAJSgSSSgAA0A10MetricToneOtcfc"
         },
         {
-          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, density: LumenStatDensity = .default, systemName: String? = nil, tone: LumenMetricTone = .brand)",
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: String, detail: LocalizedStringKey? = nil, density: LumenStatDensity = .default, systemName: String? = nil, tone: LumenMetricTone = .neutral)",
           "kind": "swift.init",
           "path": [
             "LumenStat",
@@ -153268,6 +153354,24 @@
           "precise": "s:7LumenUI0A6MotionO"
         },
         {
+          "declaration": "static let fastSpring: LumenSpring",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "fastSpring"
+          ],
+          "precise": "s:7LumenUI0A6MotionO10fastSpringAA0aE0VvpZ"
+        },
+        {
+          "declaration": "static let slowSpring: LumenSpring",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "slowSpring"
+          ],
+          "precise": "s:7LumenUI0A6MotionO10slowSpringAA0aE0VvpZ"
+        },
+        {
           "declaration": "static let inOutEasing: LumenCubicBezier",
           "kind": "swift.type.property",
           "path": [
@@ -153275,6 +153379,15 @@
             "inOutEasing"
           ],
           "precise": "s:7LumenUI0A6MotionO11inOutEasingAA0A11CubicBezierVvpZ"
+        },
+        {
+          "declaration": "static let bouncySpring: LumenSpring",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "bouncySpring"
+          ],
+          "precise": "s:7LumenUI0A6MotionO12bouncySpringAA0aE0VvpZ"
         },
         {
           "declaration": "static let fastDuration: Double",
@@ -153311,6 +153424,15 @@
             "standardEasing"
           ],
           "precise": "s:7LumenUI0A6MotionO14standardEasingAA0A11CubicBezierVvpZ"
+        },
+        {
+          "declaration": "static let standardSpring: LumenSpring",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenMotion",
+            "standardSpring"
+          ],
+          "precise": "s:7LumenUI0A6MotionO14standardSpringAA0aE0VvpZ"
         },
         {
           "declaration": "static let accelerateEasing: LumenCubicBezier",
@@ -153418,6 +153540,59 @@
             "size3xl"
           ],
           "precise": "s:7LumenUI0A6RadiusO7size3xl14CoreFoundation7CGFloatVvpZ"
+        },
+        {
+          "declaration": "struct LumenSpring",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSpring"
+          ],
+          "precise": "s:7LumenUI0A6SpringV"
+        },
+        {
+          "declaration": "let dampingRatio: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpring",
+            "dampingRatio"
+          ],
+          "precise": "s:7LumenUI0A6SpringV12dampingRatioSdvp"
+        },
+        {
+          "declaration": "let damping: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpring",
+            "damping"
+          ],
+          "precise": "s:7LumenUI0A6SpringV7dampingSdvp"
+        },
+        {
+          "declaration": "var animation: Animation { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpring",
+            "animation"
+          ],
+          "precise": "s:7LumenUI0A6SpringV9animation05SwiftB09AnimationVvp"
+        },
+        {
+          "declaration": "init(stiffness: Double, dampingRatio: Double)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSpring",
+            "init(stiffness:dampingRatio:)"
+          ],
+          "precise": "s:7LumenUI0A6SpringV9stiffness12dampingRatioACSd_Sdtcfc"
+        },
+        {
+          "declaration": "let stiffness: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpring",
+            "stiffness"
+          ],
+          "precise": "s:7LumenUI0A6SpringV9stiffnessSdvp"
         },
         {
           "declaration": "@MainActor struct LumenBoxPlot",

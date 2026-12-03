@@ -200,7 +200,7 @@
     "test:release-workflows": "node --test .github/scripts/install-react-native-ndk.test.mjs scripts/swift-api-products.test.mjs scripts/check-release-workflows.test.mjs scripts/classify-workflow-paths.test.mjs scripts/release-scope.test.mjs scripts/version-packages.test.mjs scripts/workflow-scope.test.mjs .github/scripts/monitor-xcode-cloud.test.mjs scripts/check-affected-files.test.mjs",
     "test:rendered-audit": "pnpm --filter @santi020k/lumen... run build && playwright test -c playwright.rendered-audit.config.ts",
     "test:security-patches": "node --test scripts/security-patches.test.mjs",
-    "test:spacing-tokens": "node --test scripts/spacing-tokens.test.mjs scripts/theme-presets.test.mjs scripts/named-themes.test.mjs",
+    "test:spacing-tokens": "node --test scripts/spacing-tokens.test.mjs scripts/theme-presets.test.mjs scripts/named-themes.test.mjs scripts/spring-easing.test.mjs scripts/oklch.test.mjs",
     "test:swift-source-compatibility": "node --test scripts/check-swift-source-compatibility.test.mjs",
     "test:swift-version": "node --test scripts/sync-swift-version.test.mjs",
     "test:visual": "pnpm run prepare:visual && playwright test",

@@ -27,7 +27,7 @@ describe('site themes', () => {
   })
 
   it('preset families keep the Lumen root theme', () => {
-    expect(siteTheme(family('studio'), 'dark').rootTheme).toBe('lumen-dark')
+    expect(siteTheme(family('glass'), 'dark').rootTheme).toBe('lumen-dark')
   })
 
   it('saved mono preferences resolve to the mono family', () => {

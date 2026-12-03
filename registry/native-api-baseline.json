@@ -280,6 +280,7 @@
         "LumenSparklineProps",
         "LumenSpinner",
         "LumenSpinnerProps",
+        "LumenSpringName",
         "LumenStat",
         "LumenStatProps",
         "LumenStatusBar",
@@ -403,6 +404,7 @@
         "lumenCarouselTarget",
         "lumenChartColorTokens",
         "lumenChartCssColorTokens",
+        "lumenChartOklchColorTokens",
         "lumenChartOpacities",
         "lumenChartStrokeWidths",
         "lumenColorMix",
@@ -425,12 +427,14 @@
         "lumenIcons",
         "lumenIllustrationSizes",
         "lumenLightTheme",
+        "lumenOklchColorTokens",
         "lumenQRCodePath",
         "lumenRGBAToHSVA",
         "lumenRadii",
         "lumenScheduleLayout",
         "lumenShadows",
         "lumenSpacing",
+        "lumenSprings",
         "lumenTransferLists",
         "mixLumenColors",
         "moveLumenCommandActive",
@@ -3288,27 +3292,6 @@
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/themes/classic.ts",
           "supported": ["classicTheme"],
-          "experimental": [],
-          "deprecated": []
-        },
-        "./themes/clay": {
-          "maturity": "stable",
-          "entrypoint": "packages/react-native/src/themes/clay.ts",
-          "supported": ["clayTheme"],
-          "experimental": [],
-          "deprecated": []
-        },
-        "./themes/kinjar": {
-          "maturity": "stable",
-          "entrypoint": "packages/react-native/src/themes/kinjar.ts",
-          "supported": ["kinjarTheme"],
-          "experimental": [],
-          "deprecated": []
-        },
-        "./themes/field": {
-          "maturity": "stable",
-          "entrypoint": "packages/react-native/src/themes/field.ts",
-          "supported": ["fieldTheme"],
           "experimental": [],
           "deprecated": []
         },

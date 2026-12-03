@@ -146,16 +146,12 @@ test('all web packages resolve the public appearance styles', async () => {
     const resolve = createRequire(manifest).resolve
 
     for (const entry of [
-      'themes/studio',
       'effects/glass',
       'themes/santi020k',
       'themes/paper',
-      'themes/field',
-      'themes/clay',
       'themes/luminous',
       'themes/voltage',
       'themes/signal',
-      'themes/kinjar',
       'themes/classic'
     ]) {
       const path = resolve(`${name}/styles/${entry}.css`)
@@ -164,16 +160,7 @@ test('all web packages resolve the public appearance styles', async () => {
       if (
         adapter === 'core' ||
         (adapter === 'lumen' &&
-          [
-            'themes/field',
-            'themes/paper',
-            'themes/clay',
-            'themes/luminous',
-            'themes/voltage',
-            'themes/signal',
-            'themes/kinjar',
-            'themes/classic'
-          ].includes(entry))
+          ['themes/paper', 'themes/luminous', 'themes/voltage', 'themes/signal', 'themes/classic'].includes(entry))
       )
         assert.match(css, /@layer lumen\.(?:tokens|glass) \{/u)
       else assert(css.includes(`@import "@santi020k/lumen-core/styles/${entry}.css"`))
@@ -444,7 +431,7 @@ test('particle animation keyframes travel with particles instead of the foundati
 
 test('theme font faces point at packaged woff2 files in the umbrella and Core packages', async () => {
   for (const pkg of ['lumen', 'core']) {
-    for (const theme of ['luminous', 'voltage', 'signal', 'kinjar', 'classic']) {
+    for (const theme of ['luminous', 'voltage', 'signal', 'classic']) {
       const path = new URL(`../packages/${pkg}/styles/themes/${theme}.css`, import.meta.url)
       const css = await readFile(path, 'utf8')
       const urls = [...css.matchAll(/url\("([^"]+)"\)/gu)].map(match => match[1])
@@ -761,4 +748,20 @@ test('fields draw an attached focus ring and keep hover neutral', async () => {
     await read('packages/core/styles/effects/glass.css'),
     /0 0 0 1px hsl\(var\(--_ui-field-ring, var\(--brand\)\)\)/u
   )
+})
+
+test('generated theme wrappers expose exactly the declared public theme imports', async () => {
+  for (const adapter of ['astro', 'react', 'elements']) {
+    /** @type {unknown} */
+    const manifest = JSON.parse(await read(`packages/${adapter}/package.json`))
+    assert.ok(manifest && typeof manifest === 'object' && 'exports' in manifest)
+    assert.ok(manifest.exports && typeof manifest.exports === 'object' && !Array.isArray(manifest.exports))
+    const declared = Object.keys(manifest.exports)
+      .filter(entry => entry.startsWith('./styles/themes/'))
+      .map(entry => entry.slice('./styles/themes/'.length))
+      .sort()
+    const generated = (await readdir(new URL(`../packages/${adapter}/styles/themes/`, import.meta.url))).sort()
+
+    assert.deepEqual(generated, declared, `${adapter} must not retain dangling retired theme wrappers`)
+  }
 })

@@ -434,8 +434,10 @@ export {
   type LumenChartColor,
   type LumenColorScheme,
   type LumenSemanticColor,
+  type LumenSpringName,
   lumenChartColorTokens,
   lumenChartCssColorTokens,
+  lumenChartOklchColorTokens,
   lumenChartOpacities,
   lumenChartStrokeWidths,
   lumenColorMix,
@@ -452,9 +454,11 @@ export {
   lumenGraphicOpacities,
   lumenGraphicStrokeWidths,
   lumenIllustrationSizes,
+  lumenOklchColorTokens,
   lumenRadii,
   lumenShadows,
-  lumenSpacing
+  lumenSpacing,
+  lumenSprings
 } from './tokens.generated.js'
 export { LumenTooltip, type LumenTooltipProps } from './tooltip-components.js'
 export { LumenTour, type LumenTourProps } from './tour-components.js'

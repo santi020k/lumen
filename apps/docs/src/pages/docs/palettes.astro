@@ -1,0 +1,298 @@
+---
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  CardTitle,
+  ColorPicker,
+  CopyButton,
+  Field,
+  Grid,
+  Input,
+  Label,
+  Select,
+  Slider,
+  Stack,
+  Switch,
+  Table,
+  Textarea
+} from '@santi020k/lumen-astro'
+import { lumenPaletteStarters } from '@santi020k/lumen-core'
+
+import DocsActionLink from '../../components/DocsActionLink.astro'
+import DocsPageHero from '../../components/DocsPageHero.astro'
+import DocsLayout from '../../layouts/DocsLayout.astro'
+import { buildPaletteOutputs, starterHex } from '../../lib/palette-generator'
+
+const initialStarter = lumenPaletteStarters.clay
+const initial = buildPaletteOutputs({ name: 'brand', seeds: initialStarter.seeds, nativeTarget: 'swiftui' })
+const initialOutputs = initial.ok ? initial : { css: '', pack: '', native: '' }
+const starters = Object.entries(lumenPaletteStarters)
+
+const styleOptions = [
+  { label: 'Default', value: 'default' },
+  { label: 'Paper (editorial)', value: 'paper' },
+  { label: 'Luminous (soft, pill)', value: 'luminous' },
+  { label: 'Voltage (compact)', value: 'voltage' },
+  { label: 'Signal (graphic)', value: 'signal' },
+  { label: 'Classic (Lumen 5)', value: 'classic' }
+]
+
+const usage = `import { createLumenPalette, exportLumenPaletteCss } from '@santi020k/lumen-core'
+
+const palette = createLumenPalette({ brand: '#0f766e', neutralHue: 40, neutralTint: 0.4 })
+
+// Load after the Lumen stylesheet, then set data-lumen-palette="brand".
+const css = exportLumenPaletteCss('brand', palette)`
+
+const markup = `<html data-theme="light" data-lumen-preset="luminous" data-lumen-palette="brand">`
+---
+
+<DocsLayout
+  description="Generate an accessible light and dark Lumen palette from one brand color and apply it on top of any style preset."
+  title="Palette generator - Lumen UI"
+>
+  <div class="palette-page">
+    <DocsPageHero
+      description="Pick a brand color, tune the neutrals, and get light and dark palettes that meet contrast targets. Palettes change only colors, so they combine with any style preset: Paper, Luminous, Voltage, Signal or Classic."
+      eyebrow="Palettes"
+      stats={[
+        { label: 'Schemes per palette', value: 2 },
+        { label: 'Style presets', value: styleOptions.length },
+        { label: 'Starters', value: starters.length }
+      ]}
+      title="Your colors, any Lumen style."
+    >
+      <Fragment slot="actions">
+        <DocsActionLink href="#palette-generator">Generate a palette</DocsActionLink>
+        <DocsActionLink href="/docs/theme-playground" variant="outline">Tune shape and type</DocsActionLink>
+      </Fragment>
+    </DocsPageHero>
+
+    <section aria-labelledby="palette-generator-title" class="palette-generator" data-palette-generator id="palette-generator">
+      <h2 id="palette-generator-title">Generate</h2>
+
+      <Grid gap="lg" minItemWidth="20rem">
+        <Card variant="muted">
+          <Stack gap="md">
+            <h3 id="palette-starters-label">Start from</h3>
+            <Stack aria-labelledby="palette-starters-label" direction="horizontal" role="group" wrap>
+              {starters.map(([name, starter]) => (
+                <Button
+                  aria-pressed={name === 'clay' ? 'true' : 'false'}
+                  data-palette-starter={name}
+                  title={starter.description}
+                  type="button"
+                  variant="outline"
+                >
+                  {starter.label}
+                </Button>
+              ))}
+            </Stack>
+
+            <Field>
+              <Label for="palette-brand">Brand color</Label>
+              <ColorPicker data-palette-seed id="palette-brand" value={starterHex(initialStarter.seeds.brand)} />
+            </Field>
+
+            <Field>
+              <Label for="palette-accent-derive">Derive accent from brand</Label>
+              <Switch data-palette-seed id="palette-accent-derive" />
+            </Field>
+
+            <Field>
+              <Label for="palette-accent">Accent color</Label>
+              <ColorPicker data-palette-seed id="palette-accent" value={starterHex(initialStarter.seeds.accent)} />
+            </Field>
+
+            <Field>
+              <Label for="palette-neutral-follow">Neutrals follow the brand hue</Label>
+              <Switch data-palette-seed id="palette-neutral-follow" />
+            </Field>
+
+            <Field>
+              <Label for="palette-neutral-hue">Neutral hue</Label>
+              <Slider data-palette-seed id="palette-neutral-hue" max="359" min="0" step="1" value={String(initialStarter.seeds.neutralHue)} />
+            </Field>
+
+            <Field>
+              <Label for="palette-neutral-tint">Neutral tint</Label>
+              <Slider data-palette-seed id="palette-neutral-tint" max="100" min="0" step="1" value={String(Math.round(initialStarter.seeds.neutralTint * 100))} />
+            </Field>
+
+            <Field>
+              <Label for="palette-actions">Action fills</Label>
+              <Select
+                data-palette-seed
+                id="palette-actions"
+                options={[{ label: 'Brand color', value: 'brand' }, { label: 'Monochrome ink', value: 'ink' }]}
+                value="brand"
+              />
+            </Field>
+
+            <Field>
+              <Label for="palette-contrast">Contrast target</Label>
+              <Select
+                data-palette-seed
+                id="palette-contrast"
+                options={[{ label: 'WCAG AA (4.5:1)', value: 'AA' }, { label: 'WCAG AAA (7:1)', value: 'AAA' }]}
+                value="AA"
+              />
+            </Field>
+
+            <Field>
+              <Label for="palette-name">Palette name</Label>
+              <Input aria-describedby="palette-status" autocomplete="off" id="palette-name" spellcheck="false" value="brand" />
+            </Field>
+          </Stack>
+        </Card>
+
+        <Stack gap="md">
+          <Grid gap="md" minItemWidth="12rem">
+            <Field>
+              <Label for="palette-style">Style preset</Label>
+              <Select id="palette-style" options={styleOptions} value="default" />
+            </Field>
+            <Field>
+              <Label for="palette-scheme">Scheme</Label>
+              <Select id="palette-scheme" options={[{ label: 'Light', value: 'light' }, { label: 'Dark', value: 'dark' }]} value="light" />
+            </Field>
+          </Grid>
+
+          <p aria-live="polite" class="palette-generator__status" data-palette-status id="palette-status">
+            Every text and action pair meets the contrast target in both schemes.
+          </p>
+
+          <div
+            class="palette-generator__preview"
+            data-lumen-palette="brand"
+            data-lumen-preset="default"
+            data-lumen-scheme="light"
+            data-palette-preview
+          >
+            <Card>
+              <Stack gap="md">
+                <Stack direction="horizontal" wrap>
+                  <Badge>Brand</Badge>
+                  <Badge variant="secondary">Secondary</Badge>
+                  <Badge variant="outline">Outline</Badge>
+                </Stack>
+                <CardTitle as="h3">Quarterly workspace review</CardTitle>
+                <p>Palettes recolor canvas, surfaces, ink, actions and status tones. The style preset keeps its type, shape and elevation.</p>
+                <Field>
+                  <Label for="palette-preview-field">Workspace name</Label>
+                  <Input id="palette-preview-field" value="Northwind" />
+                </Field>
+                <Stack direction="horizontal" wrap>
+                  <Button type="button">Save changes</Button>
+                  <Button type="button" variant="secondary">Preview</Button>
+                  <Button type="button" variant="outline">Cancel</Button>
+                </Stack>
+                <Alert variant="success">Saved. Everyone in the workspace sees the update.</Alert>
+                <Alert variant="destructive">Two members lost access when the plan changed.</Alert>
+              </Stack>
+            </Card>
+          </div>
+        </Stack>
+      </Grid>
+
+      <h2 id="palette-export-title">Export</h2>
+      <Grid gap="md" minItemWidth="16rem">
+        <Field>
+          <Label for="palette-css">CSS</Label>
+          <Textarea id="palette-css" readonly rows={10} spellcheck="false" value={initialOutputs.css} />
+          <CopyButton label="Copy palette CSS" target="#palette-css">Copy CSS</CopyButton>
+        </Field>
+        <Field>
+          <Label for="palette-pack">Theme pack (JSON for Figma and native exports)</Label>
+          <Textarea id="palette-pack" readonly rows={10} spellcheck="false" value={initialOutputs.pack} />
+          <CopyButton label="Copy theme pack JSON" target="#palette-pack">Copy JSON</CopyButton>
+        </Field>
+        <Field>
+          <Label for="palette-native-target">Native theme source</Label>
+          <Select
+            id="palette-native-target"
+            options={[
+              { label: 'SwiftUI', value: 'swiftui' },
+              { label: 'Jetpack Compose', value: 'compose' },
+              { label: 'React Native', value: 'react-native' }
+            ]}
+            value="swiftui"
+          />
+          <Textarea aria-label="Native theme source" id="palette-native" readonly rows={10} spellcheck="false" value={initialOutputs.native} />
+          <CopyButton label="Copy native theme source" target="#palette-native">Copy source</CopyButton>
+        </Field>
+      </Grid>
+    </section>
+
+    <section aria-labelledby="palette-usage-title" class="palette-page__section">
+      <h2 id="palette-usage-title">Use a palette in code</h2>
+      <p>
+        <code>createLumenPalette</code> returns light and dark color tokens. <code>exportLumenPaletteCss</code> turns
+        them into CSS that follows the nearest light or dark boundary, so one attribute covers both schemes.
+        <code>lumenPaletteToThemePack</code> feeds the Figma and native theme-pack exporters.
+      </p>
+      <Textarea aria-label="Palette generation example" readonly rows={7} spellcheck="false" value={usage} />
+      <Textarea aria-label="Palette markup example" readonly rows={1} spellcheck="false" value={markup} />
+    </section>
+
+    <section aria-labelledby="palette-retired-title" class="palette-page__section">
+      <h2 id="palette-retired-title">Retired color-only themes</h2>
+      <p>
+        Lumen 6 keeps style presets that change typography, shape, elevation or density, and generates palettes for
+        everything else. The starters above are starting points based on the retired themes.
+      </p>
+      <Table>
+        <table aria-label="Retired themes and their replacements">
+          <thead><tr><th>Retired</th><th>Use instead</th></tr></thead>
+          <tbody>
+            <tr><td><code>data-lumen-preset="field"</code></td><td>Default style with the Field starter palette</td></tr>
+            <tr><td><code>data-lumen-preset="clay"</code></td><td>Default style with the Clay starter palette</td></tr>
+            <tr><td><code>data-lumen-preset="kinjar"</code></td><td><code>data-lumen-preset="luminous"</code> with the KinJar starter palette</td></tr>
+            <tr><td><code>data-lumen-preset="studio"</code></td><td>Studio starter palette, plus flat elevation and a 0.6 radius scale from the theme playground</td></tr>
+          </tbody>
+        </table>
+      </Table>
+    </section>
+  </div>
+
+  <script>
+    import { initializePaletteGenerator } from '../../lib/palette-generator'
+
+    document.addEventListener('astro:page-load', initializePaletteGenerator)
+
+    initializePaletteGenerator()
+  </script>
+</DocsLayout>
+
+<style>
+  .palette-page {
+    display: grid;
+    gap: var(--ui-space-2xl);
+  }
+
+  .palette-generator,
+  .palette-page__section {
+    display: grid;
+    gap: var(--ui-space-lg);
+  }
+
+  .palette-generator__preview {
+    background: hsl(var(--canvas));
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-radius: var(--ui-radius-lg);
+    color: hsl(var(--ink));
+    color-scheme: inherit;
+    padding: var(--ui-space-lg);
+  }
+
+  .palette-generator__preview[data-lumen-scheme="dark"] {
+    color-scheme: dark;
+  }
+
+  .palette-generator__status {
+    color: hsl(var(--ink-soft));
+    margin: 0;
+  }
+</style>

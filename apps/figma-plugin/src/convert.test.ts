@@ -247,7 +247,7 @@ describe('versioned Astro exports', () => {
   })
 
   it('exports v6 theme imports and excludes those themes from older contracts', () => {
-    for (const appearance of ['classic', 'clay', 'luminous', 'voltage', 'signal', 'kinjar'] as const) {
+    for (const appearance of ['classic', 'luminous', 'voltage', 'signal'] as const) {
       expect(supportsAppearance('6.0.0', appearance)).toBe(true)
       expect(supportsAppearance('5.0.0', appearance)).toBe(false)
       expect(supportsAppearance('4.4.0', appearance)).toBe(false)
@@ -340,7 +340,7 @@ describe('versioned Astro exports', () => {
   })
 
   it.each(versions)('maps the editorial library using public %s components', async version => {
-    const result = analyzeSelection(editorialFixture, { version, appearance: 'studio' })
+    const result = analyzeSelection(editorialFixture, { version, appearance: 'glass' })
     expect(result.findings.filter(finding => finding.status === 'verified')).toHaveLength(15)
     expect(result.code).toContain('<Badge variant="success">{"Ready"}</Badge>')
     expect(result.code).toContain('<Code variant="block" code={"pnpm install"} wrap />')
@@ -376,6 +376,12 @@ describe('versioned Astro exports', () => {
   it('only offers appearances implemented by the selected release', () => {
     expect(appearancesFor('4.4.0').map(option => option.value)).not.toContain('paper')
     expect(supportsAppearance('4.4.0', 'field')).toBe(false)
+    expect(supportsAppearance('5.0.0', 'field')).toBe(true)
+    expect(supportsAppearance('5.0.0', 'studio')).toBe(true)
+    // Lumen 6 retired the Field and Studio color themes.
+    expect(supportsAppearance('6.0.0', 'field')).toBe(false)
+    expect(supportsAppearance('6.0.0', 'studio')).toBe(false)
+    expect(appearancesFor('6.0.0').map(option => option.value)).not.toContain('studio')
     expect(supportsAppearance('5.0.0', 'paper')).toBe(true)
     expect(supportsAppearance('5.0.0', 'constructor')).toBe(false)
     expect(layoutFor({ version: '5.0.0', appearance: 'glass' })).toContain('/styles/effects/glass.css')

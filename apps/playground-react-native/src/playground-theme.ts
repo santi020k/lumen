@@ -1,37 +1,81 @@
 import { createLumenTheme, type LumenTheme, type LumenThemeDefinition } from '@santi020k/lumen-react-native'
-import { type LumenFontAsset, lumenThemeFontSources, lumenThemeFonts } from '@santi020k/lumen-react-native/fonts'
-import { fieldTheme } from '@santi020k/lumen-react-native/themes/field'
+import { type LumenFontAsset, lumenThemeFonts } from '@santi020k/lumen-react-native/fonts'
+import { classicTheme } from '@santi020k/lumen-react-native/themes/classic'
+import { luminousTheme } from '@santi020k/lumen-react-native/themes/luminous'
 import { paperTheme } from '@santi020k/lumen-react-native/themes/paper'
 import { santi020kTheme } from '@santi020k/lumen-react-native/themes/santi020k'
+import { signalTheme } from '@santi020k/lumen-react-native/themes/signal'
+import { voltageTheme } from '@santi020k/lumen-react-native/themes/voltage'
 
 export type ThemePreset = (typeof themePresetOptions)[number]['value']
 
+export type PlaygroundColorScheme = 'dark' | 'light'
+
+/** Every appearance the React Native adapter ships, in the shared playground order. */
 export const themePresetOptions = [
-  { label: 'Normal', value: 'lumen' },
-  { label: 'Studio', value: 'studio' },
-  { label: 'Glass', value: 'glass' },
-  { label: 'santi020k', value: 'santi020k' },
-  { label: 'Paper', value: 'paper' },
-  { label: 'Field', value: 'field' }
+  { description: 'Cool surfaces, ink actions, violet accents and Inter.', label: 'Lumen', value: 'lumen' },
+  { description: 'Lumen 5 look: warm paper, teal actions, Montserrat.', label: 'Classic', value: 'classic' },
+  { description: 'Rounder corners with the optional glass material.', label: 'Glass', value: 'glass' },
+  { description: 'Warm paper, serif titles and burgundy ink.', label: 'Paper', value: 'paper' },
+  { description: 'Bright accents, pill buttons, soft depth and Manrope.', label: 'Luminous', value: 'luminous' },
+  { description: 'Bold contrast, compact density, hairline rings and Inter.', label: 'Voltage', value: 'voltage' },
+  { description: 'Offset outlines, strong color and Bricolage Grotesque.', label: 'Signal', value: 'signal' },
+  { description: 'Ink buttons and violet accents.', label: 'santi020k', value: 'santi020k' }
 ] as const
+
+export type ThemePresetOption = (typeof themePresetOptions)[number]
 
 export const isThemePreset = (value: string | undefined): value is ThemePreset =>
   themePresetOptions.some(option => option.value === value)
 
-const namedThemes = { field: fieldTheme, paper: paperTheme, santi020k: santi020kTheme }
+export const getThemePresetOption = (preset: ThemePreset): ThemePresetOption =>
+  themePresetOptions.find(option => option.value === preset) ?? themePresetOptions[0]
 
-/** Inter renders the default theme; named themes add their bundled families. */
+type NamedThemePreset = Exclude<ThemePreset, 'glass' | 'lumen'>
+
+const namedThemes = {
+  classic: classicTheme,
+  luminous: luminousTheme,
+  paper: paperTheme,
+  santi020k: santi020kTheme,
+  signal: signalTheme,
+  voltage: voltageTheme
+} satisfies Record<NamedThemePreset, LumenThemeDefinition>
+
+/** Named definitions; the app registers their bundled typography before it renders themed text. */
+// Retained for the Harmony host shim's exact Inter registration contract.
 export const playgroundFontSources: Record<string, LumenFontAsset> = {
-  [lumenThemeFonts.inter.family]: lumenThemeFonts.inter.source,
-  ...lumenThemeFontSources(...Object.values(namedThemes))
+  [lumenThemeFonts.inter.family]: lumenThemeFonts.inter.source
 }
 
-export const createPlaygroundTheme = (preset: ThemePreset, scheme: 'dark' | 'light'): LumenTheme => {
+export const playgroundThemeDefinitions: readonly LumenThemeDefinition[] = Object.values(namedThemes)
+
+export interface PlaygroundThemeOptions {
+  /**
+   * Whether the bundled theme fonts are registered. Until they are, text uses the system font, so it
+   * never names an unregistered family (a serif fallback on the web, a warning in Expo).
+   */
+  fontsLoaded?: boolean
+}
+
+const createPresetTheme = (preset: ThemePreset, scheme: PlaygroundColorScheme): LumenTheme => {
   if (preset === 'lumen') return createLumenTheme(scheme)
 
-  if (preset === 'studio' || preset === 'glass') return createLumenTheme(scheme, { preset })
+  if (preset === 'glass') return createLumenTheme(scheme, { preset })
 
   return createLumenTheme(scheme, { definition: namedThemes[preset] })
+}
+
+export const createPlaygroundTheme = (
+  preset: ThemePreset,
+  scheme: PlaygroundColorScheme,
+  { fontsLoaded = true }: PlaygroundThemeOptions = {}
+): LumenTheme => {
+  const theme = createPresetTheme(preset, scheme)
+
+  if (fontsLoaded || !theme.appearance) return theme
+
+  return { ...theme, appearance: { ...theme.appearance, androidFontFamily: undefined, fontFamily: undefined } }
 }
 
 // A local example of a theme that shares the application's foundation and owns its actions.

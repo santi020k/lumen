@@ -274,6 +274,23 @@ public struct LumenCubicBezier: Equatable, Sendable {
     }
 }
 
+/// A unit-mass physical spring shared with the web, Compose and React Native adapters.
+public struct LumenSpring: Equatable, Sendable {
+    public let stiffness: Double
+    public let dampingRatio: Double
+    public let damping: Double
+
+    public init(stiffness: Double, dampingRatio: Double) {
+        self.stiffness = stiffness
+        self.dampingRatio = dampingRatio
+        self.damping = 2 * dampingRatio * stiffness.squareRoot()
+    }
+
+    public var animation: Animation {
+        .interpolatingSpring(mass: 1, stiffness: stiffness, damping: damping)
+    }
+}
+
 public enum LumenMotion {
     public static let fastDuration: Double = 0.12
     public static let standardDuration: Double = 0.16
@@ -284,6 +301,10 @@ public enum LumenMotion {
     public static let emphasizedEasing = LumenCubicBezier(x1: 0.22, y1: 1, x2: 0.36, y2: 1)
     public static let inOutEasing = LumenCubicBezier(x1: 0.76, y1: 0, x2: 0.24, y2: 1)
     public static let accelerateEasing = LumenCubicBezier(x1: 0.4, y1: 0, x2: 1, y2: 1)
+    public static let fastSpring = LumenSpring(stiffness: 1400, dampingRatio: 0.9)
+    public static let standardSpring = LumenSpring(stiffness: 700, dampingRatio: 0.9)
+    public static let slowSpring = LumenSpring(stiffness: 300, dampingRatio: 0.9)
+    public static let bouncySpring = LumenSpring(stiffness: 800, dampingRatio: 0.6)
 }
 
 public enum LumenElevation {

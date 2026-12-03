@@ -12,7 +12,6 @@ for (const width of [390, 768, 1440])
       const workspace = page.getByRole('region', { name: 'Photo workspace', exact: true })
       await expect(workspace).toBeVisible()
       await workspace.evaluate((element, scheme) => {
-        element.setAttribute('data-lumen-preset', 'studio')
         element.setAttribute('data-lumen-scheme', scheme)
       }, theme)
       const collection = workspace.getByRole('region', { name: 'Illustrative photo collection' })

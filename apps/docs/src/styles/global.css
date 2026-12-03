@@ -117,11 +117,17 @@
     margin-top: 0.85rem;
   }
 
-  & .ui-button + .ui-button,
-  & .ui-badge + .ui-badge,
-  & .ui-marker + .ui-marker,
-  & .ui-avatar + .ui-avatar,
-  & .ui-toggle + .ui-toggle {
+  /* Stack and Grid own their gaps; only unstructured sibling examples need margins. */
+  & > .ui-button + .ui-button,
+  & > .ui-badge + .ui-badge,
+  & > .ui-marker + .ui-marker,
+  & > .ui-avatar + .ui-avatar,
+  & > .ui-toggle + .ui-toggle,
+  & :where(p, span, div:not([class])) > .ui-button + .ui-button,
+  & :where(p, span, div:not([class])) > .ui-badge + .ui-badge,
+  & :where(p, span, div:not([class])) > .ui-marker + .ui-marker,
+  & :where(p, span, div:not([class])) > .ui-avatar + .ui-avatar,
+  & :where(p, span, div:not([class])) > .ui-toggle + .ui-toggle {
     margin-top: 0;
     margin-left: 0.6rem;
   }

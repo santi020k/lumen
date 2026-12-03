@@ -1,6 +1,6 @@
 /** Browser-safe configuration shared by Lumen Create and the local CLI. */
 export const lumenCreateFrameworks = ['astro', 'react', 'elements', 'react-native', 'swiftui', 'compose'] as const
-export const lumenCreateThemes = ['default', 'studio', 'glass', 'paper', 'field', 'santi020k', 'custom'] as const
+export const lumenCreateThemes = ['default', 'glass', 'paper', 'santi020k', 'custom'] as const
 export const lumenCreateTemplates = ['blank', 'analytics-dashboard', 'saas-admin', 'auth-onboarding'] as const
 
 export type LumenCreateFramework = (typeof lumenCreateFrameworks)[number]

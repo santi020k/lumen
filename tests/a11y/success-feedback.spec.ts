@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-for (const preset of ['default', 'studio', 'glass']) {
+for (const preset of ['default', 'glass']) {
   for (const scheme of ['light', 'dark']) {
     test(`success feedback remains readable across web adapters in ${preset} ${scheme}`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' })

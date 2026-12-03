@@ -19,11 +19,11 @@
 
 Choose the framework and Lumen release used by your project. The offline selector defaults to Astro on the **Lumen 6.0.0 preview contract**. Adapter versions follow their own release schedules. Preview labels describe the bundled release contract; verify package availability before installing, or use the matching release workspace.
 
-| Lumen release | Astro adapter | React adapter | Web Components adapter | Appearance                                                                                               |
-| ------------- | ------------- | ------------- | ---------------------- | -------------------------------------------------------------------------------------------------------- |
-| 6.0.0 preview | 6.0.0         | 6.0.0         | 6.0.0                  | Project, Lumen, Paper, Field, Classic, Clay, Luminous, Voltage, Signal, Kinjar, Studio, Glass, santi020k |
-| 5.0.0         | 5.0.0         | 5.0.0         | 5.0.0                  | Project, Paper, Field, Studio, Glass, santi020k (Light or Dark starting mode)                            |
-| 4.4.0         | 4.4.0         | 4.3.0         | 4.3.0                  | Project, Studio, Glass, santi020k (Light or Dark starting mode)                                          |
+| Lumen release | Astro adapter | React adapter | Web Components adapter | Appearance                                                                    |
+| ------------- | ------------- | ------------- | ---------------------- | ----------------------------------------------------------------------------- |
+| 6.0.0 preview | 6.0.0         | 6.0.0         | 6.0.0                  | Project, Lumen, Paper, Classic, Luminous, Voltage, Signal, Glass, santi020k   |
+| 5.0.0         | 5.0.0         | 5.0.0         | 5.0.0                  | Project, Paper, Field, Studio, Glass, santi020k (Light or Dark starting mode) |
+| 4.4.0         | 4.4.0         | 4.3.0         | 4.3.0                  | Project, Studio, Glass, santi020k (Light or Dark starting mode)               |
 
 Astro exports a component and a root layout, adding the progressive runtime when the selected components need it. React exports a default TSX component and a setup module for its stylesheet imports. Lumen 5 and 6 use the React server entry for supported static primitives and add a client boundary when the generated selection uses hooks or event handlers. Web Components exports an HTML fragment and a browser module that registers its selected constructors through the shared selective entries, including compound children. Components without a selective entry use the catalog. Import the setup once in the receiving app. Lumen 5 and 6 load the foundation, styles for the selected components, and optional appearance CSS. Lumen 4.4 uses the full adapter stylesheet. **Use project appearance** keeps your existing palette.
 
@@ -223,7 +223,7 @@ produces a development candidate, never a claim of Community readiness.
 
 ## Plugin release notes
 
-- **Unreleased v6 support** defaults to the Lumen 6 preview, adds Classic, Clay, Luminous, Voltage, Signal and Kinjar appearances, preserves danger/success Button tones, and retains previous web and native targets. Candidate labels keep bundled API coverage distinct from public artifact availability.
+- **Unreleased v6 support** defaults to the Lumen 6 preview, adds Classic, Luminous, Voltage and Signal appearances, drops Field and Studio from v6 exports in favor of generated palettes, preserves danger/success Button tones, and retains previous web and native targets. Candidate labels keep bundled API coverage distinct from public artifact availability.
 
 - **1.0.0** adds Astro starters for Lumen 5.0 and 4.4, appearance-specific setup, and fifteen additional verified component mappings. The v5 export preserves Card and Dialog overrides, Code appearance and copy labels, Tabs indicators and Stack gaps.
 - **1.1.0** adds React and Web Components for both Lumen releases, plus React Native, Android Compose and SwiftUI starters for iPhone and Mac. Native onboarding exports include labeled inputs, editable checkboxes, single-select workspace choices, determinate progress and validation for nonempty email fields. Back and Continue preserve the workspace and teammate-email drafts across Workspace, Preferences and Invite, including the Invite email format hint. In Figma Desktop, development builds receive the selection with or without a registered ID. Linked components inside ordinary frames retain their identity. Generated React theme switches preserve the project’s named light and dark palette. The editor-themed Setup, Design review and Handoff flow includes filterable findings, separate appearance and starting-mode settings, retained output tabs and scroll positions, and downloads for every generated file.

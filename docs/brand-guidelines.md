@@ -48,15 +48,19 @@ selection, and chart emphasis. Secondary actions use a quiet tint, and destructi
 its semantic red independently of prominence. Inter is self-hosted from the shared font catalog.
 Controls use compact rounded rectangles; larger content surfaces use more generous corners.
 Establish separation with spacing and tonal grouping first, then fine borders where an edge
-explains containment or interaction. Avoid gradients and permanent shadows on ordinary controls.
+explains containment or interaction. Filled actions carry a 1px tactile edge and a contact shadow;
+outline, secondary and ghost controls stay flat. Elevation uses layered contact and ambient
+shadows, and dark mode lights the top edge of raised surfaces instead of deepening the shadow.
+Avoid gradients and drop shadows on other ordinary controls.
 
 Lumen Classic is the opt-in previous identity: warm paper, deep cyan/teal actions, Montserrat,
 and 6/10/12px corners. Use `data-lumen-preset="classic"` to retain that appearance.
 
 These are the default foundations, not a docs-only preset. The same semantic palette and font
-mapping reach the web and native adapters. Paper, Field, Clay, Luminous, Voltage, Signal, Kinjar,
-Classic and the santi020k themes retain their separate identities. The docs shell follows the selected
-Lumen typography; santi020k modes retain Theme 4 typography.
+mapping reach the web and native adapters. Paper, Luminous, Voltage, Signal, Classic and the
+santi020k themes retain their separate identities. Product colors come from generated palettes
+rather than new color-only themes; see [custom palettes](appearance-presets.md#custom-palettes).
+The docs shell follows the selected Lumen typography; santi020k modes retain Theme 4 typography.
 
 ## Logo
 
@@ -150,6 +154,11 @@ It should never compete with the content.
 - Use `--ui-ease` for interaction and `--ui-ease-emphasized` for entrances. Use
   `--ui-ease-in-out` for movement between two resting states, such as a lifting panel, and
   `--ui-ease-accelerate` for exits that leave the screen.
+- Move things on springs. Transitions of position, scale or size use `--ui-spring-<name>` with its
+  matching `--ui-spring-<name>-duration`. Use `fast` for press feedback, menus and popovers,
+  `standard` for dialogs, toasts and lifting cards, and `slow` for sheets and drawers. Use
+  `bouncy` only for a small indicator that should feel physical, such as the switch thumb. Color
+  and opacity keep the cubic Bézier easings. Native adapters use the same physical springs.
 - Prefer `ScrollReveal` for one content block and `RevealGroup` for a short staggered sequence.
 - Keep stagger intervals short and ordered. Do not stagger long reading surfaces.
 - Use `AnimatedNumber` only when the change in value is meaningful.
@@ -169,7 +178,8 @@ It should never compete with the content.
 | Overlay      | Establish the foreground layer and retain focus/dismissal behavior                | Immediate presentation with the same focus behavior    |
 | Async action | Reserve label/spinner space, prevent duplicate submission, announce the outcome   | Static progress text and the same outcome announcement |
 
-Use existing durations and easing. Do not animate all properties or add springs to every control.
+Use the existing durations, easings and springs. Do not animate all properties, and keep springs
+on spatial movement rather than adding motion to every control.
 The application owns request cancellation, retries, success messages, and persistence; styling
 must not imply that an operation has completed.
 

@@ -885,7 +885,13 @@ attributes, and accessible markup.
   widths in both light and dark themes.
 - Use the shared token names for custom surfaces: `canvas`, `surface`, `surface-muted`,
   `surface-strong`, `line`, `ink`, `ink-soft`, `ink-muted`, `brand`, `brand-solid`, `brand-soft`,
-  `accent`, `success`, `warning`, and `danger`.
+  `accent`, `success`, `warning`, and `danger`. Write them as `hsl(var(--surface))`, or use the
+  `--ui-color-<name>` OKLCH alias when you mix or derive a color, for example
+  `color-mix(in oklch, var(--ui-color-brand) 16%, transparent)`.
+- Animate custom movement (position, scale, size) with `--ui-spring-fast`, `--ui-spring-standard`
+  or `--ui-spring-slow` and the matching `--ui-spring-<name>-duration`. Keep color and opacity on
+  `--ui-ease`. Use `--ui-shadow-sm`, `--ui-shadow-md` and `--ui-shadow-lg` for elevation instead of
+  custom shadows.
 - Use `glass` as a boolean prop or attribute for glass surfaces when supported.
 - Preserve semantic labels, keyboard paths, focus states, and native form attributes.
 
@@ -1019,10 +1025,10 @@ are registered and an explicit family override is configured. See the font guide
 
 ## Appearance presets
 
-The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance. Set `data-lumen-preset="paper"`, `"field"`, `"clay"`, `"luminous"`, `"voltage"`, `"signal"`, `"kinjar"` or `"classic"` for the optional web palettes; Luminous, Voltage, Signal, KinJar and Classic self-host their open-licensed fonts. Classic keeps the Lumen 5 default look. See [appearance presets](appearance-presets.md) for exact framework APIs. Studio follows the neutral PostLens look. Glass remains explicit per supporting surface; React Native and Compose retain solid fallbacks without adding blur dependencies. Customize semantic colors, typography and surface dimensions through public theme APIs.
+The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance. Set `data-lumen-preset="paper"`, `"luminous"`, `"voltage"`, `"signal"` or `"classic"` for the optional web palettes; Luminous, Voltage, Signal and Classic self-host their open-licensed fonts. Classic keeps the Lumen 5 default look. See [appearance presets](appearance-presets.md) for exact framework APIs. For brand colors, generate a palette with `createLumenPalette` from `@santi020k/lumen-core`, export it with `exportLumenPaletteCss`, and apply it with `data-lumen-palette` on top of any preset. For the retired Field, Clay, KinJar and Studio looks, start from `lumenPaletteStarters`. Glass remains explicit per supporting surface; React Native and Compose retain solid fallbacks without adding blur dependencies. Customize semantic colors, typography and surface dimensions through public theme APIs.
 
 For a native reading screen, scope Paper to the view through the adapter's public named theme.
-Field, Clay, Luminous, Voltage, Signal, KinJar, Classic and santi020k follow the same pattern. Use the React Native theme subpath for the selected
+Luminous, Voltage, Signal, Classic and santi020k follow the same pattern. Use the React Native theme subpath for the selected
 definition. Keep preferred scheme and persisted theme selection in the app.
 See the [mobile examples](appearance-presets.md#named-themes-on-mobile).
 

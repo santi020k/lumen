@@ -164,18 +164,7 @@ fn main() {
     println!("{html}");
 }`
 
-export const dioxusThemePresets = [
-  'Default',
-  'Classic',
-  'Paper',
-  'Field',
-  'Clay',
-  'Luminous',
-  'Voltage',
-  'Signal',
-  'KinJar',
-  'Studio'
-] as const
+export const dioxusThemePresets = ['Default', 'Classic', 'Paper', 'Luminous', 'Voltage', 'Signal'] as const
 
 export const dioxusThemeExample = `use dioxus::prelude::*;
 use lumen_dioxus::prelude::*;

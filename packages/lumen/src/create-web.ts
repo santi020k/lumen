@@ -14,9 +14,7 @@ const json = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`
 
 const starterAppearance = ({ theme, scheme }: LumenCreateConfig): string =>
   `data-theme="${theme === 'santi020k' ? 'santi020k' : 'lumen'}-${scheme}" data-lumen-scheme="${scheme}"` +
-  (theme === 'paper' || theme === 'field' || theme === 'studio' || theme === 'glass'
-    ? ` data-lumen-preset="${theme}"`
-    : '')
+  (theme === 'paper' || theme === 'glass' ? ` data-lumen-preset="${theme}"` : '')
 
 const themeCss = (config: LumenCreateConfig): string => {
   const theme =

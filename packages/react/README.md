@@ -114,7 +114,7 @@ import '@santi020k/lumen-react/styles/components/button.css'
 import '@santi020k/lumen-react/styles/components/dialog.css'
 ```
 
-The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
+The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme.
 
 The full stylesheet remains available as a convenient alternative:
 
@@ -127,7 +127,7 @@ import `@santi020k/lumen-react/styles/critical.css` instead. It is generated fro
 stylesheet and remains materially smaller than the complete catalog.
 
 The foundation self-hosts variable Inter with `font-display: swap`; the normal stylesheet import
-loads its font declarations automatically. Luminous and KinJar use bundled Manrope, Voltage uses
+loads its font declarations automatically. Luminous uses bundled Manrope, Voltage uses
 Inter, Signal uses Bricolage Grotesque, and Classic uses Montserrat. Browsers fetch the faces and
 Latin or Latin Extended subsets only when used. No font-service request or separate font setup is
 required for these appearances.
@@ -168,7 +168,7 @@ ThemeToggle supports `--ui-theme-toggle-icon-size` independently of its control 
 
 ## Appearance presets
 
-Use a scoped `data-lumen-preset="studio"` container, or select a preset with `useThemeBuilder`. See [appearance presets](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md) for theme overrides and explicit glass surfaces.
+Use a scoped `data-lumen-preset="glass"` container, or select a preset with `useThemeBuilder`. Add `data-lumen-palette` for colors generated with `createLumenPalette` from `@santi020k/lumen-core`. See [appearance presets](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md) for theme overrides, custom palettes and explicit glass surfaces.
 
 ## Usage
 

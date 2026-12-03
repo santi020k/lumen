@@ -4,8 +4,10 @@ import { fileURLToPath } from 'node:url'
 
 import { formatGenerated } from './format-generated.mjs'
 import { namedThemeOutputs } from './lib/named-themes.mjs'
+import { formatOklch, hexToOklch } from './lib/oklch.mjs'
 import { syncSanti020kSiteColors } from './lib/santi020k-site-colors.mjs'
 import { generateSpacingCss, parseSpacingTokens } from './lib/spacing-tokens.mjs'
+import { springDamping, springToCssEasing } from './lib/spring-easing.mjs'
 import {
   generatePresetCss,
   generatePresetKotlin,
@@ -72,11 +74,14 @@ const colorEntriesAt = (group, path) =>
 
     const lumen = requiredRecord(extensions[lumenExtension], `${tokenPath}.$extensions.${lumenExtension}`)
 
+    const hex = requiredString(tokenValue(token, tokenPath), `${tokenPath}.$value`)
+
     return {
       css: requiredString(lumen.cssValue, `${tokenPath}.$extensions.${lumenExtension}.cssValue`),
       description: requiredString(token.$description, `${tokenPath}.$description`),
-      hex: requiredString(tokenValue(token, tokenPath), `${tokenPath}.$value`),
-      name
+      hex,
+      name,
+      oklch: formatOklch(hexToOklch(hex, `${tokenPath}.$value`))
     }
   })
 
@@ -300,7 +305,27 @@ const readSource = async () => {
     radii: dimensionEntries(source, 'radius'),
     shadowDark: shadowEntries(source, 'dark'),
     shadowLight: shadowEntries(source, 'light'),
-    spacing: dimensionEntries(source, 'space')
+    spacing: dimensionEntries(source, 'space'),
+    springs: nestedEntries(source, 'motion', 'spring').map(([name, token]) => {
+      const path = `motion.spring.${name}`
+      const value = requiredRecord(tokenValue(token, path), `${path}.$value`)
+
+      const spring = {
+        dampingRatio: requiredNumber(value.dampingRatio, `${path}.$value.dampingRatio`),
+        stiffness: requiredNumber(value.stiffness, `${path}.$value.stiffness`)
+      }
+
+      const { durationMs, easing } = springToCssEasing(spring, path)
+
+      return {
+        ...spring,
+        damping: Number(springDamping(spring).toFixed(4)),
+        description: requiredString(token.$description, `${path}.$description`),
+        durationMs,
+        easing,
+        name
+      }
+    })
   }
 }
 
@@ -309,6 +334,46 @@ const assertShadowNames = tokens => {
     throw new Error('Light and dark shadow token names must match and retain the same order.')
   }
 }
+
+// Springs live on :root because they are foundations, not theme values. Browsers without linear()
+// would drop a whole transition declaration, so they fall back to the emphasized curve.
+const generateSpringCss = tokens => `/* BEGIN:generated-springs */
+@layer lumen.tokens {
+  :root {
+${tokens.springs
+  .map(
+    token =>
+      `    --ui-spring-${token.name}: ${token.easing};\n    --ui-spring-${token.name}-duration: ${token.durationMs}ms;`
+  )
+  .join('\n')}
+  }
+
+  @supports not (transition-timing-function: linear(0, 1)) {
+    :root {
+${tokens.springs.map(token => `      --ui-spring-${token.name}: var(--ui-ease-emphasized);`).join('\n')}
+    }
+  }
+}
+/* END:generated-springs */`
+
+const colorAliasSelectors =
+  ':root,\n  [data-theme],\n  [data-lumen-preset],\n  [data-lumen-scheme],\n  [data-lumen-palette],\n  [data-ui-theme-preview]'
+
+// Aliases resolve on every element that sets a Lumen theme, so nested themes and presets derive
+// their own values. Browsers without relative color syntax keep the sRGB value.
+const generateColorAliasCss = tokens => `/* BEGIN:generated-color-aliases */
+@layer lumen.tokens {
+  ${colorAliasSelectors} {
+${tokens.light.map(token => `    --ui-color-${token.name}: hsl(var(--${token.name}));`).join('\n')}
+  }
+
+  @supports (color: oklch(from red l c h)) {
+    ${colorAliasSelectors.replaceAll('\n  ', '\n    ')} {
+${tokens.light.map(token => `      --ui-color-${token.name}: oklch(from hsl(var(--${token.name})) l c h);`).join('\n')}
+    }
+  }
+}
+/* END:generated-color-aliases */`
 
 const tsProperty = value => (/^[A-Za-z_$][\w$]*$/.test(value) ? value : JSON.stringify(value))
 
@@ -335,6 +400,15 @@ ${tsObject(tokens.dark, token => JSON.stringify(token.css), '    ')}
   }
 } as const
 
+export const lumenOklchColorTokens = {
+  light: {
+${tsObject(tokens.light, token => JSON.stringify(token.oklch), '    ')}
+  },
+  dark: {
+${tsObject(tokens.dark, token => JSON.stringify(token.oklch), '    ')}
+  }
+} as const
+
 export const lumenChartColorTokens = {
   light: {
 ${tsObject(tokens.chartLight, token => JSON.stringify(token.hex), '    ')}
@@ -350,6 +424,15 @@ ${tsObject(tokens.chartLight, token => JSON.stringify(token.css), '    ')}
   },
   dark: {
 ${tsObject(tokens.chartDark, token => JSON.stringify(token.css), '    ')}
+  }
+} as const
+
+export const lumenChartOklchColorTokens = {
+  light: {
+${tsObject(tokens.chartLight, token => JSON.stringify(token.oklch), '    ')}
+  },
+  dark: {
+${tsObject(tokens.chartDark, token => JSON.stringify(token.oklch), '    ')}
   }
 } as const
 
@@ -387,6 +470,14 @@ ${tsObject(tokens.durations, token => String(token.value))}
 
 export const lumenEasings = {
 ${tsObject(tokens.easings, token => JSON.stringify(token.value))}
+} as const
+
+export const lumenSprings = {
+${tsObject(
+  tokens.springs,
+  token =>
+    `{ damping: ${token.damping}, dampingRatio: ${token.dampingRatio}, durationMs: ${token.durationMs}, easing: ${JSON.stringify(token.easing)}, mass: 1, stiffness: ${token.stiffness} }`
+)}
 } as const
 
 export const lumenElevation = {
@@ -446,6 +537,7 @@ ${tsObject(tokens.mix.toneSurface, token => String(token.value), '    ')}
 export type LumenColorScheme = keyof typeof lumenColorTokens
 export type LumenChartColor = keyof typeof lumenChartColorTokens.light
 export type LumenSemanticColor = keyof typeof lumenColorTokens.light
+export type LumenSpringName = keyof typeof lumenSprings
 `
 
 const swiftColorArguments = hex => {
@@ -552,9 +644,27 @@ public struct LumenCubicBezier: Equatable, Sendable {
     }
 }
 
+/// A unit-mass physical spring shared with the web, Compose and React Native adapters.
+public struct LumenSpring: Equatable, Sendable {
+    public let stiffness: Double
+    public let dampingRatio: Double
+    public let damping: Double
+
+    public init(stiffness: Double, dampingRatio: Double) {
+        self.stiffness = stiffness
+        self.dampingRatio = dampingRatio
+        self.damping = 2 * dampingRatio * stiffness.squareRoot()
+    }
+
+    public var animation: Animation {
+        .interpolatingSpring(mass: 1, stiffness: stiffness, damping: damping)
+    }
+}
+
 public enum LumenMotion {
 ${tokens.durations.map(token => `    public static let ${toCamelCase(token.name)}Duration: Double = ${(token.value / 1000).toFixed(2)}`).join('\n')}
 ${tokens.easings.map(token => `    public static let ${toCamelCase(token.name)}Easing = LumenCubicBezier(${swiftBezierArguments(token.value)})`).join('\n')}
+${tokens.springs.map(token => `    public static let ${toCamelCase(token.name)}Spring = LumenSpring(stiffness: ${token.stiffness}, dampingRatio: ${token.dampingRatio})`).join('\n')}
 }
 
 public enum LumenElevation {
@@ -686,6 +796,8 @@ const kotlinFloat = value => (Number.isInteger(value) ? `${value}f` : `${value}f
 const generateKotlin = tokens => `// This file is generated by scripts/generate-platform-tokens.mjs.
 package com.santi020k.lumen
 
+import androidx.compose.animation.core.SpringSpec
+import androidx.compose.animation.core.spring
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
@@ -766,9 +878,20 @@ data class LumenCubicBezier(
     val y2: Float
 )
 
+/** A unit-mass physical spring shared with the web, SwiftUI and React Native adapters. */
+@Immutable
+data class LumenSpring(
+    val dampingRatio: Float,
+    val stiffness: Float
+) {
+    fun <T> spec(visibilityThreshold: T? = null): SpringSpec<T> =
+        spring(dampingRatio = dampingRatio, stiffness = stiffness, visibilityThreshold = visibilityThreshold)
+}
+
 object LumenMotion {
 ${tokens.durations.map(token => `    const val ${toPascalCase(token.name)}DurationMillis = ${token.value}`).join('\n')}
 ${tokens.easings.map(token => `    val ${toPascalCase(token.name)}Easing = LumenCubicBezier(${token.value.map(kotlinFloat).join(', ')})`).join('\n')}
+${tokens.springs.map(token => `    val ${toPascalCase(token.name)}Spring = LumenSpring(${kotlinFloat(token.dampingRatio)}, ${kotlinFloat(token.stiffness)})`).join('\n')}
 }
 
 object LumenElevation {
@@ -956,15 +1079,26 @@ export interface LumenCubicBezier {
   readonly y2: number
 }
 
+export interface LumenSpring {
+  readonly stiffness: number
+  readonly dampingRatio: number
+  readonly damping: number
+}
+
 export interface LumenMotionTokens {
 ${tokens.durations.map(token => `  readonly ${toCamelCase(token.name)}DurationMillis: number`).join('\n')}
 ${tokens.easings.map(token => `  readonly ${toCamelCase(token.name)}Easing: LumenCubicBezier`).join('\n')}
+${tokens.springs.map(token => `  readonly ${toCamelCase(token.name)}Spring: LumenSpring`).join('\n')}
 }
 
 export const LumenMotion: LumenMotionTokens = {
 ${[
   ...tokens.durations.map(token => `  ${toCamelCase(token.name)}DurationMillis: ${token.value}`),
-  ...tokens.easings.map(token => `  ${toCamelCase(token.name)}Easing: ${arkTsBezier(token.value)}`)
+  ...tokens.easings.map(token => `  ${toCamelCase(token.name)}Easing: ${arkTsBezier(token.value)}`),
+  ...tokens.springs.map(
+    token =>
+      `  ${toCamelCase(token.name)}Spring: { stiffness: ${token.stiffness}, dampingRatio: ${token.dampingRatio}, damping: ${token.damping} }`
+  )
 ].join(',\n')}
 }
 
@@ -1062,6 +1196,15 @@ const writeGeneratedFile = async (path, content) => {
   }
 }
 
+const replaceMarkedBlock = (styles, startMarker, endMarker, content) => {
+  const start = styles.indexOf(startMarker)
+  const end = styles.indexOf(endMarker, start)
+
+  if (start < 0 || end < start) throw new Error(`Missing ${startMarker.trim()} block in shared CSS.`)
+
+  return styles.slice(0, start) + content + styles.slice(end + endMarker.length)
+}
+
 const main = async () => {
   const tokens = await readSource()
 
@@ -1078,7 +1221,17 @@ const main = async () => {
 
   if (start < 0 || end < start) throw new Error('Missing generated spacing block in shared CSS.')
 
-  const spacedStyles = styles.slice(0, start) + spacingCss + styles.slice(end + endMarker.length)
+  const spacedStyles = replaceMarkedBlock(
+    replaceMarkedBlock(
+      styles.slice(0, start) + spacingCss + styles.slice(end + endMarker.length),
+      '/* BEGIN:generated-springs */',
+      '/* END:generated-springs */',
+      generateSpringCss(tokens)
+    ),
+    '/* BEGIN:generated-color-aliases */',
+    '/* END:generated-color-aliases */',
+    generateColorAliasCss(tokens)
+  )
   const presetStart = spacedStyles.indexOf('/* BEGIN:generated-theme-presets */')
   const presetEndMarker = '/* END:generated-theme-presets */'
   const presetEnd = spacedStyles.indexOf(presetEndMarker, presetStart)

@@ -1,6 +1,3 @@
-import type { ReactElement } from 'react'
-import { View } from 'react-native'
-
 import { AgendaParityExample } from './AgendaParityExample'
 import { BreadcrumbParityExample } from './BreadcrumbParityExample'
 import { CalendarParityExample } from './CalendarParityExample'
@@ -25,40 +22,144 @@ import { TreeGridParityExample } from './TreeGridParityExample'
 import { TreeParityExample } from './TreeParityExample'
 import { TreeSelectParityExample } from './TreeSelectParityExample'
 
-const parityExamples = [
-  { Component: TimelineParityExample, name: 'Timeline', slug: 'timeline' },
-  { Component: TableParityExample, name: 'Table', slug: 'table' },
-  { Component: StepperParityExample, name: 'Stepper', slug: 'stepper' },
-  { Component: BreadcrumbParityExample, name: 'Breadcrumb', slug: 'breadcrumb' },
-  { Component: MentionsParityExample, name: 'Mentions', slug: 'mentions' },
-  { Component: RatingParityExample, name: 'Rating', slug: 'rating' },
-  { Component: TourParityExample, name: 'Tour', slug: 'tour' },
-  { Component: DataTableParityExample, name: 'Data table', slug: 'data-table' },
-  { Component: TreeGridParityExample, name: 'Tree grid', slug: 'tree-grid' },
-  { Component: CommandParityExample, name: 'Command', slug: 'command' },
-  { Component: TooltipParityExample, name: 'Tooltip', slug: 'tooltip' },
-  { Component: CarouselParityExample, name: 'Carousel', slug: 'carousel' },
-  { Component: TreeSelectParityExample, name: 'Tree select', slug: 'tree-select' },
-  { Component: TransferParityExample, name: 'Transfer', slug: 'transfer' },
-  { Component: ColorPickerParityExample, name: 'Color picker', slug: 'color-picker' },
-  { Component: ScheduleParityExample, name: 'Schedule', slug: 'schedule' },
-  { Component: CalendarParityExample, name: 'Calendar', slug: 'calendar' },
-  { Component: AgendaParityExample, name: 'Agenda', slug: 'agenda' },
-  { Component: KanbanBoardParityExample, name: 'Kanban board', slug: 'kanban-board' },
-  { Component: KanbanColumnParityExample, name: 'Kanban column', slug: 'kanban-column' },
-  { Component: CascaderParityExample, name: 'Cascader', slug: 'cascader' },
-  { Component: TreeParityExample, name: 'Tree', slug: 'tree' },
-  { Component: QRCodeParityExample, name: 'QR code', slug: 'qr-code' }
+/** Parity fixtures, each with the open header the Components catalog renders above its preview. */
+export const catalogParityExamples = [
+  {
+    Component: TimelineParityExample,
+    description: 'Ordered events with markers, connectors, and host-owned actions.',
+    name: 'Timeline',
+    slug: 'timeline'
+  },
+  {
+    Component: TableParityExample,
+    description: 'Captioned rows with sortable columns for compact tabular data.',
+    name: 'Table',
+    slug: 'table'
+  },
+  {
+    Component: StepperParityExample,
+    description: 'Progress through ordered steps with explicit completion state.',
+    name: 'Stepper',
+    slug: 'stepper'
+  },
+  {
+    Component: BreadcrumbParityExample,
+    description: 'The path to the current screen, with collapsed middle levels.',
+    name: 'Breadcrumb',
+    slug: 'breadcrumb'
+  },
+  {
+    Component: MentionsParityExample,
+    description: 'Text entry that suggests people or topics after a trigger character.',
+    name: 'Mentions',
+    slug: 'mentions'
+  },
+  {
+    Component: RatingParityExample,
+    description: 'A bounded star rating with clearing, read-only, and disabled states.',
+    name: 'Rating',
+    slug: 'rating'
+  },
+  {
+    Component: TourParityExample,
+    description: 'Guided steps that point at real controls on the screen.',
+    name: 'Tour',
+    slug: 'tour'
+  },
+  {
+    Component: DataTableParityExample,
+    description: 'Records with sorting, selection, and pagination.',
+    name: 'Data table',
+    slug: 'data-table'
+  },
+  {
+    Component: TreeGridParityExample,
+    description: 'Hierarchical rows that expand while their columns stay aligned.',
+    name: 'Tree grid',
+    slug: 'tree-grid'
+  },
+  {
+    Component: CommandParityExample,
+    description: 'A searchable palette of grouped commands.',
+    name: 'Command',
+    slug: 'command'
+  },
+  {
+    Component: TooltipParityExample,
+    description: 'Supplementary help attached to a control, with host-controlled visibility.',
+    name: 'Tooltip',
+    slug: 'tooltip'
+  },
+  {
+    Component: CarouselParityExample,
+    description: 'Paged slides with previous, next, and position controls.',
+    name: 'Carousel',
+    slug: 'carousel'
+  },
+  {
+    Component: TreeSelectParityExample,
+    description: 'Choose values from an expandable hierarchy.',
+    name: 'Tree select',
+    slug: 'tree-select'
+  },
+  {
+    Component: TransferParityExample,
+    description: 'Move items between two selectable lists.',
+    name: 'Transfer',
+    slug: 'transfer'
+  },
+  {
+    Component: ColorPickerParityExample,
+    description: 'Pick a color from a palette or by its channel values.',
+    name: 'Color picker',
+    slug: 'color-picker'
+  },
+  {
+    Component: ScheduleParityExample,
+    description: 'Events placed on a day and time grid.',
+    name: 'Schedule',
+    slug: 'schedule'
+  },
+  {
+    Component: CalendarParityExample,
+    description: 'A month grid for choosing dates.',
+    name: 'Calendar',
+    slug: 'calendar'
+  },
+  {
+    Component: AgendaParityExample,
+    description: 'Events grouped by day in a readable list.',
+    name: 'Agenda',
+    slug: 'agenda'
+  },
+  {
+    Component: KanbanBoardParityExample,
+    description: 'Columns of cards that move across workflow stages.',
+    name: 'Kanban board',
+    slug: 'kanban-board'
+  },
+  {
+    Component: KanbanColumnParityExample,
+    description: 'One workflow stage with its cards and actions.',
+    name: 'Kanban column',
+    slug: 'kanban-column'
+  },
+  {
+    Component: CascaderParityExample,
+    description: 'Choose a value through nested option levels.',
+    name: 'Cascader',
+    slug: 'cascader'
+  },
+  {
+    Component: TreeParityExample,
+    description: 'Expandable hierarchical items with selection.',
+    name: 'Tree',
+    slug: 'tree'
+  },
+  {
+    Component: QRCodeParityExample,
+    description: 'Encode text as a scannable QR code.',
+    name: 'QR code',
+    slug: 'qr-code'
+  }
 ] as const
-
-export const CatalogParityExamples = ({ isVisible }: { isVisible: (name: string) => boolean }): ReactElement => (
-  <>
-    {parityExamples
-      .filter(example => isVisible(example.name))
-      .map(({ Component, slug }) => (
-        <View key={slug} testID={`component-${slug}`}>
-          <Component />
-        </View>
-      ))}
-  </>
-)

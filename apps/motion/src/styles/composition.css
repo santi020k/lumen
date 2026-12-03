@@ -443,10 +443,19 @@ body {
   margin-top: 12px;
 }
 
+/* Studio pairs the studio starter palette with flat surfaces and 0.6x corners. */
+[data-lumen-palette="studio"] {
+  --ui-shadow-sm: none;
+  --ui-shadow-md: none;
+  --ui-shadow-lg: none;
+  --ui-radius-sm: 0.3rem;
+  --ui-radius: 0.45rem;
+  --ui-radius-lg: 0.6rem;
+}
 [data-lumen-preset="glass"] .project {
   border-radius: var(--ui-radius-lg);
 }
-[data-lumen-preset="studio"] .project {
+[data-lumen-palette="studio"] .project {
   border-radius: var(--ui-radius);
   box-shadow: none;
 }
@@ -606,7 +615,7 @@ body {
   background: hsl(var(--surface) / 0.25);
   border: 1px solid hsl(var(--surface) / 0.7);
 }
-[data-lumen-preset="studio"] .project-art {
+[data-lumen-palette="studio"] .project-art {
   background: hsl(var(--surface-strong));
   color: hsl(var(--ink));
 }

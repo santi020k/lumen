@@ -72,11 +72,11 @@ test('requires complete, resolved colors and finite radii in a shared reading th
   const changed = structuredClone(source)
   const readings = changed.$extensions['com.santi020k.lumen'].readingThemes
 
-  readings.field.radii.md = -1
+  readings.paper.radii.md = -1
 
-  assert.throws(() => resolveNamedThemes(changed, site, fonts), /Invalid field appearance/u)
+  assert.throws(() => resolveNamedThemes(changed, site, fonts), /Invalid paper appearance/u)
 
-  readings.unregistered = readings.field
+  readings.unregistered = readings.paper
 
   assert.throws(() => resolveNamedThemes(changed, site, fonts), /Unknown reading theme/u)
 })
@@ -92,6 +92,8 @@ test('resolves product-theme typography, shape, elevation, border and density fr
 
   assert.equal(themes.luminous.controlShape, 'pill')
 
+  assert.equal(themes.luminous.elevation, 'soft')
+
   assert.equal(themes.voltage.density, 'compact')
 
   assert.equal(themes.voltage.elevation, 'ring')
@@ -100,19 +102,7 @@ test('resolves product-theme typography, shape, elevation, border and density fr
 
   assert.equal(themes.signal.borderWidth, 1.5)
 
-  assert.deepEqual(themes.kinjar.typography, {
-    font: 'manrope',
-    family: 'Manrope',
-    file: 'Manrope.ttf',
-    headingWeight: 700,
-    headingTracking: -0.02
-  })
-
-  assert.equal(themes.kinjar.controlShape, 'pill')
-
-  assert.equal(themes.kinjar.elevation, 'soft')
-
-  for (const name of ['paper', 'field', 'clay', 'santi020k']) {
+  for (const name of ['paper', 'santi020k']) {
     for (const key of ['typography', 'controlShape', 'elevation', 'borderWidth', 'density'])
       assert.equal(Object.hasOwn(themes[name], key), false, `${name}.${key}`)
   }

@@ -5,7 +5,7 @@ final class AdvancedInputTests: XCTestCase {
     @MainActor
     func testPinnedHarborSheetRetainsDraftWhenAppAppearanceChanges() {
         let app = XCUIApplication()
-        app.launchArguments = ["--destination", "settings", "--theme", "field", "--dark"]
+        app.launchArguments = ["--destination", "settings", "--theme", "paper", "--dark"]
         app.launch()
         let open = app.buttons["Open Harbor note"]
         for _ in 0..<6 where !open.isHittable { app.swipeUp() }

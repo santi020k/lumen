@@ -1324,15 +1324,17 @@ describe('@santi020k/lumen-react', () => {
     expect(figmaFormat['data-ui-theme-export-format']).toBe('figma')
   })
 
-  it('keeps studio presets scoped and exposes controlled preset selection', () => {
-    const theme = withHookDispatcher(() => useThemeBuilder({ preset: 'studio', defaultScheme: 'dark', radiusScale: 2 }))
+  it('keeps presets scoped and exposes controlled preset selection', () => {
+    const theme = withHookDispatcher(() =>
+      useThemeBuilder({ preset: 'glass', defaultScheme: 'dark', radiusScale: 2, elevation: 'flat' })
+    )
 
-    expect(theme.preset).toBe('studio')
-    expect(theme.tokens.canvas).toBe('0 0% 7%')
-    // v6 corners are 6/10/12px, so the studio radius (0.6 × 10px) doubles to 0.75rem, as in core.
+    expect(theme.preset).toBe('glass')
+    expect(theme.tokens.canvas).toBe('240 12% 7%')
+    // v6 corners are 6/10/12px, so the glass radius (1.4 × 10px) doubles to 1.75rem, as in core.
     expect(theme.tokens['ui-radius']).toMatch(/^\d+(?:\.\d+)?rem$/u)
-    expect(Number.parseFloat(theme.tokens['ui-radius'] ?? '')).toBeCloseTo(0.75)
-    expect(theme.getPresetProps('studio')['aria-pressed']).toBe(true)
+    expect(Number.parseFloat(theme.tokens['ui-radius'] ?? '')).toBeCloseTo(1.75)
+    expect(theme.getPresetProps('glass')['aria-pressed']).toBe(true)
     expect(theme.getPresetProps('default')['aria-pressed']).toBe(false)
     expect(theme.outputProps.value).toContain('--ui-shadow-sm: none;')
   })

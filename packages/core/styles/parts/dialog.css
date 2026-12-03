@@ -452,9 +452,9 @@
   .ui-dialog {
     transition:
       opacity var(--ui-duration) var(--ui-ease),
-      transform var(--ui-duration-slow) var(--ui-ease-emphasized),
-      overlay var(--ui-duration-slow) var(--ui-ease) allow-discrete,
-      display var(--ui-duration-slow) var(--ui-ease) allow-discrete;
+      transform var(--ui-spring-standard-duration) var(--ui-spring-standard),
+      overlay var(--ui-spring-standard-duration) var(--ui-ease) allow-discrete,
+      display var(--ui-spring-standard-duration) var(--ui-ease) allow-discrete;
   }
 }
 
@@ -462,9 +462,9 @@
   .ui-alert-dialog {
     transition:
       opacity var(--ui-duration) var(--ui-ease),
-      transform var(--ui-duration-slow) var(--ui-ease-emphasized),
-      overlay var(--ui-duration-slow) var(--ui-ease) allow-discrete,
-      display var(--ui-duration-slow) var(--ui-ease) allow-discrete;
+      transform var(--ui-spring-standard-duration) var(--ui-spring-standard),
+      overlay var(--ui-spring-standard-duration) var(--ui-ease) allow-discrete,
+      display var(--ui-spring-standard-duration) var(--ui-ease) allow-discrete;
   }
 }
 
@@ -536,9 +536,9 @@
   .ui-drawer {
     transition:
       opacity var(--ui-duration) var(--ui-ease),
-      transform var(--ui-duration-slow) var(--ui-ease-emphasized),
-      overlay var(--ui-duration-slow) var(--ui-ease) allow-discrete,
-      display var(--ui-duration-slow) var(--ui-ease) allow-discrete;
+      transform var(--ui-spring-slow-duration) var(--ui-spring-slow),
+      overlay var(--ui-spring-slow-duration) var(--ui-ease) allow-discrete,
+      display var(--ui-spring-slow-duration) var(--ui-ease) allow-discrete;
   }
 }
 
@@ -562,9 +562,9 @@
   .ui-sheet {
     transition:
       opacity var(--ui-duration) var(--ui-ease),
-      transform var(--ui-duration-slow) var(--ui-ease-emphasized),
-      overlay var(--ui-duration-slow) var(--ui-ease) allow-discrete,
-      display var(--ui-duration-slow) var(--ui-ease) allow-discrete;
+      transform var(--ui-spring-slow-duration) var(--ui-spring-slow),
+      overlay var(--ui-spring-slow-duration) var(--ui-ease) allow-discrete,
+      display var(--ui-spring-slow-duration) var(--ui-ease) allow-discrete;
   }
 }
 

@@ -1,11 +1,13 @@
-import { lumenDurations, lumenEasings, lumenFontFamilies, lumenRadii } from './foundations.generated.js'
+import { lumenDurations, lumenEasings, lumenFontFamilies, lumenRadii, lumenSprings } from './foundations.generated.js'
 
 export {
   type LumenChartColor,
   type LumenColorScheme,
   type LumenSemanticColor,
+  type LumenSpringName,
   lumenChartColorTokens,
   lumenChartCssColorTokens,
+  lumenChartOklchColorTokens,
   lumenChartOpacities,
   lumenChartStrokeWidths,
   lumenColorMix,
@@ -23,9 +25,11 @@ export {
   lumenGraphicOpacities,
   lumenGraphicStrokeWidths,
   lumenIllustrationSizes,
+  lumenOklchColorTokens,
   lumenRadii,
   lumenShadows,
-  lumenSpacing
+  lumenSpacing,
+  lumenSprings
 } from './foundations.generated.js'
 
 export const lumenThemeAttribute = 'data-theme'
@@ -55,9 +59,9 @@ export const lumenRadius = {
 } as const
 
 export const lumenShadow = {
-  lg: '0 16px 40px -10px hsl(240 16% 12% / 0.2)',
-  md: '0 4px 12px -3px hsl(240 16% 12% / 0.14)',
-  sm: '0 1px 2px hsl(240 16% 12% / 0.05)'
+  lg: '0 2px 4px hsl(240 16% 12% / 0.04), 0 12px 24px -6px hsl(240 16% 12% / 0.08), 0 32px 64px -16px hsl(240 16% 12% / 0.2)',
+  md: '0 1px 2px hsl(240 16% 12% / 0.04), 0 4px 8px -2px hsl(240 16% 12% / 0.06), 0 12px 24px -6px hsl(240 16% 12% / 0.1)',
+  sm: '0 1px 2px hsl(240 16% 12% / 0.05), 0 1px 3px -1px hsl(240 16% 12% / 0.06)'
 } as const
 
 export const lumenFont = lumenFontFamilies.sans
@@ -73,7 +77,15 @@ export const lumenMotion = {
   ease: `cubic-bezier(${lumenEasings.standard.join(', ')})`,
   easeEmphasized: `cubic-bezier(${lumenEasings.emphasized.join(', ')})`,
   easeInOut: `cubic-bezier(${lumenEasings.inOut.join(', ')})`,
-  easeAccelerate: `cubic-bezier(${lumenEasings.accelerate.join(', ')})`
+  easeAccelerate: `cubic-bezier(${lumenEasings.accelerate.join(', ')})`,
+  springFast: lumenSprings.fast.easing,
+  springFastDuration: `${lumenSprings.fast.durationMs}ms`,
+  springStandard: lumenSprings.standard.easing,
+  springStandardDuration: `${lumenSprings.standard.durationMs}ms`,
+  springSlow: lumenSprings.slow.easing,
+  springSlowDuration: `${lumenSprings.slow.durationMs}ms`,
+  springBouncy: lumenSprings.bouncy.easing,
+  springBouncyDuration: `${lumenSprings.bouncy.durationMs}ms`
 } as const
 
 export const composeClassName = (...classes: (boolean | null | string | undefined)[]) =>

@@ -886,6 +886,22 @@ export {
   type LumenThemePackNativeTarget
 } from './theme-pack-native.js'
 export {
+  auditLumenPalette,
+  createLumenPalette,
+  exportLumenPaletteCss,
+  type LumenPalette,
+  type LumenPaletteActions,
+  type LumenPaletteAudit,
+  type LumenPaletteContrast,
+  type LumenPaletteSeeds,
+  type LumenPaletteStarter,
+  type LumenPaletteStarterName,
+  lumenPaletteStarters,
+  lumenPaletteToThemePack,
+  parseLumenPalette,
+  parseLumenPaletteSeeds
+} from './theme-palette.js'
+export {
   createLumenTimerController,
   createLumenTimerFormatter,
   createLumenTimerTicker,
@@ -923,7 +939,9 @@ export {
   composeClassName,
   type LumenColorScheme,
   type LumenSemanticColor,
+  type LumenSpringName,
   lumenChartCssColorTokens,
+  lumenChartOklchColorTokens,
   lumenColorTokens,
   lumenCssColorTokens,
   lumenDarkTheme,
@@ -941,10 +959,12 @@ export {
   lumenIllustrationSizes,
   lumenLightTheme,
   lumenMotion,
+  lumenOklchColorTokens,
   lumenRadii,
   lumenRadius,
   lumenShadow,
   lumenSpacing,
+  lumenSprings,
   lumenThemeAttribute
 } from './tokens.js'
 export {

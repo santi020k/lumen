@@ -100,13 +100,12 @@ export const checkAppearanceDelivery = async (browser, repo) => {
     'styles/components/code',
     'styles/components/stat'
   ])
-  const readingNames = ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 'kinjar', 'classic']
+  const readingNames = ['paper', 'luminous', 'voltage', 'signal', 'classic']
   const readings = Object.fromEntries(
     await Promise.all(readingNames.map(async name => [name, await css([`styles/themes/${name}`])]))
   )
-  const { paper, field, clay } = readings
+  const { paper } = readings
   const readingPattern = readingNames.join('|')
-  const studio = await css(['styles/themes/studio'])
   const glass = await css(['styles/effects/glass'])
   const branded = await css(['styles/themes/santi020k'])
   const full = await css(['styles'])
@@ -114,27 +113,27 @@ export const checkAppearanceDelivery = async (browser, repo) => {
 
   assert.doesNotMatch(
     base,
-    new RegExp(`data-lumen-preset="(?:studio|glass|${readingPattern})"|santi020k-dark|ui-card--glass|--glass-bg:`, 'u')
+    new RegExp(`data-lumen-preset="(?:glass|${readingPattern})"|santi020k-dark|ui-card--glass|--glass-bg:`, 'u')
   )
 
-  assert.doesNotMatch(base + studio + branded + glass, new RegExp(`--_(?:${readingPattern})-|@font-face`, 'u'))
+  assert.doesNotMatch(base + branded + glass, new RegExp(`--_(?:${readingPattern})-|@font-face`, 'u'))
 
   assertIsolatedReadings(readings)
 
-  assert.doesNotMatch(Object.values(readings).join('') + studio + branded, /backdrop-filter\s*:/u)
+  assert.doesNotMatch(Object.values(readings).join('') + branded, /backdrop-filter\s*:/u)
 
-  assert.doesNotMatch(glass, /data-lumen-preset="studio"|santi020k-(?:light|dark)/u)
+  assert.doesNotMatch(glass, new RegExp(`data-lumen-preset="(?:${readingPattern})"|santi020k-(?:light|dark)`, 'u'))
 
   const page = await browser.newPage({ reducedMotion: 'reduce' })
 
-  for (const styles of [full, base + studio + glass + branded]) {
+  for (const styles of [full, base + paper + glass + branded]) {
     for (const [theme, boundary, scheme] of [
       ['lumen-dark', 'data-theme="lumen-light"', 'light'],
       ['santi020k-dark', '', 'dark'],
       ['santi020k-mono-dark', '', 'dark'],
       ['lumen-light', 'data-lumen-scheme="dark"', 'dark']
     ]) {
-      for (const preset of ['default', 'studio', 'glass']) {
+      for (const preset of ['default', 'paper', 'glass']) {
         await page.setContent(
           `<html data-theme="${theme}"><style>${styles}</style><section ${boundary}><div data-lumen-preset="${preset}"></div></section></html>`
         )
@@ -187,15 +186,16 @@ export const checkAppearanceDelivery = async (browser, repo) => {
 
       assert.equal(plain.brand, scheme === 'light' ? '193 79% 26%' : '185 56% 72%')
 
-      assert.deepEqual(await read(base, theme, 'studio'), plain)
+      // An optional preset applies only when its stylesheet is installed, and a nested default resets it.
+      assert.deepEqual(await read(base, theme, 'paper'), plain)
 
-      const solidStudio = await read(base + studio, theme, 'studio')
+      const solidPaper = await read(base + paper, theme, 'paper')
 
-      assert.equal(solidStudio.brand, scheme === 'light' ? '0 0% 9%' : '0 0% 96%')
+      assert.equal(solidPaper.brand, scheme === 'light' ? '354 43% 34%' : '8 58% 74%')
 
-      assert.equal(solidStudio.filter, 'none')
+      assert.equal(solidPaper.filter, 'none')
 
-      assert.equal(solidStudio.nestedBrand, '193 79% 26%')
+      assert.equal(solidPaper.nestedBrand, '193 79% 26%')
 
       const brandTheme = `santi020k-${scheme}`
       const brandOnly = await read(base + branded, brandTheme, '')
@@ -259,12 +259,9 @@ export const checkAppearanceDelivery = async (browser, repo) => {
       for (const [activeTheme, preset, extra] of [
         [theme, '', ''],
         ...readingNames.map(name => [theme, name, readings[name]]),
-        [theme, 'studio', studio],
         [theme, 'glass', ''],
         [brandTheme, '', branded],
         [brandTheme, 'paper', branded + paper],
-        [brandTheme, 'field', branded + field],
-        [brandTheme, 'clay', branded + clay],
         [`santi020k-mono-${scheme}`, '', branded]
       ]) {
         const reference = await read(full, activeTheme, preset)

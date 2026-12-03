@@ -2,22 +2,23 @@ package com.santi020k.lumen.playground.compose
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,60 +28,50 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.unit.dp
+import com.santi020k.lumen.LocalLumenTheme
 import com.santi020k.lumen.LumenAdaptiveNavigationScaffold
 import com.santi020k.lumen.LumenAlert
 import com.santi020k.lumen.LumenAlertDialog
 import com.santi020k.lumen.LumenAlertVariant
 import com.santi020k.lumen.LumenBadge
 import com.santi020k.lumen.LumenBadgeTone
+import com.santi020k.lumen.LumenBannerVariant
 import com.santi020k.lumen.LumenBarChart
 import com.santi020k.lumen.LumenButton
-import com.santi020k.lumen.LumenButtonGroup
 import com.santi020k.lumen.LumenButtonIntent
+import com.santi020k.lumen.LumenButtonTone
 import com.santi020k.lumen.LumenCard
-import com.santi020k.lumen.LumenCardVariant
 import com.santi020k.lumen.LumenChartDatum
 import com.santi020k.lumen.LumenChartSeries
 import com.santi020k.lumen.LumenChartTone
 import com.santi020k.lumen.LumenChartX
 import com.santi020k.lumen.LumenCheckbox
-import com.santi020k.lumen.LumenChip
+import com.santi020k.lumen.LumenColors
 import com.santi020k.lumen.LumenDivider
 import com.santi020k.lumen.LumenEmptyState
-import com.santi020k.lumen.LumenGraphic
-import com.santi020k.lumen.LumenGraphicSize
-import com.santi020k.lumen.LumenGraphicTone
-import com.santi020k.lumen.LumenGraphicVariant
-import com.santi020k.lumen.LumenIcon
 import com.santi020k.lumen.LumenIconName
 import com.santi020k.lumen.LumenIllustration
 import com.santi020k.lumen.LumenIllustrationSize
 import com.santi020k.lumen.LumenIllustrationVariant
-import com.santi020k.lumen.LumenListRow
 import com.santi020k.lumen.LumenMetricTone
+import com.santi020k.lumen.LumenNamedThemes
 import com.santi020k.lumen.LumenNavigationItem
 import com.santi020k.lumen.LumenPicker
 import com.santi020k.lumen.LumenPickerOption
-import com.santi020k.lumen.LumenProgress
-import com.santi020k.lumen.LumenSectionHeader
+import com.santi020k.lumen.LumenRadius
 import com.santi020k.lumen.LumenSegmentedControl
 import com.santi020k.lumen.LumenSelectionOption
-import com.santi020k.lumen.LocalLumenTheme
-import com.santi020k.lumen.LumenColors
-import com.santi020k.lumen.LumenNamedThemes
 import com.santi020k.lumen.LumenSheet
-import com.santi020k.lumen.LumenThemeScope
-import com.santi020k.lumen.LumenSettingsRow
 import com.santi020k.lumen.LumenSkeleton
 import com.santi020k.lumen.LumenSkeletonShape
-import com.santi020k.lumen.LumenStat
+import com.santi020k.lumen.LumenSpacing
 import com.santi020k.lumen.LumenStatusBar
 import com.santi020k.lumen.LumenSurface
 import com.santi020k.lumen.LumenSurfacePadding
-import com.santi020k.lumen.LumenSurfaceRadius
 import com.santi020k.lumen.LumenSurfaceTone
 import com.santi020k.lumen.LumenTabs
 import com.santi020k.lumen.LumenText
@@ -88,6 +79,7 @@ import com.santi020k.lumen.LumenTextField
 import com.santi020k.lumen.LumenTextTone
 import com.santi020k.lumen.LumenTextVariant
 import com.santi020k.lumen.LumenTextarea
+import com.santi020k.lumen.LumenThemeScope
 import com.santi020k.lumen.LumenToast
 import com.santi020k.lumen.LumenToggle
 
@@ -101,10 +93,19 @@ internal enum class PlaygroundDestination {
 
     companion object {
         fun fromLaunchValue(value: String): PlaygroundDestination =
-            entries.firstOrNull { it.name.equals(value, ignoreCase = true) } ?: Home
+            entries.firstOrNull { it.name.equals(value.trim(), ignoreCase = true) } ?: Home
     }
 }
-private enum class ExamplePattern(val label: String) { Release("Release"), Health("Health"), Profile("Profile"), Workspace("Workspace"), ListDetail("List/detail"), Motion("Motion") }
+
+internal enum class ExamplePattern(val label: String) {
+    Release("Release"),
+    Health("Health"),
+    Profile("Profile"),
+    Workspace("Workspace"),
+    ListDetail("List/detail"),
+    Motion("Motion")
+}
+
 private enum class ExampleState { Loading, Empty, Error, Success }
 private enum class PlaygroundLocale(val label: String) { English("English"), Spanish("Español") }
 
@@ -117,31 +118,54 @@ internal fun LumenReferenceApplication(
     scheme: PlaygroundScheme,
     onSchemeChange: (PlaygroundScheme) -> Unit,
     catalog: List<CatalogCategorySummary>,
-    components: @Composable () -> Unit
+    components: @Composable (category: String?) -> Unit
 ) {
     var destination by rememberSaveable(initialDestination) { mutableStateOf(initialDestination) }
+    var componentsCategory by rememberSaveable { mutableStateOf<String?>(null) }
+    var examplePattern by rememberSaveable { mutableStateOf(ExamplePattern.Release) }
     val navigationItems = remember {
         listOf(
-            LumenNavigationItem(PlaygroundDestination.Home, "Home", Icons.Default.Home),
-            LumenNavigationItem(PlaygroundDestination.Examples, "Examples", Icons.Default.Add),
-            LumenNavigationItem(PlaygroundDestination.Components, "Components", Icons.Default.Search),
-            LumenNavigationItem(PlaygroundDestination.Settings, "Settings", Icons.Default.Settings)
+            LumenNavigationItem(PlaygroundDestination.Home, "Home", Icons.Outlined.Home, Icons.Filled.Home),
+            LumenNavigationItem(PlaygroundDestination.Examples, "Examples", Icons.Outlined.Star, Icons.Filled.Star),
+            LumenNavigationItem(
+                PlaygroundDestination.Components,
+                "Components",
+                Icons.AutoMirrored.Outlined.List,
+                Icons.AutoMirrored.Filled.List
+            ),
+            LumenNavigationItem(
+                PlaygroundDestination.Settings,
+                "Settings",
+                Icons.Outlined.Settings,
+                Icons.Filled.Settings
+            )
         )
     }
     LumenAdaptiveNavigationScaffold(
         items = navigationItems,
         selectedValue = destination,
-        onValueChange = { destination = it },
+        onValueChange = { selected ->
+            if (selected == PlaygroundDestination.Components) componentsCategory = null
+            destination = selected
+        },
         onReselect = {}
     ) {
         when (destination) {
             PlaygroundDestination.Home -> HomeScreen(
-                catalog,
-                onOpenExamples = { destination = PlaygroundDestination.Examples },
-                onOpenComponents = { destination = PlaygroundDestination.Components }
+                catalog = catalog,
+                themePreset = themePreset,
+                onThemePresetChange = onThemePresetChange,
+                onOpenComponents = { category ->
+                    componentsCategory = category
+                    destination = PlaygroundDestination.Components
+                },
+                onOpenExample = { pattern ->
+                    examplePattern = pattern
+                    destination = PlaygroundDestination.Examples
+                }
             )
-            PlaygroundDestination.Examples -> ExamplesScreen(catalog)
-            PlaygroundDestination.Components -> components()
+            PlaygroundDestination.Examples -> ExamplesScreen(catalog, examplePattern) { examplePattern = it }
+            PlaygroundDestination.Components -> components(componentsCategory)
             PlaygroundDestination.Settings -> SettingsScreen(
                 darkTheme,
                 themePreset,
@@ -154,182 +178,11 @@ internal fun LumenReferenceApplication(
 }
 
 @Composable
-private fun ResponsiveScreen(content: LazyListScope.(wide: Boolean) -> Unit) {
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val wide = maxWidth >= 720.dp
-        LumenSurface(
-            modifier = Modifier.fillMaxSize().statusBarsPadding(),
-            tone = LumenSurfaceTone.Canvas,
-            padding = LumenSurfacePadding.None,
-            radius = LumenSurfaceRadius.None
-        ) {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(if (wide) 28.dp else 16.dp),
-                verticalArrangement = Arrangement.spacedBy(if (wide) 20.dp else 14.dp)
-            ) { content(wide) }
-        }
-    }
-}
-
-@Composable
-private fun DestinationHeader(eyebrow: String, title: String, description: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        LumenGraphic(
-            modifier = Modifier.size(60.dp),
-            size = LumenGraphicSize.Sm,
-            tone = LumenGraphicTone.Brand,
-            variant = LumenGraphicVariant.Orbit,
-            label = "$title destination"
-        ) { LumenIcon(LumenIconName.Sparkles, contentDescription = null) }
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                // The title yields width so a long title wraps between words instead of the badge.
-                LumenText(title, modifier = Modifier.weight(1f, fill = false), variant = LumenTextVariant.Title)
-                LumenBadge(eyebrow, tone = LumenBadgeTone.Accent)
-            }
-            LumenText(description, variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
-        }
-    }
-}
-
-@Composable
-private fun HomeScreen(
+private fun ExamplesScreen(
     catalog: List<CatalogCategorySummary>,
-    onOpenExamples: () -> Unit,
-    onOpenComponents: () -> Unit
+    pattern: ExamplePattern,
+    onPatternChange: (ExamplePattern) -> Unit
 ) {
-    val componentCount = catalog.sumOf { it.componentCount }
-    ResponsiveScreen { wide ->
-        item {
-            DestinationHeader(
-                "Compose",
-                "Release workspace",
-                "Review the current Lumen Android catalog and its product patterns."
-            )
-        }
-        item {
-            LumenSurface(
-                modifier = Modifier.fillMaxWidth(),
-                tone = LumenSurfaceTone.Muted,
-                padding = LumenSurfacePadding.Lg
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    LumenGraphic(
-                        modifier = Modifier.size(if (wide) 128.dp else 88.dp),
-                        size = if (wide) LumenGraphicSize.Md else LumenGraphicSize.Sm,
-                        tone = LumenGraphicTone.Accent,
-                        variant = LumenGraphicVariant.Grid,
-                        label = "Lumen Android release workspace"
-                    ) { LumenIcon(LumenIconName.Check, contentDescription = null) }
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            LumenBadge("Local", tone = LumenBadgeTone.Success)
-                            LumenBadge("No data collection", tone = LumenBadgeTone.Neutral)
-                        }
-                        LumenText("Native catalog ready for review", variant = LumenTextVariant.Label)
-                        LumenText(
-                            "$componentCount public components across ${catalog.size} focused categories.",
-                            variant = LumenTextVariant.Caption,
-                            tone = LumenTextTone.Muted
-                        )
-                        LumenButtonGroup {
-                            LumenButton(onClick = onOpenComponents) { Text("Review catalog") }
-                            LumenButton(onClick = onOpenExamples, intent = LumenButtonIntent.Secondary) {
-                                Text("Open patterns")
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        item {
-            if (wide) {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                    ReleaseReadiness(componentCount, catalog.size, Modifier.weight(1.15f))
-                    FeaturedWorkflows(onOpenExamples, Modifier.weight(0.85f))
-                }
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    ReleaseReadiness(componentCount, catalog.size, Modifier.fillMaxWidth())
-                    FeaturedWorkflows(onOpenExamples, Modifier.fillMaxWidth())
-                }
-            }
-        }
-        item {
-            LumenStatusBar(
-                message = "Adaptive phone and tablet navigation · offline reference data",
-                tone = LumenMetricTone.Success
-            )
-        }
-    }
-}
-
-@Composable
-private fun ReleaseReadiness(componentCount: Int, categoryCount: Int, modifier: Modifier) {
-    LumenCard(modifier = modifier, variant = LumenCardVariant.Accent) {
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            LumenSectionHeader(title = "Release readiness", subtitle = "Current checked-in Android catalog")
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                LumenStat(
-                    label = "Components",
-                    value = componentCount.toString(),
-                    detail = "Public catalog",
-                    tone = LumenMetricTone.Accent,
-                    modifier = Modifier.weight(1f)
-                )
-                LumenStat(
-                    label = "Categories",
-                    value = categoryCount.toString(),
-                    detail = "Discovery groups",
-                    tone = LumenMetricTone.Brand,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-            LumenProgress(value = 100f, label = "Primary destination coverage")
-            LumenStatusBar(message = "Build and lint verified locally", tone = LumenMetricTone.Success)
-        }
-    }
-}
-
-@Composable
-private fun FeaturedWorkflows(onOpenExamples: () -> Unit, modifier: Modifier) {
-    LumenSurface(modifier = modifier, tone = LumenSurfaceTone.Muted, padding = LumenSurfacePadding.Lg) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            LumenSectionHeader(title = "Featured workflows", subtitle = "Composed patterns to exercise")
-            WorkflowRow(LumenIconName.Check, "Release readiness", "Validation, review, and confirmation")
-            LumenDivider()
-            WorkflowRow(LumenIconName.Sparkles, "Catalog health", "Truthful category distribution")
-            LumenDivider()
-            WorkflowRow(LumenIconName.Settings, "Profile setup", "Forms, choices, and saved feedback")
-            LumenButton(onClick = onOpenExamples, intent = LumenButtonIntent.Secondary) {
-                Text("Explore workflows")
-            }
-        }
-    }
-}
-
-@Composable
-private fun WorkflowRow(icon: LumenIconName, title: String, description: String) {
-    LumenListRow(leading = { LumenIcon(icon, contentDescription = null) }) {
-        Column {
-            LumenText(title, variant = LumenTextVariant.Label)
-            LumenText(description, variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
-        }
-    }
-}
-
-@Composable
-private fun ExamplesScreen(catalog: List<CatalogCategorySummary>) {
-    var pattern by rememberSaveable { mutableStateOf(ExamplePattern.Release) }
     var projectName by remember { mutableStateOf("Lumen Android") }
     var accessibilityReview by remember { mutableStateOf(true) }
     var releaseState by remember { mutableStateOf(ExampleState.Success) }
@@ -342,25 +195,28 @@ private fun ExamplesScreen(catalog: List<CatalogCategorySummary>) {
     var showSavedToast by remember { mutableStateOf(false) }
 
     if (pattern == ExamplePattern.ListDetail) {
-        Column(Modifier.fillMaxSize()) {
-            LumenButton(onClick = { pattern = ExamplePattern.Release }, intent = LumenButtonIntent.Quiet) { LumenText("Back to examples") }
+        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+            LumenButton(
+                onClick = { onPatternChange(ExamplePattern.Release) },
+                modifier = Modifier.padding(horizontal = LumenSpacing.Md),
+                intent = LumenButtonIntent.Quiet
+            ) { LumenText("Back to examples") }
             Box(Modifier.weight(1f)) { AdaptiveListDetailExample() }
         }
         return
     }
 
     if (pattern == ExamplePattern.Workspace) {
-        WorkspaceExample(onBack = { pattern = ExamplePattern.Release })
+        WorkspaceExample(onBack = { onPatternChange(ExamplePattern.Release) })
         return
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        ResponsiveScreen { wide ->
+        PlaygroundPage { layout ->
             item {
-                DestinationHeader(
-                    "6 patterns",
+                PlaygroundPageHeader(
                     "Examples",
-                    "Switch tasks, change state, and inspect complete product compositions."
+                    "Product patterns with real state, validation and feedback."
                 )
             }
             item {
@@ -368,40 +224,42 @@ private fun ExamplesScreen(catalog: List<CatalogCategorySummary>) {
                     label = "Example pattern",
                     options = ExamplePattern.entries.map { LumenSelectionOption(it.name, it.label) },
                     value = pattern.name,
-                    onValueChange = { pattern = ExamplePattern.valueOf(it) }
+                    onValueChange = { onPatternChange(ExamplePattern.valueOf(it)) }
                 ) {
-                    when (pattern) {
-                    ExamplePattern.Release -> ReleasePattern(
-                        wide,
-                        projectName,
-                        { projectName = it },
-                        accessibilityReview,
-                        { accessibilityReview = it },
-                        releaseState,
-                        { releaseState = it },
-                        releaseLoading,
-                        { releaseLoading = true },
-                        {
-                            releaseLoading = false
-                            releaseState = ExampleState.Success
-                        },
-                        { showResetDialog = true }
-                    )
-                    ExamplePattern.Workspace, ExamplePattern.ListDetail -> Unit
-                    ExamplePattern.Motion -> MotionExample()
-                    ExamplePattern.Health -> HealthPattern(catalog, releaseState) { releaseState = it }
-                    ExamplePattern.Profile -> ProfilePattern(
-                        wide,
-                        profileName,
-                        { profileName = it },
-                        profileEmail,
-                        { profileEmail = it },
-                        role,
-                        { role = it },
-                        updatesEnabled,
-                        { updatesEnabled = it },
-                        { showSavedToast = true }
-                    )
+                    Box(modifier = Modifier.padding(top = LumenSpacing.Md)) {
+                        when (pattern) {
+                            ExamplePattern.Release -> ReleasePattern(
+                                layout.wide,
+                                projectName,
+                                { projectName = it },
+                                accessibilityReview,
+                                { accessibilityReview = it },
+                                releaseState,
+                                { releaseState = it },
+                                releaseLoading,
+                                { releaseLoading = true },
+                                {
+                                    releaseLoading = false
+                                    releaseState = ExampleState.Success
+                                },
+                                { showResetDialog = true }
+                            )
+                            ExamplePattern.Workspace, ExamplePattern.ListDetail -> Unit
+                            ExamplePattern.Motion -> MotionExample()
+                            ExamplePattern.Health -> HealthPattern(layout.wide, catalog, releaseState) { releaseState = it }
+                            ExamplePattern.Profile -> ProfilePattern(
+                                layout.wide,
+                                profileName,
+                                { profileName = it },
+                                profileEmail,
+                                { profileEmail = it },
+                                role,
+                                { role = it },
+                                updatesEnabled,
+                                { updatesEnabled = it },
+                                { showSavedToast = true }
+                            )
+                        }
                     }
                 }
             }
@@ -409,9 +267,9 @@ private fun ExamplesScreen(catalog: List<CatalogCategorySummary>) {
         if (showSavedToast) {
             LumenToast(
                 title = "Profile saved",
-                modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp),
+                modifier = Modifier.align(Alignment.BottomCenter).padding(LumenSpacing.Lg),
                 description = "Local example preferences were updated.",
-                variant = com.santi020k.lumen.LumenBannerVariant.Success,
+                variant = LumenBannerVariant.Success,
                 onDismiss = { showSavedToast = false }
             )
         }
@@ -433,6 +291,22 @@ private fun ExamplesScreen(catalog: List<CatalogCategorySummary>) {
     )
 }
 
+/** Places two pattern regions side by side on wide windows and stacked on phones. */
+@Composable
+private fun PatternColumns(wide: Boolean, first: @Composable () -> Unit, second: @Composable () -> Unit) {
+    if (wide) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+            Box(modifier = Modifier.weight(1f)) { first() }
+            Box(modifier = Modifier.weight(1f)) { second() }
+        }
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
+            first()
+            second()
+        }
+    }
+}
+
 @Composable
 private fun ReleasePattern(
     wide: Boolean,
@@ -447,78 +321,95 @@ private fun ReleasePattern(
     onComplete: () -> Unit,
     onReset: () -> Unit
 ) {
-    val editor: @Composable () -> Unit = {
-        LumenCard(modifier = Modifier.fillMaxWidth()) {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                LumenSectionHeader(title = "Release checklist", subtitle = "Prepare a local Android review")
-                LumenTextField(
-                    value = projectName,
-                    onValueChange = onProjectNameChange,
-                    label = "Release name",
-                    error = projectName.isBlank(),
-                    errorMessage = if (projectName.isBlank()) "Enter a release name." else null,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                LumenCheckbox(
-                    label = "Accessibility review complete",
-                    description = "Labels, focus, contrast, large text, and TalkBack were considered.",
-                    checked = accessibilityReview,
-                    onCheckedChange = onAccessibilityReviewChange
-                )
-                LumenButtonGroup {
-                    LumenButton(
-                        onClick = onPrepare,
-                        loading = loading,
-                        enabled = projectName.isNotBlank() && accessibilityReview
-                    ) { Text("Prepare") }
-                    if (loading) {
-                        LumenButton(onClick = onComplete, intent = LumenButtonIntent.Secondary) {
-                            Text("Complete check")
-                        }
-                    } else {
-                        LumenButton(onClick = {}, enabled = false, intent = LumenButtonIntent.Secondary) {
-                            Text("Publish unavailable")
+    PatternColumns(
+        wide,
+        first = {
+            PlaygroundOpenSection(title = "Release checklist", subtitle = "Prepare a local Android review") {
+                LumenCard(modifier = Modifier.fillMaxWidth(), padding = LumenSurfacePadding.Lg) {
+                    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Lg)) {
+                        LumenTextField(
+                            value = projectName,
+                            onValueChange = onProjectNameChange,
+                            label = "Release name",
+                            error = projectName.isBlank(),
+                            errorMessage = if (projectName.isBlank()) "Enter a release name." else null,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        LumenCheckbox(
+                            label = "Accessibility review complete",
+                            description = "Labels, focus, contrast, large text, and TalkBack were considered.",
+                            checked = accessibilityReview,
+                            onCheckedChange = onAccessibilityReviewChange
+                        )
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
+                            verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
+                        ) {
+                            LumenButton(
+                                onClick = onPrepare,
+                                loading = loading,
+                                enabled = projectName.isNotBlank() && accessibilityReview
+                            ) { Text("Prepare") }
+                            if (loading) {
+                                LumenButton(onClick = onComplete, intent = LumenButtonIntent.Secondary) {
+                                    Text("Complete check")
+                                }
+                            } else {
+                                LumenButton(onClick = {}, enabled = false, intent = LumenButtonIntent.Secondary) {
+                                    Text("Publish unavailable")
+                                }
+                            }
                         }
                     }
                 }
             }
-        }
-    }
-    val preview: @Composable () -> Unit = {
-        LumenSurface(
-            modifier = Modifier.fillMaxWidth(),
-            tone = LumenSurfaceTone.Muted,
-            padding = LumenSurfacePadding.Lg
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                LumenSectionHeader(title = "State preview", subtitle = "Interactive release outcomes")
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    ExampleState.entries.forEach { option ->
-                        LumenChip(option.name, selected = state == option, onClick = { onStateChange(option) })
+        },
+        second = {
+            PlaygroundOpenSection(
+                title = "State preview",
+                subtitle = "Interactive release outcomes",
+                actions = {
+                    LumenButton(onClick = onReset, intent = LumenButtonIntent.Quiet, tone = LumenButtonTone.Danger) {
+                        Text("Reset example")
                     }
                 }
-                ExampleStateContent(state, onStateChange)
-                LumenButton(onClick = onReset, intent = LumenButtonIntent.Danger) { Text("Reset example") }
+            ) {
+                LumenSurface(
+                    modifier = Modifier.fillMaxWidth(),
+                    tone = LumenSurfaceTone.Muted,
+                    padding = LumenSurfacePadding.Lg
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Lg)) {
+                        ExampleStateControl("Release state", state, onStateChange)
+                        ExampleStateContent(state, onStateChange)
+                    }
+                }
             }
         }
-    }
-    if (wide) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            Column(modifier = Modifier.weight(1f)) { editor() }
-            Column(modifier = Modifier.weight(1f)) { preview() }
-        }
-    } else {
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) { editor(); preview() }
-    }
+    )
+}
+
+@Composable
+private fun ExampleStateControl(label: String, state: ExampleState, onStateChange: (ExampleState) -> Unit) {
+    LumenSegmentedControl(
+        label = label,
+        options = ExampleState.entries.map { LumenSelectionOption(it.name, it.name) },
+        value = state.name,
+        onValueChange = { onStateChange(ExampleState.valueOf(it)) },
+        showLabel = false
+    )
 }
 
 @Composable
 private fun ExampleStateContent(state: ExampleState, onStateChange: (ExampleState) -> Unit) {
     when (state) {
-        ExampleState.Loading -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        ExampleState.Loading -> Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 LumenSkeleton(width = 40.dp, height = 40.dp, shape = LumenSkeletonShape.Circle)
-                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
                     LumenSkeleton(width = 170.dp, height = 14.dp, label = "Loading release review")
                     LumenSkeleton(width = 110.dp, height = 10.dp)
                 }
@@ -541,9 +432,9 @@ private fun ExampleStateContent(state: ExampleState, onStateChange: (ExampleStat
                 LumenButton(onClick = { onStateChange(ExampleState.Success) }) { Text("Add example note") }
             }
         )
-        ExampleState.Error -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            LumenAlert(variant = LumenAlertVariant.Destructive) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        ExampleState.Error -> Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
+            LumenAlert(modifier = Modifier.fillMaxWidth(), variant = LumenAlertVariant.Destructive) {
+                Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
                     LumenText("Review blocked", variant = LumenTextVariant.Label, tone = LumenTextTone.Danger)
                     LumenText("Accessibility evidence is missing.", tone = LumenTextTone.Soft)
                 }
@@ -552,8 +443,8 @@ private fun ExampleStateContent(state: ExampleState, onStateChange: (ExampleStat
                 Text("Restore reviewed state")
             }
         }
-        ExampleState.Success -> LumenAlert(variant = LumenAlertVariant.Success) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        ExampleState.Success -> LumenAlert(modifier = Modifier.fillMaxWidth(), variant = LumenAlertVariant.Success) {
+            Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
                 LumenText("Ready for review", variant = LumenTextVariant.Label, tone = LumenTextTone.Success)
                 LumenText("The local checklist is complete.", tone = LumenTextTone.Soft)
             }
@@ -563,11 +454,13 @@ private fun ExampleStateContent(state: ExampleState, onStateChange: (ExampleStat
 
 @Composable
 private fun HealthPattern(
+    wide: Boolean,
     catalog: List<CatalogCategorySummary>,
     state: ExampleState,
     onStateChange: (ExampleState) -> Unit
 ) {
     val largestCategories = catalog.sortedByDescending { it.componentCount }.take(6)
+    val largest = largestCategories.firstOrNull()
     val series = remember(catalog) {
         LumenChartSeries(
             id = "catalog",
@@ -578,48 +471,57 @@ private fun HealthPattern(
             }
         )
     }
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            LumenStat(
-                label = "Components",
-                value = catalog.sumOf { it.componentCount }.toString(),
-                detail = "Current public catalog",
-                tone = LumenMetricTone.Accent,
-                modifier = Modifier.weight(1f)
+    val componentCount = catalog.sumOf { it.componentCount }
+    Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
+        PlaygroundMetricStrip(
+            listOfNotNull(
+                PlaygroundMetric("Components", "$componentCount components in the public catalog") {
+                    LumenText(componentCount.toString(), variant = LumenTextVariant.Title)
+                },
+                PlaygroundMetric("Categories", "${catalog.size} search categories") {
+                    LumenText(catalog.size.toString(), variant = LumenTextVariant.Title)
+                },
+                largest?.let { category ->
+                    PlaygroundMetric(
+                        "Largest: ${category.name}",
+                        "${category.name} is the largest category with ${category.componentCount} components"
+                    ) {
+                        LumenText(category.componentCount.toString(), variant = LumenTextVariant.Title)
+                    }
+                }
             )
-            LumenStat(
-                label = "Categories",
-                value = catalog.size.toString(),
-                detail = "Search filters",
-                tone = LumenMetricTone.Success,
-                modifier = Modifier.weight(1f)
-            )
-        }
-        LumenCard(modifier = Modifier.fillMaxWidth()) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                LumenSectionHeader(
+        )
+        PatternColumns(
+            wide,
+            first = {
+                PlaygroundOpenSection(
                     title = "Catalog distribution",
                     subtitle = "Largest six categories by checked-in component count"
-                )
-                LumenBarChart(
-                    series = listOf(series),
-                    label = "Component counts for the six largest Android catalog categories",
-                    showData = false
-                )
+                ) {
+                    LumenCard(modifier = Modifier.fillMaxWidth(), padding = LumenSurfacePadding.Lg) {
+                        LumenBarChart(
+                            series = listOf(series),
+                            label = "Component counts for the six largest Android catalog categories",
+                            showData = false
+                        )
+                    }
+                }
+            },
+            second = {
+                PlaygroundOpenSection(title = "Health state", subtitle = "Change the operational outcome") {
+                    LumenSurface(
+                        modifier = Modifier.fillMaxWidth(),
+                        tone = LumenSurfaceTone.Muted,
+                        padding = LumenSurfacePadding.Lg
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Lg)) {
+                            ExampleStateControl("Catalog health state", state, onStateChange)
+                            ExampleStateContent(state, onStateChange)
+                        }
+                    }
+                }
             }
-        }
-        LumenSurface(tone = LumenSurfaceTone.Muted, padding = LumenSurfacePadding.Lg) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                LumenSectionHeader(title = "Health state", subtitle = "Change the operational outcome")
-                LumenSegmentedControl(
-                    label = "Catalog health state",
-                    options = ExampleState.entries.map { LumenSelectionOption(it.name, it.name) },
-                    value = state.name,
-                    onValueChange = { onStateChange(ExampleState.valueOf(it)) }
-                )
-                ExampleStateContent(state, onStateChange)
-            }
-        }
+        )
     }
 }
 
@@ -636,67 +538,64 @@ private fun ProfilePattern(
     onUpdatesEnabledChange: (Boolean) -> Unit,
     onSave: () -> Unit
 ) {
-    val fields: @Composable () -> Unit = {
-        LumenCard(modifier = Modifier.fillMaxWidth()) {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                LumenSectionHeader(title = "Reference profile", subtitle = "A compact onboarding composition")
-                LumenTextField(
-                    value = name,
-                    onValueChange = onNameChange,
-                    label = "Display name",
-                    error = name.isBlank(),
-                    errorMessage = if (name.isBlank()) "Enter a display name." else null,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                LumenTextField(
-                    value = email,
-                    onValueChange = onEmailChange,
-                    label = "Email",
-                    error = !email.contains("@"),
-                    errorMessage = if (!email.contains("@")) "Enter a valid email address." else null,
-                    modifier = Modifier.fillMaxWidth()
-                )
+    PatternColumns(
+        wide,
+        first = {
+            PlaygroundOpenSection(title = "Reference profile", subtitle = "A compact onboarding composition") {
+                LumenCard(modifier = Modifier.fillMaxWidth(), padding = LumenSurfacePadding.Lg) {
+                    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Lg)) {
+                        LumenTextField(
+                            value = name,
+                            onValueChange = onNameChange,
+                            label = "Display name",
+                            error = name.isBlank(),
+                            errorMessage = if (name.isBlank()) "Enter a display name." else null,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        LumenTextField(
+                            value = email,
+                            onValueChange = onEmailChange,
+                            label = "Email",
+                            error = !email.contains("@"),
+                            errorMessage = if (!email.contains("@")) "Enter a valid email address." else null,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
             }
-        }
-    }
-    val preferences: @Composable () -> Unit = {
-        LumenSurface(
-            modifier = Modifier.fillMaxWidth(),
-            tone = LumenSurfaceTone.Muted,
-            padding = LumenSurfacePadding.Lg
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                LumenSectionHeader(title = "Preferences", subtitle = "Role and local example updates")
-                LumenSegmentedControl(
-                    label = "Primary role",
-                    options = listOf(
-                        LumenSelectionOption("designer", "Design"),
-                        LumenSelectionOption("developer", "Develop"),
-                        LumenSelectionOption("reviewer", "Review")
-                    ),
-                    value = role,
-                    onValueChange = onRoleChange
-                )
-                LumenToggle(
-                    label = "Show release update examples",
-                    description = "This changes local demonstration state only.",
-                    checked = updatesEnabled,
-                    onCheckedChange = onUpdatesEnabledChange
-                )
-                LumenButton(onClick = onSave, enabled = name.isNotBlank() && email.contains("@")) {
-                    Text("Save profile")
+        },
+        second = {
+            PlaygroundOpenSection(title = "Preferences", subtitle = "Role and local example updates") {
+                LumenSurface(
+                    modifier = Modifier.fillMaxWidth(),
+                    tone = LumenSurfaceTone.Muted,
+                    padding = LumenSurfacePadding.Lg
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Lg)) {
+                        LumenSegmentedControl(
+                            label = "Primary role",
+                            options = listOf(
+                                LumenSelectionOption("designer", "Design"),
+                                LumenSelectionOption("developer", "Develop"),
+                                LumenSelectionOption("reviewer", "Review")
+                            ),
+                            value = role,
+                            onValueChange = onRoleChange
+                        )
+                        LumenToggle(
+                            label = "Show release update examples",
+                            description = "This changes local demonstration state only.",
+                            checked = updatesEnabled,
+                            onCheckedChange = onUpdatesEnabledChange
+                        )
+                        LumenButton(onClick = onSave, enabled = name.isNotBlank() && email.contains("@")) {
+                            Text("Save profile")
+                        }
+                    }
                 }
             }
         }
-    }
-    if (wide) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            Column(modifier = Modifier.weight(1f)) { fields() }
-            Column(modifier = Modifier.weight(1f)) { preferences() }
-        }
-    } else {
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) { fields(); preferences() }
-    }
+    )
 }
 
 @Composable
@@ -711,142 +610,70 @@ private fun SettingsScreen(
     var showHints by remember { mutableStateOf(true) }
     var status by remember { mutableStateOf("Preferences are local to this session") }
     val uriHandler = LocalUriHandler.current
-    ResponsiveScreen { wide ->
-        item {
-            DestinationHeader("Local", "Settings", "Preview theme, accessibility context, and application details.")
+    val appearance: @Composable () -> Unit = {
+        AppearanceSettings(
+            darkTheme,
+            themePreset,
+            reduceMotion,
+            onThemePresetChange,
+            scheme,
+            onSchemeChange,
+            onMotionChange = {
+                reduceMotion = it
+                status = if (it) "Decorative motion reduced" else "Standard motion restored"
+            },
+            onStatus = { status = it }
+        )
+    }
+    val accessibility: @Composable () -> Unit = {
+        AccessibilitySettings(showHints) {
+            showHints = it
+            status = if (it) "Accessibility guidance shown" else "Guidance hidden"
         }
+    }
+    PlaygroundPage { layout ->
         item {
-            if (wide) {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        AppearanceSettings(
-                            darkTheme,
-                            themePreset,
-                            reduceMotion,
-                            onThemePresetChange,
-                            scheme,
-                            onSchemeChange,
-                            onMotionChange = {
-                                reduceMotion = it
-                                status = if (it) "Decorative motion reduced" else "Standard motion restored"
-                            },
-                            onStatus = { status = it }
-                        )
-                    }
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        AccessibilitySettings(showHints) {
-                            showHints = it
-                            status = if (it) "Accessibility guidance shown" else "Guidance hidden"
-                        }
-                    }
-                }
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    AppearanceSettings(
-                        darkTheme,
-                        themePreset,
-                        reduceMotion,
-                        onThemePresetChange,
-                        scheme,
-                        onSchemeChange,
-                        onMotionChange = {
-                            reduceMotion = it
-                            status = if (it) "Decorative motion reduced" else "Standard motion restored"
-                        },
-                        onStatus = { status = it }
-                    )
-                    AccessibilitySettings(showHints) {
-                        showHints = it
-                        status = if (it) "Accessibility guidance shown" else "Guidance hidden"
-                    }
-                    RuntimeLocalizationSettings()
-                    ApplicationSettings()
-                    ResourceSettings(uriHandler)
-                }
-            }
+            PlaygroundPageHeader(
+                "Settings",
+                "Theme, accessibility and app details. Preferences stay on this device."
+            )
         }
-        if (wide) {
-            item { RuntimeLocalizationSettings() }
+        if (layout.wide) {
             item {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                    Column(modifier = Modifier.weight(1f)) { ApplicationSettings() }
-                    Column(modifier = Modifier.weight(1f)) { ResourceSettings(uriHandler) }
-                }
-            }
-        }
-        item { LumenStatusBar(message = status, tone = LumenMetricTone.Accent) }
-    }
-}
-
-@Composable
-private fun ThemePreview(
-    darkTheme: Boolean,
-    themePreset: PlaygroundThemePreset,
-    onThemePresetChange: (PlaygroundThemePreset) -> Unit,
-    scheme: PlaygroundScheme,
-    onSchemeChange: (PlaygroundScheme) -> Unit,
-    onStatus: (String) -> Unit
-) {
-    LumenSurface(
-        modifier = Modifier.fillMaxWidth(),
-        tone = LumenSurfaceTone.Muted,
-        padding = LumenSurfacePadding.Lg
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                LumenGraphic(
-                    modifier = Modifier.size(64.dp),
-                    size = LumenGraphicSize.Sm,
-                    tone = if (darkTheme) LumenGraphicTone.Accent else LumenGraphicTone.Brand,
-                    variant = LumenGraphicVariant.Glow,
-                    label = if (darkTheme) "Dark theme preview" else "Light theme preview"
-                ) { LumenIcon(LumenIconName.Sparkles, contentDescription = null) }
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    LumenText(
-                        "${themePreset.label} · ${if (darkTheme) "Dark" else "Light"}",
-                        variant = LumenTextVariant.Label
-                    )
-                    LumenText(
-                        "Canvas, surface, ink, and brand roles update together.",
-                        variant = LumenTextVariant.Caption,
-                        tone = LumenTextTone.Muted
-                    )
-                }
-            }
-            LumenPicker(
-                label = "Theme",
-                value = themePreset.name,
-                options = PlaygroundThemePreset.entries.map { preset ->
-                    LumenPickerOption(preset.name, preset.label)
-                },
-                onValueChange = { value ->
-                    PlaygroundThemePreset.entries.firstOrNull { it.name == value }?.let { preset ->
-                        onThemePresetChange(preset)
-                        onStatus("${preset.label} theme applied")
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+                    Box(modifier = Modifier.weight(1f)) { appearance() }
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(28.dp)) {
+                        accessibility()
+                        RuntimeLocalizationSettings()
                     }
                 }
+            }
+            item {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+                    Box(modifier = Modifier.weight(1f)) { ApplicationSettings() }
+                    Box(modifier = Modifier.weight(1f)) { ResourceSettings(uriHandler) }
+                }
+            }
+        } else {
+            item { appearance() }
+            item { accessibility() }
+            item { RuntimeLocalizationSettings() }
+            item { ApplicationSettings() }
+            item { ResourceSettings(uriHandler) }
+        }
+        item {
+            LumenStatusBar(
+                message = status,
+                modifier = Modifier.clip(RoundedCornerShape(LumenRadius.Md)),
+                tone = LumenMetricTone.Accent
             )
-            LumenPicker(
-                label = "Color scheme",
-                value = scheme,
-                options = PlaygroundScheme.entries.map { LumenPickerOption(it, it.name) },
-                onValueChange = onSchemeChange
-            )
-            HarborPreview(scheme, onSchemeChange)
         }
     }
 }
 
-private val harborTheme = LumenNamedThemes.Field.copy(
-    light = LumenNamedThemes.Field.light.copy(accent = LumenColors.Light.brand),
-    dark = LumenNamedThemes.Field.dark.copy(accent = LumenColors.Dark.brand)
+private val harborTheme = LumenNamedThemes.Paper.copy(
+    light = LumenNamedThemes.Paper.light.copy(accent = LumenColors.Light.brand),
+    dark = LumenNamedThemes.Paper.dark.copy(accent = LumenColors.Dark.brand)
 )
 
 @Composable
@@ -855,6 +682,14 @@ private fun HarborPreview(scheme: PlaygroundScheme, onSchemeChange: (PlaygroundS
     var showSheet by rememberSaveable { mutableStateOf(false) }
     var draft by rememberSaveable { mutableStateOf("") }
 
+    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
+        LumenText("Scoped theme", variant = LumenTextVariant.Label)
+        LumenText(
+            "The Harbor note keeps its own Field palette inside any app theme.",
+            variant = LumenTextVariant.Caption,
+            tone = LumenTextTone.Muted
+        )
+    }
     LumenToggle(
         label = "Match note to app appearance", checked = followPlayground,
         onCheckedChange = { followPlayground = it }
@@ -867,12 +702,12 @@ private fun HarborPreview(scheme: PlaygroundScheme, onSchemeChange: (PlaygroundS
             title = "Harbor note",
             actions = { LumenButton(onClick = { showSheet = false }) { LumenText("Done") } }
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
                 LumenBadge(if (LocalLumenTheme.current.isDark) "Harbor Dark" else "Harbor Light", tone = LumenBadgeTone.Accent)
                 LumenTextField(draft, { draft = it }, label = "Draft")
                 LumenPicker(
                     label = "App appearance", value = scheme,
-                    options = PlaygroundScheme.entries.map { LumenPickerOption(it, it.name) },
+                    options = PlaygroundScheme.entries.map { LumenPickerOption(it, it.label) },
                     onValueChange = onSchemeChange
                 )
             }
@@ -891,10 +726,47 @@ private fun AppearanceSettings(
     onMotionChange: (Boolean) -> Unit,
     onStatus: (String) -> Unit
 ) {
-    SettingsGroup("Appearance", "Motion and platform preferences") {
-        ThemePreview(darkTheme, themePreset, onThemePresetChange, scheme, onSchemeChange, onStatus)
+    SettingsGroup("Appearance", "Theme, color scheme and motion") {
+        PlaygroundGroupBlock {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                LumenText("Theme", modifier = Modifier.weight(1f), variant = LumenTextVariant.Label)
+                LumenText(
+                    "${themePreset.label} · ${if (darkTheme) "Dark" else "Light"}",
+                    variant = LumenTextVariant.Caption,
+                    tone = LumenTextTone.Muted
+                )
+            }
+            ThemeSwatchGrid(
+                selected = themePreset,
+                onSelect = { preset ->
+                    onThemePresetChange(preset)
+                    onStatus("${preset.label} theme applied")
+                },
+                maxColumns = 4
+            )
+            LumenText(themePreset.description, variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
+        }
         LumenDivider()
-        LumenSettingsRow(title = "Reduce decorative motion", description = "Keep transitions quiet and functional") {
+        PlaygroundGroupBlock {
+            LumenSegmentedControl(
+                label = "Color scheme",
+                options = PlaygroundScheme.pickerOrder.map { LumenSelectionOption(it.name, it.label) },
+                value = scheme.name,
+                onValueChange = { value ->
+                    val selected = PlaygroundScheme.valueOf(value)
+                    onSchemeChange(selected)
+                    onStatus("${selected.label} color scheme applied")
+                }
+            )
+        }
+        LumenDivider()
+        PlaygroundGroupBlock { HarborPreview(scheme, onSchemeChange) }
+        LumenDivider()
+        PlaygroundGroupRow("Reduce decorative motion", "Keep transitions quiet and functional") {
             LumenToggle(
                 label = "Reduce decorative motion",
                 checked = reduceMotion,
@@ -903,7 +775,7 @@ private fun AppearanceSettings(
             )
         }
         LumenDivider()
-        LumenSettingsRow(title = "Text and display size", description = "Managed by Android settings") {
+        PlaygroundGroupRow("Text and display size", "Managed by Android settings") {
             LumenBadge("System", tone = LumenBadgeTone.Neutral)
         }
     }
@@ -912,7 +784,7 @@ private fun AppearanceSettings(
 @Composable
 private fun AccessibilitySettings(showHints: Boolean, onHintsChange: (Boolean) -> Unit) {
     SettingsGroup("Accessibility", "TalkBack, contrast, focus, and scaling") {
-        LumenSettingsRow(title = "Review guidance", description = "Show inclusive design reminders") {
+        PlaygroundGroupRow("Review guidance", "Show inclusive design reminders") {
             LumenToggle(
                 label = "Accessibility guidance",
                 checked = showHints,
@@ -920,16 +792,16 @@ private fun AccessibilitySettings(showHints: Boolean, onHintsChange: (Boolean) -
                 onCheckedChange = onHintsChange
             )
         }
-        LumenDivider()
         if (showHints) {
-            LumenAlert {
-                LumenText(
-                    "TalkBack and scaling follow Android system settings; controls retain labeled touch targets.",
-                    tone = LumenTextTone.Soft
-                )
+            LumenDivider()
+            PlaygroundGroupBlock {
+                LumenAlert(modifier = Modifier.fillMaxWidth()) {
+                    LumenText(
+                        "TalkBack and scaling follow Android system settings; controls retain labeled touch targets.",
+                        tone = LumenTextTone.Soft
+                    )
+                }
             }
-        } else {
-            LumenStatusBar(message = "Accessibility guidance hidden")
         }
     }
 }
@@ -947,38 +819,40 @@ private fun RuntimeLocalizationSettings() {
     }
 
     SettingsGroup("Runtime localization", "Switch application-owned English and Spanish copy") {
-        LumenSegmentedControl(
-            label = "Language",
-            options = PlaygroundLocale.entries.map { LumenSelectionOption(it.name, it.label) },
-            value = locale.name,
-            onValueChange = { value ->
-                locale = PlaygroundLocale.valueOf(value)
-                validated = false
+        PlaygroundGroupBlock {
+            LumenSegmentedControl(
+                label = "Language",
+                options = PlaygroundLocale.entries.map { LumenSelectionOption(it.name, it.label) },
+                value = locale.name,
+                onValueChange = { value ->
+                    locale = PlaygroundLocale.valueOf(value)
+                    validated = false
+                }
+            )
+            LumenTextarea(
+                value = releaseNote,
+                onValueChange = {
+                    releaseNote = it
+                    validated = false
+                },
+                label = if (spanish) "Nota de la versión" else "Release note",
+                description = if (spanish) {
+                    "Describe qué cambió para tus usuarios."
+                } else {
+                    "Describe what changed for your users."
+                },
+                errorMessage = errorMessage
+            )
+            LumenButton(onClick = { validated = true }, intent = LumenButtonIntent.Secondary) {
+                Text(if (spanish) "Validar nota" else "Validate note")
             }
-        )
-        LumenTextarea(
-            value = releaseNote,
-            onValueChange = {
-                releaseNote = it
-                validated = false
-            },
-            label = if (spanish) "Nota de la versión" else "Release note",
-            description = if (spanish) {
-                "Describe qué cambió para tus usuarios."
-            } else {
-                "Describe what changed for your users."
-            },
-            errorMessage = errorMessage
-        )
-        LumenButton(onClick = { validated = true }) {
-            Text(if (spanish) "Validar nota" else "Validate note")
-        }
-        if (validated && errorMessage == null) {
-            LumenAlert(variant = LumenAlertVariant.Success) {
-                LumenText(
-                    if (spanish) "La nota de la versión está lista." else "The release note is ready.",
-                    tone = LumenTextTone.Success
-                )
+            if (validated && errorMessage == null) {
+                LumenAlert(modifier = Modifier.fillMaxWidth(), variant = LumenAlertVariant.Success) {
+                    LumenText(
+                        if (spanish) "La nota de la versión está lista." else "The release note is ready.",
+                        tone = LumenTextTone.Success
+                    )
+                }
             }
         }
     }
@@ -987,15 +861,15 @@ private fun RuntimeLocalizationSettings() {
 @Composable
 private fun ApplicationSettings() {
     SettingsGroup("App and platform", "Platform, build, and privacy") {
-        LumenSettingsRow(title = "Platform", description = "Android · Jetpack Compose") {
+        PlaygroundGroupRow("Platform", "Android · Jetpack Compose", LumenIconName.Smartphone) {
             LumenBadge("Native", tone = LumenBadgeTone.Success)
         }
         LumenDivider()
-        LumenSettingsRow(title = "Version", description = BuildConfig.VERSION_NAME) {
+        PlaygroundGroupRow("Version", BuildConfig.VERSION_NAME, LumenIconName.Package) {
             LumenBadge("${BuildConfig.VERSION_CODE}", tone = LumenBadgeTone.Neutral)
         }
         LumenDivider()
-        LumenSettingsRow(title = "Data collection", description = "No account, analytics, or remote storage") {
+        PlaygroundGroupRow("Data collection", "No account, analytics, or remote storage", LumenIconName.ShieldCheck) {
             LumenBadge("None", tone = LumenBadgeTone.Success)
         }
     }
@@ -1004,27 +878,32 @@ private fun ApplicationSettings() {
 @Composable
 private fun ResourceSettings(uriHandler: UriHandler) {
     SettingsGroup("Privacy and resources", "Documentation, privacy, and support") {
-        ResourceButton("Android documentation") { uriHandler.openUri("https://lumen.santi020k.com/docs/android") }
-        ResourceButton("Privacy") { uriHandler.openUri("https://lumen.santi020k.com/privacy") }
-        ResourceButton("Feedback & support") { uriHandler.openUri("https://lumen.santi020k.com/support") }
-        ResourceButton("santi020k") { uriHandler.openUri("https://santi020k.com") }
-    }
-}
-
-@Composable
-private fun SettingsGroup(title: String, description: String, content: @Composable () -> Unit) {
-    LumenCard(modifier = Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
-            LumenSectionHeader(title = title, subtitle = description)
-            LumenDivider()
-            content()
+        ResourceRow("Android documentation", "lumen.santi020k.com/docs/android", LumenIconName.BookOpen) {
+            uriHandler.openUri("https://lumen.santi020k.com/docs/android")
+        }
+        LumenDivider()
+        ResourceRow("Privacy", "No data leaves this device", LumenIconName.ShieldCheck) {
+            uriHandler.openUri("https://lumen.santi020k.com/privacy")
+        }
+        LumenDivider()
+        ResourceRow("Feedback & support", "Questions, ideas and bug reports", LumenIconName.LifeBuoy) {
+            uriHandler.openUri("https://lumen.santi020k.com/support")
+        }
+        LumenDivider()
+        ResourceRow("santi020k", "Made by Santiago Molina", LumenIconName.Globe) {
+            uriHandler.openUri("https://santi020k.com")
         }
     }
 }
 
 @Composable
-private fun ResourceButton(label: String, onClick: () -> Unit) {
-    LumenButton(onClick = onClick, intent = LumenButtonIntent.Secondary, modifier = Modifier.fillMaxWidth()) {
-        Text(label)
+private fun SettingsGroup(title: String, description: String, content: @Composable () -> Unit) {
+    PlaygroundOpenSection(title = title, subtitle = description) {
+        PlaygroundGroup { content() }
     }
+}
+
+@Composable
+private fun ResourceRow(title: String, description: String, icon: LumenIconName, onClick: () -> Unit) {
+    PlaygroundLinkRow(title = title, description = description, icon = icon, onClick = onClick, external = true)
 }

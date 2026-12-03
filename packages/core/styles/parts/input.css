@@ -601,8 +601,8 @@
   .ui-select__list {
     transition:
       opacity var(--ui-duration-fast) var(--ui-ease),
-      transform var(--ui-duration) var(--ui-ease-emphasized),
-      display var(--ui-duration) var(--ui-ease) allow-discrete;
+      transform var(--ui-spring-fast-duration) var(--ui-spring-fast),
+      display var(--ui-spring-fast-duration) var(--ui-ease) allow-discrete;
   }
 }
 

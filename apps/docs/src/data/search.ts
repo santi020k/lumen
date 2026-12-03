@@ -289,6 +289,16 @@ const recipeItems: DocsSearchItem[] = [
     type: 'Recipe'
   },
   {
+    category: 'Themes',
+    description: 'Generate light and dark colors from a brand seed and apply them on top of any preset.',
+    href: '/docs/palettes',
+    keywords: normalizeKeywords(
+      'palette generator brand seed accent neutral monochrome ink createLumenPalette exportLumenPaletteCss data-lumen-palette starters field clay kinjar studio'
+    ),
+    title: 'Palette generator',
+    type: 'Recipe'
+  },
+  {
     category: 'Brand',
     description: 'Meet Lu and reuse the idle, thinking, and celebration animations in your projects.',
     href: '/docs/lu',

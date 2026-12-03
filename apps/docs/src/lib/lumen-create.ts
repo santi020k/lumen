@@ -28,7 +28,7 @@ const updateAppearance = (root: HTMLElement, config: LumenCreateConfig): void =>
 
   preview.dataset.lumenScheme = config.scheme
 
-  preview.dataset.lumenPreset = ['paper', 'field', 'studio', 'glass'].includes(config.theme) ? config.theme : 'default'
+  preview.dataset.lumenPreset = ['paper', 'glass'].includes(config.theme) ? config.theme : 'default'
 
   if (config.theme === 'custom') {
     const tokens = createThemeFromHue(config.hue, { accentHue: config.accentHue, scheme: config.scheme })

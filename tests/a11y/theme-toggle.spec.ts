@@ -62,14 +62,10 @@ test('header theme gallery supports keyboard selection, dismissal, persistence a
 })
 
 const palettes = [
-  { label: 'Studio', light: '0 0% 100%', dark: '0 0% 7%' },
   { label: 'Paper', light: '41 45% 92%', dark: '24 15% 10%' },
-  { label: 'Field', light: '104 18% 90%', dark: '152 18% 9%' },
-  { label: 'Clay', light: '45 23% 96%', dark: '26 14% 9%' },
   { label: 'Luminous', light: '210 33% 98%', dark: '224 40% 6%' },
   { label: 'Voltage', light: '220 14% 97%', dark: '228 12% 5%' },
   { label: 'Signal', light: '40 50% 97%', dark: '24 14% 7%' },
-  { label: 'KinJar', light: '40 33% 97%', dark: '196 28% 7%' },
   { label: 'Lumen Classic', light: '45 24% 95%', dark: '190 14% 8%' },
   { label: 'Glass', light: '240 20% 98%', dark: '240 12% 7%' },
   { label: 'Harbor', light: '186 30% 97%', dark: '195 34% 9%' },
@@ -82,7 +78,7 @@ for (const { label, light, dark } of palettes) {
   test(`${label} applies its palette in both modes and restores it on reload`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
     await page.addInitScript(() => {
-      if (!localStorage.getItem('lumen-theme')) localStorage.setItem('lumen-theme', 'field-light')
+      if (!localStorage.getItem('lumen-theme')) localStorage.setItem('lumen-theme', 'paper-light')
     })
     await page.goto('/community')
     const root = page.locator('html')
@@ -104,12 +100,12 @@ for (const { label, light, dark } of palettes) {
 
 test('a stored preset applies before enhancement and survives client navigation', async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('lumen-theme', 'field-dark')
+    localStorage.setItem('lumen-theme', 'paper-dark')
   })
   await page.route('**/*.js', route => route.abort())
   await page.goto('/community')
   const root = page.locator('html')
-  await expect(root).toHaveCSS('--canvas', '152 18% 9%')
+  await expect(root).toHaveCSS('--canvas', '24 15% 10%')
   await expect(root).toHaveClass(/dark/)
 
   await page.unroute('**/*.js')
@@ -119,8 +115,20 @@ test('a stored preset applies before enhancement and survives client navigation'
     .getByRole('link', { name: 'Guides', exact: true })
     .click()
   await expect(page).toHaveURL(/\/guides$/)
-  await expectCurrentTheme(page, 'Field')
-  await expect(root).toHaveCSS('--canvas', '152 18% 9%')
+  await expectCurrentTheme(page, 'Paper')
+  await expect(root).toHaveCSS('--canvas', '24 15% 10%')
+})
+
+test('a stored retired theme falls back to the system Lumen scheme', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' })
+  await page.addInitScript(() => {
+    localStorage.setItem('lumen-theme', 'studio-light')
+  })
+  await page.goto('/community')
+  const root = page.locator('html')
+  await expect(root).toHaveAttribute('data-theme', 'lumen-dark')
+  await expect(root).not.toHaveAttribute('data-lumen-preset')
+  await expectCurrentTheme(page, 'Lumen')
 })
 
 for (const themeName of ['lumen-light', 'lumen-dark', 'santi020k-light', 'santi020k-dark']) {

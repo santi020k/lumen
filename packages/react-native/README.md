@@ -178,8 +178,8 @@ const productTheme: LumenTheme = {
 Surfaces follow the v6 web defaults. Themes without a named depth treatment use the token shadow
 scale for their scheme, exported as `lumenShadows`: cards, neutral alerts, primary buttons and
 resting fields use the small level, toasts the large level, and menus, alert dialogs and sheets
-layer the small and large levels. Muted cards and tone alerts stay flat. A preset whose elevation
-is zero, such as Studio, stays flat. Default cards draw a border mixed from the line toward the
+layer the small and large levels. Muted cards and tone alerts stay flat. A custom theme whose elevation
+is zero stays flat. Default cards draw a border mixed from the line toward the
 surface; named themes with their own depth keep the full line.
 
 Tone alerts, toasts, banners and badges mix the tone into the surface and line instead of
@@ -558,9 +558,8 @@ VoiceOver and TalkBack evidence.
 
 ## Appearance presets
 
-Import optional themes individually. Paper gives titles a system serif and tighter corners.
-Field rounds controls, Clay pairs cream surfaces with terracotta actions for product screens, and
-santi020k uses ink on primary buttons and violet accents. Import Clay from `/themes/clay`.
+Import optional themes individually. Paper gives titles a system serif and tighter corners, and
+santi020k uses ink on primary buttons and violet accents.
 The public theme value also works with `createLumenTheme(scheme, { definition: paperTheme })`.
 
 ```tsx
@@ -580,7 +579,7 @@ const harbor = {
 </LumenProvider>
 ```
 
-Use `themes/field` and `themes/santi020k` for the named `fieldTheme` and `santi020kTheme` exports.
+Use `themes/santi020k` for the named `santi020kTheme` export.
 A scope without a scheme follows its parent's resolved scheme. Render sheets inside their initiating
 scope. Themes resolve from Lumen foundations for the selected scheme. Application overrides passed
 to `createLumenTheme` take precedence over the definition. A complete `theme` on the provider takes
@@ -610,10 +609,10 @@ a deep teal brand, a 10pt base radius and Montserrat with 700 headings. Classic 
 rounded controls, token depth and comfortable density. Register its bundled Montserrat font as
 described below, or set `typography: null` to keep system fonts.
 
-### Luminous, Voltage, Signal and KinJar
+### Luminous, Voltage and Signal
 
-Import `luminousTheme`, `voltageTheme`, `signalTheme` and `kinjarTheme` from `/themes/luminous`,
-`/themes/voltage`, `/themes/signal` and `/themes/kinjar`. Each one also carries typography, control shape, depth, outline width and
+Import `luminousTheme`, `voltageTheme` and `signalTheme` from `/themes/luminous`, `/themes/voltage`
+and `/themes/signal`. Each one also carries typography, control shape, depth, outline width and
 density:
 
 | Theme    | Font                              | Actions                        | Depth                       | Density     |
@@ -621,7 +620,6 @@ density:
 | Luminous | Manrope, 700 headings             | Pill buttons                   | Soft shadows                | Comfortable |
 | Voltage  | Inter, 600 headings               | Rounded                        | Hairline rings              | Compact     |
 | Signal   | Bricolage Grotesque, 800 headings | Outlined with an offset shadow | Hard offset, 1.5pt outlines | Comfortable |
-| KinJar   | Manrope, 700 headings             | Pill buttons                   | Soft shadows                | Comfortable |
 
 `LumenText`, `LumenButton`, `LumenIconButton`, `LumenTextField`, `LumenBadge` and `LumenCard` apply
 these treatments. Heading tracking is stored in em and multiplied by the rendered size. Depth uses the
@@ -688,7 +686,22 @@ In a bare iOS app, add the files from `node_modules/@santi020k/lumen-react-nativ
 app target and list them under `UIAppFonts` in `Info.plist`. Their family names already match
 `family`. The React Native CLI has no asset linking for dependency packages.
 
-Start with `createLumenTheme(scheme, { preset: 'studio' })` or `<LumenProvider preset="studio">`. Theme options support custom numeric scales and semantic colors. See [appearance presets](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md) for the opaque material fallback.
+Start with `createLumenTheme(scheme, { preset: 'glass' })` or `<LumenProvider preset="glass">`. Theme options support custom numeric scales and semantic colors. See [appearance presets](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md) for the opaque material fallback.
+
+### Retired Field, Clay, KinJar and Studio
+
+Lumen 6 removes the Field, Clay and KinJar themes, their `/themes/field`, `/themes/clay` and
+`/themes/kinjar` entry points, and the `studio` preset. The palette generator in
+`@santi020k/lumen-core` replaces them. `lumenPaletteStarters` holds `field`, `clay`, `kinjar` and
+`studio` entries, which are starting points based on the retired themes. Pass an entry's `seeds` to
+`createLumenPalette(seeds)` for light and dark color tokens. Pass the result to `lumenPaletteToThemePack(name, palette)`,
+then call `exportLumenThemePackNative(pack, 'react-native')` to write a theme source file for your
+app.
+
+- Field and Clay: generate a pack from the matching starter.
+- KinJar: use `luminousTheme` for Manrope, pill actions and soft depth, with a palette pack
+  generated from the `kinjar` starter.
+- Studio: keep the default preset and apply a pack generated from the `studio` starter.
 
 ## Data visualization
 

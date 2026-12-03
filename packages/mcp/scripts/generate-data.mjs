@@ -2047,7 +2047,7 @@ const main = async () => {
   const tokens = {
     presets: {
       attribute: 'data-lumen-preset',
-      names: ['default', 'studio', 'glass'],
+      names: ['default', 'glass'],
       schemeAttribute: 'data-lumen-scheme',
       materialPolicy: 'explicit-surfaces'
     },

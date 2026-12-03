@@ -8,12 +8,9 @@
 @layer theme, base, lumen.tokens, lumen.base, components, lumen.components, lumen.glass, utilities;
 @import "./styles/world-map.css";
 @import "./styles/themes/paper.css";
-@import "./styles/themes/field.css";
-@import "./styles/themes/clay.css";
 @import "./styles/themes/luminous.css";
 @import "./styles/themes/voltage.css";
 @import "./styles/themes/signal.css";
-@import "./styles/themes/kinjar.css";
 @import "./styles/themes/classic.css";
 
 /* The default face is self-hosted; it loads only when an interface uses it. */
@@ -104,9 +101,12 @@
     --ui-radius: 0.625rem;
     --ui-radius-sm: 0.375rem;
     --ui-radius-lg: 0.75rem;
-    --ui-shadow-sm: 0 1px 2px hsl(240 16% 12% / 0.05);
-    --ui-shadow-md: 0 4px 12px -3px hsl(240 16% 12% / 0.14);
-    --ui-shadow-lg: 0 16px 40px -10px hsl(240 16% 12% / 0.2);
+    --ui-shadow-sm: 0 1px 2px hsl(240 16% 12% / 0.05), 0 1px 3px -1px hsl(240 16% 12% / 0.06);
+    --ui-shadow-md:
+      0 1px 2px hsl(240 16% 12% / 0.04), 0 4px 8px -2px hsl(240 16% 12% / 0.06), 0 12px 24px -6px hsl(240 16% 12% / 0.1);
+    --ui-shadow-lg:
+      0 2px 4px hsl(240 16% 12% / 0.04), 0 12px 24px -6px hsl(240 16% 12% / 0.08),
+      0 32px 64px -16px hsl(240 16% 12% / 0.2);
     --glass-bg: 0 0% 100% / 0.55;
     --glass-bg-subtle: 0 0% 100% / 0.38;
     --glass-bg-strong: 0 0% 100% / 0.72;
@@ -175,9 +175,11 @@
     --chart-tooltip-background: var(--ink);
     --chart-tooltip-foreground: var(--canvas);
     --ui-on-danger: var(--canvas);
-    --ui-shadow-sm: 0 1px 2px hsl(0 0% 0% / 0.24);
-    --ui-shadow-md: 0 4px 14px -3px hsl(0 0% 0% / 0.36);
-    --ui-shadow-lg: 0 18px 44px -10px hsl(0 0% 0% / 0.48);
+    --ui-shadow-sm: 0 1px 2px hsl(0 0% 0% / 0.32), inset 0 1px 0 hsl(0 0% 100% / 0.04);
+    --ui-shadow-md:
+      0 2px 4px hsl(0 0% 0% / 0.2), 0 8px 20px -4px hsl(0 0% 0% / 0.4), inset 0 1px 0 hsl(0 0% 100% / 0.05);
+    --ui-shadow-lg:
+      0 4px 8px hsl(0 0% 0% / 0.24), 0 24px 56px -12px hsl(0 0% 0% / 0.56), inset 0 1px 0 hsl(0 0% 100% / 0.06);
     --glass-bg: 224 20% 13% / 0.78;
     --glass-bg-subtle: 224 20% 13% / 0.64;
     --glass-bg-strong: 224 20% 13% / 0.9;
@@ -1027,7 +1029,7 @@
     transition:
       border-color var(--ui-duration-fast) var(--ui-ease),
       box-shadow var(--ui-duration) var(--ui-ease),
-      transform var(--ui-duration) var(--ui-ease);
+      transform var(--ui-spring-standard-duration) var(--ui-spring-standard);
   }
 
   /* Elevation signals available interaction; reading surfaces stay still. */
@@ -1262,6 +1264,7 @@
     --ui-button-min-height: var(--ui-density-control-height, var(--_ui-control-height, 2.5rem));
     --ui-button-padding: var(--ui-density-button-padding, 0.5rem 1rem);
     --ui-button-radius: var(--ui-radius-sm);
+    --ui-button-edge: inset 0 1px 0 hsl(0 0% 100% / 0.14), inset 0 -1px 0 hsl(0 0% 0% / 0.16);
 
     position: relative;
     display: inline-flex;
@@ -1284,7 +1287,7 @@
       border-color var(--ui-duration-fast) var(--ui-ease),
       box-shadow var(--ui-duration-fast) var(--ui-ease),
       color var(--ui-duration-fast) var(--ui-ease),
-      transform var(--ui-duration-fast) var(--ui-ease);
+      transform var(--ui-spring-fast-duration) var(--ui-spring-fast);
     user-select: none;
   }
 
@@ -1322,7 +1325,7 @@
         .ui-button--loading,
         .ui-button--link
       ):active {
-      transform: scale(0.985);
+      transform: scale(0.975);
     }
   }
 
@@ -1361,12 +1364,24 @@
     background: hsl(var(--brand-solid));
     border-color: hsl(var(--brand-solid));
     color: hsl(var(--on-brand));
-    box-shadow: var(--ui-shadow-sm);
+    box-shadow: var(--ui-button-edge), var(--ui-shadow-sm);
   }
 
+  /* Keep contrast-fitted fills unchanged; elevation provides hover and pressed feedback. */
   .ui-button--default:hover,
   .ui-button--primary:hover {
-    box-shadow: var(--ui-shadow-md);
+    background: hsl(var(--brand-solid));
+    box-shadow: var(--ui-button-edge), var(--ui-shadow-md);
+  }
+
+  :is(.ui-button--default, .ui-button--primary, .ui-button--destructive):not(
+    :disabled,
+    [aria-disabled="true"],
+    [aria-busy="true"],
+    .ui-button--disabled,
+    .ui-button--loading
+  ):active {
+    box-shadow: inset 0 1px 2px hsl(0 0% 0% / 0.24);
   }
 
   .ui-button--secondary {
@@ -1404,11 +1419,12 @@
     background: hsl(var(--danger));
     border-color: hsl(var(--danger));
     color: hsl(var(--on-danger));
+    box-shadow: var(--ui-button-edge), var(--ui-shadow-sm);
   }
 
   .ui-button--destructive:hover {
-    background: color-mix(in srgb, hsl(var(--danger)) 88%, hsl(var(--ink)));
-    border-color: color-mix(in srgb, hsl(var(--danger)) 88%, hsl(var(--ink)));
+    background: color-mix(in oklch, hsl(var(--danger)) 88%, hsl(var(--ink)));
+    border-color: color-mix(in oklch, hsl(var(--danger)) 88%, hsl(var(--ink)));
   }
 
   .ui-button--link {
@@ -4992,8 +5008,8 @@
     background: hsl(var(--surface-strong));
     cursor: pointer;
     transition:
-      background-color 160ms ease,
-      border-color 160ms ease;
+      background-color var(--ui-duration) var(--ui-ease),
+      border-color var(--ui-duration) var(--ui-ease);
     vertical-align: -0.25em;
   }
 
@@ -5005,9 +5021,11 @@
     height: 1rem;
     border-radius: 999px;
     background: hsl(var(--surface));
-    box-shadow: 0 1px 3px hsl(222 47% 11% / 0.22);
+    box-shadow:
+      0 1px 2px hsl(240 16% 12% / 0.2),
+      0 2px 6px -1px hsl(240 16% 12% / 0.18);
     content: "";
-    transition: transform 160ms ease;
+    transition: transform var(--ui-spring-bouncy-duration) var(--ui-spring-bouncy);
   }
 
   .ui-switch:checked {
@@ -13332,9 +13350,9 @@
   .ui-alert-dialog {
     transition:
       opacity var(--ui-duration) var(--ui-ease),
-      transform var(--ui-duration-slow) var(--ui-ease-emphasized),
-      overlay var(--ui-duration-slow) var(--ui-ease) allow-discrete,
-      display var(--ui-duration-slow) var(--ui-ease) allow-discrete;
+      transform var(--ui-spring-standard-duration) var(--ui-spring-standard),
+      overlay var(--ui-spring-standard-duration) var(--ui-ease) allow-discrete,
+      display var(--ui-spring-standard-duration) var(--ui-ease) allow-discrete;
   }
 
   .ui-dialog:not([open]),
@@ -13376,9 +13394,9 @@
   .ui-drawer {
     transition:
       opacity var(--ui-duration) var(--ui-ease),
-      transform var(--ui-duration-slow) var(--ui-ease-emphasized),
-      overlay var(--ui-duration-slow) var(--ui-ease) allow-discrete,
-      display var(--ui-duration-slow) var(--ui-ease) allow-discrete;
+      transform var(--ui-spring-slow-duration) var(--ui-spring-slow),
+      overlay var(--ui-spring-slow-duration) var(--ui-ease) allow-discrete,
+      display var(--ui-spring-slow-duration) var(--ui-ease) allow-discrete;
   }
 
   .ui-drawer:not([open]) {
@@ -13396,9 +13414,9 @@
   .ui-sheet {
     transition:
       opacity var(--ui-duration) var(--ui-ease),
-      transform var(--ui-duration-slow) var(--ui-ease-emphasized),
-      overlay var(--ui-duration-slow) var(--ui-ease) allow-discrete,
-      display var(--ui-duration-slow) var(--ui-ease) allow-discrete;
+      transform var(--ui-spring-slow-duration) var(--ui-spring-slow),
+      overlay var(--ui-spring-slow-duration) var(--ui-ease) allow-discrete,
+      display var(--ui-spring-slow-duration) var(--ui-ease) allow-discrete;
   }
 
   .ui-sheet:not([open]) {
@@ -13451,8 +13469,8 @@
   .ui-select__list {
     transition:
       opacity var(--ui-duration-fast) var(--ui-ease),
-      transform var(--ui-duration) var(--ui-ease-emphasized),
-      display var(--ui-duration) var(--ui-ease) allow-discrete;
+      transform var(--ui-spring-fast-duration) var(--ui-spring-fast),
+      display var(--ui-spring-fast-duration) var(--ui-ease) allow-discrete;
   }
 
   .ui-popover > :where(div, section, article, form, [role="dialog"])[data-state="closed"],
@@ -13478,8 +13496,8 @@
   .ui-tvp .ui-toast {
     transition:
       opacity var(--ui-duration) var(--ui-ease),
-      transform var(--ui-duration-slow) var(--ui-ease-emphasized),
-      display var(--ui-duration-slow) var(--ui-ease) allow-discrete;
+      transform var(--ui-spring-standard-duration) var(--ui-spring-standard),
+      display var(--ui-spring-standard-duration) var(--ui-ease) allow-discrete;
   }
 
   .ui-tvp .ui-toast[data-state="closed"] {
@@ -17101,6 +17119,181 @@ a.ui-pill:focus-visible {
   }
 }
 
+/* BEGIN:generated-springs */
+@layer lumen.tokens {
+  :root {
+    --ui-spring-fast: linear(
+      0,
+      0.0059 1.3%,
+      0.022 2.61%,
+      0.0464 3.91%,
+      0.0885 5.65%,
+      0.1255 6.96%,
+      0.1796 8.7%,
+      0.3978 15.22%,
+      0.4942 18.26%,
+      0.5936 21.74%,
+      0.6695 24.78%,
+      0.7349 27.83%,
+      0.7972 31.3%,
+      0.8475 34.78%,
+      0.8874 38.26%,
+      0.9249 42.61%,
+      0.9516 46.96%,
+      0.973 52.17%,
+      0.987 57.83%,
+      0.9957 64.35%,
+      1.0001 72.17%,
+      1
+    );
+    --ui-spring-fast-duration: 230ms;
+    --ui-spring-standard: linear(
+      0,
+      0.0053 1.25%,
+      0.0246 2.81%,
+      0.055 4.38%,
+      0.0936 5.94%,
+      0.1768 8.75%,
+      0.3928 15.31%,
+      0.4905 18.44%,
+      0.5877 21.88%,
+      0.6723 25.31%,
+      0.7379 28.44%,
+      0.7981 31.87%,
+      0.847 35.31%,
+      0.886 38.75%,
+      0.9213 42.81%,
+      0.9504 47.5%,
+      0.9713 52.5%,
+      0.9864 58.44%,
+      0.9953 65%,
+      1 72.81%,
+      1
+    );
+    --ui-spring-standard-duration: 320ms;
+    --ui-spring-slow: linear(
+      0,
+      0.0051 1.22%,
+      0.0222 2.65%,
+      0.0488 4.08%,
+      0.0881 5.71%,
+      0.1281 7.14%,
+      0.1783 8.78%,
+      0.3938 15.31%,
+      0.4959 18.57%,
+      0.5881 21.84%,
+      0.6689 25.1%,
+      0.7379 28.37%,
+      0.7955 31.63%,
+      0.8454 35.1%,
+      0.8872 38.78%,
+      0.9239 43.06%,
+      0.9513 47.55%,
+      0.9722 52.65%,
+      0.9869 58.57%,
+      0.9956 65.1%,
+      1.0001 73.06%,
+      1
+    );
+    --ui-spring-slow-duration: 490ms;
+    --ui-spring-bouncy: linear(
+      0,
+      0.0061 1.11%,
+      0.0292 2.5%,
+      0.0665 3.89%,
+      0.1259 5.56%,
+      0.1847 6.94%,
+      0.2492 8.33%,
+      0.5274 13.89%,
+      0.6462 16.39%,
+      0.7535 18.89%,
+      0.8462 21.39%,
+      0.923 23.89%,
+      0.9839 26.39%,
+      1.0296 28.89%,
+      1.0645 31.67%,
+      1.0802 33.61%,
+      1.0898 35.56%,
+      1.0942 37.5%,
+      1.0942 39.72%,
+      1.0805 44.72%,
+      1.0191 58.61%,
+      1.0065 62.78%,
+      0.998 66.94%,
+      0.9925 71.94%,
+      0.991 77.78%,
+      1
+    );
+    --ui-spring-bouncy-duration: 360ms;
+  }
+
+  @supports not (transition-timing-function: linear(0, 1)) {
+    :root {
+      --ui-spring-fast: var(--ui-ease-emphasized);
+      --ui-spring-standard: var(--ui-ease-emphasized);
+      --ui-spring-slow: var(--ui-ease-emphasized);
+      --ui-spring-bouncy: var(--ui-ease-emphasized);
+    }
+  }
+}
+/* END:generated-springs */
+
+/* BEGIN:generated-color-aliases */
+@layer lumen.tokens {
+  :root,
+  [data-theme],
+  [data-lumen-preset],
+  [data-lumen-scheme],
+  [data-lumen-palette],
+  [data-ui-theme-preview] {
+    --ui-color-canvas: hsl(var(--canvas));
+    --ui-color-surface: hsl(var(--surface));
+    --ui-color-surface-muted: hsl(var(--surface-muted));
+    --ui-color-surface-strong: hsl(var(--surface-strong));
+    --ui-color-line: hsl(var(--line));
+    --ui-color-ink: hsl(var(--ink));
+    --ui-color-ink-soft: hsl(var(--ink-soft));
+    --ui-color-ink-muted: hsl(var(--ink-muted));
+    --ui-color-brand: hsl(var(--brand));
+    --ui-color-brand-solid: hsl(var(--brand-solid));
+    --ui-color-brand-soft: hsl(var(--brand-soft));
+    --ui-color-on-brand: hsl(var(--on-brand));
+    --ui-color-accent: hsl(var(--accent));
+    --ui-color-success: hsl(var(--success));
+    --ui-color-warning: hsl(var(--warning));
+    --ui-color-danger: hsl(var(--danger));
+    --ui-color-on-danger: hsl(var(--on-danger));
+  }
+
+  @supports (color: oklch(from red l c h)) {
+    :root,
+    [data-theme],
+    [data-lumen-preset],
+    [data-lumen-scheme],
+    [data-lumen-palette],
+    [data-ui-theme-preview] {
+      --ui-color-canvas: oklch(from hsl(var(--canvas)) l c h);
+      --ui-color-surface: oklch(from hsl(var(--surface)) l c h);
+      --ui-color-surface-muted: oklch(from hsl(var(--surface-muted)) l c h);
+      --ui-color-surface-strong: oklch(from hsl(var(--surface-strong)) l c h);
+      --ui-color-line: oklch(from hsl(var(--line)) l c h);
+      --ui-color-ink: oklch(from hsl(var(--ink)) l c h);
+      --ui-color-ink-soft: oklch(from hsl(var(--ink-soft)) l c h);
+      --ui-color-ink-muted: oklch(from hsl(var(--ink-muted)) l c h);
+      --ui-color-brand: oklch(from hsl(var(--brand)) l c h);
+      --ui-color-brand-solid: oklch(from hsl(var(--brand-solid)) l c h);
+      --ui-color-brand-soft: oklch(from hsl(var(--brand-soft)) l c h);
+      --ui-color-on-brand: oklch(from hsl(var(--on-brand)) l c h);
+      --ui-color-accent: oklch(from hsl(var(--accent)) l c h);
+      --ui-color-success: oklch(from hsl(var(--success)) l c h);
+      --ui-color-warning: oklch(from hsl(var(--warning)) l c h);
+      --ui-color-danger: oklch(from hsl(var(--danger)) l c h);
+      --ui-color-on-danger: oklch(from hsl(var(--on-danger)) l c h);
+    }
+  }
+}
+/* END:generated-color-aliases */
+
 /* BEGIN:generated-theme-presets */
 @layer lumen.tokens {
   :where(:root, [data-theme="light"], [data-theme$="-light"], [data-lumen-scheme="light"]) {
@@ -17122,9 +17315,12 @@ a.ui-pill:focus-visible {
     --_ld-c14: 33 88% 36%;
     --_ld-c15: 3 70% 44%;
     --_ld-c16: 0 0% 100%;
-    --_ld-ui-shadow-sm: 0 1px 2px hsl(240 16% 12% / 0.05);
-    --_ld-ui-shadow-md: 0 4px 12px -3px hsl(240 16% 12% / 0.14);
-    --_ld-ui-shadow-lg: 0 16px 40px -10px hsl(240 16% 12% / 0.2);
+    --_ld-ui-shadow-sm: 0 1px 2px hsl(240 16% 12% / 0.05), 0 1px 3px -1px hsl(240 16% 12% / 0.06);
+    --_ld-ui-shadow-md:
+      0 1px 2px hsl(240 16% 12% / 0.04), 0 4px 8px -2px hsl(240 16% 12% / 0.06), 0 12px 24px -6px hsl(240 16% 12% / 0.1);
+    --_ld-ui-shadow-lg:
+      0 2px 4px hsl(240 16% 12% / 0.04), 0 12px 24px -6px hsl(240 16% 12% / 0.08),
+      0 32px 64px -16px hsl(240 16% 12% / 0.2);
     --_ld-glass-bg: 0 0% 100% / 0.55;
     --_ld-glass-bg-subtle: 0 0% 100% / 0.38;
     --_ld-glass-bg-strong: 0 0% 100% / 0.72;
@@ -17209,9 +17405,11 @@ a.ui-pill:focus-visible {
     --_ld-c14: 38 85% 60%;
     --_ld-c15: 4 82% 68%;
     --_ld-c16: 190 14% 8%;
-    --_ld-ui-shadow-sm: 0 1px 2px hsl(0 0% 0% / 0.24);
-    --_ld-ui-shadow-md: 0 4px 14px -3px hsl(0 0% 0% / 0.36);
-    --_ld-ui-shadow-lg: 0 18px 44px -10px hsl(0 0% 0% / 0.48);
+    --_ld-ui-shadow-sm: 0 1px 2px hsl(0 0% 0% / 0.32), inset 0 1px 0 hsl(0 0% 100% / 0.04);
+    --_ld-ui-shadow-md:
+      0 2px 4px hsl(0 0% 0% / 0.2), 0 8px 20px -4px hsl(0 0% 0% / 0.4), inset 0 1px 0 hsl(0 0% 100% / 0.05);
+    --_ld-ui-shadow-lg:
+      0 4px 8px hsl(0 0% 0% / 0.24), 0 24px 56px -12px hsl(0 0% 0% / 0.56), inset 0 1px 0 hsl(0 0% 100% / 0.06);
     --_ld-glass-bg: 224 20% 13% / 0.78;
     --_ld-glass-bg-subtle: 224 20% 13% / 0.64;
     --_ld-glass-bg-strong: 224 20% 13% / 0.9;
@@ -17223,128 +17421,6 @@ a.ui-pill:focus-visible {
     --_ld-glass-shade: 240 40% 3% / 0.3;
     --_ld-glass-refraction: 199 91% 56% / 0.1;
     --_ld-glass-shadow: 0 1px 2px hsl(0 0% 0% / 0.3), 0 16px 40px hsl(0 0% 0% / 0.34), 0 40px 96px hsl(0 0% 0% / 0.38);
-  }
-
-  :where(:root, [data-theme="light"], [data-theme$="-light"], [data-lumen-scheme="light"]) {
-    --_ls-scheme: light;
-    --_ls-c0: 0 0% 100%;
-    --_ls-c1: 0 0% 100%;
-    --_ls-c2: 0 0% 96%;
-    --_ls-c3: 0 0% 91%;
-    --_ls-c4: 0 0% 90%;
-    --_ls-c5: 0 0% 9%;
-    --_ls-c6: 0 0% 32%;
-    --_ls-c7: 0 0% 45%;
-    --_ls-c8: 0 0% 9%;
-    --_ls-c9: 0 0% 9%;
-    --_ls-c10: 0 0% 92%;
-    --_ls-c11: 0 0% 100%;
-    --_ls-c12: 0 0% 9%;
-    --_ls-c13: 154 62% 27%;
-    --_ls-c14: 33 88% 36%;
-    --_ls-c15: 3 70% 44%;
-    --_ls-c16: 0 0% 100%;
-    --_ls-ui-shadow-sm: none;
-    --_ls-ui-shadow-md: none;
-    --_ls-ui-shadow-lg: none;
-    --_ls-glass-bg: 0 0% 100% / 0.55;
-    --_ls-glass-bg-subtle: 0 0% 100% / 0.38;
-    --_ls-glass-bg-strong: 0 0% 100% / 0.72;
-    --_ls-glass-border: 220 30% 100% / 0.55;
-    --_ls-glass-highlight: 0 0% 100% / 0.85;
-    --_ls-glass-blur: 22px;
-    --_ls-glass-saturate: 1.7;
-    --_ls-glass-brightness: 1.05;
-    --_ls-glass-edge: 0 0% 100% / 0.9;
-    --_ls-glass-edge-soft: 0 0% 100% / 0.34;
-    --_ls-glass-shade: 222 47% 11% / 0.07;
-    --_ls-glass-refraction: 0 0% 50% / 0.04;
-    --_ls-glass-shadow:
-      0 1px 2px hsl(222 47% 11% / 0.08), 0 12px 32px hsl(222 47% 11% / 0.12), 0 32px 80px hsl(222 47% 11% / 0.14);
-  }
-  [data-lumen-preset="studio"] {
-    color-scheme: var(--_ls-scheme);
-    --canvas: var(--_ls-c0);
-    --surface: var(--_ls-c1);
-    --surface-muted: var(--_ls-c2);
-    --surface-strong: var(--_ls-c3);
-    --line: var(--_ls-c4);
-    --ink: var(--_ls-c5);
-    --ink-soft: var(--_ls-c6);
-    --ink-muted: var(--_ls-c7);
-    --brand: var(--_ls-c8);
-    --brand-solid: var(--_ls-c9);
-    --brand-soft: var(--_ls-c10);
-    --on-brand: var(--_ls-c11);
-    --accent: var(--_ls-c12);
-    --success: var(--_ls-c13);
-    --warning: var(--_ls-c14);
-    --danger: var(--_ls-c15);
-    --on-danger: var(--_ls-c16);
-    --ui-space-zero: 0rem;
-    --ui-space-xs: 0.25rem;
-    --ui-space-sm: 0.5rem;
-    --ui-space-md: 0.75rem;
-    --ui-space-lg: 1rem;
-    --ui-space-xl: 1.5rem;
-    --ui-space-2xl: 2rem;
-    --ui-space-3xl: 3rem;
-    --ui-radius-sm: 0.22499999999999998rem;
-    --ui-radius: 0.375rem;
-    --ui-radius-lg: 0.44999999999999996rem;
-    --ui-border-width: 1px;
-    --ui-font: system-ui, "-apple-system", "BlinkMacSystemFont", "Segoe UI", sans-serif;
-    --ui-shadow-sm: var(--_ls-ui-shadow-sm);
-    --ui-shadow-md: var(--_ls-ui-shadow-md);
-    --ui-shadow-lg: var(--_ls-ui-shadow-lg);
-    --glass-bg: var(--_ls-glass-bg);
-    --glass-bg-subtle: var(--_ls-glass-bg-subtle);
-    --glass-bg-strong: var(--_ls-glass-bg-strong);
-    --glass-border: var(--_ls-glass-border);
-    --glass-highlight: var(--_ls-glass-highlight);
-    --glass-blur: var(--_ls-glass-blur);
-    --glass-saturate: var(--_ls-glass-saturate);
-    --glass-brightness: var(--_ls-glass-brightness);
-    --glass-edge: var(--_ls-glass-edge);
-    --glass-edge-soft: var(--_ls-glass-edge-soft);
-    --glass-shade: var(--_ls-glass-shade);
-    --glass-refraction: var(--_ls-glass-refraction);
-    --glass-shadow: var(--_ls-glass-shadow);
-  }
-
-  :where(:is([data-theme="dark"], [data-theme$="-dark"]):not([data-lumen-scheme="light"]), [data-lumen-scheme="dark"]) {
-    --_ls-scheme: dark;
-    --_ls-c0: 0 0% 7%;
-    --_ls-c1: 0 0% 7%;
-    --_ls-c2: 0 0% 11%;
-    --_ls-c3: 0 0% 19%;
-    --_ls-c4: 0 0% 22%;
-    --_ls-c5: 0 0% 96%;
-    --_ls-c6: 0 0% 80%;
-    --_ls-c7: 0 0% 64%;
-    --_ls-c8: 0 0% 96%;
-    --_ls-c9: 0 0% 96%;
-    --_ls-c10: 0 0% 14%;
-    --_ls-c11: 0 0% 7%;
-    --_ls-c12: 0 0% 96%;
-    --_ls-c13: 152 48% 56%;
-    --_ls-c14: 38 85% 60%;
-    --_ls-c15: 4 82% 68%;
-    --_ls-c16: 190 14% 8%;
-    --_ls-ui-shadow-sm: none;
-    --_ls-ui-shadow-md: none;
-    --_ls-ui-shadow-lg: none;
-    --_ls-glass-bg: 224 20% 13% / 0.78;
-    --_ls-glass-bg-subtle: 224 20% 13% / 0.64;
-    --_ls-glass-bg-strong: 224 20% 13% / 0.9;
-    --_ls-glass-border: 210 30% 92% / 0.24;
-    --_ls-glass-highlight: 210 30% 96% / 0.1;
-    --_ls-glass-brightness: 1;
-    --_ls-glass-edge: 210 40% 98% / 0.24;
-    --_ls-glass-edge-soft: 210 40% 98% / 0.08;
-    --_ls-glass-shade: 240 40% 3% / 0.3;
-    --_ls-glass-refraction: 0 0% 50% / 0.04;
-    --_ls-glass-shadow: 0 1px 2px hsl(0 0% 0% / 0.3), 0 16px 40px hsl(0 0% 0% / 0.34), 0 40px 96px hsl(0 0% 0% / 0.38);
   }
 
   :where(:root, [data-theme="light"], [data-theme$="-light"], [data-lumen-scheme="light"]) {
@@ -20299,8 +20375,12 @@ lumen-media-thumbnail > .ui-media-thumbnail {
       --ui-button-link-radius: var(--ui-radius-sm);
     }
 
-    .ui-button:is(.ui-button--default, .ui-button--primary) {
-      box-shadow: none;
+    .ui-button:is(.ui-button--default, .ui-button--primary):not(
+        :disabled,
+        [aria-disabled="true"],
+        .ui-button--disabled
+      ) {
+      box-shadow: var(--ui-button-edge), var(--ui-shadow-sm);
       font-weight: 550;
     }
     .ui-button:is(.ui-button--default, .ui-button--primary):not(
@@ -20311,10 +20391,10 @@ lumen-media-thumbnail > .ui-media-thumbnail {
         [aria-busy="true"],
         .ui-button--disabled,
         .ui-button--loading
-      ):hover {
-      background: color-mix(in srgb, hsl(var(--brand-solid)) 90%, hsl(var(--surface)));
+      ):hover:not(:active) {
+      background: hsl(var(--brand-solid));
       border-color: transparent;
-      box-shadow: none;
+      box-shadow: var(--ui-button-edge), var(--ui-shadow-md);
     }
     .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success):is(
         :not(:disabled, [aria-disabled="true"], .ui-button--disabled),

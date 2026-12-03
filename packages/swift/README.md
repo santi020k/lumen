@@ -502,10 +502,9 @@ Swift, and Xcode baselines, and use the
 
 ## Appearance presets
 
-Use `.lumenThemeScope(.paper)`, `.lumenThemeScope(.field)`, `.lumenThemeScope(.clay)`,
-`.lumenThemeScope(.luminous)`, `.lumenThemeScope(.voltage)`, `.lumenThemeScope(.signal)`,
-`.lumenThemeScope(.kinjar)`, `.lumenThemeScope(.classic)`, or
-`.lumenThemeScope(.santi020k)` on a view.
+Use `.lumenThemeScope(.paper)`, `.lumenThemeScope(.luminous)`, `.lumenThemeScope(.voltage)`,
+`.lumenThemeScope(.signal)`, `.lumenThemeScope(.classic)`, or `.lumenThemeScope(.santi020k)` on a
+view.
 At the root the view follows the system. A nested scope follows the nearest Lumen theme. Pass
 `scheme: .light` or `.dark` to pin that subtree, including its controls. A `.lumenSheet` presented
 inside the scope takes its appearance from that scope. Apply the scope outside the presentation
@@ -528,21 +527,18 @@ struct ReadingNotes: View {
                 }
                 .lumenThemeScope(.paper, scheme: .light)
         }
-        .lumenThemeScope(.field)
+        .lumenThemeScope(.luminous)
     }
 }
 ```
 
-Paper uses a scalable serif title. Field supplies rounded corners. Clay pairs cream surfaces with
-terracotta actions and rounded controls for product screens. The santi020k theme gives primary
+Paper uses a scalable serif title and tighter corners. The santi020k theme gives primary
 buttons an ink fill and uses violet for links and charts. Its status labels in light mode use readable ink while icons and borders carry their status colors.
 
-Luminous, Voltage, Signal, and KinJar also bundle a font family and component treatments. Luminous
+Luminous, Voltage, and Signal also bundle a font family and component treatments. Luminous
 uses Manrope, pill buttons, and soft brand-tinted card shadows. Voltage uses Inter, hairline ink
 rings, and compact button chrome that keeps the full hit target. Signal uses Bricolage Grotesque,
-1.5 pt outlines, and solid offset shadows on cards and outlined actions. KinJar pairs Manrope and
-pill buttons with sprout-green actions, a honey accent, and soft shadows for family and education
-apps. Classic keeps the Lumen 5 default look: warm paper neutrals, a deep teal brand, Montserrat,
+1.5 pt outlines, and solid offset shadows on cards and outlined actions. Classic keeps the Lumen 5 default look: warm paper neutrals, a deep teal brand, Montserrat,
 and a 10 pt base radius with the default control shape and flat surfaces. LumenUI registers the bundled
 variable fonts for the process on first use and falls back to the system font when registration
 fails. Text keeps Dynamic Type scaling. The fonts are licensed under the SIL Open Font License; see
@@ -551,23 +547,38 @@ The default preset uses bundled Inter through the same automatic registration. N
 step is needed. See the [font guide](https://lumen.santi020k.com/docs/fonts) for the shared catalog
 and platform setup differences.
 
-Each named theme uses solid surfaces by default. Pick the existing Studio or Glass preset through
-`LumenTheme(preset: .studio, scheme: .light)`. Surface and Card also support explicitly selected
+Each named theme uses solid surfaces by default. Pick the Glass preset through
+`LumenTheme(preset: .glass, scheme: .light)`. Surface and Card also support explicitly selected
 glass material with accessibility fallbacks.
 
-Create an app theme from two typed palettes with `LumenNamedTheme(light:dark:)`, or derive it from an existing named theme. This Harbor example customizes Field’s accent in each scheme.
+Create an app theme from two typed palettes with `LumenNamedTheme(light:dark:)`, or derive it from an existing named theme. This Harbor example customizes Paper’s accent in each scheme.
 Use this same value with `.lumenThemeScope(harbor)`, or supply the resolved theme to an app-owned
 window with `.lumenTheme(LumenTheme(harbor, scheme: .dark))`. Pass `applyTint: false` to retain
 application tint. A product that owns its title font can pass `textStyles:` to the initializer.
 
 ```swift
-let harbor = LumenNamedTheme.field.overridingColors { palette, scheme in
+let harbor = LumenNamedTheme.paper.overridingColors { palette, scheme in
     palette.overriding(accent: scheme == .dark ? LumenColors.dark.brand : LumenColors.light.brand)
 }
 ```
 
 See [appearance presets](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md)
 for shared semantic roles and platform differences.
+
+### Retired Field, Clay, KinJar and Studio
+
+Lumen 6 removes `LumenNamedTheme.field`, `.clay` and `.kinjar` and the `LumenThemePreset.studio`
+case. The palette generator in `@santi020k/lumen-core` replaces them. `lumenPaletteStarters` holds
+`field`, `clay`, `kinjar` and `studio` entries, which are starting points based on the retired
+themes. Pass an entry's `seeds` to `createLumenPalette(seeds)` for light and dark color tokens. Pass
+the result to
+`lumenPaletteToThemePack(name, palette)`, then call `exportLumenThemePackNative(pack, 'swiftui')` to
+write a Swift source file with your app's themes.
+
+- Field and Clay: generate a pack from the matching starter.
+- KinJar: use `.luminous` for Manrope, pill actions and soft depth, with a palette pack generated
+  from the `kinjar` starter.
+- Studio: keep the default preset and apply a pack generated from the `studio` starter.
 
 ## Data visualization
 
@@ -910,7 +921,7 @@ Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); thir
 
 ### Default v6 typography
 
-The v6 default preset and `LumenTheme.light` / `.dark` use bundled Inter, registered automatically with the existing font registry. Dynamic Type and explicitly supplied text styles remain supported. Named themes keep their own typography; Studio and Glass retain their prior font behavior.
+The v6 default preset and `LumenTheme.light` / `.dark` use bundled Inter, registered automatically with the existing font registry. Dynamic Type and explicitly supplied text styles remain supported. Named themes keep their own typography; Glass retains its prior font behavior.
 
 ## Lumen Classic
 

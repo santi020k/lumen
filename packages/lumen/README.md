@@ -121,7 +121,7 @@ only the faces and Latin or Latin Extended subsets used by the page.
 | Appearance       | Bundled family      |
 | ---------------- | ------------------- |
 | Default, Voltage | Inter               |
-| Luminous, KinJar | Manrope             |
+| Luminous         | Manrope             |
 | Signal           | Bricolage Grotesque |
 | Classic          | Montserrat          |
 
@@ -190,7 +190,7 @@ lumen doctor --json
 lumen doctor-native --json
 lumen init --framework astro --tailwind
 lumen create --framework react --theme paper --template saas-admin --cwd ./my-app --dry-run
-lumen create --framework react-native --theme studio --cwd ./my-native-app --dry-run
+lumen create --framework react-native --theme glass --cwd ./my-native-app --dry-run
 lumen migrate v5 --dry-run
 ```
 
@@ -208,7 +208,7 @@ Lumen 5 wrappers use verified selective component entries and their required CSS
 register only the selected constructor. Unavailable selective entries carry a catalog-fallback
 comment. See [selective installation](../../docs/selective-installation.md) for automatic Astro CSS,
 manual markup setup, source doctor version evidence, and the full stylesheet convenience option.
-For selective styles, add Paper, Field, Clay, Luminous, Voltage, Signal, KinJar, Classic, Studio, santi020k or glass using the [appearance imports](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#web).
+For selective styles, add Paper, Luminous, Voltage, Signal, Classic, santi020k or glass using the [appearance imports](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#web).
 
 Use `lumen add <component>` for a local Astro wrapper, `--target react` for a React wrapper, or
 `--target elements` for a custom-elements starter. Recipe availability varies by family; the editorial family supports Astro. With `--fail-on-conflict`, existing target files are checked before any recipe
@@ -420,12 +420,13 @@ do not need it; React consumers should follow the React adapter's existing insta
 
 ## Appearance presets
 
-Choose Default, Studio or Glass with `data-lumen-preset` on a scoped web container.
+Choose Default or Glass with `data-lumen-preset` on a scoped web container.
 Use the [appearance guide](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md) for semantic overrides,
-ThemeBuilder controls and native fallbacks. The Studio preset uses PostLens as its visual reference.
+ThemeBuilder controls and native fallbacks. For brand colors, generate a palette with
+`createLumenPalette` from `@santi020k/lumen-core` and apply it with `data-lumen-palette` on top of
+any preset; see [custom palettes](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes).
 For the santi020k website’s editorial cards and ink-colored actions, import
 `styles/themes/santi020k.css` and select `santi020k-light` or `santi020k-dark` on the document root.
-Select `santi020k-mono-light` or `santi020k-mono-dark` for the monochrome palette.
 
 ## Rendered route audit
 

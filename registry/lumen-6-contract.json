@@ -139,6 +139,27 @@
       "docs": ["docs/migrating-v5-to-v6.md", "docs/releases/v6.0.0.md"]
     },
     {
+      "id": "retired-color-themes",
+      "kind": "breaking",
+      "area": "themes",
+      "currentContract": "Earlier releases and v6 previews expose Field, Clay and KinJar named themes and the Studio preset through web stylesheets and preset values, with matching native theme contracts. Removed subpaths are styles/themes/{field,clay,kinjar,studio}.css in the umbrella, core, Astro, React and Elements packages, and themes/{field,clay,kinjar} in React Native.",
+      "replacement": "Lumen 6 removes Field, Clay, KinJar and Studio. createLumenPalette generates light and dark semantic colors, exportLumenPaletteCss applies them through data-lumen-palette, and lumenPaletteStarters offers field, clay, kinjar and studio seeds. Santi020k Mono remains supported.",
+      "migration": "Apply the field or clay starter palette over the default style, kinjar over Luminous, or studio with ThemeBuilder elevation flat and radiusScale 0.6. Generated colors approximate the retired themes; review shape, typography, elevation and chart colors separately. For native consumers, wrap the palette with lumenPaletteToThemePack and exportLumenThemePackNative. Replace removed named theme members and Studio preset values. lumen create no longer accepts --theme field or --theme studio.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-react",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react-native",
+        "com.santi020k:lumen-compose",
+        "LumenUI",
+        "lumen-dioxus"
+      ],
+      "evidence": ["packages/core/src/theme-palette.ts", "docs/appearance-presets.md"],
+      "docs": ["docs/migrating-v5-to-v6.md", "docs/appearance-presets.md", "docs/releases/v6.0.0.md"]
+    },
+    {
       "id": "retired-legacy-migrations",
       "kind": "breaking",
       "area": "removed compatibility surfaces",
