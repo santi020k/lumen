@@ -864,6 +864,10 @@ words:
   - Priya
   - Tessel
   - themechange
+  - keyshortcuts
+  - pageswap
+  - pagereveal
+  - palettechange
 ignoreRegExpList:
   - luQW2pTQ3jGGxSFPAAsfa9
   - c2patool

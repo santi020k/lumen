@@ -16,8 +16,7 @@ import {
   PageNav,
   Pill,
   Prose,
-  ScrollProgress,
-  ScrollReveal
+  ScrollProgress
 } from '@santi020k/lumen-astro'
 
 import {
@@ -52,7 +51,15 @@ const contentsLabel = 'On this page'
 ---
 
 <ScrollProgress class="starter-post-progress" targetId="post-body" />
-<Container as="article" size="lg" class="starter-post" aria-labelledby="post-title">
+<!-- The motion data lets the cover and title morph from the post's blog card (see src/scripts/route-motion.ts). -->
+<Container
+  as="article"
+  size="lg"
+  class="starter-post"
+  aria-labelledby="post-title"
+  data-starter-motion-key={post.id}
+  data-starter-motion-pair={blogHref}
+>
   <header class="starter-post-header">
     <Link class="starter-post-back" href={blogHref} variant="inherit">
       <Icon name="arrow-left" size="sm" />
@@ -67,7 +74,7 @@ const contentsLabel = 'On this page'
         ))}
       </ul>
     )}
-    <h1 class="starter-post-title" id="post-title">{title}</h1>
+    <h1 class="starter-post-title" data-starter-motion-part="title" id="post-title">{title}</h1>
     <p class="starter-post-lede">{description}</p>
     <div class="starter-post-byline">
       <span class="starter-post-author">
@@ -100,9 +107,16 @@ const contentsLabel = 'On this page'
     </div>
   </header>
 
-  <ScrollReveal animation="fade" class="starter-post-cover-frame">
-    <PostCover class="starter-post-cover" cover={cover} size="hero" tone={coverTone} />
-  </ScrollReveal>
+  <!-- No scroll reveal here: a cover hidden until it reveals would vanish from the morph. -->
+  <div class="starter-post-cover-frame">
+    <PostCover
+      class="starter-post-cover"
+      cover={cover}
+      data-starter-motion-part="cover"
+      size="hero"
+      tone={coverTone}
+    />
+  </div>
 
   <div class:list={['starter-post-layout', contents.length > 0 && 'starter-post-layout-with-contents']}>
     {contents.length > 0 && (

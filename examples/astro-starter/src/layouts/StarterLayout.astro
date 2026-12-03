@@ -12,7 +12,10 @@ import '../styles/harbor.css'
 import '../styles/starter.css'
 
 import {
+  Button,
   ButtonLink,
+  Icon,
+  Kbd,
   Label,
   Select,
   SiteFooter,
@@ -24,6 +27,7 @@ import {
 import UIPrimitives from '@santi020k/lumen-astro/runtime'
 
 import lumenIcon from '../assets/lumen-icon.svg?url'
+import CommandMenu from '../components/CommandMenu.astro'
 import { defaultStarterTheme, starterThemes } from '../scripts/themes'
 import { type StarterPageId, site, starterHref, starterPages } from '../site'
 
@@ -157,7 +161,54 @@ const structuredData = JSON.stringify(
       if (theme.preset) root.dataset.lumenPreset = theme.preset
 
       root.classList.toggle('dark', mode === 'dark')
+
+      // A saved brand palette, as `src/scripts/theme.ts` describes it: { css, brand, accent? }.
+      try {
+        const palette = JSON.parse(localStorage.getItem('lumen-starter-palette') ?? 'null')
+        const isPalette =
+          typeof palette === 'object' &&
+          palette !== null &&
+          typeof palette.css === 'string' &&
+          palette.css.trim() !== '' &&
+          typeof palette.brand === 'string' &&
+          (palette.accent === undefined || typeof palette.accent === 'string')
+
+        if (isPalette) {
+          const style = document.createElement('style')
+
+          style.id = 'starter-palette-style'
+          style.textContent = palette.css
+          document.head.append(style)
+          root.dataset.lumenPalette = 'starter'
+        }
+      } catch {
+        /* A missing or malformed palette leaves the family's own colors in place. */
+      }
     </script>
+    <!-- Applies the move `src/scripts/route-motion.ts` handed over from the previous page, before the first frame. -->
+    <script is:inline>
+      try {
+        const move = JSON.parse(sessionStorage.getItem('lumen-starter-route-motion') ?? 'null')
+
+        sessionStorage.removeItem('lumen-starter-route-motion')
+
+        if (move?.url === location.href && typeof move.motion === 'string') {
+          document.documentElement.dataset.uiRouteMotion = move.motion
+
+          if (typeof move.css === 'string' && move.css !== '') {
+            const style = document.createElement('style')
+
+            style.id = 'starter-route-motion'
+            style.textContent = move.css
+            document.head.append(style)
+          }
+        }
+      } catch {
+        /* Without session storage, the page change cross-fades. */
+      }
+    </script>
+    <!-- Holds the first frame until the main content is parsed, so shared elements can morph on arrival. -->
+    <link rel="expect" href="#main" blocking="render" media="(prefers-reduced-motion: no-preference)" />
   </head>
   <body class="starter-body">
     <SkipLink href="#main">Skip to content</SkipLink>
@@ -172,6 +223,20 @@ const structuredData = JSON.stringify(
         </a>
       ))}
       <div slot="actions" class="starter-appearance">
+        <Button
+          id="starter-command-trigger"
+          class="starter-command-trigger"
+          variant="outline"
+          size="sm"
+          aria-label="Search"
+          aria-haspopup="dialog"
+          aria-controls="starter-command"
+          hidden
+        >
+          <Icon name="search" decorative />
+          <span class="starter-command-trigger-label">Search</span>
+          <Kbd class="starter-command-trigger-kbd" data-starter-command-shortcut>⌘K</Kbd>
+        </Button>
         <VisuallyHidden>
           <Label for="starter-theme">Theme family</Label>
         </VisuallyHidden>
@@ -179,6 +244,7 @@ const structuredData = JSON.stringify(
         <ThemeToggle controlled data-starter-mode aria-label="Switch to dark mode" />
       </div>
     </SiteHeader>
+    <CommandMenu basePath={basePath} />
     <main id="main" tabindex="-1" class="starter-main">
       <slot />
     </main>
@@ -235,6 +301,7 @@ const structuredData = JSON.stringify(
     <UIPrimitives />
     <script>
       import '../scripts/theme'
+      import '../scripts/route-motion'
     </script>
   </body>
 </html>

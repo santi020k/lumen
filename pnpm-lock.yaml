@@ -550,6 +550,9 @@ importers:
 
   .:
     devDependencies:
+      '@astrojs/sitemap':
+        specifier: 'catalog:'
+        version: 3.7.6
       '@biomejs/biome':
         specifier: 'catalog:'
         version: 2.6.8
@@ -589,6 +592,9 @@ importers:
       '@santi020k/lumen-astro':
         specifier: workspace:*
         version: link:packages/astro
+      '@santi020k/lumen-core':
+        specifier: workspace:*
+        version: link:packages/core
       '@santi020k/pawl':
         specifier: 'catalog:'
         version: 0.6.0(e6ff48ea8580b5924e1d740fd3d5abb2)

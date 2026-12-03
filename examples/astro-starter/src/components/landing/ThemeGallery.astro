@@ -9,6 +9,7 @@ import { defaultStarterTheme, starterThemes } from '../../scripts/themes'
   Lumen resolves that family's tokens inside it and follows the page's light or dark mode. The plain
   Lumen family uses the `default` preset to reset whatever family the page wears.
 -->
+<!-- data-lumen-palette="none" ends an applied brand palette's scope, so each swatch keeps its family's own colors. -->
 <RadioGroup class="starter-landing-theme-options" data-starter-theme-gallery>
   <legend>Theme family</legend>
   {starterThemes.map(theme => (
@@ -22,6 +23,7 @@ import { defaultStarterTheme, starterThemes } from '../../scripts/themes'
       <span
         slot="icon"
         class="starter-landing-swatch"
+        data-lumen-palette="none"
         data-lumen-preset={theme.preset ?? 'default'}
         data-starter-swatch-root={theme.root === 'lumen' ? undefined : theme.root}
       >

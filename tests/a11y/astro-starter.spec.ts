@@ -205,6 +205,74 @@ test('portfolio contact form validates and confirms without sending', async ({ p
   expect(requests).toEqual([])
 })
 
+test('command palette opens with the shortcut, filters, switches themes, and navigates', async ({ page }) => {
+  await page.goto('/starters/astro')
+  await page.keyboard.press('ControlOrMeta+k')
+  const palette = page.getByRole('dialog', { name: 'Search the starter' })
+  await expect(palette).toBeVisible()
+  const input = page.locator('#starter-command-input')
+  await expect(input).toBeFocused()
+  await input.fill('paper')
+  await expect(page.locator('#starter-command-theme-paper')).toBeVisible()
+  await expect(page.locator('#starter-command-page-dashboard')).toBeHidden()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('html')).toHaveAttribute('data-lumen-preset', 'paper')
+  await page.locator('#starter-command-trigger').click()
+  await expect(palette).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(palette).toBeHidden()
+  await expect(page.locator('#starter-command-trigger')).toBeFocused()
+  await page.keyboard.press('ControlOrMeta+k')
+  await input.fill('dashboard')
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/starters\/astro\/dashboard$/u)
+})
+
+test('brand palette applies across pages, survives a reload, and resets from the command palette', async ({ page }) => {
+  await page.goto('/starters/astro')
+  const html = page.locator('html')
+  await page.getByRole('button', { name: 'Apply to the starter' }).click()
+  await expect(html).toHaveAttribute('data-lumen-palette', 'starter')
+  await expect(page.locator('#starter-palette-style')).toHaveCount(1)
+  await page.getByRole('navigation', { name: 'Template previews' }).getByRole('link', { name: 'Dashboard' }).click()
+  await expect(html).toHaveAttribute('data-lumen-palette', 'starter')
+  await page.reload()
+  await expect(html).toHaveAttribute('data-lumen-palette', 'starter')
+  await page.keyboard.press('ControlOrMeta+k')
+  await page.locator('#starter-command-action-reset-palette').click()
+  await expect(html).not.toHaveAttribute('data-lumen-palette', 'starter')
+  await expect(page.locator('#starter-palette-style')).toHaveCount(0)
+  expect(await page.evaluate(() => localStorage.getItem('lumen-starter-palette'))).toBeNull()
+})
+
+test('sample pricing switches between monthly and yearly prices', async ({ page }) => {
+  await page.goto('/starters/astro')
+  const billing = page.getByRole('group', { name: 'Billing period' })
+  // Both prices are in the markup so CSS can switch them without JavaScript; check the visible one.
+  const proPrice = page.locator('[data-starter-pricing-plan="pro"] .starter-pricing-amount:visible')
+  await expect(proPrice).toContainText('$12')
+  await billing.getByRole('radio', { name: 'Yearly' }).check()
+  await expect(proPrice).toContainText('$10')
+  await expect(page.locator('[data-starter-pricing-status]')).toHaveText(
+    'Showing yearly prices in US dollars, with two months free.'
+  )
+  await billing.getByRole('radio', { name: 'Monthly' }).check()
+  await expect(proPrice).toContainText('$12')
+})
+
+test('view transition names stay unique on every template', async ({ page }) => {
+  for (const route of ['', '/ecommerce', '/dashboard', '/portfolio', '/blog', '/blog/start-with-the-page-you-need']) {
+    await page.goto(`/starters/astro${route}`)
+    // A repeated name makes the browser skip the whole page transition.
+    const names = await page.evaluate(() =>
+      [...document.querySelectorAll('*')]
+        .map(element => getComputedStyle(element).viewTransitionName)
+        .filter(name => name !== '' && name !== 'none')
+    )
+    expect(new Set(names).size, `duplicate view-transition-name on ${route || '/'}`).toBe(names.length)
+  }
+})
+
 for (const width of [390, 1440]) {
   test(`all starter templates fit at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })

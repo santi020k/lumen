@@ -228,6 +228,7 @@
     ]
   },
   "devDependencies": {
+    "@astrojs/sitemap": "catalog:",
     "@biomejs/biome": "catalog:",
     "@changesets/changelog-github": "catalog:",
     "@changesets/cli": "catalog:",
@@ -241,6 +242,7 @@
     "@playwright/test": "catalog:",
     "@santi020k/commitprompt": "catalog:",
     "@santi020k/lumen-astro": "workspace:*",
+    "@santi020k/lumen-core": "workspace:*",
     "@santi020k/pawl": "catalog:",
     "@santi020k/theme": "catalog:",
     "@types/node": "catalog:",

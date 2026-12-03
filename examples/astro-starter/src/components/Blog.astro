@@ -8,7 +8,6 @@ import {
   Icon,
   PageHeader,
   RevealGroup,
-  ScrollReveal,
   SectionHeader,
   Segmented
 } from '@santi020k/lumen-astro'
@@ -45,10 +44,11 @@ const postCount = (count: number) => `${count} ${count === 1 ? 'post' : 'posts'}
     </ButtonLink>
   </PageHeader>
 
+  <!-- No scroll reveal on the featured card: a hidden ancestor would stop its cover and title morphing back. -->
   {featured ? (
-    <ScrollReveal animation="slide-up" class="starter-blog-featured" distance="sm">
+    <div class="starter-blog-featured">
       <PostCard featured href={postHref(featured.id)} post={featured} />
-    </ScrollReveal>
+    </div>
   ) : (
     <Empty class="starter-blog-empty">
       <h2>No posts yet</h2>

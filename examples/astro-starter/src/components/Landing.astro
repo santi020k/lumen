@@ -30,7 +30,9 @@ import {
 
 import { starterThemes } from '../scripts/themes'
 import { type StarterPageId, site, starterHref, starterPages } from '../site'
+import BrandPalette from './landing/BrandPalette.astro'
 import HeroPreview from './landing/HeroPreview.astro'
+import Pricing from './landing/Pricing.astro'
 import TemplateArt from './landing/TemplateArt.astro'
 import ThemeGallery from './landing/ThemeGallery.astro'
 
@@ -235,6 +237,10 @@ const features = [
   </p>
 </Container>
 
+<Container as="section" size="lg" class="starter-section starter-landing-section" id="brand">
+  <BrandPalette />
+</Container>
+
 <Container as="section" size="lg" class="starter-section starter-landing-section">
   <ScrollReveal>
     <SectionHeader
@@ -317,6 +323,10 @@ const features = [
       </li>
     ))}
   </RevealGroup>
+</Container>
+
+<Container as="section" size="lg" class="starter-section starter-landing-section" id="pricing">
+  <Pricing basePath={basePath} />
 </Container>
 
 <Container as="section" size="lg" class="starter-section starter-landing-section starter-landing-faq">
