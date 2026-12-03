@@ -59,6 +59,25 @@ data class LumenNavigationItem<Value>(
     val enabled: Boolean = true
 )
 
+/**
+ * A [LumenNavigationItem] drawn with Lumen catalog icons. [selectedIconName] defaults to
+ * [iconName]. Catalog icons load from resources, so build these items during composition.
+ */
+@Composable
+fun <Value> lumenNavigationItem(
+    value: Value,
+    label: String,
+    iconName: LumenIconName,
+    selectedIconName: LumenIconName = iconName,
+    badge: LumenNavigationBadge? = null,
+    enabled: Boolean = true
+): LumenNavigationItem<Value> {
+    val icon = lumenIconVector(iconName)
+    val selectedIcon = if (selectedIconName == iconName) icon else lumenIconVector(selectedIconName)
+
+    return LumenNavigationItem(value, label, icon, selectedIcon, badge, enabled)
+}
+
 @Immutable
 data class LumenNavigationBadge(
     val text: String? = null,
@@ -472,17 +491,42 @@ fun LumenFloatingActionButton(
     scrollState: LumenNavigationBarScrollState? = null,
     navigationBehavior: LumenFloatingActionButtonNavigationBehavior =
         LumenFloatingActionButtonNavigationBehavior.AlwaysVisible
+) = LumenFloatingActionButtonLayout(onClick, modifier, intent, size, scrollState, navigationBehavior) { iconSize, tint ->
+    LumenIcon(imageVector = imageVector, contentDescription = contentDescription, size = iconSize, tint = tint)
+}
+
+/**
+ * A floating action button that shows the Lumen catalog icon [name]. The content description is
+ * required because floating actions are icon-only.
+ */
+@Composable
+fun LumenFloatingActionButton(
+    name: LumenIconName,
+    contentDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    intent: LumenFloatingActionButtonIntent = LumenFloatingActionButtonIntent.Brand,
+    size: LumenFloatingActionButtonSize = LumenFloatingActionButtonSize.Regular,
+    scrollState: LumenNavigationBarScrollState? = null,
+    navigationBehavior: LumenFloatingActionButtonNavigationBehavior =
+        LumenFloatingActionButtonNavigationBehavior.AlwaysVisible
+) = LumenFloatingActionButtonLayout(onClick, modifier, intent, size, scrollState, navigationBehavior) { iconSize, tint ->
+    LumenIcon(name = name, contentDescription = contentDescription, size = iconSize, tint = tint)
+}
+
+@Composable
+private fun LumenFloatingActionButtonLayout(
+    onClick: () -> Unit,
+    modifier: Modifier,
+    intent: LumenFloatingActionButtonIntent,
+    size: LumenFloatingActionButtonSize,
+    scrollState: LumenNavigationBarScrollState?,
+    navigationBehavior: LumenFloatingActionButtonNavigationBehavior,
+    icon: @Composable (LumenIconSize, Color) -> Unit
 ) {
     val palette = lumenFloatingActionButtonPalette(LocalLumenTheme.current.colors, intent)
     val metrics = LumenFloatingActionButtonMetrics.resolve(size)
-    val content: @Composable () -> Unit = {
-        LumenIcon(
-            imageVector = imageVector,
-            contentDescription = contentDescription,
-            size = metrics.iconSize,
-            tint = palette.foreground
-        )
-    }
+    val content: @Composable () -> Unit = { icon(metrics.iconSize, palette.foreground) }
 
     val navigationVisible = scrollState?.isVisible ?: true
     val visible = lumenFloatingActionButtonVisible(navigationBehavior, navigationVisible)

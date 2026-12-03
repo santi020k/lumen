@@ -281,7 +281,10 @@ pub fn Heatmap(props: HeatmapProps) -> Element {
                     }
                 }
                 span { "{format_with(format_value, model.domain.max)}" }
-                span { "×{labels.not_available}" }
+                span {
+                    span { aria_hidden: "true", "×" }
+                    " {labels.not_available}"
+                }
             }
         }
         if props.show_table {

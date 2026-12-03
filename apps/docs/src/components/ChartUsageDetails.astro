@@ -1,5 +1,5 @@
 ---
-import { Code, Link } from '@santi020k/lumen-astro'
+import { Code, Icon, Link } from '@santi020k/lumen-astro'
 
 import type { ChartGuide } from '../data/chart-guides'
 import { getChartGuide } from '../data/chart-guides'
@@ -21,17 +21,17 @@ const related = guide.related.map(getChartGuide).filter(item => item !== undefin
     <h2 id="chart-data-title">Prepare the data</h2>
     <Code code={guide.dataShape} language="ts" variant="block" copy wrap />
     <ul>{guide.dataNotes.map(note => <li>{note}</li>)}</ul>
-    <p><Link href="/docs/web/data-visualization/data">Shared data and formatting guidance →</Link></p>
+    <p><Link href="/docs/web/data-visualization/data">Shared data and formatting guidance <Icon name="arrow-right" decorative size="sm" /></Link></p>
   </section>
   <section aria-labelledby="chart-pitfalls-title">
     <h2 id="chart-pitfalls-title">Avoid misleading comparisons</h2>
     <ul>{guide.pitfalls.map(note => <li>{note}</li>)}</ul>
-    <p><Link href="/docs/web/data-visualization/accessibility">Chart accessibility and keyboard guidance →</Link></p>
+    <p><Link href="/docs/web/data-visualization/accessibility">Chart accessibility and keyboard guidance <Icon name="arrow-right" decorative size="sm" /></Link></p>
   </section>
   <nav aria-label={`Alternatives to ${guide.name}`}>
     <span>Compare with</span>
     {related.map(item => <Link href={`/docs/components/${item.slug}`}>{item.name}</Link>)}
-    <Link href="/docs/web/data-visualization">All chart types →</Link>
+    <Link href="/docs/web/data-visualization">All chart types <Icon name="arrow-right" decorative size="sm" /></Link>
   </nav>
 </div>
 <style>

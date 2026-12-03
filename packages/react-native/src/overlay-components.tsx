@@ -769,6 +769,13 @@ export const LumenMenu = ({
         accessibilityRole="button"
         accessibilityState={{ expanded: visible }}
         onPress={open}
+        // Icon-only triggers such as an ellipsis still get a 44pt target; larger content keeps its size.
+        style={{
+          alignItems: 'center',
+          justifyContent: 'center',
+          minHeight: lumenMenuMetrics.triggerMinSize,
+          minWidth: lumenMenuMetrics.triggerMinSize
+        }}
       >
         {trigger}
       </Pressable>

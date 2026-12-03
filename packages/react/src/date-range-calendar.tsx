@@ -104,11 +104,11 @@ const RangeMonth = ({
       <div {...calendar.rootProps}>
         <div className="ui-calendar__header">
           <button {...calendar.previousProps} type="button">
-            <Icon name="chevron-left" size="sm" />
+            <Icon name="chevron-left" />
           </button>
           <strong {...calendar.labelProps}>{calendar.label}</strong>
           <button {...calendar.nextProps} type="button">
-            <Icon name="chevron-right" size="sm" />
+            <Icon name="chevron-right" />
           </button>
         </div>
         {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: calendar.gridProps gives the table the grid role, which supports aria-multiselectable. */}

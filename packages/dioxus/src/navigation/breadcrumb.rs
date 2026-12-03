@@ -3,6 +3,7 @@
 use dioxus::prelude::*;
 
 use crate::class::compose;
+use crate::icons::{icon_svg, icon_svg_class, lucide};
 
 use super::util::{optional_text, resolve_safe_href};
 
@@ -192,14 +193,14 @@ pub fn PageNav(props: PageNavProps) -> Element {
             label_or(props.labels.previous.as_ref(), "Previous"),
             props.previous.as_ref().and_then(PageNavLink::resolve),
             "prev",
-            "M19 12H5m7 7-7-7 7-7",
+            &lucide::ARROW_LEFT,
         ),
         (
             "next",
             label_or(props.labels.next.as_ref(), "Next"),
             props.next.as_ref().and_then(PageNavLink::resolve),
             "next",
-            "M5 12h14m-7-7 7 7-7 7",
+            &lucide::ARROW_RIGHT,
         ),
     ];
 
@@ -208,7 +209,7 @@ pub fn PageNav(props: PageNavProps) -> Element {
             if let Some(position) = position {
                 p { class: "ui-page-nav__position", "data-slot": "page-nav-position", "{position}" }
             }
-            for (direction, label, link, rel, path) in sides {
+            for (direction, label, link, rel, icon) in sides {
                 if let Some(link) = link {
                     a {
                         key: "{direction}",
@@ -218,13 +219,7 @@ pub fn PageNav(props: PageNavProps) -> Element {
                         href: link.href,
                         rel,
                         span { class: "ui-page-nav__direction",
-                            svg {
-                                "aria-hidden": "true",
-                                class: "ui-page-nav__icon",
-                                "focusable": "false",
-                                view_box: "0 0 24 24",
-                                path { d: path }
-                            }
+                            {icon_svg(icon, &format!("{} ui-page-nav__icon", icon_svg_class(icon)))}
                             span { "{label}" }
                         }
                         span { class: "ui-page-nav__title", "{link.title}" }

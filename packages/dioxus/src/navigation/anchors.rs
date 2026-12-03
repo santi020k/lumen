@@ -7,6 +7,7 @@ use dioxus::prelude::*;
 
 use crate::class::compose;
 use crate::hooks::use_controllable;
+use crate::icons::{IconData, icon_svg, icon_svg_class, lucide};
 use crate::time::sleep;
 use crate::{ButtonSize, ButtonVariant};
 
@@ -313,23 +314,16 @@ pub fn HeadingAnchor(props: HeadingAnchorProps) -> Element {
                     if props.copy {
                         CopyButton {
                             class: "ui-heading-anchor__copy",
-                            copied_content: rsx! { {heading_icon("m5 12 5 5 9-10")} },
+                            copied_content: rsx! { {heading_icon(&lucide::CHECK)} },
                             copied_label,
-                            error_content: rsx! { {heading_icon("M6 6l12 12M18 6 6 18")} },
+                            error_content: rsx! { {heading_icon(&lucide::X)} },
                             error_label,
                             hidden: url.is_none(),
                             label: copy_label,
                             size: ButtonSize::Icon,
                             value: copy_value,
                             variant: ButtonVariant::Ghost,
-                            svg {
-                                "aria-hidden": "true",
-                                class: "ui-heading-anchor__icon",
-                                "focusable": "false",
-                                view_box: "0 0 24 24",
-                                rect { height: "12", rx: "2", width: "12", x: "9", y: "9" }
-                                path { d: "M5 15V5a2 2 0 0 1 2-2h10" }
-                            }
+                            {heading_icon(&lucide::COPY)}
                         }
                     }
                 }
@@ -338,16 +332,12 @@ pub fn HeadingAnchor(props: HeadingAnchorProps) -> Element {
     }
 }
 
-fn heading_icon(path: &'static str) -> Element {
-    rsx! {
-        svg {
-            "aria-hidden": "true",
-            class: "ui-heading-anchor__icon",
-            "focusable": "false",
-            view_box: "0 0 24 24",
-            path { d: path }
-        }
-    }
+/// Catalog artwork for the copy button, with the `ui-heading-anchor__icon` hook that sizes it.
+fn heading_icon(icon: &'static IconData) -> Element {
+    icon_svg(
+        icon,
+        &format!("{} ui-heading-anchor__icon", icon_svg_class(icon)),
+    )
 }
 
 /// One link of an [`Anchor`] table of contents.

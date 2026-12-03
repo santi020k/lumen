@@ -21,7 +21,7 @@ struct LumenGlyph: View {
     }
 
     var body: some View {
-        Image(name.assetName, bundle: .module)
+        Image(lumenIcon: name)
             .resizable()
             .scaledToFit()
             .frame(width: size, height: size)
@@ -91,17 +91,19 @@ private struct LumenGhostIconButtonBody: View {
 }
 
 /// A ghost icon button from the shared catalog with a host-localized accessible name.
+/// `visualSize` shrinks the pressed square inside a control shorter than the default square.
 struct LumenGhostIconButton: View {
     let icon: LumenIconName
     let label: String
     var mirrorsInRightToLeft = false
+    var visualSize: CGFloat = LumenQuietControlMetrics.ghostIconSize
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             LumenGlyph(icon, size: LumenQuietControlMetrics.ghostGlyphSize, mirrorsInRightToLeft: mirrorsInRightToLeft)
         }
-        .buttonStyle(LumenGhostIconButtonStyle())
+        .buttonStyle(LumenGhostIconButtonStyle(visualSize: visualSize))
         .accessibilityLabel(Text(verbatim: label))
     }
 }
@@ -184,6 +186,40 @@ struct LumenCheckIndicator: View {
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
+    }
+}
+
+/// A radio mark from `.ui-radio-group input[type="radio"]`: a round well with a muted border when
+/// clear, and a brand-solid ring around an on-brand dot when selected. It shares the check
+/// indicator's size so checkbox and radio rows line up.
+struct LumenRadioIndicator: View {
+    @Environment(\.lumenTheme) private var theme
+    @ScaledMetric(relativeTo: .callout) private var size: CGFloat = 18
+    let selected: Bool
+
+    var body: some View {
+        ZStack {
+            Circle().fill(selected ? theme.colors.brandSolid : theme.colors.surface)
+            Circle().strokeBorder(selected ? theme.colors.brandSolid : LumenRadioIndicatorStyle.border(theme),
+                                  lineWidth: theme.controlBorderWidth)
+            if selected {
+                Circle().fill(theme.colors.onBrand)
+                    .frame(width: size * LumenRadioIndicatorStyle.dotRatio, height: size * LumenRadioIndicatorStyle.dotRatio)
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+enum LumenRadioIndicatorStyle {
+    /// The web dot: a 1rem control less its border and 0.25rem inset ring leaves 0.375rem.
+    static let dotRatio: CGFloat = 0.375
+    /// The clear border mixes 70% of the muted ink into the line, as the web radio does.
+    static let borderWeight = 0.7
+
+    static func border(_ theme: LumenTheme) -> Color {
+        lumenColorMix(theme.colors.inkMuted, borderWeight, theme.colors.line)
     }
 }
 

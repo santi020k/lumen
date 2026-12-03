@@ -7672,6 +7672,11 @@
         display: none;
       }
 
+      /* An Elements sidebar has no classes until it registers, so keep the drawer out of the flow. */
+      lumen-sidebar[collapse="sheet"]:not(:defined) {
+        display: none;
+      }
+
       /* The same scrim as Sheet and Dialog. */
       .ui-sidebar--sheet::backdrop {
         background: hsl(240 16% 8% / 0.48);
@@ -8739,10 +8744,6 @@
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-width: 2;
-  }
-
-  .ui-reorderable-list__handle svg {
-    stroke-width: 3;
   }
 
   .ui-reorderable-list__moves {
@@ -10555,6 +10556,11 @@
   .ui-calendar__nav:disabled {
     cursor: not-allowed;
     opacity: 0.5;
+  }
+
+  /* Previous and next chevrons point along the reading direction. */
+  .ui-calendar__nav .ui-icon:dir(rtl) {
+    transform: scaleX(-1);
   }
 
   /* Explicit resets keep generic table rules (user agent, preflight, and layered app styles) out of the date grid.
@@ -15814,6 +15820,7 @@ a.ui-pill:focus-visible {
 }
 .ui-cascader__option {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
   width: 100%;
@@ -15832,6 +15839,10 @@ a.ui-pill:focus-visible {
 .ui-cascader__option:is(:disabled, [aria-disabled="true"]) {
   color: hsl(var(--ink-muted));
   cursor: not-allowed;
+}
+/* The chevron points toward the next column in either reading direction. */
+.ui-cascader__option > .ui-icon:dir(rtl) {
+  transform: scaleX(-1);
 }
 
 /* Mentions */

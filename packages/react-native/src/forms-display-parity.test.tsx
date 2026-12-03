@@ -636,12 +636,15 @@ describe('search field', () => {
     const onChangeText = vi.fn<(value: string) => void>()
     const root = render(<LumenSearchField clearLabel="Clear query" onChangeText={onChangeText} value="lumen" />)
     const clear = one(root, instance => read(instance, 'accessibilityLabel') === 'Clear query')
-    const leading = all(
-      root,
-      instance => instance.type === 'View' && read(instance, 'aria-hidden') === true && style(instance).width === 16
-    )
+    const hiddenIcons = (scope: Root | TestInstance): TestInstance[] =>
+      all(
+        scope,
+        instance => instance.type === 'View' && read(instance, 'aria-hidden') === true && style(instance).width === 16
+      )
 
-    expect(leading).toHaveLength(1)
+    // The leading search glyph and the clear button's decorative x are both hidden 16pt icons.
+    expect(hiddenIcons(root)).toHaveLength(2)
+    expect(hiddenIcons(clear)).toHaveLength(1)
     expect(read(clear, 'accessibilityRole')).toBe('button')
     expect(all(clear, instance => instance.type === 'Svg')).toHaveLength(1)
     expect(texts(root)).not.toContain('Clear query')

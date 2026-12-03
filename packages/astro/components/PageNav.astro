@@ -7,6 +7,7 @@ import '../styles/components/page-nav.css'
 import {
   type LumenPageNavLabels,
   type LumenPageNavLink,
+  renderLumenIconSvg,
   resolveLumenAstroProps,
   resolveLumenOptionalText,
   resolveLumenPageNavLabels,
@@ -59,9 +60,11 @@ const sides = [
       rel={side.rel}
     >
       <span class="ui-page-nav__direction">
-        <svg aria-hidden="true" class="ui-page-nav__icon" focusable="false" viewBox="0 0 24 24">
-          <path d={side.direction === 'previous' ? 'M19 12H5m7 7-7-7 7-7' : 'M5 12h14m-7-7 7 7-7 7'} />
-        </svg>
+        <Fragment
+          set:html={renderLumenIconSvg(side.direction === 'previous' ? 'arrow-left' : 'arrow-right', {
+            className: 'ui-page-nav__icon'
+          })}
+        />
         <span>{side.label}</span>
       </span>
       <span class="ui-page-nav__title">{side.link.title}</span>

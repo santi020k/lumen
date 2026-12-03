@@ -7,8 +7,8 @@ import '../styles/components/reorderable-list.css'
 import {
   formatLumenMessageTemplate,
   type LumenReorderableListLabels,
-  lumenReorderableListIcons,
   lumenReorderableListLabelAttributes,
+  renderLumenIconSvg,
   resolveLumenAstroProps,
   resolveLumenReorderableListLabels
 } from '@santi020k/lumen-core'
@@ -75,7 +75,7 @@ const labelAttributes = Object.fromEntries(
           disabled={item.disabled ? true : undefined}
           hidden
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={lumenReorderableListIcons.handle} /></svg>
+          <Fragment set:html={renderLumenIconSvg('grip-vertical')} />
         </button>
         <div class="ui-reorderable-list__content" data-slot="reorderable-list-content">
           {item.label}
@@ -89,7 +89,7 @@ const labelAttributes = Object.fromEntries(
             aria-label={formatLumenMessageTemplate(copy.moveUp, { item: item.label })}
             aria-disabled={String(Boolean(item.disabled) || index === 0)}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={lumenReorderableListIcons.up} /></svg>
+            <Fragment set:html={renderLumenIconSvg('chevron-up')} />
           </button>
           <button
             type="button"
@@ -98,7 +98,7 @@ const labelAttributes = Object.fromEntries(
             aria-label={formatLumenMessageTemplate(copy.moveDown, { item: item.label })}
             aria-disabled={String(Boolean(item.disabled) || index === items.length - 1)}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={lumenReorderableListIcons.down} /></svg>
+            <Fragment set:html={renderLumenIconSvg('chevron-down')} />
           </button>
         </div>
       </li>
