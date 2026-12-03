@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { describe, expect, test as it } from 'vitest'
 
 import { nativeComponentOutputSchema } from './contracts.js'
-import { loadLumenData } from './data.js'
+import { type LumenThemeNativeSnapshot, loadLumenData } from './data.js'
 import { iconSearchOutputSchema, searchIcons } from './icons.js'
 import { buildPromptText, migratePromptText, reviewPromptText } from './prompts.js'
 import { getSetup, type LumenSetupArgs, lumenSetupOutputSchema } from './setup.js'
@@ -17,6 +17,8 @@ const setupFor = (args: LumenSetupArgs) => {
 
   return result.data.setup
 }
+
+const repoFile = (path: string) => readFile(new URL(`../../../${path}`, import.meta.url), 'utf8')
 
 describe('focused platform setup', () => {
   it('installs the ArkUI pilot from source without suggesting npm publication or CLI scaffolding', () => {
@@ -70,6 +72,16 @@ describe('focused platform setup', () => {
     expect(setup.runtime.steps.join(' ')).toContain('application-owned Wear Material theme')
     expect(setup.requirements).toContain('Wear OS minSdk 30')
     expect(setup.cli).toBeNull()
+
+    const code = setup.runtime.code?.code ?? ''
+    const usage = code
+      .split('\n')
+      .filter(line => !line.startsWith('import '))
+      .join('\n')
+
+    for (const [symbol] of usage.matchAll(/\bLumen[A-Za-z0-9]+\b/gu)) {
+      expect(code).toContain(`import com.santi020k.lumen.${symbol}\n`)
+    }
   })
 
   it.each([
@@ -86,7 +98,7 @@ describe('focused platform setup', () => {
     expect(result.text).toContain('not available')
   })
 
-  it.each(['harmonyos', 'widgetkit', 'wearos'] as const)(
+  it.each(['harmonyos', 'widgetkit'] as const)(
     'limits %s to its real default appearance and native composition',
     target => {
       const setup = setupFor({ target, theme: 'default' })
@@ -98,6 +110,66 @@ describe('focused platform setup', () => {
       expect(getSetup({ recipe: 'scheduler', target }).text).toContain('editable web starters')
     }
   )
+
+  it('matches Wear theme availability to its documented public theme contract', async () => {
+    const readme = await repoFile('packages/compose/wear/README.md')
+    const setup = setupFor({ target: 'wearos', theme: 'default' })
+    const themes = loadLumenData().tokens.themes
+    const namedThemes = readme.includes('theme = LumenNamedThemes.Studio')
+      ? themes.filter(theme =>
+          theme.native.some(entry => entry.platform === 'compose' && entry.api.startsWith('LumenNamedThemes.'))
+        )
+      : []
+
+    expect(setup.availableThemes.slice().sort()).toEqual(['default', ...namedThemes.map(theme => theme.id)].sort())
+    expect(getSetup({ target: 'wearos', theme: 'glass' }).data.found).toBe(false)
+    expect(getSetup({ recipe: 'scheduler', target: 'wearos' }).text).toContain('editable web starters')
+
+    expect(setup.theme?.steps.join(' ').includes('bundled Inter')).toBe(namedThemes.length > 0)
+    expect(getSetup({ target: 'wearos', theme: 'paper' }).data.found).toBe(
+      namedThemes.some(theme => theme.id === 'paper')
+    )
+
+    for (const theme of namedThemes) {
+      const compose = theme.native.find(entry => entry.platform === 'compose')
+      const selected = setupFor({ target: 'wearos', theme: theme.id })
+
+      expect(compose).toBeDefined()
+      expect(selected.packages.map(entry => entry.name)).toEqual(['com.santi020k:lumen-compose-wear'])
+      expect(selected.theme?.code?.code).toContain(`LumenWearTheme(theme = ${compose?.api})`)
+      expect(selected.theme?.code?.code).toContain('import com.santi020k.lumen.LumenNamedThemes')
+      expect(selected.theme?.code?.code).not.toContain('import com.santi020k.lumen.LumenThemeScope')
+      expect(selected.theme?.steps.join(' ')).toContain('bundled theme fonts')
+    }
+  })
+
+  it.each([false, true])('honors Wear snapshots with named-theme support %s', namedThemes => {
+    const snapshot = loadLumenData()
+    const paper: LumenThemeNativeSnapshot = {
+      api: 'LumenNamedThemes.Paper',
+      importStatement: 'import com.santi020k.lumen.LumenNamedThemes\nimport com.santi020k.lumen.LumenWearTheme',
+      notes: [],
+      platform: 'wearos',
+      usage: 'LumenWearTheme(theme = LumenNamedThemes.Paper) { /* wearable content */ }'
+    }
+    const data = {
+      ...snapshot,
+      tokens: {
+        ...snapshot.tokens,
+        themes: snapshot.tokens.themes.map(theme => ({
+          ...theme,
+          native: [
+            ...theme.native.filter(entry => entry.platform !== 'wearos' || theme.id === 'default'),
+            ...(namedThemes && theme.id === 'paper' ? [paper] : [])
+          ]
+        }))
+      }
+    }
+    const result = getSetup({ target: 'wearos', theme: 'paper' }, data)
+
+    expect(result.data.found).toBe(namedThemes)
+    expect(result.text).toContain(namedThemes ? paper.usage : 'not available')
+  })
 })
 
 describe('platform contracts and metadata', () => {
@@ -128,7 +200,6 @@ describe('platform contracts and metadata', () => {
   })
 
   it('documents only exported focused theme APIs and keeps canonical icons unavailable where unsupported', async () => {
-    const repoFile = (path: string) => readFile(new URL(`../../../${path}`, import.meta.url), 'utf8')
     const [arkExports, arkTheme, wearSource, widgetSource] = await Promise.all([
       repoFile('packages/arkui/Index.ets'),
       repoFile('packages/arkui/src/main/ets/theme/LumenTheme.ets'),

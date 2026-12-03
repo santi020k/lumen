@@ -8,7 +8,7 @@ not tvOS or visionOS. Do not link `LumenUI` merely to reuse application controls
 Use `lumen_get_setup` with `target: "widgetkit"`; retrieve native components with
 `platform: "swiftui"` and select the widget contracts whose product is `LumenWidgetUI`.
 Check `supportedPlatforms` and the returned Swift imports. The product supplies semantic colors,
-spacing, radii, text, SF Symbol treatments, badges, and compact stats. It does not expose the
+spacing, radii, text, SF Symbol treatments, badges, compact stats, and determinate progress. It does not expose the
 application's whole icon or control catalog. Preserve its rendering-mode adaptation rather than
 forcing an application theme into full-color, accented, or vibrant widgets.
 

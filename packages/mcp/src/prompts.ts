@@ -56,7 +56,7 @@ const targetGuidance = (target: LumenPromptTarget | undefined): string => {
     return 'Use platform "swiftui" for native discovery and contracts, then select only LumenWidgetUI components. Check supportedPlatforms before implementation. Link LumenWidgetUI to the widget extension; keep timelines, App Intents, families, and backgrounds application-owned. Use SF Symbols with LumenWidgetIcon(systemName:), not canonical Lucide names. Rendering-mode styling is automatic; do not add an application LumenTheme or named preset.'
 
   if (target === 'wearos')
-    return 'Use platform "compose" for native discovery and contracts, then select only com.santi020k:lumen-compose-wear components. Use LumenWearTheme inside the application-owned Wear Material theme; named application presets are not Wear theme parameters. Keep navigation, rotary input, haptics, tiles, and lifecycle application-owned. Compile and verify the consuming app on a Wear OS target.'
+    return 'Use platform "compose" for native discovery and contracts, then select only com.santi020k:lumen-compose-wear components. Use LumenWearTheme inside the application-owned Wear Material theme. Select named themes only when lumen_get_setup lists them for this catalog; explicit values override a named theme palette. Keep navigation, rotary input, haptics, tiles, and lifecycle application-owned. Compile and verify the consuming app on a Wear OS target.'
 
   return 'Check supportedPlatforms on native contracts before choosing OS-specific components; an adapter key does not guarantee every component works on every operating system.'
 }

@@ -76409,7 +76409,7 @@
     }
   },
   "meta": {
-    "catalogHash": "3aaa2059f297cfc7963c5cebe7fa27af14a9838a70674e6a5cb4fff8e440a1b8",
+    "catalogHash": "62d5c6581b4698616a4478d6bac0949fbfbef824d4d7f19fbb0e9a771bf0cb48",
     "componentCount": 235,
     "nativeComponentCount": 148,
     "packages": [
@@ -108885,7 +108885,7 @@
             "importStatement": "import com.santi020k.lumen.LumenWearTheme",
             "notes": [
               "Place LumenWearTheme inside the application-owned Wear Material theme. The default wearable palette is dark; pass darkTheme = false for light.",
-              "Named presets are not a Wear theme parameter. Applications can provide explicit LumenThemeValues through values when custom styling is required."
+              "This Wear source has no named-theme parameter. Applications can provide explicit LumenThemeValues through values when custom styling is required."
             ],
             "platform": "wearos",
             "usage": "LumenWearTheme { /* wearable content */ }"

@@ -495,7 +495,22 @@ const focusedThemeEntries = async p => {
   requireText(wear, 'fun LumenWearTheme(', 'Wear theme')
   requireText(wear, 'package com.santi020k.lumen', 'Wear public package')
 
-  return [
+  const wearStart = wear.indexOf('fun LumenWearTheme(')
+  const wearBody = wear.indexOf('\n) {', wearStart)
+
+  if (wearBody === -1) fail('Wear theme signature is incomplete')
+
+  const wearNamedThemes = linesOf(wear.slice(wearStart, wearBody)).includes('theme: LumenNamedTheme? = null,')
+
+  if (wearNamedThemes) {
+    requireText(
+      wear.slice(wearBody, wear.indexOf('\n}', wearBody)),
+      'LumenThemeScope(theme = theme, darkTheme = darkTheme, values = values, content = content)',
+      'Wear named-theme scope'
+    )
+  }
+
+  const entries = [
     {
       api: 'LumenTheme',
       importStatement:
@@ -524,18 +539,26 @@ const focusedThemeEntries = async p => {
       importStatement: 'import com.santi020k.lumen.LumenWearTheme',
       notes: [
         'Place LumenWearTheme inside the application-owned Wear Material theme. The default wearable palette is dark; pass darkTheme = false for light.',
-        'Named presets are not a Wear theme parameter. Applications can provide explicit LumenThemeValues through values when custom styling is required.'
+        ...(wearNamedThemes
+          ? [
+              'The shared LumenThemeScope supplies bundled Inter by default and applies named-theme typography and component shapes. Pass a LumenNamedThemes entry through theme; explicit LumenThemeValues through values take precedence over its palette.'
+            ]
+          : [
+              'This Wear source has no named-theme parameter. Applications can provide explicit LumenThemeValues through values when custom styling is required.'
+            ])
       ],
       platform: 'wearos',
       usage: 'LumenWearTheme { /* wearable content */ }'
     }
   ]
+
+  return { entries, wearNamedThemes }
 }
 
 const nativeThemeEntries = ({ compose, dioxus, focused, id, isPreset, reactNative, selfHostedFont, swift }) => {
   const entries = []
 
-  if (id === 'default') entries.push(...focused)
+  if (id === 'default') entries.push(...focused.entries)
   const rnExport = reactNative.named.get(id)
 
   if (rnExport) {
@@ -598,6 +621,18 @@ const nativeThemeEntries = ({ compose, dioxus, focused, id, isPreset, reactNativ
       platform: 'compose',
       usage: `LumenThemeScope(LumenNamedThemes.${composeNamed}) { AppContent() }`
     })
+
+    if (focused.wearNamedThemes) {
+      entries.push({
+        api: `LumenNamedThemes.${composeNamed}`,
+        importStatement: 'import com.santi020k.lumen.LumenNamedThemes\nimport com.santi020k.lumen.LumenWearTheme',
+        notes: [
+          'Use the dedicated Wear artifact and LumenWearTheme inside the application-owned Wear Material theme. The shared scope uses bundled theme fonts where defined and keeps inherited typography otherwise; it applies component shapes. darkTheme defaults to true and explicit values take precedence over the named palette.'
+        ],
+        platform: 'wearos',
+        usage: `LumenWearTheme(theme = LumenNamedThemes.${composeNamed}) { /* wearable content */ }`
+      })
+    }
   } else if (composePreset) {
     entries.push({
       api: `LumenThemePreset.${composePreset}`,
@@ -1213,6 +1248,18 @@ const buildFocusedTargets = async (p, { nativeComponents, packageVersions }, nat
   const wearBuild = await readFile(p('packages/compose/wear/build.gradle.kts'), 'utf8')
   const wearInstall = requireBlock(wearReadme, '## Install', block => block.language === 'kotlin', 'Wear artifact')
   const wearUsage = requireBlock(wearReadme, '## Usage', block => block.language === 'kotlin', 'Wear usage')
+  const wearImports = [
+    'LumenWearTheme',
+    'LumenWearProgressRing',
+    'LumenWearActionButton',
+    'LumenWearTone',
+    'LumenIcon',
+    'LumenIconName',
+    'LumenNamedThemes'
+  ]
+    .filter(symbol => new RegExp(`\\b${symbol}\\b`, 'u').test(wearUsage.code))
+    .map(symbol => `import com.santi020k.lumen.${symbol}`)
+    .join('\n')
   const wearMinSdk = linesOf(wearBuild).find(line => line.startsWith('minSdk = '))
   const wearPackage = 'com.santi020k:lumen-compose-wear'
 
@@ -1277,7 +1324,7 @@ const buildFocusedTargets = async (p, { nativeComponents, packageVersions }, nat
       requirements: [`Wear OS minSdk ${wearMinSdk.slice('minSdk = '.length)}`],
       runtime: {
         code: {
-          code: `import com.santi020k.lumen.LumenWearTheme\nimport com.santi020k.lumen.LumenWearProgressRing\nimport com.santi020k.lumen.LumenWearActionButton\n\n${wearUsage.code}`,
+          code: `${wearImports}\n\n${wearUsage.code}`,
           language: 'kotlin'
         },
         summary: nativeSetup(nativeComponents, 'compose', wearPackage)

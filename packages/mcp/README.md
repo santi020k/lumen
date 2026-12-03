@@ -212,7 +212,10 @@ components appear only once.
 
 WidgetKit setup links the `LumenWidgetUI` Swift product to the widget extension; Wear OS setup
 uses `com.santi020k:lumen-compose-wear` and `LumenWearTheme`. Their component lookups use
-`platform: "swiftui"` and `platform: "compose"`, respectively. Native summaries and usage responses
+`platform: "swiftui"` and `platform: "compose"`, respectively. Wear's `availableThemes` follows
+its source API: a theme-enabled `LumenWearTheme` exposes the exported named themes, while older
+catalogs retain default-only setup. Explicit theme values override a named theme's palette.
+Native summaries and usage responses
 expose known `supportedPlatforms`; a missing or empty list means OS availability is unspecified,
 so consult the installed adapter. Apple app code retains the public component's availability limits
 across iOS, macOS, tvOS, visionOS and watchOS.
