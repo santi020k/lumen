@@ -4126,7 +4126,7 @@
       "device": "Expo web renderer",
       "height": 1800,
       "platform": "react-native",
-      "sha256": "2a926b44aa28bfad682c7c619c2179f2b79524490f586f3733abf383cfbb43a7",
+      "sha256": "02b788cb817db49add27d1a8a9a6a2f6baa1c156023fbea54f466595cc092c50",
       "slug": "menu",
       "src": "/native-components/react-native/menu.webp",
       "width": 780
@@ -4346,7 +4346,7 @@
       "device": "Expo web renderer",
       "height": 354,
       "platform": "react-native",
-      "sha256": "8a8b5a3ea8e80944c3bb98311b3ad46e16ce916599336135cb12d80e0767a37b",
+      "sha256": "b415759c9039237dc52b38a000fd31077db431c7ddbe20f83349e9e103504c05",
       "slug": "settings-row",
       "src": "/native-components/react-native/settings-row.webp",
       "width": 648
