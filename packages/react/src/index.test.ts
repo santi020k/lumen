@@ -79,7 +79,9 @@ const renderComponent = (component: unknown, props: Record<string, unknown> = {}
 // Props a catalog component documents as required. Every other component renders without props.
 const requiredCatalogProps: Partial<Record<(typeof lumenComponentNames)[number], Record<string, unknown>>> = {
   // Popconfirm requires one trigger element or text child.
-  Popconfirm: { children: 'Delete' }
+  Popconfirm: { children: 'Delete' },
+  // SidebarTrigger names the Sidebar it opens.
+  SidebarTrigger: { target: 'app-nav' }
 }
 
 const requiredElement = <Value>(value: Value | undefined): Value => {

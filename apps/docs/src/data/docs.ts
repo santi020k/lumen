@@ -467,6 +467,7 @@ const figmaNodeIdByComponent = {
   Sheet: '45:45',
   Sidebar: '51:99',
   SidebarItem: undefined,
+  SidebarTrigger: undefined,
   SiteFooter: undefined,
   SiteHeader: undefined,
   Skeleton: '69:36',
@@ -677,6 +678,7 @@ export const componentCollections: ComponentCollection[] = [
       'AppHeader',
       'Sidebar',
       'SidebarItem',
+      'SidebarTrigger',
       'PageHeader',
       'SectionHeader',
       'Hero',
@@ -1013,6 +1015,12 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
     ],
     ['Tab', 'Move to the visible action buttons below the card.'],
     ['Enter, Space on an action button', 'Choose that action, the same as swiping.']
+  ),
+  SidebarTrigger: keyboardRows(
+    ['Enter, Space on the trigger', 'Open or close the collapsed sidebar below 48rem.'],
+    ['Escape in the sidebar', 'Close the sidebar and return focus to the trigger.'],
+    ['Enter on a sidebar link', 'Follow the link and close the sidebar.'],
+    ['Tab out of the sidebar', 'Close the sidebar once focus leaves it.']
   ),
   SiteHeader: keyboardRows(
     ['Enter, Space on menu toggle', 'Open or close the collapsed navigation on narrow widths.'],
@@ -1603,7 +1611,7 @@ const apiReferenceByComponent = {
       'leading',
       'Astro slot | ReactNode | data-slot="app-header-leading"',
       '-',
-      'Leading control, usually the sidebar trigger.'
+      'Leading control, usually a SidebarTrigger for a Sidebar with collapse="sheet".'
     ),
     apiRow(
       'status',
@@ -4417,6 +4425,13 @@ const apiReferenceByComponent = {
   Sheet: [...dialogTriggerApiRows('sheet')],
   Sidebar: [
     apiRow(
+      'collapse',
+      '"none" | "sheet"',
+      '"none"',
+      'With "sheet", the sidebar stays in the page flow from 48rem and opens as an off-canvas popover below it. Escape, outside press, and focus return are native. The Lumen runtime (UIPrimitives in Astro) also closes it after a link is followed, when focus leaves it, and when the viewport widens.'
+    ),
+    apiRow('id', 'string', 'required with "sheet"', 'The value a SidebarTrigger passes as target to open or close it.'),
+    apiRow(
       'variant',
       '"default" | "unstyled"',
       '"default"',
@@ -4450,6 +4465,32 @@ const apiReferenceByComponent = {
       'boolean',
       'false',
       'Removes href and sets role="link" with aria-disabled="true", so the item cannot navigate or take focus. Elements restore the href when the attribute is removed.'
+    )
+  ],
+  SidebarTrigger: [
+    apiRow(
+      'target',
+      'string',
+      'required',
+      'The id of a Sidebar with collapse="sheet". The trigger points its native popover target and aria-controls at it.'
+    ),
+    apiRow(
+      'action',
+      '"toggle" | "close"',
+      '"toggle"',
+      'toggle opens and closes the sidebar from outside it, usually in the AppHeader leading slot. close hides it from inside.'
+    ),
+    apiRow(
+      'label',
+      'string',
+      '"Menu" or "Close menu"',
+      'Accessible name of the default icon. It is ignored when the trigger has its own content.'
+    ),
+    apiRow(
+      'children / default slot',
+      'Astro slot | ReactNode | child nodes',
+      'menu icon',
+      'Replaces the icon and its hidden label. The trigger then uses the default Button size instead of the icon size.'
     )
   ],
   SiteFooter: [
@@ -6553,7 +6594,8 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   },
   Drawer: {
     when: 'Use for temporary controls or navigation that slide in from an edge, especially on compact screens.',
-    distinction: 'Use Sheet for a secondary detail workflow and Dialog for a centered, blocking task.'
+    distinction:
+      'Use Sheet for a secondary detail workflow and Dialog for a centered, blocking task. For app navigation that is a Sidebar on wide screens, use Sidebar collapse="sheet" instead.'
   },
   ErrorState: {
     when: 'Use when a page or region cannot show its primary content and needs a visible recovery path.',
@@ -6696,10 +6738,20 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction:
       'Use Drawer for navigation or filters that slide in, and Dialog for a centered task that demands focus.'
   },
+  Sidebar: {
+    when: 'Use for app navigation beside the main content. Set collapse="sheet" and an id so a SidebarTrigger opens it as an off-canvas sheet below 48rem.',
+    distinction:
+      'Use SiteHeader for public website navigation and NavigationMenu for a horizontal link group. Do not build a mobile copy of the navigation from Sheet or Drawer.'
+  },
   SidebarItem: {
     when: 'Use for each destination in a Sidebar navigation, with an optional icon, a secondary line, and a count.',
     distinction:
-      'Place items inside a nav element in the Sidebar. On narrow screens, hide the Sidebar and render the same items inside a Sheet opened from the AppHeader leading button.'
+      'Place items inside a nav element in the Sidebar. For narrow screens, give the Sidebar collapse="sheet" and an id, and open it with a SidebarTrigger instead of copying the items into a Sheet.'
+  },
+  SidebarTrigger: {
+    when: 'Use in the AppHeader leading slot to open a Sidebar with collapse="sheet" on screens narrower than 48rem. Add a second trigger with action="close" at the top of the Sidebar.',
+    distinction:
+      'It is hidden from 48rem, where the Sidebar stays in the page flow, and in browsers without popover support. Use Sheet or Drawer triggers for overlays that are not the app navigation.'
   },
   SiteFooter: {
     when: 'Use as the footer of a public website or documentation site, with link groups, a brand column, and a copyright row.',
@@ -6736,7 +6788,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
       'This is an accessibility shortcut, not visible navigation. Point its href to the main content target; the first Tab reveals the link, and activating it moves focus past the repeated navigation.'
   },
   AppHeader: {
-    when: 'Use as the top bar of an application shell, beside a Sidebar, with a sidebar trigger, a title or Breadcrumb, status, and actions.',
+    when: 'Use as the top bar of an application shell, beside a Sidebar, with a SidebarTrigger, a title or Breadcrumb, status, and actions.',
     distinction: 'Pure layout with no script. Use SiteHeader for a public website header with collapsible navigation.'
   },
   InstallCommand: {
@@ -6949,6 +7001,12 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
       text: 'Wrap one <a data-slot="sidebar-item-link"> in lumen-sidebar-item. The host has no box of its own; current and disabled on the host update the link.'
     }
   ],
+  SidebarTrigger: [
+    {
+      framework: 'React',
+      text: 'Pass the trigger to AppHeader through its leading prop. A Sidebar with collapse="sheet" runs its own sheet behavior, so it needs no runtime mount.'
+    }
+  ],
   AnimatedPortrait: [
     {
       framework: 'React',
@@ -7155,7 +7213,7 @@ export const componentDocs: ComponentDoc[] = (
       'AppHeader',
       'Navigation',
       'Frames an application top bar with a sidebar trigger, title, status, and actions.',
-      '<AppHeader sticky><Button slot="leading" variant="ghost">Sidebar</Button><h1>Billing</h1><Badge slot="status" variant="success">Live</Badge><Button slot="actions">Invite</Button></AppHeader>'
+      '<AppHeader sticky><SidebarTrigger slot="leading" target="app-nav" /><h1>Billing</h1><Badge slot="status" variant="success">Live</Badge><Button slot="actions">Invite</Button></AppHeader>'
     ],
     [
       'AspectRatio',
@@ -7881,7 +7939,7 @@ export const componentDocs: ComponentDoc[] = (
     [
       'Sidebar',
       'Navigation',
-      'Builds persistent app navigation.',
+      'Builds persistent app navigation that can collapse into an off-canvas sheet below 48rem.',
       '<Sidebar><a href="/dashboard">Dashboard</a><a href="/settings">Settings</a></Sidebar>'
     ],
     [
@@ -7889,6 +7947,12 @@ export const componentDocs: ComponentDoc[] = (
       'Navigation',
       'Links a Sidebar destination with an icon, a two-line label, a count, and current or disabled states.',
       '<Sidebar><nav aria-label="Workspace"><SidebarItem href="/inbox" label="Inbox" description="Messages and mentions" badge={12} current><Icon slot="icon" name="inbox" /></SidebarItem><SidebarItem href="/billing" label="Billing" disabled /></nav></Sidebar>'
+    ],
+    [
+      'SidebarTrigger',
+      'Navigation',
+      'Opens a collapsed Sidebar as an off-canvas sheet on narrow screens and closes it from inside.',
+      '<AppHeader><SidebarTrigger slot="leading" target="app-nav" /><span>Inbox</span></AppHeader><Sidebar collapse="sheet" id="app-nav" aria-label="App"><SidebarTrigger action="close" target="app-nav" /><nav aria-label="Workspace"><SidebarItem href="/inbox" label="Inbox" current /></nav></Sidebar>'
     ],
     [
       'SiteFooter',

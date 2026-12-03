@@ -683,6 +683,17 @@ export {
   resolveLumenShareUrl
 } from './share.js'
 export {
+  createLumenSidebarController,
+  type LumenSidebarCollapse,
+  type LumenSidebarCollapseAttributes,
+  type LumenSidebarController,
+  type LumenSidebarTriggerAction,
+  lumenSidebarCollapseQuery,
+  resolveLumenSidebarCollapse,
+  resolveLumenSidebarTriggerAction,
+  resolveLumenSidebarTriggerLabel
+} from './sidebar.js'
+export {
   type LumenSidebarItemLinkAttributes,
   type LumenSidebarItemState,
   resolveLumenSidebarItemBadge,

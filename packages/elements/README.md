@@ -345,6 +345,44 @@ for any other bar color.
 ></lumen-scroll-progress>
 ```
 
+## Responsive sidebar
+
+Give `lumen-sidebar` an `id` and `collapse="sheet"` to keep it in the page flow from 48rem and turn
+it into an off-canvas native popover below that width. The element adds `popover="auto"` and runs
+the shared sidebar controller while connected: the sheet closes after a link inside is followed,
+when focus moves outside, and when the viewport grows past 48rem. Escape, outside presses, and focus
+return come from the browser.
+
+`lumen-sidebar-trigger` renders a ghost icon `<button>` whose `popovertarget` names the sidebar.
+`action` is `toggle` by default, or `close` for a button inside the sheet; `label` names the default
+menu icon (`Menu` or `Close menu`). Children replace the icon and its hidden name. Triggers hide from
+48rem and in browsers without popover support.
+
+```html
+<lumen-app-header sticky>
+  <div data-slot="app-header-leading">
+    <lumen-sidebar-trigger target="app-nav"></lumen-sidebar-trigger>
+  </div>
+  <h1>Projects</h1>
+</lumen-app-header>
+
+<lumen-sidebar collapse="sheet" id="app-nav">
+  <lumen-sidebar-trigger target="app-nav" action="close"></lumen-sidebar-trigger>
+  <nav aria-label="Workspace">
+    <lumen-sidebar-item current>
+      <a data-slot="sidebar-item-link" href="/projects">
+        <span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Projects</span></span>
+      </a>
+    </lumen-sidebar-item>
+    <lumen-sidebar-item>
+      <a data-slot="sidebar-item-link" href="/settings">
+        <span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Settings</span></span>
+      </a>
+    </lumen-sidebar-item>
+  </nav>
+</lumen-sidebar>
+```
+
 ## Statistics
 
 Use `variant="default"` for the original neutral surface, `variant="accent"` for a featured metric,

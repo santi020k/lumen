@@ -755,6 +755,10 @@
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        SidebarItem { current: true, href: \"/inbox\", label: \"Inbox\", description: \"All mail\", badge: \"12\" }\n        SidebarItem { disabled: true, href: \"/spam\", label: \"Spam\" }\n    }\n}",
     "group": "navigation"
   },
+  "SidebarTrigger": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        AppHeader {\n            leading: rsx! { SidebarTrigger { target: \"app-nav\" } },\n            span { \"Inbox\" }\n        }\n        Sidebar { aria_label: \"App\", collapse: SidebarCollapse::Sheet, id: \"app-nav\",\n            SidebarTrigger { action: SidebarTriggerAction::Close, target: \"app-nav\" }\n            nav { aria_label: \"Workspace\",\n                SidebarItem { current: true, href: \"/inbox\", label: \"Inbox\" }\n                SidebarItem { href: \"/projects\", label: \"Projects\" }\n            }\n        }\n    }\n}",
+    "group": "navigation"
+  },
   "SiteFooter": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        SiteFooter {\n            brand: rsx! { strong { \"Lumen\" } },\n            legal: rsx! { Link { href: \"https://santi020k.com\", \"santi020k\" } },\n            div { \"data-slot\": \"site-footer-group\",\n                h2 { \"Docs\" }\n                ul {\n                    li { a { href: \"/docs\", \"Getting started\" } }\n                }\n            }\n        }\n    }\n}",
     "group": "navigation"

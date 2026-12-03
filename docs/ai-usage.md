@@ -127,6 +127,35 @@ The project-workspace, commerce-dashboard, and editorial templates demonstrate t
 patterns. Copy their public component structure and wire actions to the consuming product; their
 illustrative data is not a persistence or authorization implementation.
 
+## Responsive app shells
+
+Compose an application shell from `AppHeader`, `Sidebar`, `SidebarItem`, and `SidebarTrigger`. Do
+not build a second, mobile-only navigation drawer from `Sheet`, `Drawer`, or `Dialog`.
+
+- Give the `Sidebar` `collapse="sheet"`, an `id`, and an `aria-label`, and put the destinations in a
+  `nav` of `SidebarItem`s. From 48rem it stays in the page flow; below 48rem it stays hidden until
+  a trigger opens it as an off-canvas sheet.
+- Put a `SidebarTrigger` whose `target` is that `id` in the `AppHeader` leading slot (the `leading`
+  prop in React), and a second one with `action="close"` at the top of the sidebar. Both triggers
+  hide from 48rem. Pass `label` only to localize the default `Menu` and `Close menu` names.
+- Escape, outside press, and focus return come from the native Popover API. The Lumen runtime
+  (`UIPrimitives` in Astro) also closes the sheet after a link is followed, when focus leaves it,
+  and when the viewport widens. Routing and the current page stay in the application.
+
+```astro
+<AppHeader>
+  <SidebarTrigger slot="leading" target="app-nav" />
+  <span>Inbox</span>
+</AppHeader>
+<Sidebar aria-label="App" collapse="sheet" id="app-nav">
+  <SidebarTrigger action="close" target="app-nav" />
+  <nav aria-label="Workspace">
+    <SidebarItem current href="/inbox" label="Inbox" />
+    <SidebarItem href="/settings" label="Settings" />
+  </nav>
+</Sidebar>
+```
+
 ## AI conversation surfaces
 
 Compose a conversation from `PromptSuggestions`, `PromptComposer`, `Reasoning`, `StreamMessage`,
@@ -245,8 +274,9 @@ complete brand catalog and accept `brand:github`, `.brandGithub`, and
   controls separately. On Input, native numeric `size` and Lumen `visualSize` have different meanings.
 - Map the complete semantic theme in light and dark modes, including `brand-solid`/`on-brand` and
   `danger`/`on-danger`. Text-safe colors matter more than matching a decorative swatch.
-- NavigationMenu, Sidebar and Sheet compose a documentation shell. Keep ordinary links in normal
-  Tab order and application routing in the app. Do not rebuild primitives with `ui-*` classes.
+- NavigationMenu and a collapsible Sidebar compose a documentation shell; see
+  [responsive app shells](#responsive-app-shells). Keep ordinary links in normal Tab order and
+  application routing in the app. Do not rebuild primitives with `ui-*` classes.
 
 ### Theme bootstrap and generated command output
 
@@ -601,7 +631,8 @@ The shared catalog includes:
 `Graphic`, `Backdrop`, `Illustration`, `Input`, `InputGroup`, `InputOTP`, `Item`, `KanbanBoard`, `KanbanColumn`, `Kbd`, `Label`, `LineChart`, `ListBox`, `Marker`, `Menubar`,
 `Message`, `MessageScroller`, `NativeSelect`, `ContextNavigation`, `NavigationMenu`, `NumberField`, `Pagination`,
 `PasswordField`, `PieChart`, `Popover`, `Progress`, `CopyButton`, `RadioGroup`, `Resizable`, `RichTextEditor`,
-`ScrollArea`, `Schedule`, `SearchField`, `SecretValue`, `Select`, `Separator`, `Sheet`, `Sidebar`, `Skeleton`,
+`ScrollArea`, `Schedule`, `SearchField`, `SecretValue`, `Select`, `Separator`, `Sheet`, `Sidebar`,
+`SidebarTrigger`, `Skeleton`,
 `Slider`, `Sparkline`, `Spinner`, `Stack`, `Switch`, `Table`, `Tabs`, `TagGroup`, `Textarea`, `ThemeBuilder`,
 `TimeField`, `Toast`, `Toggle`, `ToggleGroup`, `Tooltip`, `Tree`, `TreeGrid`, `Typography`, and
 `VirtualList`, and `VisuallyHidden`.

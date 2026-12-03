@@ -16,8 +16,8 @@ supported Apple form factors. Wear and WidgetKit intentionally use separate, sma
   editing remains deferred by the user; its plain model and limited SwiftUI/Compose subset do not
   close that gap.
 
-Reviewed 229 web entries: 98 counterparts, 83 compositions,
-46 platform/host boundaries and 2 gaps. The 23 new counterparts have dedicated native
+Reviewed 235 web entries: 98 counterparts, 86 compositions,
+49 platform/host boundaries and 2 gaps. The 23 new counterparts have dedicated native
 contracts, controlled examples and focused behavior checks. Full catalog captures and combined
 validation are tracked in [the completion plan](archive/native-catalog-parity-plan.md); this source audit
 alone does not qualify a release. MultiSelect and RangeSlider remain additional shared contracts.
@@ -165,8 +165,9 @@ or store update is implied by this audit.
 | `Separator`         | Counterpart     | `divider`                                                                                                                                                             |
 | `SettingsRow`       | Counterpart     | `settings-row`; web associates the label and description with the control through `controlId`.                                                                        |
 | `Sheet`             | Counterpart     | `sheet`                                                                                                                                                               |
-| `Sidebar`           | Composition     | `navigation-bar` plus host slots/state; no matching standalone export.                                                                                                |
+| `Sidebar`           | Composition     | `navigation-bar` plus host slots/state; no matching standalone export. The web sheet collapse mode stays web-only; native hosts use adaptive navigation.              |
 | `SidebarItem`       | Composition     | `list-row` inside host navigation with selected and disabled state; no matching standalone export.                                                                    |
+| `SidebarTrigger`    | Platform / host | Web-only popover trigger for a sheet Sidebar. Native apps use NavigationSplitView, the Compose adaptive navigation scaffold or a React Native drawer.                 |
 | `SiteFooter`        | Platform / host | Web website footer landmark; native apps own settings, legal and about screens.                                                                                       |
 | `SiteHeader`        | Platform / host | Web website header with collapsible navigation; native apps use platform navigation chrome.                                                                           |
 | `Skeleton`          | Counterpart     | `skeleton`                                                                                                                                                            |

@@ -401,6 +401,12 @@
 }
 
 @layer lumen.components {
+  .ui-app-header__leading > lumen-sidebar-trigger > .ui-button--icon {
+    --ui-button-min-height: 2rem;
+  }
+}
+
+@layer lumen.components {
   .ui-chart__actions .ui-button {
     height: auto;
     min-height: 44px;

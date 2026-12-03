@@ -190,6 +190,7 @@ export default ({ h, L }) => ({
     url: 'https://127.0.0.1'
   }),
   'share-links-unsafe': h(L.ShareLinks, { url: '/relative' }),
+  'sidebar-collapse-none': h(L.Sidebar, { 'aria-label': 'Workspace', collapse: 'none' }, 'Links'),
   'sidebar-default': h(L.Sidebar, { 'aria-label': 'Workspace' }, h('nav', null, 'Links')),
   'sidebar-glass-unstyled': h(L.Sidebar, { className: 'extra', glass: 'strong', variant: 'unstyled' }, 'Links'),
   'sidebar-item-disabled': h(L.SidebarItem, { disabled: true, href: '/inbox', label: 'Inbox' }),
@@ -202,6 +203,20 @@ export default ({ h, L }) => ({
     label: 'Inbox'
   }),
   'sidebar-item-unsafe': h(L.SidebarItem, { badge: '  ', description: ' ', href: 'javascript:x', label: 'Inbox' }),
+  'sidebar-sheet': h(L.Sidebar, { 'aria-label': 'App', collapse: 'sheet', id: 'app-nav' }, h('nav', null, 'Links')),
+  'sidebar-sheet-glass-unstyled': h(
+    L.Sidebar,
+    { className: 'extra', collapse: 'sheet', glass: 'subtle', id: 'app-nav', variant: 'unstyled' },
+    'Links'
+  ),
+  'sidebar-trigger-children': h(
+    L.SidebarTrigger,
+    { className: 'extra', label: 'Ignored', target: 'app-nav' },
+    h('span', null, 'Navigation')
+  ),
+  'sidebar-trigger-close': h(L.SidebarTrigger, { action: 'close', label: '   ', target: 'app-nav' }),
+  'sidebar-trigger-default': h(L.SidebarTrigger, { target: 'app-nav' }),
+  'sidebar-trigger-label': h(L.SidebarTrigger, { label: '  Open navigation  ', target: 'app-nav' }),
   'site-footer-empty': h(L.SiteFooter, { legal: 'Legal' }),
   'site-footer-full': h(
     L.SiteFooter,

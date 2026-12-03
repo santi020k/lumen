@@ -8648,6 +8648,175 @@ lumen-dialog-close {
     all: revert-layer;
   }
 
+.ui-sidebar--sheet {
+    position: static;
+    inset: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    color: inherit;
+  }
+
+@media (width < 48rem) {
+    @supports selector(:popover-open) {
+      .ui-sidebar--sheet {
+        position: fixed;
+        inset-block: 0;
+        inset-inline: 0 auto;
+        width: min(var(--ui-sidebar-width), 100% - 3rem);
+        height: 100dvh;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        border-width: 0;
+        border-inline-end-width: var(--ui-border-width, 1px);
+        border-radius: 0;
+        border-start-end-radius: var(--ui-radius-lg);
+        border-end-end-radius: var(--ui-radius-lg);
+        box-shadow: var(--ui-shadow-sm), var(--ui-shadow-lg);
+        padding-block: calc(var(--ui-sidebar-padding) + env(safe-area-inset-top, 0px))
+          calc(var(--ui-sidebar-padding) + env(safe-area-inset-bottom, 0px));
+      }
+
+      .ui-sidebar--sheet:not(:popover-open) {
+        display: none;
+      }
+
+      /* The same scrim as Sheet and Dialog. */
+      .ui-sidebar--sheet::backdrop {
+        background: hsl(240 16% 8% / 0.48);
+        backdrop-filter: blur(2px);
+      }
+    }
+  }
+
+@media (width < 48rem) and (prefers-reduced-transparency: reduce) {
+    .ui-sidebar--sheet::backdrop {
+      background: hsl(240 16% 8% / 0.6);
+      backdrop-filter: none;
+    }
+  }
+
+@media (width < 48rem) and (prefers-reduced-motion: no-preference) {
+    .ui-sidebar--sheet {
+      transition:
+        opacity var(--ui-duration) var(--ui-ease),
+        transform var(--ui-duration-slow) var(--ui-ease-emphasized),
+        overlay var(--ui-duration-slow) var(--ui-ease) allow-discrete,
+        display var(--ui-duration-slow) var(--ui-ease) allow-discrete;
+    }
+
+    .ui-sidebar--sheet:not(:popover-open) {
+      opacity: 0;
+      transform: translateX(-100%);
+    }
+
+    @starting-style {
+      .ui-sidebar--sheet:popover-open {
+        opacity: 0;
+        transform: translateX(-100%);
+      }
+    }
+
+    /* Right-to-left pages dock the sidebar on the right, so it slides in from that edge. */
+    .ui-sidebar--sheet:not(:popover-open):where(:dir(rtl)) {
+      transform: translateX(100%);
+    }
+
+    @starting-style {
+      .ui-sidebar--sheet:popover-open:where(:dir(rtl)) {
+        transform: translateX(100%);
+      }
+    }
+
+    .ui-sidebar--sheet::backdrop {
+      transition:
+        opacity var(--ui-duration) var(--ui-ease),
+        overlay var(--ui-duration-slow) var(--ui-ease) allow-discrete,
+        display var(--ui-duration-slow) var(--ui-ease) allow-discrete;
+    }
+
+    .ui-sidebar--sheet:not(:popover-open)::backdrop {
+      opacity: 0;
+    }
+
+    @starting-style {
+      .ui-sidebar--sheet:popover-open::backdrop {
+        opacity: 0;
+      }
+    }
+  }
+
+lumen-sidebar-trigger {
+    display: contents;
+  }
+
+@media (width >= 48rem) {
+    .ui-sidebar-trigger[data-slot="sidebar-trigger"] {
+      display: none;
+    }
+  }
+
+@supports not selector(:popover-open) {
+    .ui-sidebar-trigger[data-slot="sidebar-trigger"] {
+      display: none;
+    }
+  }
+
+.ui-sidebar-trigger__icon {
+    position: relative;
+    display: block;
+    width: 1.125rem;
+    height: 2px;
+    border-radius: 999px;
+    background: currentColor;
+  }
+
+.ui-sidebar-trigger__icon::before,
+  .ui-sidebar-trigger__icon::after {
+    position: absolute;
+    inset-inline-start: 0;
+    display: block;
+    width: 1.125rem;
+    height: 2px;
+    border-radius: 999px;
+    background: currentColor;
+    content: "";
+  }
+
+.ui-sidebar-trigger__icon::before {
+    transform: translateY(-0.375rem);
+  }
+
+.ui-sidebar-trigger__icon::after {
+    transform: translateY(0.375rem);
+  }
+
+.ui-sidebar-trigger[data-action="close"] .ui-sidebar-trigger__icon {
+    background: transparent;
+  }
+
+.ui-sidebar-trigger[data-action="close"] .ui-sidebar-trigger__icon::before {
+    transform: rotate(45deg);
+  }
+
+.ui-sidebar-trigger[data-action="close"] .ui-sidebar-trigger__icon::after {
+    transform: rotate(-45deg);
+  }
+
+@media (forced-colors: active) {
+    .ui-sidebar-trigger__icon,
+    .ui-sidebar-trigger__icon::before,
+    .ui-sidebar-trigger__icon::after {
+      forced-color-adjust: none;
+      background: ButtonText;
+    }
+
+    .ui-sidebar-trigger[data-action="close"] .ui-sidebar-trigger__icon {
+      background: transparent;
+    }
+  }
+
 .ui-sidebar-item:where(:not(a)) {
     display: contents;
   }
@@ -9199,7 +9368,8 @@ lumen-dialog-close {
     margin-inline-start: auto;
   }
 
-.ui-app-header__leading > .ui-button--icon {
+.ui-app-header__leading > .ui-button--icon,
+  .ui-app-header__leading > lumen-sidebar-trigger > .ui-button--icon {
     --ui-button-min-height: 2rem;
   }
 

@@ -553,7 +553,7 @@ const series = [{
 ## Next.js and server components
 
 React Select (including custom `useSelect` roots), DatePicker, Calendar (including custom
-`useCalendar` roots), InputOTP, and ListBox render
+`useCalendar` roots), InputOTP, ListBox, and a `collapse="sheet"` Sidebar render
 `data-ui-owner="react"`. The Astro runtime and Elements enhancers skip owned roots, so React islands
 keep their ids, labels, and state on pages that also load those runtimes.
 
@@ -695,6 +695,42 @@ export function SettingsButton() {
   )
 }
 ```
+
+## Responsive app shell
+
+`Sidebar collapse="sheet"` stays in the page flow from 48rem and becomes an off-canvas popover below
+that width, so it requires an `id`. Point a `SidebarTrigger` at that `id`, usually from the
+`AppHeader` leading slot. The native Popover API opens it before hydration and closes it on Escape
+or an outside press; React also closes it after a link inside is followed, when focus leaves it, and
+when the viewport widens. The trigger hides itself from 48rem and in browsers without popover
+support, where the sidebar stays in the page flow.
+
+```tsx
+import '@santi020k/lumen-react/styles/components/app-header.css'
+import '@santi020k/lumen-react/styles/components/sidebar.css'
+import '@santi020k/lumen-react/styles/components/sidebar-item.css'
+import '@santi020k/lumen-react/styles/components/sidebar-trigger.css'
+
+import { AppHeader, Sidebar, SidebarItem, SidebarTrigger } from '@santi020k/lumen-react'
+
+export function ProjectsShell() {
+  return (
+    <>
+      <AppHeader leading={<SidebarTrigger target="app-nav" />}>Projects</AppHeader>
+      <Sidebar aria-label="App" collapse="sheet" id="app-nav">
+        <nav aria-label="Workspace">
+          <SidebarItem current href="/projects" label="Projects" />
+          <SidebarItem href="/settings" label="Settings" />
+        </nav>
+      </Sidebar>
+    </>
+  )
+}
+```
+
+`SidebarTrigger` renders a ghost icon `Button` named "Menu"; set `label` to rename it, or pass
+children to replace the icon and name. Use `action="close"` for a close button inside the sidebar.
+Without `collapse`, `Sidebar` keeps its in-flow markup and needs no `id`.
 
 ## Disclosure indicators
 

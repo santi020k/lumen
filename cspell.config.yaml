@@ -845,6 +845,8 @@ words:
   - ohpmignore
   - anysphere
   - deeplink
+  - popovertarget
+  - popovertargetaction
 ignoreRegExpList:
   - luQW2pTQ3jGGxSFPAAsfa9
   - c2patool
