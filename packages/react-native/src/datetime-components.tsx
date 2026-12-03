@@ -15,6 +15,7 @@ import {
   resolveLumenDateRangeEndMinimum,
   resolveLumenDateRangeStartChange
 } from './form-recipes.js'
+import { LumenGlyphIcon } from './glyph-icon.js'
 import { NativeDatePicker, type NativeDatePickerProps } from './native-date-picker.js'
 import {
   resolveLumenAriaInvalid,
@@ -24,10 +25,13 @@ import {
   resolveLumenFontFamilyStyle,
   resolveLumenValidationHint
 } from './recipes.js'
+import { LumenCalendarIconGraphic } from './static-icons/calendar.generated.js'
 import { resolveStatusText } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
 
 const defaultDateFormatter = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
+// Web `.ui-date-picker__icon`: a trailing muted calendar, 16pt like the other picker field triggers.
+const dateTriggerIconSize = 16
 
 interface DateSupportingTextProps {
   description?: string | undefined
@@ -270,6 +274,7 @@ const LumenDateFieldControl = ({
           borderWidth: resolveLumenControlBorderWidth(theme),
           boxShadow: chrome.boxShadow,
           flexDirection: 'row',
+          gap: theme.spacing.md,
           minHeight: 44,
           opacity: resolveLumenButtonOpacity(false, enabled && pressed),
           paddingHorizontal: theme.spacing.md
@@ -285,13 +290,7 @@ const LumenDateFieldControl = ({
         >
           {displayValue}
         </Text>
-        <Text
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          style={{ color: theme.colors.inkMuted }}
-        >
-          ▾
-        </Text>
+        <LumenGlyphIcon color={theme.colors.inkMuted} icon={LumenCalendarIconGraphic} size={dateTriggerIconSize} />
       </Pressable>
       <NativeDatePickerDisclosure
         {...pickerBounds}

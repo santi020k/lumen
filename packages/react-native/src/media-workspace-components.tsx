@@ -16,6 +16,8 @@ import { type ReactNode, useRef, useState } from 'react'
 import { type GestureResponderEvent, ScrollView, View, type ViewProps } from 'react-native'
 
 import { LumenButton, LumenText } from './foundation-primitives.js'
+import { LumenStaticIcon } from './icon-primitives.js'
+import { LumenCheckIconGraphic } from './static-icons/check.generated.js'
 import { useLumenTheme } from './theme-context.js'
 
 export interface LumenMediaThumbnailProps extends Omit<ViewProps, 'children'> {
@@ -65,7 +67,11 @@ export const LumenMediaThumbnail = ({
           >
             {children}
           </View>
-          <LumenText>{`${selected ? '✓ ' : ''}${label}`}</LumenText>
+          <View style={{ alignItems: 'center', flexDirection: 'row', gap: theme.spacing.xs, minWidth: 0 }}>
+            {/* The button's selected state carries the meaning; the check inherits its content color. */}
+            {selected ? <LumenStaticIcon decorative icon={LumenCheckIconGraphic} size="sm" /> : null}
+            <LumenText style={{ flexShrink: 1 }}>{label}</LumenText>
+          </View>
           {position !== undefined && <LumenText>{position}</LumenText>}
           {state !== 'ready' && <LumenText>{formatLumenMediaThumbnailState(state, stateLabel)}</LumenText>}
         </View>
