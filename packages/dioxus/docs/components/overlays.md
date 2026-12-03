@@ -15,6 +15,11 @@ Escape while focus is inside, and through their own controls. Dialogs render `<d
 a modal dismiss layer instead of calling `showModal()`. lumen-react's `placement`, `offset`,
 `collisionPadding`, and positioning props are not supported. Dioxus Native (Blitz 0.2) does not
 dispatch hover, focus, `contextmenu`, or scroll events yet; each section says what changes there.
+Mounted element handles are also unavailable there: references below to moving, trapping, or
+restoring DOM focus describe web and webview behavior. Native keeps Rust selection/open state and
+keyboard handling on the control that already has focus. Its `position: fixed` behaves like
+`absolute`, so an outside press beyond a positioned ancestor may miss the dismiss layer; explicit
+close controls and the component's keyboard paths remain available.
 
 ## Callout
 

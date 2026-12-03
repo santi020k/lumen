@@ -638,14 +638,18 @@ pub(crate) fn estimate_label_width(label: &str) -> f64 {
 }
 
 /// `getLumenChartAxisPadding`: room for the widest formatted value label, bounded to 240.
-pub(crate) fn axis_padding<S: AsRef<str>>(labels: &[S], minimum: f64) -> f64 {
+pub(crate) fn axis_padding<S: AsRef<str>>(
+    labels: &[S],
+    minimum: f64,
+    font_size: Option<f64>,
+) -> f64 {
     let safe_minimum = minimum.max(0.0);
     let widest = labels
         .iter()
         .map(|label| estimate_label_width(label.as_ref()))
         .fold(0.0, f64::max);
 
-    MAXIMUM_AXIS_PADDING.min(safe_minimum.max(widest + LABEL_GAP))
+    MAXIMUM_AXIS_PADDING.min(safe_minimum.max(widest * label_font_scale(font_size) + LABEL_GAP))
 }
 
 /// `estimateLumenChartLabelWidth`: the estimated width of a label drawn at `font_size` SVG units.
@@ -975,6 +979,7 @@ pub(crate) fn align_series(series: &ChartSeries, categories: &[ChartX]) -> Chart
         id: series.id.clone(),
         label: series.label.clone(),
         tone: series.tone,
+        dash: series.dash,
         data: categories
             .iter()
             .map(|category| {
@@ -1554,10 +1559,17 @@ mod tests {
         assert!((estimate_label_width("😀") - 14.0).abs() < 1e-12);
         assert!((estimate_chart_label_width("September 30", 22.0) - 168.0).abs() < 1e-12);
         assert!((estimate_chart_label_width("Jan", f64::NAN) - 21.0).abs() < 1e-12);
-        assert!((axis_padding(&["100"], 52.0) - 52.0).abs() < 1e-12);
-        assert!((axis_padding(&["$1,000,000.00"], 44.0) - 107.0).abs() < 1e-12);
+        assert!((axis_padding(&["100"], 52.0, None) - 52.0).abs() < 1e-12);
+        assert!((axis_padding(&["$1,000,000.00"], 44.0, None) - 107.0).abs() < 1e-12);
+        assert!((axis_padding(&["$ 0", "$ 3.000.000"], 0.0, Some(22.0)) - 170.0).abs() < 1e-12);
+        for font_size in [f64::NAN, f64::INFINITY, 0.0, -22.0] {
+            assert!(
+                (axis_padding(&["$ 0", "$ 3.000.000"], 0.0, Some(font_size)) - 93.0).abs() < 1e-12
+            );
+        }
         let long = "x".repeat(100_000);
-        assert!((axis_padding(&[long.as_str()], 44.0) - 240.0).abs() < 1e-12);
+        assert!((axis_padding(&[long.as_str()], 0.0, Some(22.0)) - 240.0).abs() < 1e-12);
+        assert!((axis_padding(&[long.as_str()], 44.0, None) - 240.0).abs() < 1e-12);
     }
 
     #[test]

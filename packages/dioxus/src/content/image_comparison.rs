@@ -158,7 +158,7 @@ pub struct ImageComparisonProps {
     /// Form field name of the slider.
     #[props(into)]
     pub name: Option<String>,
-    /// Locale of the slider value text. Every locale currently formats as `en`.
+    /// BCP 47 locale of the slider value text; defaults to English.
     #[props(into)]
     pub locale: Option<String>,
     /// Extra classes appended after the Lumen class.

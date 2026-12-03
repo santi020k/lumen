@@ -4,6 +4,10 @@ use dioxus::prelude::*;
 
 use crate::class::compose;
 
+/// Reactive, renderer-independent theme identity for isolated Native SVG images.
+#[derive(Clone, Copy)]
+pub(crate) struct ThemeContext(pub Signal<(LumenScheme, LumenPreset)>);
+
 /// Light or dark color scheme.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[non_exhaustive]
@@ -98,6 +102,11 @@ pub struct LumenThemeProps {
 /// attributes on `<html>`. Nest it to theme a section differently.
 #[component]
 pub fn LumenTheme(props: LumenThemeProps) -> Element {
+    let mut current = use_signal(|| (props.scheme, props.preset));
+    use_context_provider(|| ThemeContext(current));
+    if *current.peek() != (props.scheme, props.preset) {
+        current.set((props.scheme, props.preset));
+    }
     let scheme = props.scheme.as_str();
     let class = compose([Some("ui-dioxus-theme"), props.class.as_deref()]);
 

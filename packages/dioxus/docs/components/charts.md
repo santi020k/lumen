@@ -12,6 +12,12 @@ Shared types:
   `ChartDatum::new(x, y)`. `x` is a `ChartX` (text or a number, built with `.into()`), `y` is
   `Option<f64>`; `None` or a non-finite value is a missing measurement. Builders add `with_id`,
   `with_label`, `with_x_label`, `with_size`, and `with_tone`.
+- `ChartSeries::with_dash(ChartSeriesDash::Dashed)` selects `Solid`, `Dashed`, or `Dotted` for
+  line and combo strokes. The default `dash: None` keeps automatic series patterns; explicit
+  `Solid` requests a continuous stroke. Areas, points, tables, and other chart families are
+  unchanged. Direct `ChartSeries` struct literals must include `dash: None` unless overridden.
+  These patterns require a CSS-capable renderer; Native Line/Combo SVG styling remains limited
+  as described below.
 - `ChartTone`: `Series1` to `Series8`, `Brand`, `Accent`, `Success`, `Warning`, `Danger`, and
   `Neutral`. Series default to the series tone for their position.
 - `ChartDomain` (both bounds) and `ChartBounds` (optional bounds, such as `ChartBounds::max(20.0)`).
@@ -38,14 +44,21 @@ Every chart accepts the `Chart` frame props (`heading`, `description`, `value`, 
 `BarChart`, `LineChart`, `RangeChart`, and `ComboChart` accept optional `width: f64` and
 `height: f64` SVG coordinate dimensions. Bar and line default to 640 × 240; range and combo keep
 640 × 320. Finite values clamp to at least 240, while non-finite values use the family's default.
+Bar, line, range, combo, and scatter value gutters measure formatted labels at the compact
+22px size, bounded to preserve plot space. This also applies to localized formatter callbacks;
+line-only combo charts use the same measured frame as mixed combos.
 CSS still controls the responsive rendered width. Use matching dimensions on neighboring plots;
 pass `width: 480.0` to preserve the earlier bar-chart proportions.
 
 Renderer notes that apply to every SVG chart:
 
 - Dioxus Native (Blitz) draws an inline `<svg>` as an image built from the element's own markup.
-  Lumen's stylesheet does not reach the SVG marks there, so tone colors fall back to SVG defaults,
-  and SVG marks cannot receive clicks. Legends, summaries, tables, and the datum action buttons
+  `BarChart`, `PieChart`, and `Sparkline` embed paint rules generated from canonical chart CSS and
+  tokens, following the nearest `LumenTheme` scheme and preset (Default/light without a provider).
+  Nested themes and theme changes update those paints. Other SVG charts still use SVG defaults.
+  Custom CSS palettes, responsive SVG rules, and SVG animation effects remain unsupported by this
+  fallback; use the public `ChartTone` values for supported Native colors. SVG marks
+  cannot receive clicks. Legends, summaries, tables, and the datum action buttons
   still work. The span-based charts (`FunnelChart`, `BoxPlot`, `BulletChart`, `LollipopChart`,
   `DumbbellChart`) render fully on Native.
 - With `on_datum_activate`, lumen-react marks the figure `data-ui-chart-adapter="react"`;

@@ -40,8 +40,51 @@ pub fn ChartsSection() -> Element {
     rsx! {
         section { style: "display: flex; flex-direction: column; gap: 24px;",
             h2 { class: "ui-label", "Charts" }
+            ScopedChartThemes {}
             SeriesChartsDemo {}
             ExtendedChartsDemo {}
+        }
+    }
+}
+
+/// Identical trends before, inside, and after a nested theme expose paint scoping and updates.
+#[component]
+fn ScopedChartThemes() -> Element {
+    let mut scheme = use_signal(|| LumenScheme::Light);
+    let outer_scheme = scheme().as_str();
+    let nested_scheme = scheme().toggled().as_str();
+    let values = vec![12.0, 18.0, 15.0, 22.0, 27.0];
+
+    rsx! {
+        Chart {
+            heading: "Scoped chart themes",
+            description: "The two Paper trends share colors. The nested Voltage trend keeps its own theme.",
+            Button {
+                size: ButtonSize::Sm,
+                variant: ButtonVariant::Outline,
+                onclick: move |_| scheme.set(scheme().toggled()),
+                "Switch chart schemes"
+            }
+            LumenTheme {
+                scheme: scheme(),
+                preset: LumenPreset::Paper,
+                style: "display: flex; flex-direction: column; gap: 12px; padding: 16px; margin-top: 12px; min-height: 0;",
+                div { style: "display: flex; flex-wrap: wrap; gap: 12px; align-items: center;",
+                    p { "Paper · {outer_scheme}" }
+                    Sparkline { label: "Paper trend before the nested theme", values: values.clone(), area: true }
+                }
+                LumenTheme {
+                    scheme: scheme().toggled(),
+                    preset: LumenPreset::Voltage,
+                    style: "display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px; min-height: 0;",
+                    p { "Nested Voltage · {nested_scheme}" }
+                    Sparkline { label: "Nested Voltage trend", values: values.clone(), area: true }
+                }
+                div { style: "display: flex; flex-wrap: wrap; gap: 12px; align-items: center;",
+                    p { "Paper after nested theme · {outer_scheme}" }
+                    Sparkline { label: "Paper trend after the nested theme", values, area: true }
+                }
+            }
         }
     }
 }

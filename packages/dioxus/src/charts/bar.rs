@@ -9,7 +9,8 @@ use super::frame::{
     datum_actions, detail_label, plot_label, render_frame, serialized,
 };
 use super::geometry::{
-    BarChartLayout, BarChartOrientation, BarGeometryOptions, bar_geometry, chart_size,
+    BarChartLayout, BarChartOrientation, BarGeometryOptions, COMPACT_AXIS_LABEL_SIZE, bar_geometry,
+    chart_size,
 };
 use super::model::{ChartDatum, ChartLabels, ChartSeries, ChartX, format_with, summarize};
 use super::scale::{
@@ -109,6 +110,7 @@ struct BarRect {
 #[component]
 #[allow(clippy::too_many_lines)]
 pub fn BarChart(props: BarChartProps) -> Element {
+    let native_paints = super::native_paints::use_native_chart_paints(super::model::ChartTone::Series1);
     let labels = props.labels.clone().unwrap_or_default();
     let format_value = props.format_value.as_ref();
     let format_category = props.format_category.as_ref();
@@ -122,6 +124,7 @@ pub fn BarChart(props: BarChartProps) -> Element {
     let geometry = bar_geometry(
         &aligned,
         &BarGeometryOptions {
+            axis_font_size: Some(COMPACT_AXIS_LABEL_SIZE),
             category_width: Some(props.category_width.unwrap_or(160.0)),
             domain: None,
             format_category,
@@ -167,7 +170,7 @@ pub fn BarChart(props: BarChartProps) -> Element {
             .collect()
     };
     let regular_ticks = tick_texts(None);
-    let compact_ticks = tick_texts(Some(18.0));
+    let compact_ticks = tick_texts(Some(COMPACT_AXIS_LABEL_SIZE));
     let value_positions: Vec<f64> = ticks
         .iter()
         .map(|tick| scale_value(*tick, geometry.domain, margin.left, plot_end))
@@ -177,7 +180,7 @@ pub fn BarChart(props: BarChartProps) -> Element {
         &geometry.tick_labels,
         CategoryTickOptions::new(margin.left, plot_end)
             .bounds(0.0, geometry.width)
-            .font_size(18.0)
+            .font_size(COMPACT_AXIS_LABEL_SIZE)
             .positions(&value_positions),
     )
     .into_iter()
@@ -314,10 +317,14 @@ pub fn BarChart(props: BarChartProps) -> Element {
             tabindex: "0",
             hidden: !has_data,
             svg {
+                id: native_paints.as_ref().map(|paints| paints.id.clone()),
                 "aria-hidden": "true",
                 "preserveAspectRatio": "xMidYMid meet",
                 "style": "--ui-chart-viewbox-width: {viewbox_width}",
                 "viewBox": "{view_box}",
+                if let Some(paints) = native_paints {
+                    style { "{paints.css}" }
+                }
                 g { class: "ui-chart__grid",
                     for (key, coordinate, text) in grid {
                         if horizontal {

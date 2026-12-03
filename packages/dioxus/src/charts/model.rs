@@ -277,6 +277,31 @@ impl ChartDatum {
     }
 }
 
+/// An explicit line pattern for a [`ChartSeries`] in `LineChart` or `ComboChart`.
+/// Leave [`ChartSeries::dash`] unset to use the stylesheet's automatic series patterns.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum ChartSeriesDash {
+    /// A continuous stroke.
+    #[default]
+    Solid,
+    /// A dashed stroke.
+    Dashed,
+    /// A dotted stroke.
+    Dotted,
+}
+
+impl ChartSeriesDash {
+    /// The shared `data-ui-chart-dash` attribute value.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Solid => "solid",
+            Self::Dashed => "dashed",
+            Self::Dotted => "dotted",
+        }
+    }
+}
+
 /// A named sequence of [`ChartDatum`] values.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ChartSeries {
@@ -288,6 +313,8 @@ pub struct ChartSeries {
     pub data: Vec<ChartDatum>,
     /// The series color; defaults to the series tone for its position.
     pub tone: Option<ChartTone>,
+    /// An explicit line pattern; `None` keeps automatic series patterns.
+    pub dash: Option<ChartSeriesDash>,
 }
 
 impl ChartSeries {
@@ -302,7 +329,15 @@ impl ChartSeries {
             label: label.into(),
             data: data.into_iter().collect(),
             tone: None,
+            dash: None,
         }
+    }
+
+    /// Sets the explicit line pattern for line and combo charts.
+    #[must_use]
+    pub fn with_dash(mut self, dash: ChartSeriesDash) -> Self {
+        self.dash = Some(dash);
+        self
     }
 
     /// Sets the series tone.

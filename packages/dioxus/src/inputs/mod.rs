@@ -21,7 +21,7 @@ mod mentions;
 mod native_select;
 mod number_field;
 mod number_field_decimal;
-mod number_field_host;
+pub(crate) mod number_field_host;
 mod number_field_locale;
 mod password_field;
 mod radio_group;

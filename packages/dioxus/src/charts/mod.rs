@@ -18,6 +18,9 @@ mod heatmap;
 mod interaction;
 mod line;
 mod model;
+mod native_paints;
+#[rustfmt::skip]
+mod native_paints_data;
 mod pie;
 mod range;
 mod scale;
@@ -38,7 +41,8 @@ pub use heatmap::{Heatmap, HeatmapProps};
 pub use interaction::LineChartCursor;
 pub use line::{LineChart, LineChartMarkers, LineChartProps};
 pub use model::{
-    ChartBounds, ChartDatum, ChartDomain, ChartLabels, ChartSeries, ChartSummary, ChartTone, ChartX,
+    ChartBounds, ChartDatum, ChartDomain, ChartLabels, ChartSeries, ChartSeriesDash, ChartSummary,
+    ChartTone, ChartX,
 };
 pub use pie::{PieChart, PieChartProps};
 pub use range::{RangeChart, RangeChartProps};

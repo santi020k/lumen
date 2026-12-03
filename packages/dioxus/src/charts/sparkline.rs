@@ -43,6 +43,7 @@ pub fn Sparkline(props: SparklineProps) -> Element {
         .collect();
     let geometry = line_geometry(&data, LineGeometryOptions::new(120.0, 40.0, 3.0));
     let tone = ChartTone::resolve(props.tone, 0);
+    let native_paints = super::native_paints::use_native_chart_paints(tone);
     let class = compose([
         Some("ui-sparkline"),
         Some(tone.class_name()),
@@ -72,9 +73,13 @@ pub fn Sparkline(props: SparklineProps) -> Element {
             role: "img",
             ..props.attributes,
             svg {
+                id: native_paints.as_ref().map(|paints| paints.id.clone()),
                 "aria-hidden": "true",
                 "preserveAspectRatio": "none",
                 "viewBox": "0 0 120 40",
+                if let Some(paints) = native_paints {
+                    style { "{paints.css}" }
+                }
                 for path in area_paths {
                     path { key: "{path}", class: "ui-sparkline__area", d: "{path}" }
                 }

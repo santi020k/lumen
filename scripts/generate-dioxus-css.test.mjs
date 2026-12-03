@@ -3,8 +3,10 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 
 import { addAriaStateAliases, buildDioxusCss, embedLocalFontUrls, inlineImports } from './generate-dioxus-css.mjs'
+import { buildDioxusChartPaints } from './lib/dioxus-chart-paints.mjs'
 
 test('checkbox and switch state rules gain aria-checked twins', () => {
   const css = addAriaStateAliases('.ui-checkbox:checked { color: red; }\n.ui-switch:checked::before { x: 1; }')
@@ -129,4 +131,18 @@ test('the bundled stylesheet is self-contained and carries the button resets', a
   assert.match(css, /button\.ui-checkbox,\nbutton\.ui-switch \{\n {2}padding: 0;/u)
 
   assert.match(css, /\.ui-checkbox\[aria-checked="mixed"\]/u)
+})
+
+test('isolated Native SVG paints resolve theme aliases and keep activation hit zones invisible', async () => {
+  const source = await buildDioxusChartPaints(fileURLToPath(new URL('../', import.meta.url)))
+
+  assert.doesNotMatch(source, /var\(|hsl\(|@container|@media/u)
+  assert.match(source, /preset: "classic", scheme: "dark"/u)
+  assert.match(source, /preset: "default", scheme: "light"/u)
+  assert.match(source, /ui-sparkline__line\{fill:none;stroke:currentColor;stroke-width:2.5\}/u)
+  assert.match(source, /ui-chart__category-labels--compact\{display:none\}/u)
+  assert.match(
+    source,
+    /ui-bar-chart__marks rect\{[^}]+\}[^\n]+rect\.ui-chart__datum-hit\{fill:transparent;stroke:none\}/u
+  )
 })

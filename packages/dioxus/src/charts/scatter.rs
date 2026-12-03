@@ -9,7 +9,8 @@ use super::frame::{
     render_frame, serialized, table_value,
 };
 use super::geometry::{
-    Margin, ScatterChartReference, ScatterChartScale, scatter_geometry, scatter_references,
+    COMPACT_AXIS_LABEL_SIZE, Margin, ScatterChartReference, ScatterChartScale, scatter_geometry,
+    scatter_references,
 };
 use super::model::{ChartBounds, ChartLabels, ChartSeries, ChartX, format_with, summarize};
 use crate::class::{Glass, compose};
@@ -121,6 +122,8 @@ pub fn ScatterChart(props: ScatterChartProps) -> Element {
             right: 24.0,
             top: 16.0,
         },
+        Some(COMPACT_AXIS_LABEL_SIZE),
+        format_y,
     );
     let frame = ChartFrame {
         chart_class: Some(compose([Some("ui-scatter-chart"), props.class.as_deref()])),

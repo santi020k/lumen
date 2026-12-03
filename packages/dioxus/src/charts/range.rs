@@ -97,6 +97,8 @@ pub fn RangeChart(props: RangeChartProps) -> Element {
         },
         width,
         height,
+        Some(COMPACT_AXIS_LABEL_SIZE),
+        format_value,
     );
     let plot = geometry.plot;
     let on_activate = props.on_datum_activate;

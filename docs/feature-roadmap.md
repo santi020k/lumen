@@ -177,6 +177,9 @@ Elements Stat attribute rendering are covered by the [v6 dashboard additions](re
 [release runbook](dioxus-release.md). The remaining Dioxus Native gaps are listed in the
 [crate README](../packages/dioxus/README.md#dioxus-native-support).
 
+Renderer-independent number localization is included in the
+[v6 platform changes](releases/v6.0.0.md#platform-gap-reductions).
+
 - **P1: Verify Dioxus Native's default renderer.** Run the gallery example on macOS with Vello GPU
   and decide whether glass surfaces need the Skia renderer by default.
 - **P1: Move to Dioxus 0.8 when it is stable.** Its Blitz draws tab lists, checkbox marks, and
@@ -184,9 +187,10 @@ Elements Stat attribute rendering are covered by the [v6 dashboard additions](re
   next Lumen major.
 - **P2: Native checkbox and switch.** Return `Checkbox` and `Switch` to `<input>` elements and drop
   the generated `[aria-checked]` aliases once Blitz supports `appearance: none`.
-- **P1: Color SVG on Dioxus Native.** Blitz draws inline SVG as an image without Lumen's CSS, so
-  icons and chart marks keep default colors. Resolve `currentColor` and chart tones to explicit
-  colors on Native, or adopt a Blitz release that styles inline SVG.
+- **P1: Complete SVG color support on Dioxus Native.** BarChart, PieChart, and Sparkline now
+  embed generated theme paints in isolated SVG images. Extend this to the remaining SVG charts
+  and resolve contextual icon colors without losing button contrast or custom palettes, or adopt
+  a Blitz release that styles inline SVG. SVG marks still lack pointer targets.
 - **P2: Native focus and pointer events.** Move DOM focus, hover, scroll, and drag sizing to the
   real events once Blitz reports mounted, pointer, and scroll events.
 - **P2: Blitz visual regression check.** Turn the Chrome and Blitz screenshot comparison of the

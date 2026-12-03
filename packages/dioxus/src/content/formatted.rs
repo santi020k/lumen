@@ -1,8 +1,7 @@
 //! `FormattedDate` and `FormattedNumber`.
 //!
-//! lumen-react formats numbers with `Intl.NumberFormat`. Dioxus Native has no `Intl`, so this
-//! crate carries English (`en`) Unicode locale data and reproduces Node's `en` output exactly. Other locales
-//! currently format as `en`.
+//! Number formatting uses Unicode ICU/CLDR data on every renderer, including Dioxus Native,
+//! without a JavaScript runtime. The default English contract retains its existing rounding.
 
 use dioxus::prelude::*;
 
@@ -98,7 +97,8 @@ pub struct FormattedNumberProps {
     pub minimum_fraction_digits: Option<f64>,
     /// Maximum fraction digits, clamped to 0 through 20 and never below the minimum.
     pub maximum_fraction_digits: Option<f64>,
-    /// BCP 47 locale. Accepted for parity with lumen-react; every locale currently formats as `en`.
+    /// BCP 47 locale, including a Unicode numbering-system extension. Defaults to English;
+    /// malformed or unsupported language tags also use English.
     #[props(into)]
     pub locale: Option<String>,
     /// Text shown when `value` is not a finite number.

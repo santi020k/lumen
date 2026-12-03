@@ -7,7 +7,7 @@ use std::collections::{HashMap, HashSet};
 use dioxus::prelude::*;
 
 use super::format::{js_equals, js_number, js_to_fixed};
-use super::model::{ChartBounds, ChartDatum, ChartDomain, ChartSeries, ChartTone, ChartX};
+use super::model::{ChartBounds, ChartDatum, ChartDomain, ChartSeries, ChartTone, ChartX, format_with};
 use super::scale::{
     CategoryTick, CategoryTickOptions, LabelContext, align_series, axis_domain, axis_padding,
     category_label, category_ticks, chart_categories, chart_domain, chart_ticks,
@@ -464,6 +464,7 @@ pub(crate) struct BarGeometry {
 /// `LumenBarGeometryOptions`.
 #[derive(Clone)]
 pub(crate) struct BarGeometryOptions<'a> {
+    pub(crate) axis_font_size: Option<f64>,
     pub(crate) category_width: Option<f64>,
     /// Finite bounds are kept exactly; omitted bounds round outward to the next tick.
     pub(crate) domain: Option<ChartBounds>,
@@ -478,6 +479,7 @@ pub(crate) struct BarGeometryOptions<'a> {
 impl Default for BarGeometryOptions<'_> {
     fn default() -> Self {
         Self {
+            axis_font_size: None,
             category_width: None,
             domain: None,
             format_category: None,
@@ -588,7 +590,7 @@ pub(crate) fn bar_geometry(
             bottom: 24.0,
             left: options
                 .category_width
-                .unwrap_or_else(|| axis_padding(&labels, 112.0))
+                .unwrap_or_else(|| axis_padding(&labels, 112.0, None))
                 .clamp(64.0, 240.0)
                 .max(64.0),
             right: 20.0,
@@ -597,7 +599,7 @@ pub(crate) fn bar_geometry(
     } else {
         Margin {
             bottom: 52.0,
-            left: axis_padding(&tick_labels, 52.0),
+            left: (width - 56.0).min(axis_padding(&tick_labels, 52.0, options.axis_font_size)),
             right: 16.0,
             top: 16.0,
         }
@@ -1116,9 +1118,11 @@ pub(crate) fn scatter_geometry(
     x_bounds: Option<ChartBounds>,
     y_bounds: Option<ChartBounds>,
     padding: Margin,
+    axis_font_size: Option<f64>,
+    format_value: Option<&Callback<f64, String>>,
 ) -> Option<ScatterGeometry> {
     let (width, height) = (640.0, 320.0);
-    let plot = PlotFrame::new(width, height, padding);
+    let mut plot = PlotFrame::new(width, height, padding);
     let (minimum_radius, maximum_radius): (f64, f64) = (4.0, 18.0);
     let projected: Vec<&ChartDatum> = series
         .iter()
@@ -1171,6 +1175,15 @@ pub(crate) fn scatter_geometry(
         y_bounds,
         ScatterChartScale::Linear,
     );
+    if axis_font_size.is_some() {
+        // Scatter's React adapter always supplies formatY, defaulting to String rather than
+        // the compact axis formatter used by the other chart families.
+        let tick_labels: Vec<String> = chart_ticks(domain)
+            .into_iter()
+            .map(|tick| format_with(format_value, tick))
+            .collect();
+        plot.left = (plot.right - 40.0).min(axis_padding(&tick_labels, plot.left, axis_font_size));
+    }
     let x_domain = nice_scatter_domain(
         pad_scatter_domain(
             calculated_x,
@@ -1702,10 +1715,9 @@ pub(crate) fn range_geometry(
     padding: Margin,
     width: f64,
     height: f64,
+    axis_font_size: Option<f64>,
+    format_value: Option<&Callback<f64, String>>,
 ) -> RangeGeometry {
-    let plot = PlotFrame::new(width, height, padding);
-    let inset = resolve_inset(Some(RANGE_INSET), plot.right - plot.left);
-    let (point_left, point_right) = (plot.left + inset, plot.right - inset);
     let finite = |datum: &RangeChartDatum| match (
         datum.low.filter(|v| v.is_finite()),
         datum.high.filter(|v| v.is_finite()),
@@ -1719,6 +1731,13 @@ pub(crate) fn range_geometry(
         .flat_map(|(low, high)| [Some(low), Some(high)])
         .collect();
     let domain = axis_domain(&values, None, false);
+    let mut plot = PlotFrame::new(width, height, padding);
+    if axis_font_size.is_some() {
+        let tick_labels = format_ticks(&chart_ticks(domain), format_value);
+        plot.left = (plot.right - 40.0).min(axis_padding(&tick_labels, plot.left, axis_font_size));
+    }
+    let inset = resolve_inset(Some(RANGE_INSET), plot.right - plot.left);
+    let (point_left, point_right) = (plot.left + inset, plot.right - inset);
     let mut segments: Vec<Vec<RangePoint>> = Vec::new();
     let mut current: Vec<RangePoint> = Vec::new();
 
@@ -2003,7 +2022,7 @@ pub(crate) fn line_chart_model(
     // the 8-unit label offset instead of doubling a fixed minimum gutter.
     let padding_left = (width - padding_right - 40.0).min(
         40f64
-            .max(axis_padding(&tick_labels, 0.0) * 2.0 - 16.0)
+            .max(axis_padding(&tick_labels, 0.0, Some(COMPACT_AXIS_LABEL_SIZE)))
             .max(edge_label_reach(category_labels.first())),
     );
     let plot_right = width - padding_right;
@@ -2324,9 +2343,18 @@ mod tests {
         )];
         let padding = uniform(44.0);
         assert!(
-            scatter_geometry(&series, ScatterChartScale::Linear, None, None, padding).is_some()
+            scatter_geometry(
+                &series,
+                ScatterChartScale::Linear,
+                None,
+                None,
+                padding,
+                None,
+                None,
+            )
+            .is_some()
         );
-        let log = scatter_geometry(&series, ScatterChartScale::Log, None, None, padding);
+        let log = scatter_geometry(&series, ScatterChartScale::Log, None, None, padding, None, None);
         // Log axes keep their padded extent; the linear y axis still rounds to nice ticks.
         assert!(
             log.is_some_and(|geometry| geometry.domain == ChartDomain::new(1.0, 5.0)
@@ -2339,6 +2367,8 @@ mod tests {
                 None,
                 Some(ChartBounds::new(5.0, 1.0)),
                 padding,
+                None,
+                None,
             )
             .is_none()
         );
@@ -2349,10 +2379,12 @@ mod tests {
                 Some(ChartBounds::new(-1.0, 10.0)),
                 None,
                 padding,
+                None,
+                None,
             )
             .is_none()
         );
-        let empty = scatter_geometry(&[], ScatterChartScale::Linear, None, None, padding);
+        let empty = scatter_geometry(&[], ScatterChartScale::Linear, None, None, padding, None, None);
         assert!(empty.is_some_and(|geometry| geometry.points.is_empty()));
     }
 
@@ -2372,6 +2404,8 @@ mod tests {
             None,
             None,
             uniform(44.0),
+            None,
+            None,
         );
 
         assert!(
@@ -2393,6 +2427,8 @@ mod tests {
                 top: 16.0,
                 ..uniform(44.0)
             },
+            None,
+            None,
         ) else {
             panic!("valid scatter domains");
         };
@@ -2477,13 +2513,13 @@ mod tests {
             RangeChartDatum::new("b", None, 3.0),
             RangeChartDatum::new("c", 2.0, 5.0),
         ];
-        let geometry = range_geometry(&data, uniform(44.0), 640.0, 320.0);
+        let geometry = range_geometry(&data, uniform(44.0), 640.0, 320.0, None, None);
         assert_eq!(geometry.points.len(), 2);
         assert_eq!(geometry.area_path.matches('Z').count(), 2);
         assert_eq!(geometry.domain, ChartDomain::new(1.0, 5.0));
         assert_eq!(geometry.ticks, vec![1.0, 2.0, 3.0, 4.0, 5.0]);
         assert_eq!(
-            range_geometry(&[], uniform(44.0), 640.0, 320.0).area_path,
+            range_geometry(&[], uniform(44.0), 640.0, 320.0, None, None).area_path,
             ""
         );
     }
@@ -2495,7 +2531,7 @@ mod tests {
             RangeChartDatum::new("Wed", 19.0, 31.0),
             RangeChartDatum::new("Sun", 12.0, 24.0),
         ];
-        let geometry = range_geometry(&week, uniform(44.0), 640.0, 320.0);
+        let geometry = range_geometry(&week, uniform(44.0), 640.0, 320.0, None, None);
 
         assert_eq!(geometry.domain, ChartDomain::new(10.0, 35.0));
         assert_eq!(geometry.ticks, vec![10.0, 15.0, 20.0, 25.0, 30.0, 35.0]);
@@ -2512,6 +2548,8 @@ mod tests {
             },
             640.0,
             320.0,
+            None,
+            None,
         );
 
         assert_eq!(
@@ -2533,7 +2571,7 @@ mod tests {
         );
         assert!(geometry.points[0].high >= 16.0);
         assert_eq!(
-            range_geometry(&pair, react_frame(), 640.0, 320.0).plot,
+            range_geometry(&pair, react_frame(), 640.0, 320.0, None, None).plot,
             PlotFrame {
                 bottom: 276.0,
                 left: 44.0,
