@@ -199,7 +199,13 @@ const applePhoneTabletAndMacOnlySlugs = new Set([
 const appleMacOnlySlugs = new Set(['shortcut-recorder', 'symbol-picker'])
 const applePhoneOnlySlugs = new Set(['tab-accessory', 'tab-bar-minimization'])
 
-const appleWidgetSlugs = new Set(['widget-badge', 'widget-compact-stat', 'widget-icon', 'widget-text'])
+const appleWidgetSlugs = new Set([
+  'widget-badge',
+  'widget-compact-stat',
+  'widget-icon',
+  'widget-progress',
+  'widget-text'
+])
 
 const getAppleAvailability = (slug: string): AppleEcosystemTarget[] => {
   if (slug === 'mentions') {
@@ -6748,10 +6754,38 @@ Scaffold(
       property('label', 'LumenWidgetTextContent', 'Required', 'Names the metric.'),
       property('value', 'LumenWidgetTextContent', 'Required', 'Provides the formatted metric value.'),
       property('iconSystemName', 'String?', 'nil', 'Adds a decorative semantic symbol.'),
-      property('tone', 'LumenWidgetTone', 'accent', 'Selects the value tone.')
+      property('tone', 'LumenWidgetTone', 'accent', 'Selects the value tone.'),
+      property('detail', 'LumenWidgetTextContent?', 'nil', 'Adds supporting text below the metric.')
     ],
     slug: 'widget-compact-stat',
     summary: 'Compose a compact WidgetKit label and value with optional semantic icon.'
+  },
+  {
+    accessibility:
+      'Exposes one progress label and value, even when the visible value is hidden. Large text stacks the label and value.',
+    category: 'WidgetKit',
+    examples: {
+      apple: `LumenWidgetProgress(
+    .verbatim("Session"),
+    value: 18,
+    maximum: 25,
+    valueLabel: .verbatim("18 of 25 minutes")
+)`
+    },
+    exports: { apple: 'LumenWidgetProgress' },
+    guidance:
+      'Use for determinate snapshots. Keep timeline updates, background work, widget families, and privacy policy in the application.',
+    name: 'Widget progress',
+    properties: [
+      property('label', 'LumenWidgetTextContent', 'Required', 'Names the progress.'),
+      property('value', 'Double', 'Required', 'Clamps to the valid range; nonfinite values resolve to zero.'),
+      property('maximum', 'Double', '1', 'Sets the upper bound; invalid totals resolve to one.'),
+      property('tone', 'LumenWidgetTone', 'accent', 'Adapts progress color to the WidgetKit rendering mode.'),
+      property('showsValue', 'Bool', 'true', 'Shows the formatted value without changing accessibility output.'),
+      property('valueLabel', 'LumenWidgetTextContent?', 'nil', 'Overrides the locale-formatted percentage.')
+    ],
+    slug: 'widget-progress',
+    summary: 'Present bounded progress with adaptive text and WidgetKit rendering-mode support.'
   },
   {
     accessibility:
@@ -7837,7 +7871,14 @@ export function FileMenu() {
       property({ android: 'onClick', apple: 'action' }, '() -> Unit', 'Required', 'Runs application-owned behavior.'),
       property('tone', 'brand · accent · success · warning · danger · neutral', 'brand', 'Applies semantic intent.'),
       property('dimension', 'Native display units', '120', 'Clamps the round target to wearable-safe bounds.'),
-      property('enabled', 'Boolean', 'true', 'Controls action and disabled presentation.')
+      property('enabled', 'Boolean', 'true', 'Controls action and disabled presentation.'),
+      property('loading', 'Boolean', 'false', 'Shows busy feedback and prevents repeat activation.'),
+      property(
+        { android: 'loadingLabel', apple: 'loadingAccessibilityValue' },
+        { android: 'String', apple: 'LumenTextContent' },
+        'Loading',
+        'Names the busy state using application-localized content.'
+      )
     ],
     slug: 'wearable-action',
     summary: 'Present one at-a-glance, round primary action on watchOS or Wear OS.'

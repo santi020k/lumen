@@ -84,6 +84,43 @@ func resolveLumenWidgetBorderWidth(increasedContrast: Bool) -> CGFloat {
     increasedContrast ? 2 : 1
 }
 
+func lumenWidgetRenderingKind(_ mode: WidgetRenderingMode) -> LumenWidgetRenderingKind {
+    switch mode {
+    case .accented: .accented
+    case .fullColor: .fullColor
+    case .vibrant: .vibrant
+    default: .vibrant
+    }
+}
+
+func lumenWidgetForeground(
+    palette: LumenWidgetColorPalette,
+    tone: LumenWidgetTone,
+    rendering: LumenWidgetRenderingKind
+) -> Color {
+    switch resolveLumenWidgetColorChoice(tone: tone, rendering: rendering) {
+    case .accent: palette.accent
+    case .danger: palette.danger
+    case .primary: Color.primary
+    case .secondary: Color.secondary
+    case .success: palette.success
+    case .warning: palette.warning
+    }
+}
+
+struct LumenWidgetProgressValue: Equatable {
+    let value: Double
+    let maximum: Double
+
+    var fraction: Double { value / maximum }
+
+    static func resolve(_ value: Double, maximum: Double) -> Self {
+        let safeMaximum = maximum.isFinite && maximum > 0 ? maximum : 1
+        let safeValue = value.isFinite ? min(max(value, 0), safeMaximum) : 0
+        return Self(value: safeValue, maximum: safeMaximum)
+    }
+}
+
 private struct LumenWidgetForegroundModifier: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.widgetRenderingMode) private var renderingMode
@@ -92,31 +129,12 @@ private struct LumenWidgetForegroundModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .foregroundStyle(foreground)
+            .foregroundStyle(lumenWidgetForeground(
+                palette: colorScheme == .dark ? LumenWidgetColors.dark : LumenWidgetColors.light,
+                tone: tone,
+                rendering: lumenWidgetRenderingKind(renderingMode)
+            ))
             .widgetAccentable(tone != .secondary)
-    }
-
-    private var foreground: Color {
-        let choice = resolveLumenWidgetColorChoice(tone: tone, rendering: renderingKind)
-        let palette = colorScheme == .dark ? LumenWidgetColors.dark : LumenWidgetColors.light
-
-        return switch choice {
-        case .accent: palette.accent
-        case .danger: palette.danger
-        case .primary: Color.primary
-        case .secondary: Color.secondary
-        case .success: palette.success
-        case .warning: palette.warning
-        }
-    }
-
-    private var renderingKind: LumenWidgetRenderingKind {
-        switch renderingMode {
-        case .accented: .accented
-        case .fullColor: .fullColor
-        case .vibrant: .vibrant
-        default: .vibrant
-        }
     }
 }
 
@@ -183,6 +201,8 @@ public struct LumenWidgetIcon: View {
 public struct LumenWidgetBadge: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.widgetRenderingMode) private var renderingMode
 
     private let iconSystemName: String?
     private let label: LumenWidgetTextContent
@@ -204,22 +224,36 @@ public struct LumenWidgetBadge: View {
                 Image(systemName: iconSystemName).accessibilityHidden(true)
             }
             label.text
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .font(.caption2.weight(.semibold))
+        .font(.caption.weight(.semibold))
         .modifier(LumenWidgetForegroundModifier(tone: tone))
         .padding(.horizontal, LumenWidgetSpacing.sm)
         .padding(.vertical, LumenWidgetSpacing.xs)
-        .background(.primary.opacity(contrast == .increased ? 0.16 : 0.08), in: Capsule())
+        .background(foreground.opacity(contrast == .increased ? 0.16 : 0.08), in: Capsule())
         .overlay {
-            Capsule().stroke(.primary.opacity(0.24), lineWidth: resolveLumenWidgetBorderWidth(increasedContrast: contrast == .increased))
+            Capsule().stroke(
+                foreground.opacity(contrast == .increased ? 0.6 : 0.24),
+                lineWidth: resolveLumenWidgetBorderWidth(increasedContrast: contrast == .increased)
+            )
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private var foreground: Color {
+        lumenWidgetForeground(
+            palette: colorScheme == .dark ? LumenWidgetColors.dark : LumenWidgetColors.light,
+            tone: tone,
+            rendering: lumenWidgetRenderingKind(renderingMode)
+        )
     }
 }
 
 public struct LumenWidgetCompactStat: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private let detail: LumenWidgetTextContent?
     private let iconSystemName: String?
     private let label: LumenWidgetTextContent
     private let tone: LumenWidgetTone
@@ -229,12 +263,14 @@ public struct LumenWidgetCompactStat: View {
         label: LumenWidgetTextContent,
         value: LumenWidgetTextContent,
         iconSystemName: String? = nil,
-        tone: LumenWidgetTone = .accent
+        tone: LumenWidgetTone = .accent,
+        detail: LumenWidgetTextContent? = nil
     ) {
         self.label = label
         self.value = value
         self.iconSystemName = iconSystemName
         self.tone = tone
+        self.detail = detail
     }
 
     public var body: some View {
@@ -246,10 +282,107 @@ public struct LumenWidgetCompactStat: View {
                 LumenWidgetText(label, style: .label, tone: .secondary)
             }
             LumenWidgetText(value, style: .metric, tone: tone)
-                .lineLimit(1)
-                .minimumScaleFactor(0.65)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 1 : 0.85)
+            if let detail {
+                LumenWidgetText(detail, style: .caption, tone: .secondary)
+            }
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Determinate progress for compact widgets. The application owns the value and refresh policy.
+public struct LumenWidgetProgress: View {
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
+    private let label: LumenWidgetTextContent
+    private let progress: LumenWidgetProgressValue
+    private let showsValue: Bool
+    private let tone: LumenWidgetTone
+    private let valueLabel: LumenWidgetTextContent?
+
+    public init(
+        _ label: LumenWidgetTextContent,
+        value: Double,
+        maximum: Double = 1,
+        tone: LumenWidgetTone = .accent,
+        showsValue: Bool = true,
+        valueLabel: LumenWidgetTextContent? = nil
+    ) {
+        self.label = label
+        self.progress = .resolve(value, maximum: maximum)
+        self.tone = tone
+        self.showsValue = showsValue
+        self.valueLabel = valueLabel
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: LumenWidgetSpacing.sm) {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: LumenWidgetSpacing.xs) {
+                    labelContent
+                    if showsValue { displayedValue }
+                }
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: LumenWidgetSpacing.sm) {
+                    labelContent
+                    Spacer(minLength: LumenWidgetSpacing.zero)
+                    if showsValue { displayedValue }
+                }
+            }
+            GeometryReader { geometry in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(trackColor)
+                    Capsule()
+                        .fill(foreground)
+                        .frame(width: geometry.size.width * CGFloat(progress.fraction))
+                }
+            }
+            .frame(height: contrast == .increased ? LumenWidgetSpacing.sm : LumenWidgetSpacing.xs)
+            .widgetAccentable(tone != .secondary)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label.text)
+        .accessibilityValue(accessibilityValue)
+    }
+
+    private var foreground: Color {
+        lumenWidgetForeground(
+            palette: palette,
+            tone: tone,
+            rendering: lumenWidgetRenderingKind(renderingMode)
+        )
+    }
+
+    private var palette: LumenWidgetColorPalette {
+        colorScheme == .dark ? LumenWidgetColors.dark : LumenWidgetColors.light
+    }
+
+    private var trackColor: Color {
+        if lumenWidgetRenderingKind(renderingMode) == .fullColor {
+            return contrast == .increased ? palette.inkMuted : palette.line
+        }
+        return Color.primary.opacity(contrast == .increased ? 0.4 : 0.16)
+    }
+
+    private var labelContent: some View {
+        LumenWidgetText(label, style: .label, tone: .secondary)
+            .layoutPriority(1)
+    }
+
+    private var displayedValue: some View {
+        accessibilityValue
+            .font(.caption.monospacedDigit().weight(.semibold))
+            .modifier(LumenWidgetForegroundModifier(tone: tone))
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var accessibilityValue: Text {
+        valueLabel?.text ?? Text(progress.fraction, format: .percent.precision(.fractionLength(0)))
     }
 }
 #endif

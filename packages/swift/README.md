@@ -431,6 +431,23 @@ watchOS targets use a focused at-a-glance tier instead of the full phone catalog
 Always On policy, complications, WidgetKit timelines, notifications, haptics, synchronization, and
 health or safety decisions in the application.
 
+Watch actions accept `loading: true` to prevent repeat activation while retaining their semantic
+tone. Use `loadingAccessibilityValue` for localized or runtime busy text, and the `LumenTextContent`
+initializer for runtime action names. Reduced motion and reduced luminance use a static loading
+symbol. Metrics and rows inherit the selected theme's typography and radii; their opaque surfaces
+keep small-screen content legible.
+
+```swift
+LumenWatchActionButton(
+    .verbatim("Save session"),
+    loading: isSaving,
+    loadingAccessibilityValue: .verbatim("Saving session"),
+    action: saveSession
+) {
+    LumenIcon(name: .check)
+}
+```
+
 The same component APIs work in iOS, macOS, and visionOS targets. Lumen automatically uses
 touch-friendly dimensions on iPhone and iPad, compact pointer-friendly dimensions on Mac, and
 regular native SwiftUI dimensions for spatial interfaces. Shared views normally need no platform

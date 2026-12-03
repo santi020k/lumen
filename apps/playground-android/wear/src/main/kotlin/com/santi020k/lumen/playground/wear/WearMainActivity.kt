@@ -2,29 +2,54 @@ package com.santi020k.lumen.playground.wear
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.rotary.onRotaryScrollEvent
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.santi020k.lumen.LocalLumenTheme
 import com.santi020k.lumen.LumenIcon
 import com.santi020k.lumen.LumenIconName
 import com.santi020k.lumen.LumenIconSize
+import com.santi020k.lumen.LumenNamedTheme
+import com.santi020k.lumen.LumenNamedThemes
+import com.santi020k.lumen.LumenSpacing
+import com.santi020k.lumen.LumenText
+import com.santi020k.lumen.LumenTextTone
+import com.santi020k.lumen.LumenTextVariant
 import com.santi020k.lumen.LumenWearActionButton
 import com.santi020k.lumen.LumenWearListRow
 import com.santi020k.lumen.LumenWearMetric
@@ -32,122 +57,315 @@ import com.santi020k.lumen.LumenWearProgressRing
 import com.santi020k.lumen.LumenWearStatus
 import com.santi020k.lumen.LumenWearTheme
 import com.santi020k.lumen.LumenWearTone
+import kotlinx.coroutines.launch
 
 class WearMainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             LumenWearGallery(
-                initialComponent = intent.getStringExtra(COMPONENT_EXTRA).orEmpty()
+                initialComponent = intent.getStringExtra("component").orEmpty(),
+                initialDark = intent.getBooleanExtra("darkTheme", true),
+                initialTheme = intent.getStringExtra("theme").orEmpty()
             )
         }
     }
-
-    private companion object {
-        const val COMPONENT_EXTRA = "component"
-    }
 }
 
-@Composable
-private fun LumenWearGallery(initialComponent: String) {
-    LumenWearTheme {
-        val colors = LocalLumenTheme.current.colors
+private data class WearThemeOption(val name: String, val theme: LumenNamedTheme?)
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(colors.canvas)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            BasicText(
-                if (initialComponent.isBlank()) "Lumen Wear" else initialComponent,
-                style = TextStyle(color = colors.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            )
-            when (initialComponent) {
-                "Action button" -> WearActionExample()
-                "Progress ring" -> WearProgressExample()
-                "Status" -> WearStatusExample()
-                "Metric" -> WearMetricExample()
-                "List row" -> WearListRowExample()
-                else -> WearCatalogExample()
+private val wearThemes = listOf(
+    WearThemeOption("Lumen", null),
+    WearThemeOption("Classic", LumenNamedThemes.Classic),
+    WearThemeOption("Studio", LumenNamedThemes.Studio),
+    WearThemeOption("Paper", LumenNamedThemes.Paper),
+    WearThemeOption("Luminous", LumenNamedThemes.Luminous),
+    WearThemeOption("Voltage", LumenNamedThemes.Voltage),
+    WearThemeOption("Signal", LumenNamedThemes.Signal)
+)
+
+private val wearComponents = listOf("Action button", "Progress ring", "Status", "Metric", "List row", "Theme")
+
+@Composable
+private fun LumenWearGallery(initialComponent: String, initialDark: Boolean, initialTheme: String) {
+    var destination by rememberSaveable { mutableStateOf(initialComponent.takeIf { it in wearComponents } ?: "Home") }
+    var dark by rememberSaveable { mutableStateOf(initialDark) }
+    var themeIndex by rememberSaveable {
+        mutableIntStateOf(wearThemes.indexOfFirst { it.name.equals(initialTheme, ignoreCase = true) }.coerceAtLeast(0))
+    }
+    // This is a local interaction example, not a background timer or health measurement.
+    var minutes by rememberSaveable { mutableIntStateOf(15) }
+    var running by rememberSaveable { mutableStateOf(false) }
+    var started by rememberSaveable { mutableStateOf(false) }
+    val theme = wearThemes[themeIndex]
+
+    BackHandler(enabled = destination != "Home") { destination = "Home" }
+
+    LumenWearTheme(darkTheme = dark, theme = theme.theme) {
+        val colors = LocalLumenTheme.current.colors
+        val configuration = LocalConfiguration.current
+        val horizontalInset = if (configuration.screenWidthDp < 190) 20.dp else 24.dp
+        key(destination) {
+            val scroll = rememberScrollState()
+            val scope = rememberCoroutineScope()
+            val rotaryFocus = remember { FocusRequester() }
+            LaunchedEffect(destination) { rotaryFocus.requestFocus() }
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(colors.canvas)
+                    .verticalScroll(scroll)
+                    .onRotaryScrollEvent { event ->
+                        scope.launch { scroll.scrollBy(event.verticalScrollPixels) }
+                        true
+                    }
+                    .focusRequester(rotaryFocus)
+                    .focusable()
+                    .padding(horizontal = horizontalInset, vertical = 28.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
+            ) {
+                LumenText(
+                    when (destination) {
+                        "Home" -> "Lumen Wear"
+                        "Action button" -> "Actions"
+                        "Progress ring" -> "Progress"
+                        "List row" -> "Lists"
+                        "Theme" -> "Appearance"
+                        else -> destination
+                    },
+                    modifier = Modifier.semantics { heading() },
+                    variant = if (destination == "Home") LumenTextVariant.Label else LumenTextVariant.Title
+                )
+                when (destination) {
+                    "Home" -> {
+                        WearSessionExample(
+                            minutes = minutes,
+                            running = running,
+                            started = started,
+                            onRunningChange = {
+                                running = it
+                                if (it) started = true
+                            },
+                            onAdvance = {
+                                if (running && minutes < 60) {
+                                    minutes = (minutes + 5).coerceAtMost(60)
+                                    if (minutes == 60) running = false
+                                }
+                            },
+                            onReset = {
+                                minutes = 0
+                                running = false
+                                started = false
+                            }
+                        )
+                        WearSectionTitle("Explore components")
+                        for (component in wearComponents) {
+                            WearNavigationRow(component, onClick = { destination = component })
+                        }
+                    }
+                    "Action button" -> WearActionExample()
+                    "Progress ring" -> WearProgressExample()
+                    "Status" -> WearStatusExample()
+                    "Metric" -> WearMetricExample()
+                    "List row" -> WearListRowExample()
+                    "Theme" -> LumenWearMetric("Theme", theme.name, detail = if (dark) "Dark appearance" else "Light appearance")
+                }
+                WearSectionTitle("Appearance")
+                WearNavigationRow(
+                    title = if (dark) "Dark mode" else "Light mode",
+                    detail = "Tap to switch",
+                    onClick = { dark = !dark }
+                )
+                WearNavigationRow(
+                    title = theme.name,
+                    detail = "Next theme",
+                    onClick = { themeIndex = (themeIndex + 1) % wearThemes.size }
+                )
+                if (destination != "Home") {
+                    WearNavigationRow("Back to overview", onClick = { destination = "Home" })
+                }
+                LumenText("By santi020k", variant = LumenTextVariant.Caption, tone = LumenTextTone.Soft)
             }
         }
     }
 }
 
 @Composable
-private fun WearActionExample(dimension: Dp = 120.dp) {
-    val colors = LocalLumenTheme.current.colors
-    // The button's accessibility label names the action, so the play glyph stays decorative.
-    LumenWearActionButton(
-        accessibilityLabel = "Start timer",
-        dimension = dimension,
-        onClick = {}
-    ) {
-        LumenIcon(LumenIconName.Play, contentDescription = null, size = LumenIconSize.Lg, tint = colors.onBrand)
-    }
-}
-
-@Composable
-private fun WearStatusExample() {
-    val colors = LocalLumenTheme.current.colors
-    LumenWearStatus("Candidate ready", tone = LumenWearTone.Success, leading = {
-        LumenIcon(LumenIconName.CircleCheck, contentDescription = null, size = LumenIconSize.Sm, tint = colors.success)
-    })
-}
-
-@Composable
-private fun WearProgressExample() {
-    val colors = LocalLumenTheme.current.colors
-    LumenWearProgressRing(
-        value = 42f,
-        maximum = 60f,
-        modifier = Modifier.padding(12.dp)
-    ) {
-        Box(modifier = Modifier.size(112.dp), contentAlignment = Alignment.Center) {
-            BasicText(
-                "42 min",
-                style = TextStyle(color = colors.ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            )
-        }
-    }
-}
-
-@Composable
-private fun WearMetricExample() {
-    LumenWearMetric(
-        label = "Elapsed",
-        value = "42 min",
-        detail = "18 min remaining",
-        tone = LumenWearTone.Accent
+private fun WearSectionTitle(title: String) {
+    LumenText(
+        title,
+        modifier = Modifier.fillMaxWidth().semantics { heading() },
+        variant = LumenTextVariant.Label,
+        tone = LumenTextTone.Soft
     )
 }
 
 @Composable
-private fun WearListRowExample() {
-    val colors = LocalLumenTheme.current.colors
+private fun WearNavigationRow(
+    title: String,
+    detail: String? = null,
+    enabled: Boolean = true,
+    selected: Boolean? = null,
+    onClick: () -> Unit
+) {
+    val interaction = if (selected == null) {
+        Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+    } else {
+        Modifier.selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
+    }
     LumenWearListRow(
-        leading = { LumenWearStatus("Live", tone = LumenWearTone.Danger) },
+        modifier = interaction,
         trailing = {
-            BasicText("88%", style = TextStyle(color = colors.inkSoft, fontSize = 12.sp))
+            LumenIcon(
+                if (selected == true) LumenIconName.CircleCheck else LumenIconName.ChevronRight,
+                contentDescription = null,
+                size = LumenIconSize.Sm
+            )
         }
     ) {
-        LumenIcon(LumenIconName.HeartPulse, contentDescription = null, size = LumenIconSize.Sm, tint = colors.danger)
-        BasicText(
-            "Heart rate",
-            modifier = Modifier.weight(1f),
-            style = TextStyle(color = colors.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-        )
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            LumenText(title, variant = LumenTextVariant.Label, tone = if (enabled) LumenTextTone.Default else LumenTextTone.Soft)
+            if (detail != null) {
+                LumenText(detail, variant = LumenTextVariant.Caption, tone = LumenTextTone.Soft)
+            }
+        }
     }
 }
 
 @Composable
-private fun WearCatalogExample() {
-    WearStatusExample()
-    WearProgressExample()
-    WearMetricExample()
-    WearListRowExample()
+private fun WearSessionExample(
+    minutes: Int,
+    running: Boolean,
+    started: Boolean,
+    onRunningChange: (Boolean) -> Unit,
+    onAdvance: () -> Unit,
+    onReset: () -> Unit
+) {
+    val complete = minutes == 60
+    LumenWearProgressRing(
+        value = minutes.toFloat(),
+        modifier = Modifier.semantics { contentDescription = "Session progress" },
+        maximum = 60f,
+        tone = LumenWearTone.Accent,
+        lineWidth = 6.dp
+    ) {
+        Box(Modifier.size(112.dp), contentAlignment = Alignment.Center) {
+            LumenWearActionButton(
+                accessibilityLabel = when {
+                    complete -> "Session complete"
+                    running -> "Pause session"
+                    else -> "Start session"
+                },
+                dimension = 64.dp,
+                enabled = !complete,
+                onClick = { onRunningChange(!running) }
+            ) {
+                LumenIcon(
+                    when {
+                        complete -> LumenIconName.CircleCheck
+                        running -> LumenIconName.Pause
+                        else -> LumenIconName.Play
+                    },
+                    contentDescription = null,
+                    size = LumenIconSize.Md
+                )
+            }
+        }
+    }
+    LumenText("$minutes / 60 min", variant = LumenTextVariant.Label)
+    LumenWearStatus(
+        when {
+            complete -> "Goal complete"
+            running -> "In progress"
+            started -> "Paused"
+            else -> "Ready"
+        },
+        tone = if (complete) LumenWearTone.Success else LumenWearTone.Neutral
+    )
+    LumenText("Session demo", variant = LumenTextVariant.Label)
+    LumenText("Start, then advance progress to try each state.", variant = LumenTextVariant.Caption, tone = LumenTextTone.Soft)
+    WearNavigationRow("Add 5 minutes", enabled = running && !complete, onClick = onAdvance)
+    WearNavigationRow("Reset session", onClick = onReset)
+}
+
+@Composable
+private fun WearActionExample() {
+    var active by rememberSaveable { mutableStateOf(false) }
+    var state by rememberSaveable { mutableIntStateOf(0) }
+    LumenWearActionButton(
+        accessibilityLabel = if (active) "Pause session" else "Start session",
+        loading = state == 1,
+        loadingLabel = "Saving session",
+        enabled = state != 2,
+        dimension = 96.dp,
+        onClick = { active = !active }
+    ) {
+        LumenIcon(
+            if (active) LumenIconName.Pause else LumenIconName.Play,
+            contentDescription = null,
+            size = LumenIconSize.Lg
+        )
+    }
+    LumenText(if (active) "Session running" else "Ready to start", variant = LumenTextVariant.Label)
+    WearNavigationRow(
+        title = listOf("Ready", "Loading", "Disabled")[state],
+        detail = "Try the next state",
+        onClick = { state = (state + 1) % 3 }
+    )
+}
+
+@Composable
+private fun WearProgressExample() {
+    var progress by rememberSaveable { mutableIntStateOf(42) }
+    LumenWearProgressRing(
+        value = progress.toFloat(),
+        modifier = Modifier.semantics { contentDescription = "Example progress" },
+        maximum = 60f,
+        tone = LumenWearTone.Accent,
+        lineWidth = 6.dp
+    ) {
+        Column(
+            Modifier.size(112.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            LumenText("$progress", variant = LumenTextVariant.Title)
+            LumenText("of 60 min", variant = LumenTextVariant.Caption, tone = LumenTextTone.Soft)
+        }
+    }
+    WearNavigationRow("Add 5 minutes", enabled = progress < 60, onClick = { progress = (progress + 5).coerceAtMost(60) })
+    WearNavigationRow("Reset progress", onClick = { progress = 0 })
+}
+
+@Composable
+private fun WearStatusExample() {
+    LumenWearStatus("Ready to go", tone = LumenWearTone.Success, leading = {
+        LumenIcon(LumenIconName.CircleCheck, contentDescription = null, size = LumenIconSize.Sm)
+    })
+    LumenWearStatus("Phone unavailable", tone = LumenWearTone.Warning)
+    LumenWearStatus("Sync paused", tone = LumenWearTone.Neutral)
+    LumenText("Use text and symbols alongside color.", variant = LumenTextVariant.Caption, tone = LumenTextTone.Soft)
+}
+
+@Composable
+private fun WearMetricExample() {
+    LumenWearMetric("Focus time", "42 min", modifier = Modifier.fillMaxWidth(), detail = "18 min to your goal")
+    LumenWearMetric("Sessions", "3", modifier = Modifier.fillMaxWidth(), detail = "One more than yesterday", tone = LumenWearTone.Success)
+}
+
+@Composable
+private fun WearListRowExample() {
+    var selected by rememberSaveable { mutableStateOf("Morning focus") }
+    LumenText("Choose a session", variant = LumenTextVariant.Caption, tone = LumenTextTone.Soft)
+    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
+        for (title in listOf("Morning focus", "Afternoon reset", "Evening wind-down")) {
+            WearNavigationRow(
+                title,
+                detail = if (title == selected) "Selected" else "Tap to select",
+                selected = title == selected,
+                onClick = { selected = title }
+            )
+        }
+    }
 }

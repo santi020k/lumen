@@ -67,6 +67,16 @@ gallery to verify full-color, accented, increased-contrast, and accessibility-te
 actual device. The widget keeps its timeline, supported families, and container background in the
 playground rather than moving product policy into Lumen.
 
+The widget's Focus demo adapts to small and medium Home Screen widgets and rectangular, circular,
+and inline accessories. It shows a sample snapshot, with a placeholder supplied by the host;
+it does not run a background timer. The medium composition includes all five WidgetKit primitives.
+
+Select the `LumenWatchPlayground` scheme for the watch app. Normal launch opens a navigable component
+catalog, a local Focus session, and appearance controls. Start, pause, advance, and reset explore
+application-owned state without scheduling background work. Component examples include loading and
+disabled actions. Existing `--component "Wearable action"` and other capture names still open the
+focused examples directly.
+
 Run the macOS gallery from the repository root as a Swift Package executable:
 
 ```bash
@@ -178,18 +188,26 @@ VoiceOver, TalkBack or minimum-operating-system qualification.
 
 ## Widget component previews
 
-Generate the four WidgetKit primitive examples with the actual `LumenWidgetUI` views:
+Generate WidgetKit primitive and state previews with the actual `LumenWidgetUI` views:
 
 ```bash
 swift run --package-path apps/playground-apple LumenWidgetCaptures apps/playground-apple/Screenshots/widgets
-pnpm run sync:native-captures -- --platform=apple --components=widget-text,widget-icon,widget-badge,widget-compact-stat
 ```
 
-These are light-mode macOS SwiftUI renders, labeled as previews in the documentation. They show
-text, icon, badge and compact-stat styling; they do not verify WidgetKit timelines, extension
-rendering modes, App Intents or device behavior. Run the Swift command on macOS from the repository
-root. The generated PNG files remain local; the capture synchronization script publishes the WebP
-examples and their digest manifest.
+These macOS SwiftUI previews cover light/dark appearance, progress, placeholder content, accented
+and vibrant environments, and large text. They do not establish real WidgetKit
+host behavior, App Intents, timelines, or device qualification. Run the command on macOS from the
+repository root; its PNG files remain local verification evidence.
+
+Published component images use actual Home Screen widget captures, saved separately under
+`Screenshots/widget-host/`. After capturing the real host, synchronize its five component images:
+
+```bash
+pnpm run sync:native-captures -- --platform=apple --components=widget-text,widget-icon,widget-badge,widget-compact-stat,widget-progress
+```
+
+See the [capture provenance rules](../../docs/playgrounds.md#documentation-captures) before updating
+published images. The preview renderer cannot replace host evidence.
 
 ## Mac appearance and secondary views
 
