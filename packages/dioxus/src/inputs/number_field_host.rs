@@ -17,24 +17,36 @@ thread_local! {
 /// `Some(false)` on Dioxus Native (Blitz), and `None` until the first probe finishes and during
 /// server rendering, where components render their lumen-react markup.
 ///
-/// The probe evaluates `return true;` once per thread; Dioxus Native answers
-/// [`EvalError::Unsupported`].
+/// The probe evaluates `return true;` once per mounted caller until a result is cached. Dioxus
+/// Native delegates to `NoOpDocument`: its fresh evaluator reports `Unsupported`, or `Finished`
+/// in Dioxus 0.7.10 because that document drops the evaluator's owner before it can be polled.
+/// Other failures leave the capability unknown instead of selecting Native behavior on web.
 pub(crate) fn use_scripting() -> Option<bool> {
     let mut state = use_signal(|| SCRIPTING.with(Cell::get));
 
     use_hook(move || {
         if state.peek().is_none() {
             spawn(async move {
-                let result = document::eval("return true;").await;
-                let available = !matches!(result, Err(EvalError::Unsupported));
-
-                SCRIPTING.with(|cell| cell.set(Some(available)));
-                state.set(Some(available));
+                let result = document::eval("return true;").join::<bool>().await;
+                if let Some(available) = scripting_capability(result) {
+                    SCRIPTING.with(|cell| cell.set(Some(available)));
+                    state.set(Some(available));
+                }
             });
         }
     });
 
     state()
+}
+
+/// Classifies only a fresh, one-shot evaluation. `Finished` cannot mean a consumed result here:
+/// the probe never clones or reuses the eval, and a mounted web renderer retains its owner.
+fn scripting_capability(result: Result<bool, EvalError>) -> Option<bool> {
+    match result {
+        Ok(true) => Some(true),
+        Err(EvalError::Unsupported | EvalError::Finished) => Some(false),
+        _ => None,
+    }
 }
 
 /// Sets the probe result for the current thread, so tests can render the Dioxus Native markup.
@@ -155,7 +167,61 @@ pub(crate) fn has_flag(attributes: &[Attribute], name: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::json_string;
+    use std::rc::Rc;
+    use std::time::Duration;
+
+    use dioxus::document::{Document, EvalError, NoOpDocument};
+    use dioxus::prelude::*;
+
+    use super::{json_string, scripting_capability, set_scripting_for_tests, use_scripting};
+
+    fn probe() -> Element {
+        let capability = use_scripting();
+        rsx! { span { "{capability:?}" } }
+    }
+
+    fn native_document() -> VirtualDom {
+        let mut dom = VirtualDom::new(probe);
+        dom.provide_root_context(Rc::new(NoOpDocument) as Rc<dyn Document>);
+        dom
+    }
+
+    #[test]
+    fn scripting_requires_a_positive_result_or_a_known_unavailable_evaluator() {
+        assert_eq!(scripting_capability(Ok(true)), Some(true));
+        assert_eq!(scripting_capability(Err(EvalError::Unsupported)), Some(false));
+        assert_eq!(scripting_capability(Err(EvalError::Finished)), Some(false));
+        assert_eq!(scripting_capability(Ok(false)), None);
+        assert_eq!(scripting_capability(Err(EvalError::InvalidJs("Invalid script".into()))), None);
+        assert_eq!(scripting_capability(Err(EvalError::Communication("Disconnected".into()))), None);
+        let error = serde_json::from_value::<bool>(serde_json::Value::Null).unwrap_err();
+        assert_eq!(scripting_capability(Err(EvalError::Serialization(error))), None);
+    }
+
+    #[test]
+    fn server_rendering_leaves_the_capability_pending() {
+        set_scripting_for_tests(None);
+        let mut dom = native_document();
+        dom.rebuild_in_place();
+        let html = dioxus_ssr::render(&dom);
+        set_scripting_for_tests(None);
+        assert!(html.contains(">None</span>"), "{html}");
+    }
+
+    #[tokio::test]
+    async fn actual_native_noop_document_selects_the_fallback_after_polling() {
+        set_scripting_for_tests(None);
+        let mut dom = native_document();
+        dom.rebuild_in_place();
+        let pending = dioxus_ssr::render(&dom);
+        let completed = tokio::time::timeout(Duration::from_secs(1), dom.wait_for_work()).await;
+        dom.render_immediate_to_vec();
+        let settled = dioxus_ssr::render(&dom);
+        set_scripting_for_tests(None);
+        assert!(pending.contains(">None</span>"), "{pending}");
+        assert!(completed.is_ok(), "the native probe must settle");
+        assert!(settled.contains(">Some(false)</span>"), "{settled}");
+    }
 
     #[test]
     fn javascript_strings_escape_quotes_controls_and_markup() {
