@@ -540,7 +540,10 @@ const elementsTag = (source: string, tag: MarkupTag): string => {
 
   if (tag.closing) return `</${name}>`
 
-  const attributes = elementsAttributes(source.slice(tag.nameEnd, tag.end - (tag.selfClosing ? 2 : 1)))
+  const sourceAttributes = source.slice(tag.nameEnd, tag.end - (tag.selfClosing ? 2 : 1))
+  const attributes = elementsAttributes(
+    tag.name === 'Grid' ? elementsGridAttributes(sourceAttributes) : sourceAttributes
+  )
   const formBehavior = tag.name === 'Form' ? ' data-ui-form' : ''
   const requiresClosingTag = name.startsWith('lumen-') || name === 'form'
   const ending = tag.selfClosing && !requiresClosingTag ? '/>' : '>'
@@ -601,6 +604,47 @@ const snippetAttribute = (body: string, start: number) => {
   const value = valueStart === undefined ? undefined : body.slice(valueStart, end)
 
   return { end, expression, name: body.slice(start, nameEnd), value }
+}
+
+const quotedAttributeContent = (value: string | undefined): string | undefined => {
+  if (!value || !['"', "'"].includes(value[0] ?? '') || value.at(-1) !== value[0]) return undefined
+
+  return value.slice(1, -1)
+}
+
+// Grid's Elements adapter reads its minimum from CSS, not a min-item-width attribute.
+const elementsGridAttributes = (source: string): string => {
+  const attributes: { name: string; source: string; value: string | undefined }[] = []
+  let cursor = 0
+
+  while (cursor < source.length) {
+    const start = whitespaceEnd(source, cursor)
+
+    if (start >= source.length) break
+
+    const attribute = snippetAttribute(source, start)
+
+    attributes.push({ name: attribute.name, source: source.slice(cursor, attribute.end), value: attribute.value })
+
+    cursor = attribute.end
+  }
+
+  const minimum = quotedAttributeContent(attributes.find(attribute => attribute.name === 'minItemWidth')?.value)
+  const styleAttribute = attributes.find(attribute => attribute.name === 'style')
+  const style = quotedAttributeContent(styleAttribute?.value)
+
+  // Preserve expressions for an explicit framework example instead of guessing their CSS value.
+  if (minimum === undefined || (styleAttribute && style === undefined)) return source
+
+  const trimmedStyle = style?.trim() ?? ''
+  const existingStyle = trimmedStyle.endsWith(';') ? trimmedStyle.slice(0, -1) : trimmedStyle
+  const gridStyle = [existingStyle, minimum ? `--ui-grid-min: ${minimum}` : ''].filter(Boolean).join('; ')
+  const otherAttributes = attributes
+    .filter(attribute => attribute.name !== 'minItemWidth' && attribute.name !== 'style')
+    .map(attribute => attribute.source)
+    .join('')
+
+  return `${otherAttributes}${gridStyle ? ` style="${gridStyle.replaceAll('"', '&quot;')}"` : ''}`
 }
 
 const statContentChild = (name: string, value: string | undefined): string | undefined => {
@@ -1718,7 +1762,7 @@ if (chart instanceof LumenBulletChartElement) {
   // lumen-cover-image styles its image child; it has no image attribute.
   CoverImage: `${elementsHeader}
 
-<lumen-grid gap="md" min-item-width="14rem">
+<lumen-grid gap="md" style="--ui-grid-min: 14rem">
   <lumen-cover-image>
     <lumen-image radius="none">
       <img alt="A mountain lake at dusk" src="/demo-media/lake-dusk.webp" width="1440" height="960" />

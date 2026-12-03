@@ -72,6 +72,66 @@ describe('framework snippets', () => {
     expect(elements).toContain('<lumen-button disabled>Save</lumen-button>')
   })
 
+  it('translates Grid minimum widths to the supported Elements CSS property', () => {
+    const source = '<Grid columns="auto" minItemWidth="12rem"><Card>Analytics</Card></Grid>'
+    const snippets = buildSnippets('Grid', source)
+    const elements = snippets.find(snippet => snippet.label === 'Elements')?.code
+
+    expect(snippets.find(snippet => snippet.label === 'Astro')?.code).toContain('minItemWidth="12rem"')
+    expect(snippets.find(snippet => snippet.label === 'React')?.code).toContain('minItemWidth="12rem"')
+    expect(elements).toContain('<lumen-grid columns="auto" style="--ui-grid-min: 12rem">')
+    expect(elements).not.toContain('min-item-width')
+  })
+
+  it.each([
+    '<Grid minItemWidth="17rem" style="align-items: start; --ui-grid-min: 10rem;">',
+    '<Grid style="align-items: start; --ui-grid-min: 10rem;" minItemWidth="17rem">'
+  ])('preserves Grid styles and gives its minimum-width prop precedence: %s', openingTag => {
+    const elements = buildSnippets('Grid', `${openingTag}<Card>Calendar</Card></Grid>`).find(
+      snippet => snippet.label === 'Elements'
+    )?.code
+
+    expect(elements).toContain('style="align-items: start; --ui-grid-min: 10rem; --ui-grid-min: 17rem"')
+    expect(elements?.match(/\sstyle=/gu)).toHaveLength(1)
+    expect(elements).not.toContain('min-item-width')
+  })
+
+  it('keeps quoted values and nested Grid instances intact during Elements conversion', () => {
+    const source = `<Grid minItemWidth='12rem' style='font-family: "Lumen Inter";'>
+  <Grid minItemWidth="8rem"><Card>Nested</Card></Grid>
+</Grid>`
+    const elements = buildSnippets('Grid', source).find(snippet => snippet.label === 'Elements')?.code
+
+    expect(elements).toContain('style="font-family: &quot;Lumen Inter&quot;; --ui-grid-min: 12rem"')
+    expect(elements).toContain('<lumen-grid style="--ui-grid-min: 8rem">')
+    expect(elements).not.toContain('min-item-width')
+  })
+
+  it('preserves dynamic Grid attributes that need an authored Elements example', () => {
+    const source = '<Grid minItemWidth={minimum} style={layoutStyle}><Card>Analytics</Card></Grid>'
+    const elements = buildSnippets('Grid', source).find(snippet => snippet.label === 'Elements')?.code
+
+    expect(elements).toContain('min-item-width={minimum} style={layoutStyle}')
+    expect(elements).not.toContain('--ui-grid-min')
+  })
+
+  it('handles a long Grid style without dropping declarations or duplicating the style attribute', () => {
+    const declarations = 'color: var(--ink);'.repeat(20_000)
+    const elements = buildSnippets('Grid', `<Grid minItemWidth="12rem" style="${declarations}" />`).find(
+      snippet => snippet.label === 'Elements'
+    )?.code
+
+    expect(elements).toContain(`${declarations} --ui-grid-min: 12rem`)
+    expect(elements?.match(/\sstyle=/gu)).toHaveLength(1)
+  })
+
+  it('uses the supported Grid minimum-width CSS property in the CoverImage override', () => {
+    const elements = buildSnippets('CoverImage', '<CoverImage />').find(snippet => snippet.label === 'Elements')?.code
+
+    expect(elements).toContain('<lumen-grid gap="md" style="--ui-grid-min: 14rem">')
+    expect(elements).not.toContain('min-item-width')
+  })
+
   it('keeps Form as a native Elements submission boundary', () => {
     const formExample = `---
 import { Button, Form } from '@santi020k/lumen-astro'

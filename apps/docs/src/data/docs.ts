@@ -5719,14 +5719,32 @@ const apiReferenceByComponent = {
   ],
   Grid: [
     apiRow('as', '"div" | "ol" | "section" | "ul"', '"div"', 'Changes the semantic root.'),
-    apiRow('columns', '1 | 2 | 3 | 4 | 6 | 12 | "auto"', '"auto"', 'Controls the preferred column count.'),
+    apiRow(
+      'columns',
+      '1 | 2 | 3 | 4 | 6 | 12 | "auto"',
+      '"auto"',
+      'Auto fits as many columns as the available width allows. Numeric counts stay fixed at every width; use application CSS when they need to change at a breakpoint.'
+    ),
     apiRow(
       'gap',
       '"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "related" | "group" | "section"',
       '"group"',
       'Controls spacing between items.'
     ),
-    apiRow('minItemWidth', 'CSS length', '-', 'Sets the responsive minimum item width in auto mode.')
+    apiRow(
+      'minItemWidth',
+      'CSS length',
+      '16rem',
+      'Astro and React: sets the minimum item width in auto mode, capped at the available width. It does not change numeric column counts.',
+      ['astro', 'react']
+    ),
+    apiRow(
+      '--ui-grid-min',
+      'CSS length',
+      '16rem',
+      'Sets the minimum item width in auto mode through CSS or style="--ui-grid-min: 12rem". Elements has no min-item-width attribute.',
+      ['elements']
+    )
   ],
   ListBox: [
     apiRow(
@@ -6597,9 +6615,9 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
       'Use Grid for multiple columns and Field for label/control/feedback. Keep text rhythm inside Prose or Typography rather than adding another sibling gap.'
   },
   Grid: {
-    when: 'Use for responsive peer groups in columns. Choose canonical or semantic gaps and a minimum item width based on content.',
+    when: 'Use for responsive peer groups in columns. Keep columns="auto" and choose a minimum item width based on content so the grid adapts to its container, including narrow cards and sidebars.',
     distinction:
-      'Use Stack for one sequence. Grid owns direct-child external spacing; keep surface padding inside each Card.'
+      'Numeric columns stay fixed at every width. For an explicit one-column phone layout and three-column desktop layout, apply a class with your own grid-template-columns media or container query. Use Stack with wrap for wrapping actions. Grid owns sibling gaps; keep surface padding inside each Card.'
   },
   Accordion: {
     when: 'Use for a list of related sections when people may open and compare more than one section. Use the flush variant for content-led lists, or the hairline variant with the plus icon for FAQs.',
@@ -6969,6 +6987,12 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
 }
 
 const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly FrameworkUsageNote[]>> = {
+  Grid: [
+    {
+      framework: 'Elements',
+      text: 'Use <lumen-grid columns="auto" style="--ui-grid-min: 12rem"> for content-based columns. Astro and React expose minItemWidth="12rem"; Elements uses the CSS custom property instead. Numeric columns are fixed in every adapter.'
+    }
+  ],
   InputOTP: [
     {
       framework: 'React',
