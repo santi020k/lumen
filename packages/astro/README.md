@@ -218,6 +218,31 @@ Import `@santi020k/lumen-astro/styles/themes/santi020k.css` once and set `data-t
 
 Set `data-lumen-preset="glass"` and an optional `data-lumen-scheme="light|dark"` on the application root. Add `data-lumen-palette` for colors generated with `createLumenPalette` from `@santi020k/lumen-core`. See [appearance presets](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md) for Default, Glass, custom palettes and scoped customization.
 
+## Theme toggle
+
+`ThemeToggle` switches `data-theme` on `html` between a light and a dark theme and keeps the `dark`
+class in step. It shares one contract with the React `useThemeToggle` hook and `lumen-theme-toggle`,
+and the page root is the source of truth, so toggles from any adapter on one page stay in sync.
+
+- **Light and dark themes:** `lightTheme` and `darkTheme` default to `light` and `dark`. A press
+  switches from any dark theme to `lightTheme`, and from anything else to `darkTheme`. A dark theme is
+  the toggle's `darkTheme`, `dark`, or any theme ending in `-dark`, so `paper-dark` switches to the
+  light theme.
+- **Saved choice:** a press saves the theme in `localStorage` under `lumen-theme`. Pass `storageKey`
+  to use another key, and give toggles that should share a choice the same key.
+- **On load:** a toggle only puts a saved choice back. When nothing was saved, the theme your page
+  rendered with stays as it is; the toggle never writes a default or changes the `dark` class.
+- **Event:** each press dispatches `ui:theme-change` from the toggle. It bubbles to `window` with
+  `{ previousTheme, storageKey, theme }` in `event.detail`. Restoring a saved choice doesn't dispatch it.
+- **Pressed state:** `aria-pressed` is `true` while the page shows a dark theme. It follows the root,
+  so it also updates when React, Elements or your own script changes the theme.
+- **Controlled:** with `controlled`, the toggle doesn't restore, save or switch the theme. Handle the
+  press and set the theme yourself; the toggle still reflects it.
+
+```astro
+<ThemeToggle darkTheme="paper-dark" lightTheme="paper-light" storageKey="docs-theme" />
+```
+
 ## Compound interactive components
 
 DatePicker, Calendar, and InputOTP enhancement skips markup marked `data-ui-owner`, such as the
@@ -915,8 +940,7 @@ named and focusable in server HTML, and provide a decorative icon and localized 
 
 `NavigationMenu` contains ordinary site links, so every enabled link remains in
 native Tab order. Use `Menubar` or `Toolbar` for their documented composite-widget
-keyboard behavior. A `ThemeToggle` with `controlled` respects the host theme at
-initialization and leaves persistence and theme changes to its owner.
+keyboard behavior. For `ThemeToggle` ownership, see [Theme toggle](#theme-toggle).
 
 ### Virtual list and editor ownership
 

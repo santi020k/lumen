@@ -3,6 +3,7 @@
 import {
   bindLumenCalendarPointerFocus,
   coerceThemeBuilderExportFormat,
+  commitLumenTheme,
   composeClassName,
   createLumenKanbanMoveDetail,
   createThemeBuilderTokens,
@@ -12,6 +13,7 @@ import {
   getLumenLocalePair,
   hasLumenCalendarLostFocus,
   isLumenDateBoundsValid as isCalendarBoundsValid,
+  isLumenDarkTheme,
   type LumenKanbanMoveDetail,
   type LumenLocaleOption,
   type LumenThemeBuilderExportFormat,
@@ -19,10 +21,16 @@ import {
   type LumenThemeBuilderResult,
   type LumenThemeBuilderScheme,
   type LumenThemePreset,
+  type LumenThemeToggleOptions,
   type LumenThemeTokens,
   normalizeLumenLocales,
+  observeLumenRootTheme,
   parseLumenDate as parseCalendarDate,
+  readLumenRootTheme,
   resolveLumenDateLabels as resolveDateControlLabels,
+  resolveLumenNextTheme,
+  resolveLumenThemeToggleOptions,
+  restoreLumenStoredTheme,
   scrollLumenTabIntoView
 } from '@santi020k/lumen-core'
 import {
@@ -142,6 +150,22 @@ export interface LanguageToggleController {
   nextLocale: LumenLocaleOption
   selectNext: () => void
   value: string
+}
+
+export interface ThemeToggleOptions extends LumenThemeToggleOptions {
+  /** Theme reported during server rendering and while the root declares none. Defaults to `lightTheme`. */
+  defaultTheme?: string | undefined
+}
+
+export interface ThemeToggleController {
+  /** Whether the current theme is dark: `dark`, `darkTheme`, or any theme ending in `-dark`. */
+  isDark: boolean
+  /** Applies a theme to the root, saves it, and dispatches `ui:theme-change` from the root. */
+  setTheme: Dispatch<SetStateAction<string>>
+  /** The theme on the document root. */
+  theme: string
+  /** Switches between the light and dark theme, revealing it from the button when given its click. */
+  toggleTheme: (event?: MouseEvent<HTMLButtonElement>) => void
 }
 
 export type ContextMenuOptions = DisclosureOptions
@@ -3632,96 +3656,67 @@ export const useTooltip = ({
   }
 }
 
-const themeStorageKey = 'theme'
-
-const readStoredTheme = (): string | null => {
-  try {
-    return localStorage.getItem(themeStorageKey)
-  } catch {
-    // Storage can be unavailable in privacy modes; the root still carries the theme.
-    return null
-  }
-}
-
-/** The theme the root declares: its `data-theme`, else `dark` for the `dark` class, else the fallback. */
-const readRootTheme = (fallback: string): string => {
-  const root = document.documentElement
-
-  return root.dataset.theme || (root.classList.contains('dark') ? 'dark' : fallback)
-}
-
-const subscribeToRootTheme = (onChange: () => void): (() => void) => {
-  const observer = new MutationObserver(onChange)
-
-  observer.observe(document.documentElement, { attributeFilter: ['class', 'data-theme'], attributes: true })
-
-  return () => {
-    observer.disconnect()
-  }
-}
-
-const applyRootTheme = (theme: string): void => {
-  const root = document.documentElement
-
-  root.dataset.theme = theme
-
-  root.classList.toggle('dark', theme === 'dark')
-}
+const subscribeToRootTheme = (onChange: () => void): (() => void) =>
+  observeLumenRootTheme(document.documentElement, onChange)
 
 /**
- * Reads the theme from the document root and switches it between light and dark. The root stays the
- * source of truth, so another toggle or a theme script that changes it updates this hook too.
+ * Reads the theme from the document root and switches it between `lightTheme` and `darkTheme`,
+ * following the contract the Astro runtime and `lumen-theme-toggle` share: the choice is saved under
+ * `storageKey` (`lumen-theme` by default) and announced with a bubbling `ui:theme-change`. The root
+ * stays the source of truth, so a toggle from any adapter, or a theme script, updates this hook too.
  *
- * On mount it only restores a choice stored by an earlier toggle. It never writes a default, so a
- * root theme set by the page, such as `data-theme="dark"` or a custom theme, is left as it is.
- * `defaultTheme` is the theme reported when the root declares none, and during server rendering.
+ * On mount it only restores a saved choice; it never writes a default, so a theme the page set is
+ * left as it is.
  */
-export const useThemeToggle = (defaultTheme = 'light') => {
-  const getSnapshot = useCallback(() => readRootTheme(defaultTheme), [defaultTheme])
+export const useThemeToggle = (options: ThemeToggleOptions = {}): ThemeToggleController => {
+  const { darkTheme, lightTheme, storageKey } = resolveLumenThemeToggleOptions(options)
+  const defaultTheme = options.defaultTheme || lightTheme
+  const getSnapshot = useCallback(
+    () => readLumenRootTheme(document.documentElement, darkTheme) ?? defaultTheme,
+    [darkTheme, defaultTheme]
+  )
   const getServerSnapshot = useCallback(() => defaultTheme, [defaultTheme])
   const theme = useSyncExternalStore(subscribeToRootTheme, getSnapshot, getServerSnapshot)
 
   useEffect(() => {
-    const storedTheme = readStoredTheme()
+    restoreLumenStoredTheme(document.documentElement, { darkTheme, storageKey })
+  }, [darkTheme, storageKey])
 
-    if (storedTheme && storedTheme !== readRootTheme(defaultTheme)) applyRootTheme(storedTheme)
-  }, [defaultTheme])
+  const commitTheme = useCallback(
+    (nextTheme: string, source?: EventTarget) => {
+      commitLumenTheme(document.documentElement, nextTheme, { darkTheme, source, storageKey })
+    },
+    [darkTheme, storageKey]
+  )
 
   const setTheme: Dispatch<SetStateAction<string>> = useCallback(
     next => {
-      const currentTheme = readRootTheme(defaultTheme)
-      const nextTheme = typeof next === 'function' ? next(currentTheme) : next
+      const currentTheme = readLumenRootTheme(document.documentElement, darkTheme) ?? defaultTheme
 
-      if (document.documentElement.dataset.theme === nextTheme) return
-
-      applyRootTheme(nextTheme)
-
-      try {
-        localStorage.setItem(themeStorageKey, nextTheme)
-      } catch {
-        // Storage can be unavailable in privacy modes; switching the theme still works.
-      }
-
-      window.dispatchEvent(new CustomEvent('theme-change', { detail: nextTheme }))
+      commitTheme(typeof next === 'function' ? next(currentTheme) : next)
     },
-    [defaultTheme]
+    [commitTheme, darkTheme, defaultTheme]
   )
 
   const toggleTheme = useCallback(
     (event?: MouseEvent<HTMLButtonElement>) => {
-      const newTheme = readRootTheme(defaultTheme) === 'dark' ? 'light' : 'dark'
+      const newTheme = resolveLumenNextTheme(readLumenRootTheme(document.documentElement, darkTheme), {
+        darkTheme,
+        lightTheme
+      })
 
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
       const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches
 
       if (prefersReducedMotion || isTouchDevice || !event) {
-        setTheme(newTheme)
+        commitTheme(newTheme, event?.currentTarget)
 
         return
       }
 
-      const rect = event.currentTarget.getBoundingClientRect()
+      const control = event.currentTarget
+      const rect = control.getBoundingClientRect()
       const x = Math.round(rect.left + rect.width / 2)
       const y = Math.round(rect.top + rect.height / 2)
 
@@ -3746,7 +3741,7 @@ export const useThemeToggle = (defaultTheme = 'light') => {
       document.body.appendChild(overlay)
 
       // Switch theme behind the overlay
-      setTheme(newTheme)
+      commitTheme(newTheme, control)
 
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
@@ -3764,8 +3759,8 @@ export const useThemeToggle = (defaultTheme = 'light') => {
         })
       })
     },
-    [defaultTheme, setTheme]
+    [commitTheme, darkTheme, lightTheme]
   )
 
-  return { theme, toggleTheme, setTheme }
+  return { isDark: isLumenDarkTheme(theme, darkTheme), setTheme, theme, toggleTheme }
 }

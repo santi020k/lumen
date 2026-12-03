@@ -130,7 +130,8 @@ test('ThemeToggle cleans up pending circular reveal on disconnect without affect
   toggle.click()
 
   expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
-  expect(localStorage.getItem('theme')).toBe('dark')
+  expect(localStorage.getItem('lumen-theme')).toBe('dark')
+  expect(localStorage.getItem('theme')).toBeNull()
   expect(document.body.querySelectorAll('div[aria-hidden="true"]')).toHaveLength(1)
 
   toggle.remove()
@@ -155,7 +156,7 @@ test('ThemeToggle cleans up pending circular reveal on disconnect without affect
   const syncListener = () => {
     toggle.remove()
   }
-  window.addEventListener('theme-change', syncListener, { once: true })
+  window.addEventListener('ui:theme-change', syncListener, { once: true })
   toggle.click()
   expect(frames.size).toBe(0)
   expect(document.body.querySelectorAll('div[aria-hidden="true"]')).toHaveLength(0)
@@ -224,9 +225,11 @@ test('ThemeToggle and LanguageToggle support keyboard activation, safe reconnect
   const themeChanges: unknown[] = []
   const languageChanges: unknown[] = []
 
-  window.addEventListener('theme-change', event => {
+  const recordThemeChange = (event: Event) => {
     if (event instanceof CustomEvent) themeChanges.push(event.detail)
-  })
+  }
+
+  window.addEventListener('ui:theme-change', recordThemeChange)
   languageToggle.addEventListener('ui:language-change', event => {
     if (event instanceof CustomEvent) languageChanges.push(event.detail)
   })
@@ -240,7 +243,7 @@ test('ThemeToggle and LanguageToggle support keyboard activation, safe reconnect
   const enterTheme = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Enter' })
 
   themeToggle.dispatchEvent(enterTheme)
-  expect(themeChanges).toEqual(['dark'])
+  expect(themeChanges).toEqual([{ previousTheme: undefined, storageKey: 'lumen-theme', theme: 'dark' }])
   expect(themeToggle.getAttribute('aria-checked')).toBe('true')
 
   const spaceLanguage = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: ' ' })
@@ -257,10 +260,19 @@ test('ThemeToggle and LanguageToggle support keyboard activation, safe reconnect
 
   themeToggle.dispatchEvent(spaceTheme)
   expect(spaceTheme.defaultPrevented).toBe(true)
-  expect(themeChanges).toEqual(['dark', 'light'])
+  expect(themeChanges).toEqual([
+    { previousTheme: undefined, storageKey: 'lumen-theme', theme: 'dark' },
+    { previousTheme: 'dark', storageKey: 'lumen-theme', theme: 'light' }
+  ])
   expect(themeToggle.getAttribute('aria-checked')).toBe('false')
 
   themeToggle.click()
-  expect(themeChanges).toEqual(['dark', 'light', 'dark'])
+  expect(themeChanges).toEqual([
+    { previousTheme: undefined, storageKey: 'lumen-theme', theme: 'dark' },
+    { previousTheme: 'dark', storageKey: 'lumen-theme', theme: 'light' },
+    { previousTheme: 'light', storageKey: 'lumen-theme', theme: 'dark' }
+  ])
   expect(themeToggle.getAttribute('aria-checked')).toBe('true')
+
+  window.removeEventListener('ui:theme-change', recordThemeChange)
 })

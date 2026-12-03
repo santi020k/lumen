@@ -841,7 +841,9 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(runtime).toContain('const initThemeToggles = (scope: ParentNode): void =>')
     expect(runtime).toContain("overlay.dataset.uiThemeTransition = ''")
     expect(runtime).toContain("window.matchMedia('(prefers-reduced-motion: reduce)')")
-    expect(runtime).toContain("'ui:theme-change'")
+    // The shared core contract owns the theme toggle's storage key and ui:theme-change event.
+    expect(runtime).toContain('commitLumenTheme(root, theme, { ...options, source: control })')
+    expect(runtime).toContain('restoreLumenStoredTheme(root, readOptions(control))')
     expect(runtime).toContain("import('./controllers/back-to-top.js')")
     expect(backToTopController).toContain('export const initBackToTopButtons = (scope: ParentNode): void =>')
     expect(motionController).toContain('const initScrollReveals = (scope: ParentNode): void =>')

@@ -5,15 +5,15 @@ import { renderToString } from 'react-dom/server'
 
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { useThemeToggle } from './hooks.js'
+import { type ThemeToggleOptions, useThemeToggle } from './hooks.js'
 
-const ThemeProbe = ({ defaultTheme }: { defaultTheme?: string | undefined }) => {
-  const { setTheme, theme, toggleTheme } = useThemeToggle(defaultTheme)
+const ThemeProbe = ({ options }: { options?: ThemeToggleOptions | undefined }) => {
+  const { isDark, setTheme, theme, toggleTheme } = useThemeToggle(options)
 
   return createElement(
     'div',
     null,
-    createElement('output', null, theme),
+    createElement('output', { 'data-dark': String(isDark) }, theme),
     createElement('button', { 'data-action': 'toggle', onClick: toggleTheme, type: 'button' }, 'Toggle'),
     createElement(
       'button',
@@ -29,15 +29,30 @@ const ThemeProbe = ({ defaultTheme }: { defaultTheme?: string | undefined }) => 
   )
 }
 
+interface RecordedChange {
+  previousTheme: unknown
+  storageKey: unknown
+  target: EventTarget | null
+  theme: unknown
+}
+
 const rootElement = document.documentElement
-const announced: string[] = []
+const announced: RecordedChange[] = []
 const mounted: Root[] = []
 
 const recordThemeChange = (event: Event): void => {
   const detail: unknown = event instanceof CustomEvent ? event.detail : undefined
+  const fields: object = typeof detail === 'object' && detail !== null ? detail : {}
 
-  announced.push(typeof detail === 'string' ? detail : '')
+  announced.push({
+    previousTheme: 'previousTheme' in fields ? fields.previousTheme : undefined,
+    storageKey: 'storageKey' in fields ? fields.storageKey : undefined,
+    target: event.target,
+    theme: 'theme' in fields ? fields.theme : undefined
+  })
 }
+
+const announcedThemes = (): unknown[] => announced.map(change => change.theme)
 
 const stubMotion = (reducedMotion: boolean): void => {
   vi.stubGlobal('matchMedia', (query: string) =>
@@ -45,7 +60,7 @@ const stubMotion = (reducedMotion: boolean): void => {
   )
 }
 
-const mount = (defaultTheme?: string): HTMLElement => {
+const mount = (options?: ThemeToggleOptions): HTMLElement => {
   const container = document.createElement('div')
 
   document.body.append(container)
@@ -55,21 +70,35 @@ const mount = (defaultTheme?: string): HTMLElement => {
   mounted.push(root)
 
   act(() => {
-    root.render(createElement(ThemeProbe, { defaultTheme }))
+    root.render(createElement(ThemeProbe, { options }))
   })
 
   return container
 }
 
-const reportedTheme = (container: HTMLElement): string | null => container.querySelector('output')?.textContent ?? null
+const output = (container: HTMLElement): HTMLOutputElement => {
+  const element = container.querySelector('output')
+
+  if (!element) throw new Error('Missing theme output')
+
+  return element
+}
+
+const reportedTheme = (container: HTMLElement): string | null => output(container).textContent
+
+const button = (container: HTMLElement, action: string): HTMLButtonElement => {
+  const element = container.querySelector<HTMLButtonElement>(`[data-action="${action}"]`)
+
+  if (!element) throw new Error(`Missing ${action} button`)
+
+  return element
+}
 
 const click = (container: HTMLElement, action: string): void => {
-  const button = container.querySelector<HTMLButtonElement>(`[data-action="${action}"]`)
-
-  if (!button) throw new Error(`Missing ${action} button`)
+  const target = button(container, action)
 
   act(() => {
-    button.click()
+    target.click()
   })
 }
 
@@ -93,7 +122,7 @@ beforeEach(() => {
 
   announced.length = 0
 
-  window.addEventListener('theme-change', recordThemeChange)
+  window.addEventListener('ui:theme-change', recordThemeChange)
 })
 
 afterEach(() => {
@@ -101,7 +130,7 @@ afterEach(() => {
     for (const root of mounted.splice(0)) root.unmount()
   })
 
-  window.removeEventListener('theme-change', recordThemeChange)
+  window.removeEventListener('ui:theme-change', recordThemeChange)
 
   document.body.replaceChildren()
 
@@ -134,7 +163,10 @@ test('leaves a theme the page set alone on mount', async () => {
 test('reads a dark class as the dark theme', () => {
   rootElement.classList.add('dark')
 
-  expect(reportedTheme(mount())).toBe('dark')
+  const container = mount({ darkTheme: 'night' })
+
+  expect(reportedTheme(container)).toBe('night')
+  expect(output(container).dataset.dark).toBe('true')
   expect(rootElement.hasAttribute('data-theme')).toBe(false)
 })
 
@@ -142,7 +174,8 @@ test('reports the default without writing it when the root declares no theme', a
   const setItem = vi.spyOn(Storage.prototype, 'setItem')
 
   expect(reportedTheme(mount())).toBe('light')
-  expect(reportedTheme(mount('dark'))).toBe('dark')
+  expect(reportedTheme(mount({ lightTheme: 'paper-light' }))).toBe('paper-light')
+  expect(reportedTheme(mount({ defaultTheme: 'dark' }))).toBe('dark')
 
   await flushRootObserver()
 
@@ -152,8 +185,8 @@ test('reports the default without writing it when the root declares no theme', a
   expect(announced).toEqual([])
 })
 
-test('restores a stored choice without saving or announcing it again', async () => {
-  localStorage.setItem('theme', 'dark')
+test('restores a choice saved under lumen-theme without saving or announcing it again', async () => {
+  localStorage.setItem('lumen-theme', 'dark')
 
   const setItem = vi.spyOn(Storage.prototype, 'setItem')
   const container = mount()
@@ -167,8 +200,25 @@ test('restores a stored choice without saving or announcing it again', async () 
   expect(announced).toEqual([])
 })
 
-test('toggles, saves and announces a theme the user picks', async () => {
+test('ignores the old theme key unless it is the storage key', async () => {
+  localStorage.setItem('theme', 'dark')
+
+  mount()
+
+  await flushRootObserver()
+
+  expect(rootElement.hasAttribute('data-theme')).toBe(false)
+
+  mount({ storageKey: 'theme' })
+
+  await flushRootObserver()
+
+  expect(rootElement.dataset.theme).toBe('dark')
+})
+
+test('toggles, saves and announces a theme from the button the visitor used', async () => {
   const container = mount()
+  const toggle = button(container, 'toggle')
 
   click(container, 'toggle')
 
@@ -176,8 +226,10 @@ test('toggles, saves and announces a theme the user picks', async () => {
 
   expect(rootElement.dataset.theme).toBe('dark')
   expect(rootElement.classList.contains('dark')).toBe(true)
-  expect(localStorage.getItem('theme')).toBe('dark')
+  expect(localStorage.getItem('lumen-theme')).toBe('dark')
   expect(reportedTheme(container)).toBe('dark')
+  expect(output(container).dataset.dark).toBe('true')
+  expect(announced).toEqual([{ previousTheme: undefined, storageKey: 'lumen-theme', target: toggle, theme: 'dark' }])
 
   click(container, 'toggle')
 
@@ -185,7 +237,12 @@ test('toggles, saves and announces a theme the user picks', async () => {
 
   expect(rootElement.dataset.theme).toBe('light')
   expect(rootElement.classList.contains('dark')).toBe(false)
-  expect(localStorage.getItem('theme')).toBe('light')
+  expect(localStorage.getItem('lumen-theme')).toBe('light')
+  expect(announced.at(-1)).toMatchObject({ previousTheme: 'dark', theme: 'light' })
+})
+
+test('announces setTheme from the root and skips a theme the root already has', async () => {
+  const container = mount()
 
   click(container, 'ocean')
 
@@ -193,10 +250,34 @@ test('toggles, saves and announces a theme the user picks', async () => {
 
   expect(rootElement.dataset.theme).toBe('ocean')
   expect(reportedTheme(container)).toBe('ocean')
+  expect(output(container).dataset.dark).toBe('false')
 
   click(container, 'ocean')
 
-  expect(announced).toEqual(['dark', 'light', 'ocean'])
+  expect(announcedThemes()).toEqual(['ocean'])
+  expect(announced[0]?.target).toBe(rootElement)
+})
+
+test('switches between the configured themes and treats -dark themes as dark', async () => {
+  const container = mount({ darkTheme: 'paper-dark', lightTheme: 'paper-light', storageKey: 'site-theme' })
+
+  click(container, 'toggle')
+
+  await flushRootObserver()
+
+  expect(rootElement.dataset.theme).toBe('paper-dark')
+  expect(rootElement.classList.contains('dark')).toBe(true)
+  expect(localStorage.getItem('site-theme')).toBe('paper-dark')
+  expect(localStorage.getItem('lumen-theme')).toBeNull()
+  expect(announced.at(-1)?.storageKey).toBe('site-theme')
+
+  rootElement.dataset.theme = 'santi020k-dark'
+
+  await flushRootObserver()
+
+  click(container, 'toggle')
+
+  expect(rootElement.dataset.theme).toBe('paper-light')
 })
 
 test('follows root changes made outside the hook', async () => {
@@ -218,8 +299,8 @@ test('follows root changes made outside the hook', async () => {
 test('renders the default theme on the server so hydration matches', () => {
   rootElement.dataset.theme = 'dark'
 
-  expect(renderToString(createElement(ThemeProbe, {}))).toContain('<output>light</output>')
-  expect(renderToString(createElement(ThemeProbe, { defaultTheme: 'dark' }))).toContain('<output>dark</output>')
+  expect(renderToString(createElement(ThemeProbe, {}))).toContain('>light</output>')
+  expect(renderToString(createElement(ThemeProbe, { options: { defaultTheme: 'dark' } }))).toContain('>dark</output>')
 })
 
 test('starts the reveal overlay from the current page color', () => {
