@@ -29,23 +29,6 @@ import androidx.compose.ui.unit.sp
 /** Web cascader option padding: 6 × 8 dp inside the row's rounded visual. */
 private val LumenCascaderOptionPadding = PaddingValues(horizontal = LumenSpacing.Sm, vertical = 6.dp)
 
-// Keep the released signature for consumers compiled before the expanded and collapsed labels.
-@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
-@Composable
-fun LumenCascader(
-    label: String, nodes: List<LumenTreeNode>, selectedPath: List<String>, onSelectionChange: (List<String>) -> Unit,
-    modifier: Modifier = Modifier, enabled: Boolean = true, readOnly: Boolean = false,
-    loading: Boolean = false, error: String? = null, loadingLabel: String = "Loading", emptyLabel: String = "No options",
-    invalidLabel: String = "Invalid options", unknownSelectionLabel: String = "Unavailable selection",
-    placeholder: String = "Select…", backLabel: String = "Back", formatDisclosure: (String) -> String = { "Open $it" }
-) = LumenCascader(
-    label = label, nodes = nodes, selectedPath = selectedPath, onSelectionChange = onSelectionChange,
-    modifier = modifier, enabled = enabled, readOnly = readOnly, loading = loading, error = error,
-    loadingLabel = loadingLabel, emptyLabel = emptyLabel, invalidLabel = invalidLabel,
-    unknownSelectionLabel = unknownSelectionLabel, placeholder = placeholder, backLabel = backLabel,
-    formatDisclosure = formatDisclosure, expandedLabel = "Expanded", collapsedLabel = "Collapsed"
-)
-
 /**
  * A select-style cascader: a field trigger shows the selected path and opens an inline panel that
  * browses branches. Choosing a leaf closes the panel. Disabled cascaders cannot open; read-only

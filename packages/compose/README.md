@@ -84,14 +84,10 @@ LumenButton(onClick = ::removeDevice, intent = LumenButtonIntent.Quiet, tone = L
 LumenButton(onClick = ::connect, tone = LumenButtonTone.Success) { LumenText("Connect") }
 ```
 
-Omitting tone preserves existing hierarchy. An explicit tone overrides the color of legacy
-`Danger`/`Success` intents, which retain primary prominence. Disabled buttons switch to a neutral
-muted surface, line border, and muted label at full opacity instead of fading their fill; semantics
-and loading are unchanged. Tone is visual and does not implement confirmation behavior.
-
-The released 4.x function signatures remain as forwarding overloads, preserving binary and source
-compatibility, including positional content lambdas. The new overloads require an explicit `tone`
-argument (`null` preserves the legacy appearance), so calls without tone remain unambiguous.
+`tone` defaults to `null`, which preserves existing hierarchy. An explicit tone overrides the color
+of legacy `Danger`/`Success` intents, which retain primary prominence. Disabled buttons switch to a
+neutral muted surface, line border, and muted label at full opacity instead of fading their fill;
+semantics and loading are unchanged. Tone is visual and does not implement confirmation behavior.
 
 ## Fields and option lists
 
@@ -146,12 +142,20 @@ Compose 5.0.0 ships with Lumen 6. It contains breaking changes, so review these 
   lists every rename.
 - The hidden Compose 4.1 `LumenNamedTheme` constructor and `copy` overloads are removed. Recompile
   binaries built against 4.1; source code needs no change.
+- The other Compose 4.1 signatures kept only for binary compatibility are removed. `LumenButton`,
+  `LumenIconButton`, `LumenSpinner`, `LumenAlertDialog`, `LumenSheet`, `LumenSchedule` and
+  `LumenStat` each have one signature in which `tone`, `tint`, `closeLabel`, `now` or `trend`
+  defaults to `null`, and the hidden `LumenCascader`, `LumenMenuItem` and
+  `LumenTableColumn` overloads are gone. Recompile binaries built against 4.1. Calls with named
+  arguments or a trailing lambda need no change; name the argument where a call passed
+  `LumenButton` `content`, `LumenSheet` `actions`, `LumenStat` `graphic` or `LumenMenuItem`
+  `onClick` positionally, or `LumenSchedule` `formatTime` as a trailing lambda.
 - `LumenNamedThemes.Field`, `LumenThemePreset.Studio` and `LumenPresetColors.StudioLight` /
   `StudioDark` are removed. See [Retired Field, Clay, KinJar and the Studio preset](#retired-field-clay-kinjar-and-the-studio-preset)
   for generated replacements and the new `LumenNamedThemes.Studio`.
 
-It also adds the Luminous, Voltage, Signal, Classic and Studio named themes, and tone-aware
-button overloads that take an explicit tone. Existing button signatures keep working.
+It also adds the Luminous, Voltage, Signal, Classic and Studio named themes, and an optional
+`tone` on `LumenButton` and `LumenIconButton`.
 Compose and Wear share the 5.0.0 release coordinate. To return to the previous release, restore the
 4.1.1 dependency pin and the previous icon names.
 
