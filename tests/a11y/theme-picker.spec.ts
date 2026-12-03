@@ -10,7 +10,7 @@ test('theme gallery searches, preserves mode, saves Classic, and restores focus'
   await page.keyboard.press('Enter')
   const dialog = page.locator('[data-theme-picker]')
   await expect(dialog).toBeVisible()
-  await expect(dialog.locator('[data-theme-choice]')).toHaveCount(14)
+  await expect(dialog.locator('[data-theme-choice]')).toHaveCount(11)
   const search = dialog.getByRole('searchbox', { name: 'Search themes' })
   await expect(search).toBeFocused()
   await search.fill('nothing matches this theme')

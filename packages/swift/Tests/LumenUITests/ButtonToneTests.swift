@@ -3,7 +3,7 @@ import Testing
 @testable import LumenUI
 
 @Test func buttonTonePreservesHierarchyAndThemeStatusOverrides() {
-    for definition in [LumenNamedTheme.paper, .luminous, .voltage, .signal, .santi020k] {
+    for definition in [LumenNamedTheme.paper, .luminous, .voltage, .signal, .studio, .santi020k] {
         for scheme in [LumenColorScheme.light, .dark] {
             let theme = LumenTheme(definition, scheme: scheme)
             for tone in [LumenButtonTone.danger, .success] {
@@ -30,6 +30,14 @@ import Testing
     let site = LumenTheme(.santi020k, scheme: .light)
     #expect(LumenButtonPalette.resolve(theme: site, intent: .quiet, tone: .danger).foreground
         == site.statusText(site.colors.danger))
+    // Studio fills primary actions with ink and keeps its blue for links and selection.
+    for scheme in [LumenColorScheme.light, .dark] {
+        let studio = LumenTheme(.studio, scheme: scheme)
+        let primary = LumenButtonPalette.resolve(theme: studio, intent: .primary, tone: nil)
+        #expect(primary.background == studio.colors.ink)
+        #expect(primary.foreground == studio.colors.onBrand)
+        #expect(primary.background != studio.colors.brand)
+    }
 }
 
 @MainActor @Test func buttonToneComposesWithRolesLoadingAndSystemStyles() {

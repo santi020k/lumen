@@ -13,6 +13,7 @@
 @import "./themes/voltage.css";
 @import "./themes/signal.css";
 @import "./themes/classic.css";
+@import "./themes/studio.css";
 
 /* The default face is self-hosted; it loads only when an interface uses it. */
 @font-face {

@@ -44,6 +44,13 @@ React and Elements use the matching adapter's `styles/themes/classic.css` export
 attributes. Classic restores the visual theme; it does not restore removed APIs or older runtime
 behavior. Remove `data-lumen-preset` to return to the new Lumen default.
 
+### Studio for pro tools
+
+Select **Studio** for editors, consoles and admin workspaces. It uses pure grays, ink primary
+actions, one blue for links, selection and focus, flat bordered surfaces and 32px controls on fine
+pointers; touch screens keep 44px targets. The full stylesheet includes it. With selective imports,
+load your adapter's `styles/themes/studio.css` once and set `data-lumen-preset="studio"`.
+
 ## Try Harbor in your project
 
 Choose **Harbor** in the docs header to preview the example across the site. Use the adjacent light/dark toggle to see both palettes.

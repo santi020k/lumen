@@ -100,7 +100,7 @@ export const checkAppearanceDelivery = async (browser, repo) => {
     'styles/components/code',
     'styles/components/stat'
   ])
-  const readingNames = ['paper', 'luminous', 'voltage', 'signal', 'classic']
+  const readingNames = ['paper', 'luminous', 'voltage', 'signal', 'classic', 'studio']
   const readings = Object.fromEntries(
     await Promise.all(readingNames.map(async name => [name, await css([`styles/themes/${name}`])]))
   )

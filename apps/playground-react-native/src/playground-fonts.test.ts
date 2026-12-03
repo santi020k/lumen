@@ -19,6 +19,7 @@ describe('playground font registration', () => {
     const fonts = usePlaygroundFonts()
     expect(isPlaygroundFontLoaded('lumen', fonts)).toBe(true)
     expect(isPlaygroundFontLoaded('voltage', fonts)).toBe(true)
+    expect(isPlaygroundFontLoaded('studio', fonts)).toBe(true)
     expect(isPlaygroundFontLoaded('classic', fonts)).toBe(false)
     expect(isPlaygroundFontLoaded('luminous', fonts)).toBe(false)
     expect(isPlaygroundFontLoaded('signal', fonts)).toBe(false)

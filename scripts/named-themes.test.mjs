@@ -102,6 +102,24 @@ test('resolves product-theme typography, shape, elevation, border and density fr
 
   assert.equal(themes.signal.borderWidth, 1.5)
 
+  // Studio is the dense pro-tool style: Inter, small radii, flat cards, compact density and a ring for overlays.
+  assert.deepEqual(themes.studio.radii, { sm: 4, md: 6, lg: 8 })
+
+  assert.equal(themes.studio.typography.font, 'inter')
+
+  assert.equal(themes.studio.density, 'compact')
+
+  assert.equal(themes.studio.elevation, 'ring')
+
+  assert.equal(themes.studio.flatCards, true)
+
+  // Ink actions on pure greys, with blue reserved for selection and the first chart series.
+  assert.equal(themes.studio.light.brandSolid, themes.studio.light.ink)
+
+  assert.notEqual(themes.studio.light.brand, themes.studio.light.brandSolid)
+
+  assert.equal(themes.studio.chartBrand.light, themes.studio.light.brand)
+
   for (const name of ['paper', 'santi020k']) {
     for (const key of ['typography', 'controlShape', 'elevation', 'borderWidth', 'density'])
       assert.equal(Object.hasOwn(themes[name], key), false, `${name}.${key}`)

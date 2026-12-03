@@ -4574,6 +4574,7 @@ public final class com/santi020k/lumen/LumenNamedThemes {
 	public final fun getPaper ()Lcom/santi020k/lumen/LumenNamedTheme;
 	public final fun getSanti020k ()Lcom/santi020k/lumen/LumenNamedTheme;
 	public final fun getSignal ()Lcom/santi020k/lumen/LumenNamedTheme;
+	public final fun getStudio ()Lcom/santi020k/lumen/LumenNamedTheme;
 	public final fun getVoltage ()Lcom/santi020k/lumen/LumenNamedTheme;
 }
 

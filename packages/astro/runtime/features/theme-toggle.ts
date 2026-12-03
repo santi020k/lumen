@@ -1,155 +1,172 @@
+import {
+  commitLumenTheme,
+  isLumenDarkTheme,
+  lumenThemeChangeEventName,
+  observeLumenRootTheme,
+  type ResolvedLumenThemeToggleOptions,
+  readLumenRootTheme,
+  resolveLumenNextTheme,
+  resolveLumenThemeToggleOptions,
+  restoreLumenStoredTheme
+} from '@santi020k/lumen-core'
+
 import { queryScope } from '../scope.js'
 
-export const initThemeToggles = (scope: ParentNode): void => {
-  const root = document.documentElement
-  const selector = '[data-ui-theme-toggle]'
-  const transitionDurationMs = 580
-  const transitionFallbackDelayMs = 750
-  const transitionZIndex = 99999
-  const animatingControls = new WeakSet<HTMLButtonElement>()
+const selector = '[data-ui-theme-toggle]'
+const transitionDurationMs = 580
+const transitionFallbackDelayMs = 750
+const transitionZIndex = 99999
+const animatingControls = new WeakSet<HTMLButtonElement>()
+// Each document root is watched once, however often the runtime initializes, such as after page swaps.
+const observedRoots = new WeakSet<HTMLElement>()
 
-  const sync = (theme: string): void => {
-    for (const control of document.querySelectorAll<HTMLButtonElement>(selector)) {
-      const darkTheme = control.dataset.darkTheme ?? 'dark'
-      const isDark = theme === darkTheme
+const readOptions = (control: HTMLElement): ResolvedLumenThemeToggleOptions =>
+  resolveLumenThemeToggleOptions({
+    darkTheme: control.dataset.darkTheme,
+    lightTheme: control.dataset.lightTheme,
+    storageKey: control.dataset.storageKey
+  })
 
-      control.setAttribute('aria-pressed', String(isDark))
+/** Reflects the root theme on every toggle in the document, whichever adapter or script set it. */
+const syncControls = (root: HTMLElement): void => {
+  for (const control of root.ownerDocument.querySelectorAll<HTMLElement>(selector)) {
+    const { darkTheme, lightTheme } = readOptions(control)
+    const theme = readLumenRootTheme(root, darkTheme)
 
-      control.dataset.uiTheme = theme
-    }
+    control.setAttribute('aria-pressed', String(isLumenDarkTheme(theme, darkTheme)))
+
+    control.dataset.uiTheme = theme ?? lightTheme
+  }
+}
+
+const observeRoot = (root: HTMLElement): void => {
+  if (observedRoots.has(root)) return
+
+  observedRoots.add(root)
+
+  // Any script can change the root, so mutations are the source of truth for the pressed state.
+  observeLumenRootTheme(root, () => {
+    syncControls(root)
+  })
+
+  // A toggle from any adapter announces its change; syncing in the capture phase updates the pressed
+  // state before listeners run, rather than after the observer's microtask.
+  root.ownerDocument.addEventListener(
+    lumenThemeChangeEventName,
+    () => {
+      syncControls(root)
+    },
+    { capture: true }
+  )
+}
+
+const transition = (
+  control: HTMLButtonElement,
+  root: HTMLElement,
+  theme: string,
+  options: ResolvedLumenThemeToggleOptions
+): void => {
+  const commit = (): void => {
+    commitLumenTheme(root, theme, { ...options, source: control })
   }
 
-  const apply = (theme: string, control?: HTMLButtonElement): void => {
-    const previousTheme = root.dataset.theme
-    const darkTheme = control?.dataset.darkTheme ?? 'dark'
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches
 
-    root.dataset.theme = theme
+  if (prefersReducedMotion || isTouchDevice) {
+    commit()
 
-    root.classList.toggle('dark', theme === darkTheme || theme.endsWith('-dark'))
-
-    sync(theme)
-
-    if (!control || previousTheme === theme) return
-
-    const storageKey = control.dataset.storageKey ?? 'lumen-theme'
-
-    try {
-      localStorage.setItem(storageKey, theme)
-    } catch {
-      // Storage can be unavailable in privacy modes; theme switching should still work.
-    }
-
-    control.dispatchEvent(
-      new CustomEvent('ui:theme-change', {
-        bubbles: true,
-        detail: { previousTheme, storageKey, theme }
-      })
-    )
+    return
   }
 
-  const transition = (control: HTMLButtonElement, theme: string): void => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches
+  animatingControls.add(control)
 
-    if (prefersReducedMotion || isTouchDevice) {
-      apply(theme, control)
+  control.dataset.uiThemeAnimating = 'true'
 
-      return
-    }
+  const rect = control.getBoundingClientRect()
+  const originX = Math.round(rect.left + rect.width / 2)
+  const originY = Math.round(rect.top + rect.height / 2)
 
-    animatingControls.add(control)
+  const maximumRadius = Math.hypot(
+    Math.max(originX, window.innerWidth - originX),
+    Math.max(originY, window.innerHeight - originY)
+  )
 
-    control.dataset.uiThemeAnimating = 'true'
+  const overlay = document.createElement('div')
+  // The overlay keeps the current page color while the new theme is revealed beneath it.
+  const backgroundColor = getComputedStyle(document.body).backgroundColor
 
-    const rect = control.getBoundingClientRect()
-    const originX = Math.round(rect.left + rect.width / 2)
-    const originY = Math.round(rect.top + rect.height / 2)
+  overlay.dataset.uiThemeTransition = ''
 
-    const maximumRadius = Math.hypot(
-      Math.max(originX, window.innerWidth - originX),
-      Math.max(originY, window.innerHeight - originY)
-    )
+  overlay.setAttribute('aria-hidden', 'true')
 
-    const overlay = document.createElement('div')
-    const backgroundColor = getComputedStyle(document.body).backgroundColor
+  Object.assign(overlay.style, {
+    position: 'fixed',
+    inset: '0',
+    zIndex: String(transitionZIndex),
+    pointerEvents: 'none',
+    backgroundColor,
+    clipPath: `circle(${maximumRadius}px at ${originX}px ${originY}px)`,
+    willChange: 'clip-path'
+  })
 
-    overlay.dataset.uiThemeTransition = ''
+  document.body.appendChild(overlay)
 
-    overlay.setAttribute('aria-hidden', 'true')
+  commit()
 
-    Object.assign(overlay.style, {
-      position: 'fixed',
-      inset: '0',
-      zIndex: String(transitionZIndex),
-      pointerEvents: 'none',
-      backgroundColor,
-      clipPath: `circle(${maximumRadius}px at ${originX}px ${originY}px)`,
-      willChange: 'clip-path'
-    })
-
-    document.body.appendChild(overlay)
-
-    apply(theme, control)
-
+  requestAnimationFrame(() => {
     requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        overlay.style.transition = `clip-path ${transitionDurationMs}ms cubic-bezier(0.4, 0, 0.2, 1)`
+      overlay.style.transition = `clip-path ${transitionDurationMs}ms cubic-bezier(0.4, 0, 0.2, 1)`
 
-        overlay.style.clipPath = `circle(0 at ${originX}px ${originY}px)`
+      overlay.style.clipPath = `circle(0 at ${originX}px ${originY}px)`
 
-        const complete = (): void => {
-          overlay.remove()
+      const complete = (): void => {
+        overlay.remove()
 
-          animatingControls.delete(control)
+        animatingControls.delete(control)
 
-          delete control.dataset.uiThemeAnimating
-        }
+        delete control.dataset.uiThemeAnimating
+      }
 
-        overlay.addEventListener('transitionend', complete, { once: true })
+      overlay.addEventListener('transitionend', complete, { once: true })
 
-        window.setTimeout(complete, transitionFallbackDelayMs)
-      })
+      window.setTimeout(complete, transitionFallbackDelayMs)
     })
-  }
+  })
+}
 
-  const bindControl = (control: HTMLButtonElement): void => {
-    if (control.dataset.uiBound === 'true') return
+const bindControl = (control: HTMLButtonElement, root: HTMLElement): void => {
+  if (control.dataset.uiBound === 'true') return
 
-    control.dataset.uiBound = 'true'
+  control.dataset.uiBound = 'true'
 
-    if (control.hasAttribute('data-ui-controlled')) {
-      sync(root.dataset.theme ?? control.dataset.lightTheme ?? 'light')
+  // A controlled toggle leaves the theme to its owner. An uncontrolled one only puts a saved choice
+  // back, so the theme the page rendered with is never replaced by a default.
+  if (!control.hasAttribute('data-ui-controlled')) restoreLumenStoredTheme(root, readOptions(control))
 
-      return
-    }
+  control.addEventListener('click', () => {
+    if (control.hasAttribute('data-ui-controlled') || animatingControls.has(control)) return
 
-    const storageKey = control.dataset.storageKey ?? 'lumen-theme'
-    let storedTheme: string | null = null
+    const options = readOptions(control)
+    const nextTheme = resolveLumenNextTheme(readLumenRootTheme(root, options.darkTheme), options)
 
-    try {
-      storedTheme = localStorage.getItem(storageKey)
-    } catch {
-      // Storage can be unavailable in privacy modes.
-    }
+    // Matching light and dark themes leave nothing to switch, so skip the reveal as well.
+    if (root.dataset.theme === nextTheme) return
 
-    const currentTheme = storedTheme ?? root.dataset.theme
+    transition(control, root, nextTheme, options)
+  })
+}
 
-    if (currentTheme) {
-      apply(currentTheme)
-    } else {
-      sync(control.dataset.lightTheme ?? 'light')
-    }
+export const initThemeToggles = (scope: ParentNode): void => {
+  const controls = queryScope(scope, selector, 'button')
 
-    control.addEventListener('click', () => {
-      if (control.hasAttribute('data-ui-controlled') || animatingControls.has(control)) return
+  if (controls.length === 0) return
 
-      const lightTheme = control.dataset.lightTheme ?? 'light'
-      const darkTheme = control.dataset.darkTheme ?? 'dark'
-      const current = root.dataset.theme
+  const root = document.documentElement
 
-      transition(control, current === darkTheme ? lightTheme : darkTheme)
-    })
-  }
+  for (const control of controls) bindControl(control, root)
 
-  for (const control of queryScope(scope, selector, 'button')) bindControl(control)
+  observeRoot(root)
+
+  syncControls(root)
 }

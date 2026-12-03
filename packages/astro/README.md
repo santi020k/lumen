@@ -126,7 +126,7 @@ error. Keep native fallbacks and provide a reload path for unavailable deploymen
 controller; `create` returns a stable ID immediately, and rendering follows asynchronously. Mount a
 `ToastViewport` and await initialization if an application needs the controller ready in advance.
 
-The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme.
+The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme.
 
 The full stylesheet remains available for legacy setup or application-generated markup:
 
@@ -140,8 +140,8 @@ switch to `styles.css` when using components outside that set. Measure the built
 assuming source stylesheet size equals transferred bytes.
 
 The foundation self-hosts variable Inter with `font-display: swap`; the normal stylesheet import
-loads its font declarations automatically. Luminous uses bundled Manrope, Voltage uses
-Inter, Signal uses Bricolage Grotesque, and Classic uses Montserrat. Browsers fetch the faces and
+loads its font declarations automatically. Luminous uses bundled Manrope, Voltage and
+Studio use Inter, Signal uses Bricolage Grotesque, and Classic uses Montserrat. Browsers fetch the faces and
 Latin or Latin Extended subsets only when used. No font-service request or separate font setup is
 required for these appearances.
 
@@ -217,6 +217,31 @@ ThemeToggle supports `--ui-theme-toggle-icon-size` independently of its control 
 Import `@santi020k/lumen-astro/styles/themes/santi020k.css` once and set `data-theme="santi020k-light"` or `data-theme="santi020k-dark"` on `html` for the website appearance. Card, Eyebrow and ButtonLink then use the shared editorial styling.
 
 Set `data-lumen-preset="glass"` and an optional `data-lumen-scheme="light|dark"` on the application root. Add `data-lumen-palette` for colors generated with `createLumenPalette` from `@santi020k/lumen-core`. See [appearance presets](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md) for Default, Glass, custom palettes and scoped customization.
+
+## Theme toggle
+
+`ThemeToggle` switches `data-theme` on `html` between a light and a dark theme and keeps the `dark`
+class in step. It shares one contract with the React `useThemeToggle` hook and `lumen-theme-toggle`,
+and the page root is the source of truth, so toggles from any adapter on one page stay in sync.
+
+- **Light and dark themes:** `lightTheme` and `darkTheme` default to `light` and `dark`. A press
+  switches from any dark theme to `lightTheme`, and from anything else to `darkTheme`. A dark theme is
+  the toggle's `darkTheme`, `dark`, or any theme ending in `-dark`, so `paper-dark` switches to the
+  light theme.
+- **Saved choice:** a press saves the theme in `localStorage` under `lumen-theme`. Pass `storageKey`
+  to use another key, and give toggles that should share a choice the same key.
+- **On load:** a toggle only puts a saved choice back. When nothing was saved, the theme your page
+  rendered with stays as it is; the toggle never writes a default or changes the `dark` class.
+- **Event:** each press dispatches `ui:theme-change` from the toggle. It bubbles to `window` with
+  `{ previousTheme, storageKey, theme }` in `event.detail`. Restoring a saved choice doesn't dispatch it.
+- **Pressed state:** `aria-pressed` is `true` while the page shows a dark theme. It follows the root,
+  so it also updates when React, Elements or your own script changes the theme.
+- **Controlled:** with `controlled`, the toggle doesn't restore, save or switch the theme. Handle the
+  press and set the theme yourself; the toggle still reflects it.
+
+```astro
+<ThemeToggle darkTheme="paper-dark" lightTheme="paper-light" storageKey="docs-theme" />
+```
 
 ## Compound interactive components
 
@@ -921,8 +946,7 @@ named and focusable in server HTML, and provide a decorative icon and localized 
 
 `NavigationMenu` contains ordinary site links, so every enabled link remains in
 native Tab order. Use `Menubar` or `Toolbar` for their documented composite-widget
-keyboard behavior. A `ThemeToggle` with `controlled` respects the host theme at
-initialization and leaves persistence and theme changes to its owner.
+keyboard behavior. For `ThemeToggle` ownership, see [Theme toggle](#theme-toggle).
 
 ### Virtual list and editor ownership
 

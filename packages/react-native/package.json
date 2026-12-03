@@ -79,6 +79,10 @@
     "./themes/classic": {
       "types": "./dist/themes/classic.d.ts",
       "import": "./dist/themes/classic.js"
+    },
+    "./themes/studio": {
+      "types": "./dist/themes/studio.d.ts",
+      "import": "./dist/themes/studio.js"
     }
   },
   "main": "./dist/index.js",

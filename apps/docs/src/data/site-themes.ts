@@ -59,6 +59,13 @@ export const siteThemeFamilies = [
     colors: readingThemeColors('voltage')
   },
   {
+    label: 'Studio',
+    value: 'studio',
+    preset: 'studio',
+    description: 'Dense, quiet surfaces for pro tools.',
+    colors: readingThemeColors('studio')
+  },
+  {
     label: 'Signal',
     value: 'signal',
     preset: 'signal',

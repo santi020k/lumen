@@ -1,6 +1,6 @@
 # Lumen Astro Starter
 
-Four free, editable Astro templates built from public Lumen UI 6 components, with ten theme
+Four free, editable Astro templates built from public Lumen UI 6 components, with eleven theme
 families in light and dark. Use them for personal or commercial projects under the included MIT
 license.
 
@@ -50,15 +50,16 @@ The dashboard uses illustrative data and owns no authentication or backend servi
 
 ## Themes
 
-Choose Lumen, Lumen Classic, Santi020k, Santi020k Mono, Studio, Paper, Field, Clay, Luminous,
-Voltage, Signal, KinJar, Glass, or Harbor in the header. The adjacent control switches between light
-and dark. Preferences persist across pages when browser storage is available. A first visit follows
-the system color scheme.
+Choose Lumen, Lumen Classic, Santi020k, Santi020k Mono, Paper, Luminous, Voltage, Studio, Signal,
+Glass, or Harbor in the header. The adjacent control switches between light and dark. Preferences
+persist across pages when browser storage is available. A first visit follows the system color
+scheme.
 
-Lumen is the Lumen 6 default. Lumen Classic keeps the Lumen 5 look. The next twelve families use
-Lumen's public theme stylesheets; Classic, Luminous, Voltage, Signal, and KinJar load their
-open-licensed fonts only when selected. Harbor is the MIT-licensed community example from Lumen,
-included in `src/styles/harbor.css`. All page colors use semantic Lumen tokens.
+Lumen is the Lumen 6 default. Lumen Classic keeps the Lumen 5 look. The next eight families use
+Lumen's public theme stylesheets; Classic, Luminous, Voltage, Studio, and Signal load their
+open-licensed fonts only when selected. Studio is the dense, quiet theme for pro tools, with 32px
+controls on desktop and 44px touch targets on phones. Harbor is the MIT-licensed community example
+from Lumen, included in `src/styles/harbor.css`. All page colors use semantic Lumen tokens.
 
 `src/scripts/themes.ts` is the single list of families. `src/Starter.astro` renders the picker from it
 and applies the saved choice before the page paints; `src/scripts/theme.ts` handles later changes.

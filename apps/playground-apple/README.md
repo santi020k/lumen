@@ -41,7 +41,7 @@ primary destinations are Home, Examples, Components, and Settings:
   effects respect Reduce Motion and a local reduction toggle; sheet presentation follows the system.
 - Components adds the shared six-category discovery structure to the searchable catalog while preserving the
   deterministic launch filters used by screenshot automation.
-- Settings offers Lumen, Classic, Glass, Paper, Luminous, Voltage, Signal and santi020k
+- Settings offers Lumen, Classic, Glass, Paper, Luminous, Voltage, Signal, Studio and santi020k
   with System, Light and Dark
   appearance. Open **Harbor note** for a light preview of a custom theme, type a note and switch the app appearance
   from the sheet. The draft persists while the playground is running. The settings also cover

@@ -30,7 +30,7 @@ class PlaygroundAppearanceTest {
         assertEquals(PlaygroundThemePreset.Santi020k, PlaygroundThemePreset.fromId("santi020k"))
         assertEquals(PlaygroundThemePreset.Classic, PlaygroundThemePreset.fromId("classic"))
         assertEquals(PlaygroundThemePreset.Lumen, PlaygroundThemePreset.fromId("retired"))
-        assertEquals(PlaygroundThemePreset.Lumen, PlaygroundThemePreset.fromId("studio"))
+        assertEquals(PlaygroundThemePreset.Studio, PlaygroundThemePreset.fromId("studio"))
         assertEquals(PlaygroundThemePreset.Lumen, PlaygroundThemePreset.fromId("field"))
         assertEquals(LumenNamedThemes.Paper, PlaygroundThemePreset.Paper.named)
         assertEquals(LumenNamedThemes.Santi020k, PlaygroundThemePreset.Santi020k.named)

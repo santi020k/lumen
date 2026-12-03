@@ -88,6 +88,11 @@ instances inherit the selectors; when nesting one of the ten main themes inside 
 explicitly set **Theme extension → Inherit** on the nested frame as well as its **Theme**.
 Public Light/Dark colors and shared font and radius variables resolve through this extension.
 
+The **Studio** Theme mode was built for the Lumen 5 Studio preset and predates the Lumen 6 Studio
+product theme (`data-lumen-preset="studio"`). Until the library is updated, compare Studio frames
+with the `studio` reading theme in the canonical token document and `styles/themes/studio.css`:
+pure grays with ink actions, one blue for selection, Inter, 4/6/8px radii and 32px controls.
+
 The existing santi020k Light and Dark **Color** modes retain their pinned values for older designs.
 For a new branded frame, use **Theme → santi020k**, **Theme extension → Inherit**, and
 **Color → Light** or **Dark** to change its colors, type and corner treatments together.
