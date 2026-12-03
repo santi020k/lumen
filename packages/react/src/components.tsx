@@ -6081,24 +6081,7 @@ export const Sheet = ({ className, glass = false, ...props }: SheetProps) => (
   />
 )
 
-export interface SidebarProps extends ComponentPropsWithoutRef<'aside'>, SurfaceProps {
-  variant?: 'default' | 'unstyled'
-}
-
-export const Sidebar = ({ className, glass = false, variant = 'default', ...props }: SidebarProps) => (
-  <aside
-    className={composeClassName(
-      'ui-sidebar',
-      variant === 'unstyled' && 'ui-sidebar--unstyled',
-      glassSurfaceClass('ui-sidebar', glass),
-      className
-    )}
-    data-slot="sidebar"
-    data-surface={resolveSurface(glass)}
-    data-variant={variant}
-    {...props}
-  />
-)
+export { Sidebar, type SidebarProps, SidebarTrigger, type SidebarTriggerProps } from './sidebar.js'
 
 export type SliderProps = ComponentPropsWithRef<'input'>
 export const Slider = ({ className, ref, type = 'range', ...props }: SliderProps) => (

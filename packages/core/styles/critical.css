@@ -2948,7 +2948,8 @@
     }
   }
 
-  .ui-app-header__leading > .ui-button--icon {
+  .ui-app-header__leading > .ui-button--icon,
+  .ui-app-header__leading > lumen-sidebar-trigger > .ui-button--icon {
     --ui-button-min-height: 2rem;
   }
 

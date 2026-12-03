@@ -2228,10 +2228,15 @@ export const lumenRegistry = {
     {
       name: 'Sidebar',
       type: 'component',
-      description: 'Builds persistent app navigation.',
+      description: 'Builds persistent app navigation that can collapse into an off-canvas sheet on narrow screens.',
       category: 'Navigation',
-      files: ['packages/astro/components/Sidebar.astro', 'packages/astro/styles/lumen.css'],
-      dependencies: ['styles']
+      files: [
+        'packages/core/src/sidebar.ts',
+        'packages/astro/components/Sidebar.astro',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: ['styles', 'runtime']
     },
     {
       name: 'SidebarItem',
@@ -2245,6 +2250,18 @@ export const lumenRegistry = {
         'packages/astro/styles/lumen.css'
       ],
       dependencies: ['styles']
+    },
+    {
+      name: 'SidebarTrigger',
+      type: 'component',
+      description: 'Opens or closes a collapsible Sidebar from an app header or from inside the sheet.',
+      category: 'Navigation',
+      files: [
+        'packages/core/src/sidebar.ts',
+        'packages/astro/components/SidebarTrigger.astro',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: ['Button', 'styles']
     },
     {
       name: 'SiteFooter',
