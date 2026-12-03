@@ -214,7 +214,7 @@ test('BackToTop activates on Enter and moves focus to the target', () => {
   expect(document.activeElement).toBe(main)
 })
 
-test('BackToTop activates on Space release without scrolling the page on press', () => {
+test('BackToTop activates once on Space release without scrolling during presses or repeats', () => {
   document.body.innerHTML = '<lumen-back-to-top>Top</lumen-back-to-top>'
 
   const button = getElement('lumen-back-to-top', HTMLElement)
@@ -223,11 +223,30 @@ test('BackToTop activates on Space release without scrolling the page on press',
 
   expect(keydown.defaultPrevented).toBe(true)
 
+  const repeatedKeydown = press(button, 'keydown', ' ', { repeat: true })
+
+  expect(repeatedKeydown.defaultPrevented).toBe(true)
+
   expect(scrollTo).not.toHaveBeenCalled()
 
   press(button, 'keyup', ' ')
 
+  press(button, 'keyup', ' ')
+
   expect(scrollTo).toHaveBeenCalledTimes(1)
+})
+
+test('BackToTop cancels a repeated Space without arming an activation', () => {
+  document.body.innerHTML = '<lumen-back-to-top>Top</lumen-back-to-top>'
+
+  const button = getElement('lumen-back-to-top', HTMLElement)
+  const repeatedKeydown = press(button, 'keydown', ' ', { repeat: true })
+
+  expect(repeatedKeydown.defaultPrevented).toBe(true)
+
+  press(button, 'keyup', ' ')
+
+  expect(scrollTo).not.toHaveBeenCalled()
 })
 
 test('BackToTop ignores repeats, composition, cancelled presses, other keys, and child targets', () => {
