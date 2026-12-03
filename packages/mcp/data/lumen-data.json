@@ -5,40 +5,40 @@
       "Alert": "12164d3dd87dd0ab5e7c4a280007ae78cfd56022c873755115f4f7c36560fb48",
       "AlertDialog": "3e955c02a4f086cbc9fd9a805e688d488a3866c74f9d588d3a291ddbb07295a5",
       "Agenda": "0124a33e53f31af84eda87d89ea848b975c5026c716206574f2004e1ad3bc2a9",
-      "AppHeader": "b0bd52d7947657b3c6ad7688702d4a7d22b67cfce79a66b7687a8829703f029d",
+      "AppHeader": "31ae74314358eea579bac2c1dbfbd6bf3d4c602c9ee9cd4a634da7191124901f",
       "AspectRatio": "fa0590bc683e343c4bbfebe998a0d5a5599d93de8352b063a9631fb8e02834cb",
       "Attachment": "8f16954506de99e14dee8ec158d9aa41059b186bec7eef7aa358db26f33f9381",
       "AttachmentList": "6c905b3a87c4a61aa3481221ab70ef02be97d997319e643184a94fe8d4c94f82",
       "AttachmentPreview": "d96c203f0d738ca011c8d589eea841c56e8c2b15b5ae92553de6debbdd501b63",
       "Autocomplete": "9dcf8a3ae266d6f1325376a7b1296a48f3b754d7cb26bd619177b5fe2f0cfea2",
-      "Avatar": "9cfe70128396c87db02c7986e39690c64cc5752497e247ecf9fbe3bddb3439d1",
+      "Avatar": "223671bdb5f595952f4f1ce5a4c65ac94bbb286a59653daa3d21cdff7f31385e",
       "Backdrop": "c4c8fe80342f0e3f0f320927db8a9dea80dfad4e5f4507e9d06014be154003c5",
       "BackToTop": "b80a808fc403927a626465c870a38349279b6c26fad1889bac852381438c0d67",
-      "Badge": "9a5f282e19c979928a422bcc398706bb4918bd1eb1731ef863dcb25d71de2a18",
+      "Badge": "78a4e610343addee1f71509b718dd01e7356158f8d39f89b6b962398da4c09d0",
       "BarChart": "1e1536231ccdf4c97d31671c0f831756eb92dc73a98168d431896c2b0e182f2c",
-      "Breadcrumb": "ae8fd10796fc565c33cddaaac08a3de9db593a785e75641419c61c70868ceb96",
+      "Breadcrumb": "d91f3a01f41fee970ba875e67d1317cc4413c2c9988a2196120b1e1a2382980d",
       "Bubble": "991bb34385338730c29a0777f31fbbd4c91768652ce4946823aa828b637a6184",
-      "Button": "f76120bad8292eff361f85f80e6769d2518eb71fd98a73f0099b0e557684dae2",
+      "Button": "86a3d519166f149d5425072e8d9d131127ed3a5ac0be764a87a94542c3137e90",
       "ButtonGroup": "bd4ac2db88ba628f0dc0a077692b3b506895b5d6d279614933485b7ba800e29c",
       "Calendar": "e22876212861a7ea654b4d2e1bbaf37b65322b2549b21ca23504d5097b097b74",
       "Callout": "006db575d4eb91ce9adf5bc1f2e6fc9142357ef4b7734c841867aa3622184224",
-      "Card": "71bdfb6787efdd68e0bd12b5fd78187db4ff72b21e4fb3805c66c62b24e78b15",
+      "Card": "f218a630398a105c5db80717cd12adbf7d2d807b7c701da71d48c305d70235e9",
       "CardContent": "1ab4a2e332e57f15dc57293148aba288f135133fd3007f529c750aa2941f10d3",
-      "CardDescription": "3d14cdc79b273979d1f712dfa10d78e85ba855e371c1c5a9765ac1ede194e2db",
+      "CardDescription": "7d89edaef62192d4639925ebe608ed0f2e664e151f9558f867756f78f760e5f5",
       "CardFooter": "f4bf0c0258306539855ca8e0655dd8321abdd3ce61f005dd678ad611c81d5773",
-      "CardHeader": "627337df6e4549ea772c63fee0ef6e58f64f4f686594f5d0c3fb3a42932f27e5",
-      "CardTitle": "f78ef43aaaaf1d71012738ba5041399492834ab96703e4da4cc56aceb9a96f8c",
+      "CardHeader": "07640f9c1f0c28e973171a793d9be181e3399b75a0469a0d4b50b2f0e57854f0",
+      "CardTitle": "400b7f0ad125e5496da972f9a3bdff304732fc7f0dbe22c3012395d38fb57b33",
       "Carousel": "1aca98d3c4d15f225024a200350954717268479337c8322d1a5ee29a1c066c49",
       "CharacterCount": "cae5088e7cba87fb82336cacea82a6c46d88a2354010568ba5efe2e44f363300",
-      "Chart": "4496826392669c985447beb3b4694299de84e0a0a93394985d476f5f23bac0d4",
+      "Chart": "47f246344008983f451c082db5db60aac8e593901f686edeb9d4b9483fc2b70e",
       "Checkbox": "e87b2d990714b8b386e75d21f69165cf3da23c2bf7158b78a14bf19b12b6cb56",
       "CheckboxCard": "25cef0e29dbf6fc315b658f6f230656803e2fce4a3bec3479a456e1997b4eb3c",
       "CheckboxGroup": "8aa9f35bdc3e15398e55f377954ce3626d6f3e5e89f605e646a8dd616c004cdd",
       "Collapsible": "8059e2271d50eb5fb8ce44eeec940a76e53a20be3b7fa93880bf707202f153d3",
       "Code": "12fc42e8216e6cda3e55ad249b1dd913846f4f23524285a899fb71b654f78dfa",
-      "CodeTabs": "4e09950e1b538724e3a5eceae3e3772b350658b383dbe70ed539b4f5775ad638",
+      "CodeTabs": "c383e1732d9e596ff6ca7130cd567152e95dc583be32dc6a4126f7b869d70d65",
       "Combobox": "264aaf2dc77cf6c8045fb8e865faa998b5086fd9aca87caf80690f164227f4eb",
-      "Container": "915b06f1c351ee764e46c10e896a7a8f22944f08b17cd99c39b1b511dc8187a5",
+      "Container": "b2a00f65d6e0c14e9845510af7f6db1d9958b47ee4a7f1c4b4235732c919c89f",
       "CopyButton": "c4ddd599f40d4b1c32b94de7fff9d3721062197355e61e05f7917ae7873001c5",
       "Command": "54a4283745078b2509fafe00ac368e96e13b4e79e0fbd671d4a87191dd9f40d1",
       "ContextNavigation": "1ab4c878a9304e1f435626ec17bdda78c62630bec6df1d907770e8736d4d37e5",
@@ -46,7 +46,7 @@
       "ColorPicker": "39b4530a512d502c9db2550122e60296e813b41cc5be8377e730be0e27732e8f",
       "DataTable": "94c71b1d729acb6ad140fe113c693a5d0989756acb290839c42b699f4b06d847",
       "DatePicker": "2e48a64ab9bc5f49f4e877818651ff4705984e40c8d66bd8633008b400bb610a",
-      "DateRangePicker": "69d3ca48f2ec68796104cdd08aa7a2796c25c8bdafc84f01ca1a91a2a04c51c5",
+      "DateRangePicker": "ec7393f69b9e32af3c7844e71b4f202131a1311e782fecdf67abdae9f8b03b09",
       "Dialog": "2f4073fc8ca046fb86d482dcbee018c703dffc4431182f20eba57f37c4b6cac3",
       "DialogHeader": "aa8c6bc16bcdf3daaa76f60e3831f0e899402fbaaa376ff275bc9d7911ce432c",
       "DialogTitle": "189581b992cacf81a2b4d1a4b1ba25b3153a241f6755fdd1ef9cd1ec80123968",
@@ -59,7 +59,7 @@
       "Empty": "b911246452e841d543ed0d0ca3281d084a3c8b79c35d63e8e6fe888a56740e65",
       "ErrorState": "6324d54f36707245ab647dca399999b7799aa5a8d3cb291a7f8af2644c5a0c2e",
       "ErrorSummary": "e1cfe63b7ea05bee83d6eff19b11a0e528a846cbe17c90b89b9db5ffea3c2fa4",
-      "Eyebrow": "309767a69231b597be582e6f45102873000197bbbc8459315db60a8ba586e2aa",
+      "Eyebrow": "190f6e60d1791bd1fdf2f657fd6202b9b6f9930687833cbdb2292662b954b1d1",
       "FeatureGrid": "25dc6db884dea185a9e557b4afd578dec6f39cd7402a90b37108e2681ab4c149",
       "Field": "e64aaf201b0ada342da29a2c520cd4f50dc0b9d34af9ec20b2a123570253a4a9",
       "FieldError": "4fb50c5348010dda36f1f41cae0012d962a7b5db28fe3ed1c51567c3c5fd39bd",
@@ -69,16 +69,16 @@
       "FormattedNumber": "a46f129af6eb0d6d4fd17572138dfdbd5364d7dd283f501aa26f8d4d80654a4f",
       "Graphic": "f4dcc29249b5d520fae619bb9e62be68fc4decc4886d257a31dfaa6aecd26a87",
       "HeadingAnchor": "3ff03b96d470bd1aa6ecbbda1bd65f8ce227780c72043dd623ef1fbf3df0f3ea",
-      "Hero": "e5d45f89d3328ea04366794cfe38526ff38cd368081cb9a9f4e79e93b7db3259",
+      "Hero": "4f8e06d8ed11b3bee20041e484192d960516f6b3cfcd11b1da4c97e4ff18b7b8",
       "HoverCard": "a28f59121bfc7b389e332869c45a2ad13b859f176212907dc4ae674beb285253",
-      "Icon": "66ee3e389ce1c13f3c309b009e93c0204d3d659ac54db90308e5cc970b8a93ee",
+      "Icon": "783ba9974e7b67799d30a399ccee327312ac1c11f52e29b8dd19f0984a43c011",
       "Image": "33d43ec154ae6709d1510156ee92471e10654ce5bed5d7731bf0bf7bd9ff30da",
       "DeviceFrame": "00b4015c7d8f2ac92cb88f84548b3c0c0f27207bae15a79747709830e68476aa",
       "ImageComparison": "a7f8c300d1862b0790137f01af0a46b797f69a931633c3b0d6964a08b6216e98",
       "MediaViewport": "0fb385cc5672a4f7aecbf226564ad4f3d501f8184e0270c33baf20e136e3b0af",
       "MediaThumbnail": "2dc15b51a61319a060b7071391fee6455f237edddd62abcaf2a7ec1981e002fd",
       "MediaFilmstrip": "60143309a77984ffef23ccc5e5ff6878dcce7f893e65c99e952b4204f31d31d8",
-      "Illustration": "c6dfcb64511cfa9075dbf5aa0bcb850632a5242e608c44317b2c897b6214bbb7",
+      "Illustration": "5da25a7dffb85be1882859375f0a25a2b55b5491e05b8028f1c0e3b12a82f802",
       "Input": "0682476ace84a0ef5074cca25230100a87bb2681345602b57992f0787caa72c0",
       "InputGroup": "2a2479e0455613165c98c84e9daed8baa2cc9979dba569fdf230c532c39ae6aa",
       "InputOTP": "d5f1f3072a8c7827bd39604267a06a53a53a208860392dc945e24e206530eb77",
@@ -88,7 +88,7 @@
       "KanbanColumn": "90498b76094135150dd1cd1971ee245a057dee1e36cb19780fbcaae149e81830",
       "Kbd": "bb9e66fb78749327ede339552a92f3ca1425d289ddce97fbb348cd2d468b8a72",
       "Label": "19ff1f9dc876d8e4bee04cbdee9784c55ade581b15de2438eac3d6ca05c5073c",
-      "Link": "01d5438337ede765f71bb7a9287723f868418c29e645be3ba922686290894c07",
+      "Link": "1e981a8cc351c29340ade76fa47aa75b41d0a39a66ef59d3055d16a7279b4795",
       "LineChart": "28d3ffeff2a3b28f7ea07ea5e35b7113d8febb2224dfb4fbe707627d9a1e6c25",
       "ListBox": "c311f51f9417f8c53fcb8b998342d3adbee3797d7fdac7b90d5b82554a40d5ef",
       "LoadMore": "00538b15c6b18eecf45ff58a7ae1c26cdb92c19f83e449626d5566d4112022c7",
@@ -97,12 +97,12 @@
       "Message": "277f67a32d4cd7255fdf1eb963ab4eaa6e766b069a2f0f2d2f45b911b067259d",
       "MessageScroller": "d4ffd030e4caac99962317136cff018e4dbb56a1f0d9308f848d4f267ff3c12b",
       "NativeSelect": "8c245d5aa6f4a53faab4c947b30571234098edf4307c3c6cee4269cdb3de6ab4",
-      "NavigationMenu": "15467433d37181a4bf0910863e43be6f9905865373048ce9ebe3c3efd20cc6ec",
+      "NavigationMenu": "4821265f9ad91d482b78891e3540574ff808de8d91d4072fad579713c21f13a9",
       "AmountField": "26306d8ea1b0f572c9cd4b22e0de3bb3110a8fc1e3606321380136920276ebc1",
       "NumberField": "e88264162a534884e5759ce34c13bbe2eb8f81453ccc4e976bda7d32c91603c3",
-      "PageHeader": "333d3d52bceda20fceb24b079077c96bd936f43f4132c8e72f43912ae86259d0",
-      "PageNav": "5278339514d3124a2d3eb82e1cfcadccf981c902b39795f5c012aaf0c90a14a2",
-      "Pagination": "4f0872a00d7b9cf0942dae97e6282bf287944b1e97fd1e5d0d576e9b4d74fbda",
+      "PageHeader": "6a4dcfda4ad2621b921888c20290f85dcc4040a8cc634138e2077841c03dbf1e",
+      "PageNav": "3316c40c197415d99d086f3fc33154e802b5840a8da32452ef56002acfcb985d",
+      "Pagination": "2e41245022790020f32dab03f9e1a7d9acd5ca9c6c09aeb4645fe22892c249fe",
       "PasswordField": "2517b6a8c03a2577f12cf2628969d05934e79a00e8c8fcd564843f36a66080c3",
       "PhoneInput": "d358f5ab8581a8205642855eb383c2037f822acee65ccb83977b9f9335529aaf",
       "PieChart": "ecac6153219ea4283c845031b7c39d6ce243854425c6b3f1f38f0e90b840d0df",
@@ -120,25 +120,25 @@
       "ScrollProgress": "4cb1f6855c2fecf26acfbae385aa526ed0ae888ec7da8719df76ef2f737234df",
       "Schedule": "177af48b04039b474791698de5ee6e6a8b8b36d7a039f9de9b206b31905ac7f5",
       "SearchField": "854365bb52f2315bedd8645c62194cc125e70ec4940e5407744f1b3099080740",
-      "SectionHeader": "11a14e7d79663457e162d1eb333d5870ac513dd3b5e675927313ef40dec3a814",
+      "SectionHeader": "2f3209bdcf0858f80b1a63e3f9f68d32b64c2a389614ad6e62f5c972742dfbc8",
       "Select": "ef9c8d9d99cca078e09e7c585977e4f0e332d8aa8d67aa57a8c955833b25535a",
       "SelectionBar": "9ab36ece7bc783897b34a8dbd9c8ab174c1ef980696919a8b79f466f4217769a",
       "Separator": "64a8014235e4811322f117333a64f9adc3e1d12acb9f495e6c456e43cbfef30c",
       "SettingsRow": "7a3af9b839f3b069c2be0d147821110c9a38a367438d6d1361ac3219098f3483",
-      "Sheet": "6401d01e602ecf35a2766b9f4bb219607a514ffcdf09727b849fe2a3a5f12ced",
+      "Sheet": "c2a174e1b260b09d0f5f4916d6113dd648a3f454a9b52a6b3d7a550b6f5a8c0b",
       "Sidebar": "aa6e9a92384986afd3d34352130a63e573dbfa7d31adfe98c265a75f5cae8955",
-      "SidebarItem": "8e2fcebccc192520d7ede32c2f84e8efcbfd3ac48f52f9d96a02ad646be33f90",
-      "SiteFooter": "4910edef6423737fe9e5b422892bde251f058fa07b2c6691c46ba84f9dce27f7",
-      "SiteHeader": "c3f50e2f4ec7b98fa10846b399699429d560cf19933fe23375b2c502e05402e9",
+      "SidebarItem": "ff98030fc190309084fe5eaaa43007293002f66e1e4386f9d3a6525c1cc3430c",
+      "SiteFooter": "dd1b0883ec2de0f7c8191a5c297358b4c1863ef89c843905acbf5e72f4acb8a0",
+      "SiteHeader": "e1b211e7b74cc9d21426ebfa243c65a420d86bbaa0c07c57f7dcfd27fd41b5ca",
       "Skeleton": "c9b685aca7a674c8f52cda0dc78a33ffef7941f945ca58eb4f194a3f0be66bb7",
-      "SkipLink": "a3c4897d89b8eba39b76e405daca85cea85cb053978ab50417888b6510dc8b72",
+      "SkipLink": "8582002ffea0633f31cdcc470225bad1e25f9a6ce69d80686c3e9368dc818d14",
       "Slider": "4ae289740319b8123fbd21181c4802adc10f5cf2e203da3b5ae02253bfb37edc",
       "Sparkline": "bf06835dd566a1d26ed83c43ccff4a19eaa30bdf025051c0ec6f1d60ab150239",
       "Spinner": "5e10e06e434baf7b6c8e4cb6bdaed42634002a44a93de255cf4e24f0c6318a2e",
       "StatusDot": "f3783de3a8a94d6bfbf95ba01efe2889bcd9401a65ae53f3592a6f6cfec4e07e",
       "SwipeCard": "0ba3614aa53918d17fb93bb9565ffc80076a7ebc5df51e79c015e70328654301",
       "Switch": "6f13b40e01b9b7594abee99107b23546ba467c5652aa8a67e09975a11ebcddb7",
-      "Table": "b4307af8fd8e00067a555d6bf0b3ba6427ebf8b286a65c98c2eaf7d0fbaeacc9",
+      "Table": "e268429241fe5a2cf6e8a90fc33d434dc51e4760590879ed0a68a9346aadc539",
       "Tabs": "64ccd3d853b254c1e8158bd0ad370458144aefc3ec01da231cc15f7ea0e6a9e3",
       "TagGroup": "86e6e295c3ee6cb01e51635f4527fb03f6dc94201311c8ddb572290c5898c65a",
       "Terminal": "835ec01581c647ede7fc2164d86841375e4e848a21169e8667b1e283175110b0",
@@ -158,15 +158,15 @@
       "LanguageToggle": "a53c443cf19482c66846fcf260730ba07479f563163bd6923d1440018929c5d7",
       "Particles": "cedfc9c7262beb656e333f3708d2563126ef46f0f78311664708db05e2afb6c9",
       "AnimatedNumber": "4cb24d540f0e73702348c47efee855e6294a0ea97578307251ded3c39d83410d",
-      "RevealGroup": "6adc3f29f838b4c9c38e295ce2adb7dffa95a1e5dabbcea4c9a88d1f84d8301d",
-      "ScrollReveal": "1244154ab706b73e7704de9a749b96f0f403b8e469b14cc75c49539ad6fb45e8",
+      "RevealGroup": "22e21e15599fb865b0e0597c62167bb5edd7573de27d21609166f31aa18d911a",
+      "ScrollReveal": "3923f817c9d6a23076022fa13834c6605a832c354b3ef4fd58e7add6bd2ded4c",
       "SplitText": "ee7067c420309b406055060f844db77755638fcf94398edeaa649d13a1086668",
-      "Stat": "d38426143216a631d22b875a0b59af53167c3ab365d34b1401c0b3d38286c1f8",
+      "Stat": "fd71c7ce2ec6f4ad1d370c6457be745f0883d8eea0455227bda50d0f3e6fa88a",
       "StatDescription": "78a03759fdbdf8e34dfdb88044be56a29195fca134c1e4927be7c58192986aab",
       "StatGroup": "7a8104d73f23fbb4cf60b274b9ee2c801ece7daba66ede0f6b8a6463279a9465",
       "StatIcon": "611b50609ff6f4cdc85fb0ec6528fda15fb6785a7e6a2b1eb97083c9d7828f15",
       "StatLabel": "19b138613b86fca09dd3365f1fdc2bf1ac15e1ad041c77644f8fd9507d9c091e",
-      "StatTrend": "94d44e98d1bcdc49eedb62278390d1225fad5a352b7cd1a23bc531ca20889617",
+      "StatTrend": "abc92154eee79592ed850d6f69267dbbedc409195e48078ff967b0b48dcfd05a",
       "StatValue": "b38d09fa1c8ab18ba346f070f8ae723d4d53530e78d8ae6671fbbad07c77607e",
       "Stack": "995c4473f169011bee4249b180fffc3ac12575eab72e5fd2e1b5666b3789850d",
       "Meter": "f3d5492fa91588c2fb32c2bea6af693c7650eb49d43c5b5117b29b74b88692b8",
@@ -183,7 +183,7 @@
       "Steps": "90ab570a8df486cca311deb891f204917310e45cc03988a3b653a6e16bfd85af",
       "FileUpload": "466559588995a7176bd611a84ace55b576c96dd9def503ef2b3ba3c52044810d",
       "Tour": "a0e79f8a8df3c666871c6ada5958361d42bbcea04ba228984028fc7b3e8181db",
-      "Anchor": "76604d9971f47a23ec6bff5a1affb51c54b4728cfdaae10216935fee1458e8be",
+      "Anchor": "111a5b0e62d5f64fdcb5543ebf47c42007be5cefa975eed65a34d135324fd9a5",
       "Segmented": "972cda090d93b6220cd30debd1259578e9940865c0b0900610568f99564dfa8c",
       "Toolbar": "a40076e026f371b60b7ab8ae637d8febc69833693056005ddd1c8976c73471de",
       "Descriptions": "7939cdd0c5ca51cfc08bc18590de27d901925000691017ad9d471be5a4b292f1",
@@ -393,9 +393,9 @@
       "commerce-dashboard": "8d2aa005252e560bfa1ab08a6ebb748251a287ec8130f706934d42533a3bc2c8",
       "project-workspace": "851b094c6799c59816c397ed48a76f11e5b59a00d9cbb20c449ee179c77f7dae",
       "auth-onboarding": "c893ca864e8aeb474dcedaee6d079524e5de1caba977d178f9420b658fe51183",
-      "docs-shell": "ba5bef79f38315f6054df1b2e6ec6db0425ae0d6cd0dc5ee742605fffb16e71c",
-      "marketing-shell": "8bc462838dad11ef89bc7c1b022c78a8d9348b7f1136323809b8760c21800c38",
-      "dashboard-shell": "77d6f97656e25b2de9c99ce6b7ea48737e2eab3a20c1b77fa501e067890aad63",
+      "docs-shell": "e0ea2b8176e02e0b2b22577c09cdfc435b41bec9d974245e7939399d58c78619",
+      "marketing-shell": "0cd52afd3a9b493c3825e124199b0a4a95453d6148b392dc3fd83bcf260124af",
+      "dashboard-shell": "2de38623cde2dd499c8edb939f86f91622181d76af6407f50ac690e1ba47c0a8",
       "validated-form": "fb817ae0325c55be80cffbb862192189e88835308e36eb8e8d5cdee56134b3ae",
       "schema-form": "c9e3a5415dc8b02bf2b90e1a8d4d09bf9b2ab288aae26c704a3a8724dfcf42f7",
       "form-dialog": "d7ce12b6741d69f1226f77a67b14cf63f7c44554bbb3c2c101cd59a1bdf4f656",
@@ -1762,7 +1762,12 @@
         }
       ],
       "propsExtends": "HTMLAttributes<'header'>",
-      "recipes": [],
+      "recipes": [
+        {
+          "name": "dashboard-shell",
+          "type": "recipe"
+        }
+      ],
       "runtimeEvents": [],
       "dioxus": {
         "available": true,
@@ -3200,6 +3205,10 @@
         {
           "name": "project-workspace",
           "type": "recipe"
+        },
+        {
+          "name": "dashboard-shell",
+          "type": "recipe"
         }
       ],
       "runtimeEvents": [],
@@ -3903,10 +3912,6 @@
         },
         {
           "name": "project-workspace",
-          "type": "recipe"
-        },
-        {
-          "name": "dashboard-shell",
           "type": "recipe"
         },
         {
@@ -4736,6 +4741,10 @@
         {
           "name": "page-header",
           "type": "recipe"
+        },
+        {
+          "name": "docs-shell",
+          "type": "recipe"
         }
       ],
       "runtimeEvents": [],
@@ -5333,6 +5342,14 @@
         },
         {
           "name": "auth-onboarding",
+          "type": "recipe"
+        },
+        {
+          "name": "docs-shell",
+          "type": "recipe"
+        },
+        {
+          "name": "dashboard-shell",
           "type": "recipe"
         },
         {
@@ -6686,10 +6703,6 @@
           "type": "recipe"
         },
         {
-          "name": "dashboard-shell",
-          "type": "recipe"
-        },
-        {
           "name": "import-review",
           "type": "recipe"
         },
@@ -7101,6 +7114,10 @@
         {
           "name": "content-flow-settings",
           "type": "recipe"
+        },
+        {
+          "name": "marketing-shell",
+          "type": "recipe"
         }
       ],
       "runtimeEvents": [],
@@ -7444,6 +7461,10 @@
         {
           "name": "content-flow-list",
           "type": "recipe"
+        },
+        {
+          "name": "marketing-shell",
+          "type": "recipe"
         }
       ],
       "runtimeEvents": [],
@@ -7619,6 +7640,10 @@
         },
         {
           "name": "content-flow-list",
+          "type": "recipe"
+        },
+        {
+          "name": "marketing-shell",
           "type": "recipe"
         }
       ],
@@ -8555,10 +8580,6 @@
       "recipes": [
         {
           "name": "data-visualization",
-          "type": "recipe"
-        },
-        {
-          "name": "dashboard-shell",
           "type": "recipe"
         }
       ],
@@ -10647,12 +10668,7 @@
         }
       ],
       "propsExtends": "HTMLAttributes<'div'>",
-      "recipes": [
-        {
-          "name": "docs-shell",
-          "type": "recipe"
-        }
-      ],
+      "recipes": [],
       "runtimeEvents": [],
       "dioxus": {
         "available": true,
@@ -11273,7 +11289,12 @@
         }
       ],
       "propsExtends": "HTMLAttributes<'div'>",
-      "recipes": [],
+      "recipes": [
+        {
+          "name": "marketing-shell",
+          "type": "recipe"
+        }
+      ],
       "runtimeEvents": [],
       "dioxus": {
         "available": true,
@@ -14115,10 +14136,6 @@
         },
         {
           "name": "analytics-dashboard",
-          "type": "recipe"
-        },
-        {
-          "name": "dashboard-shell",
           "type": "recipe"
         }
       ],
@@ -17668,6 +17685,10 @@
         {
           "name": "auth-onboarding",
           "type": "recipe"
+        },
+        {
+          "name": "marketing-shell",
+          "type": "recipe"
         }
       ],
       "runtimeEvents": [],
@@ -20762,7 +20783,12 @@
         }
       ],
       "propsExtends": "Omit<HTMLAttributes<'section'>, 'title'>",
-      "recipes": [],
+      "recipes": [
+        {
+          "name": "marketing-shell",
+          "type": "recipe"
+        }
+      ],
       "runtimeEvents": [],
       "dioxus": {
         "available": true,
@@ -21313,6 +21339,18 @@
         },
         {
           "name": "auth-onboarding",
+          "type": "recipe"
+        },
+        {
+          "name": "docs-shell",
+          "type": "recipe"
+        },
+        {
+          "name": "marketing-shell",
+          "type": "recipe"
+        },
+        {
+          "name": "dashboard-shell",
           "type": "recipe"
         }
       ],
@@ -23666,7 +23704,12 @@
         }
       ],
       "propsExtends": "HTMLAttributes<'span'>",
-      "recipes": [],
+      "recipes": [
+        {
+          "name": "dashboard-shell",
+          "type": "recipe"
+        }
+      ],
       "runtimeEvents": [],
       "dioxus": {
         "available": true,
@@ -26131,6 +26174,10 @@
         },
         {
           "name": "project-workspace",
+          "type": "recipe"
+        },
+        {
+          "name": "marketing-shell",
           "type": "recipe"
         },
         {
@@ -29363,18 +29410,6 @@
           "type": "recipe"
         },
         {
-          "name": "docs-shell",
-          "type": "recipe"
-        },
-        {
-          "name": "marketing-shell",
-          "type": "recipe"
-        },
-        {
-          "name": "dashboard-shell",
-          "type": "recipe"
-        },
-        {
           "name": "responsive-navigation",
           "type": "recipe"
         }
@@ -30340,7 +30375,12 @@
         }
       ],
       "propsExtends": "Omit<HTMLAttributes<'header'>, 'title'>",
-      "recipes": [],
+      "recipes": [
+        {
+          "name": "dashboard-shell",
+          "type": "recipe"
+        }
+      ],
       "runtimeEvents": [],
       "dioxus": {
         "available": true,
@@ -30636,7 +30676,12 @@
         }
       ],
       "propsExtends": "Omit<HTMLAttributes<'nav'>, 'children'>",
-      "recipes": [],
+      "recipes": [
+        {
+          "name": "docs-shell",
+          "type": "recipe"
+        }
+      ],
       "runtimeEvents": [],
       "dioxus": {
         "available": true,
@@ -30925,10 +30970,6 @@
       "recipes": [
         {
           "name": "data-collections",
-          "type": "recipe"
-        },
-        {
-          "name": "docs-shell",
           "type": "recipe"
         }
       ],
@@ -36754,6 +36795,10 @@
         {
           "name": "project-workspace",
           "type": "recipe"
+        },
+        {
+          "name": "marketing-shell",
+          "type": "recipe"
         }
       ],
       "runtimeEvents": [],
@@ -38643,6 +38688,10 @@
           "type": "recipe"
         },
         {
+          "name": "dashboard-shell",
+          "type": "recipe"
+        },
+        {
           "name": "card-detail",
           "type": "recipe"
         }
@@ -39224,7 +39273,16 @@
         }
       ],
       "propsExtends": "Omit<HTMLAttributes<'a'>, 'title'>",
-      "recipes": [],
+      "recipes": [
+        {
+          "name": "docs-shell",
+          "type": "recipe"
+        },
+        {
+          "name": "dashboard-shell",
+          "type": "recipe"
+        }
+      ],
       "runtimeEvents": [],
       "dioxus": {
         "available": true,
@@ -39506,7 +39564,16 @@
         }
       ],
       "propsExtends": "HTMLAttributes<'footer'>",
-      "recipes": [],
+      "recipes": [
+        {
+          "name": "docs-shell",
+          "type": "recipe"
+        },
+        {
+          "name": "marketing-shell",
+          "type": "recipe"
+        }
+      ],
       "runtimeEvents": [],
       "dioxus": {
         "available": true,
@@ -39849,7 +39916,16 @@
         }
       ],
       "propsExtends": "HTMLAttributes<'header'>",
-      "recipes": [],
+      "recipes": [
+        {
+          "name": "docs-shell",
+          "type": "recipe"
+        },
+        {
+          "name": "marketing-shell",
+          "type": "recipe"
+        }
+      ],
       "runtimeEvents": [],
       "dioxus": {
         "available": true,
@@ -40377,6 +40453,10 @@
         },
         {
           "name": "marketing-shell",
+          "type": "recipe"
+        },
+        {
+          "name": "dashboard-shell",
           "type": "recipe"
         }
       ],
@@ -42214,10 +42294,6 @@
         },
         {
           "name": "project-workspace",
-          "type": "recipe"
-        },
-        {
-          "name": "dashboard-shell",
           "type": "recipe"
         }
       ],
@@ -48005,7 +48081,12 @@
         }
       ],
       "propsExtends": "HTMLAttributes<'div'>",
-      "recipes": [],
+      "recipes": [
+        {
+          "name": "marketing-shell",
+          "type": "recipe"
+        }
+      ],
       "runtimeEvents": [],
       "dioxus": {
         "available": true,
@@ -48351,12 +48432,7 @@
         }
       ],
       "propsExtends": "HTMLAttributes<'div'>",
-      "recipes": [
-        {
-          "name": "marketing-shell",
-          "type": "recipe"
-        }
-      ],
+      "recipes": [],
       "runtimeEvents": [],
       "dioxus": {
         "available": true,
@@ -49244,10 +49320,6 @@
         },
         {
           "name": "project-workspace",
-          "type": "recipe"
-        },
-        {
-          "name": "dashboard-shell",
           "type": "recipe"
         },
         {
@@ -50279,10 +50351,6 @@
         },
         {
           "name": "project-workspace",
-          "type": "recipe"
-        },
-        {
-          "name": "dashboard-shell",
           "type": "recipe"
         }
       ],
@@ -54999,6 +55067,10 @@
       "recipes": [
         {
           "name": "article-reading",
+          "type": "recipe"
+        },
+        {
+          "name": "docs-shell",
           "type": "recipe"
         }
       ],
@@ -75558,7 +75630,7 @@
     }
   },
   "meta": {
-    "catalogHash": "611efaeec3135c1948a17daa3e57b737530dcf04215c740e065eef71b3c13a14",
+    "catalogHash": "73a098bafeae6ff04baa41d905990ea338cd4c5577d869108f5b621ff65be7ab",
     "componentCount": 234,
     "nativeComponentCount": 128,
     "packages": [
@@ -95529,16 +95601,55 @@
       "name": "docs-shell",
       "type": "recipe",
       "components": [
-        "SkipLink",
-        "NavigationMenu",
-        "ThemeToggle",
-        "Sidebar",
-        "Sheet",
-        "Prose",
-        "Pagination",
+        "Anchor",
+        "Breadcrumb",
+        "Button",
         "Code",
-        "CodeTabs"
+        "Icon",
+        "PageNav",
+        "Prose",
+        "Sheet",
+        "Sidebar",
+        "SidebarItem",
+        "SiteFooter",
+        "SiteHeader",
+        "SkipLink",
+        "ThemeToggle"
       ],
+      "files": [
+        "docs/consumer-ui-recipes.md"
+      ],
+      "setup": {
+        "astro": {
+          "dependencies": [
+            "@santi020k/lumen-astro"
+          ],
+          "runtime": "@santi020k/lumen-astro/runtime",
+          "instructions": [
+            "Mount the public Astro runtime once in the root layout; it opens the navigation sheet.",
+            "Import the installed docs-shell.css once in the application layout.",
+            "Wrap each documentation page in the shell and edit its navigation and outline arrays."
+          ]
+        },
+        "react": {
+          "dependencies": [
+            "@santi020k/lumen-react"
+          ],
+          "instructions": [
+            "Import the adapter foundation, the required component styles, and docs-shell.css once in the application.",
+            "Render page content as children of DocsShell and edit its navigation and outline arrays."
+          ]
+        },
+        "elements": {
+          "dependencies": [
+            "@santi020k/lumen-elements"
+          ],
+          "instructions": [
+            "Use a bundler for the installed module imports and load the adapter stylesheet.",
+            "Replace the example article inside main with page content and keep one shell per page."
+          ]
+        }
+      },
       "categories": [
         "Actions",
         "Data display",
@@ -95546,8 +95657,17 @@
         "Navigation",
         "Overlays"
       ],
-      "examples": {},
-      "description": "A docs shell composition using SkipLink, NavigationMenu, ThemeToggle, Sidebar, Sheet, Prose, Pagination, Code, CodeTabs.",
+      "examples": {
+        "astro": "---\nimport {\n  Anchor,\n  Breadcrumb,\n  Button,\n  Code,\n  Icon,\n  PageNav,\n  Prose,\n  Sheet,\n  Sidebar,\n  SidebarItem,\n  SiteFooter,\n  SiteHeader,\n  SkipLink,\n  ThemeToggle\n} from '@santi020k/lumen-astro'\n\ninterface DocsLink {\n  current?: boolean\n  href: string\n  label: string\n}\n\ninterface DocsNavigationGroup {\n  links: readonly DocsLink[]\n  title: string\n}\n\ninterface DocsBreadcrumb {\n  href?: string\n  label: string\n}\n\ninterface DocsPageLink {\n  href: string\n  title: string\n}\n\ninterface TableOfContentsItem {\n  href: string\n  label: string\n}\n\ninterface Props {\n  /** Prefix for the shell's generated ids. Change it only if a page renders more than one shell. */\n  id?: string\n  /** Current page title for the breadcrumb and the fallback article heading. */\n  title?: string\n  /** Lead paragraph of the fallback article. */\n  description?: string\n}\n\nconst siteLinks: readonly DocsLink[] = [\n  { current: true, href: '/docs', label: 'Guides' },\n  { href: '/docs/components', label: 'Components' },\n  { href: '/docs/api', label: 'API' },\n  { href: '/changelog', label: 'Changelog' }\n]\n\nconst navigation: readonly DocsNavigationGroup[] = [\n  {\n    links: [\n      { current: true, href: '/docs/introduction', label: 'Introduction' },\n      { href: '/docs/installation', label: 'Installation' },\n      { href: '/docs/theming', label: 'Theming' }\n    ],\n    title: 'Getting started'\n  },\n  {\n    links: [\n      { href: '/docs/components/button', label: 'Button' },\n      { href: '/docs/components/dialog', label: 'Dialog' },\n      { href: '/docs/components/table', label: 'Table' }\n    ],\n    title: 'Components'\n  }\n]\n\nconst breadcrumbTrail: readonly DocsBreadcrumb[] = [{ href: '/docs', label: 'Guides' }, { label: 'Getting started' }]\n\nconst pageLinks: { next: DocsPageLink; previous: DocsPageLink } = {\n  next: { href: '/docs/installation', title: 'Installation' },\n  previous: { href: '/docs', title: 'Guides overview' }\n}\n\n// Point these at the current page's heading ids, for example from the headings Astro returns for Markdown content.\nconst tableOfContents: TableOfContentsItem[] = [\n  { href: '#overview', label: 'Overview' },\n  { href: '#quick-start', label: 'Quick start' }\n]\n\nconst installCommand = 'pnpm add @atlas-docs/core'\n\nconst {\n  description = 'Start here to learn how the Atlas Docs guides are organized and how to install the toolkit.',\n  id = 'docs-shell',\n  title = 'Introduction'\n} = Astro.props\n\nconst navigationId = `${id}-navigation`\nconst navigationTitleId = `${id}-navigation-title`\nconst breadcrumb = [...breadcrumbTrail, { current: true, label: title }]\n---\n\n<div class=\"lumen-docs-shell\">\n  <SkipLink href=\"#main-content\">Skip to main content</SkipLink>\n\n  <SiteHeader>\n    <a slot=\"brand\" href=\"/\">\n      <Icon decorative name=\"book-open\" />\n      Atlas Docs\n    </a>\n    {siteLinks.map(link => (\n      <a aria-current={link.current ? 'page' : undefined} href={link.href}>{link.label}</a>\n    ))}\n    <ThemeToggle slot=\"actions\" />\n  </SiteHeader>\n\n  <div class=\"lumen-docs-shell__body\">\n    <Sidebar class=\"lumen-docs-shell__sidebar\">\n      <nav aria-label=\"Documentation\" class=\"lumen-docs-shell__navigation\">\n        {navigation.map(group => (\n          <div class=\"lumen-docs-shell__group\">\n            <h2 class=\"lumen-docs-shell__group-title\">{group.title}</h2>\n            <ul class=\"lumen-docs-shell__group-list\">\n              {group.links.map(link => (\n                <li><SidebarItem current={link.current === true} href={link.href} label={link.label} /></li>\n              ))}\n            </ul>\n          </div>\n        ))}\n      </nav>\n    </Sidebar>\n\n    <div class=\"lumen-docs-shell__content\">\n      <Button\n        aria-controls={navigationId}\n        aria-haspopup=\"dialog\"\n        class=\"lumen-docs-shell__browse\"\n        data-ui-sheet-trigger={navigationId}\n        variant=\"outline\"\n      >\n        <Icon decorative name=\"panel-left\" size=\"sm\" />\n        Browse documentation\n      </Button>\n\n      <main class=\"lumen-docs-shell__main\" id=\"main-content\" tabindex=\"-1\">\n        <Breadcrumb class=\"lumen-docs-shell__breadcrumb\" items={breadcrumb} />\n        <Prose class=\"lumen-docs-shell__prose\">\n          <slot>\n            <h1>{title}</h1>\n            <p class=\"lumen-docs-shell__lead\">{description}</p>\n            <h2 id=\"overview\">Overview</h2>\n            <p>\n              Guides explain concepts step by step, component pages document each building block, and the API\n              reference lists every option. Use the navigation to move between topics.\n            </p>\n            <h2 id=\"quick-start\">Quick start</h2>\n            <p>Install the toolkit with your package manager, then import its stylesheet once in your root layout.</p>\n            <Code\n              code={installCommand}\n              codeLabel=\"Install command\"\n              copy\n              label=\"Terminal\"\n              language=\"bash\"\n              recoveryLabel=\"Select and copy the install command\"\n              variant=\"block\"\n            />\n          </slot>\n        </Prose>\n        <PageNav class=\"lumen-docs-shell__page-nav\" next={pageLinks.next} previous={pageLinks.previous} />\n      </main>\n    </div>\n\n    <div class=\"lumen-docs-shell__toc\">\n      <h2 class=\"lumen-docs-shell__toc-title\">On this page</h2>\n      <Anchor class=\"lumen-docs-shell__toc-nav\" items={tableOfContents} />\n    </div>\n  </div>\n\n  <Sheet aria-labelledby={navigationTitleId} class=\"lumen-docs-shell__sheet\" id={navigationId}>\n    <div class=\"lumen-docs-shell__sheet-header\">\n      <h2 class=\"lumen-docs-shell__sheet-title\" id={navigationTitleId}>Documentation</h2>\n      <Button class=\"lumen-docs-shell__close\" data-ui-sheet-close variant=\"ghost\">\n        <Icon decorative name=\"x\" size=\"sm\" />\n        Close\n      </Button>\n    </div>\n    <nav aria-label=\"Documentation\" class=\"lumen-docs-shell__navigation\">\n      {navigation.map(group => (\n        <div class=\"lumen-docs-shell__group\">\n          <h3 class=\"lumen-docs-shell__group-title\">{group.title}</h3>\n          <ul class=\"lumen-docs-shell__group-list\">\n            {group.links.map(link => (\n              <li><SidebarItem current={link.current === true} href={link.href} label={link.label} /></li>\n            ))}\n          </ul>\n        </div>\n      ))}\n    </nav>\n  </Sheet>\n\n  <SiteFooter class=\"lumen-docs-shell__footer\">\n    <a slot=\"brand\" class=\"lumen-docs-shell__footer-brand\" href=\"/\">Atlas Docs</a>\n    <p slot=\"brand\">Guides, references, and release notes for teams building with Atlas.</p>\n    <p slot=\"legal\">© 2026 Atlas Docs</p>\n  </SiteFooter>\n</div>\n",
+        "react": "'use client'\n\nimport {\n  Anchor,\n  type AnchorLink,\n  Breadcrumb,\n  Button,\n  Code,\n  Icon,\n  PageNav,\n  Prose,\n  Sheet,\n  Sidebar,\n  SidebarItem,\n  SiteFooter,\n  SiteHeader,\n  SkipLink,\n  ThemeToggle,\n  useDialog,\n  useThemeToggle\n} from '@santi020k/lumen-react'\nimport { type ReactNode, useId } from 'react'\n\ninterface DocsLink {\n  current?: boolean\n  href: string\n  label: string\n}\n\ninterface DocsNavigationGroup {\n  links: readonly DocsLink[]\n  title: string\n}\n\ninterface DocsBreadcrumb {\n  href?: string\n  label: string\n}\n\ninterface DocsPageLink {\n  href: string\n  title: string\n}\n\nconst siteLinks: readonly DocsLink[] = [\n  { current: true, href: '/docs', label: 'Guides' },\n  { href: '/docs/components', label: 'Components' },\n  { href: '/docs/api', label: 'API' },\n  { href: '/changelog', label: 'Changelog' }\n]\n\nconst navigation: readonly DocsNavigationGroup[] = [\n  {\n    links: [\n      { current: true, href: '/docs/introduction', label: 'Introduction' },\n      { href: '/docs/installation', label: 'Installation' },\n      { href: '/docs/theming', label: 'Theming' }\n    ],\n    title: 'Getting started'\n  },\n  {\n    links: [\n      { href: '/docs/components/button', label: 'Button' },\n      { href: '/docs/components/dialog', label: 'Dialog' },\n      { href: '/docs/components/table', label: 'Table' }\n    ],\n    title: 'Components'\n  }\n]\n\nconst breadcrumbTrail: readonly DocsBreadcrumb[] = [{ href: '/docs', label: 'Guides' }, { label: 'Getting started' }]\n\nconst pageLinks: { next: DocsPageLink; previous: DocsPageLink } = {\n  next: { href: '/docs/installation', title: 'Installation' },\n  previous: { href: '/docs', title: 'Guides overview' }\n}\n\n// Point these at the current page's heading ids when you render your own content.\nconst tableOfContents: AnchorLink[] = [\n  { href: '#overview', label: 'Overview' },\n  { href: '#quick-start', label: 'Quick start' }\n]\n\nconst installCommand = 'pnpm add @atlas-docs/core'\n\nconst defaultDescription = 'Start here to learn how the Atlas Docs guides are organized and how to install the toolkit.'\n\nexport interface DocsShellProps {\n  /** Page content. A short example article renders when it is omitted. */\n  children?: ReactNode\n  /** Lead paragraph of the fallback article. */\n  description?: string\n  /** Current page title for the breadcrumb and the fallback article heading. */\n  title?: string\n}\n\ninterface DocsNavigationProps {\n  heading: 'h2' | 'h3'\n  /** Runs when a link is followed, so client-side routers leave the page with the sheet closed. */\n  onNavigate?: (() => void) | undefined\n}\n\nconst DocsNavigation = ({ heading: Heading, onNavigate }: DocsNavigationProps) => (\n  <nav aria-label=\"Documentation\" className=\"lumen-docs-shell__navigation\">\n    {navigation.map(group => (\n      <div className=\"lumen-docs-shell__group\" key={group.title}>\n        <Heading className=\"lumen-docs-shell__group-title\">{group.title}</Heading>\n        <ul className=\"lumen-docs-shell__group-list\">\n          {group.links.map(link => (\n            <li key={link.href}>\n              <SidebarItem current={link.current === true} href={link.href} label={link.label} onClick={onNavigate} />\n            </li>\n          ))}\n        </ul>\n      </div>\n    ))}\n  </nav>\n)\n\nconst FallbackArticle = ({ description, title }: Required<Pick<DocsShellProps, 'description' | 'title'>>) => (\n  <>\n    <h1>{title}</h1>\n    <p className=\"lumen-docs-shell__lead\">{description}</p>\n    <h2 id=\"overview\">Overview</h2>\n    <p>\n      Guides explain concepts step by step, component pages document each building block, and the API reference lists\n      every option. Use the navigation to move between topics.\n    </p>\n    <h2 id=\"quick-start\">Quick start</h2>\n    <p>Install the toolkit with your package manager, then import its stylesheet once in your root layout.</p>\n    <Code\n      code={installCommand}\n      codeLabel=\"Install command\"\n      copy\n      label=\"Terminal\"\n      language=\"bash\"\n      recoveryLabel=\"Select and copy the install command\"\n      variant=\"block\"\n    />\n  </>\n)\n\n/** Documentation site frame: header, sidebar navigation, page content, outline, and footer. */\nexport const DocsShell = ({ children, description = defaultDescription, title = 'Introduction' }: DocsShellProps) => {\n  const id = useId()\n  const navigationId = `${id}-navigation`\n  const navigationTitleId = `${id}-navigation-title`\n  const sheet = useDialog()\n  const { toggleTheme } = useThemeToggle()\n\n  return (\n    <div className=\"lumen-docs-shell\">\n      <SkipLink href=\"#main-content\">Skip to main content</SkipLink>\n\n      <SiteHeader\n        actions={<ThemeToggle onClick={toggleTheme} />}\n        brand={\n          <a href=\"/\">\n            <Icon decorative name=\"book-open\" />\n            Atlas Docs\n          </a>\n        }\n      >\n        {siteLinks.map(link => (\n          <a aria-current={link.current ? 'page' : undefined} href={link.href} key={link.href}>\n            {link.label}\n          </a>\n        ))}\n      </SiteHeader>\n\n      <div className=\"lumen-docs-shell__body\">\n        <Sidebar className=\"lumen-docs-shell__sidebar\">\n          <DocsNavigation heading=\"h2\" />\n        </Sidebar>\n\n        <div className=\"lumen-docs-shell__content\">\n          <Button\n            {...sheet.triggerProps}\n            aria-controls={navigationId}\n            aria-expanded={sheet.open}\n            className=\"lumen-docs-shell__browse\"\n            variant=\"outline\"\n          >\n            <Icon decorative name=\"panel-left\" size=\"sm\" />\n            Browse documentation\n          </Button>\n\n          <main className=\"lumen-docs-shell__main\" id=\"main-content\" tabIndex={-1}>\n            <Breadcrumb\n              className=\"lumen-docs-shell__breadcrumb\"\n              items={[...breadcrumbTrail, { current: true, label: title }]}\n            />\n            <Prose className=\"lumen-docs-shell__prose\">\n              {children ?? <FallbackArticle description={description} title={title} />}\n            </Prose>\n            <PageNav className=\"lumen-docs-shell__page-nav\" next={pageLinks.next} previous={pageLinks.previous} />\n          </main>\n        </div>\n\n        <div className=\"lumen-docs-shell__toc\">\n          <h2 className=\"lumen-docs-shell__toc-title\">On this page</h2>\n          <Anchor className=\"lumen-docs-shell__toc-nav\" items={tableOfContents} />\n        </div>\n      </div>\n\n      <Sheet\n        {...sheet.dialogProps}\n        aria-labelledby={navigationTitleId}\n        className=\"lumen-docs-shell__sheet\"\n        id={navigationId}\n      >\n        <div className=\"lumen-docs-shell__sheet-header\">\n          <h2 className=\"lumen-docs-shell__sheet-title\" id={navigationTitleId}>\n            Documentation\n          </h2>\n          <Button {...sheet.closeProps} className=\"lumen-docs-shell__close\" variant=\"ghost\">\n            <Icon decorative name=\"x\" size=\"sm\" />\n            Close\n          </Button>\n        </div>\n        <DocsNavigation heading=\"h3\" onNavigate={sheet.close} />\n      </Sheet>\n\n      <SiteFooter\n        brand={\n          <>\n            <a className=\"lumen-docs-shell__footer-brand\" href=\"/\">\n              Atlas Docs\n            </a>\n            <p>Guides, references, and release notes for teams building with Atlas.</p>\n          </>\n        }\n        className=\"lumen-docs-shell__footer\"\n        legal={<p>© 2026 Atlas Docs</p>}\n      />\n    </div>\n  )\n}\n",
+        "elements": "<link rel=\"stylesheet\" href=\"./docs-shell.css\" />\n\n<script type=\"module\">\n  import { defineLumenElements } from '@santi020k/lumen-elements/define'\n\n  defineLumenElements()\n</script>\n\n<!-- Keep the sidebar and sheet navigation lists in sync, and point the outline at the current page's heading ids. -->\n<div class=\"lumen-docs-shell\">\n  <lumen-skip-link><a href=\"#main-content\">Skip to main content</a></lumen-skip-link>\n\n  <lumen-site-header>\n    <div data-slot=\"site-header-brand\">\n      <a href=\"/\"><lumen-icon decorative name=\"book-open\"></lumen-icon> Atlas Docs</a>\n    </div>\n    <a aria-current=\"page\" href=\"/docs\">Guides</a>\n    <a href=\"/docs/components\">Components</a>\n    <a href=\"/docs/api\">API</a>\n    <a href=\"/changelog\">Changelog</a>\n    <div data-slot=\"site-header-actions\">\n      <lumen-theme-toggle></lumen-theme-toggle>\n    </div>\n  </lumen-site-header>\n\n  <div class=\"lumen-docs-shell__body\">\n    <!-- A custom element host has no implicit landmark, so the sidebar declares its complementary role. -->\n    <lumen-sidebar class=\"lumen-docs-shell__sidebar\" role=\"complementary\">\n      <nav aria-label=\"Documentation\" class=\"lumen-docs-shell__navigation\">\n        <div class=\"lumen-docs-shell__group\">\n          <h2 class=\"lumen-docs-shell__group-title\">Getting started</h2>\n          <ul class=\"lumen-docs-shell__group-list\">\n            <li>\n              <lumen-sidebar-item current>\n                <a aria-current=\"page\" data-slot=\"sidebar-item-link\" href=\"/docs/introduction\">\n                  <span data-slot=\"sidebar-item-text\"><span data-slot=\"sidebar-item-label\">Introduction</span></span>\n                </a>\n              </lumen-sidebar-item>\n            </li>\n            <li>\n              <lumen-sidebar-item>\n                <a data-slot=\"sidebar-item-link\" href=\"/docs/installation\">\n                  <span data-slot=\"sidebar-item-text\"><span data-slot=\"sidebar-item-label\">Installation</span></span>\n                </a>\n              </lumen-sidebar-item>\n            </li>\n            <li>\n              <lumen-sidebar-item>\n                <a data-slot=\"sidebar-item-link\" href=\"/docs/theming\">\n                  <span data-slot=\"sidebar-item-text\"><span data-slot=\"sidebar-item-label\">Theming</span></span>\n                </a>\n              </lumen-sidebar-item>\n            </li>\n          </ul>\n        </div>\n        <div class=\"lumen-docs-shell__group\">\n          <h2 class=\"lumen-docs-shell__group-title\">Components</h2>\n          <ul class=\"lumen-docs-shell__group-list\">\n            <li>\n              <lumen-sidebar-item>\n                <a data-slot=\"sidebar-item-link\" href=\"/docs/components/button\">\n                  <span data-slot=\"sidebar-item-text\"><span data-slot=\"sidebar-item-label\">Button</span></span>\n                </a>\n              </lumen-sidebar-item>\n            </li>\n            <li>\n              <lumen-sidebar-item>\n                <a data-slot=\"sidebar-item-link\" href=\"/docs/components/dialog\">\n                  <span data-slot=\"sidebar-item-text\"><span data-slot=\"sidebar-item-label\">Dialog</span></span>\n                </a>\n              </lumen-sidebar-item>\n            </li>\n            <li>\n              <lumen-sidebar-item>\n                <a data-slot=\"sidebar-item-link\" href=\"/docs/components/table\">\n                  <span data-slot=\"sidebar-item-text\"><span data-slot=\"sidebar-item-label\">Table</span></span>\n                </a>\n              </lumen-sidebar-item>\n            </li>\n          </ul>\n        </div>\n      </nav>\n    </lumen-sidebar>\n\n    <div class=\"lumen-docs-shell__content\">\n      <lumen-button\n        aria-controls=\"docs-shell-navigation\"\n        aria-haspopup=\"dialog\"\n        class=\"lumen-docs-shell__browse\"\n        data-ui-sheet-trigger=\"docs-shell-navigation\"\n        variant=\"outline\"\n      >\n        <lumen-icon decorative name=\"panel-left\" size=\"sm\"></lumen-icon>\n        Browse documentation\n      </lumen-button>\n\n      <main class=\"lumen-docs-shell__main\" id=\"main-content\" tabindex=\"-1\">\n        <lumen-breadcrumb aria-label=\"Breadcrumb\" class=\"lumen-docs-shell__breadcrumb\" role=\"navigation\">\n          <ol>\n            <li><a href=\"/docs\">Guides</a></li>\n            <li><span>Getting started</span></li>\n            <li><span aria-current=\"page\">Introduction</span></li>\n          </ol>\n        </lumen-breadcrumb>\n\n        <lumen-prose class=\"lumen-docs-shell__prose\">\n          <!-- Page content: replace this example article with the current page. -->\n          <h1>Introduction</h1>\n          <p class=\"lumen-docs-shell__lead\">\n            Start here to learn how the Atlas Docs guides are organized and how to install the toolkit.\n          </p>\n          <h2 id=\"overview\">Overview</h2>\n          <p>\n            Guides explain concepts step by step, component pages document each building block, and the API reference\n            lists every option. Use the navigation to move between topics.\n          </p>\n          <h2 id=\"quick-start\">Quick start</h2>\n          <p>Install the toolkit with your package manager, then import its stylesheet once in your root layout.</p>\n          <lumen-code\n            code-label=\"Install command\"\n            copy\n            label=\"Terminal\"\n            recovery-label=\"Select and copy the install command\"\n            variant=\"block\"\n          >\n            <pre><code>pnpm add @atlas-docs/core</code></pre>\n          </lumen-code>\n          <!-- End of page content. -->\n        </lumen-prose>\n\n        <lumen-page-nav\n          class=\"lumen-docs-shell__page-nav\"\n          next-href=\"/docs/installation\"\n          next-title=\"Installation\"\n          previous-href=\"/docs\"\n          previous-title=\"Guides overview\"\n        ></lumen-page-nav>\n      </main>\n    </div>\n\n    <div class=\"lumen-docs-shell__toc\">\n      <h2 class=\"lumen-docs-shell__toc-title\">On this page</h2>\n      <lumen-anchor aria-label=\"On this page\" class=\"lumen-docs-shell__toc-nav\" role=\"navigation\">\n        <ol>\n          <li><a href=\"#overview\">Overview</a></li>\n          <li><a href=\"#quick-start\">Quick start</a></li>\n        </ol>\n      </lumen-anchor>\n    </div>\n  </div>\n\n  <lumen-sheet\n    aria-labelledby=\"docs-shell-navigation-title\"\n    class=\"lumen-docs-shell__sheet\"\n    hidden\n    id=\"docs-shell-navigation\"\n  >\n    <div class=\"lumen-docs-shell__sheet-header\">\n      <h2 class=\"lumen-docs-shell__sheet-title\" id=\"docs-shell-navigation-title\">Documentation</h2>\n      <lumen-button class=\"lumen-docs-shell__close\" data-ui-sheet-close variant=\"ghost\">\n        <lumen-icon decorative name=\"x\" size=\"sm\"></lumen-icon>\n        Close\n      </lumen-button>\n    </div>\n    <nav aria-label=\"Documentation\" class=\"lumen-docs-shell__navigation\">\n      <div class=\"lumen-docs-shell__group\">\n        <h3 class=\"lumen-docs-shell__group-title\">Getting started</h3>\n        <ul class=\"lumen-docs-shell__group-list\">\n          <li>\n            <lumen-sidebar-item current>\n              <a aria-current=\"page\" data-slot=\"sidebar-item-link\" href=\"/docs/introduction\">\n                <span data-slot=\"sidebar-item-text\"><span data-slot=\"sidebar-item-label\">Introduction</span></span>\n              </a>\n            </lumen-sidebar-item>\n          </li>\n          <li>\n            <lumen-sidebar-item>\n              <a data-slot=\"sidebar-item-link\" href=\"/docs/installation\">\n                <span data-slot=\"sidebar-item-text\"><span data-slot=\"sidebar-item-label\">Installation</span></span>\n              </a>\n            </lumen-sidebar-item>\n          </li>\n          <li>\n            <lumen-sidebar-item>\n              <a data-slot=\"sidebar-item-link\" href=\"/docs/theming\">\n                <span data-slot=\"sidebar-item-text\"><span data-slot=\"sidebar-item-label\">Theming</span></span>\n              </a>\n            </lumen-sidebar-item>\n          </li>\n        </ul>\n      </div>\n      <div class=\"lumen-docs-shell__group\">\n        <h3 class=\"lumen-docs-shell__group-title\">Components</h3>\n        <ul class=\"lumen-docs-shell__group-list\">\n          <li>\n            <lumen-sidebar-item>\n              <a data-slot=\"sidebar-item-link\" href=\"/docs/components/button\">\n                <span data-slot=\"sidebar-item-text\"><span data-slot=\"sidebar-item-label\">Button</span></span>\n              </a>\n            </lumen-sidebar-item>\n          </li>\n          <li>\n            <lumen-sidebar-item>\n              <a data-slot=\"sidebar-item-link\" href=\"/docs/components/dialog\">\n                <span data-slot=\"sidebar-item-text\"><span data-slot=\"sidebar-item-label\">Dialog</span></span>\n              </a>\n            </lumen-sidebar-item>\n          </li>\n          <li>\n            <lumen-sidebar-item>\n              <a data-slot=\"sidebar-item-link\" href=\"/docs/components/table\">\n                <span data-slot=\"sidebar-item-text\"><span data-slot=\"sidebar-item-label\">Table</span></span>\n              </a>\n            </lumen-sidebar-item>\n          </li>\n        </ul>\n      </div>\n    </nav>\n  </lumen-sheet>\n\n  <lumen-site-footer class=\"lumen-docs-shell__footer\">\n    <div data-slot=\"site-footer-brand\">\n      <a class=\"lumen-docs-shell__footer-brand\" href=\"/\">Atlas Docs</a>\n      <p>Guides, references, and release notes for teams building with Atlas.</p>\n    </div>\n    <div data-slot=\"site-footer-legal\"><p>© 2026 Atlas Docs</p></div>\n  </lumen-site-footer>\n</div>\n"
+      },
+      "frameworks": [
+        "astro",
+        "react",
+        "elements"
+      ],
+      "description": "A docs shell composition using Anchor, Breadcrumb, Button, Code, Icon, PageNav, Prose, Sheet, Sidebar, SidebarItem, SiteFooter, SiteHeader, SkipLink, ThemeToggle.",
       "install": {
         "astro": "lumen add docs-shell --target astro",
         "elements": "lumen add docs-shell --target elements",
@@ -95558,19 +95678,73 @@
       "name": "marketing-shell",
       "type": "recipe",
       "components": [
-        "SkipLink",
-        "NavigationMenu",
+        "BackToTop",
         "ButtonLink",
         "Card",
-        "ScrollReveal",
-        "BackToTop"
+        "CardDescription",
+        "CardHeader",
+        "CardTitle",
+        "Container",
+        "Eyebrow",
+        "Hero",
+        "Icon",
+        "Link",
+        "RevealGroup",
+        "SectionHeader",
+        "SiteFooter",
+        "SiteHeader",
+        "SkipLink"
       ],
+      "files": [
+        "docs/consumer-ui-recipes.md"
+      ],
+      "setup": {
+        "astro": {
+          "dependencies": [
+            "@santi020k/lumen-astro"
+          ],
+          "runtime": "@santi020k/lumen-astro/runtime",
+          "instructions": [
+            "Mount the public Astro runtime once in the root layout; it collapses the header menu and shows BackToTop.",
+            "Import the installed marketing-shell.css once in the application layout.",
+            "Wrap each public page in the shell and edit its header, feature and footer arrays."
+          ]
+        },
+        "react": {
+          "dependencies": [
+            "@santi020k/lumen-react"
+          ],
+          "instructions": [
+            "Import the adapter foundation, the required component styles, and marketing-shell.css once in the application.",
+            "Render page content as children of MarketingShell and edit its header, feature and footer arrays."
+          ]
+        },
+        "elements": {
+          "dependencies": [
+            "@santi020k/lumen-elements"
+          ],
+          "instructions": [
+            "Use a bundler for the installed module imports and load the adapter stylesheet.",
+            "Replace the example landing content inside main with page content and keep one shell per page."
+          ]
+        }
+      },
       "categories": [
+        "Data display",
         "Layout",
         "Navigation"
       ],
-      "examples": {},
-      "description": "A marketing shell composition using SkipLink, NavigationMenu, ButtonLink, Card, ScrollReveal, BackToTop.",
+      "examples": {
+        "astro": "---\n// Wrap each marketing page in this shell. Import marketing-shell.css once in your layout and mount\n// UIPrimitives once in the root layout so the header menu, reveal motion, and BackToTop enhance.\nimport {\n  BackToTop,\n  ButtonLink,\n  Card,\n  CardDescription,\n  CardHeader,\n  CardTitle,\n  Container,\n  Hero,\n  Icon,\n  RevealGroup,\n  SectionHeader,\n  SiteFooter,\n  SiteHeader,\n  SkipLink\n} from '@santi020k/lumen-astro'\n\ninterface MarketingLink {\n  current?: boolean\n  href: string\n  label: string\n}\n\ninterface MarketingFeature {\n  description: string\n  icon: string\n  title: string\n}\n\ninterface MarketingFooterGroup {\n  links: readonly MarketingLink[]\n  title: string\n}\n\ninterface Props {\n  /** Supporting sentence under the example hero title. */\n  description?: string\n  /** Example hero title, shown when the page passes no content. */\n  title?: string\n}\n\nconst headerLinks: readonly MarketingLink[] = [\n  { current: true, href: '/product', label: 'Product' },\n  { href: '/pricing', label: 'Pricing' },\n  { href: '/customers', label: 'Customers' },\n  { href: '/blog', label: 'Blog' }\n]\n\nconst featureCards: readonly MarketingFeature[] = [\n  {\n    description: 'Turn ideas, feedback, and requests into a roadmap the whole company can follow.',\n    icon: 'layers',\n    title: 'Plan in one place'\n  },\n  {\n    description: 'Route reviews, approvals, and updates to the right people without chasing anyone.',\n    icon: 'workflow',\n    title: 'Automate the handoffs'\n  },\n  {\n    description: 'Follow delivery health and outcomes with live reports that keep themselves current.',\n    icon: 'chart-line',\n    title: 'See progress clearly'\n  }\n]\n\nconst footerGroups: readonly MarketingFooterGroup[] = [\n  {\n    links: [\n      { href: '/features', label: 'Features' },\n      { href: '/pricing', label: 'Pricing' },\n      { href: '/integrations', label: 'Integrations' },\n      { href: '/changelog', label: 'Changelog' }\n    ],\n    title: 'Product'\n  },\n  {\n    links: [\n      { href: '/about', label: 'About' },\n      { href: '/customers', label: 'Customers' },\n      { href: '/careers', label: 'Careers' },\n      { href: '/contact', label: 'Contact' }\n    ],\n    title: 'Company'\n  },\n  {\n    links: [\n      { href: '/blog', label: 'Blog' },\n      { href: '/guides', label: 'Guides' },\n      { href: '/help', label: 'Help center' },\n      { href: '/status', label: 'Status' }\n    ],\n    title: 'Resources'\n  }\n]\n\nconst {\n  description = 'Atlas brings roadmaps, feedback, and releases into one calm workspace, so every team knows what ships next.',\n  title = 'Plan, build, and launch with your whole team'\n} = Astro.props\n\nconst copyrightYear = new Date().getFullYear()\n---\n\n<div class=\"lumen-marketing-shell\">\n  <SkipLink href=\"#main-content\">Skip to main content</SkipLink>\n\n  <SiteHeader class=\"lumen-marketing-shell__header\" menuLabel=\"Menu\" navLabel=\"Main\">\n    <a href=\"/\" slot=\"brand\">Atlas</a>\n    {headerLinks.map(link => <a aria-current={link.current ? 'page' : undefined} href={link.href}>{link.label}</a>)}\n    <ButtonLink href=\"/sign-in\" slot=\"actions\" variant=\"ghost\">Sign in</ButtonLink>\n    <ButtonLink href=\"/get-started\" slot=\"actions\">Get started</ButtonLink>\n  </SiteHeader>\n\n  <main class=\"lumen-marketing-shell__main\" id=\"main-content\" tabindex=\"-1\">\n    <slot>\n      <Container class=\"lumen-marketing-shell__hero\">\n        <Hero description={description} eyebrow=\"Built for growing teams\" layout=\"centered\" title={title}>\n          <ButtonLink href=\"/get-started\" slot=\"actions\">Get started</ButtonLink>\n          <ButtonLink href=\"#features\" slot=\"actions\" variant=\"secondary\">See how it works</ButtonLink>\n        </Hero>\n      </Container>\n\n      <Container as=\"section\" class=\"lumen-marketing-shell__section\" id=\"features\">\n        <SectionHeader\n          description=\"Replace scattered documents and status meetings with one shared view of the work.\"\n          eyebrow=\"Why Atlas\"\n          title=\"Everything your team needs to move together\"\n        />\n        <RevealGroup class=\"lumen-marketing-shell__features\">\n          {featureCards.map(feature => (\n            <Card class=\"lumen-marketing-shell__feature\">\n              <Icon class=\"lumen-marketing-shell__feature-icon\" decorative name={feature.icon} size=\"xl\" />\n              <CardHeader>\n                <CardTitle as=\"h3\">{feature.title}</CardTitle>\n                <CardDescription as=\"p\">{feature.description}</CardDescription>\n              </CardHeader>\n            </Card>\n          ))}\n        </RevealGroup>\n      </Container>\n\n      <Container as=\"section\" class=\"lumen-marketing-shell__section\">\n        <Card density=\"spacious\" variant=\"muted\">\n          <SectionHeader\n            description=\"Start free in minutes, or talk with our team about a rollout plan for your organization.\"\n            title=\"Ready to see Atlas in action?\"\n          >\n            <ButtonLink href=\"/get-started\" slot=\"actions\">Get started</ButtonLink>\n            <ButtonLink href=\"/contact\" slot=\"actions\" variant=\"secondary\">Talk to sales</ButtonLink>\n          </SectionHeader>\n        </Card>\n      </Container>\n    </slot>\n  </main>\n\n  <SiteFooter class=\"lumen-marketing-shell__footer\" navLabel=\"Footer\">\n    <strong slot=\"brand\">Atlas</strong>\n    <p slot=\"brand\">The shared workspace for teams that plan, build, and launch together.</p>\n    {footerGroups.map(group => (\n      <div data-slot=\"site-footer-group\">\n        <h2>{group.title}</h2>\n        <ul>\n          {group.links.map(link => <li><a href={link.href}>{link.label}</a></li>)}\n        </ul>\n      </div>\n    ))}\n    <p slot=\"legal\">© {copyrightYear} Atlas, Inc. All rights reserved.</p>\n  </SiteFooter>\n\n  <BackToTop class=\"lumen-marketing-shell__back-to-top\" focusTarget=\"#main-content\" revealAfter={480}>\n    <Icon decorative name=\"arrow-up\" size=\"sm\" />\n    Back to top\n  </BackToTop>\n</div>\n",
+        "react": "import {\n  BackToTop,\n  ButtonLink,\n  Card,\n  CardDescription,\n  CardHeader,\n  CardTitle,\n  Container,\n  Hero,\n  Icon,\n  type IconProps,\n  RevealGroup,\n  SectionHeader,\n  SiteFooter,\n  SiteHeader,\n  SkipLink\n} from '@santi020k/lumen-react'\nimport type { ReactNode } from 'react'\n\ninterface MarketingLink {\n  current?: boolean\n  href: string\n  label: string\n}\n\ninterface MarketingFeature {\n  description: string\n  icon: NonNullable<IconProps['name']>\n  title: string\n}\n\ninterface MarketingFooterGroup {\n  links: readonly MarketingLink[]\n  title: string\n}\n\nconst headerLinks: readonly MarketingLink[] = [\n  { current: true, href: '/product', label: 'Product' },\n  { href: '/pricing', label: 'Pricing' },\n  { href: '/customers', label: 'Customers' },\n  { href: '/blog', label: 'Blog' }\n]\n\nconst featureCards: readonly MarketingFeature[] = [\n  {\n    description: 'Turn ideas, feedback, and requests into a roadmap the whole company can follow.',\n    icon: 'layers',\n    title: 'Plan in one place'\n  },\n  {\n    description: 'Route reviews, approvals, and updates to the right people without chasing anyone.',\n    icon: 'workflow',\n    title: 'Automate the handoffs'\n  },\n  {\n    description: 'Follow delivery health and outcomes with live reports that keep themselves current.',\n    icon: 'chart-line',\n    title: 'See progress clearly'\n  }\n]\n\nconst footerGroups: readonly MarketingFooterGroup[] = [\n  {\n    links: [\n      { href: '/features', label: 'Features' },\n      { href: '/pricing', label: 'Pricing' },\n      { href: '/integrations', label: 'Integrations' },\n      { href: '/changelog', label: 'Changelog' }\n    ],\n    title: 'Product'\n  },\n  {\n    links: [\n      { href: '/about', label: 'About' },\n      { href: '/customers', label: 'Customers' },\n      { href: '/careers', label: 'Careers' },\n      { href: '/contact', label: 'Contact' }\n    ],\n    title: 'Company'\n  },\n  {\n    links: [\n      { href: '/blog', label: 'Blog' },\n      { href: '/guides', label: 'Guides' },\n      { href: '/help', label: 'Help center' },\n      { href: '/status', label: 'Status' }\n    ],\n    title: 'Resources'\n  }\n]\n\nconst defaultTitle = 'Plan, build, and launch with your whole team'\n\nconst defaultDescription =\n  'Atlas brings roadmaps, feedback, and releases into one calm workspace, so every team knows what ships next.'\n\n// Read once at module load so rendering stays pure.\nconst copyrightYear = new Date().getFullYear()\n\nexport interface MarketingShellProps {\n  /** Page content. Without it, the shell renders an example landing page. */\n  children?: ReactNode\n  /** Supporting sentence under the example hero title. */\n  description?: string\n  /** Example hero title, shown when the page passes no content. */\n  title?: string\n}\n\ninterface ExampleLandingProps {\n  description: string\n  title: string\n}\n\nconst ExampleLanding = ({ description, title }: ExampleLandingProps) => (\n  <>\n    <Container className=\"lumen-marketing-shell__hero\">\n      <Hero\n        actions={\n          <>\n            <ButtonLink href=\"/get-started\">Get started</ButtonLink>\n            <ButtonLink href=\"#features\" variant=\"secondary\">\n              See how it works\n            </ButtonLink>\n          </>\n        }\n        description={description}\n        eyebrow=\"Built for growing teams\"\n        layout=\"centered\"\n        title={title}\n      />\n    </Container>\n\n    <Container as=\"section\" className=\"lumen-marketing-shell__section\" id=\"features\">\n      <SectionHeader\n        description=\"Replace scattered documents and status meetings with one shared view of the work.\"\n        eyebrow=\"Why Atlas\"\n        title=\"Everything your team needs to move together\"\n      />\n      <RevealGroup className=\"lumen-marketing-shell__features\">\n        {featureCards.map(feature => (\n          <Card className=\"lumen-marketing-shell__feature\" key={feature.title}>\n            <Icon className=\"lumen-marketing-shell__feature-icon\" decorative name={feature.icon} size=\"xl\" />\n            <CardHeader>\n              <CardTitle as=\"h3\">{feature.title}</CardTitle>\n              <CardDescription as=\"p\">{feature.description}</CardDescription>\n            </CardHeader>\n          </Card>\n        ))}\n      </RevealGroup>\n    </Container>\n\n    <Container as=\"section\" className=\"lumen-marketing-shell__section\">\n      <Card density=\"spacious\" variant=\"muted\">\n        <SectionHeader\n          actions={\n            <>\n              <ButtonLink href=\"/get-started\">Get started</ButtonLink>\n              <ButtonLink href=\"/contact\" variant=\"secondary\">\n                Talk to sales\n              </ButtonLink>\n            </>\n          }\n          description=\"Start free in minutes, or talk with our team about a rollout plan for your organization.\"\n          title=\"Ready to see Atlas in action?\"\n        />\n      </Card>\n    </Container>\n  </>\n)\n\n/**\n * Public website frame for marketing pages. Import marketing-shell.css once in your layout. The\n * render touches no browser globals, so it works with server rendering and static export.\n */\nexport const MarketingShell = ({\n  children,\n  description = defaultDescription,\n  title = defaultTitle\n}: MarketingShellProps) => (\n  <div className=\"lumen-marketing-shell\">\n    <SkipLink href=\"#main-content\">Skip to main content</SkipLink>\n\n    <SiteHeader\n      actions={\n        <>\n          <ButtonLink href=\"/sign-in\" variant=\"ghost\">\n            Sign in\n          </ButtonLink>\n          <ButtonLink href=\"/get-started\">Get started</ButtonLink>\n        </>\n      }\n      brand={<a href=\"/\">Atlas</a>}\n      className=\"lumen-marketing-shell__header\"\n      menuLabel=\"Menu\"\n      navLabel=\"Main\"\n    >\n      {headerLinks.map(link => (\n        <a aria-current={link.current ? 'page' : undefined} href={link.href} key={link.href}>\n          {link.label}\n        </a>\n      ))}\n    </SiteHeader>\n\n    <main className=\"lumen-marketing-shell__main\" id=\"main-content\" tabIndex={-1}>\n      {children ?? <ExampleLanding description={description} title={title} />}\n    </main>\n\n    <SiteFooter\n      brand={\n        <>\n          <strong>Atlas</strong>\n          <p>The shared workspace for teams that plan, build, and launch together.</p>\n        </>\n      }\n      className=\"lumen-marketing-shell__footer\"\n      legal={<p>© {copyrightYear} Atlas, Inc. All rights reserved.</p>}\n      navLabel=\"Footer\"\n    >\n      {footerGroups.map(group => (\n        <div data-slot=\"site-footer-group\" key={group.title}>\n          <h2>{group.title}</h2>\n          <ul>\n            {group.links.map(link => (\n              <li key={link.href}>\n                <a href={link.href}>{link.label}</a>\n              </li>\n            ))}\n          </ul>\n        </div>\n      ))}\n    </SiteFooter>\n\n    <BackToTop className=\"lumen-marketing-shell__back-to-top\" focusTarget=\"#main-content\" revealAfter={480}>\n      <Icon decorative name=\"arrow-up\" size=\"sm\" />\n      Back to top\n    </BackToTop>\n  </div>\n)\n",
+        "elements": "<link rel=\"stylesheet\" href=\"./marketing-shell.css\" />\n\n<script type=\"module\">\n  import { defineLumenElements } from '@santi020k/lumen-elements/define'\n\n  defineLumenElements()\n</script>\n\n<div class=\"lumen-marketing-shell\">\n  <lumen-skip-link><a href=\"#main-content\">Skip to main content</a></lumen-skip-link>\n\n  <!-- lumen-button-link does not yet render or style an anchor, so call-to-action links use link hosts around native anchors. -->\n  <lumen-site-header class=\"lumen-marketing-shell__header\" menu-label=\"Menu\" nav-label=\"Main\">\n    <div data-slot=\"site-header-brand\"><a href=\"/\">Atlas</a></div>\n    <a aria-current=\"page\" href=\"/product\">Product</a>\n    <a href=\"/pricing\">Pricing</a>\n    <a href=\"/customers\">Customers</a>\n    <a href=\"/blog\">Blog</a>\n    <div data-slot=\"site-header-actions\">\n      <lumen-link><a href=\"/sign-in\">Sign in</a></lumen-link>\n      <lumen-link><a href=\"/get-started\">Get started</a></lumen-link>\n    </div>\n  </lumen-site-header>\n\n  <main class=\"lumen-marketing-shell__main\" id=\"main-content\" tabindex=\"-1\">\n    <!-- Page content: replace this example landing page with the sections of each page. -->\n    <lumen-container class=\"lumen-marketing-shell__hero\">\n      <lumen-hero layout=\"centered\">\n        <div data-slot=\"hero-content\">\n          <lumen-eyebrow data-slot=\"hero-eyebrow\">Built for growing teams</lumen-eyebrow>\n          <h1 data-slot=\"hero-title\">Plan, build, and launch with your whole team</h1>\n          <p data-slot=\"hero-description\">\n            Atlas brings roadmaps, feedback, and releases into one calm workspace, so every team knows what ships next.\n          </p>\n          <div data-slot=\"hero-actions\">\n            <lumen-link><a href=\"/get-started\">Get started</a></lumen-link>\n            <lumen-link><a href=\"#features\">See how it works</a></lumen-link>\n          </div>\n        </div>\n      </lumen-hero>\n    </lumen-container>\n\n    <section id=\"features\">\n      <lumen-container class=\"lumen-marketing-shell__section\">\n        <lumen-section-header>\n          <div data-slot=\"section-header-content\">\n            <lumen-eyebrow data-slot=\"section-header-eyebrow\">Why Atlas</lumen-eyebrow>\n            <h2 data-slot=\"section-header-title\">Everything your team needs to move together</h2>\n            <p data-slot=\"section-header-description\">\n              Replace scattered documents and status meetings with one shared view of the work.\n            </p>\n          </div>\n        </lumen-section-header>\n        <lumen-reveal-group class=\"lumen-marketing-shell__features\">\n          <lumen-card class=\"lumen-marketing-shell__feature\">\n            <lumen-icon class=\"lumen-marketing-shell__feature-icon\" decorative name=\"layers\" size=\"xl\"></lumen-icon>\n            <lumen-card-header>\n              <lumen-card-title aria-level=\"3\" role=\"heading\">Plan in one place</lumen-card-title>\n              <lumen-card-description>\n                Turn ideas, feedback, and requests into a roadmap the whole company can follow.\n              </lumen-card-description>\n            </lumen-card-header>\n          </lumen-card>\n          <lumen-card class=\"lumen-marketing-shell__feature\">\n            <lumen-icon class=\"lumen-marketing-shell__feature-icon\" decorative name=\"workflow\" size=\"xl\"></lumen-icon>\n            <lumen-card-header>\n              <lumen-card-title aria-level=\"3\" role=\"heading\">Automate the handoffs</lumen-card-title>\n              <lumen-card-description>\n                Route reviews, approvals, and updates to the right people without chasing anyone.\n              </lumen-card-description>\n            </lumen-card-header>\n          </lumen-card>\n          <lumen-card class=\"lumen-marketing-shell__feature\">\n            <lumen-icon class=\"lumen-marketing-shell__feature-icon\" decorative name=\"chart-line\" size=\"xl\"></lumen-icon>\n            <lumen-card-header>\n              <lumen-card-title aria-level=\"3\" role=\"heading\">See progress clearly</lumen-card-title>\n              <lumen-card-description>\n                Follow delivery health and outcomes with live reports that keep themselves current.\n              </lumen-card-description>\n            </lumen-card-header>\n          </lumen-card>\n        </lumen-reveal-group>\n      </lumen-container>\n    </section>\n\n    <section>\n      <lumen-container class=\"lumen-marketing-shell__section\">\n        <lumen-card density=\"spacious\" variant=\"muted\">\n          <lumen-section-header>\n            <div data-slot=\"section-header-content\">\n              <h2 data-slot=\"section-header-title\">Ready to see Atlas in action?</h2>\n              <p data-slot=\"section-header-description\">\n                Start free in minutes, or talk with our team about a rollout plan for your organization.\n              </p>\n            </div>\n            <div data-slot=\"section-header-actions\">\n              <lumen-link><a href=\"/get-started\">Get started</a></lumen-link>\n              <lumen-link><a href=\"/contact\">Talk to sales</a></lumen-link>\n            </div>\n          </lumen-section-header>\n        </lumen-card>\n      </lumen-container>\n    </section>\n    <!-- End of page content. -->\n  </main>\n\n  <lumen-site-footer class=\"lumen-marketing-shell__footer\" nav-label=\"Footer\">\n    <div data-slot=\"site-footer-brand\">\n      <strong>Atlas</strong>\n      <p>The shared workspace for teams that plan, build, and launch together.</p>\n    </div>\n    <div data-slot=\"site-footer-group\">\n      <h2>Product</h2>\n      <ul>\n        <li><a href=\"/features\">Features</a></li>\n        <li><a href=\"/pricing\">Pricing</a></li>\n        <li><a href=\"/integrations\">Integrations</a></li>\n        <li><a href=\"/changelog\">Changelog</a></li>\n      </ul>\n    </div>\n    <div data-slot=\"site-footer-group\">\n      <h2>Company</h2>\n      <ul>\n        <li><a href=\"/about\">About</a></li>\n        <li><a href=\"/customers\">Customers</a></li>\n        <li><a href=\"/careers\">Careers</a></li>\n        <li><a href=\"/contact\">Contact</a></li>\n      </ul>\n    </div>\n    <div data-slot=\"site-footer-group\">\n      <h2>Resources</h2>\n      <ul>\n        <li><a href=\"/blog\">Blog</a></li>\n        <li><a href=\"/guides\">Guides</a></li>\n        <li><a href=\"/help\">Help center</a></li>\n        <li><a href=\"/status\">Status</a></li>\n      </ul>\n    </div>\n    <p data-slot=\"site-footer-legal\">© 2026 Atlas, Inc. All rights reserved.</p>\n  </lumen-site-footer>\n\n  <!-- lumen-back-to-top has no button semantics of its own, so a native button child carries keyboard access. -->\n  <lumen-back-to-top class=\"lumen-marketing-shell__back-to-top\" focus-target=\"#main-content\" reveal-after=\"480\">\n    <button type=\"button\"><lumen-icon decorative name=\"arrow-up\" size=\"sm\"></lumen-icon>Back to top</button>\n  </lumen-back-to-top>\n</div>\n"
+      },
+      "frameworks": [
+        "astro",
+        "react",
+        "elements"
+      ],
+      "description": "A marketing shell composition using BackToTop, ButtonLink, Card, CardDescription, CardHeader, CardTitle, Container, Eyebrow, Hero, Icon, Link, RevealGroup, SectionHeader, SiteFooter, SiteHeader, SkipLink.",
       "install": {
         "astro": "lumen add marketing-shell --target astro",
         "elements": "lumen add marketing-shell --target elements",
@@ -95581,27 +95755,73 @@
       "name": "dashboard-shell",
       "type": "recipe",
       "components": [
-        "NavigationMenu",
-        "Sidebar",
-        "Card",
-        "Stat",
-        "StatTrend",
-        "Badge",
-        "SearchField",
-        "DateRangePicker",
+        "AppHeader",
+        "Avatar",
+        "Button",
         "Empty",
-        "Table",
-        "Chart"
+        "Icon",
+        "Illustration",
+        "PageHeader",
+        "SearchField",
+        "Sheet",
+        "Sidebar",
+        "SidebarItem",
+        "SkipLink"
       ],
+      "files": [
+        "docs/consumer-ui-recipes.md"
+      ],
+      "setup": {
+        "astro": {
+          "dependencies": [
+            "@santi020k/lumen-astro"
+          ],
+          "runtime": "@santi020k/lumen-astro/runtime",
+          "instructions": [
+            "Mount the public Astro runtime once in the root layout; it opens the navigation sheet.",
+            "Import the installed dashboard-shell.css once in the application layout.",
+            "Wrap each application view in the shell and edit its navigation array."
+          ]
+        },
+        "react": {
+          "dependencies": [
+            "@santi020k/lumen-react"
+          ],
+          "instructions": [
+            "Import the adapter foundation, the required component styles, and dashboard-shell.css once in the application.",
+            "Render each view as children of DashboardShell and edit its navigation array."
+          ]
+        },
+        "elements": {
+          "dependencies": [
+            "@santi020k/lumen-elements"
+          ],
+          "instructions": [
+            "Use a bundler for the installed module imports and load the adapter stylesheet.",
+            "Edit the navigation in both the sidebar and the sheet, then replace the example content inside main."
+          ]
+        }
+      },
       "categories": [
+        "Actions",
         "Data display",
         "Feedback",
         "Forms",
         "Layout",
-        "Navigation"
+        "Navigation",
+        "Overlays"
       ],
-      "examples": {},
-      "description": "A dashboard shell composition using NavigationMenu, Sidebar, Card, Stat, StatTrend, Badge, SearchField, DateRangePicker, Empty, Table, Chart.",
+      "examples": {
+        "astro": "---\nimport {\n  AppHeader,\n  Avatar,\n  Button,\n  Empty,\n  Icon,\n  Illustration,\n  PageHeader,\n  SearchField,\n  Sheet,\n  Sidebar,\n  SidebarItem,\n  SkipLink\n} from '@santi020k/lumen-astro'\n\ninterface NavigationItem {\n  badge?: number\n  current?: boolean\n  href: string\n  icon: string\n  label: string\n}\n\ninterface Props {\n  /** Supporting sentence under the page title. */\n  description?: string\n  /** Short context label above the page title. */\n  eyebrow?: string\n  /** Prefix for the shell's own ids. Give each shell on one page a different value. */\n  id?: string\n  /** Page title, shown in the header bar and the page header. */\n  title?: string\n}\n\n// One list feeds the sidebar and the small-screen sheet. Point each href at your own routes.\nconst navigation: readonly NavigationItem[] = [\n  { current: true, href: '#overview', icon: 'layout-dashboard', label: 'Overview' },\n  { badge: 12, href: '#projects', icon: 'folder-kanban', label: 'Projects' },\n  { href: '#reports', icon: 'chart-column', label: 'Reports' },\n  { href: '#team', icon: 'users', label: 'Team' },\n  { href: '#settings', icon: 'settings', label: 'Settings' }\n]\n\nconst account = { initials: 'RC', name: 'Riley Chen', role: 'Workspace admin' }\n\nconst {\n  description = 'Projects, reports, and team activity across your workspace.',\n  eyebrow = 'Atlas workspace',\n  id = 'dashboard-shell',\n  title = 'Overview'\n} = Astro.props\n\nconst sheetId = `${id}-navigation`\n\n// Mount UIPrimitives once in your root layout: it opens and closes the navigation sheet.\n// The header account button is a placeholder; connect it to your account menu.\n---\n\n<div class=\"lumen-dashboard-shell\" id={id}>\n  <SkipLink href=\"#main-content\">Skip to main content</SkipLink>\n\n  <Sidebar class=\"lumen-dashboard-shell__sidebar\">\n    <p class=\"lumen-dashboard-shell__brand\">\n      <span aria-hidden=\"true\" class=\"lumen-dashboard-shell__mark\">A</span>\n      Atlas\n    </p>\n    <nav aria-label=\"Workspace\" class=\"lumen-dashboard-shell__nav\">\n      {navigation.map(({ icon, ...item }) => (\n        <SidebarItem {...item}>\n          <Icon name={icon} slot=\"icon\" />\n        </SidebarItem>\n      ))}\n    </nav>\n    <div class=\"lumen-dashboard-shell__account\">\n      <Avatar aria-hidden=\"true\" fallback={account.initials} />\n      <span class=\"lumen-dashboard-shell__account-text\">\n        <strong>{account.name}</strong>\n        <small>{account.role}</small>\n      </span>\n    </div>\n  </Sidebar>\n\n  <div class=\"lumen-dashboard-shell__frame\">\n    <AppHeader class=\"lumen-dashboard-shell__header\" sticky>\n      <Button\n        aria-controls={sheetId}\n        aria-label=\"Open navigation\"\n        class=\"lumen-dashboard-shell__menu\"\n        data-ui-sheet-trigger={sheetId}\n        size=\"icon\"\n        slot=\"leading\"\n        variant=\"ghost\"\n      >\n        <Icon name=\"menu\" />\n      </Button>\n      <p>{title}</p>\n      <Fragment slot=\"actions\">\n        <SearchField aria-label=\"Search\" class=\"lumen-dashboard-shell__search\" placeholder=\"Search\" />\n        <Button aria-label=\"Account\" class=\"lumen-dashboard-shell__account-button\" size=\"icon\" variant=\"ghost\">\n          <Avatar aria-hidden=\"true\" fallback={account.initials} />\n        </Button>\n      </Fragment>\n    </AppHeader>\n\n    <main class=\"lumen-dashboard-shell__main\" id=\"main-content\" tabindex=\"-1\">\n      <PageHeader description={description} eyebrow={eyebrow} title={title}>\n        <Fragment slot=\"actions\">\n          <slot name=\"actions\">\n            <Button>\n              <Icon name=\"plus\" size=\"sm\" />\n              New project\n            </Button>\n          </slot>\n        </Fragment>\n      </PageHeader>\n      <slot>\n        <Empty class=\"lumen-dashboard-shell__empty\">\n          <Illustration size=\"sm\" variant=\"empty\" />\n          <h2>Nothing here yet</h2>\n          <p>Overview fills in as your team creates projects and shares reports.</p>\n          <Button size=\"sm\" variant=\"outline\">\n            <Icon name=\"user-plus\" size=\"sm\" />\n            Invite your team\n          </Button>\n        </Empty>\n      </slot>\n    </main>\n  </div>\n\n  <Sheet aria-label=\"Workspace navigation\" class=\"lumen-dashboard-shell__sheet\" id={sheetId}>\n    <div class=\"lumen-dashboard-shell__sheet-body\">\n      <div class=\"lumen-dashboard-shell__sheet-header\">\n        <p class=\"lumen-dashboard-shell__brand\">\n          <span aria-hidden=\"true\" class=\"lumen-dashboard-shell__mark\">A</span>\n          Atlas\n        </p>\n        <Button\n          aria-label=\"Close navigation\"\n          class=\"lumen-dashboard-shell__close\"\n          data-ui-sheet-close\n          size=\"icon\"\n          variant=\"ghost\"\n        >\n          <Icon name=\"x\" />\n        </Button>\n      </div>\n      <SearchField aria-label=\"Search\" class=\"lumen-dashboard-shell__sheet-search\" placeholder=\"Search\" />\n      <nav aria-label=\"Workspace\" class=\"lumen-dashboard-shell__nav\">\n        {navigation.map(({ icon, ...item }) => (\n          <SidebarItem {...item} data-ui-sheet-close>\n            <Icon name={icon} slot=\"icon\" />\n          </SidebarItem>\n        ))}\n      </nav>\n      <div class=\"lumen-dashboard-shell__account\">\n        <Avatar aria-hidden=\"true\" fallback={account.initials} />\n        <span class=\"lumen-dashboard-shell__account-text\">\n          <strong>{account.name}</strong>\n          <small>{account.role}</small>\n        </span>\n      </div>\n    </div>\n  </Sheet>\n</div>\n",
+        "react": "'use client'\n\nimport {\n  AppHeader,\n  Avatar,\n  Button,\n  Empty,\n  Icon,\n  Illustration,\n  PageHeader,\n  SearchField,\n  Sheet,\n  Sidebar,\n  SidebarItem,\n  SkipLink,\n  useDialog\n} from '@santi020k/lumen-react'\nimport { type ReactNode, useId } from 'react'\n\ninterface NavigationItem {\n  badge?: number\n  current?: boolean\n  href: string\n  icon: string\n  label: string\n}\n\n// One list feeds the sidebar and the small-screen sheet. Point each href at your own routes.\nconst navigation: readonly NavigationItem[] = [\n  { current: true, href: '#overview', icon: 'layout-dashboard', label: 'Overview' },\n  { badge: 12, href: '#projects', icon: 'folder-kanban', label: 'Projects' },\n  { href: '#reports', icon: 'chart-column', label: 'Reports' },\n  { href: '#team', icon: 'users', label: 'Team' },\n  { href: '#settings', icon: 'settings', label: 'Settings' }\n]\n\nconst account = { initials: 'RC', name: 'Riley Chen', role: 'Workspace admin' }\n\nexport interface DashboardShellProps {\n  /** Page actions beside the title. Defaults to a \"New project\" button. */\n  actions?: ReactNode\n  /** Page content. Without it, the shell shows an example empty state. */\n  children?: ReactNode\n  /** Supporting sentence under the page title. */\n  description?: string\n  /** Short context label above the page title. */\n  eyebrow?: string\n  /** Page title, shown in the header bar and the page header. */\n  title?: string\n}\n\nconst Brand = () => (\n  <p className=\"lumen-dashboard-shell__brand\">\n    <span aria-hidden=\"true\" className=\"lumen-dashboard-shell__mark\">\n      A\n    </span>\n    Atlas\n  </p>\n)\n\nconst AccountSummary = () => (\n  <div className=\"lumen-dashboard-shell__account\">\n    <Avatar aria-hidden=\"true\" fallback={account.initials} />\n    <span className=\"lumen-dashboard-shell__account-text\">\n      <strong>{account.name}</strong>\n      <small>{account.role}</small>\n    </span>\n  </div>\n)\n\n/** `onNavigate` closes the sheet after a link is chosen, which client-side routers need. */\nconst WorkspaceNavigation = ({ onNavigate }: { onNavigate?: () => void }) => (\n  <nav aria-label=\"Workspace\" className=\"lumen-dashboard-shell__nav\">\n    {navigation.map(({ icon, ...item }) => (\n      <SidebarItem {...item} icon={<Icon name={icon} />} key={item.href} onClick={onNavigate} />\n    ))}\n  </nav>\n)\n\nexport const DashboardShell = ({\n  actions,\n  children,\n  description = 'Projects, reports, and team activity across your workspace.',\n  eyebrow = 'Atlas workspace',\n  title = 'Overview'\n}: DashboardShellProps) => {\n  const id = useId()\n  const sheetId = `${id}-navigation`\n  const sheet = useDialog()\n\n  return (\n    <div className=\"lumen-dashboard-shell\">\n      <SkipLink href=\"#main-content\">Skip to main content</SkipLink>\n\n      <Sidebar className=\"lumen-dashboard-shell__sidebar\">\n        <Brand />\n        <WorkspaceNavigation />\n        <AccountSummary />\n      </Sidebar>\n\n      <div className=\"lumen-dashboard-shell__frame\">\n        <AppHeader\n          actions={\n            <>\n              <SearchField aria-label=\"Search\" className=\"lumen-dashboard-shell__search\" placeholder=\"Search\" />\n              {/* Connect this button to your account menu. */}\n              <Button aria-label=\"Account\" className=\"lumen-dashboard-shell__account-button\" size=\"icon\" variant=\"ghost\">\n                <Avatar aria-hidden=\"true\" fallback={account.initials} />\n              </Button>\n            </>\n          }\n          className=\"lumen-dashboard-shell__header\"\n          leading={\n            <Button\n              {...sheet.triggerProps}\n              aria-controls={sheetId}\n              aria-label=\"Open navigation\"\n              className=\"lumen-dashboard-shell__menu\"\n              size=\"icon\"\n              variant=\"ghost\"\n            >\n              <Icon name=\"menu\" />\n            </Button>\n          }\n          sticky\n        >\n          <p>{title}</p>\n        </AppHeader>\n\n        <main className=\"lumen-dashboard-shell__main\" id=\"main-content\" tabIndex={-1}>\n          <PageHeader\n            actions={\n              actions ?? (\n                <Button>\n                  <Icon name=\"plus\" size=\"sm\" />\n                  New project\n                </Button>\n              )\n            }\n            description={description}\n            eyebrow={eyebrow}\n            title={title}\n          />\n          {children ?? (\n            <Empty className=\"lumen-dashboard-shell__empty\">\n              <Illustration size=\"sm\" variant=\"empty\" />\n              <h2>Nothing here yet</h2>\n              <p>Overview fills in as your team creates projects and shares reports.</p>\n              <Button size=\"sm\" variant=\"outline\">\n                <Icon name=\"user-plus\" size=\"sm\" />\n                Invite your team\n              </Button>\n            </Empty>\n          )}\n        </main>\n      </div>\n\n      <Sheet\n        {...sheet.dialogProps}\n        aria-label=\"Workspace navigation\"\n        className=\"lumen-dashboard-shell__sheet\"\n        id={sheetId}\n      >\n        <div className=\"lumen-dashboard-shell__sheet-body\">\n          <div className=\"lumen-dashboard-shell__sheet-header\">\n            <Brand />\n            <Button\n              {...sheet.closeProps}\n              aria-label=\"Close navigation\"\n              className=\"lumen-dashboard-shell__close\"\n              size=\"icon\"\n              variant=\"ghost\"\n            >\n              <Icon name=\"x\" />\n            </Button>\n          </div>\n          <SearchField aria-label=\"Search\" className=\"lumen-dashboard-shell__sheet-search\" placeholder=\"Search\" />\n          <WorkspaceNavigation onNavigate={sheet.close} />\n          <AccountSummary />\n        </div>\n      </Sheet>\n    </div>\n  )\n}\n",
+        "elements": "<link rel=\"stylesheet\" href=\"./dashboard-shell.css\" />\n\n<script type=\"module\">\n  import { defineLumenElements } from '@santi020k/lumen-elements/define'\n\n  defineLumenElements()\n</script>\n\n<!--\n  Atlas dashboard shell. Edit the navigation in both the sidebar and the sheet, point each href at\n  your routes, and replace the example empty state inside <main> with your page content.\n  The header account button is a placeholder; connect it to your account menu.\n-->\n<div class=\"lumen-dashboard-shell\">\n  <lumen-skip-link><a href=\"#main-content\">Skip to main content</a></lumen-skip-link>\n\n  <lumen-sidebar class=\"lumen-dashboard-shell__sidebar\" role=\"complementary\">\n    <p class=\"lumen-dashboard-shell__brand\"><span aria-hidden=\"true\" class=\"lumen-dashboard-shell__mark\">A</span>Atlas</p>\n    <nav aria-label=\"Workspace\" class=\"lumen-dashboard-shell__nav\">\n      <lumen-sidebar-item current>\n        <a aria-current=\"page\" data-slot=\"sidebar-item-link\" href=\"#overview\">\n          <span aria-hidden=\"true\" data-slot=\"sidebar-item-icon\"><lumen-icon decorative name=\"layout-dashboard\"></lumen-icon></span>\n          <span data-slot=\"sidebar-item-text\"><span data-slot=\"sidebar-item-label\">Overview</span></span>\n        </a>\n      </lumen-sidebar-item>\n      <lumen-sidebar-item>\n        <a data-slot=\"sidebar-item-link\" href=\"#projects\">\n          <span aria-hidden=\"true\" data-slot=\"sidebar-item-icon\"><lumen-icon decorative name=\"folder-kanban\"></lumen-icon></span>\n          <span data-slot=\"sidebar-item-text\"><span data-slot=\"sidebar-item-label\">Projects</span></span>\n          <span data-slot=\"sidebar-item-badge\"><span class=\"ui-sr-only\"> (</span>12<span class=\"ui-sr-only\">)</span></span>\n        </a>\n      </lumen-sidebar-item>\n      <lumen-sidebar-item>\n        <a data-slot=\"sidebar-item-link\" href=\"#reports\">\n          <span aria-hidden=\"true\" data-slot=\"sidebar-item-icon\"><lumen-icon decorative name=\"chart-column\"></lumen-icon></span>\n          <span data-slot=\"sidebar-item-text\"><span data-slot=\"sidebar-item-label\">Reports</span></span>\n        </a>\n      </lumen-sidebar-item>\n      <lumen-sidebar-item>\n        <a data-slot=\"sidebar-item-link\" href=\"#team\">\n          <span aria-hidden=\"true\" data-slot=\"sidebar-item-icon\"><lumen-icon decorative name=\"users\"></lumen-icon></span>\n          <span data-slot=\"sidebar-item-text\"><span data-slot=\"sidebar-item-label\">Team</span></span>\n        </a>\n      </lumen-sidebar-item>\n      <lumen-sidebar-item>\n        <a data-slot=\"sidebar-item-link\" href=\"#settings\">\n          <span aria-hidden=\"true\" data-slot=\"sidebar-item-icon\"><lumen-icon decorative name=\"settings\"></lumen-icon></span>\n          <span data-slot=\"sidebar-item-text\"><span data-slot=\"sidebar-item-label\">Settings</span></span>\n        </a>\n      </lumen-sidebar-item>\n    </nav>\n    <div class=\"lumen-dashboard-shell__account\">\n      <lumen-avatar aria-hidden=\"true\">RC</lumen-avatar>\n      <span class=\"lumen-dashboard-shell__account-text\"><strong>Riley Chen</strong><small>Workspace admin</small></span>\n    </div>\n  </lumen-sidebar>\n\n  <div class=\"lumen-dashboard-shell__frame\">\n    <lumen-app-header class=\"lumen-dashboard-shell__header\" sticky>\n      <div data-slot=\"app-header-leading\">\n        <lumen-button\n          aria-controls=\"dashboard-shell-navigation\"\n          aria-haspopup=\"dialog\"\n          aria-label=\"Open navigation\"\n          class=\"lumen-dashboard-shell__menu\"\n          data-ui-sheet-trigger=\"dashboard-shell-navigation\"\n          size=\"icon\"\n          variant=\"ghost\"\n        ><lumen-icon decorative name=\"menu\"></lumen-icon></lumen-button>\n      </div>\n      <p>Overview</p>\n      <div data-slot=\"app-header-actions\">\n        <lumen-search-field aria-label=\"Search\" class=\"lumen-dashboard-shell__search\" placeholder=\"Search\"></lumen-search-field>\n        <lumen-button aria-label=\"Account\" class=\"lumen-dashboard-shell__account-button\" size=\"icon\" variant=\"ghost\">\n          <lumen-avatar aria-hidden=\"true\">RC</lumen-avatar>\n        </lumen-button>\n      </div>\n    </lumen-app-header>\n\n    <main class=\"lumen-dashboard-shell__main\" id=\"main-content\" tabindex=\"-1\">\n      <lumen-page-header\n        description=\"Projects, reports, and team activity across your workspace.\"\n        eyebrow=\"Atlas workspace\"\n        heading=\"Overview\"\n      >\n        <div data-slot=\"page-header-actions\">\n          <lumen-button><lumen-icon decorative name=\"plus\" size=\"sm\"></lumen-icon> New project</lumen-button>\n        </div>\n      </lumen-page-header>\n\n      <!-- Page content: replace this example empty state. -->\n      <lumen-empty class=\"lumen-dashboard-shell__empty\">\n        <lumen-illustration size=\"sm\" variant=\"empty\"></lumen-illustration>\n        <h2>Nothing here yet</h2>\n        <p>Overview fills in as your team creates projects and shares reports.</p>\n        <lumen-button size=\"sm\" variant=\"outline\"><lumen-icon decorative name=\"user-plus\" size=\"sm\"></lumen-icon> Invite your team</lumen-button>\n      </lumen-empty>\n    </main>\n  </div>\n\n  <!-- Light-DOM sheet: the host is the panel. `hidden` keeps it closed until the elements register. -->\n  <lumen-sheet aria-label=\"Workspace navigation\" class=\"lumen-dashboard-shell__sheet\" hidden id=\"dashboard-shell-navigation\">\n    <div class=\"lumen-dashboard-shell__sheet-body\">\n      <div class=\"lumen-dashboard-shell__sheet-header\">\n        <p class=\"lumen-dashboard-shell__brand\"><span aria-hidden=\"true\" class=\"lumen-dashboard-shell__mark\">A</span>Atlas</p>\n        <lumen-button aria-label=\"Close navigation\" class=\"lumen-dashboard-shell__close\" data-ui-sheet-close size=\"icon\" variant=\"ghost\">\n          <lumen-icon decorative name=\"x\"></lumen-icon>\n        </lumen-button>\n      </div>\n      <lumen-search-field aria-label=\"Search\" class=\"lumen-dashboard-shell__sheet-search\" placeholder=\"Search\"></lumen-search-field>\n      <!-- data-ui-sheet-close on each link closes the sheet as the link is followed. -->\n      <nav aria-label=\"Workspace\" class=\"lumen-dashboard-shell__nav\">\n        <lumen-sidebar-item current>\n          <a aria-current=\"page\" data-slot=\"sidebar-item-link\" data-ui-sheet-close href=\"#overview\">\n            <span aria-hidden=\"true\" data-slot=\"sidebar-item-icon\"><lumen-icon decorative name=\"layout-dashboard\"></lumen-icon></span>\n            <span data-slot=\"sidebar-item-text\"><span data-slot=\"sidebar-item-label\">Overview</span></span>\n          </a>\n        </lumen-sidebar-item>\n        <lumen-sidebar-item>\n          <a data-slot=\"sidebar-item-link\" data-ui-sheet-close href=\"#projects\">\n            <span aria-hidden=\"true\" data-slot=\"sidebar-item-icon\"><lumen-icon decorative name=\"folder-kanban\"></lumen-icon></span>\n            <span data-slot=\"sidebar-item-text\"><span data-slot=\"sidebar-item-label\">Projects</span></span>\n            <span data-slot=\"sidebar-item-badge\"><span class=\"ui-sr-only\"> (</span>12<span class=\"ui-sr-only\">)</span></span>\n          </a>\n        </lumen-sidebar-item>\n        <lumen-sidebar-item>\n          <a data-slot=\"sidebar-item-link\" data-ui-sheet-close href=\"#reports\">\n            <span aria-hidden=\"true\" data-slot=\"sidebar-item-icon\"><lumen-icon decorative name=\"chart-column\"></lumen-icon></span>\n            <span data-slot=\"sidebar-item-text\"><span data-slot=\"sidebar-item-label\">Reports</span></span>\n          </a>\n        </lumen-sidebar-item>\n        <lumen-sidebar-item>\n          <a data-slot=\"sidebar-item-link\" data-ui-sheet-close href=\"#team\">\n            <span aria-hidden=\"true\" data-slot=\"sidebar-item-icon\"><lumen-icon decorative name=\"users\"></lumen-icon></span>\n            <span data-slot=\"sidebar-item-text\"><span data-slot=\"sidebar-item-label\">Team</span></span>\n          </a>\n        </lumen-sidebar-item>\n        <lumen-sidebar-item>\n          <a data-slot=\"sidebar-item-link\" data-ui-sheet-close href=\"#settings\">\n            <span aria-hidden=\"true\" data-slot=\"sidebar-item-icon\"><lumen-icon decorative name=\"settings\"></lumen-icon></span>\n            <span data-slot=\"sidebar-item-text\"><span data-slot=\"sidebar-item-label\">Settings</span></span>\n          </a>\n        </lumen-sidebar-item>\n      </nav>\n      <div class=\"lumen-dashboard-shell__account\">\n        <lumen-avatar aria-hidden=\"true\">RC</lumen-avatar>\n        <span class=\"lumen-dashboard-shell__account-text\"><strong>Riley Chen</strong><small>Workspace admin</small></span>\n      </div>\n    </div>\n  </lumen-sheet>\n</div>\n"
+      },
+      "frameworks": [
+        "astro",
+        "react",
+        "elements"
+      ],
+      "description": "A dashboard shell composition using AppHeader, Avatar, Button, Empty, Icon, Illustration, PageHeader, SearchField, Sheet, Sidebar, SidebarItem, SkipLink.",
       "install": {
         "astro": "lumen add dashboard-shell --target astro",
         "elements": "lumen add dashboard-shell --target elements",

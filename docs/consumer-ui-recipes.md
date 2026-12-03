@@ -712,5 +712,36 @@ breakpoint hides an open mobile control, focus moves to the visible home link. E
 CSS and media query together when changing that breakpoint. Disconnecting the custom element
 removes its listeners during Astro navigation.
 
-Compose this header into the existing marketing-shell or docs-shell with the application's brand,
+Compose this header into the marketing or docs shell below with the application's brand,
 search, language and theme controls. Desktop links retain ordinary browser keyboard navigation.
+
+## Application shells
+
+Shells are editable frames that wrap your own pages. Install one with
+`lumen add dashboard-shell|docs-shell|marketing-shell --target astro|react|elements`. Each install
+writes the frame and a stylesheet scoped to `.lumen-<shell>`. Import that stylesheet once in the
+application layout, next to the adapter foundation. Pass page content as the Astro default slot or
+React `children`; the Elements starter marks its content region with a comment. Without content,
+each shell renders a short example so the frame is visible right after installation.
+
+In Astro and React, navigation, table-of-contents, feature and footer entries are typed arrays at
+the top of each file; the Elements starters write the same entries as static markup. Every shell
+starts with a `SkipLink` to `#main-content`, labels each navigation landmark, and marks the current
+page with `aria-current="page"`. Update the current entry per route. Astro shells need the
+`UIPrimitives` runtime mounted once in the root layout to open sheets, collapse the header menu,
+and show `BackToTop`.
+
+- `dashboard-shell`: a sticky `AppHeader` with search and account, a `Sidebar` of `SidebarItem`
+  links, a `PageHeader`, and an `Empty` example. Below 64rem the sidebar hides and **Open
+  navigation** opens the same links in a `Sheet`.
+- `docs-shell`: a `SiteHeader` with `ThemeToggle`, grouped sidebar navigation, `Breadcrumb`,
+  `Prose`, `PageNav`, and an "On this page" outline from 80rem. Below 64rem **Browse
+  documentation** opens the navigation in a `Sheet`.
+- `marketing-shell`: a `SiteHeader` that collapses its links behind its own menu, an example `Hero`
+  and feature cards, a `SiteFooter`, and `BackToTop`. In Elements the calls to action render as
+  links, because `lumen-button-link` has no button variants yet.
+
+The React shells render on the server; only the navigation sheet state runs on the client. Keep the
+breakpoints in the stylesheet and the menu trigger's visibility in step when you change them. Use
+the [complete product recipes](../packages/lumen/README.md) when you want finished pages rather
+than a frame.
