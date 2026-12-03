@@ -12,7 +12,7 @@ use super::frame::{
 };
 use super::geometry::{
     BarGeometryOptions, COMPACT_AXIS_LABEL_SIZE, LineChartScale, LineGeometryOptions, bar_geometry,
-    line_geometry,
+    chart_size, line_geometry,
 };
 use super::model::{
     ChartBounds, ChartDatum, ChartLabels, ChartSeries, ChartTone, ChartX, format_with, summarize,
@@ -70,6 +70,10 @@ impl ComboChartSeries {
 /// Props for [`ComboChart`].
 #[derive(Props, Clone, PartialEq)]
 pub struct ComboChartProps {
+    /// SVG coordinate width, at least 240 (default 640).
+    pub width: Option<f64>,
+    /// SVG coordinate height, at least 240 (default 320).
+    pub height: Option<f64>,
     /// The series and their marks. Every series shares one value scale that includes zero.
     #[props(default)]
     pub series: Vec<ComboChartSeries>,
@@ -150,7 +154,9 @@ struct LineView {
 pub fn ComboChart(props: ComboChartProps) -> Element {
     let labels = props.labels.clone().unwrap_or_default();
     let format_value = props.format_value.as_ref();
-    let (width, height, padding) = (640.0, 320.0, 44.0);
+    let width = chart_size(props.width, 640.0);
+    let height = chart_size(props.height, 320.0);
+    let padding = 44.0;
     let on_activate = props.on_datum_activate;
     let plain: Vec<ChartSeries> = props
         .series
@@ -411,6 +417,10 @@ pub fn ComboChart(props: ComboChartProps) -> Element {
     let left = js_number(plot_left);
     let right = js_number(plot_right);
     let label_x = js_number(plot_left - 8.0);
+    let view_box = format!("0 0 {} {}", js_number(width), js_number(height));
+    let viewbox_width = js_number(width);
+
+    let axis_y = js_number(height - 12.0);
     let body = rsx! {
         if props.show_legend && has_data {
             {chart_legend(&labels.chart_legend, &plain)}
@@ -424,7 +434,7 @@ pub fn ComboChart(props: ComboChartProps) -> Element {
             role: "region",
             tabindex: "0",
             hidden: !has_data,
-            svg { "aria-hidden": "true", "style": "--ui-chart-viewbox-width: 640", "viewBox": "0 0 640 320",
+            svg { "aria-hidden": "true", "style": "--ui-chart-viewbox-width: {viewbox_width}", "viewBox": "{view_box}",
                 g { class: "ui-chart__grid",
                     for (key, y, text) in grid {
                         g { key: "{key}",
@@ -435,7 +445,7 @@ pub fn ComboChart(props: ComboChartProps) -> Element {
                 }
                 g { class: "ui-chart__axis-labels",
                     for (key, anchor, x, label) in axis_ticks {
-                        text { key: "{key}", x: "{x}", y: "308", "text-anchor": anchor, "{label}" }
+                        text { key: "{key}", x: "{x}", y: "{axis_y}", "text-anchor": anchor, "{label}" }
                     }
                 }
                 g { class: "ui-bar-chart__marks",

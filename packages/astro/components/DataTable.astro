@@ -4,7 +4,7 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/data-table.css'
 
-import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+import { resolveLumenAstroProps, resolveLumenTableNumeric } from '@santi020k/lumen-core'
 
 import { createLumenAstroRenderId } from '../internal/render-id'
 
@@ -27,6 +27,8 @@ interface DataTableColumn {
   header?: string
   key: string
   label?: string
+  /** End-aligned tabular figures, independent of sorting. */
+  numeric?: boolean
   sort?: 'number' | 'string'
   sortable?: boolean
 }
@@ -154,6 +156,7 @@ const records = rows.map((row, rowIndex) => {
           <tr role="row">
             {columns.map(column => (
               <th
+                data-numeric={String(resolveLumenTableNumeric(column.numeric, column.sort))}
                 data-ui-datatable-sort-key={column.key}
                 data-ui-datatable-sort-type={column.sort}
                 data-ui-datatable-sortable={column.sortable ? 'true' : undefined}
@@ -169,7 +172,7 @@ const records = rows.map((row, rowIndex) => {
             <Fragment>
               <tr role="row" data-ui-datatable-row data-value={record.value} data-ui-datatable-row-label={record.label} data-expanded={record.open ? 'true' : undefined}>
                 {columns.map((column, columnIndex) => (
-                  <td role="cell" data-sort-value={getSortValue(record.row[column.key])}>
+                  <td role="cell" data-numeric={String(resolveLumenTableNumeric(column.numeric, column.sort))} data-sort-value={getSortValue(record.row[column.key])}>
                     {layout === 'records' && <span class="ui-table__label" aria-hidden="true">{columnTitle(column)}</span>}
                     <div class="ui-table__value">
                       {columnIndex === 0 && record.details !== '' && (

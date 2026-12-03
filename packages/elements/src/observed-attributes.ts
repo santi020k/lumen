@@ -55,6 +55,8 @@ export const observedAttributeNames = [
   'autocomplete',
   'border-position',
   'caption',
+  'height',
+  'width',
   'x-scale',
   'x-min',
   'x-max',

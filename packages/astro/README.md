@@ -488,6 +488,12 @@ sync with the accessible label; free-form default children remain the idle prese
 
 ## Data visualization
 
+`BarChart` and `LineChart` share a 640 × 240 SVG coordinate frame. Both accept `width` and
+`height`; `RangeChart` and `ComboChart` accept the same options and retain their 640 × 320 default.
+Finite dimensions below 240 clamp to 240; missing or non-finite values use the family default.
+These values set the plot aspect ratio, while CSS keeps it responsive. Give neighboring plots
+matching dimensions and matching heading/legend content to align their frames.
+
 The web visualization milestone adds `WaterfallChart` for signed changes and explicit totals, and
 `Histogram` for precomputed numeric bins (`frequency="density"` for unequal widths). Line charts
 support explicit continuous axes, annotations, optional keyboard/pointer/touch inspection, and
@@ -1348,3 +1354,25 @@ The new v6 APIs and behavior remain available: Classic is an appearance, not a v
 
 Status colors use the v6 accessible values, so status text meets AA contrast on Classic
 surfaces.
+
+## Dashboard composition
+
+`SectionHeader size="sm"` fits headings inside cards; `size="md"` keeps the default section
+scale. Choose `headingLevel` for the document outline independently of visual size.
+
+Set `numeric: true` on a `DataTable` column to end-align its header and cells and use tabular
+figures without enabling sorting. When omitted, numeric presentation follows `sort: 'number'`;
+`numeric: false` explicitly opts out without changing the comparison or sort controls.
+
+The native child contract of `Table` also supports `data-numeric="true"` on matching `th` and
+`td` elements. Use semantic table children, keep `scope="col"` on column headers, and apply the
+marker to each numeric cell. Alignment follows the writing direction, including RTL. The compact
+records layout retains its start-aligned labels and values.
+
+```astro
+<SectionHeader title="Revenue" headingLevel={3} size="sm" />
+<DataTable
+  columns={[{ key: 'amount', header: 'Amount', numeric: true }]}
+  rows={[{ id: 'invoice-1', amount: 'COP 24,000' }]}
+/>
+```

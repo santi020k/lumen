@@ -75,6 +75,17 @@ describe('SectionHeader', () => {
     )
   })
 
+  it('sizes card titles independently from their semantic heading level', () => {
+    const markup = renderToStaticMarkup(<SectionHeader headingLevel={4} size="sm" title="Revenue" />)
+
+    expect(markup).toContain('class="ui-section-header ui-section-header--sm"')
+    expect(markup).toContain('<h4 ')
+    expect(markup).not.toContain('size=')
+    expect(renderToStaticMarkup(<SectionHeader headingLevel={4} size="md" title="Revenue" />)).not.toContain(
+      'ui-section-header--sm'
+    )
+  })
+
   it('reads the count as part of the heading in parentheses', () => {
     const markup = renderToStaticMarkup(<SectionHeader count={12} headingLevel={3} title="Members" />)
 

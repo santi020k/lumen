@@ -1,6 +1,6 @@
 'use client'
 
-import { composeClassName } from '@santi020k/lumen-core'
+import { composeClassName, resolveLumenTableNumeric } from '@santi020k/lumen-core'
 import { type ComponentPropsWithoutRef, type ReactNode, useId, useMemo, useState } from 'react'
 
 import { Button, Checkbox, Field, Icon, Label, type LumenGlassProp, NativeSelect } from './components.js'
@@ -30,6 +30,8 @@ export interface DataTableColumn {
   header?: string
   key: string
   label?: string
+  /** End-aligned tabular figures; defaults to sort === number and can be explicitly disabled. */
+  numeric?: boolean
   sort?: 'number' | 'string'
   sortable?: boolean
   /** Rich display content does not change the underlying sortable value. */
@@ -74,7 +76,7 @@ const isColumn = (value: unknown): value is DataTableColumn =>
   typeof value.key === 'string' &&
   value.key.length > 0 &&
   [value.header, value.label].every(optionalString) &&
-  [value.sortable, value.wide].every(optionalBoolean) &&
+  [value.numeric, value.sortable, value.wide].every(optionalBoolean) &&
   (value.sort === undefined || value.sort === 'number' || value.sort === 'string') &&
   (value.render === undefined || typeof value.render === 'function')
 
@@ -294,6 +296,7 @@ const renderCell = (
   return (
     <td
       className={column.wide ? 'ui-table__cell--wide' : undefined}
+      data-numeric={String(resolveLumenTableNumeric(column.numeric, column.sort))}
       data-sort-value={sortValue(row[column.key])}
       key={column.key}
       // biome-ignore lint/a11y/noRedundantRoles: the records layout changes table display, which drops native table semantics.
@@ -478,6 +481,7 @@ const renderHeader = (column: DataTableColumn, options: DataTableHeaderOptions) 
   return (
     <th
       aria-sort={ariaSort}
+      data-numeric={String(resolveLumenTableNumeric(column.numeric, column.sort))}
       data-ui-datatable-sort-bound="true"
       data-ui-datatable-sort-direction={active?.direction}
       data-ui-datatable-sort-priority={priority}

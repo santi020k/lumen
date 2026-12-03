@@ -20,8 +20,10 @@ import {
   hasLumenChartData,
   type LumenChartDatum,
   type LumenChartLabels,
+  type LumenChartSizeOptions,
   type LumenComboSeries,
   resolveLumenChartLabels,
+  resolveLumenChartSize,
   resolveLumenChartTone,
   scaleLumenChartValue
 } from '@santi020k/lumen-core'
@@ -31,7 +33,7 @@ import { createChartDatumAction } from '../runtime/chart-actions'
 import Chart from './Chart.astro'
 import ChartDatumActions from './ChartDatumActions.astro'
 
-interface Props extends HTMLAttributes<'figure'> {
+interface Props extends HTMLAttributes<'figure'>, LumenChartSizeOptions {
   caption?: string
   class?: string | null
   className?: string
@@ -54,6 +56,8 @@ const {
   drilldown = false,
   formatValue = String,
   heading,
+  height: requestedHeight,
+  width: requestedWidth,
   labels,
   series,
   showLegend = true,
@@ -63,8 +67,7 @@ const {
 } = Astro.props
 const resolvedLabels = resolveLumenChartLabels(labels)
 const summary = summaryProp ?? formatLumenChartSummary(series, formatValue, resolvedLabels)
-const width = 640
-const height = 320
+const { width, height } = resolveLumenChartSize({ width: requestedWidth, height: requestedHeight }, { height: 320 })
 const padding = 44
 const categories = getLumenChartCategories(series)
 

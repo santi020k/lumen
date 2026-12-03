@@ -47,6 +47,7 @@ import {
   type LumenChartOrientation,
   type LumenChartPlotFrame,
   type LumenChartSeries,
+  type LumenChartSizeOptions,
   type LumenChartTone,
   type LumenCodeToken,
   type LumenComboSeries,
@@ -83,6 +84,7 @@ import {
   resolveLumenDateLabels as resolveDateControlLabels,
   resolveLumenBreadcrumbItems,
   resolveLumenChartLabels,
+  resolveLumenChartSize,
   resolveLumenChartTone,
   resolveLumenPhoneNumber,
   scaleLumenChartValue,
@@ -931,7 +933,7 @@ export const Sparkline = ({
   )
 }
 
-export interface BarChartProps extends Omit<ChartProps, 'children'> {
+export interface BarChartProps extends Omit<ChartProps, 'children'>, LumenChartSizeOptions {
   onDatumActivate?: (detail: LumenChartDatumActivationDetail) => void
   categoryWidth?: number
   emptyLabel?: ReactNode
@@ -946,6 +948,8 @@ export interface BarChartProps extends Omit<ChartProps, 'children'> {
 }
 
 export const BarChart = ({
+  height: requestedHeight,
+  width: requestedWidth,
   categoryWidth,
   className,
   onDatumActivate,
@@ -974,8 +978,7 @@ export const BarChart = ({
   )
 
   const geometry = createLumenBarGeometry(alignedSeries, {
-    width: 480,
-    height: 240,
+    ...resolveLumenChartSize({ width: requestedWidth, height: requestedHeight }),
     categoryWidth: categoryWidth ?? 160,
     ...(formatCategory === undefined ? {} : { formatCategory }),
     ...(formatValueProp ? { formatValue: formatValueProp } : {}),
@@ -2000,7 +2003,7 @@ export const Heatmap = ({
   )
 }
 
-export interface RangeChartProps extends Omit<ChartProps, 'children'> {
+export interface RangeChartProps extends Omit<ChartProps, 'children'>, LumenChartSizeOptions {
   onDatumActivate?: (detail: LumenChartDatumActivationDetail) => void
   data?: readonly LumenRangeDatum[]
   formatValue?: (value: number) => string
@@ -2010,6 +2013,8 @@ export interface RangeChartProps extends Omit<ChartProps, 'children'> {
 }
 
 export const RangeChart = ({
+  height: requestedHeight,
+  width: requestedWidth,
   className,
   onDatumActivate,
   data = emptyRangeData,
@@ -2022,8 +2027,7 @@ export const RangeChart = ({
 }: RangeChartProps) => {
   const formatValue = formatValueProp ?? String
   const resolvedLabels = resolveLumenChartLabels(labels)
-  const width = 640
-  const height = 320
+  const { width, height } = resolveLumenChartSize({ width: requestedWidth, height: requestedHeight }, { height: 320 })
   const padding = 44
   const geometry = createLumenRangeGeometry(data, { height, padding, paddingRight: 24, paddingTop: 16, width })
   const { plot, ticks } = geometry
@@ -2164,7 +2168,7 @@ export const RangeChart = ({
   )
 }
 
-export interface ComboChartProps extends Omit<ChartProps, 'children'> {
+export interface ComboChartProps extends Omit<ChartProps, 'children'>, LumenChartSizeOptions {
   onDatumActivate?: (detail: LumenChartDatumActivationDetail) => void
   formatValue?: (value: number) => string
   labels?: Partial<LumenChartLabels>
@@ -2174,6 +2178,8 @@ export interface ComboChartProps extends Omit<ChartProps, 'children'> {
 }
 
 export const ComboChart = ({
+  height: requestedHeight,
+  width: requestedWidth,
   className,
   onDatumActivate,
   formatValue: formatValueProp,
@@ -2186,8 +2192,7 @@ export const ComboChart = ({
 }: ComboChartProps) => {
   const formatValue = formatValueProp ?? String
   const resolvedLabels = resolveLumenChartLabels(labels)
-  const width = 640
-  const height = 320
+  const { width, height } = resolveLumenChartSize({ width: requestedWidth, height: requestedHeight }, { height: 320 })
   const padding = 44
   const categories = getLumenChartCategories(series)
 

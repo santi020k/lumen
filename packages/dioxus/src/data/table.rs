@@ -41,6 +41,8 @@ pub struct TableProps {
 ///
 /// Compose it with native table elements; in records layout give each `td` a
 /// `span { class: "ui-table__label", aria_hidden: "true" }` with its column name.
+/// Mark matching numeric `th` and `td` children with `"data-numeric": "true"` for
+/// logical end alignment and tabular figures without sorting.
 #[component]
 pub fn Table(props: TableProps) -> Element {
     let glass = props.glass.class("ui-table-wrap");

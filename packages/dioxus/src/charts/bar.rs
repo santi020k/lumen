@@ -8,7 +8,9 @@ use super::frame::{
     ChartFrame, ChartPresentation, activate_on_click, chart_data_table, chart_legend,
     datum_actions, detail_label, render_frame, serialized,
 };
-use super::geometry::{BarChartLayout, BarChartOrientation, BarGeometryOptions, bar_geometry};
+use super::geometry::{
+    BarChartLayout, BarChartOrientation, BarGeometryOptions, bar_geometry, chart_size,
+};
 use super::model::{ChartDatum, ChartLabels, ChartSeries, ChartX, format_with, summarize};
 use super::scale::{
     CategoryTick, CategoryTickOptions, align_series, category_ticks, chart_categories,
@@ -19,6 +21,10 @@ use crate::class::{Glass, compose};
 /// Props for [`BarChart`].
 #[derive(Props, Clone, PartialEq)]
 pub struct BarChartProps {
+    /// SVG coordinate width, at least 240 (default 640).
+    pub width: Option<f64>,
+    /// SVG coordinate height, at least 240 (default 240).
+    pub height: Option<f64>,
     /// The series to compare. Categories come from every series' x values, in first-seen order.
     #[props(default)]
     pub series: Vec<ChartSeries>,
@@ -120,10 +126,10 @@ pub fn BarChart(props: BarChartProps) -> Element {
             domain: None,
             format_category,
             format_value,
-            height: 240.0,
+            height: chart_size(props.height, 240.0),
             layout: props.layout,
             orientation: props.orientation,
-            width: 480.0,
+            width: chart_size(props.width, 640.0),
         },
     );
     let has_data = has_chart_data(&aligned);

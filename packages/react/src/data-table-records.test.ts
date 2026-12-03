@@ -448,3 +448,38 @@ test('detail identifiers safely encode lone Unicode surrogates without collision
     expect(ids).toContain(button.getAttribute('aria-controls'))
   }
 })
+
+test('numeric presentation is independent of sorting and survives selection and details columns', async () => {
+  await render({
+    columns: [
+      { key: 'name', header: 'Client' },
+      { key: 'count', header: 'Amount', numeric: true }
+    ],
+    selectable: true
+  })
+
+  const amountHeader = element('th:last-child')
+  const amountCell = element('[data-value="beta"] td:last-child')
+
+  expect(amountHeader.dataset.numeric).toBe('true')
+  expect(amountHeader.querySelector('button')).toBeNull()
+  expect(amountCell.dataset.numeric).toBe('true')
+  expect(amountCell.querySelector('.ui-table__label')?.textContent).toBe('Amount')
+  expect(element('[data-value="beta"] td:first-child').dataset.numeric).toBeUndefined()
+  expect(amountCell.getAttribute('role')).toBe('cell')
+})
+
+test('explicitly disabling numeric presentation does not change numeric sorting', async () => {
+  await render({ columns: [{ key: 'count', header: 'Amount', sort: 'number', sortable: true, numeric: false }] })
+
+  expect(element('th').dataset.numeric).toBe('false')
+  expect(element('td').dataset.numeric).toBe('false')
+  await click('th button')
+  expect(
+    Array.from(container.querySelectorAll('[data-ui-datatable-row]')).map(row => row.getAttribute('data-value'))
+  ).toEqual(['beta', 'alpha'])
+  await click('th button')
+  expect(
+    Array.from(container.querySelectorAll('[data-ui-datatable-row]')).map(row => row.getAttribute('data-value'))
+  ).toEqual(['alpha', 'beta'])
+})

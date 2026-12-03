@@ -92,6 +92,7 @@ import {
   readLumenRootTheme,
   renderLumenIconSvg,
   renderLumenIllustrationSvg,
+  resolveLumenChartSize,
   resolveLumenChartTone,
   resolveLumenDateLabels,
   resolveLumenLocale,
@@ -316,9 +317,11 @@ import {
 import {
   LumenFormattedNumberElement as GranularLumenFormattedNumberElement,
   LumenMeterElement as GranularLumenMeterElement,
+  LumenStatElement as GranularLumenStatElement,
   LumenStatGroupElement as GranularLumenStatGroupElement,
   lumenFormattedNumberElementConfig,
   lumenMeterElementConfig,
+  lumenStatElementConfig,
   lumenStatGroupElementConfig
 } from './components/status-display.js'
 import {
@@ -1447,24 +1450,7 @@ const elementConfigs = {
     role: 'figure',
     tagName: 'lumen-scatter-chart'
   },
-  Stat: {
-    attributeClasses: {
-      variant: {
-        accent: 'ui-stat--accent',
-        bare: 'ui-stat--bare',
-        glass: 'ui-stat--glass'
-      },
-      tone: {
-        brand: 'ui-stat--tone-brand',
-        danger: 'ui-stat--tone-danger',
-        success: 'ui-stat--tone-success',
-        warning: 'ui-stat--tone-warning'
-      }
-    },
-    baseClassName: 'ui-stat',
-    defaults: { 'data-slot': 'stat', variant: 'default' },
-    tagName: 'lumen-stat'
-  },
+  Stat: lumenStatElementConfig,
   StatGroup: lumenStatGroupElementConfig,
   StatDescription: {
     baseClassName: 'ui-stat-description',
@@ -5643,8 +5629,10 @@ class LumenBarChartBehaviorElement extends LumenDataChartBehaviorElement {
     const locale = chartLocaleFor(this)
 
     const geometry = createLumenBarGeometry(series, {
-      width: 480,
-      height: 240,
+      ...resolveLumenChartSize({
+        width: chartNumberAttribute(this, 'width'),
+        height: chartNumberAttribute(this, 'height')
+      }),
       categoryWidth: categoryWidth ?? 160,
       formatCategory: this.categoryFormatter,
       ...(customValueFormatter ? { formatValue: customValueFormatter } : {}),
@@ -5787,6 +5775,8 @@ class LumenLineChartBehaviorElement extends LumenDataChartBehaviorElement {
     const locale = chartLocaleFor(this)
 
     const model = createLumenLineChartModel(this.series, {
+      width: chartNumberAttribute(this, 'width'),
+      height: chartNumberAttribute(this, 'height'),
       annotations: parseChartAnnotations(this.getAttribute('annotations')),
       xScale,
       domain: chartDomainAttributes(this),
@@ -6142,8 +6132,10 @@ class LumenComboChartBehaviorElement extends LumenDataChartBehaviorElement {
       return
     }
 
-    const width = 640
-    const height = 320
+    const { width, height } = resolveLumenChartSize(
+      { width: chartNumberAttribute(this, 'width'), height: chartNumberAttribute(this, 'height') },
+      { height: 320 }
+    )
     const padding = 44
     const categories = getLumenChartCategories(series)
 
@@ -6726,8 +6718,10 @@ class LumenRangeChartBehaviorElement extends LumenStructuredChartBehaviorElement
   protected renderChart() {
     const chartLabels = chartLabelsFor(this)
     const data = parseRangeData(this.getAttribute('data'))
-    const width = 640
-    const height = 320
+    const { width, height } = resolveLumenChartSize(
+      { width: chartNumberAttribute(this, 'width'), height: chartNumberAttribute(this, 'height') },
+      { height: 320 }
+    )
     const geometry = createLumenRangeGeometry(data, { height, padding: 44, paddingRight: 24, paddingTop: 16, width })
     const { plot, ticks } = geometry
 
@@ -13878,6 +13872,7 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   CharacterCount: GranularLumenCharacterCountElement,
   FormattedNumber: GranularLumenFormattedNumberElement,
   Meter: GranularLumenMeterElement,
+  Stat: GranularLumenStatElement,
   StatGroup: GranularLumenStatGroupElement,
   CardContent: GranularLumenCardContentElement,
   CardDescription: GranularLumenCardDescriptionElement,

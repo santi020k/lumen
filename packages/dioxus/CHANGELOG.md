@@ -9,6 +9,13 @@ The first stable release, part of Lumen 6.
 
 ### Added
 
+- `SectionHeaderSize::Sm` for compact card headings without changing heading levels, and
+  `DataTableColumn::numeric(bool)` plus the native Table `data-numeric` cell contract for
+  numeric presentation independent of sorting.
+- Align BarChart's default SVG frame with LineChart at 640 × 240, and expose validated `width`
+  and `height` props on BarChart, RangeChart, and ComboChart. Range and combo retain 640 × 320
+  defaults. Pass `width: 480.0` to preserve earlier bar-chart proportions.
+
 - Every component in the Lumen web catalog, rendering the same markup as `@santi020k/lumen-react`,
   with interactions implemented in Rust for web, desktop, mobile, and Dioxus Native.
 - The AI surfaces `Reasoning`, `MessageActions`, and `PromptSuggestions`, with

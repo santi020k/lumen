@@ -374,6 +374,7 @@ baseline and lockfile before retrying when recovery is needed.
 
 ```bash
 lumen audit-consumer ../my-app --json
+lumen audit-consumer ../my-app --version 6.0.0
 lumen audit-theme ./semantic-theme-scopes.json --json
 lumen add validated-form --target react
 lumen add operational-records --target react
@@ -388,6 +389,20 @@ It defaults to the bundled release. Use `--version <version> --manifest <path>` 
 release map. A stale transitive umbrella can require a pnpm resolution update even when direct
 adapter versions already match. Version migration previews report source and customization review.
 Use `rollout` to review adoption of a specific release.
+
+For v6 targets, the audit also includes doctor findings for removed imports, props and themes, plus
+behavior reviews for imported React Select, DataTable and Popconfirm components and web charts/stats.
+Each behavior advisory includes a replacement example, a verification step and a migration-guide
+link. Named aliases and selective component imports are recognized; an import is a review signal,
+not proof of a broken flow. The audit never rewrites source or evaluates application callbacks.
+
+`lumen doctor` detects retired Field, Clay and KinJar stylesheet imports and literal
+`data-lumen-preset` values, and recognizes retired React Native theme imports and the old Studio
+factory/provider presets. Studio product-theme imports and `data-lumen-preset="studio"` remain
+supported. It suggests current theme or palette replacements while retaining the appearance review. Dynamic values,
+namespace imports, custom wrappers and native SwiftUI/Compose members need manual review. See the
+[v6 upgrade checks](../../docs/migrating-v5-to-v6.md#2-run-the-doctor) for detection limits and the
+complete behavior contracts.
 
 The theme file maps scope names to complete semantic-token objects, such as
 `{ "light": { "canvas": "0 0% 100%", "ink": "0 0% 0%", ... } }`. Supply every semantic color

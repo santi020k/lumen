@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, describe, expect, test as it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, test as it, test, vi } from 'vitest'
 
 import { defineLumenHero, defineLumenPageHeader, defineLumenSectionHeader } from './headers.js'
 
@@ -288,4 +288,17 @@ describe('header convenience attributes', () => {
     expect(page.querySelectorAll('[data-slot="page-header-title"]')).toHaveLength(1)
     expect(page.querySelector('[data-slot="page-header-title"]')?.textContent).toBe('Authored')
   })
+})
+
+test('changes section size without replacing or demoting its heading', () => {
+  const section = mount('<lumen-section-header heading="Revenue" heading-level="4" size="sm"></lumen-section-header>')
+  const title = section.querySelector('h4')
+
+  expect(title?.textContent).toBe('Revenue')
+  expect(section.classList.contains('ui-section-header--sm')).toBe(true)
+  section.setAttribute('size', 'md')
+  expect(section.classList.contains('ui-section-header--sm')).toBe(false)
+  expect(section.querySelector('h4')).toBe(title)
+  section.setAttribute('size', 'unknown')
+  expect(section.classList.contains('ui-section-header--sm')).toBe(false)
 })

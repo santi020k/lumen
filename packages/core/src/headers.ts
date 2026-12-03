@@ -37,3 +37,10 @@ export const resolveLumenHeadingLevel = (value: unknown, fallback: LumenHeadingL
 
 export const resolveLumenHeroLayout = (value: unknown): LumenHeroLayout =>
   lumenHeroLayouts.find(layout => layout === value) ?? 'split'
+
+export const lumenSectionHeaderSizes = ['sm', 'md'] as const
+
+export type LumenSectionHeaderSize = (typeof lumenSectionHeaderSizes)[number]
+
+/** Visual hierarchy only; heading level remains independent. */
+export const resolveLumenSectionHeaderSize = (value: unknown): LumenSectionHeaderSize => (value === 'sm' ? 'sm' : 'md')

@@ -19,7 +19,9 @@ import {
   type LumenChartLabels,
   type LumenChartOrientation,
   type LumenChartSeries,
+  type LumenChartSizeOptions,
   resolveLumenChartLabels,
+  resolveLumenChartSize,
   scaleLumenChartValue
 } from '@santi020k/lumen-core'
 
@@ -28,7 +30,7 @@ import { createChartDatumAction } from '../runtime/chart-actions'
 import Chart from './Chart.astro'
 import ChartDatumActions from './ChartDatumActions.astro'
 
-interface Props extends HTMLAttributes<'figure'> {
+interface Props extends HTMLAttributes<'figure'>, LumenChartSizeOptions {
   caption?: string
   categoryWidth?: number
   class?: string | null
@@ -62,6 +64,8 @@ const {
   formatValue = String,
   glass = false,
   heading,
+  height: requestedHeight,
+  width: requestedWidth,
   labels,
   layout = 'grouped',
   orientation = 'vertical',
@@ -86,8 +90,7 @@ const motionKeys = new Map(
 const summary = summaryProp ?? formatLumenChartSummary(alignedSeries, formatValue, resolvedLabels)
 
 const geometry = createLumenBarGeometry(alignedSeries, {
-  width: 480,
-  height: 240,
+  ...resolveLumenChartSize({ width: requestedWidth, height: requestedHeight }),
   categoryWidth: categoryWidth ?? 160,
   ...(formatCategory === undefined ? {} : { formatCategory }),
   ...(Astro.props.formatValue ? { formatValue: Astro.props.formatValue } : {}),
