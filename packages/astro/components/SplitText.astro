@@ -74,10 +74,10 @@ const { classList, passthrough } = resolveLumenAstroProps(
   <span class="ui-sr-only ui-split-text__label">{label}</span>
   <span aria-hidden="true" class="ui-split-text__visual">{parts.map(part => (
     part.kind === 'space' ?
-      part.value :
+      <span data-ui-split-value={part.value}></span> :
       (
         <span class="ui-split-text__word">{part.items.map(item => (
-          <span class="ui-split-text__mask"><span class="ui-split-text__item" style={indexStyle(item.index)}>{item.value}</span></span>
+          <span class="ui-split-text__mask"><span class="ui-split-text__item" data-ui-split-value={item.value} style={indexStyle(item.index)}></span></span>
         ))}</span>
       )
   ))}</span>

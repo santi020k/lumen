@@ -174,7 +174,7 @@ export const createLumenLineChartModel = (input: readonly LumenChartSeries[], op
   // the 8-unit label offset instead of doubling a fixed minimum gutter.
   const paddingLeft = Math.min(
     width - paddingRight - 40,
-    Math.max(40, getLumenChartAxisPadding(tickLabels, 0) * 2 - 16, edgeLabelReach(categoryLabels[0]))
+    Math.max(40, getLumenChartAxisPadding(tickLabels, 0, compactAxisLabelSize), edgeLabelReach(categoryLabels[0]))
   )
   const plotRight = width - paddingRight
   const plotBottom = height - paddingBottom

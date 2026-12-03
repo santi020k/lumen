@@ -25,6 +25,7 @@ interface ToastAction {
 
 export interface ToastDetail {
   action?: ToastAction
+  announce?: 'assertive' | 'off' | 'polite'
   description?: string
   duration?: number
   id?: string
@@ -86,6 +87,10 @@ export const readToastDetail = (value: unknown): ToastDetail => {
 
   const detail: ToastDetail = {}
 
+  if (value.announce === 'off' || value.announce === 'polite' || value.announce === 'assertive') {
+    detail.announce = value.announce
+  }
+
   for (const key of ['description', 'id', 'title', 'variant'] as const) {
     if (typeof value[key] === 'string') detail[key] = value[key]
   }
@@ -120,7 +125,7 @@ const getToastViewport = (placement: string | undefined): HTMLElement => {
   if (existing) {
     existing.dataset.placement = existing.dataset.placement ?? resolvedPlacement
 
-    existing.setAttribute('aria-live', existing.getAttribute('aria-live') ?? 'polite')
+    existing.setAttribute('aria-live', existing.getAttribute('aria-live') ?? 'off')
 
     existing.setAttribute('aria-atomic', existing.getAttribute('aria-atomic') ?? 'false')
 
@@ -139,7 +144,7 @@ const getToastViewport = (placement: string | undefined): HTMLElement => {
 
   viewport.dataset.placement = resolvedPlacement
 
-  viewport.setAttribute('aria-live', 'polite')
+  viewport.setAttribute('aria-live', 'off')
 
   viewport.setAttribute('aria-atomic', 'false')
 
@@ -271,9 +276,17 @@ const setToastVariant = (toast: HTMLElement, detail: ToastDetail): void => {
 
   toast.dataset.variant = variant
 
-  toast.setAttribute('role', variant === 'destructive' ? 'alert' : 'status')
+  if (detail.announce !== undefined) toast.dataset.announce = detail.announce
 
-  toast.setAttribute('aria-live', variant === 'destructive' ? 'assertive' : 'polite')
+  const announcement = toast.dataset.announce ?? (variant === 'destructive' ? 'assertive' : 'polite')
+  let announcementRole = 'status'
+
+  if (announcement === 'off') announcementRole = 'group'
+  else if (announcement === 'assertive') announcementRole = 'alert'
+
+  toast.setAttribute('role', announcementRole)
+
+  toast.setAttribute('aria-live', announcement)
 }
 
 const setToastContent = (toast: HTMLElement, detail: ToastDetail): void => {
@@ -461,7 +474,7 @@ export const initToasts = (scope: ParentNode): void => {
   for (const viewport of queryScope(scope, '[data-ui-toast-viewport]')) {
     viewport.dataset.placement = getToastPlacement(viewport.dataset.placement)
 
-    viewport.setAttribute('aria-live', viewport.getAttribute('aria-live') ?? 'polite')
+    viewport.setAttribute('aria-live', viewport.getAttribute('aria-live') ?? 'off')
 
     viewport.setAttribute('aria-atomic', viewport.getAttribute('aria-atomic') ?? 'false')
 

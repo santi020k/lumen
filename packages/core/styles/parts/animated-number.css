@@ -56,8 +56,8 @@
 
 @layer lumen.components {
   .ui-animated-number--odometer[data-ui-scroll-reveal-bound="true"].is-revealed .ui-animated-number__reel {
-    transition: translate var(--ui-motion-duration, var(--ui-duration-scene)) var(--ui-ease-emphasized)
-      calc(var(--ui-odometer-index, 0) * 70ms);
+    animation: ui-odometer-roll var(--ui-motion-duration, var(--ui-duration-scene)) var(--ui-ease-emphasized)
+      calc(var(--ui-odometer-index, 0) * 70ms) both;
   }
 }
 
@@ -72,6 +72,7 @@
 @layer lumen.components {
   @media (prefers-reduced-motion: reduce) {
     .ui-animated-number--odometer[data-ui-scroll-reveal-bound="true"]:not(.is-revealed) .ui-animated-number__reel {
+      animation: none;
       transition: none;
       translate: 0 calc(-100% * (var(--ui-odometer-digit, 0) + 10) / 20);
     }
@@ -81,6 +82,7 @@
 @layer lumen.components {
   @media (prefers-reduced-motion: reduce) {
     .ui-animated-number--odometer[data-ui-scroll-reveal-bound="true"].is-revealed .ui-animated-number__reel {
+      animation: none;
       transition: none;
       translate: 0 calc(-100% * (var(--ui-odometer-digit, 0) + 10) / 20);
     }

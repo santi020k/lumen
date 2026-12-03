@@ -36,7 +36,11 @@ const createSplitTextVisual = (document: Document, parts: readonly LumenSplitTex
 
   for (const part of parts) {
     if (part.kind === 'space') {
-      visual.append(part.value)
+      const space = document.createElement('span')
+
+      space.dataset.uiSplitValue = part.value
+
+      visual.append(space)
 
       continue
     }
@@ -55,7 +59,7 @@ const createSplitTextVisual = (document: Document, parts: readonly LumenSplitTex
 
       content.style.setProperty('--ui-split-index', String(item.index))
 
-      content.textContent = item.value
+      content.dataset.uiSplitValue = item.value
 
       mask.append(content)
 

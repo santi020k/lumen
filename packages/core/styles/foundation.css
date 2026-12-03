@@ -569,6 +569,17 @@
 }
 
 @layer lumen.components {
+  @keyframes ui-odometer-roll {
+    from {
+      translate: 0 0;
+    }
+    to {
+      translate: 0 calc(-100% * (var(--ui-odometer-digit, 0) + 10) / 20);
+    }
+  }
+}
+
+@layer lumen.components {
   [dir="rtl"] {
     --_ui-select-chevron: 0.75rem 50%, 1.05rem 50%;
   }

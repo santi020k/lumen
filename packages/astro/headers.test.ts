@@ -112,7 +112,7 @@ describe('PageHeader, SectionHeader, and Hero', () => {
   it('Hero keeps the split layout behind a container query', async () => {
     const css = await read('../core/styles/parts/hero.css')
 
-    expect(css).toMatch(/@container ui-hero \(min-width: 48rem\)\s*{\s*\.ui-hero--split > \.ui-hero__content/)
+    expect(css).toMatch(/@container ui-hero \(min-width: 64rem\)\s*{\s*\.ui-hero--split > \.ui-hero__content/)
     expect(css).not.toContain('animation')
   })
 })

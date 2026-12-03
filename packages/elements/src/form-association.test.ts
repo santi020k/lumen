@@ -7,6 +7,31 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
+test('defers field blur during a submit press and validates the whole form once', async () => {
+  document.body.innerHTML = `<form data-ui-form><div data-ui-field>
+    <input name="name" required><p data-ui-field-error hidden></p></div>
+    <button type="submit">Save</button></form>`
+  const form = document.querySelector('form')
+  const input = document.querySelector('input')
+  const submitter = document.querySelector('button')
+  const error = document.querySelector<HTMLElement>('[data-ui-field-error]')
+  if (!form || !input || !submitter || !error) throw new Error('Expected submit fixture')
+  const invalid = vi.fn()
+  form.addEventListener('ui:invalid', invalid)
+  enhanceLumenForms(document)
+  input.focus()
+  submitter.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }))
+  submitter.focus()
+  expect(error.hidden).toBe(true)
+  expect(invalid).not.toHaveBeenCalled()
+  expect(form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))).toBe(false)
+  submitter.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, button: 0 }))
+  await new Promise(resolve => globalThis.setTimeout(resolve))
+  expect(error.hidden).toBe(false)
+  expect(invalid).toHaveBeenCalledOnce()
+  expect(document.activeElement).toBe(input)
+})
+
 test('validates required controls associated outside the form', () => {
   document.body.innerHTML = `<form id="external-form" data-ui-form></form>
     <input required name="email" form="external-form">

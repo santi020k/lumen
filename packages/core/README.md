@@ -88,6 +88,12 @@ It also publishes shared web behavior contracts such as `LumenTabsChangeDetail` 
 `LumenTabsChangeEvent`. Import them from the root or `@santi020k/lumen-core/tabs` when application
 code listens for `ui:tabs-change`.
 
+`bindLumenFormBlurValidation(form, validate)` coordinates native blur validation for Astro and
+Elements. It holds feedback during a submit pointer press, then lets submission validate current
+values or completes the field callback after an abandoned press. The first registered adapter
+owns the callback. Rebind after adopting a form into another document to observe its new owner.
+Applications should use their framework's `Form` API.
+
 `LumenDataTableSort` and `LumenDataTableSortChangeDetail` describe ordered web table criteria and
 the `ui:data-table-sort-change` payload. `createLumenDataTableSortingController(root, table)`
 provides the shared Astro/Elements DOM enhancement, including stable ordering, localized priority

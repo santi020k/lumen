@@ -977,6 +977,7 @@ export const BarChart = ({
   )
 
   const geometry = createLumenBarGeometry(alignedSeries, {
+    axisFontSize: 22,
     ...resolveLumenChartSize({ width: requestedWidth, height: requestedHeight }),
     categoryWidth: categoryWidth ?? 160,
     ...(formatCategory === undefined ? {} : { formatCategory }),
@@ -1006,7 +1007,7 @@ export const BarChart = ({
     {
       bounds: labelBounds,
       end: geometry.width - margin.right,
-      fontSize: 18,
+      fontSize: 22,
       positions: geometry.categories.map(category => category.x),
       start: margin.left
     }
@@ -1016,7 +1017,7 @@ export const BarChart = ({
   const valueTicks = getLumenChartCategoryTicks([...tickLabels], {
     bounds: labelBounds,
     end: geometry.width - margin.right,
-    fontSize: 18,
+    fontSize: 22,
     positions: ticks.map(tick =>
       scaleLumenChartValue(tick, geometry.domain, margin.left, geometry.width - margin.right)
     ),
@@ -1390,6 +1391,7 @@ export const LineChart = ({
                     <path
                       data-ui-chart-motion-key={JSON.stringify(['path', item.id])}
                       className="ui-line-chart__line"
+                      data-ui-chart-dash={item.dash}
                       d={geometry.path}
                     />
                     {Number.isFinite(markerStep) &&
@@ -1681,6 +1683,8 @@ export const ScatterChart = ({
   const resolvedLabels = resolveLumenChartLabels(labels)
 
   const geometry = createLumenScatterGeometry(series, {
+    axisFontSize: 22,
+    formatValue: formatY,
     paddingRight: 24,
     paddingTop: 16,
     xScale,
@@ -2028,7 +2032,17 @@ export const RangeChart = ({
   const resolvedLabels = resolveLumenChartLabels(labels)
   const { width, height } = resolveLumenChartSize({ width: requestedWidth, height: requestedHeight }, { height: 320 })
   const padding = 44
-  const geometry = createLumenRangeGeometry(data, { height, padding, paddingRight: 24, paddingTop: 16, width })
+  const axisLocale = getChartLocale(props.lang)
+  const geometry = createLumenRangeGeometry(data, {
+    height,
+    padding,
+    paddingRight: 24,
+    paddingTop: 16,
+    width,
+    axisFontSize: 22,
+    ...(formatValueProp ? { formatValue: formatValueProp } : {}),
+    ...(axisLocale ? { locale: axisLocale } : {})
+  })
   const { plot, ticks } = geometry
 
   const categoryTicks = getLumenChartCategoryTicks(
@@ -2203,7 +2217,17 @@ export const ComboChart = ({
   const domain = getLumenChartAxisDomain(alignedSeries.flatMap(item => item.data.map(datum => datum.y)))
   const barSeries = alignedSeries.filter(item => item.mark === 'bar')
   const lineSeries = alignedSeries.filter(item => item.mark !== 'bar')
-  const bars = createLumenBarGeometry(barSeries, { domain, height, width })
+  const axisLocale = getChartLocale(props.lang)
+  const bars = createLumenBarGeometry(barSeries.length > 0 ? barSeries : alignedSeries, {
+    domain,
+    height,
+    width,
+    axisFontSize: 22,
+    ...(formatValueProp ? { formatValue: formatValueProp } : {}),
+    ...(axisLocale ? { locale: axisLocale } : {})
+  })
+  const barIds = new Set(barSeries.map(item => item.id))
+  bars.marks = bars.marks.filter(mark => barIds.has(mark.seriesId))
 
   const categoryPositions = new Map(
     bars.categories.map(category => [getChartCategoryKey(category.category), category.x])
@@ -2226,7 +2250,12 @@ export const ComboChart = ({
     padding,
     width,
     ...(barSeries.length === 0
-      ? {}
+      ? {
+          paddingLeft: bars.margin.left,
+          paddingRight: bars.margin.right,
+          paddingTop: bars.margin.top,
+          paddingBottom: bars.margin.bottom
+        }
       : {
           paddingBottom: bars.margin.bottom,
           paddingTop: bars.margin.top,
@@ -2272,10 +2301,10 @@ export const ComboChart = ({
       })
     : []
 
-  const plotTop = barSeries.length > 0 ? bars.margin.top : padding
-  const plotBottom = height - (barSeries.length > 0 ? bars.margin.bottom : padding)
-  const plotLeft = barSeries.length > 0 ? bars.margin.left : padding
-  const plotRight = width - (barSeries.length > 0 ? bars.margin.right : padding)
+  const plotTop = bars.margin.top
+  const plotBottom = height - bars.margin.bottom
+  const plotLeft = bars.margin.left
+  const plotRight = width - bars.margin.right
   const ticks = getLumenChartTicks(domain)
   const tickLabels = formatLumenChartTicks(ticks, { formatValue: formatValueProp, locale: getChartLocale(props.lang) })
   const categoryLabels = categories.map(category => getLumenChartCategoryLabel(series, category))
@@ -2373,7 +2402,7 @@ export const ComboChart = ({
               <g className={composeClassName('ui-line-chart__series', getLumenChartToneClassName(tone))} key={item.id}>
                 {item.mark === 'area' &&
                   geometry.areaPaths.map(path => <path className="ui-line-chart__area" d={path} key={path} />)}
-                <path className="ui-line-chart__line" d={geometry.path} />
+                <path className="ui-line-chart__line" data-ui-chart-dash={item.dash} d={geometry.path} />
                 {geometry.points.map(point => (
                   <circle
                     key={point.id ?? getChartCategoryKey(point.x)}
@@ -6108,13 +6137,13 @@ export interface ToastViewportProps extends ComponentPropsWithoutRef<'div'> {
 export const ToastViewport = ({
   'aria-atomic': ariaAtomic = 'false',
   'aria-label': ariaLabel = 'Notifications',
-  'aria-live': ariaLive = 'polite',
+  'aria-live': ariaLive = 'off',
   className,
   maxCount = 3,
   placement = 'bottom-right',
   ...props
 }: ToastViewportProps) => (
-  // biome-ignore lint/a11y/useSemanticElements: a named live region; the div keeps the public HTMLDivElement prop contract.
+  // biome-ignore lint/a11y/useSemanticElements: a named notification region; the div keeps the public HTMLDivElement prop contract.
   <div
     aria-atomic={ariaAtomic}
     aria-label={ariaLabel}
@@ -6357,32 +6386,43 @@ export const TimeField = ({ className, ref, type = 'time', ...props }: TimeField
 )
 
 export interface ToastProps extends ComponentPropsWithoutRef<'aside'>, SurfaceProps {
+  /** Use off when another status region already announces the same result. */
+  announce?: 'assertive' | 'off' | 'polite'
   variant?: AlertVariant
 }
 
 export const Toast = ({
   'aria-live': ariaLive,
+  announce,
   className,
   glass = false,
   role,
   variant = 'default',
   ...props
-}: ToastProps) => (
-  <aside
-    aria-live={ariaLive ?? (variant === 'destructive' ? 'assertive' : 'polite')}
-    className={composeClassName(
-      'ui-toast',
-      variantClass('ui-toast', variant),
-      glassSurfaceClass('ui-toast', glass),
-      className
-    )}
-    data-surface={resolveSurface(glass)}
-    data-ui-toast
-    data-variant={variant}
-    role={role ?? (variant === 'destructive' ? 'alert' : 'status')}
-    {...props}
-  />
-)
+}: ToastProps) => {
+  const announcement = ariaLive ?? announce ?? (variant === 'destructive' ? 'assertive' : 'polite')
+  let announcementRole: 'alert' | 'group' | 'status' = 'status'
+
+  if (announcement === 'off') announcementRole = 'group'
+  else if (announcement === 'assertive') announcementRole = 'alert'
+
+  return (
+    <aside
+      aria-live={announcement}
+      className={composeClassName(
+        'ui-toast',
+        variantClass('ui-toast', variant),
+        glassSurfaceClass('ui-toast', glass),
+        className
+      )}
+      data-surface={resolveSurface(glass)}
+      data-ui-toast
+      data-variant={variant}
+      role={role ?? announcementRole}
+      {...props}
+    />
+  )
+}
 
 export interface ToggleProps extends ComponentPropsWithoutRef<'button'> {
   controlled?: boolean

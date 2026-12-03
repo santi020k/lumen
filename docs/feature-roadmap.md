@@ -130,40 +130,16 @@ for captured browser/native evidence and its limits.
 - **P2: Distinguish editorial secondary headings.** The product templates now use domain table
   labels, balanced supporting panels and aligned mobile summaries. The editorial reference still
   sets its secondary headings too close to the hero scale.
-- **P2: Fix chart and table gaps found by the template refresh.**
-  - Vertical charts clip y-axis labels when they render narrower than their viewBox:
-    `getLumenChartAxisPadding` sizes the margin in viewBox units, while `chart.css` scales labels to
-    the container.
-  - Elements has no data-driven table that emits the records-layout roles, so the Web Components
-    recipes scroll their tables on phones instead of stacking records.
-    The templates work around these with compact formatters and small local rules.
+  The December 3 completion pass adds readable, horizontally scrollable chart plots on narrow
+  surfaces, data-driven Elements records tables, explicit Line/Combo dash rendering, and bare Pie
+  presentation. Chart and records examples are captured at mobile and desktop sizes; their authored
+  regression suites remain deferred to the release validation gate.
 
-Numeric table presentation, compact section headings, paired bar/line chart defaults and
-Elements Stat attribute rendering are covered by the [v6 dashboard additions](releases/v6.0.0.md#upgrade-assistance-and-dashboard-composition).
-
-- **P2: Fix component gaps found by the Astro starter redesign.** The starter works around each
-  one locally; see `examples/astro-starter`.
-  - Form runtime (`packages/astro/runtime/features/forms.ts`): a field validates when it loses
-    focus, so its error appears between pressing and releasing the mouse on the submit button. The
-    layout shifts and the first submit click misses.
-    `ui:valid` also fires for fields and the whole form, told apart only by `detail.control`.
-  - `SplitText` leaves the full text and the split copy in the heading's text content, so
-    `innerText` repeats each phrase.
-  - `.ui-prose pre code` keeps the inline-code background, which stripes highlighted Markdown code.
-  - `ScrollProgress` shows its fixed track before the runtime binds it.
-  - `RevealGroup` slide-up moves children after load, so early clicks miss them.
-  - The santi020k palettes apply only on `:root`, so a nested element can't preview them the way
-    it can preview `data-lumen-preset` families.
-  - `RadioGroup`'s floated legend becomes a grid item when the group lays options out in columns.
-  - `VisuallyHidden` inside `Button` adds a space to the accessible name ("Add to bag , Lamp").
-  - Toasts are always live regions, so a toast and a status line announce one event twice.
-  - `Card density="compact"` forces a column layout; `Hero` switches to the split layout whenever
-    an aside is present, which squeezes display titles at tablet widths.
-  - Charts: `LumenChartSeries.dash` is validated but never drawn, `PieChart` has no
-    `presentation` prop, `BarChart` labels shrink to about 8px below 260px wide, and the odometer
-    `AnimatedNumber` rolls again when a theme font changes its reel height.
-  - Docs: `apps/docs/src/pages/blog/[slug].astro` puts `Pill`s straight inside `TagGroup`
-    (`role="list"`) without list items.
+The Astro starter follow-ups now cover submit-press validation timing, one-copy SplitText content,
+block-code backgrounds, delayed ScrollProgress visibility, stable initially visible RevealGroup
+children, nested santi020k palettes, grid legends, tablet Hero stacking, font-stable number reels,
+and blog tag list semantics. Compact Card remains a density option; choose an explicit horizontal
+composition when needed. Toast can disable its own announcement for a host-owned live region.
 
 ### ArkUI graduation
 
@@ -229,17 +205,19 @@ Recipe need examples and interaction tests, not a new primitive.
 
 #### Open: API work
 
-- [SwiftUI date-field verbatim and custom-label content](archive/native-consumer-backlog-v4.md#swiftui-date-field-verbatim-and-custom-label-content): DateField still stores LocalizedStringKey title, description, and error. LumenTextContent and custom-label overloads remain to implement and test.
-- [SwiftUI structured-state verbatim content](archive/native-consumer-backlog-v4.md#swiftui-structured-state-verbatim-content): EmptyState and ErrorState still store localized-key content. Verbatim title/description/reference overloads and their fixtures remain; generic action slots already exist.
 - [SwiftUI semantic icon tones in status labels](archive/native-consumer-backlog-v4.md#swiftui-semantic-icon-tones-in-status-labels): Icon accepts explicit Color and inherits button content color, but has no public semantic-tone initializer. Tone resolution and combined noninteractive status examples remain.
-- [SwiftUI icon-button verbatim accessibility labels](archive/native-consumer-backlog-v4.md#swiftui-icon-button-verbatim-accessibility-labels): IconButton accessible labels remain LocalizedStringKey even though its loading value accepts LumenTextContent. Both named-icon and SF Symbol label overloads remain.
 - [SwiftUI share-button width and resolved-label contract](archive/native-consumer-backlog-v4.md#swiftui-share-button-width-and-resolved-label-contract): ShareButton has custom-label initializers and localized-key convenience labels, but no explicit full-width/alignment or LumenTextContent convenience contract. System sharing stays host-owned.
-- [SwiftUI divider orientation and contrast contract](archive/native-consumer-backlog-v4.md#swiftui-divider-orientation-and-contrast-contract): Divider remains a horizontal one-point theme-line rectangle. Vertical orientation and semantic media-contrast treatment remain; retain native system-menu dividers.
-- [SwiftUI text-input character-limit contract](archive/native-consumer-backlog-v4.md#swiftui-text-input-character-limit-contract): TextField and Textarea expose no character-limit contract. Specify grapheme counting, validation versus truncation, paste/composition behavior, and counters before implementing an additive API.
-- [SwiftUI transient status actions and resolved localization](archive/native-consumer-backlog-v4.md#swiftui-transient-status-actions-and-resolved-localization): Toast and related status surfaces still use localized-key content in their convenience contracts. Verbatim status/action content and multi-action ownership recipes remain.
+- [SwiftUI divider orientation and contrast contract](archive/native-consumer-backlog-v4.md#swiftui-divider-orientation-and-contrast-contract): Horizontal and vertical orientation are implemented. Semantic media-contrast examples remain; retain native system-menu dividers.
+- [SwiftUI transient status actions and resolved localization](archive/native-consumer-backlog-v4.md#swiftui-transient-status-actions-and-resolved-localization): Toast accepts resolved content and a resolved dismiss label. Multi-action ownership recipes and mounted announcement acceptance remain.
 - [SwiftUI compact selected date tiles](archive/native-consumer-backlog-v4.md#swiftui-compact-selected-date-tiles): No dedicated compact selection-tile contract was identified. First validate a composition with current primitives, selected traits, directional padding, and a 44-point target before adding a new primitive.
-- [SwiftUI section-header leading content and verbatim titles](archive/native-consumer-backlog-v4.md#swiftui-section-header-leading-content-and-verbatim-titles): SectionHeader title and subtitle are LocalizedStringKey and only trailing actions are generic. Verbatim content, decorative leading slots, and intrinsic-fit action layout remain.
+- [SwiftUI section-header leading content and verbatim titles](archive/native-consumer-backlog-v4.md#swiftui-section-header-leading-content-and-verbatim-titles): Resolved title/subtitle and decorative leading slots are implemented. Intrinsic-fit action layout and grouped heading accessibility acceptance remain.
 - [SwiftUI grouped list-card composition and selectable row semantics](archive/native-consumer-backlog-v4.md#swiftui-grouped-list-card-composition-and-selectable-row-semantics): ListRow and Card exist separately; no dedicated grouped list-card/header/footer/selected-row contract was identified. Evaluate a public composition first, preserving native activation and context menus.
+
+DateField, EmptyState, ErrorState, IconButton, Toast and SectionHeader accept runtime-resolved
+`LumenTextContent` while retaining localized-key conveniences. TextField and Textarea expose optional
+validation-only grapheme limits and host-formatted counters; they never truncate binding or marked
+text. Divider supports both orientations. Source regression coverage is written; native baseline
+generation and mounted acceptance belong to the combined release revision.
 
 #### Partial: remaining acceptance work
 

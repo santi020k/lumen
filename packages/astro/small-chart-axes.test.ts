@@ -62,6 +62,7 @@ beforeAll(async () => {
     './internal/ChartInspection.astro',
     './components/BarChart.astro',
     './components/LineChart.astro',
+    './components/PieChart.astro',
     './components/RangeChart.astro',
     './components/ComboChart.astro',
     './components/ScatterChart.astro',
@@ -276,5 +277,61 @@ describe('chart plot names', () => {
     expect(plotName(custom)).toBe('Sales data')
 
     expect(plotName(await render(name, props))).toBe('Chart data')
+  })
+})
+
+describe('chart presentation and series stroke treatments', () => {
+  it.each([
+    { locale: 'en-US', label: '3,000,000' },
+    { locale: 'de-DE', label: '3.000.000' },
+    { locale: 'hi-IN', label: '30,00,000' }
+  ])('reserves the rendered localized scatter value labels for $locale', async ({ locale, label }) => {
+    const host = await render('ScatterChart', {
+      lang: locale,
+      domain: { min: 0, max: 3000000 },
+      series: [
+        {
+          id: 'a',
+          label: 'A',
+          data: [
+            { x: 0, y: 0 },
+            { x: 1, y: 3000000 }
+          ]
+        }
+      ]
+    })
+    expect([...host.querySelectorAll('.ui-chart__grid text')].map(tick => tick.textContent)).toContain(label)
+    const line = host.querySelector('.ui-chart__grid line')
+    if (!line) throw new Error('Expected scatter value grid')
+    // Nine grouped characters at the 22-unit maximum font size need 126 units plus the 16-unit gap.
+    expect(Number(line.getAttribute('x1'))).toBeGreaterThanOrEqual(142)
+  })
+
+  it.each(['solid', 'dashed', 'dotted'] as const)('renders %s strokes for lines and combo lines', async dash => {
+    const series = [
+      {
+        id: 'a',
+        label: 'A',
+        dash,
+        data: [
+          { x: 'Jan', y: 10 },
+          { x: 'Feb', y: 20 }
+        ]
+      }
+    ]
+    for (const name of ['LineChart', 'ComboChart']) {
+      const host = await render(name, { series: series.map(item => ({ ...item, mark: 'area' })), area: true })
+      expect(host.querySelector('.ui-line-chart__line')?.getAttribute('data-ui-chart-dash')).toBe(dash)
+      expect(host.querySelectorAll('.ui-line-chart__area[data-ui-chart-dash]')).toHaveLength(0)
+    }
+  })
+
+  it('accepts bare pie presentation while preserving accessible data', async () => {
+    const host = await render('PieChart', {
+      presentation: 'bare',
+      series: { id: 'a', label: 'A', data: [{ x: 'Jan', y: 10 }] }
+    })
+    expect(host.querySelector('figure')?.classList.contains('ui-chart--bare')).toBe(true)
+    expect(host.querySelector('tbody')?.textContent).toContain('Jan')
   })
 })

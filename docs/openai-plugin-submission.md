@@ -204,13 +204,13 @@ updates, deletes, sends, publishes, enqueues, logs user content, or changes exte
 - Once publication is confirmed, replace the under-review notice in the README and documentation
   site with the public directory link.
 
-## Next candidate: plugin 1.1.0 and Lumen 5
+## Next candidate: plugin 1.1.0 and Lumen 6
 
 The local candidate uses portable `plugin.json` and `mcp.json` manifests and generated Codex/Claude
 wrappers. Both client manifests carry version 1.1.0. The local stdio configuration pins
 `@santi020k/lumen-mcp@6.0.0`; publish that package before distributing the plugin update.
 
-The candidate includes three skills (build, review, migration), fifteen read-only catalog tools,
+The candidate includes three skills (build, review, migration), seventeen read-only catalog tools,
 and an optional read-only Claude reviewer. It adds installed-version compatibility checks, v5 and v6
 migration discovery, concrete nested schemas, and English/Spanish search. Request
 `lumen_get_migration` with `targetVersion: "5.0.0"` for v5 or `"6.0.0"` for v6; the default is
@@ -218,7 +218,7 @@ migration discovery, concrete nested schemas, and English/Spanish search. Reques
 are required. The published 1.0.0 record above describes the previous release.
 
 Before submission, rerun strict schema/package validation, the actual agent benchmarks in
-[agent benchmarks](agent-benchmarks.md), and hosted endpoint smoke tests. Confirm all fifteen tools and
+[agent benchmarks](agent-benchmarks.md), and hosted endpoint smoke tests. Confirm all seventeen tools and
 plugin capabilities in the disclosure. Publication, deployment, and directory review remain external
 gates; local validation does not establish that the candidate is publicly available.
 
@@ -234,14 +234,16 @@ the released snapshot hash. Check all seventeen tools and the three workflow pro
 `lumen_get_setup`, `lumen_search_icons`, `lumen_check_compatibility`, and
 `lumen_get_migration` with an explicit v5 target. Check both a consumer matching the
 [release manifest](../registry/release-manifest.json) and an older consumer: the latter must use
-installed contracts without silently upgrading. Native and companion packages have independent
-versions; do not assign 5.0.0 to the entire package family.
+installed contracts without silently upgrading. Every published package shares the Lumen major;
+the coordinated v6 release prepares the web, native, and companion packages at 6.0.0. Use the
+release manifest for exact versions, and keep store-build and plugin versions separate.
 
 ## Automated catalog rollout
 
 The `Deploy MCP` GitHub workflow follows a successful `Release` run on `main`. It checks out that
 release's exact revision and uses a read-only publication job to skip revisions without their
-matching version tag before entering production approval. The deployment job requires the approved v4 contract and an immutable version tag at that
+matching version tag before entering production approval. The deployment job requires the approved
+contract for the current Lumen major and an immutable version tag at that
 revision, and rejects a revision that is no longer the current `main`. It also requires the exact
 MCP npm version to exist before deployment. A manual rerun is restricted to `main` and enforces the
 same gates. A successful release-preparation run without a published tag cannot deploy.

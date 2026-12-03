@@ -58,7 +58,16 @@ const {
 } = Astro.props
 const { width, height } = resolveLumenChartSize({ width: requestedWidth, height: requestedHeight }, { height: 320 })
 const padding = 44
-const geometry = createLumenRangeGeometry(data, { height, padding, paddingRight: 24, paddingTop: 16, width })
+const geometry = createLumenRangeGeometry(data, {
+  height,
+  padding,
+  paddingRight: 24,
+  paddingTop: 16,
+  width,
+  axisFontSize: 22,
+  ...(Astro.props.formatValue ? { formatValue: Astro.props.formatValue } : {}),
+  ...(typeof rest.lang === 'string' ? { locale: rest.lang } : {})
+})
 const { plot } = geometry
 const resolvedLabels = resolveLumenChartLabels(labels)
 

@@ -186,6 +186,24 @@
 }
 
 @layer lumen.components {
+  .ui-line-chart__series .ui-line-chart__line[data-ui-chart-dash="dashed"] {
+    stroke-dasharray: 6 4;
+  }
+}
+
+@layer lumen.components {
+  .ui-line-chart__series .ui-line-chart__line[data-ui-chart-dash="dotted"] {
+    stroke-dasharray: 1 4;
+  }
+}
+
+@layer lumen.components {
+  .ui-line-chart__series .ui-line-chart__line[data-ui-chart-dash="solid"] {
+    stroke-dasharray: none;
+  }
+}
+
+@layer lumen.components {
   .ui-scatter-chart__references rect {
     fill: hsl(var(--brand));
     fill-opacity: 0.08;

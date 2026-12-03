@@ -79,7 +79,17 @@ const alignedSeries = series.map(item => ({
 const domain = getLumenChartAxisDomain(alignedSeries.flatMap(item => item.data.map(datum => datum.y)))
 const barSeries = alignedSeries.filter(item => item.mark === 'bar')
 const lineSeries = alignedSeries.filter(item => item.mark !== 'bar')
-const bars = createLumenBarGeometry(barSeries, { domain, height, width })
+const axisLocale = typeof rest.lang === 'string' ? rest.lang : undefined
+const bars = createLumenBarGeometry(barSeries.length > 0 ? barSeries : alignedSeries, {
+  domain,
+  height,
+  width,
+  axisFontSize: 22,
+  ...(Astro.props.formatValue ? { formatValue: Astro.props.formatValue } : {}),
+  ...(axisLocale ? { locale: axisLocale } : {})
+})
+const barIds = new Set(barSeries.map(item => item.id))
+bars.marks = bars.marks.filter(mark => barIds.has(mark.seriesId))
 
 const categoryPositions = new Map(
   bars.categories.map(category => [`${typeof category.category}:${String(category.category)}`, category.x])
@@ -102,7 +112,12 @@ const lineGeometryOptions = {
   padding,
   width,
   ...(barSeries.length === 0
-    ? {}
+    ? {
+        paddingLeft: bars.margin.left,
+        paddingRight: bars.margin.right,
+        paddingTop: bars.margin.top,
+        paddingBottom: bars.margin.bottom
+      }
     : {
         paddingBottom: bars.margin.bottom,
         paddingTop: bars.margin.top,
@@ -113,10 +128,10 @@ const lineGeometryOptions = {
 
 const lines = lineSeries.map(item => createLumenLineGeometry(item.data.map(alignComboLineDatum), lineGeometryOptions))
 
-const plotTop = barSeries.length > 0 ? bars.margin.top : padding
-const plotBottom = height - (barSeries.length > 0 ? bars.margin.bottom : padding)
-const plotLeft = barSeries.length > 0 ? bars.margin.left : padding
-const plotRight = width - (barSeries.length > 0 ? bars.margin.right : padding)
+const plotTop = bars.margin.top
+const plotBottom = height - bars.margin.bottom
+const plotLeft = bars.margin.left
+const plotRight = width - bars.margin.right
 const ticks = getLumenChartTicks(domain)
 const locale = typeof rest.lang === 'string' && rest.lang ? rest.lang : undefined
 const tickLabels = formatLumenChartTicks(ticks, { formatValue: Astro.props.formatValue, locale })
@@ -207,6 +222,7 @@ d={path}
 />
 )) }<path
 class="ui-line-chart__line"
+data-ui-chart-dash={item.dash}
 d={geometry.path}
     />{geometry.points.map(point => <circle class="ui-line-chart__point" cx={point.xCoordinate} cy={point.yCoordinate} r="3.5" />)}{drilldown && geometry.points.map((point, pointIndex) => (
       <circle

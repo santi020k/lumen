@@ -375,6 +375,7 @@ pub struct ScrollProgressProps {
 #[component]
 pub fn ScrollProgress(props: ScrollProgressProps) -> Element {
     let mut measured = use_signal(|| 0.0_f64);
+    let mut ready = use_signal(|| false);
     let tracking = props.value.is_none();
     let target = props.target_id.clone().unwrap_or_default();
 
@@ -391,10 +392,13 @@ pub fn ScrollProgress(props: ScrollProgressProps) -> Element {
                 return;
             }
 
+            ready.set(false);
+
             let task = spawn(async move {
                 let mut eval = document::eval(SCROLL_PROGRESS_SCRIPT);
 
                 if eval.send(target).is_err() {
+                    ready.set(true);
                     return;
                 }
 
@@ -404,8 +408,12 @@ pub fn ScrollProgress(props: ScrollProgressProps) -> Element {
                 while let Ok(ratio) = eval.recv::<f64>().await {
                     if ratio.is_finite() {
                         measured.set(ratio.clamp(0.0, 1.0));
+                        ready.set(true);
                     }
                 }
+
+                // Unsupported renderers and failed scripts retain the visible static fallback.
+                ready.set(true);
             });
             tracker.set(Some(task));
         },
@@ -433,6 +441,7 @@ pub fn ScrollProgress(props: ScrollProgressProps) -> Element {
             class,
             "data-position": props.position.as_str(),
             "data-ui-scroll-progress": "true",
+            "data-ui-scroll-progress-pending": (tracking && !ready()).then_some("true"),
             "data-ui-scroll-progress-target": props.target_id,
             role: "progressbar",
             ..props.attributes,

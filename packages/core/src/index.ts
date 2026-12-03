@@ -148,6 +148,7 @@ export {
   type LumenPieGeometrySlice,
   type LumenRangeDatum,
   type LumenRangeGeometry,
+  type LumenRangeGeometryOptions,
   type LumenRangeGeometryPoint,
   type LumenScatterGeometry,
   type LumenScatterGeometryOptions,
@@ -317,6 +318,7 @@ export {
   type LumenFloatingPanelPlacement
 } from './floating-panel.js'
 export {
+  bindLumenFormBlurValidation,
   createLumenFormFailure,
   createLumenFormSuccess,
   getLumenFieldErrors,
@@ -809,7 +811,18 @@ export {
   lumenSwipeCardEventName
 } from './swipe-card-controller.js'
 export * from './tab-indicator.js'
-export { resolveLumenTableNumeric } from './table.js'
+export {
+  formatLumenDataTableCell,
+  getLumenDataTableCellSortValue,
+  getLumenDataTableColumnTitle,
+  type LumenDataTableCell,
+  type LumenDataTableColumn,
+  type LumenDataTableRow,
+  parseLumenDataTableColumns,
+  parseLumenDataTableRows,
+  resolveLumenDataTableRecordValue,
+  resolveLumenTableNumeric
+} from './table.js'
 export {
   type LumenTabsChangeDetail,
   type LumenTabsChangeEvent,

@@ -52,6 +52,9 @@ export const scalarObservedAttributeNames = [
 ] as const
 
 export const observedAttributeNames = [
+  'announce',
+  'aria-live',
+  'role',
   'target-id',
   'start-date',
   'end-date',

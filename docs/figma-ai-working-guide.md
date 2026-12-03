@@ -129,15 +129,18 @@ those variants as additional public assets. The earlier property audit covered 2
 unused properties or missing descriptions; it remains historical evidence. Rerun that audit before
 recording a new property count. Catalog coverage does not establish complete runtime behavior parity.
 
-The v6 team library is published, including chart palettes and axis gutters, surface-line and
+The December 2 v6 team library was published, including chart palettes and axis gutters, surface-line and
 Alert/Toast roles, and the latest radius, Badge and native-control alignment. Templates and
 Playgrounds accepted all-page updates and show no pending library updates. All three covers and
 twelve gallery images were exported on December 2, 2026. Community publication has not been
 performed for this update. Keep the published v5 Community evidence above separate from
 team-library and working-file state.
 
-The Themes page (`600:2`) retains its specimen frame (`600:3`) with twelve paired Light/Dark rows
-and 48 linked Button/Card instances. Use the collection selectors described below. Main-theme
+The December 3 working update retains the Themes specimen frame (`600:3`) on page `600:2` with
+ten paired Light/Dark rows and 40 linked Button/Card instances. Studio follows the current product
+theme and Santi020k Mono has a new extension mode. Field, Clay and KinJar retain their identities
+under Legacy modes and the separate migration reference (`811:604`). This working update is not
+yet published or accepted by companion files. Use the collection selectors described below. Main-theme
 variable IDs and the pinned santi020k Color modes remain intact. Update existing variables in place
 and keep linked instances and theme font bindings; do not recreate the library to refresh its look.
 
@@ -148,10 +151,10 @@ historical staging and does not need removal. Templates and Playgrounds retain t
 component references. All six template families have refreshed editable desktop and mobile
 compositions. Both companions have accepted the current published library update.
 
-Web references expose twelve appearances. Native Playgrounds menus match their app sources with
-six presets: Normal, Studio, Glass, santi020k, Paper and Field. This is a playground-control contract,
-not a limit on the native adapter theme APIs. Native packages retain independent release versions;
-do not relabel an adapter or capture as v6 solely because the design foundations changed.
+The working library exposes ten appearances, including the optional Glass effect. Native
+Playgrounds Figma menus still show the earlier six-preset capture: Normal, Studio, Glass, santi020k,
+Paper and Field. Reconcile them with the final app menus before publication. All published adapters
+share major 6; preview labels must still match their actual source revision.
 
 Native Home and Settings, plus all six Examples and Components (Catalog) screens across React
 Native, SwiftUI and Compose, are rebuilt editable source previews, not runtime captures. Catalog
@@ -203,7 +206,7 @@ Use:
 - `Cover` for release identity and high-level status.
 - `Getting Started` for consumption instructions and theme guidance.
 - `Foundations` for color, radius, effect and typography references.
-- `Themes` for the twelve paired appearance specimens using linked Button and Card instances.
+- `Themes` for the ten supported paired appearance specimens using linked Button and Card instances.
 - `Icons` for the public icon specimen and icon guidance.
 - Category pages for canonical component assets and their nearby specimens.
 - `Utilities` for cross-cutting and helper primitives.
@@ -214,12 +217,10 @@ Use:
 
 - **Color** exposes public semantic roles. Light and Dark select the scheme and resolve through
   **Theme extension**. The two original santi020k modes retain their stored values for older designs.
-- **Theme** contains ten modes: Lumen, Studio, Paper, Field, santi020k, Glass, Classic, Clay,
-  Luminous and Voltage. The Studio mode predates the Lumen 6 Studio product theme; refresh it from
-  the canonical `studio` reading theme before treating it as the runtime reference.
-- **Theme extension** contains Inherit, Signal and Kinjar. Inherit is the default and aliases
-  **Theme**; the other modes supply their own appearance values. Public Light/Dark colors and
-  shared font and radius roles use this collection so all twelve appearances remain selectable.
+- **Theme** retains ten identities: Lumen, Studio, Paper, Legacy / Field, santi020k, Glass, Classic,
+  Legacy / Clay, Luminous and Voltage. Studio now matches the v6 product theme.
+- **Theme extension** contains Inherit, Signal, Legacy / KinJar and santi020k Mono. Inherit remains
+  the default alias to **Theme**. Public Light/Dark colors and shared font/radius roles use it.
 - **Button tone** contains Default, Danger and Success. Its public paint roles forward through the
   selected appearance and color scheme. `Button / Tone` exposes a canonical nested Button; keep its
   prominence, size and content controls independent from the tone.
@@ -228,16 +229,16 @@ Use:
   the matching web code syntax on every variable.
 
 The current workspace enforces ten modes per collection. Preserve the ten existing **Theme** modes
-and use **Theme extension** for Signal and Kinjar; do not delete or repurpose a main mode to make
+and use **Theme extension** for Signal and santi020k Mono; do not delete or repurpose a main mode to make
 space. Keep Inherit as the extension's default and preserve its aliases to the main collection.
 This is the observed limit for this workspace, not a claim about every Figma plan.
 
-For one of the ten main appearances, set **Theme** to that appearance, **Theme extension** to
-Inherit, and **Color** to Light or Dark. For Signal or Kinjar, select that extension mode and use
+For a supported main appearance, set **Theme** to that appearance, **Theme extension** to
+Inherit, and **Color** to Light or Dark. For Signal or santi020k Mono, select that extension mode and use
 **Color** for its scheme. Children inherit these choices. A nested main appearance must explicitly
-select Inherit to stop an inherited Signal or Kinjar extension masking its **Theme** choice.
+select Inherit to stop an inherited Signal or santi020k Mono extension masking its **Theme** choice.
 
-Test both schemes for all twelve appearances on real instances, including nested overrides and
+Test both schemes for all ten supported appearances on real instances, including nested overrides and
 editable component properties. Check the two pinned website colors separately. For new branded
 frames use Theme=santi020k, Theme extension=Inherit, and Color=Light/Dark. See
 [the file guide](figma.md#design-files) for designer instructions.
@@ -355,8 +356,8 @@ For any theme or shared component change:
 
 1. Create a temporary QA page or frame.
 2. Place actual component instances, not reconstructed lookalikes.
-3. Render the same grid in both schemes across all twelve appearances: ten Theme modes with
-   Theme extension=Inherit, then Signal and Kinjar extension modes. Check nested mode resets and
+3. Render the same grid in both schemes across all ten supported appearances: eight main Theme modes with
+   Theme extension=Inherit, then Signal and santi020k Mono extension modes. Check nested mode resets and
    historical pinned colors separately.
 4. Compare backgrounds, borders, primary text, muted text, brand actions, status colors, and danger
    surfaces.

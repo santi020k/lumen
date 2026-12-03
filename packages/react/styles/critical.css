@@ -170,7 +170,7 @@
 @layer lumen.tokens {
   /* BEGIN:generated-santi020k-site-colors */
   /* Generated from @santi020k/theme/site.css v4.0.0. */
-  :root[data-theme="santi020k-light"] {
+  [data-theme="santi020k-light"] {
     --canvas: 0 0% 100%;
     --surface: 0 0% 96%;
     --surface-muted: 0 0% 95%;
@@ -189,7 +189,7 @@
     --ui-website-brand: 267 77% 42%;
   }
 
-  :root[data-theme="santi020k-dark"] {
+  [data-theme="santi020k-dark"] {
     --canvas: 0 0% 4%;
     --surface: 0 0% 8%;
     --surface-muted: 0 0% 10%;
@@ -209,8 +209,8 @@
   }
   /* END:generated-santi020k-site-colors */
 
-  :root[data-theme="santi020k-light"],
-  :root[data-theme="santi020k-dark"] {
+  [data-theme="santi020k-light"],
+  [data-theme="santi020k-dark"] {
     --chart-series-1: var(--ui-website-brand);
     --chart-series-2: var(--accent);
     --chart-diverging-positive: var(--ui-website-brand);
@@ -221,12 +221,12 @@
     --glass-refraction: var(--accent) / 0.12;
   }
 
-  :root[data-theme="santi020k-light"] {
+  [data-theme="santi020k-light"] {
     color-scheme: light;
     --on-danger: 0 0% 100%;
   }
 
-  :root[data-theme="santi020k-dark"] {
+  [data-theme="santi020k-dark"] {
     color-scheme: dark;
     --glass-bg: var(--surface) / 0.78;
     --glass-bg-subtle: var(--surface) / 0.64;
@@ -241,8 +241,8 @@
   }
 
   @media (prefers-contrast: more) {
-    :root[data-theme="santi020k-light"],
-    :root[data-theme="santi020k-dark"] {
+    [data-theme="santi020k-light"],
+    [data-theme="santi020k-dark"] {
       --line: var(--ink-soft);
       --ink-muted: var(--ink);
     }
@@ -250,7 +250,7 @@
 
   /* Optional santi020k monochrome appearance: ink on white, white on near-black. Actions use ink;
    the santi020k violet stays available to charts and brand marks through --ui-website-brand. */
-  :root[data-theme="santi020k-mono-light"] {
+  [data-theme="santi020k-mono-light"] {
     color-scheme: light;
     --canvas: 0 0% 100%;
     --surface: 0 0% 96%;
@@ -278,7 +278,7 @@
     --glass-shade: 0 0% 4% / 0.12;
   }
 
-  :root[data-theme="santi020k-mono-dark"] {
+  [data-theme="santi020k-mono-dark"] {
     color-scheme: dark;
     --canvas: 0 0% 4%;
     --surface: 0 0% 8%;
@@ -320,8 +320,8 @@
     --glass-shadow: 0 1px 2px hsl(0 0% 0% / 0.32), 0 16px 40px hsl(0 0% 0% / 0.36), 0 40px 96px hsl(0 0% 0% / 0.4);
   }
 
-  :root[data-theme="santi020k-mono-light"],
-  :root[data-theme="santi020k-mono-dark"] {
+  [data-theme="santi020k-mono-light"],
+  [data-theme="santi020k-mono-dark"] {
     --chart-series-1: var(--ui-website-brand);
     --chart-series-2: var(--ink-soft);
     --chart-diverging-positive: var(--ui-website-brand);
@@ -333,8 +333,8 @@
   }
 
   @media (prefers-contrast: more) {
-    :root[data-theme="santi020k-mono-light"],
-    :root[data-theme="santi020k-mono-dark"] {
+    [data-theme="santi020k-mono-light"],
+    [data-theme="santi020k-mono-dark"] {
       --line: var(--ink-soft);
       --ink-muted: var(--ink);
     }

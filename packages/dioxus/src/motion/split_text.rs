@@ -3,7 +3,9 @@
 
 use dioxus::prelude::*;
 
-use super::shared::{MotionDuration, graphemes, merge_style, use_reveal};
+use super::shared::{
+    MotionDuration, MotionSupport, graphemes, merge_style, use_motion_support, use_reveal,
+};
 use crate::class::compose;
 
 /// The element a [`SplitText`] renders, lumen-react's `as` prop.
@@ -235,7 +237,7 @@ pub struct SplitTextProps {
 
 fn render_part(part: SplitTextPart<'_>) -> Element {
     match part {
-        SplitTextPart::Space(space) => rsx! { {space.to_string()} },
+        SplitTextPart::Space(space) => rsx! { span { "data-ui-split-value": space.to_string() } },
         SplitTextPart::Word(items) => {
             let key = items.first().map_or(0, |item| item.index);
 
@@ -245,8 +247,8 @@ fn render_part(part: SplitTextPart<'_>) -> Element {
                         span { key: "{item.index}", class: "ui-split-text__mask",
                             span {
                                 class: "ui-split-text__item",
+                                "data-ui-split-value": item.value.to_string(),
                                 style: "--ui-split-index: {item.index}",
-                                {item.value.to_string()}
                             }
                         }
                     }
@@ -278,12 +280,13 @@ macro_rules! split_root {
 /// Splits text into masked spans that rise in sequence; assistive technology reads one visually
 /// hidden copy.
 ///
-/// `Load` animates with CSS on every renderer that runs CSS animations. `Visible` reveals on the
-/// web and desktop through `onvisible`; on Dioxus Native, and under reduced motion, the text shows
-/// without animation.
+/// `Load` animates with CSS in browsers and webviews. `Visible` reveals through `onvisible`;
+/// reduced motion shows the fragments without animation. Renderers without JavaScript, including
+/// Dioxus Native, show the full text directly rather than relying on generated `attr()` content.
 #[component]
 pub fn SplitText(props: SplitTextProps) -> Element {
     let reveal = use_reveal(true, props.trigger == SplitTextTrigger::Visible, None);
+    let support = use_motion_support();
     let offset = positive_or(props.offset, 0);
     let (parts, count) = split_text(&props.text, props.by, offset);
     let duration = props.duration.class();
@@ -298,11 +301,15 @@ pub fn SplitText(props: SplitTextProps) -> Element {
         &split_style(props.stagger, props.max_delay, offset, count),
     );
     let label = props.text.clone();
-    let content = rsx! {
-        span { class: "ui-sr-only ui-split-text__label", {label} }
-        span { aria_hidden: "true", class: "ui-split-text__visual",
-            for part in parts {
-                {render_part(part)}
+    let content = if matches!(support(), MotionSupport::Unsupported) {
+        rsx! { {label} }
+    } else {
+        rsx! {
+            span { class: "ui-sr-only ui-split-text__label", {label} }
+            span { aria_hidden: "true", class: "ui-split-text__visual",
+                for part in parts {
+                    {render_part(part)}
+                }
             }
         }
     };

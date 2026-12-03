@@ -98,6 +98,7 @@ export interface ToastAction {
 
 export interface ToastDetail {
   action?: ToastAction
+  announce?: 'assertive' | 'off' | 'polite'
   description?: string
   duration?: number
   id?: string

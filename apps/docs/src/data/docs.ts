@@ -4791,6 +4791,12 @@ const apiReferenceByComponent = {
   ],
   ToastViewport: [
     apiRow(
+      'aria-live',
+      '"off" | "polite" | "assertive"',
+      '"off"',
+      'Each toast owns its announcement; override only when the application owns viewport announcements.'
+    ),
+    apiRow(
       'placement',
       '"bottom-center" | "bottom-left" | "bottom-right" | "top-center" | "top-left" | "top-right"',
       '"bottom-right"',
@@ -4927,6 +4933,12 @@ const apiReferenceByComponent = {
     )
   ],
   Toast: [
+    apiRow(
+      'announce',
+      '"off" | "polite" | "assertive"',
+      'variant default',
+      'Use off when another status region announces the result. Explicit aria-live and role override static toast defaults; runtime updates preserve an explicit mode.'
+    ),
     apiRow('variant', '"default" | "destructive" | "success" | "warning"', '"default"', 'Controls the toast tone.'),
     apiRow(
       'placement',
@@ -4945,7 +4957,7 @@ const apiReferenceByComponent = {
       'window.LumenToast.update(id, detail)',
       'function',
       '-',
-      'Updates the title, description, variant, action, or duration for a runtime toast.'
+      'Updates the title, description, variant, announcement mode, action, or duration for a runtime toast.'
     ),
     apiRow(
       'window.LumenToast.dismiss(id?)',

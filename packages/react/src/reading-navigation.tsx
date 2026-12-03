@@ -52,6 +52,8 @@ export const ScrollProgress = ({
       root.setAttribute('aria-valuenow', `${Math.round(percentage)}`)
 
       if (bar) bar.style.transform = `scaleX(${percentage / 100})`
+
+      delete root.dataset.uiScrollProgressPending
     }
 
     const scheduleUpdate = () => {
@@ -98,6 +100,7 @@ export const ScrollProgress = ({
       )}
       data-position={position}
       data-ui-scroll-progress
+      data-ui-scroll-progress-pending
       data-ui-scroll-progress-target={targetId}
       ref={rootRef}
       role="progressbar"

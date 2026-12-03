@@ -114,11 +114,16 @@ const ToastItem = ({ onDismiss, toast }: ToastItemProps) => {
   const action = toast.action
   const description = toast.description ?? ''
   const variantClass = ['success', 'warning', 'destructive'].includes(toast.variant) && `ui-toast--${toast.variant}`
+  const announcement = toast.announce ?? (toast.variant === 'destructive' ? 'assertive' : 'polite')
+  let announcementRole: 'alert' | 'group' | 'status' = 'status'
+
+  if (announcement === 'off') announcementRole = 'group'
+  else if (announcement === 'assertive') announcementRole = 'alert'
 
   return (
     // biome-ignore lint/a11y/noNoninteractiveElementInteractions: the toast handles focus, hover and Escape for the buttons inside it.
     <aside
-      aria-live={toast.variant === 'destructive' ? 'assertive' : 'polite'}
+      aria-live={announcement}
       className={composeClassName('ui-toast', variantClass)}
       data-description={description}
       data-state={toast.open ? 'open' : 'closed'}
@@ -148,7 +153,7 @@ const ToastItem = ({ onDismiss, toast }: ToastItemProps) => {
         resumeTimer('hover')
       }}
       ref={toastRef}
-      role={toast.variant === 'destructive' ? 'alert' : 'status'}
+      role={announcementRole}
     >
       <div className="ui-toast__body">
         <strong>{toast.title}</strong>
@@ -198,11 +203,11 @@ interface ToastViewportProps {
 }
 
 const ToastViewport = ({ maxCount, placement, removeToast, toasts }: ToastViewportProps) => (
-  // biome-ignore lint/a11y/useSemanticElements: a named live region; the div keeps the HTMLDivElement contract of the public viewport.
+  // biome-ignore lint/a11y/useSemanticElements: a named notification region; the div keeps the HTMLDivElement contract of the public viewport.
   <div
     aria-atomic="false"
     aria-label="Notifications"
-    aria-live="polite"
+    aria-live="off"
     className="ui-tvp"
     data-placement={placement}
     data-ui-toast-viewport

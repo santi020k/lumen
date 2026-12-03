@@ -5,6 +5,12 @@ import '../styles/foundation.css'
 import '../styles/components/data-table.css'
 
 import {
+  getLumenDataTableColumnTitle as columnTitle,
+  type LumenDataTableColumn as DataTableColumn,
+  type LumenDataTableRow as DataTableRow,
+  formatLumenDataTableCell as formatCell,
+  resolveLumenDataTableRecordValue as getRowValue,
+  getLumenDataTableCellSortValue as getSortValue,
   type LumenDataTableSort,
   parseLumenDataTableSorting,
   resolveLumenAstroProps,
@@ -15,34 +21,6 @@ import { createLumenAstroRenderId } from '../internal/render-id'
 
 import Button from './Button.astro'
 import Icon from './Icon.astro'
-
-type DataTableCell =
-  | boolean
-  | null
-  | number
-  | string
-  | undefined
-  | {
-      label?: boolean | null | number | string
-      sortValue?: boolean | null | number | string
-      value?: boolean | null | number | string
-    }
-
-interface DataTableColumn {
-  header?: string
-  key: string
-  label?: string
-  /** End-aligned tabular figures, independent of sorting. */
-  numeric?: boolean
-  sort?: 'number' | 'string'
-  sortable?: boolean
-}
-
-type DataTableRow = Record<string, DataTableCell> & {
-  id?: number | string
-  rowValue?: number | string
-  value?: number | string
-}
 
 interface Props extends HTMLAttributes<'div'> {
   class?: string | null
@@ -108,25 +86,6 @@ const { classList, passthrough } = resolveLumenAstroProps(
   className
 )
 
-const isCellObject = (
-  cell: DataTableCell
-): cell is Exclude<DataTableCell, boolean | null | number | string | undefined> =>
-  typeof cell === 'object' && cell !== null
-
-const formatCell = (cell: DataTableCell): string => {
-  const value = isCellObject(cell) ? (cell.label ?? cell.value) : cell
-
-  return value === undefined || value === null ? '' : String(value)
-}
-
-const getSortValue = (cell: DataTableCell): string | undefined => {
-  if (!isCellObject(cell) || cell.sortValue === undefined || cell.sortValue === null) return undefined
-
-  return String(cell.sortValue)
-}
-
-const getRowValue = (row: DataTableRow, index: number): string => String(row.rowValue ?? row.value ?? row.id ?? index)
-const columnTitle = (column: DataTableColumn): string => column.header ?? column.label ?? column.key
 const detailsFor = (row: DataTableRow): string => (detailsKey ? formatCell(row[detailsKey]) : '')
 const tableId = Astro.props.id || createLumenAstroRenderId(Astro.request, 'ui-datatable')
 const detailId = (rowValue: string): string =>

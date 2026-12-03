@@ -229,3 +229,161 @@ export const isLumenFieldErrorShown = (control: Element): boolean => {
 
   return false
 }
+
+type NativeFormControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+
+const formBlurCallbacks = new WeakMap<HTMLFormElement, (control: NativeFormControl) => void>()
+const formBlurDocuments = new WeakSet<Document>()
+
+interface FormSubmitPointer {
+  controls: Set<NativeFormControl>
+  form: HTMLFormElement
+  pointerId: number | undefined
+  settled: boolean
+  submitter: HTMLButtonElement | HTMLInputElement
+}
+
+const isFormElement = (target: EventTarget | null): target is Element => {
+  try {
+    return target !== null && Element.prototype.matches.call(target, '*')
+  } catch {
+    return false
+  }
+}
+
+const isNativeFormControl = (target: EventTarget | null): target is NativeFormControl =>
+  isFormElement(target) &&
+  target.namespaceURI === 'http://www.w3.org/1999/xhtml' &&
+  target.matches('input, select, textarea')
+
+const getFormPointerId = (event: Event): number | undefined =>
+  'pointerId' in event && typeof event.pointerId === 'number' ? event.pointerId : undefined
+
+/**
+ * Runs blur validation without moving a native submit button during its pointer press. The first
+ * adapter to bind a form owns the callback; Astro and Elements can share the same document. A
+ * canceled or abandoned press still validates the current value after release. Native submission
+ * and accepted reset discard pending blur work because they handle the form as a whole.
+ */
+export const bindLumenFormBlurValidation = (
+  form: HTMLFormElement,
+  validate: (control: NativeFormControl) => void
+): void => {
+  if (!formBlurCallbacks.has(form)) formBlurCallbacks.set(form, validate)
+
+  const ownerDocument = form.ownerDocument
+
+  if (formBlurDocuments.has(ownerDocument)) return
+
+  formBlurDocuments.add(ownerDocument)
+
+  let pointer: FormSubmitPointer | undefined
+
+  const finish = (pending: FormSubmitPointer): void => {
+    if (pointer !== pending) return
+
+    pointer = undefined
+
+    if (pending.settled) return
+
+    const callback = formBlurCallbacks.get(pending.form)
+
+    for (const control of pending.controls) {
+      if (
+        control.isConnected &&
+        control.ownerDocument === ownerDocument &&
+        control.form === pending.form &&
+        !control.disabled &&
+        ownerDocument.activeElement !== control
+      ) {
+        callback?.(control)
+      }
+    }
+  }
+
+  const begin = (event: MouseEvent): void => {
+    if (event.button !== 0 || ('isPrimary' in event && event.isPrimary === false)) return
+
+    const target = event.target
+    const submitter = isFormElement(target)
+      ? target.closest<HTMLButtonElement | HTMLInputElement>('button, input')
+      : null
+    const owner = submitter?.form
+    const canSubmit =
+      submitter &&
+      (submitter.type === 'submit' || submitter.type === 'image') &&
+      !submitter.matches(':disabled') &&
+      owner &&
+      formBlurCallbacks.has(owner)
+
+    // Compatibility mousedown follows pointerdown; retain already queued blur callbacks.
+    if (canSubmit && pointer?.submitter === submitter) return
+
+    if (pointer) finish(pointer)
+
+    if (canSubmit && owner) {
+      pointer = { controls: new Set(), form: owner, pointerId: getFormPointerId(event), settled: false, submitter }
+    }
+  }
+
+  const end = (event: Event): void => {
+    const pending = pointer
+
+    if (!pending) return
+
+    // Only the press that deferred blur can release it. Compatibility mouse events have no
+    // pointer id; use them only when mousedown started the press without Pointer Events.
+    if (event.type !== 'blur') {
+      if (pending.pointerId !== undefined && getFormPointerId(event) !== pending.pointerId) return
+      if (pending.pointerId === undefined && 'isPrimary' in event && event.isPrimary === false) return
+    }
+
+    // Native click and submit follow pointerup before the next task.
+    globalThis.setTimeout(() => {
+      finish(pending)
+    })
+  }
+
+  ownerDocument.addEventListener('pointerdown', begin, true)
+  ownerDocument.addEventListener('mousedown', begin, true)
+  ownerDocument.addEventListener('pointerup', end, true)
+  ownerDocument.addEventListener('mouseup', end, true)
+  ownerDocument.addEventListener('pointercancel', end, true)
+  ownerDocument.addEventListener('click', end, true)
+  ownerDocument.defaultView?.addEventListener('blur', end)
+
+  ownerDocument.addEventListener(
+    'submit',
+    event => {
+      if (pointer?.form === event.target) pointer.settled = true
+    },
+    true
+  )
+
+  ownerDocument.addEventListener(
+    'reset',
+    event => {
+      const pending = pointer
+
+      if (pending?.form !== event.target) return
+
+      queueMicrotask(() => {
+        if (!event.defaultPrevented) pending.settled = true
+      })
+    },
+    true
+  )
+
+  ownerDocument.addEventListener('focusout', event => {
+    const control = event.target
+
+    if (!isNativeFormControl(control) || !control.form) return
+
+    const callback = formBlurCallbacks.get(control.form)
+
+    if (!callback) return
+
+    if (pointer?.form === control.form && !pointer.settled) pointer.controls.add(control)
+    else callback(control)
+  })
+}
