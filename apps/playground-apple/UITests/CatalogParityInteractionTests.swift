@@ -1,3 +1,4 @@
+// cspell:words XCTNS
 import XCTest
 
 final class CatalogParityInteractionTests: XCTestCase {
@@ -11,10 +12,12 @@ final class CatalogParityInteractionTests: XCTestCase {
             XCTAssertTrue(review.waitForExistence(timeout: 5))
             XCTAssertEqual(notifications.value as? String, "1")
             XCTAssertEqual(review.value as? String, "0")
-            notifications.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+            reveal(notifications, app: app)
+            tapSwitch(notifications, expecting: "0", app: app)
             XCTAssertEqual(notifications.value as? String, "0")
             XCTAssertEqual(review.value as? String, "0")
-            review.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+            reveal(review, app: app)
+            tapSwitch(review, expecting: "1", app: app)
             XCTAssertEqual(notifications.value as? String, "0")
             XCTAssertEqual(review.value as? String, "1")
             app.terminate()
@@ -270,6 +273,24 @@ final class CatalogParityInteractionTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Step 2 of 3"].waitForExistence(timeout: 5))
         app.buttons["Close tour"].tap()
         app.terminate()
+    }
+
+    @MainActor private func tapSwitch(_ control: XCUIElement, expecting value: String, app: XCUIApplication) {
+        let frameBeforeTap = control.frame
+        control.tap()
+        let publishedValue = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", value), object: control)
+        let result = XCTWaiter.wait(for: [publishedValue], timeout: 5)
+        if result != .completed {
+            let details = XCTAttachment(string: "Before tap: \(frameBeforeTap)\nAfter tap: \(control.frame)\n\(app.debugDescription)")
+            details.name = "switch-value-timeout-hierarchy"
+            details.lifetime = .keepAlways
+            add(details)
+            let screenshot = XCTAttachment(screenshot: app.screenshot())
+            screenshot.name = "switch-value-timeout-screen"
+            screenshot.lifetime = .keepAlways
+            add(screenshot)
+        }
+        XCTAssertEqual(result, .completed, "Expected \(control.label) to publish value \(value) after one tap.")
     }
 
     @MainActor private func launch(_ component: String, dark: Bool) -> XCUIApplication {

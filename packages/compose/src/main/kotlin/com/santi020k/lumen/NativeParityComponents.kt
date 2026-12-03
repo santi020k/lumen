@@ -38,7 +38,7 @@ internal data class LumenStatTrendPalette(val foreground: Color, val background:
 internal fun lumenStatTrendPalette(colors: LumenColorPalette, tone: LumenMetricTone): LumenStatTrendPalette {
     val color = if (tone == LumenMetricTone.Neutral) colors.inkMuted else lumenMetricColor(colors, tone)
     return LumenStatTrendPalette(
-        foreground = if (tone == LumenMetricTone.Neutral) color else lumenColorMix(color, colors.ink, LumenToneTextMix),
+        foreground = if (tone == LumenMetricTone.Neutral) color else lumenColorMix(color, colors.ink, 0.6f),
         background = color.copy(alpha = if (tone == LumenMetricTone.Neutral) 0.08f else 0.12f)
     )
 }

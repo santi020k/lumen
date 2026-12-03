@@ -26,13 +26,13 @@ class NativeParityAdditionsInteractionTest {
         val dismissible = mutableStateOf(false)
         var dismissals = 0
         rule.setContent { LumenTheme {
-            LumenSheet(true, { dismissals++ }, dismissible = dismissible.value, closeLabel = "Close sheet") {
+            LumenSheet(true, { dismissals++ }, dismissible = dismissible.value, closeLabel = "Dismiss release details") {
                 LumenText("Content")
             }
         } }
-        rule.onNodeWithContentDescription("Close sheet").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Dismiss release details").assertDoesNotExist()
         rule.runOnIdle { dismissible.value = true }
-        rule.onNodeWithContentDescription("Close sheet").performClick()
+        rule.onNodeWithContentDescription("Dismiss release details").performClick()
         rule.runOnIdle { assertEquals(1, dismissals) }
     }
 

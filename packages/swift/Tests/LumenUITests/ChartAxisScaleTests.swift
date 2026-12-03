@@ -48,7 +48,7 @@ private func formatTicks(_ ticks: [Double], locale: Locale = englishUS, maximumL
     let capped = LumenChartAxisScale.ticks(domain(0, 10), count: 1_000_000_000)
 
     #expect(capped.count >= 2 && capped.count <= 4_096 * 2)
-    #expect(capped.allSatisfy(\.isFinite))
+    #expect(capped.allSatisfy { $0.isFinite })
     #expect(zip(capped, capped.dropFirst()).allSatisfy { $0 < $1 })
     #expect(LumenChartAxisScale.ticks(domain(1_794_835_801_010, 1_794_835_801_020), count: 5) == [
         1_794_835_801_010, 1_794_835_801_012, 1_794_835_801_014, 1_794_835_801_016, 1_794_835_801_018, 1_794_835_801_020
@@ -56,7 +56,7 @@ private func formatTicks(_ ticks: [Double], locale: Locale = englishUS, maximumL
 
     let extreme = LumenChartAxisScale.ticks(domain(1.5e308, 1.79e308), count: 5)
 
-    #expect(extreme.allSatisfy(\.isFinite))
+    #expect(extreme.allSatisfy { $0.isFinite })
     #expect(Set(extreme).count == extreme.count)
 }
 
@@ -157,7 +157,7 @@ private func formatTicks(_ ticks: [Double], locale: Locale = englishUS, maximumL
         #expect(resolved.lower.isFinite && resolved.upper.isFinite)
         #expect(resolved.lower <= (values.min() ?? 0))
         #expect(resolved.upper >= (values.max() ?? 0))
-        #expect(ticks.allSatisfy(\.isFinite))
+        #expect(ticks.allSatisfy { $0.isFinite })
         #expect(Set(ticks).count == ticks.count)
     }
 }

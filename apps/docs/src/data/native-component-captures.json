@@ -1366,13 +1366,13 @@
       "device": "Android phone emulator",
       "dark": {
         "src": "/native-components/android/stat-dark.webp",
-        "sha256": "3598a1ef7056404d6a47e139ce8f7a16f2ee90b715e1bd10262f67fc8b929baf",
+        "sha256": "0fa65a278257e1fd270e4f1ae2be906882aae2be436c361c336a4a8ea885cf9b",
         "width": 900,
         "height": 2004
       },
       "height": 2004,
       "platform": "android",
-      "sha256": "a87502fc6da2358469f67f054f4785db8a6eb12064da2b52f51ca513e1793f71",
+      "sha256": "47c62fd0ac205f029e421479a0276701a8bdd29d6f92292a8bb4c762cb2bc2ba",
       "slug": "stat",
       "src": "/native-components/android/stat.webp",
       "width": 900
