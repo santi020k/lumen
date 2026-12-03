@@ -1189,10 +1189,6 @@
   /* Scheme values inherit from the nearest light or dark boundary. */
   :where(:root, [data-theme="light"], [data-theme$="-light"], [data-lumen-scheme="light"]) {
     --_studio-scheme: light;
-    --_studio-chart-diverging-mid: 0 0% 90%;
-    --_studio-chart-sequential-low: 214 90% 95%;
-    --_studio-chart-sequential-mid: 214 70% 68%;
-    --_studio-chart-series-4: 262 48% 50%;
     /* BEGIN:generated-light */
     --_studio-canvas: 0 0% 98%;
     --_studio-surface: 0 0% 100%;
@@ -1206,7 +1202,7 @@
     --_studio-brand-solid: 0 0% 9%;
     --_studio-brand-soft: 214 90% 96%;
     --_studio-on-brand: 0 0% 100%;
-    --_studio-accent: 214 84% 42%;
+    --_studio-accent: 262 48% 50%;
     --_studio-danger: 0 72% 44%;
     --_studio-on-danger: 0 0% 100%;
     --_studio-success: 142 72% 26%;
@@ -1222,10 +1218,6 @@
 
   :where(:is([data-theme="dark"], [data-theme$="-dark"]):not([data-lumen-scheme="light"]), [data-lumen-scheme="dark"]) {
     --_studio-scheme: dark;
-    --_studio-chart-diverging-mid: 0 0% 22%;
-    --_studio-chart-sequential-low: 215 40% 18%;
-    --_studio-chart-sequential-mid: 214 60% 50%;
-    --_studio-chart-series-4: 262 70% 76%;
     /* BEGIN:generated-dark */
     --_studio-canvas: 0 0% 4%;
     --_studio-surface: 0 0% 7%;
@@ -1239,7 +1231,7 @@
     --_studio-brand-solid: 0 0% 95%;
     --_studio-brand-soft: 215 45% 15%;
     --_studio-on-brand: 0 0% 9%;
-    --_studio-accent: 213 94% 70%;
+    --_studio-accent: 262 70% 76%;
     --_studio-danger: 0 85% 70%;
     --_studio-on-danger: 0 0% 9%;
     --_studio-success: 142 60% 52%;
@@ -1275,14 +1267,16 @@
     --success: var(--_studio-success);
     --warning: var(--_studio-warning);
     --brand: var(--_studio-brand);
-    --chart-diverging-mid: var(--_studio-chart-diverging-mid);
+    /* Charts follow the native named-theme mapping: the blue leads, the violet accent is second, and
+       sequential ramps run from the soft blue through the blue to ink. */
+    --chart-diverging-mid: var(--_studio-surface-strong);
     --chart-diverging-positive: var(--_studio-brand);
     --chart-selection: var(--brand);
-    --chart-sequential-high: var(--_studio-brand);
-    --chart-sequential-low: var(--_studio-chart-sequential-low);
-    --chart-sequential-mid: var(--_studio-chart-sequential-mid);
+    --chart-sequential-high: var(--_studio-brand-solid);
+    --chart-sequential-low: var(--_studio-brand-soft);
+    --chart-sequential-mid: var(--_studio-brand);
     --chart-series-1: var(--_studio-brand);
-    --chart-series-4: var(--_studio-chart-series-4);
+    --chart-series-2: var(--_studio-accent);
     --ui-on-danger: var(--on-danger);
     /* BEGIN:generated-radii */
     --ui-radius-sm: 0.25rem;

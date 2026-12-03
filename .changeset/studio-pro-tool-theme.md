@@ -12,8 +12,8 @@ Add Studio, a dense and quiet product theme for pro tools such as editors, conso
 workspaces. It replaces the color-only Lumen 5 Studio preset with a theme that changes shape, density,
 elevation and type, as well as color:
 
-- **Color:** pure greys with ink primary actions, and one blue for links, selection, focus and the first
-  chart series.
+- **Color:** pure grays with ink primary actions, one blue for links, selection, focus and the first chart
+  series, and a violet accent for the second series.
 - **Shape and elevation:** 4, 6 and 8px radii. Surfaces are flat, with full-strength hairline borders and no
   card shadows. Menus, popovers and dialogs keep a ring and shadow so they stand apart from the page.
 - **Density and type:** 32px controls and 13px control text on fine pointers. Touch screens keep 44px
