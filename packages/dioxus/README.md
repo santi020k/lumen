@@ -288,8 +288,9 @@ with Dioxus Native 0.7, has these limits:
   components (ScrollProgress, BackToTop, Anchor, Parallax, ViewProgress, MessageScroller, and
   VirtualList windowing) take controlled values or settle in a static state.
 - **SVG.** Blitz draws inline SVG as an image, so Lumen's CSS does not reach it. `BarChart`,
-  `PieChart`, and `Sparkline` embed generated paint rules when the existing capability probe detects
-  Native. Their colors follow the nearest `LumenTheme`, including scheme/preset changes and nested
+  `PieChart`, and `Sparkline` emit generated literal SVG paint attributes when the existing
+  capability probe detects Native, with explicit SVG dimensions and fallback sizing for Bar/Pie.
+  Their colors follow the nearest `LumenTheme`, including scheme/preset changes and nested
   themes; without a provider they use Default/light. The generated paints do not read custom CSS
   palettes, responsive rules, or animation effects. Other SVG charts and generic icons still lack
   inherited paint colors, and SVG marks cannot be clicked. Chart legends, data tables, and the

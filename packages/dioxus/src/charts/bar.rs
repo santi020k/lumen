@@ -17,6 +17,7 @@ use super::scale::{
     CategoryTick, CategoryTickOptions, align_series, category_ticks, chart_categories,
     fitted_label, has_chart_data, scale_value,
 };
+use super::native_paints::paint_attributes;
 use crate::class::{Glass, compose};
 
 /// Props for [`BarChart`].
@@ -92,6 +93,7 @@ struct TickText {
 }
 
 struct BarRect {
+    paints: Vec<Attribute>,
     key: String,
     class: &'static str,
     motion_key: String,
@@ -246,6 +248,7 @@ pub fn BarChart(props: BarChartProps) -> Element {
             let hit_height = mark.height.max(12.0);
 
             BarRect {
+                paints: paint_attributes(native_paints, "bar", Some(mark.tone)),
                 key: format!("{}:{}", mark.series_id, mark.category.key()),
                 class: mark.tone.class_name(),
                 motion_key: motion_key(&mark.series_id, mark.datum_id.as_ref(), &mark.category),
@@ -294,6 +297,13 @@ pub fn BarChart(props: BarChartProps) -> Element {
         js_number(geometry.height)
     );
     let viewbox_width = js_number(geometry.width);
+    let viewbox_height = js_number(geometry.height);
+    let mut svg_style = format!("--ui-chart-viewbox-width: {viewbox_width}");
+    if native_paints.is_some() {
+        svg_style.push_str(&format!(
+            ";width:{viewbox_width}px;height:auto;max-width:100%;min-width:0;aspect-ratio:{viewbox_width}/{viewbox_height}"
+        ));
+    }
     let left = js_number(margin.left);
     let right = js_number(plot_end);
     let top = js_number(margin.top);
@@ -317,25 +327,34 @@ pub fn BarChart(props: BarChartProps) -> Element {
             tabindex: "0",
             hidden: !has_data,
             svg {
-                id: native_paints.as_ref().map(|paints| paints.id.clone()),
                 "aria-hidden": "true",
                 "preserveAspectRatio": "xMidYMid meet",
-                "style": "--ui-chart-viewbox-width: {viewbox_width}",
+                "style": "{svg_style}",
                 "viewBox": "{view_box}",
-                if let Some(ref paints) = native_paints {
-                    style { "{paints.css}" }
-                }
+                width: native_paints.map(|_| viewbox_width.clone()),
+                height: native_paints.map(|_| viewbox_height.clone()),
                 g { class: "ui-chart__grid",
                     for (key, coordinate, text) in grid {
                         if horizontal {
-                            line { key: "{key}", x1: "{coordinate}", x2: "{coordinate}", y1: "{top}", y2: "{bottom}" }
+                            line {
+                                key: "{key}", x1: "{coordinate}", x2: "{coordinate}", y1: "{top}", y2: "{bottom}",
+                                ..paint_attributes(native_paints, "grid-line", None),
+                            }
                         } else {
-                            line { key: "{key}-line", x1: "{left}", x2: "{right}", y1: "{coordinate}", y2: "{coordinate}" }
-                            text { x: "{label_x}", y: "{coordinate}", "{text}" }
+                            line {
+                                key: "{key}-line", x1: "{left}", x2: "{right}", y1: "{coordinate}", y2: "{coordinate}",
+                                ..paint_attributes(native_paints, "grid-line", None),
+                            }
+                            text {
+                                x: "{label_x}", y: "{coordinate}",
+                                ..paint_attributes(native_paints, "grid-label", None),
+                                "{text}"
+                            }
                         }
                     }
                 }
                 g { class: "ui-chart__axis-labels",
+                    ..paint_attributes(native_paints, "axis-label", None),
                     if horizontal {
                         for (key, x, y, label) in category_rows {
                             text {
@@ -354,6 +373,7 @@ pub fn BarChart(props: BarChartProps) -> Element {
                             }
                         }
                         g { class: "ui-chart__category-labels--compact",
+                            ..paint_attributes(native_paints, "compact-labels", None),
                             for tick in compact_ticks {
                                 text { key: "{tick.key}", "text-anchor": tick.anchor, x: "{tick.x}", y: "{category_y}", "{tick.label}" }
                             }
@@ -362,6 +382,7 @@ pub fn BarChart(props: BarChartProps) -> Element {
                 }
                 if horizontal {
                     g { class: "ui-chart__axis-labels",
+                        ..paint_attributes(native_paints, "axis-label", None),
                         for tick in value_ticks {
                             text { key: "{tick.key}", "text-anchor": tick.anchor, x: "{tick.x}", y: "{value_y}", "{tick.label}" }
                         }
@@ -375,11 +396,12 @@ pub fn BarChart(props: BarChartProps) -> Element {
                             "data-ui-chart-motion-key": "{bar.motion_key}",
                             "data-ui-chart-datum": bar.datum.clone(),
                             height: "{bar.height}",
-                            rx: "4",
+                            rx: native_paints.is_none().then_some("4"),
                             width: "{bar.width}",
                             x: "{bar.x}",
                             y: "{bar.y}",
                             onclick: activate_on_click(bar.action.as_ref(), on_activate),
+                            ..bar.paints.clone(),
                             title { "{bar.title}" }
                         }
                     }
@@ -394,6 +416,7 @@ pub fn BarChart(props: BarChartProps) -> Element {
                                 y: "{bar.hit[3]}",
                                 "data-ui-chart-datum": bar.datum.clone(),
                                 onclick: activate_on_click(bar.action.as_ref(), on_activate),
+                                ..paint_attributes(native_paints, "datum-hit", None),
                             }
                         }
                     }

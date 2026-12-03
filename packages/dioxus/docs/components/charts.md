@@ -53,9 +53,10 @@ pass `width: 480.0` to preserve the earlier bar-chart proportions.
 Renderer notes that apply to every SVG chart:
 
 - Dioxus Native (Blitz) draws an inline `<svg>` as an image built from the element's own markup.
-  `BarChart`, `PieChart`, and `Sparkline` embed paint rules generated from canonical chart CSS and
-  tokens, following the nearest `LumenTheme` scheme and preset (Default/light without a provider).
-  Nested themes and theme changes update those paints. Other SVG charts still use SVG defaults.
+  `BarChart`, `PieChart`, and `Sparkline` emit literal paint attributes generated from canonical
+  chart CSS and tokens, following the nearest `LumenTheme` scheme and preset (Default/light without a provider).
+  Nested themes and theme changes update those paints. These charts include intrinsic SVG
+  dimensions; Bar/Pie also use Native sizing fallbacks. Other SVG charts still use SVG defaults.
   Custom CSS palettes, responsive SVG rules, and SVG animation effects remain unsupported by this
   fallback; use the public `ChartTone` values for supported Native colors. SVG marks
   cannot receive clicks. Legends, summaries, tables, and the datum action buttons

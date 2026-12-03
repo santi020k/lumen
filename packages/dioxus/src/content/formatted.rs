@@ -12,6 +12,7 @@ use super::number_format::{
     FormattedNumberValue, NumberFormatOptions, format_lumen_date, format_lumen_number,
 };
 use crate::class::compose;
+use crate::inputs::number_field_host::use_scripting;
 
 /// Props for [`FormattedDate`].
 #[derive(Props, Clone, PartialEq)]
@@ -131,11 +132,14 @@ pub fn FormattedNumber(props: FormattedNumberProps) -> Element {
         maximum_fraction_digits: props.maximum_fraction_digits,
     };
     let formatted = format_lumen_number(&props.value, &options, &props.fallback);
+    // Blitz does not apply the legacy clip rectangle used by ui-sr-only. Its opacity-zero
+    // paint path keeps this text in the accessibility tree without drawing it over another row.
+    let accessible_style = (use_scripting() == Some(false)).then_some("opacity: 0;");
     let class = compose([Some("ui-formatted-number"), props.class.as_deref()]);
     let content = match formatted.accessible_text {
         Some(accessible) => rsx! {
             span { aria_hidden: "true", "data-slot": "formatted-number-text", {formatted.text} }
-            span { class: "ui-sr-only", {accessible} }
+            span { class: "ui-sr-only", style: accessible_style, {accessible} }
         },
         None => rsx! {
             {formatted.text}
@@ -155,5 +159,70 @@ pub fn FormattedNumber(props: FormattedNumberProps) -> Element {
                 {content}
             }
         },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::inputs::number_field_host::set_scripting_for_tests;
+
+    fn currency(value: f64) -> Element {
+        rsx! {
+            FormattedNumber {
+                value,
+                locale: "es-CO",
+                format: FormattedNumberFormat::Currency,
+                currency: "COP",
+            }
+        }
+    }
+
+    #[test]
+    fn native_long_reading_stays_present_without_being_painted() {
+        set_scripting_for_tests(Some(false));
+        let html = dioxus_ssr::render_element(rsx! { {currency(1234.5)} });
+        set_scripting_for_tests(None);
+
+        assert!(html.contains("value=\"1234.5\""), "{html}");
+        assert!(html.contains("$\u{a0}1.235"), "{html}");
+        assert!(html.contains("<span class=\"ui-sr-only\" style=\"opacity: 0;\">1.235 pesos colombianos</span>"), "{html}");
+        assert_eq!(html.matches("aria-hidden=\"true\"").count(), 1, "only the visible reading is aria-hidden: {html}");
+        assert!(!html.contains(" hidden") && !html.contains("display: none") && !html.contains("visibility: hidden"), "{html}");
+    }
+
+    #[test]
+    fn web_and_ssr_preserve_the_shared_long_reading_markup() {
+        for scripting in [None, Some(true)] {
+            set_scripting_for_tests(scripting);
+            let html = dioxus_ssr::render_element(rsx! { {currency(1234.5)} });
+            set_scripting_for_tests(None);
+            assert!(html.contains("<span class=\"ui-sr-only\">1.235 pesos colombianos</span>"), "{html}");
+            assert!(!html.contains("opacity:"), "{html}");
+        }
+    }
+
+    fn reactive_currency() -> Element {
+        let value = use_context::<Signal<f64>>();
+        currency(value())
+    }
+
+    #[test]
+    fn native_value_changes_update_both_readings() {
+        set_scripting_for_tests(Some(false));
+        let mut dom = VirtualDom::new(reactive_currency);
+        let mut value = dom.in_scope(ScopeId::ROOT, || Signal::new(1234.5));
+        dom.provide_root_context(value);
+        dom.rebuild_in_place();
+        let before = dioxus_ssr::render(&dom);
+        dom.in_scope(ScopeId::ROOT, || value.set(12345.0));
+        dom.render_immediate_to_vec();
+        let after = dioxus_ssr::render(&dom);
+        set_scripting_for_tests(None);
+
+        assert!(before.contains("1.235 pesos colombianos"), "{before}");
+        assert!(after.contains("$\u{a0}12.345"), "{after}");
+        assert!(after.contains("<span class=\"ui-sr-only\" style=\"opacity: 0;\">12.345 pesos colombianos</span>"), "{after}");
+        assert!(!after.contains("1.235 pesos colombianos"), "{after}");
     }
 }
