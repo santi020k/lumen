@@ -15,6 +15,10 @@ The first stable release, part of Lumen 6.
   `resolve_reasoning_open`, `next_message_feedback`, and `normalize_prompt_suggestions` exposing
   the rules they share with Lumen core. `PromptSuggestions` fills its `target` composer on web and
   desktop; on Dioxus Native, set the composer value from `on_suggestion_select`.
+- A responsive `Sidebar`: `collapse: SidebarCollapse::Sheet` keeps it in the page flow from 48rem
+  and turns it into a native popover sheet below that width, which the new `SidebarTrigger` opens
+  and closes through the Popover API with no script. The sheet needs an `id` for the trigger to
+  target. Dioxus Native has no Popover API, so keep `collapse` at `None` there.
 - `LumenTheme` with `LumenScheme` and `LumenPreset` for color schemes and appearance presets on any
   renderer.
 - The complete Lucide icon catalog as constants in `icons::lucide`, runtime name resolution with
@@ -50,6 +54,8 @@ The first stable release, part of Lumen 6.
   and the plot leaves room for edge labels and point markers. Automatic tick and histogram boundary
   labels use en-US grouping (`1,000`) and switch the whole axis to compact notation (`15K`) when
   labels get long; pass `format_value` or `format_boundary` for another locale or style.
+- Comparison, bullet, and box plots use the same readable tick engine. Automatic bounds round
+  outward; explicit domains and observations stay exact, with labels positioned on the numeric scale.
 - `FilterBar` removable chips show an `x` icon instead of a `×` character.
 - `Transfer` renders its empty-list message as markup from the new `empty_label` prop (default
   `No items`) instead of stylesheet text, so the message can be translated and assistive

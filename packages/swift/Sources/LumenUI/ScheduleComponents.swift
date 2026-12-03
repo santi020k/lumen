@@ -29,13 +29,15 @@ public struct LumenSchedule: View {
     private let allDayLabel: String
     private let formatDay: (LumenCalendarDay) -> String
     private let formatTime: (Int) -> String
+    private let now: LumenScheduleNow?
     public init(_ label: String, selectedDay: Binding<LumenCalendarDay>, events: [LumenAgendaEvent], dayCount: Int = 7,
         startHour: Int = 8, endHour: Int = 18, onEventPress: ((LumenAgendaEvent, LumenCalendarDay) -> Void)? = nil,
         onEventMove: ((LumenAgendaEvent, LumenCalendarDay) -> Void)? = nil, readOnly: Bool = false,
         loading: Bool = false, error: String? = nil, loadingLabel: String = "Loading", emptyLabel: String = "No events in this time range",
         invalidLabel: String = "Invalid schedule", previousLabel: String = "Previous range", nextLabel: String = "Next range",
         previousDayLabel: String = "Move to previous day", nextDayLabel: String = "Move to next day", allDayLabel: String = "All day",
-        formatDay: @escaping (LumenCalendarDay) -> String = { $0.key }, formatTime: @escaping (Int) -> String = formatLumenAgendaMinute) {
+        formatDay: @escaping (LumenCalendarDay) -> String = { $0.key }, formatTime: @escaping (Int) -> String = formatLumenAgendaMinute, now: LumenScheduleNow? = nil) {
+        self.now = now
         self.label = label; _selectedDay = selectedDay; self.events = events; self.dayCount = dayCount; self.startHour = startHour; self.endHour = endHour
         self.onEventPress = onEventPress; self.onEventMove = onEventMove; self.readOnly = readOnly; self.loading = loading; self.error = error
         self.loadingLabel = loadingLabel; self.emptyLabel = emptyLabel; self.invalidLabel = invalidLabel
@@ -184,6 +186,16 @@ public struct LumenSchedule: View {
                                 ForEach(day.placements) { item in
                                     event(item.segment, day: day.day).frame(width: width(day) / CGFloat(item.laneCount) - 4, height: CGFloat(item.height)).clipped()
                                         .offset(x: CGFloat(item.lane) * width(day) / CGFloat(item.laneCount) + 2, y: CGFloat(item.top))
+                                }
+                                if let now, let offset = now.offset(on: day.day, startHour: startHour, endHour: endHour) {
+                                    HStack(spacing: 0) {
+                                        Circle().fill(theme.colors.danger).frame(width: 6, height: 6)
+                                        Rectangle().fill(theme.colors.danger).frame(height: 2)
+                                    }
+                                    .offset(y: CGFloat(offset) - 3)
+                                    .accessibilityElement(children: .ignore)
+                                    .accessibilityLabel(Text(verbatim: now.label))
+                                    .allowsHitTesting(false)
                                 }
                             }.frame(width: width(day), height: height, alignment: .topLeading)
                         }.frame(width: width(day)).overlay(alignment: .leading) { Rectangle().fill(rule).frame(width: 1).accessibilityHidden(true) }

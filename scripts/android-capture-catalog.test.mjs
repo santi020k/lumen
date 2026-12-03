@@ -32,8 +32,15 @@ elif [ "$1 $2 $3 $4" = "shell pm list features" ]; then
 elif [ "$1 $2 $3" = "shell settings get" ]; then
     printf '1'
 elif [ "$1 $2 $3" = "shell am start" ]; then
-    for argument do last="$argument"; done
-    printf '%s\\n' "$last" >> "$LUMEN_CAPTURE_TEST_LOG"
+    printf '%s\\n' "$*" >> "$LUMEN_CAPTURE_TEST_ARGS"
+    while [ "$#" -gt 0 ]; do
+        if [ "$1" = "component" ]; then
+            shift
+            printf '%s\\n' "$1" >> "$LUMEN_CAPTURE_TEST_LOG"
+            break
+        fi
+        shift
+    done
 elif [ "$1" = "exec-out" ]; then
     printf 'fixture image'
 fi
@@ -41,12 +48,20 @@ fi
       { mode: 0o755 }
     )
 
-    const capture = async components => {
+    const capture = async (components, { dark = 'false', theme = '' } = {}) => {
       await writeFile(log, '')
 
       const result = spawnSync('bash', [scriptPath, output, ...components], {
         encoding: 'utf8',
-        env: { ...process.env, ANDROID_SDK_ROOT: sdk, LUMEN_CAPTURE_TEST_LOG: log, BASH_ENV: shellSetup },
+        env: {
+          ...process.env,
+          ANDROID_SDK_ROOT: sdk,
+          LUMEN_CAPTURE_TEST_LOG: log,
+          LUMEN_CAPTURE_TEST_ARGS: join(directory, 'args.log'),
+          LUMEN_CAPTURE_DARK: dark,
+          LUMEN_CAPTURE_THEME: theme,
+          BASH_ENV: shellSetup
+        },
         timeout: 30_000
       })
 
@@ -82,6 +97,16 @@ fi
     }
 
     assert.deepEqual(await capture(['Timeline', 'QR code']), ['Timeline', 'QR code'])
+    assert.deepEqual(await capture(['Stat'], { dark: 'true', theme: 'classic' }), ['Stat'])
+    const argumentsLog = await readFile(join(directory, 'args.log'), 'utf8')
+    assert.match(argumentsLog, /--ez darkTheme true/u)
+    assert.match(argumentsLog, /--es theme classic/u)
+    const invalid = spawnSync('bash', [scriptPath, output, 'Stat'], {
+      encoding: 'utf8',
+      env: { ...process.env, ANDROID_SDK_ROOT: sdk, LUMEN_CAPTURE_DARK: 'invalid' }
+    })
+    assert.notEqual(invalid.status, 0)
+    assert.match(invalid.stderr, /LUMEN_CAPTURE_DARK/u)
   } finally {
     await rm(directory, { recursive: true, force: true })
   }

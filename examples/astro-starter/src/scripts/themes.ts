@@ -18,14 +18,10 @@ export const starterThemes = [
   { value: 'classic', label: 'Lumen Classic', root: 'lumen', preset: 'classic' },
   { value: 'santi020k', label: 'Santi020k', root: 'santi020k', preset: null },
   { value: 'santi020k-mono', label: 'Santi020k Mono', root: 'santi020k-mono', preset: null },
-  { value: 'studio', label: 'Studio', root: 'lumen', preset: 'studio' },
   { value: 'paper', label: 'Paper', root: 'lumen', preset: 'paper' },
-  { value: 'field', label: 'Field', root: 'lumen', preset: 'field' },
-  { value: 'clay', label: 'Clay', root: 'lumen', preset: 'clay' },
   { value: 'luminous', label: 'Luminous', root: 'lumen', preset: 'luminous' },
   { value: 'voltage', label: 'Voltage', root: 'lumen', preset: 'voltage' },
   { value: 'signal', label: 'Signal', root: 'lumen', preset: 'signal' },
-  { value: 'kinjar', label: 'KinJar', root: 'lumen', preset: 'kinjar' },
   { value: 'glass', label: 'Glass', root: 'lumen', preset: 'glass' },
   // Harbor stays last: it is the editable community example in `src/styles/harbor.css`.
   { value: 'harbor', label: 'Harbor', root: 'lumen', preset: 'example-harbor' }

@@ -1,6 +1,14 @@
 version: "0.2"
 language: en
 words:
+  - automirrored
+  - Björn
+  - Northwind
+  - Ottosson
+  - overdamped
+  - Ramer
+  - subpaths
+  - subview
   - Sankey
   - lsaquo
   - rsaquo
@@ -839,6 +847,8 @@ words:
   - ohpmignore
   - anysphere
   - deeplink
+  - popovertarget
+  - popovertargetaction
 ignoreRegExpList:
   - luQW2pTQ3jGGxSFPAAsfa9
   - c2patool

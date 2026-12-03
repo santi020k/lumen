@@ -841,7 +841,7 @@ describe('getTokens and getRules', () => {
 
     expect(result.text).toContain('Semantic token names')
     expect(result.data.tokens.semantic).toContain('brand')
-    expect(result.data.tokens.presets.names).toEqual(['default', 'studio', 'glass'])
+    expect(result.data.tokens.presets.names).toEqual(['default', 'glass'])
     expect(result.text).toContain('data-lumen-preset')
     expect(result.data.tokens.chart.series1).toBeDefined()
     expect(result.text).toContain('Data visualization tokens')

@@ -58,8 +58,8 @@ public struct LumenKanbanBoard<CardContent: View>: View {
             ForEach(Array(column.cards.enumerated()), id: \.element.id) { index, card in
                 VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                     if interactive && !column.disabled && !card.disabled {
-                        LumenKanbanCardView { cardContent(card) }.draggable(card.id)
-                    } else { LumenKanbanCardView { cardContent(card) } }
+                        LumenKanbanCardView(meta: card.meta) { cardContent(card) }.draggable(card.id)
+                    } else { LumenKanbanCardView(meta: card.meta) { cardContent(card) } }
                     moveControls(card, at: index, in: column, columnIndex: columnIndex)
                 }.dropDestination(for: String.self) { ids, _ in
                     guard ids.count == 1, let id = ids.first else { return false }

@@ -1,83 +1,33 @@
-// cspell:words Capacidad
-
 import {
-  createEmptyLumenPhoneNumber,
-  getLumenPhoneCountry,
+  getLumenIconGraphic,
   LumenAlert,
-  LumenAlertDescription,
-  LumenAlertDialog,
   LumenAlertTitle,
-  LumenAvatar,
-  LumenBackdrop,
   LumenBadge,
-  LumenBanner,
   LumenBarChart,
-  LumenBoxPlot,
-  LumenBulletChart,
   LumenButton,
-  LumenButtonGroup,
-  LumenCalendarHeatmap,
   LumenCard,
   LumenCheckbox,
-  LumenChip,
-  LumenCollapsibleNavigationBar,
-  LumenComboChart,
-  LumenDisclosure,
-  LumenDivider,
-  LumenDumbbellChart,
   LumenEmptyState,
   LumenErrorState,
-  LumenFieldGroup,
-  LumenFunnelChart,
-  LumenGauge,
-  LumenGraphic,
-  LumenHeatmap,
-  LumenHistogram,
   LumenIcon,
-  LumenIconButton,
-  LumenIllustration,
-  LumenImage,
-  LumenLineChart,
   LumenListRow,
-  LumenLollipopChart,
-  LumenMenu,
-  LumenNavigationAccessory,
   LumenNavigationBar,
-  LumenPhoneInput,
-  type LumenPhoneNumber,
-  LumenPicker,
-  LumenPieChart,
-  LumenProgress,
   LumenProvider,
-  LumenRadioGroup,
-  LumenRangeChart,
-  LumenRangeSlider,
-  LumenRefreshControl,
-  LumenScatterChart,
-  LumenSearchField,
-  LumenSectionHeader,
   LumenSegmentedControl,
+  LumenSettingsGroup,
   LumenSettingsRow,
-  LumenShareButton,
-  LumenSheet,
+  type LumenSettingsRowProps,
   LumenSkeleton,
-  LumenSlider,
-  LumenSparkline,
   LumenSpinner,
-  LumenStat,
   LumenStatusBar,
   LumenSurface,
   LumenTabs,
   LumenText,
   LumenTextarea,
-  LumenTextField,
   LumenToast,
   LumenToggle,
-  LumenWaterfallChart,
   useLumenTheme
 } from '@santi020k/lumen-react-native'
-import { LumenDateField, LumenDateRangeField, type LumenDateRangeValue } from '@santi020k/lumen-react-native/datetime'
-import { useFonts } from 'expo-font'
 import { StatusBar as ExpoStatusBar } from 'expo-status-bar'
 import { type ReactElement, type ReactNode, useEffect, useMemo, useState } from 'react'
 import {
@@ -85,96 +35,108 @@ import {
   Linking,
   PixelRatio,
   Platform,
+  Pressable,
   ScrollView,
-  type StyleProp,
   StyleSheet,
   useColorScheme,
-  View,
-  type ViewStyle
+  View
 } from 'react-native'
-import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 
-import { AdvancedInputExamples } from './AdvancedInputExamples'
-import { AdaptiveModalExample, EntranceExample, ScreenExample } from './AppStructureExamples'
 import { ButtonToneAudit } from './ButtonToneAudit'
 import { type ButtonToneAuditState, readButtonToneAuditLink } from './button-tone-audit-link'
-import { CatalogParityExamples } from './CatalogParityExamples'
-import { MediaWorkspaceExamples } from './MediaWorkspaceExamples'
+import { ComponentsScreen } from './ComponentsScreen'
+import { type ExamplePatternOption, HomeScreen } from './HomeScreen'
 import { MotionExample } from './MotionExample'
+import { isPlaygroundFontLoaded, PlaygroundFontsContext, usePlaygroundFonts } from './playground-fonts'
 import {
   type AppDestination,
   type ComponentCategory,
   componentCategories,
   componentNames,
-  getComponentCategory,
-  getVisibleComponentNames,
+  type ExamplePattern,
   isAppDestination,
   isComponentCategory,
-  normalizeComponentQuery,
+  isExamplePattern,
   playgroundLumenVersion
 } from './playground-model'
 import {
   createPlaygroundTheme,
+  getThemePresetOption,
   isThemePreset,
-  playgroundFontSources,
+  type PlaygroundColorScheme,
   type ThemePreset,
   themePresetOptions
 } from './playground-theme'
+import { GroupedList, MetricStrip, ScreenHeader, SectionTitle } from './playground-ui'
+import { useWideLayout } from './playground-ui.internal'
+import {
+  getInitialComponentQuery,
+  getWebQueryParameter,
+  isEmbeddedPreview,
+  openExternalURL,
+  updateWebQueryParameter
+} from './playground-web'
 import { ThemeScopePreview } from './ThemeScopePreview'
+import { ThemeSwatchPicker } from './ThemeSwatchPicker'
 import { WorkspaceExample } from './WorkspaceExample'
 
-type ColorScheme = 'dark' | 'light' | 'system'
+type ColorScheme = PlaygroundColorScheme | 'system'
 
 const resolvePlaygroundScheme = (
   preference: ColorScheme,
   systemScheme: ReturnType<typeof useColorScheme>
-): 'dark' | 'light' => {
+): PlaygroundColorScheme => {
   if (preference === 'dark' || preference === 'light') return preference
 
   return systemScheme === 'dark' ? 'dark' : 'light'
 }
 
-interface ComponentSectionProps {
-  children: ReactNode
-  description: string
-  title: string
-}
-
-const defaultPhoneCountry = getLumenPhoneCountry('CO', { locale: 'en-US' })
-
-if (!defaultPhoneCountry) throw new Error('Expected Colombia phone metadata')
-
-const sampleImage = {
-  uri: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAFUlEQVR42mNUSX7NgA0wMeAAg1MCACR8AYLZ4VNSAAAAAElFTkSuQmCC'
-}
-
-// Shared playground icon vocabulary: the Apple and Android playgrounds use the same catalog names.
 const appNavigationItems = [
-  { iconName: 'house', label: 'Home', value: 'home' },
-  { iconName: 'layers', label: 'Examples', value: 'examples' },
-  { iconName: 'blocks', label: 'Components', value: 'components' },
-  { iconName: 'settings', label: 'Settings', value: 'settings' }
+  { icon: getLumenIconGraphic('house'), label: 'Home', value: 'home' },
+  { icon: getLumenIconGraphic('layers'), label: 'Examples', value: 'examples' },
+  { icon: getLumenIconGraphic('blocks'), label: 'Components', value: 'components' },
+  { icon: getLumenIconGraphic('settings'), label: 'Settings', value: 'settings' }
 ] as const
 
-const demoNavigationItems = [
-  { badge: 3, iconName: 'blocks', label: 'Components', value: 'components' },
-  { badge: true, iconName: 'bell', label: 'Updates', value: 'updates' },
-  { disabled: true, iconName: 'settings', label: 'Settings', value: 'settings' }
-] as const
-
-const getWebQueryParameter = (name: string): string => {
-  if (Platform.OS !== 'web' || typeof globalThis.location === 'undefined') return ''
-
-  return new URLSearchParams(globalThis.location.search).get(name) ?? ''
-}
-
-const getInitialComponentQuery = (): string => getWebQueryParameter('component')
-const isEmbeddedPreview = (): boolean => getWebQueryParameter('embed') === 'true'
+// Product patterns in the shared playground order; Home lists the same patterns.
+const examplePatternOptions = [
+  {
+    description: 'Checklist, validation, and completion states',
+    icon: 'rocket',
+    label: 'Release',
+    value: 'release'
+  },
+  {
+    description: 'Catalog metrics, a chart, and recoverable states',
+    icon: 'heart-pulse',
+    label: 'Health',
+    value: 'health'
+  },
+  {
+    description: 'Editable contributor details with saved feedback',
+    icon: 'user-round',
+    label: 'Profile',
+    value: 'profile'
+  },
+  {
+    description: 'Search, edit, and chart records in one workspace',
+    icon: 'layout-dashboard',
+    label: 'Workspace',
+    value: 'workspace'
+  },
+  {
+    description: 'Purposeful motion that honors reduced motion',
+    icon: 'sparkles',
+    label: 'Motion',
+    value: 'motion'
+  }
+] as const satisfies readonly ExamplePatternOption[]
 
 const getInitialColorScheme = (): ColorScheme => {
   const scheme = getWebQueryParameter('scheme')
 
-  return scheme === 'dark' || scheme === 'light' || scheme === 'system' ? scheme : 'system'
+  return isColorScheme(scheme) ? scheme : 'system'
 }
 
 const getInitialThemePreset = (): ThemePreset => {
@@ -191,20 +153,23 @@ const getInitialDestination = (): AppDestination => {
   return isAppDestination(destination) ? destination : 'home'
 }
 
-const updateWebQueryParameter = (name: string, value: string): void => {
-  if (Platform.OS !== 'web' || typeof globalThis.history === 'undefined' || typeof globalThis.location === 'undefined')
-    return
+const getInitialExamplePattern = (): ExamplePattern => {
+  const pattern = getWebQueryParameter('pattern')
 
-  const url = new URL(globalThis.location.href)
-
-  if (value) url.searchParams.set(name, value)
-  else url.searchParams.delete(name)
-
-  globalThis.history.replaceState(null, '', url)
+  return isExamplePattern(pattern) ? pattern : 'release'
 }
 
-const openExternalURL = (url: string): void => {
-  Linking.openURL(url).catch(() => undefined)
+const getInitialComponentCategory = (): ComponentCategory | 'all' => {
+  const category = getWebQueryParameter('category')
+
+  return isComponentCategory(category) ? category : 'all'
+}
+
+const platformLabels: Record<string, string> = {
+  android: 'Android',
+  harmony: 'HarmonyOS',
+  ios: 'iOS',
+  web: 'Web preview'
 }
 
 const styles = StyleSheet.create({
@@ -217,156 +182,57 @@ const styles = StyleSheet.create({
   appNavigation: {
     flexShrink: 0
   },
-  catalogMeta: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between'
-  },
-  catalogPicker: {
-    gap: 12
-  },
-  categoryRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8
-  },
-  componentGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8
-  },
-  componentGridItem: {
-    flexBasis: 150,
-    flexGrow: 1
-  },
   content: {
     alignSelf: 'center',
-    gap: 16,
-    maxWidth: 760,
-    padding: 20,
+    gap: 32,
+    maxWidth: 680,
     paddingBottom: 48,
+    paddingHorizontal: 20,
+    paddingTop: 20,
     width: '100%'
   },
-  embeddedContent: {
-    padding: 16,
-    paddingBottom: 16
+  contentWide: {
+    maxWidth: 760,
+    paddingHorizontal: 40,
+    paddingTop: 32
   },
-  examples: {
-    display: 'flex'
-  },
-  hero: {
-    alignItems: 'flex-start',
+  footer: {
+    alignItems: 'center',
     flexDirection: 'row',
-    gap: 20,
-    justifyContent: 'space-between',
-    paddingBottom: 8,
-    paddingTop: 12
+    flexWrap: 'wrap',
+    gap: 4,
+    justifyContent: 'center'
   },
-  heroCopy: {
-    flex: 1,
-    gap: 8
+  footerLink: {
+    justifyContent: 'center',
+    minHeight: 44,
+    paddingHorizontal: 4
   },
-  homeHero: {
-    alignItems: 'flex-start'
-  },
-  homeHeroGraphic: {
-    marginBottom: 4
-  },
-  linkActions: {
-    alignItems: 'stretch',
-    gap: 10
+  footnote: {
+    paddingHorizontal: 4
   },
   safeArea: {
     flex: 1
-  },
-  progressLabel: {
-    flexDirection: 'row',
-    justifyContent: 'space-between'
-  },
-  statGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12
-  },
-  statItem: {
-    flexBasis: 180,
-    flexGrow: 1
-  },
-  row: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10
   },
   screen: {
     flex: 1,
     minHeight: '100%'
   },
-  visualCard: {
-    alignItems: 'center',
-    flex: 1,
-    minWidth: 220,
-    overflow: 'hidden'
-  },
-  visualGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12
-  },
   section: {
-    gap: 16
-  },
-  sectionHeading: {
-    gap: 4
+    gap: 12
   },
   stack: {
     gap: 12
+  },
+  patternStack: {
+    gap: 32
   }
 })
-
-const Visibility = ({ children, visible }: { children: ReactNode; visible: boolean }): ReactNode =>
-  visible ? children : null
-
-const getPlaygroundContentStyle = (embedded: boolean): StyleProp<ViewStyle> =>
-  embedded ? [styles.content, styles.embeddedContent] : styles.content
-
-const ComponentSection = ({ children, description, title }: ComponentSectionProps): ReactElement => {
-  const theme = useLumenTheme()
-
-  return (
-    <LumenCard style={styles.section}>
-      <View style={styles.sectionHeading}>
-        <LumenText variant="label">{title}</LumenText>
-        <LumenText tone="muted">{description}</LumenText>
-      </View>
-      <LumenDivider />
-      <View style={[styles.examples, { gap: theme.spacing.md }]}>{children}</View>
-    </LumenCard>
-  )
-}
-
-const getThemeToggleState = (
-  scheme: ColorScheme
-): {
-  icon: 'moon' | 'sun'
-  label: string
-  scheme: ColorScheme
-} => {
-  const nextScheme = scheme === 'dark' ? 'light' : 'dark'
-
-  return {
-    icon: nextScheme === 'dark' ? 'moon' : 'sun',
-    label: `Use ${nextScheme} theme`,
-    scheme: nextScheme
-  }
-}
 
 const isColorScheme = (value: string): value is ColorScheme =>
   value === 'dark' || value === 'light' || value === 'system'
 
 type ExampleState = 'empty' | 'error' | 'loading' | 'success'
-
-type ExamplePattern = 'health' | 'motion' | 'profile' | 'release' | 'workspace'
 
 type PlaygroundLocale = 'en' | 'es'
 
@@ -403,9 +269,6 @@ const playgroundLocalizedCopy: Record<PlaygroundLocale, PlaygroundLocalizedCopy>
 
 const isExampleState = (value: string): value is ExampleState =>
   value === 'empty' || value === 'error' || value === 'loading' || value === 'success'
-
-const isExamplePattern = (value: string): value is ExamplePattern =>
-  value === 'health' || value === 'motion' || value === 'profile' || value === 'release' || value === 'workspace'
 
 const useAccessibilitySnapshot = (): AccessibilitySnapshot => {
   const [snapshot, setSnapshot] = useState<AccessibilitySnapshot>({
@@ -454,102 +317,18 @@ const useAccessibilitySnapshot = (): AccessibilitySnapshot => {
   return snapshot
 }
 
-const HomeScreen = ({
-  onBrowse,
-  onOpenExamples,
-  onOpenSettings
-}: {
-  onBrowse: () => void
-  onOpenExamples: () => void
-  onOpenSettings: () => void
-}): ReactElement => {
-  const theme = useLumenTheme()
+/** A destination's scrolling column: one reading width on phones, a wider centered column on tablets. */
+const ScreenScroll = ({ children, testID }: { children: ReactNode; testID: string }): ReactElement => {
+  const wide = useWideLayout()
 
   return (
     <LumenSurface padding="none" radius="none" style={styles.screen} tone="canvas">
-      <ScrollView contentContainerStyle={styles.content}>
-        <LumenCard style={styles.homeHero} variant="accent">
-          <LumenGraphic
-            label="Lumen package graphic"
-            size="sm"
-            style={styles.homeHeroGraphic}
-            tone="brand"
-            variant="orbit"
-          >
-            <LumenIcon decorative name="package-open" size="lg" />
-          </LumenGraphic>
-          <View style={styles.row}>
-            <LumenBadge tone="accent">Expo preview</LumenBadge>
-            <LumenBadge tone="success">No account required</LumenBadge>
-          </View>
-          <View style={styles.sectionHeading}>
-            <LumenText variant="title">Explore Lumen on a real device</LumenText>
-            <LumenText tone="soft">
-              Test accessible React Native primitives, responsive layouts, themes, forms, charts, and native interaction
-              patterns in one focused playground.
-            </LumenText>
-          </View>
-          <View style={styles.linkActions}>
-            <LumenButton onPress={onBrowse}>Browse all components</LumenButton>
-            <LumenButton intent="secondary" onPress={onOpenExamples}>
-              Open product examples
-            </LumenButton>
-          </View>
-        </LumenCard>
-
-        <View style={styles.statGrid}>
-          <LumenStat
-            detail="Searchable examples"
-            label="Components"
-            style={styles.statItem}
-            tone="accent"
-            value={String(componentNames.length)}
-          />
-          <LumenStat
-            detail="Light, dark, and system"
-            label="Appearance"
-            style={styles.statItem}
-            tone="success"
-            value="3 modes"
-          />
-        </View>
-
-        <LumenCard>
-          <LumenSectionHeader
-            subtitle="Everything stays local to this playground."
-            title="Made for hands-on evaluation"
-          />
-          <View style={[styles.stack, { gap: theme.spacing.xs }]}>
-            <LumenListRow leading={<LumenIcon decorative name="search" size="md" />}>
-              <LumenText variant="label">Find any component quickly</LumenText>
-              <LumenText tone="muted">Search the complete native catalog by name.</LumenText>
-            </LumenListRow>
-            <LumenDivider />
-            <LumenListRow leading={<LumenIcon decorative name="pointer" size="md" />}>
-              <LumenText variant="label">Exercise real behavior</LumenText>
-              <LumenText tone="muted">Press, edit, dismiss, select, refresh, and share.</LumenText>
-            </LumenListRow>
-            <LumenDivider />
-            <LumenListRow leading={<LumenIcon decorative name="accessibility" size="md" />}>
-              <LumenText variant="label">Review native accessibility</LumenText>
-              <LumenText tone="muted">Inspect live device settings, localized validation, and contrast.</LumenText>
-            </LumenListRow>
-          </View>
-        </LumenCard>
-
-        <LumenButton intent="quiet" onPress={onOpenSettings}>
-          Review appearance and accessibility
-        </LumenButton>
-
-        <LumenStatusBar
-          message="Built with @santi020k/lumen-react-native"
-          tone="success"
-          trailing={
-            <LumenText tone="muted" variant="caption">
-              Public preview
-            </LumenText>
-          }
-        />
+      <ScrollView
+        contentContainerStyle={[styles.content, wide && styles.contentWide]}
+        keyboardShouldPersistTaps="handled"
+        testID={testID}
+      >
+        {children}
       </ScrollView>
     </LumenSurface>
   )
@@ -561,90 +340,95 @@ const ExampleStatePreview = ({
 }: {
   onStateChange: (state: ExampleState) => void
   state: ExampleState
-}): ReactElement => (
-  <LumenCard style={styles.section}>
-    <LumenSectionHeader
-      subtitle="Inspect explicit loading, empty, error, and success outcomes."
-      title="State preview"
-    />
-    <LumenSegmentedControl
-      label="Reference state"
-      onValueChange={value => {
-        if (isExampleState(value)) onStateChange(value)
-      }}
-      options={[
-        { label: 'Loading', value: 'loading' },
-        { label: 'Empty', value: 'empty' },
-        { label: 'Error', value: 'error' },
-        { label: 'Success', value: 'success' }
-      ]}
-      value={state}
-    />
-    {state === 'loading' && (
-      <View accessibilityLiveRegion="polite" style={styles.stack}>
-        <LumenSpinner accessibilityLabel="Loading reference data" />
-        <LumenSkeleton shape="text" />
-        <LumenSkeleton shape="text" width="78%" />
-        <LumenStatusBar message="Synchronizing the native catalog" tone="accent" />
-      </View>
-    )}
-    {state === 'empty' && (
-      <LumenEmptyState
-        actions={
-          <LumenButton
-            onPress={() => {
-              onStateChange('success')
-            }}
-          >
-            Create sample entry
-          </LumenButton>
-        }
-        description="Add a sample entry to review the completed state."
-        graphic={<LumenIcon decorative name="inbox" size="lg" />}
-        title="Nothing needs attention"
-      />
-    )}
-    {state === 'error' && (
-      <LumenErrorState
-        actions={
-          <LumenButton
-            onPress={() => {
-              onStateChange('loading')
-            }}
-          >
-            Retry synchronization
-          </LumenButton>
-        }
-        description="The local example could not finish its simulated refresh."
-        reference="PLAYGROUND-SYNC"
-        title="Catalog synchronization failed"
-      />
-    )}
-    {state === 'success' && (
-      <LumenCard variant="success">
-        <LumenListRow
-          leading={<LumenIcon decorative name="circle-check" size="md" />}
-          trailing={<LumenBadge tone="success">Ready</LumenBadge>}
-        >
-          <LumenText variant="label">Reference is current</LumenText>
-          <LumenText tone="muted">Local example data is ready to inspect.</LumenText>
-        </LumenListRow>
-      </LumenCard>
-    )}
-  </LumenCard>
-)
+}): ReactElement => {
+  const theme = useLumenTheme()
 
-const ExamplesScreen = (): ReactElement => {
+  return (
+    <View style={styles.section}>
+      <SectionTitle subtitle="Inspect explicit loading, empty, error, and success outcomes." title="State preview" />
+      <LumenSegmentedControl
+        label="Reference state"
+        onValueChange={value => {
+          if (isExampleState(value)) onStateChange(value)
+        }}
+        options={[
+          { label: 'Loading', value: 'loading' },
+          { label: 'Empty', value: 'empty' },
+          { label: 'Error', value: 'error' },
+          { label: 'Success', value: 'success' }
+        ]}
+        showLabel={false}
+        value={state}
+      />
+      <LumenCard padding="lg" style={{ gap: theme.spacing.md }}>
+        {state === 'loading' && (
+          <View accessibilityLiveRegion="polite" style={styles.stack}>
+            <LumenSpinner accessibilityLabel="Loading reference data" />
+            <LumenSkeleton shape="text" />
+            <LumenSkeleton shape="text" width="78%" />
+            <LumenStatusBar message="Synchronizing the native catalog" tone="accent" />
+          </View>
+        )}
+        {state === 'empty' && (
+          <LumenEmptyState
+            actions={
+              <LumenButton
+                onPress={() => {
+                  onStateChange('success')
+                }}
+              >
+                Create sample entry
+              </LumenButton>
+            }
+            description="Add a sample entry to review the completed state."
+            graphic={<LumenIcon decorative name="blocks" size="lg" />}
+            title="Nothing needs attention"
+          />
+        )}
+        {state === 'error' && (
+          <LumenErrorState
+            actions={
+              <LumenButton
+                onPress={() => {
+                  onStateChange('loading')
+                }}
+              >
+                Retry synchronization
+              </LumenButton>
+            }
+            description="The local example could not finish its simulated refresh."
+            reference="PLAYGROUND-SYNC"
+            title="Catalog synchronization failed"
+          />
+        )}
+        {state === 'success' && (
+          <LumenListRow
+            leading={<LumenIcon color={theme.colors.success} decorative name="circle-check" size="lg" />}
+            style={{ paddingHorizontal: 0 }}
+            trailing={<LumenBadge tone="success">Ready</LumenBadge>}
+          >
+            <LumenText variant="label">Reference is current</LumenText>
+            <LumenText tone="muted">Local example data is ready to inspect.</LumenText>
+          </LumenListRow>
+        )}
+      </LumenCard>
+    </View>
+  )
+}
+
+const ExamplesScreen = ({
+  onPatternChange,
+  pattern
+}: {
+  onPatternChange: (pattern: ExamplePattern) => void
+  pattern: ExamplePattern
+}): ReactElement => {
+  const theme = useLumenTheme()
   const accessibility = useAccessibilitySnapshot()
   const initialState = getWebQueryParameter('state')
-  const initialPattern = getWebQueryParameter('pattern')
 
   const [exampleState, setExampleState] = useState<ExampleState>(() =>
     isExampleState(initialState) ? initialState : 'success'
-  )
-
-  const [pattern, setPattern] = useState<ExamplePattern>(() =>
-    isExamplePattern(initialPattern) ? initialPattern : 'release'
   )
 
   const [approved, setApproved] = useState(false)
@@ -663,56 +447,47 @@ const ExamplesScreen = (): ReactElement => {
     return (
       <WorkspaceExample
         onBack={() => {
-          setPattern('release')
-
-          updateWebQueryParameter('pattern', 'release')
+          onPatternChange('release')
         }}
       />
     )
   }
 
   return (
-    <LumenSurface padding="none" radius="none" style={styles.screen} tone="canvas">
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.heroCopy}>
-          <LumenBadge tone="accent">Product patterns</LumenBadge>
-          <LumenText variant="title">Examples</LumenText>
-          <LumenText tone="soft">
-            Switch among complete release, catalog-health, and contributor-profile patterns.
-          </LumenText>
-        </View>
+    <ScreenScroll testID="examples-screen">
+      <ScreenHeader
+        description="Complete product patterns built from Lumen components. All state stays local and disposable."
+        title="Examples"
+      />
 
-        <LumenTabs
-          label="Example pattern"
-          onValueChange={value => {
-            if (isExamplePattern(value)) {
-              setPattern(value)
+      <LumenTabs
+        label="Example pattern"
+        onValueChange={value => {
+          if (isExamplePattern(value)) onPatternChange(value)
+        }}
+        options={examplePatternOptions.map(({ label, value }) => ({ label, value }))}
+        style={{ gap: theme.spacing.xl }}
+        value={pattern}
+      >
+        {pattern === 'motion' && <MotionExample reducedMotion={accessibility.reduceMotion} />}
 
-              updateWebQueryParameter('pattern', value)
-            }
-          }}
-          options={[
-            { label: 'Release', value: 'release' },
-            { label: 'Health', value: 'health' },
-            { label: 'Profile', value: 'profile' },
-            { label: 'Workspace', value: 'workspace' },
-            { label: 'Motion', value: 'motion' }
-          ]}
-          value={pattern}
-        >
-          {pattern === 'motion' && <MotionExample reducedMotion={accessibility.reduceMotion} />}
-          {pattern === 'release' && (
-            <View style={styles.stack}>
-              <LumenCard style={styles.section}>
-                <LumenSectionHeader
-                  subtitle="Prepare a local package review with explicit validation and completion feedback."
-                  title="Release checklist"
-                />
+        {pattern === 'release' && (
+          <View style={styles.patternStack}>
+            <View style={styles.section}>
+              <SectionTitle
+                subtitle="Prepare a local package review with explicit validation and completion feedback."
+                title="Release checklist"
+              />
+              <LumenCard padding="lg" style={{ gap: theme.spacing.lg }}>
                 <LumenCheckbox
                   checked={approved}
                   description="Review labels, focus order, touch targets, and status announcements."
                   label="Accessibility review complete"
                   onCheckedChange={setApproved}
+                />
+                <LumenStatusBar
+                  message={approved ? 'Release ready for final review' : 'Accessibility review required'}
+                  tone={approved ? 'success' : 'warning'}
                 />
                 <LumenButton
                   disabled={!approved}
@@ -722,33 +497,23 @@ const ExamplesScreen = (): ReactElement => {
                 >
                   Prepare release
                 </LumenButton>
-                <LumenStatusBar
-                  message={approved ? 'Release ready for final review' : 'Accessibility review required'}
-                  tone={approved ? 'success' : 'warning'}
-                />
               </LumenCard>
-              <ExampleStatePreview state={exampleState} onStateChange={updateExampleState} />
             </View>
-          )}
+            <ExampleStatePreview state={exampleState} onStateChange={updateExampleState} />
+          </View>
+        )}
 
-          {pattern === 'health' && (
-            <View style={styles.stack}>
-              <View style={styles.statGrid}>
-                <LumenStat
-                  detail="Current public catalog"
-                  label="Components"
-                  style={styles.statItem}
-                  tone="accent"
-                  value={String(componentNames.length)}
-                />
-                <LumenStat
-                  detail="Shared discovery structure"
-                  label="Categories"
-                  style={styles.statItem}
-                  tone="success"
-                  value={String(componentCategories.length)}
-                />
-              </View>
+        {pattern === 'health' && (
+          <View style={styles.patternStack}>
+            <View style={styles.section}>
+              <SectionTitle subtitle="The current public React Native catalog." title="Catalog health" />
+              <MetricStrip
+                items={[
+                  { label: 'Components', value: String(componentNames.length) },
+                  { label: 'Categories', value: String(componentCategories.length) },
+                  { label: 'Themes', value: String(themePresetOptions.length) }
+                ]}
+              />
               <LumenBarChart
                 heading="Catalog distribution"
                 label="React Native components by category"
@@ -763,87 +528,91 @@ const ExamplesScreen = (): ReactElement => {
                   }
                 ]}
               />
-              <ExampleStatePreview state={exampleState} onStateChange={updateExampleState} />
             </View>
-          )}
+            <ExampleStatePreview state={exampleState} onStateChange={updateExampleState} />
+          </View>
+        )}
 
-          {pattern === 'profile' && (
-            <View style={styles.stack}>
-              <LumenCard style={styles.section}>
-                <LumenSectionHeader
-                  subtitle="Profile details and local preferences remain editable and recoverable."
-                  title="Contributor onboarding"
-                />
-                <LumenTextarea
-                  errorMessage={profileName.trim().length === 0 ? 'Enter a display name.' : undefined}
-                  label="Display name"
-                  onChangeText={value => {
-                    setProfileName(value)
+        {pattern === 'profile' && (
+          <View style={styles.section}>
+            <SectionTitle
+              subtitle="Profile details and local preferences remain editable and recoverable."
+              title="Contributor onboarding"
+            />
+            <LumenCard padding="lg" style={{ gap: theme.spacing.lg }}>
+              <LumenTextarea
+                errorMessage={profileName.trim().length === 0 ? 'Enter a display name.' : undefined}
+                label="Display name"
+                onChangeText={value => {
+                  setProfileName(value)
 
+                  setProfileSaved(false)
+                }}
+                value={profileName}
+              />
+              <LumenSegmentedControl
+                label="Primary role"
+                onValueChange={value => {
+                  setProfileRole(value)
+
+                  setProfileSaved(false)
+                }}
+                options={[
+                  { label: 'Design', value: 'designer' },
+                  { label: 'Develop', value: 'developer' },
+                  { label: 'Review', value: 'reviewer' }
+                ]}
+                value={profileRole}
+              />
+              <LumenToggle
+                description="This changes local demonstration state only."
+                label="Show release update examples"
+                onValueChange={value => {
+                  setUpdatesEnabled(value)
+
+                  setProfileSaved(false)
+                }}
+                value={updatesEnabled}
+              />
+              <LumenButton
+                disabled={profileName.trim().length === 0}
+                onPress={() => {
+                  setProfileSaved(true)
+                }}
+              >
+                Save profile
+              </LumenButton>
+              {profileSaved && (
+                <LumenToast
+                  description={`${profileName} is ready to ${profileRole}.`}
+                  onDismiss={() => {
                     setProfileSaved(false)
                   }}
-                  value={profileName}
+                  title="Contributor profile saved"
+                  variant="success"
                 />
-                <LumenSegmentedControl
-                  label="Primary role"
-                  onValueChange={value => {
-                    setProfileRole(value)
-
-                    setProfileSaved(false)
-                  }}
-                  options={[
-                    { label: 'Design', value: 'designer' },
-                    { label: 'Develop', value: 'developer' },
-                    { label: 'Review', value: 'reviewer' }
-                  ]}
-                  value={profileRole}
-                />
-                <LumenToggle
-                  description="This changes local demonstration state only."
-                  label="Show release update examples"
-                  onValueChange={value => {
-                    setUpdatesEnabled(value)
-
-                    setProfileSaved(false)
-                  }}
-                  value={updatesEnabled}
-                />
-                <LumenButton
-                  disabled={profileName.trim().length === 0}
-                  onPress={() => {
-                    setProfileSaved(true)
-                  }}
-                >
-                  Save profile
-                </LumenButton>
-                {profileSaved && (
-                  <LumenToast
-                    description={`${profileName} is ready to ${profileRole}.`}
-                    onDismiss={() => {
-                      setProfileSaved(false)
-                    }}
-                    title="Contributor profile saved"
-                    variant="success"
-                  />
-                )}
-              </LumenCard>
-            </View>
-          )}
-        </LumenTabs>
-
-        <LumenStatusBar message="Examples use local, disposable state" tone="success" />
-      </ScrollView>
-    </LumenSurface>
+              )}
+            </LumenCard>
+          </View>
+        )}
+      </LumenTabs>
+    </ScreenScroll>
   )
 }
 
-const themeDescriptions: Record<ThemePreset, string> = {
-  lumen: 'Warm surfaces and cyan actions.',
-  studio: 'Neutral surfaces and monochrome controls.',
-  glass: 'Rounded controls and opaque surfaces.',
-  santi020k: 'Ink buttons and violet accents.',
-  paper: 'Ivory or espresso surfaces, burgundy accents and serif titles.',
-  field: 'Sage or forest surfaces and rounded controls.'
+type SettingsGroupRow = LumenSettingsRowProps & { key: string }
+
+/** One contained group of settings rows divided by inset hairlines. */
+const SettingsGroup = ({ rows }: { rows: readonly SettingsGroupRow[] }): ReactElement => {
+  const theme = useLumenTheme()
+
+  return (
+    <LumenSettingsGroup>
+      {rows.map(({ key, ...row }) => (
+        <LumenSettingsRow {...row} key={key} style={{ paddingVertical: theme.spacing.md }} />
+      ))}
+    </LumenSettingsGroup>
+  )
 }
 
 const SettingsScreen = ({
@@ -857,37 +626,37 @@ const SettingsScreen = ({
   scheme: ColorScheme
   themePreset: ThemePreset
 }): ReactElement => {
+  const theme = useLumenTheme()
   const accessibility = useAccessibilitySnapshot()
   const [locale, setLocale] = useState<PlaygroundLocale>('en')
   const [releaseNote, setReleaseNote] = useState('')
   const [validated, setValidated] = useState(false)
   const localizedCopy = playgroundLocalizedCopy[locale]
+  const selectedTheme = getThemePresetOption(themePreset)
 
   const validationMessage = validated && releaseNote.trim().length === 0 ? localizedCopy.error : undefined
 
   return (
-    <LumenSurface padding="none" radius="none" style={styles.screen} tone="canvas">
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <View style={styles.heroCopy}>
-          <LumenBadge tone="accent">Local preferences</LumenBadge>
-          <LumenText variant="title">Settings</LumenText>
-          <LumenText tone="soft">
-            Preview appearance, inspect live accessibility context, and exercise localized validation.
-          </LumenText>
-        </View>
+    <ScreenScroll testID="settings-screen">
+      <ScreenHeader
+        description="Choose an appearance, inspect live accessibility context, and exercise localized validation."
+        title="Settings"
+      />
 
-        <LumenCard style={styles.section}>
-          <LumenSectionHeader subtitle="Follow the device or choose a fixed playground theme." title="Appearance" />
-          <LumenPicker
-            label="Playground theme"
-            onValueChange={value => {
-              if (isThemePreset(value)) onThemePresetChange(value)
-            }}
-            options={themePresetOptions}
+      <View style={styles.section}>
+        <SectionTitle subtitle="Applies to the whole playground and stays on this device." title="Appearance" />
+        <LumenCard padding="lg" style={{ gap: theme.spacing.lg }}>
+          <ThemeSwatchPicker
+            layout="grid"
+            onValueChange={onThemePresetChange}
+            scheme={theme.scheme}
             value={themePreset}
           />
-          <LumenText variant="caption" tone="muted">
-            {themeDescriptions[themePreset]}
+          <LumenText accessibilityLiveRegion="polite" tone="soft" variant="caption">
+            <LumenText variant="caption" style={{ fontWeight: '600' }}>
+              {selectedTheme.label}
+            </LumenText>
+            {` · ${selectedTheme.description}`}
           </LumenText>
           <LumenSegmentedControl
             label="Playground appearance"
@@ -895,69 +664,63 @@ const SettingsScreen = ({
               if (isColorScheme(value)) onSchemeChange(value)
             }}
             options={[
-              { label: 'System', value: 'system' },
               { label: 'Light', value: 'light' },
-              { label: 'Dark', value: 'dark' }
+              { label: 'Dark', value: 'dark' },
+              { label: 'System', value: 'system' }
             ]}
             value={scheme}
           />
-          <View style={styles.row}>
-            <LumenBadge tone="accent">
-              {themePresetOptions.find(option => option.value === themePreset)?.label}
-            </LumenBadge>
-            <LumenBadge tone="neutral">{scheme.charAt(0).toUpperCase() + scheme.slice(1)}</LumenBadge>
-          </View>
         </LumenCard>
-
         <ThemeScopePreview />
+      </View>
 
-        <LumenCard style={styles.section}>
-          <LumenSectionHeader
-            subtitle="Read-only values come from React Native and update when supported device settings change."
-            title="Accessibility"
-          />
-          <LumenSettingsRow
-            control={
-              <LumenBadge tone={accessibility.screenReader ? 'success' : 'neutral'}>
-                {accessibility.screenReader ? 'On' : 'Off'}
-              </LumenBadge>
+      <View style={styles.section}>
+        <SectionTitle
+          subtitle="Read-only values from React Native that update when device settings change."
+          title="Accessibility"
+        />
+        <SettingsGroup
+          rows={[
+            {
+              control: (
+                <LumenBadge tone={accessibility.screenReader ? 'success' : 'neutral'}>
+                  {accessibility.screenReader ? 'On' : 'Off'}
+                </LumenBadge>
+              ),
+              description: 'VoiceOver, TalkBack, or the active web accessibility bridge',
+              key: 'screen-reader',
+              title: 'Screen reader'
+            },
+            {
+              control: (
+                <LumenBadge tone={accessibility.reduceMotion ? 'success' : 'neutral'}>
+                  {accessibility.reduceMotion ? 'On' : 'Off'}
+                </LumenBadge>
+              ),
+              description: 'System preference for quieter functional transitions',
+              key: 'reduce-motion',
+              title: 'Reduce motion'
+            },
+            {
+              control: <LumenBadge>{`${accessibility.fontScale.toFixed(2)}×`}</LumenBadge>,
+              description: 'Current React Native font scale',
+              key: 'text-scale',
+              title: 'Text scale'
             }
-            description="VoiceOver, TalkBack, or the active web accessibility bridge"
-            graphic={<LumenIcon decorative name="ear" size="md" />}
-            title="Screen reader"
-          />
-          <LumenDivider />
-          <LumenSettingsRow
-            control={
-              <LumenBadge tone={accessibility.reduceMotion ? 'success' : 'neutral'}>
-                {accessibility.reduceMotion ? 'On' : 'Off'}
-              </LumenBadge>
-            }
-            description="System preference for quieter functional transitions"
-            graphic={<LumenIcon decorative name="zap-off" size="md" />}
-            title="Reduce motion"
-          />
-          <LumenDivider />
-          <LumenSettingsRow
-            control={<LumenBadge tone="neutral">{accessibility.fontScale.toFixed(2)}×</LumenBadge>}
-            description="Current React Native font scale"
-            graphic={<LumenIcon decorative name="a-large-small" size="md" />}
-            title="Text scale"
-          />
-          <LumenAlert>
-            <LumenAlertTitle>Use the platform settings for authoritative testing</LumenAlertTitle>
-            <LumenAlertDescription>
-              The playground reports native preferences without pretending to replace VoiceOver, TalkBack, keyboard,
-              contrast, or device text-size verification.
-            </LumenAlertDescription>
-          </LumenAlert>
-        </LumenCard>
+          ]}
+        />
+        <LumenText style={styles.footnote} tone="muted" variant="caption">
+          The playground reports native preferences. Use VoiceOver, TalkBack, a keyboard, and the device text-size and
+          contrast settings for authoritative testing.
+        </LumenText>
+      </View>
 
-        <LumenCard style={styles.section}>
-          <LumenSectionHeader
-            subtitle="Switch application-owned copy while the controls remain mounted."
-            title="Runtime localization"
-          />
+      <View style={styles.section}>
+        <SectionTitle
+          subtitle="Switch application-owned copy while the controls remain mounted."
+          title="Runtime localization"
+        />
+        <LumenCard padding="lg" style={{ gap: theme.spacing.lg }}>
           <LumenSegmentedControl
             label="Language"
             onValueChange={value => {
@@ -993,1386 +756,118 @@ const SettingsScreen = ({
             </LumenAlert>
           )}
         </LumenCard>
+      </View>
 
-        <LumenCard style={styles.section}>
-          <LumenSectionHeader
-            subtitle="Reference build details stay visible for support and review checks."
-            title="App and platform"
-          />
-          <LumenSettingsRow
-            control={<LumenBadge tone="success">Native</LumenBadge>}
-            description="React Native with Expo"
-            graphic={<LumenIcon decorative name="smartphone" size="md" />}
-            title="Platform"
-          />
-          <LumenDivider />
-          <LumenSettingsRow
-            control={<LumenBadge tone="neutral">{componentNames.length}</LumenBadge>}
-            description="Generated playground entries"
-            graphic={<LumenIcon decorative name="blocks" size="md" />}
-            title="Catalog"
-          />
-          <LumenDivider />
-          <LumenSettingsRow
-            control={<LumenBadge tone="success">None</LumenBadge>}
-            description="No account, analytics, or remote storage"
-            graphic={<LumenIcon decorative name="shield-check" size="md" />}
-            title="Data collection"
-          />
-        </LumenCard>
+      <View style={styles.section}>
+        <SectionTitle subtitle="Build details for support and review checks." title="App and platform" />
+        <SettingsGroup
+          rows={[
+            {
+              control: <LumenBadge tone="accent">{platformLabels[Platform.OS] ?? Platform.OS}</LumenBadge>,
+              description: 'React Native with Expo',
+              key: 'platform',
+              title: 'Platform'
+            },
+            {
+              control: <LumenBadge>{playgroundLumenVersion}</LumenBadge>,
+              description: '@santi020k/lumen-react-native',
+              key: 'adapter',
+              title: 'Adapter'
+            },
+            {
+              control: <LumenBadge>{componentNames.length}</LumenBadge>,
+              description: 'Generated playground entries',
+              key: 'catalog',
+              title: 'Catalog'
+            },
+            {
+              control: <LumenBadge tone="success">None</LumenBadge>,
+              description: 'No account, analytics, or remote storage',
+              key: 'data-collection',
+              title: 'Data collection'
+            }
+          ]}
+        />
+      </View>
 
-        <LumenAlert variant="success">
-          <LumenAlertTitle>Private by design</LumenAlertTitle>
-          <LumenAlertDescription>
-            The playground requires no account and does not collect, retain, or share personal data. Interactive
-            examples remain on your device.
-          </LumenAlertDescription>
-        </LumenAlert>
-
-        <LumenCard style={styles.section}>
-          <LumenSectionHeader subtitle="Documentation, source, support, and policies." title="Privacy and resources" />
-          <View style={styles.linkActions}>
-            <LumenButton
-              onPress={() => {
+      <View style={styles.section}>
+        <SectionTitle subtitle="Documentation, source, support, and policies." title="Privacy and resources" />
+        <GroupedList
+          rows={[
+            {
+              accessibilityRole: 'link',
+              affordance: 'external',
+              icon: 'book-open-text',
+              key: 'docs',
+              onPress: () => {
                 openExternalURL('https://lumen.santi020k.com/docs/react-native')
-              }}
-            >
-              React Native documentation
-            </LumenButton>
-            <LumenButton
-              intent="secondary"
-              onPress={() => {
+              },
+              subtitle: 'Setup, components, and theming',
+              title: 'React Native documentation'
+            },
+            {
+              accessibilityRole: 'link',
+              affordance: 'external',
+              icon: 'brand:github',
+              key: 'source',
+              onPress: () => {
                 openExternalURL('https://github.com/santi020k/lumen')
-              }}
-            >
-              View source on GitHub
-            </LumenButton>
-            <LumenButton
-              intent="secondary"
-              onPress={() => {
+              },
+              subtitle: 'The open-source app and library',
+              title: 'View source on GitHub'
+            },
+            {
+              accessibilityRole: 'link',
+              affordance: 'external',
+              icon: 'message-circle-question-mark',
+              key: 'support',
+              onPress: () => {
                 openExternalURL('https://lumen.santi020k.com/support')
-              }}
-            >
-              Feedback & support
-            </LumenButton>
-            <LumenButton
-              intent="quiet"
-              onPress={() => {
+              },
+              subtitle: 'Report a problem or ask a question',
+              title: 'Feedback & support'
+            },
+            {
+              accessibilityRole: 'link',
+              affordance: 'external',
+              icon: 'shield-check',
+              key: 'privacy',
+              onPress: () => {
                 openExternalURL('https://lumen.santi020k.com/privacy')
-              }}
-            >
-              Privacy policy
-            </LumenButton>
-          </View>
-        </LumenCard>
+              },
+              subtitle: 'How the playground handles data',
+              title: 'Privacy policy'
+            }
+          ]}
+        />
+        <LumenText style={styles.footnote} tone="muted" variant="caption">
+          <LumenText style={{ fontWeight: '600' }} tone="soft" variant="caption">
+            Private by design.
+          </LumenText>
+          {
+            ' The playground requires no account and does not collect, retain, or share personal data. Interactive examples remain on your device.'
+          }
+        </LumenText>
+      </View>
 
+      <View style={styles.footer}>
         <LumenText tone="muted" variant="caption">
-          Lumen UI · React Native playground · Created by Santiago Molina
+          Lumen UI · React Native playground · Created by
         </LumenText>
-      </ScrollView>
-    </LumenSurface>
-  )
-}
-
-const IntervalChartExamples = ({ isVisible }: { isVisible: (name: string) => boolean }): ReactElement => (
-  <>
-    {isVisible('Calendar heatmap') && (
-      <LumenCalendarHeatmap
-        testID="component-calendar-heatmap"
-        label="Daily activity"
-        heading="Daily activity"
-        startDate="2026-01-01"
-        endDate="2026-03-31"
-        data={Array.from({ length: 90 }, (_, index) => ({
-          date: new Date(Date.UTC(2026, 0, index + 1)).toISOString().slice(0, 10),
-          value: index % 11 === 0 ? null : (index * 7) % 30
-        }))}
-      />
-    )}
-    {isVisible('Funnel chart') && (
-      <LumenFunnelChart
-        testID="component-funnel-chart"
-        label="Signup stages"
-        heading="Signup stages"
-        data={[
-          { id: 'visits', label: 'Visits', value: 1200 },
-          { id: 'started', label: 'Started', value: 720 },
-          { id: 'completed', label: 'Completed', value: 360 }
-        ]}
-      />
-    )}
-    {isVisible('Box plot') && (
-      <LumenBoxPlot
-        testID="component-box-plot"
-        label="Response time distribution"
-        heading="Response time distribution"
-        description="Milliseconds · supplied five-number summaries"
-        data={[
-          { id: 'api', label: 'API', min: 12, q1: 24, median: 35, q3: 48, max: 70, outliers: [95] },
-          { id: 'worker', label: 'Worker', min: 18, q1: 30, median: 46, q3: 64, max: 90, outliers: [110] }
-        ]}
-      />
-    )}
-    {isVisible('Waterfall chart') && (
-      <LumenWaterfallChart
-        testID="component-waterfall-chart"
-        label="Revenue movement"
-        heading="Revenue movement"
-        description="Opening balance to closing · USD, thousands"
-        valueLabel="USD, thousands"
-        data={[
-          { id: 'opening', label: 'Opening', kind: 'total', value: 120 },
-          { id: 'new', label: 'New', value: 85 },
-          { id: 'growth', label: 'Growth', value: 35 },
-          { id: 'costs', label: 'Costs', value: -45 },
-          { id: 'other', label: 'Other', value: -10 },
-          { id: 'closing', label: 'Closing', kind: 'total', value: 185 }
-        ]}
-      />
-    )}
-    {isVisible('Lollipop chart') && (
-      <LumenLollipopChart
-        testID="component-lollipop-chart"
-        label="Team performance"
-        heading="Team performance"
-        data={[
-          { id: 'design', label: 'Design', reference: 62, value: 88 },
-          { id: 'engineering', label: 'Engineering', reference: 76, value: 91 },
-          { id: 'support', label: 'Support', reference: 81, value: 74 },
-          { id: 'operations', label: 'Operations', reference: 54, value: 83 }
-        ]}
-        domain={{ min: 0, max: 100 }}
-        referenceLabel="Previous"
-        valueLabel="Current"
-      />
-    )}
-    {isVisible('Dumbbell chart') && (
-      <LumenDumbbellChart
-        testID="component-dumbbell-chart"
-        label="Progress by team"
-        heading="Progress by team"
-        data={[
-          { id: 'design', label: 'Design', reference: 62, value: 88 },
-          { id: 'engineering', label: 'Engineering', reference: 76, value: 91 },
-          { id: 'support', label: 'Support', reference: 81, value: 74 },
-          { id: 'operations', label: 'Operations', reference: 54, value: 83 }
-        ]}
-        domain={{ min: 0, max: 100 }}
-        referenceLabel="Previous"
-        valueLabel="Current"
-      />
-    )}
-    {isVisible('Bullet chart') && (
-      <LumenBulletChart
-        testID="component-bullet-chart"
-        label="Delivery performance"
-        heading="On-time delivery"
-        description="Actual performance against the service target"
-        value={86}
-        target={95}
-        ranges={[
-          { end: 70, label: 'Developing' },
-          { end: 90, label: 'Consistent' },
-          { end: 100, label: 'Excellent' }
-        ]}
-        formatValue={value => `${value}%`}
-      />
-    )}
-    {isVisible('Histogram') && (
-      <LumenHistogram
-        testID="component-histogram"
-        label="Response times"
-        heading="Response time"
-        description="Distribution of requests · milliseconds"
-        data={[3, 8, 18, 34, 48, 57, 51, 37, 26, 15, 8, 3].map((count, index) => ({
-          start: index * 25,
-          end: (index + 1) * 25,
-          count
-        }))}
-      />
-    )}
-  </>
-)
-
-const ChartExamples = ({ isVisible }: { isVisible: (name: string) => boolean }): ReactElement => (
-  <>
-    {isVisible('Sparkline') && <LumenSparkline label="Weekly adoption trend" values={[12, 18, 16, 27, 35]} />}
-    {isVisible('Line chart') && (
-      <LumenLineChart
-        area
-        heading="Weekly adoption"
-        label="Weekly adoption chart"
-        series={[
-          {
-            data: [
-              { x: 'Mon', y: 18 },
-              { x: 'Tue', y: 26 },
-              { x: 'Wed', y: null },
-              { x: 'Thu', y: 41 },
-              { x: 'Fri', y: 53 }
-            ],
-            id: 'adoption',
-            label: 'Projects'
-          }
-        ]}
-      />
-    )}
-    {isVisible('Bar chart') && (
-      <LumenBarChart
-        label="Components by platform"
-        series={[
-          {
-            data: [
-              { x: 'Web', y: 82 },
-              { x: 'iOS', y: 61 },
-              { x: 'Android', y: 58 }
-            ],
-            id: 'components',
-            label: 'Components'
-          }
-        ]}
-      />
-    )}
-    {isVisible('Pie chart') && (
-      <LumenPieChart
-        label="Issue status distribution"
-        series={{
-          data: [
-            { x: 'Complete', y: 68 },
-            { x: 'Active', y: 22 },
-            { x: 'Blocked', y: 10 }
-          ],
-          id: 'issues',
-          label: 'Issues'
-        }}
-      />
-    )}
-    {isVisible('Scatter chart') && (
-      <LumenScatterChart
-        label="Bundle size and render time"
-        series={[
-          {
-            data: [
-              { x: 12, y: 28, size: 12 },
-              { x: 20, y: 41, size: 20 },
-              { x: 31, y: 54, size: 28 }
-            ],
-            id: 'releases',
-            label: 'Releases'
-          }
-        ]}
-      />
-    )}
-    <IntervalChartExamples isVisible={isVisible} />
-    {isVisible('Heatmap') && (
-      <View testID="component-heatmap">
-        <LumenHeatmap
-          colorScale="diverging"
-          heading="Weekly activity"
-          description="Change from typical activity · by day and hour"
-          data={['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].flatMap((day, row) =>
-            Array.from({ length: 12 }, (_, column) => {
-              const typical = Math.round(Math.sin((column - 3) / 2) * 14 + Math.cos(row) * 6)
-              const value = row === 0 && column === 0 ? 0 : typical
-
-              return { value: row === 4 && column === 6 ? null : value, x: `${column + 8}:00`, y: day }
-            })
-          )}
-          label="Change in activity by day and hour"
-        />
-      </View>
-    )}
-    {isVisible('Range chart') && (
-      <LumenRangeChart
-        data={[
-          { high: 28, low: 16, x: 'Mon' },
-          { high: 35, low: 21, x: 'Tue' },
-          { high: 42, low: 27, x: 'Wed' }
-        ]}
-        label="Daily forecast range"
-      />
-    )}
-    {isVisible('Combo chart') && (
-      <LumenComboChart
-        label="Deployments and reliability"
-        series={[
-          {
-            data: [
-              { x: 'Apr', y: 24 },
-              { x: 'May', y: 31 },
-              { x: 'Jun', y: 38 }
-            ],
-            id: 'deployments',
-            label: 'Deployments',
-            mark: 'bar'
-          },
-          {
-            data: [
-              { x: 'Apr', y: 94 },
-              { x: 'May', y: 97 },
-              { x: 'Jun', y: 99 }
-            ],
-            id: 'reliability',
-            label: 'Reliability',
-            mark: 'line'
-          }
-        ]}
-      />
-    )}
-  </>
-)
-
-const EmptyStateExample = (): ReactElement => {
-  const [hasProject, setHasProject] = useState(false)
-
-  if (hasProject) {
-    return (
-      <LumenCard style={styles.stack} testID="component-empty-state">
-        <LumenText variant="label">My first project</LumenText>
-        <LumenText tone="muted">Projects you create will show their latest activity here.</LumenText>
-        <LumenButton
-          intent="secondary"
+        <Pressable
+          accessibilityHint="Opens santi020k.com"
+          accessibilityRole="link"
           onPress={() => {
-            setHasProject(false)
+            openExternalURL('https://santi020k.com')
           }}
+          style={styles.footerLink}
         >
-          Reset example
-        </LumenButton>
-      </LumenCard>
-    )
-  }
-
-  return (
-    <LumenEmptyState
-      actions={
-        <LumenButton
-          intent="primary"
-          onPress={() => {
-            setHasProject(true)
-          }}
-        >
-          Create project
-        </LumenButton>
-      }
-      description="Projects you create will appear here with their latest activity."
-      graphic={<LumenIcon decorative name="folder-plus" size="lg" />}
-      testID="component-empty-state"
-      title="No projects yet"
-    />
-  )
-}
-
-interface CatalogFocusPanelProps {
-  focusedComponent: string | undefined
-  onClear: () => void
-  onSelectComponent: (name: string) => void
-  showComponentPicker: boolean
-  visibleNames: readonly string[]
-}
-
-const CatalogFocusPanel = ({
-  focusedComponent,
-  onClear,
-  onSelectComponent,
-  showComponentPicker,
-  visibleNames
-}: CatalogFocusPanelProps): ReactElement | null => {
-  if (visibleNames.length === 0) return null
-
-  if (focusedComponent) {
-    const focusedCategory = getComponentCategory(focusedComponent)
-
-    return (
-      <LumenCard style={styles.catalogPicker} variant="accent">
-        <View style={styles.row}>
-          <LumenBadge tone="accent">Focused component</LumenBadge>
-          {focusedCategory ? <LumenBadge tone="neutral">{focusedCategory}</LumenBadge> : null}
-        </View>
-        <LumenText variant="title">{focusedComponent}</LumenText>
-        <LumenText tone="muted">
-          The gallery below focuses the component's realistic interactive composition and related state.
-        </LumenText>
-        <View style={styles.linkActions}>
-          <LumenButton intent="secondary" onPress={onClear}>
-            Back to catalog
-          </LumenButton>
-          <LumenButton
-            intent="quiet"
-            onPress={() => {
-              openExternalURL('https://lumen.santi020k.com/docs/react-native')
-            }}
-          >
-            Open React Native guidance
-          </LumenButton>
-        </View>
-      </LumenCard>
-    )
-  }
-
-  if (showComponentPicker) {
-    return (
-      <LumenCard style={styles.catalogPicker}>
-        <LumenSectionHeader
-          subtitle="Open one focused example without losing the selected category."
-          title="Choose a component"
-        />
-        <View style={styles.componentGrid}>
-          {visibleNames.map(name => (
-            <LumenButton
-              key={name}
-              intent="secondary"
-              onPress={() => {
-                onSelectComponent(name)
-              }}
-              size="sm"
-              style={styles.componentGridItem}
-            >
-              {name}
-            </LumenButton>
-          ))}
-        </View>
-      </LumenCard>
-    )
-  }
-
-  return (
-    <LumenCard variant="muted">
-      <LumenText variant="label">Choose a category or search by component name</LumenText>
-      <LumenText tone="muted">
-        Category filters reveal a compact index; selecting a name focuses its interactive composition.
-      </LumenText>
-    </LumenCard>
-  )
-}
-
-interface CatalogDiscoveryProps {
-  onCategoryChange: (category: ComponentCategory | 'all') => void
-  onClear: () => void
-  onQueryChange: (value: string) => void
-  onSchemeChange: (scheme: ColorScheme) => void
-  onSelectComponent: (name: string) => void
-  query: string
-  selectedCategory: ComponentCategory | 'all'
-  visibleNames: readonly string[]
-}
-
-const CatalogDiscovery = ({
-  onCategoryChange,
-  onClear,
-  onQueryChange,
-  onSchemeChange,
-  onSelectComponent,
-  query,
-  selectedCategory,
-  visibleNames
-}: CatalogDiscoveryProps): ReactElement => {
-  const theme = useLumenTheme()
-  const themeToggle = getThemeToggleState(theme.scheme)
-
-  const focusedComponent = componentNames.find(
-    name => visibleNames.includes(name) && normalizeComponentQuery(name) === normalizeComponentQuery(query)
-  )
-
-  const showComponentPicker = query.trim().length > 0 || selectedCategory !== 'all'
-
-  return (
-    <>
-      <View style={styles.hero}>
-        <View style={styles.heroCopy}>
-          <LumenBadge tone="accent">{Platform.OS}</LumenBadge>
-          <LumenBadge tone="neutral">{`Lumen ${playgroundLumenVersion}`}</LumenBadge>
-          <LumenText variant="title">Lumen Playground</LumenText>
-          <LumenText tone="soft">Explore every public primitive with real React Native state and behavior.</LumenText>
-        </View>
-        <LumenIconButton
-          name={themeToggle.icon}
-          label={themeToggle.label}
-          onPress={() => {
-            onSchemeChange(themeToggle.scheme)
-          }}
-        />
+          <LumenText style={{ color: theme.colors.brand, fontWeight: '600' }} variant="caption">
+            Santiago Molina
+          </LumenText>
+        </Pressable>
       </View>
-
-      <LumenSearchField onChangeText={onQueryChange} prompt="Search components" value={query} />
-
-      <View accessibilityLabel="Component categories" style={styles.categoryRow}>
-        <LumenChip label="All" onPress={onClear} selected={selectedCategory === 'all'} />
-        {componentCategories.map(category => (
-          <LumenChip
-            key={category.value}
-            label={category.label}
-            onPress={() => {
-              onCategoryChange(category.value)
-            }}
-            selected={selectedCategory === category.value}
-          />
-        ))}
-      </View>
-
-      <View style={styles.catalogMeta}>
-        <LumenText accessibilityLiveRegion="polite" variant="label">
-          {visibleNames.length} {visibleNames.length === 1 ? 'component' : 'components'}
-        </LumenText>
-        <LumenText tone="muted" variant="caption">
-          Interactive web · iOS · Android
-        </LumenText>
-      </View>
-
-      {showComponentPicker ? (
-        <LumenButton intent="quiet" onPress={onClear}>
-          Reset filters
-        </LumenButton>
-      ) : null}
-
-      <CatalogFocusPanel
-        focusedComponent={focusedComponent}
-        onClear={onClear}
-        onSelectComponent={onSelectComponent}
-        showComponentPicker={showComponentPicker}
-        visibleNames={visibleNames}
-      />
-    </>
-  )
-}
-
-const Playground = ({ onSchemeChange }: { onSchemeChange: (scheme: ColorScheme) => void }): ReactElement => {
-  const theme = useLumenTheme()
-  const sheetInsets = useSafeAreaInsets()
-  const initialComponent = getInitialComponentQuery()
-  const initialCategory = getWebQueryParameter('category')
-  const embedded = isEmbeddedPreview()
-  const [email, setEmail] = useState('hello@lumen.dev')
-  const [notes, setNotes] = useState('Native components now share one documented contract.')
-  const [releaseDate, setReleaseDate] = useState<Date | null>(() => new Date(2026, 8, 15))
-
-  const [reportingRange, setReportingRange] = useState<LumenDateRangeValue>(() => ({
-    end: new Date(2026, 8, 30),
-    start: new Date(2026, 8, 15)
-  }))
-
-  const [phoneNumber, setPhoneNumber] = useState<LumenPhoneNumber>(() =>
-    createEmptyLumenPhoneNumber(defaultPhoneCountry)
-  )
-
-  const [query, setQuery] = useState(initialComponent)
-
-  const [selectedCategory, setSelectedCategory] = useState<ComponentCategory | 'all'>(() =>
-    isComponentCategory(initialCategory) ? initialCategory : 'all'
-  )
-
-  const [saved, setSaved] = useState(false)
-  const [notificationsEnabled, setNotificationsEnabled] = useState(true)
-  const [termsAccepted, setTermsAccepted] = useState(false)
-  const [profile, setProfile] = useState('balanced')
-  const [region, setRegion] = useState('americas')
-  const [speedRange, setSpeedRange] = useState<readonly [number, number]>([2_000, 4_000])
-  const [minimumSpeed, setMinimumSpeed] = useState(2_400)
-  const [density, setDensity] = useState('comfortable')
-  const [detailsExpanded, setDetailsExpanded] = useState(true)
-  const [showBanner, setShowBanner] = useState(true)
-  const [showToast, setShowToast] = useState(true)
-  const [refreshing, setRefreshing] = useState(false)
-  const [designSelected, setDesignSelected] = useState(true)
-  const [dialogVisible, setDialogVisible] = useState(initialComponent === 'Alert dialog')
-  const [sheetVisible, setSheetVisible] = useState(initialComponent === 'Sheet')
-  const [activeTab, setActiveTab] = useState('overview')
-  const [navigationValue, setNavigationValue] = useState('components')
-  const [navigationVisible, setNavigationVisible] = useState(true)
-  const [lastAction, setLastAction] = useState('No overlay action yet')
-
-  const visibleNames = useMemo(
-    () => getVisibleComponentNames(query, selectedCategory, embedded),
-    [embedded, query, selectedCategory]
-  )
-
-  const isVisible = (name: string) => visibleNames.includes(name)
-  const isAnyVisible = (...names: string[]) => names.some(isVisible)
-
-  const clearCatalogFocus = (): void => {
-    setQuery('')
-
-    setSelectedCategory('all')
-
-    updateWebQueryParameter('component', '')
-
-    updateWebQueryParameter('category', '')
-  }
-
-  return (
-    <LumenSurface padding="none" radius="none" style={styles.screen} tone="canvas">
-      <ScrollView
-        testID="component-preview"
-        contentContainerStyle={getPlaygroundContentStyle(embedded)}
-        keyboardShouldPersistTaps="handled"
-        refreshControl={
-          <LumenRefreshControl
-            accessibilityLabel="Refresh component catalog"
-            onRefresh={() => {
-              setRefreshing(true)
-
-              globalThis.setTimeout(() => {
-                setRefreshing(false)
-              }, 800)
-            }}
-            refreshing={refreshing}
-          />
-        }
-      >
-        <Visibility visible={!embedded}>
-          <CatalogDiscovery
-            onCategoryChange={category => {
-              setSelectedCategory(category)
-
-              setQuery('')
-
-              updateWebQueryParameter('category', category === 'all' ? '' : category)
-
-              updateWebQueryParameter('component', '')
-            }}
-            onClear={clearCatalogFocus}
-            onQueryChange={value => {
-              setQuery(value)
-
-              setSelectedCategory('all')
-
-              updateWebQueryParameter('component', value)
-
-              updateWebQueryParameter('category', '')
-            }}
-            onSchemeChange={onSchemeChange}
-            onSelectComponent={name => {
-              setQuery(name)
-
-              updateWebQueryParameter('component', name)
-            }}
-            query={query}
-            selectedCategory={selectedCategory}
-            visibleNames={visibleNames}
-          />
-        </Visibility>
-
-        <Visibility visible={isAnyVisible('Theme', 'Text', 'Surface')}>
-          <ComponentSection
-            description="Semantic roles adapt to the selected color scheme."
-            title="Theme, text, and surfaces"
-          >
-            <LumenSurface padding="lg" tone="muted">
-              <LumenText variant="title">Shared foundations</LumenText>
-              <LumenText tone="soft">Canvas, surfaces, type, spacing, and radii come from Lumen.</LumenText>
-            </LumenSurface>
-          </ComponentSection>
-        </Visibility>
-
-        <Visibility visible={isAnyVisible('Icon', 'Icon button')}>
-          <ComponentSection description="Shared names render the same Lumen artwork on every platform." title="Icons">
-            <View style={styles.row}>
-              <LumenIcon label="Search" name="search" />
-              <LumenIcon label="Complete" name="check" size="lg" />
-              <LumenIcon label="GitHub" name="brand:github" size="lg" />
-              <LumenIconButton label="Search the catalog" name="search" onPress={clearCatalogFocus} />
-            </View>
-          </ComponentSection>
-        </Visibility>
-
-        <Visibility visible={isAnyVisible('Button', 'Button group', 'Chip')}>
-          <ComponentSection description="Press each intent and inspect disabled and loading states." title="Buttons">
-            <LumenButtonGroup style={styles.row}>
-              <LumenButton
-                onPress={() => {
-                  setSaved(true)
-                }}
-              >
-                Primary
-              </LumenButton>
-              <LumenButton
-                intent="secondary"
-                onPress={() => {
-                  setSaved(false)
-                }}
-              >
-                Secondary
-              </LumenButton>
-              <LumenButton
-                intent="danger"
-                onPress={() => {
-                  setSaved(false)
-                }}
-              >
-                Danger
-              </LumenButton>
-            </LumenButtonGroup>
-            <View style={styles.row}>
-              <LumenButton disabled>Disabled</LumenButton>
-              <LumenButton loading>Saving</LumenButton>
-              <LumenChip
-                label="Design"
-                onPress={() => {
-                  setDesignSelected(previous => !previous)
-                }}
-                selected={designSelected}
-              />
-            </View>
-          </ComponentSection>
-        </Visibility>
-
-        <Visibility
-          visible={isAnyVisible(
-            'Calendar heatmap',
-            'Funnel chart',
-            'Box plot',
-            'Sparkline',
-            'Line chart',
-            'Bar chart',
-            'Pie chart',
-            'Scatter chart',
-            'Waterfall chart',
-            'Histogram',
-            'Bullet chart',
-            'Lollipop chart',
-            'Dumbbell chart',
-            'Heatmap',
-            'Range chart',
-            'Combo chart'
-          )}
-        >
-          <ComponentSection
-            description="Tokenized plots include a factual accessibility summary and readable fallback data."
-            title="Data visualization"
-          >
-            <ChartExamples isVisible={isVisible} />
-          </ComponentSection>
-        </Visibility>
-
-        <Visibility
-          visible={isAnyVisible(
-            'Text field',
-            'Number field',
-            'Time field',
-            'Autocomplete',
-            'Multi select',
-            'Password field',
-            'Input OTP',
-            'Image comparison',
-            'Media viewport',
-            'Media thumbnail',
-            'Media filmstrip',
-            'Textarea',
-            'Field group',
-            'Toggle',
-            'Settings row',
-            'Search field',
-            'Date field',
-            'Date range field',
-            'Phone input',
-            'Picker',
-            'Slider',
-            'Range slider',
-            'Checkbox',
-            'Radio group',
-            'Segmented control',
-            'Tabs'
-          )}
-        >
-          <ComponentSection
-            description="Edit controls to exercise native focus, switch, and clear behavior."
-            title="Forms"
-          >
-            <AdvancedInputExamples isVisible={isVisible} />
-            <MediaWorkspaceExamples isVisible={isVisible} />
-            <Visibility
-              visible={isAnyVisible(
-                'Text field',
-                'Textarea',
-                'Field group',
-                'Toggle',
-                'Settings row',
-                'Search field',
-                'Date field',
-                'Date range field',
-                'Phone input',
-                'Picker',
-                'Slider',
-                'Range slider',
-                'Checkbox',
-                'Radio group',
-                'Segmented control',
-                'Tabs'
-              )}
-            >
-              <LumenTextField
-                accessibilityLabel="Email address"
-                autoCapitalize="none"
-                keyboardType="email-address"
-                onChangeText={setEmail}
-                value={email}
-              />
-              <LumenTextField
-                accessibilityLabel="Invalid project slug"
-                error
-                placeholder="Invalid value"
-                value="lumen playground"
-              />
-              <LumenTextarea
-                description="Summarize the native release."
-                label="Release notes"
-                onChangeText={setNotes}
-                value={notes}
-              />
-              <LumenDateField
-                description="Choose the planned native release date."
-                label="Release date"
-                minimumDate={new Date(2026, 8, 1)}
-                onValueChange={setReleaseDate}
-                value={releaseDate}
-              />
-              <LumenDateRangeField
-                description="The end date cannot precede the start date."
-                label="Reporting period"
-                minimumDate={new Date(2026, 8, 1)}
-                onValueChange={setReportingRange}
-                value={reportingRange}
-              />
-              <LumenPhoneInput
-                description={phoneNumber.e164 ?? 'Add the full hospital or OB number.'}
-                label="Hospital or OB phone number"
-                locale="en-US"
-                onValueChange={setPhoneNumber}
-                value={phoneNumber}
-              />
-              <View testID="component-picker">
-                <LumenPicker
-                  label="Deployment region"
-                  onValueChange={setRegion}
-                  options={[
-                    { label: 'Americas', value: 'americas' },
-                    { label: 'Europe', value: 'europe' },
-                    { disabled: true, label: 'Asia Pacific (coming soon)', value: 'asia-pacific' }
-                  ]}
-                  value={region}
-                />
-              </View>
-              <View testID="component-slider">
-                <LumenSlider
-                  label="Minimum speed"
-                  max={5_000}
-                  min={1_000}
-                  onValueChange={setMinimumSpeed}
-                  step={100}
-                  value={minimumSpeed}
-                  valueLabel={`${minimumSpeed} RPM`}
-                />
-              </View>
-              <View testID="component-range-slider">
-                <LumenRangeSlider
-                  label="Speed range"
-                  value={speedRange}
-                  onValueChange={setSpeedRange}
-                  min={1_000}
-                  max={5_000}
-                  step={100}
-                  formatValue={value => `${value} RPM`}
-                />
-                <LumenRangeSlider
-                  label="Capacidad"
-                  value={[20, 80]}
-                  onValueChange={() => undefined}
-                  readOnly
-                  startLabel="Mínimo"
-                  endLabel="Máximo"
-                  formatValue={value => `${value} %`}
-                />
-              </View>
-              <LumenFieldGroup
-                description="These controls retain independent focus and labels."
-                label="Publication checks"
-                required
-              >
-                <LumenCheckbox
-                  checked={termsAccepted}
-                  label="Confirm accessibility review"
-                  onCheckedChange={setTermsAccepted}
-                />
-              </LumenFieldGroup>
-              <LumenToggle
-                description="Example state only. The playground does not register for notifications."
-                label="Demo notification preference"
-                onValueChange={setNotificationsEnabled}
-                value={notificationsEnabled}
-              />
-              <LumenSettingsRow
-                control={
-                  <LumenToggle
-                    label="Demo automatic updates"
-                    onValueChange={setNotificationsEnabled}
-                    showLabel={false}
-                    value={notificationsEnabled}
-                  />
-                }
-                description="Example state only. The playground does not download updates."
-                graphic={<LumenIcon decorative name="refresh-cw" size="md" />}
-                title="Demo automatic updates"
-              />
-              <LumenCheckbox
-                checked={termsAccepted}
-                description="Required before publishing this native component set."
-                label="Confirm accessibility review"
-                onCheckedChange={setTermsAccepted}
-              />
-              <LumenRadioGroup
-                label="Performance profile"
-                onValueChange={setProfile}
-                options={[
-                  { description: 'Reduce background activity.', label: 'Quiet', value: 'quiet' },
-                  { description: 'Recommended for most projects.', label: 'Balanced', value: 'balanced' },
-                  { description: 'Prioritize responsiveness.', label: 'Performance', value: 'performance' }
-                ]}
-                value={profile}
-              />
-              <LumenSegmentedControl
-                label="Control density"
-                onValueChange={setDensity}
-                options={[
-                  { label: 'Compact', value: 'compact' },
-                  { label: 'Comfortable', value: 'comfortable' },
-                  { disabled: true, label: 'Spacious', value: 'spacious' }
-                ]}
-                value={density}
-              />
-              <Visibility visible={isVisible('Tabs')}>
-                <LumenTabs
-                  label="Workspace views"
-                  onValueChange={setActiveTab}
-                  options={[
-                    { label: 'Overview', value: 'overview' },
-                    { label: 'Activity', value: 'activity' },
-                    { disabled: true, label: 'Billing', value: 'billing' }
-                  ]}
-                  value={activeTab}
-                >
-                  <LumenSurface padding="md" tone="muted">
-                    <LumenText variant="label">
-                      {activeTab === 'overview' ? 'Workspace health is ready.' : 'Three components updated today.'}
-                    </LumenText>
-                  </LumenSurface>
-                </LumenTabs>
-              </Visibility>
-            </Visibility>
-          </ComponentSection>
-        </Visibility>
-
-        <Visibility visible={isAnyVisible('Badge', 'Divider', 'Spinner')}>
-          <ComponentSection
-            description="Compact status, separation, and progress primitives."
-            title="Feedback primitives"
-          >
-            <View style={styles.row}>
-              <LumenBadge>Neutral</LumenBadge>
-              <LumenBadge tone="success">Ready</LumenBadge>
-              <LumenBadge tone="warning">Review</LumenBadge>
-              <LumenBadge tone="danger">Blocked</LumenBadge>
-              <LumenSpinner accessibilityLabel="Loading component data" />
-            </View>
-          </ComponentSection>
-        </Visibility>
-
-        <Visibility visible={isVisible('Card')}>
-          <ComponentSection description="Cards support neutral, semantic, and interactive presentations." title="Card">
-            <LumenCard
-              onPress={() => {
-                setSaved(previous => !previous)
-              }}
-              variant="muted"
-            >
-              <LumenText variant="label">Interactive workspace</LumenText>
-              <LumenText tone="soft">Press to toggle the saved state.</LumenText>
-              <LumenBadge tone={saved ? 'success' : 'neutral'}>{saved ? 'Saved' : 'Draft'}</LumenBadge>
-            </LumenCard>
-          </ComponentSection>
-        </Visibility>
-
-        <Visibility visible={isAnyVisible('Alert', 'Banner', 'Toast')}>
-          <ComponentSection description="Alerts preserve readable titles and descriptions across tones." title="Alert">
-            <LumenAlert variant="success">
-              <LumenAlertTitle>Playground is ready</LumenAlertTitle>
-              <LumenAlertDescription>The same screen can run on web, iOS, and Android.</LumenAlertDescription>
-            </LumenAlert>
-            {showBanner ? (
-              <LumenBanner
-                description="Dismiss this notice to exercise local state."
-                onDismiss={() => {
-                  setShowBanner(false)
-                }}
-                title="Native structured feedback"
-                variant="accent"
-              />
-            ) : (
-              <LumenButton
-                intent="secondary"
-                onPress={() => {
-                  setShowBanner(true)
-                }}
-                size="sm"
-              >
-                Restore banner
-              </LumenButton>
-            )}
-            <Visibility visible={showToast}>
-              <LumenToast
-                description="All shared native catalogs were updated."
-                onDismiss={() => {
-                  setShowToast(false)
-                }}
-                title="Changes saved"
-                variant="success"
-              />
-            </Visibility>
-          </ComponentSection>
-        </Visibility>
-
-        <Visibility visible={isVisible('Progress')}>
-          <ComponentSection description="Progress exposes its value to assistive technology." title="Progress">
-            <View style={styles.progressLabel}>
-              <LumenText variant="label">Documentation coverage</LumenText>
-              <LumenText tone="muted">86%</LumenText>
-            </View>
-            <LumenProgress label="Documentation coverage" value={86} />
-          </ComponentSection>
-        </Visibility>
-
-        <Visibility visible={isAnyVisible('Skeleton', 'Disclosure')}>
-          <ComponentSection
-            description="Loading placeholders stay quiet, while disclosures expose controlled expanded state."
-            title="Content states"
-          >
-            <View style={styles.row}>
-              <LumenSkeleton height={44} shape="circle" width={44} />
-              <View style={{ flex: 1, gap: theme.spacing.sm }}>
-                <LumenSkeleton height={16} label="Loading profile" width="72%" />
-                <LumenSkeleton height={12} width="48%" />
-              </View>
-            </View>
-            <LumenDisclosure
-              description="Press the header to verify native expanded state."
-              expanded={detailsExpanded}
-              onExpandedChange={setDetailsExpanded}
-              title="Implementation notes"
-            >
-              <LumenText tone="soft">Each adapter owns its native rendering and focus behavior.</LumenText>
-            </LumenDisclosure>
-          </ComponentSection>
-        </Visibility>
-
-        <Visibility visible={isVisible('Error state')}>
-          <ComponentSection
-            description="A recoverable offline state with an application-owned action and safe support reference."
-            title="Error state"
-          >
-            <LumenErrorState
-              actions={
-                <LumenButton intent="secondary" onPress={clearCatalogFocus}>
-                  Try again
-                </LumenButton>
-              }
-              description="Check your connection and try again."
-              kind="offline"
-              reference="REQ-4F82"
-              title="Could not load projects"
-            />
-          </ComponentSection>
-        </Visibility>
-
-        <Visibility visible={isVisible('Empty state')}>
-          <ComponentSection
-            description="A recoverable empty collection that fills with a sample result and resets on demand."
-            title="Empty state"
-          >
-            <EmptyStateExample />
-          </ComponentSection>
-        </Visibility>
-
-        <Visibility visible={isAnyVisible('Graphic', 'Backdrop', 'Illustration', 'Image')}>
-          <ComponentSection
-            description="Token-aware decorative foundations and semantic empty, success, error, and offline artwork."
-            title="Visual content"
-          >
-            <View style={styles.visualGrid}>
-              <LumenCard style={styles.visualCard}>
-                <LumenGraphic label="Orbit graphic with a package icon" size="sm" tone="brand" variant="orbit">
-                  <LumenIcon decorative name="package" size="lg" />
-                </LumenGraphic>
-                <LumenText variant="label">Graphic</LumenText>
-              </LumenCard>
-              <LumenCard style={styles.visualCard}>
-                <LumenBackdrop intensity="strong" style={{ width: '100%' }} tone="accent" variant="dots">
-                  <View style={{ alignItems: 'center', gap: theme.spacing.sm, padding: theme.spacing.xl }}>
-                    <LumenIcon decorative name="sparkles" size="lg" />
-                    <LumenText variant="label">Backdrop</LumenText>
-                  </View>
-                </LumenBackdrop>
-              </LumenCard>
-            </View>
-            <View style={styles.row}>
-              <LumenIllustration label="Empty inbox" size="sm" variant="empty" />
-              <LumenIllustration label="Successful operation" size="sm" variant="success" />
-              <LumenIllustration label="Operation failed" size="sm" variant="error" />
-              <LumenIllustration label="Device is offline" size="sm" variant="offline" />
-            </View>
-            <LumenImage
-              aspectRatio={16 / 9}
-              fit="cover"
-              label="Blue Lumen sample artwork"
-              radius="md"
-              source={sampleImage}
-            />
-          </ComponentSection>
-        </Visibility>
-
-        <Visibility visible={isAnyVisible('Avatar', 'List row', 'Stat', 'Section header', 'Gauge')}>
-          <ComponentSection
-            description="Identity, metrics, and structured rows compose into product content."
-            title="Data display"
-          >
-            <LumenSectionHeader
-              actions={
-                <LumenButton
-                  intent="quiet"
-                  onPress={() => {
-                    setSaved(false)
-                  }}
-                  size="sm"
-                >
-                  Refresh
-                </LumenButton>
-              }
-              count={String(componentNames.length)}
-              subtitle="Shared native contracts"
-              title="Workspace"
-            />
-            <View style={styles.statGrid}>
-              <LumenStat
-                detail="Across three adapters"
-                label="Shared components"
-                style={styles.statItem}
-                tone="accent"
-                value={String(componentNames.length)}
-              />
-              <LumenStat
-                detail="All repository gates"
-                label="Verification"
-                style={styles.statItem}
-                tone="success"
-                value="Passing"
-              />
-              <View style={styles.statItem} testID="component-gauge">
-                <LumenGauge label="Platform readiness" tone="success" value={57} valueLabel="57 shared" />
-              </View>
-            </View>
-            <LumenCard variant={saved ? 'success' : 'muted'}>
-              <LumenListRow
-                leading={<LumenAvatar fallback="LU" label="Lumen UI" size="lg" />}
-                trailing={<LumenBadge tone={saved ? 'success' : 'neutral'}>{saved ? 'Saved' : 'Draft'}</LumenBadge>}
-              >
-                <LumenText variant="label">Lumen UI</LumenText>
-                <LumenText tone="muted">Native design system</LumenText>
-              </LumenListRow>
-            </LumenCard>
-          </ComponentSection>
-        </Visibility>
-
-        <Visibility visible={visibleNames.length === 0}>
-          <LumenEmptyState
-            actions={
-              <LumenButton intent="secondary" onPress={clearCatalogFocus}>
-                Clear search
-              </LumenButton>
-            }
-            description="Try another component name or reset the catalog."
-            graphic={<LumenIcon decorative name="search-x" size="lg" />}
-            title="No matching component"
-          />
-        </Visibility>
-
-        <Visibility visible={isAnyVisible('Alert dialog', 'Sheet', 'Menu', 'Share button')}>
-          <ComponentSection
-            description="Controlled modal surfaces, anchored actions, and the operating-system share sheet."
-            title="Overlays and system actions"
-          >
-            <View style={styles.row}>
-              <LumenButton
-                onPress={() => {
-                  setDialogVisible(true)
-                }}
-              >
-                Open alert dialog
-              </LumenButton>
-              <LumenButton
-                intent="secondary"
-                onPress={() => {
-                  setSheetVisible(true)
-                }}
-              >
-                Open sheet
-              </LumenButton>
-              <LumenMenu
-                accessibilityLabel="More actions"
-                items={[
-                  {
-                    label: 'Duplicate example',
-                    onPress: () => {
-                      setLastAction('Duplicated the example')
-                    }
-                  },
-                  {
-                    disabled: true,
-                    label: 'Archive example',
-                    onPress: () => {
-                      setLastAction('Archived the example')
-                    }
-                  },
-                  {
-                    destructive: true,
-                    label: 'Delete example',
-                    onPress: () => {
-                      setLastAction('Deleted the example')
-                    }
-                  }
-                ]}
-                trigger={<LumenIcon name="ellipsis" size="md" />}
-              />
-              <LumenShareButton
-                content={{ message: 'Explore Lumen UI at https://lumen.santi020k.com' }}
-                label="Share Lumen"
-                onError={() => {
-                  setLastAction('Sharing is unavailable on this target')
-                }}
-                onShared={() => {
-                  setLastAction('Opened the system share flow')
-                }}
-              />
-            </View>
-            <LumenText tone="muted" variant="caption">
-              {lastAction}
-            </LumenText>
-          </ComponentSection>
-          <LumenAlertDialog
-            confirmLabel="Delete example"
-            description="This gallery keeps the operation local so the destructive flow is safe to test."
-            destructive
-            onConfirm={() => {
-              setDialogVisible(false)
-
-              setLastAction('Confirmed the destructive dialog')
-            }}
-            onDismiss={() => {
-              setDialogVisible(false)
-            }}
-            title="Delete this example?"
-            visible={dialogVisible}
-          />
-          <LumenSheet
-            actions={
-              <LumenButton
-                onPress={() => {
-                  setSheetVisible(false)
-
-                  setLastAction('Saved sheet settings')
-                }}
-              >
-                Save settings
-              </LumenButton>
-            }
-            avoidKeyboard
-            presentation="adaptive"
-            safeAreaInsets={sheetInsets}
-            scrollable
-            description="A native modal surface for focused supplemental work."
-            onDismiss={() => {
-              setSheetVisible(false)
-            }}
-            title="Component settings"
-            visible={sheetVisible}
-          >
-            <LumenTextField accessibilityLabel="Workspace name" placeholder="Workspace name" />
-            <LumenTextarea label="Workspace notes" onChangeText={setNotes} placeholder="Add notes" value={notes} />
-            <LumenToggle
-              description="Show experimental examples in this local gallery."
-              label="Experimental examples"
-              onValueChange={setNotificationsEnabled}
-              value={notificationsEnabled}
-            />
-          </LumenSheet>
-        </Visibility>
-
-        <Visibility visible={isAnyVisible('Screen', 'Entrance', 'Adaptive modal')}>
-          <ComponentSection
-            description="A safe-area screen scaffold, staggered entrance motion, and a modal that adapts from sheet to dialog."
-            title="App structure"
-          >
-            <Visibility visible={isVisible('Screen')}>
-              <ScreenExample />
-            </Visibility>
-            <Visibility visible={isVisible('Entrance')}>
-              <EntranceExample />
-            </Visibility>
-            <Visibility visible={isVisible('Adaptive modal')}>
-              <AdaptiveModalExample initiallyVisible={initialComponent === 'Adaptive modal'} />
-            </Visibility>
-          </ComponentSection>
-        </Visibility>
-
-        <Visibility visible={isAnyVisible('Navigation bar', 'Navigation accessory', 'Collapsible navigation bar')}>
-          <ComponentSection
-            description="Controlled destinations, compact accessories, and optional animated visibility for scrolling layouts."
-            title="Native navigation"
-          >
-            <LumenNavigationBar
-              items={demoNavigationItems}
-              onReselect={value => {
-                setLastAction(`Reselected ${value}`)
-              }}
-              onValueChange={setNavigationValue}
-              value={navigationValue}
-            />
-            <LumenNavigationAccessory>
-              <LumenText variant="label">3 components updated</LumenText>
-            </LumenNavigationAccessory>
-            <LumenCollapsibleNavigationBar
-              accessory={<LumenText variant="caption">Gallery sync complete</LumenText>}
-              items={demoNavigationItems}
-              onReselect={value => {
-                setLastAction(`Reselected ${value}`)
-              }}
-              onValueChange={setNavigationValue}
-              value={navigationValue}
-              visible={navigationVisible}
-            />
-            <LumenButton
-              intent="secondary"
-              onPress={() => {
-                setNavigationVisible(previous => !previous)
-              }}
-              size="sm"
-            >
-              {navigationVisible ? 'Hide navigation' : 'Show navigation'}
-            </LumenButton>
-          </ComponentSection>
-        </Visibility>
-
-        <CatalogParityExamples isVisible={isVisible} />
-
-        <Visibility visible={!embedded}>
-          <LumenStatusBar
-            message={`Built with @santi020k/lumen-react-native · ${theme.scheme} theme`}
-            tone="success"
-            trailing={
-              <LumenText tone="muted" variant="caption">
-                {componentNames.length} shared
-              </LumenText>
-            }
-          />
-        </Visibility>
-      </ScrollView>
-    </LumenSurface>
+    </ScreenScroll>
   )
 }
 
@@ -2390,6 +885,8 @@ const AppShell = ({
   const theme = useLumenTheme()
   const embedded = isEmbeddedPreview()
   const [destination, setDestination] = useState<AppDestination>(getInitialDestination)
+  const [examplePattern, setExamplePattern] = useState<ExamplePattern>(getInitialExamplePattern)
+  const [componentCategory, setComponentCategory] = useState<ComponentCategory | 'all'>(getInitialComponentCategory)
 
   const navigate = (value: AppDestination): void => {
     setDestination(value)
@@ -2405,6 +902,12 @@ const AppShell = ({
     if (value !== 'examples') updateWebQueryParameter('state', '')
   }
 
+  const changeExamplePattern = (pattern: ExamplePattern): void => {
+    setExamplePattern(pattern)
+
+    updateWebQueryParameter('pattern', pattern)
+  }
+
   return (
     <>
       <ExpoStatusBar style={theme.scheme === 'dark' ? 'light' : 'dark'} />
@@ -2416,19 +919,39 @@ const AppShell = ({
           <View style={styles.appBody}>
             {destination === 'home' && (
               <HomeScreen
-                onBrowse={() => {
+                examples={examplePatternOptions}
+                onBrowse={category => {
+                  setComponentCategory(category ?? 'all')
+
                   navigate('components')
+
+                  updateWebQueryParameter('category', category ?? '')
                 }}
-                onOpenExamples={() => {
+                onOpenExample={pattern => {
+                  if (pattern) changeExamplePattern(pattern)
+
                   navigate('examples')
                 }}
                 onOpenSettings={() => {
                   navigate('settings')
                 }}
+                onThemePresetChange={onThemePresetChange}
+                scheme={theme.scheme}
+                themePreset={themePreset}
               />
             )}
-            {destination === 'examples' && <ExamplesScreen />}
-            {destination === 'components' && <Playground onSchemeChange={onSchemeChange} />}
+            {destination === 'examples' && (
+              <ExamplesScreen onPatternChange={changeExamplePattern} pattern={examplePattern} />
+            )}
+            {destination === 'components' && (
+              <ComponentsScreen
+                initialCategory={componentCategory}
+                onCategoryChange={setComponentCategory}
+                onSchemeChange={onSchemeChange}
+                onThemePresetChange={onThemePresetChange}
+                themePreset={themePreset}
+              />
+            )}
             {destination === 'settings' && (
               <SettingsScreen
                 onSchemeChange={onSchemeChange}
@@ -2486,27 +1009,32 @@ const App = (): ReactElement => {
   const [themePreset, setThemePreset] = useState<ThemePreset>(getInitialThemePreset)
   const systemScheme = useColorScheme()
   const resolvedScheme = resolvePlaygroundScheme(scheme, systemScheme)
+  const fontsLoaded = usePlaygroundFonts()
 
-  const theme = useMemo(() => createPlaygroundTheme(themePreset, resolvedScheme), [resolvedScheme, themePreset])
-  const [fontsLoaded, fontError] = useFonts(playgroundFontSources)
-
-  // A failed font load keeps the system font (or the web fallback stack) instead of a blank app.
-  if (!fontsLoaded && !fontError) return <View style={styles.app} />
+  const theme = useMemo(
+    () =>
+      createPlaygroundTheme(themePreset, resolvedScheme, {
+        fontsLoaded: isPlaygroundFontLoaded(themePreset, fontsLoaded)
+      }),
+    [fontsLoaded, resolvedScheme, themePreset]
+  )
 
   return (
     <SafeAreaProvider>
-      <LumenProvider theme={theme}>
-        {auditState ? (
-          <ButtonToneAudit state={auditState} />
-        ) : (
-          <AppShell
-            onSchemeChange={setScheme}
-            onThemePresetChange={setThemePreset}
-            scheme={scheme}
-            themePreset={themePreset}
-          />
-        )}
-      </LumenProvider>
+      <PlaygroundFontsContext value={fontsLoaded}>
+        <LumenProvider theme={theme}>
+          {auditState ? (
+            <ButtonToneAudit state={auditState} />
+          ) : (
+            <AppShell
+              onSchemeChange={setScheme}
+              onThemePresetChange={setThemePreset}
+              scheme={scheme}
+              themePreset={themePreset}
+            />
+          )}
+        </LumenProvider>
+      </PlaygroundFontsContext>
     </SafeAreaProvider>
   )
 }

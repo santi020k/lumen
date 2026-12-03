@@ -11,7 +11,8 @@ import {
   type LumenCalendarHeatmapDatum,
   type LumenChartLabels,
   type LumenFunnelDatum,
-  resolveLumenCalendarHeatmapMonthLabels
+  resolveLumenCalendarHeatmapMonthLabels,
+  scaleLumenChartValue
 } from '@santi020k/lumen-core'
 
 import { bulletNumberAttribute } from './bullet-chart-html.js'
@@ -207,9 +208,19 @@ export const boxPlotHtml = (
     })
     .join('')
 
+  const ticks = model.ticks
+    .map(tick => {
+      let shift = -50
+      if (tick === model.domain.min) shift = 0
+      else if (tick === model.domain.max) shift = -100
+
+      return `<span style="left:${scaleLumenChartValue(tick, model.domain, 0, 100)}%;transform:translateX(${shift}%)">${escapeChartHtml(formatter(tick))}</span>`
+    })
+    .join('')
+
   return (
     summary(element, exactRows.join('. ')) +
-    `<ul class="ui-box-plot__rows">${rows}</ul><div class="ui-bullet-chart__ticks" aria-hidden="true">${model.ticks.map(tick => `<span>${escapeChartHtml(formatter(tick))}</span>`).join('')}</div>` +
+    `<ul class="ui-box-plot__rows">${rows}</ul><div class="ui-bullet-chart__ticks" aria-hidden="true">${ticks}</div>` +
     (element.getAttribute('show-table') === 'false'
       ? `<ul class="ui-sr-only">${exactRows.map(row => `<li>${escapeChartHtml(row)}</li>`).join('')}</ul>`
       : '') +

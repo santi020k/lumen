@@ -146,8 +146,11 @@ Compose 5.0.0 ships with Lumen 6. It contains breaking changes, so review these 
   lists every rename.
 - The hidden Compose 4.1 `LumenNamedTheme` constructor and `copy` overloads are removed. Recompile
   binaries built against 4.1; source code needs no change.
+- `LumenNamedThemes.Field`, `LumenThemePreset.Studio` and `LumenPresetColors.StudioLight` /
+  `StudioDark` are removed. See [Retired Field, Clay, KinJar and Studio](#retired-field-clay-kinjar-and-studio)
+  for generated replacements.
 
-It also adds the Clay, Luminous, Voltage, Signal, KinJar and Classic named themes, and tone-aware
+It also adds the Luminous, Voltage, Signal and Classic named themes, and tone-aware
 button overloads that take an explicit tone. Existing button signatures keep working.
 Compose and Wear share the 5.0.0 release coordinate. To return to the previous release, restore the
 4.1.1 dependency pin and the previous icon names.
@@ -363,7 +366,7 @@ TalkBack, font scaling, contrast, focus order, and reduced motion on hardware.
 
 ## Appearance presets
 
-Use `LumenTheme(preset = LumenThemePreset.Studio)` or customize `LumenThemeValues.preset(...)`. See [appearance presets](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md) for dimensions, precedence and the solid material fallback.
+Use `LumenTheme(preset = LumenThemePreset.Glass)` or customize `LumenThemeValues.preset(...)`. See [appearance presets](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md) for dimensions, precedence and the solid material fallback.
 
 Choose a named theme at the root or a local screen boundary. The root follows Android's
 appearance setting. A nested scope inherits its parent's resolved scheme. Pass
@@ -373,7 +376,7 @@ appearance setting. A nested scope inherits its parent's resolved scheme. Pass
 import com.santi020k.lumen.LumenNamedThemes
 import com.santi020k.lumen.LumenThemeScope
 
-LumenThemeScope(LumenNamedThemes.Field) {
+LumenThemeScope(LumenNamedThemes.Luminous) {
     AccountSettings()
     LumenThemeScope(LumenNamedThemes.Paper, darkTheme = false) {
         ArticlePreview()
@@ -381,15 +384,13 @@ LumenThemeScope(LumenNamedThemes.Field) {
 }
 ```
 
-Paper uses compact corners and serif titles. Field uses rounded surfaces and controls.
-`LumenNamedThemes.Clay` pairs cream surfaces with terracotta actions and rounded controls.
+Paper uses compact corners and serif titles.
 `LumenNamedThemes.Luminous` uses Manrope, pill buttons and a soft brand-tinted card shadow.
 `LumenNamedThemes.Voltage` uses Inter, a ring card outline and compact control padding; touch
 targets stay at least 48 dp. `LumenNamedThemes.Signal` uses Bricolage Grotesque, 1.5 dp line
-outlines on actions and cards, and a solid offset card shadow. `LumenNamedThemes.Kinjar` uses
-Manrope, pill buttons and soft card shadows over an oat canvas with sprout-green actions; its dark
-scheme is a deep blue-green. `LumenNamedThemes.Classic` keeps the Lumen 5 default look: warm
-paper neutrals, a deep teal brand, Montserrat and a 10 dp base radius. These five themes apply their
+outlines on actions and cards, and a solid offset card shadow. `LumenNamedThemes.Classic` keeps
+the Lumen 5 default look: warm paper neutrals, a deep teal brand, Montserrat and a 10 dp base
+radius. These four themes apply their
 heading weight and tracking to display, headline and large title styles. When the scope inherits
 its typography, they also apply their bundled variable font; a `typography` passed to
 `LumenThemeScope` keeps its own font families. Variable fonts need Android 8.0 or later; earlier
@@ -413,16 +414,30 @@ To share a custom palette between screens, publish or pass a typed value owned b
 This Harbor theme customizes the accent in both schemes.
 
 ```kotlin
-val harbor = LumenNamedThemes.Field.copy(
-    light = LumenNamedThemes.Field.light.copy(accent = LumenColors.Light.brand),
-    dark = LumenNamedThemes.Field.dark.copy(accent = LumenColors.Dark.brand)
+val harbor = LumenNamedThemes.Paper.copy(
+    light = LumenNamedThemes.Paper.light.copy(accent = LumenColors.Light.brand),
+    dark = LumenNamedThemes.Paper.dark.copy(accent = LumenColors.Dark.brand)
 )
 LumenThemeScope(harbor) { Reader() }
 ```
 
 Read the selected scheme and semantic colors from `LocalLumenTheme.current`.
-Use `LumenThemeScope(theme = null, preset = LumenThemePreset.Studio)` when a single
+Use `LumenThemeScope(theme = null, preset = LumenThemePreset.Glass)` when a single
 picker switches between named themes and the existing presets.
+
+### Retired Field, Clay, KinJar and Studio
+
+Lumen 6 removes `LumenNamedThemes.Field`, the unreleased Clay and KinJar themes, and
+`LumenThemePreset.Studio`. The palette generator in `@santi020k/lumen-core` replaces them.
+`lumenPaletteStarters` holds `field`, `clay`, `kinjar` and `studio` entries, which are starting
+points based on the retired themes. Pass an entry's `seeds` to `createLumenPalette(seeds)` for light
+and dark color tokens. Pass the result to `lumenPaletteToThemePack(name, palette)`, then call
+`exportLumenThemePackNative(pack, 'compose')` to write a Kotlin source file with your app's themes.
+
+- Field and Clay: generate a pack from the matching starter.
+- KinJar: use `LumenNamedThemes.Luminous` for Manrope, pill actions and soft depth, with a palette
+  pack generated from the `kinjar` starter.
+- Studio: keep the default preset and apply a pack generated from the `studio` starter.
 
 ## Data visualization
 
@@ -473,6 +488,17 @@ LumenLineChart(
 
 `formatX` and `formatValue` format readable data; `formatValue` also formats the reference value.
 For localized summary sentences, provide `formatSummary` or an explicit chart `summary` as well.
+
+Value axes match the web charts. Automatic extents round outward to 1, 2, 2.5, or 5 × 10ⁿ ticks;
+bar, combo, waterfall, and histogram axes include zero. Each tick has a hairline gridline, and zero
+gets a stronger baseline. Tick labels use 12sp muted tabular digits with grouped numbers, and the
+whole axis switches to compact notation such as `15K` or `1.25M` when a label would exceed five
+characters. A custom `formatValue` formats value ticks instead, and a custom `formatX` formats
+numeric scatter x ticks. Category labels stay centered on their points or bands, are shortened with
+an ellipsis when long, and are thinned to an even stride only when they would overlap. Box plots,
+bullet, lollipop, and dumbbell charts use the same five-tick target and numeric tick positions.
+Explicit domain bounds stay exact. Calendar heatmaps shade days from 15 % to full series color with a
+five-step legend, and funnel rows cycle through the series palette unless a row sets `tone`.
 Keep `showData` enabled unless equivalent accessible values appear nearby. Swift's `bare` and
 `height` options are not Compose parameters.
 
@@ -839,7 +865,7 @@ Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); thir
 
 ### Default v6 typography
 
-The v6 default scope uses bundled Inter when it inherits typography on Android 8.0 or later. Explicitly supplied typography keeps its font families, and earlier Android versions keep the inherited system family. Named themes retain their existing typography; Studio and Glass do not opt into the default font.
+The v6 default scope uses bundled Inter when it inherits typography on Android 8.0 or later. Explicitly supplied typography keeps its font families, and earlier Android versions keep the inherited system family. Named themes retain their existing typography; Glass does not opt into the default font.
 
 ## Lumen Classic
 
@@ -849,3 +875,30 @@ The redesigned default remains unchanged. Native charts use the existing named-t
 scale mapping; sequential middle/high values do not exactly reproduce historical web gradients.
 Status colors use the v6 accessible values, so status text meets AA
 contrast. Classic preserves appearance, not old runtime behavior.
+
+## Optional native details
+
+`LumenStat` accepts a localized `LumenStatTrend`; direction and tone are independent so a
+reduction can be a success. The label includes the direction for assistive technology.
+
+```kotlin
+LumenStat("Revenue", "$12,400", trend = LumenStatTrend(
+    "Increased 12%", LumenStatTrendDirection.Up, LumenMetricTone.Success
+))
+LumenSettingsGroup(rows = listOf(
+    { LumenSettingsRow("Notifications") { LumenText("Enabled") } },
+    { LumenSettingsRow("Language") { LumenText("English") } }
+))
+```
+
+`LumenAlertDialog` and `LumenSheet` show an optional x button when `closeLabel` is supplied;
+provide the localized accessible name. Non-dismissible sheets omit the button. Existing dismissal
+callbacks and controlled visibility still own closure.
+
+`LumenSchedule(now = LumenScheduleNow(day, 615, "Now, 10:15"), …)` draws a current-time line
+only on that day and within the visible hours. The caller supplies and updates civil time and its
+localized label; the component never assumes a timezone or runs its own clock. `LumenKanbanCard`
+accepts optional `meta` text below its label, while existing visible move controls remain available.
+
+Classic's generated `flatCards` treatment preserves full-strength surface borders and removes card
+shadows. Other themes retain their current depth, and overlay shadows remain independent.

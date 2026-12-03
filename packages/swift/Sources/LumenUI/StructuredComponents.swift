@@ -655,6 +655,7 @@ public struct LumenStat: View {
     private let icon: LumenIconSource?
     private let tone: LumenMetricTone
     private let value: String
+    private let trend: LumenStatTrend?
 
     public init(
         _ label: LocalizedStringKey,
@@ -679,10 +680,11 @@ public struct LumenStat: View {
         detail: LocalizedStringKey? = nil,
         density: LumenStatDensity = .default,
         systemName: String? = nil,
-        tone: LumenMetricTone = .neutral
+        tone: LumenMetricTone = .neutral,
+        trend: LumenStatTrend? = nil
     ) {
         self.init(label, value: value, detail: detail, density: density, source: systemName.map(LumenIconSource.system),
-                  tone: tone)
+                  tone: tone, trend: trend)
     }
 
     /// A stat whose icon tile shows an icon from the shared Lumen catalog.
@@ -692,9 +694,11 @@ public struct LumenStat: View {
         detail: LocalizedStringKey? = nil,
         density: LumenStatDensity = .default,
         icon: LumenIconName,
-        tone: LumenMetricTone = .neutral
+        tone: LumenMetricTone = .neutral,
+        trend: LumenStatTrend? = nil
     ) {
-        self.init(label, value: value, detail: detail, density: density, source: .catalog(icon), tone: tone)
+        self.init(label, value: value, detail: detail, density: density, source: .catalog(icon), tone: tone,
+                  trend: trend)
     }
 
     private init(
@@ -703,7 +707,8 @@ public struct LumenStat: View {
         detail: LocalizedStringKey?,
         density: LumenStatDensity,
         source: LumenIconSource?,
-        tone: LumenMetricTone
+        tone: LumenMetricTone,
+        trend: LumenStatTrend?
     ) {
         self.label = label
         self.value = value
@@ -711,6 +716,7 @@ public struct LumenStat: View {
         self.density = density
         icon = source
         self.tone = tone
+        self.trend = trend
     }
 
     /// A card that reads label, value, then description, on a neutral surface; the tone colors the
@@ -739,7 +745,9 @@ public struct LumenStat: View {
                 .tracking(size * LumenStatMetrics.valueTracking(theme))
                 .monospacedDigit()
                 .foregroundStyle(style.value)
-                .padding(.bottom, detail == nil ? 0 : LumenSpacing.xs)
+                .padding(.bottom, detail == nil && trend == nil ? 0 : LumenSpacing.xs)
+
+            if let trend { LumenStatTrendPill(trend: trend) }
 
             if let detail {
                 Text(detail)

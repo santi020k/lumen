@@ -57,13 +57,21 @@ document. Read each token through `$value`; semantic names with hyphens require 
 tokens.color.dark['on-brand'].$value
 ```
 
+Motion springs live in `motion.spring`. Their `$value` is a unit-mass `{ dampingRatio, stiffness }`
+pair that the Lumen adapters turn into SwiftUI, Compose and React Native springs and into a CSS
+`linear()` easing:
+
+```js
+tokens.motion.spring.standard.$value // { dampingRatio: 0.9, stiffness: 700 }
+```
+
 The package contains data only. It does not load CSS, apply a theme, or register components.
 
 Platform packages expose native generated values, so most application code should consume
 `@santi020k/lumen-react-native`, `LumenUI`, or the Compose module instead of parsing this file.
 
-The `$extensions["com.santi020k.lumen"].readingThemes` object contains Paper, Field, Clay,
-Luminous, Voltage, Signal, KinJar and Classic light and dark colors as opaque HSL channels, corner radii in
+The `$extensions["com.santi020k.lumen"].readingThemes` object contains Paper, Luminous, Voltage,
+Signal and Classic light and dark colors as opaque HSL channels, corner radii in
 logical pixels, and the editorial heading preference. See the [appearance guide](../../docs/appearance-presets.md#named-themes-on-mobile)
 to use the generated definitions on a phone or tablet.
 

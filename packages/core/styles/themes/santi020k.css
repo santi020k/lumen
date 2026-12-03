@@ -332,7 +332,7 @@
       letter-spacing: -0.055em;
     }
 
-    .ui-button:is(.ui-button--default, .ui-button--primary, .ui-button--secondary) {
+    .ui-button:is(.ui-button--default, .ui-button--primary, .ui-button--secondary, .ui-button--outline) {
       --ui-button-radius: 0.75rem;
       --ui-button-link-radius: var(--ui-button-radius);
       max-width: 100%;

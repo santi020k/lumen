@@ -86,8 +86,6 @@ const wrapRule = (text, ancestors) => ancestors.reduceRight((body, header) => `$
 
 // Only appearance selectors belong to opt-ins. DeviceFrame's __glass is physical hardware.
 const appearanceEntry = selector => {
-  if (selector.includes('[data-lumen-preset="studio"]')) return 'themes/studio'
-
   if (selector.includes('[data-lumen-preset="glass"]') || /\.ui-[\w-]+--glass\b/u.test(selector)) return 'effects/glass'
 
   if (selector.includes('[data-theme="santi020k-') || selector.includes('[data-code-theme="santi020k"]'))
@@ -109,8 +107,6 @@ const presetAppearanceEntry = rule => {
   const entry = appearanceEntry(rule.header)
 
   if (entry) return entry
-
-  if (rule.body.includes('--_ls-')) return 'themes/studio'
 
   if (rule.body.includes('--_lg-')) return 'effects/glass'
 }
@@ -168,7 +164,7 @@ const partitionTokens = (source, foundation, appearances, ancestors) => {
 /** Partition the full stylesheet into the shared foundation, appearances and component parts. */
 export const partitionComponentCss = sources => {
   const foundation = []
-  const appearances = { 'themes/studio': [], 'themes/santi020k': [], 'effects/glass': [] }
+  const appearances = { 'themes/santi020k': [], 'effects/glass': [] }
   const rules = []
   const parents = new Map()
 

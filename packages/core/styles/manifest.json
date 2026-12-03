@@ -934,6 +934,11 @@
     "parts": ["sidebar-item"],
     "dependencies": []
   },
+  "SidebarTrigger": {
+    "stylesheet": "styles/components/sidebar-trigger.css",
+    "parts": ["button", "spinner", "sidebar-trigger"],
+    "dependencies": ["Button"]
+  },
   "SiteFooter": {
     "stylesheet": "styles/components/site-footer.css",
     "parts": ["site-footer"],

@@ -11,7 +11,7 @@ func themePresets() {
     let lumenLight = PlaygroundThemePreset.lumen.theme(for: .light)
     let lumenDark = PlaygroundThemePreset.lumen.theme(for: .dark)
 
-    #expect(PlaygroundThemePreset.allCases.map(\.title) == ["Normal", "Studio", "Glass", "santi020k", "Paper", "Field"])
+    #expect(PlaygroundThemePreset.allCases.map(\.title) == ["Lumen", "Classic", "Glass", "Paper", "Luminous", "Voltage", "Signal", "santi020k"])
     #expect(lumenLight.scheme == .light)
     #expect(lumenLight.colors.brand == LumenColors.light.brand)
     #expect(lumenLight.colors.canvas == LumenColors.light.canvas)
@@ -30,6 +30,8 @@ struct PlaygroundLaunchConfigurationTests {
             #expect(PlaygroundLaunchConfiguration(arguments: ["--theme", preset.rawValue]).themePreset == preset)
         }
         #expect(PlaygroundLaunchConfiguration(arguments: ["--theme", "retired"]).themePreset == .lumen)
+        #expect(PlaygroundLaunchConfiguration(arguments: ["--theme", "studio"]).themePreset == .lumen)
+        #expect(PlaygroundLaunchConfiguration(arguments: ["--theme", "field"]).themePreset == .lumen)
         #expect(PlaygroundLaunchConfiguration(arguments: ["--theme"]).themePreset == .lumen)
     }
 
@@ -125,18 +127,15 @@ func componentSearch() {
     #expect(!PlaygroundComponentSearch.matches("Button", query: "missing"))
 }
 
-@Test("Studio and Glass use the shared appearance in both schemes")
+@Test("Glass uses the shared appearance in both schemes")
 func sharedAppearancePresets() {
     for scheme in [LumenColorScheme.light, .dark] {
-        let studio = PlaygroundThemePreset.studio.theme(for: scheme)
         let glass = PlaygroundThemePreset.glass.theme(for: scheme)
-        #expect(studio.scheme == scheme)
         #expect(glass.scheme == scheme)
-        #expect(studio.colors.canvas == LumenThemePreset.studio.colors(for: scheme).canvas)
-        #expect(studio.colors.brandSolid == LumenThemePreset.studio.colors(for: scheme).brandSolid)
-        #expect(studio.appearance.radiusScale == LumenThemePreset.studio.appearance.radiusScale)
-        #expect(studio.appearance.elevationScale == 0)
+        #expect(glass.colors.canvas == LumenThemePreset.glass.colors(for: scheme).canvas)
+        #expect(glass.colors.brandSolid == LumenThemePreset.glass.colors(for: scheme).brandSolid)
         #expect(glass.appearance.radiusScale == LumenThemePreset.glass.appearance.radiusScale)
+        #expect(glass.appearance.elevationScale == LumenThemePreset.glass.appearance.elevationScale)
         #expect(glass.appearance.material == .glass)
     }
 }

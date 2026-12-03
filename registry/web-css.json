@@ -750,6 +750,10 @@
       "parts": ["sidebar-item"],
       "dependencies": []
     },
+    "SidebarTrigger": {
+      "parts": ["sidebar-trigger"],
+      "dependencies": ["Button"]
+    },
     "SiteFooter": {
       "parts": ["site-footer"],
       "dependencies": []

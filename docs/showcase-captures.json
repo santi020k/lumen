@@ -1,396 +1,396 @@
 {
-  "capturedDate": "2026-10-03",
-  "policy": "Public marketing and documentation pages only. Captures do not establish store availability or use of the v4 candidate.",
+  "capturedDate": "2026-12-02",
+  "policy": "Public marketing and documentation pages only. Captures do not establish store availability or Lumen 6 adoption.",
   "captures": [
     {
       "project": "PostLens",
       "url": "https://postlens.santi020k.com/",
-      "capturedAt": "2026-10-03T13:12:33.587Z",
+      "capturedAt": "2026-12-02T21:30:13.388Z",
       "viewport": {
         "width": 1440,
         "height": 1000
       },
       "status": 200,
       "title": "PostLens — Find the Photo Worth Posting",
-      "image": "/use-cases/2026-10/postlens-1440.webp",
-      "context": "Anonymous public website; source adoption audited separately. Not v4 consumer qualification."
+      "image": "/use-cases/2026-12/postlens-1440.webp",
+      "context": "Anonymous public website; source adoption audited separately."
     },
     {
       "project": "PostLens",
       "url": "https://postlens.santi020k.com/",
-      "capturedAt": "2026-10-03T13:12:34.237Z",
+      "capturedAt": "2026-12-02T21:30:27.631Z",
       "viewport": {
         "width": 390,
         "height": 844
       },
       "status": 200,
       "title": "PostLens — Find the Photo Worth Posting",
-      "image": "/use-cases/2026-10/postlens-390.webp",
-      "context": "Anonymous public website; source adoption audited separately. Not v4 consumer qualification."
+      "image": "/use-cases/2026-12/postlens-390.webp",
+      "context": "Anonymous public website; source adoption audited separately."
     },
     {
       "project": "Between Contractions",
       "url": "https://between.santi020k.com/",
-      "capturedAt": "2026-10-03T13:12:35.489Z",
+      "capturedAt": "2026-12-02T21:30:44.783Z",
       "viewport": {
         "width": 1440,
         "height": 1000
       },
       "status": 200,
       "title": "Free Contraction Timer — Between Contractions",
-      "image": "/use-cases/2026-10/between-1440.webp",
-      "context": "Anonymous public website; source adoption audited separately. Not v4 consumer qualification."
+      "image": "/use-cases/2026-12/between-1440.webp",
+      "context": "Anonymous public website; source adoption audited separately."
     },
     {
       "project": "Between Contractions",
       "url": "https://between.santi020k.com/",
-      "capturedAt": "2026-10-03T13:12:37.097Z",
+      "capturedAt": "2026-12-02T21:30:55.662Z",
       "viewport": {
         "width": 390,
         "height": 844
       },
       "status": 200,
       "title": "Free Contraction Timer — Between Contractions",
-      "image": "/use-cases/2026-10/between-390.webp",
-      "context": "Anonymous public website; source adoption audited separately. Not v4 consumer qualification."
+      "image": "/use-cases/2026-12/between-390.webp",
+      "context": "Anonymous public website; source adoption audited separately."
     },
     {
       "project": "Fenix Digital",
       "url": "https://fenixdg.co/",
-      "capturedAt": "2026-10-03T13:12:31.691Z",
+      "capturedAt": "2026-12-02T21:31:17.623Z",
       "viewport": {
         "width": 1440,
         "height": 1000
       },
       "status": 200,
-      "title": "Fenix Digital — Cuentas premium de streaming",
-      "image": "/use-cases/2026-10/fenix-1440.webp",
-      "context": "Anonymous public website; source adoption audited separately. Not v4 consumer qualification."
+      "title": "Cuentas premium de streaming en Colombia — Fenix Digital",
+      "image": "/use-cases/2026-12/fenix-1440.webp",
+      "context": "Anonymous public website; source adoption audited separately."
     },
     {
       "project": "Fenix Digital",
       "url": "https://fenixdg.co/",
-      "capturedAt": "2026-10-03T13:12:32.544Z",
+      "capturedAt": "2026-12-02T21:31:26.959Z",
       "viewport": {
         "width": 390,
         "height": 844
       },
       "status": 200,
-      "title": "Fenix Digital — Cuentas premium de streaming",
-      "image": "/use-cases/2026-10/fenix-390.webp",
-      "context": "Anonymous public website; source adoption audited separately. Not v4 consumer qualification."
+      "title": "Cuentas premium de streaming en Colombia — Fenix Digital",
+      "image": "/use-cases/2026-12/fenix-390.webp",
+      "context": "Anonymous public website; source adoption audited separately."
     },
     {
       "project": "Coolstead",
       "url": "https://coolstead.santi020k.com/",
-      "capturedAt": "2026-10-03T13:26:43.276Z",
+      "capturedAt": "2026-12-02T21:31:34.182Z",
       "viewport": {
         "width": 1440,
         "height": 1000
       },
       "status": 200,
       "title": "Coolstead — Steady cooling for your Mac",
-      "image": "/use-cases/2026-10/coolstead-1440.webp",
-      "context": "Anonymous public website; source adoption audited separately. Not v4 consumer qualification."
+      "image": "/use-cases/2026-12/coolstead-1440.webp",
+      "context": "Anonymous public website; source adoption audited separately."
     },
     {
       "project": "Coolstead",
       "url": "https://coolstead.santi020k.com/",
-      "capturedAt": "2026-10-03T13:26:44.507Z",
+      "capturedAt": "2026-12-02T21:31:39.729Z",
       "viewport": {
         "width": 390,
         "height": 844
       },
       "status": 200,
       "title": "Coolstead — Steady cooling for your Mac",
-      "image": "/use-cases/2026-10/coolstead-390.webp",
-      "context": "Anonymous public website; source adoption audited separately. Not v4 consumer qualification."
+      "image": "/use-cases/2026-12/coolstead-390.webp",
+      "context": "Anonymous public website; source adoption audited separately."
     },
     {
       "project": "RoadScore",
       "url": "https://roadscore.santi020k.com/",
-      "capturedAt": "2026-10-03T13:26:45.083Z",
+      "capturedAt": "2026-12-02T21:31:45.181Z",
       "viewport": {
         "width": 1440,
         "height": 1000
       },
       "status": 200,
       "title": "RoadScore — Turn the Miles Into the Game",
-      "image": "/use-cases/2026-10/roadscore-1440.webp",
-      "context": "Anonymous public website; source adoption audited separately. Not v4 consumer qualification."
+      "image": "/use-cases/2026-12/roadscore-1440.webp",
+      "context": "Anonymous public website; source adoption audited separately."
     },
     {
       "project": "RoadScore",
       "url": "https://roadscore.santi020k.com/",
-      "capturedAt": "2026-10-03T13:26:45.558Z",
+      "capturedAt": "2026-12-02T21:31:50.199Z",
       "viewport": {
         "width": 390,
         "height": 844
       },
       "status": 200,
       "title": "RoadScore — Turn the Miles Into the Game",
-      "image": "/use-cases/2026-10/roadscore-390.webp",
-      "context": "Anonymous public website; source adoption audited separately. Not v4 consumer qualification."
+      "image": "/use-cases/2026-12/roadscore-390.webp",
+      "context": "Anonymous public website; source adoption audited separately."
     },
     {
       "project": "Workscene",
       "url": "https://workscene.santi020k.com/",
-      "capturedAt": "2026-10-03T13:26:46.396Z",
+      "capturedAt": "2026-12-02T21:31:56.326Z",
       "viewport": {
         "width": 1440,
         "height": 1000
       },
       "status": 200,
       "title": "Workscene for macOS — Restore Every Project Window",
-      "image": "/use-cases/2026-10/workscene-1440.webp",
-      "context": "Anonymous public website; source adoption audited separately. Not v4 consumer qualification."
+      "image": "/use-cases/2026-12/workscene-1440.webp",
+      "context": "Anonymous public website; source adoption audited separately."
     },
     {
       "project": "Workscene",
       "url": "https://workscene.santi020k.com/",
-      "capturedAt": "2026-10-03T13:26:46.815Z",
+      "capturedAt": "2026-12-02T21:32:02.762Z",
       "viewport": {
         "width": 390,
         "height": 844
       },
       "status": 200,
       "title": "Workscene for macOS — Restore Every Project Window",
-      "image": "/use-cases/2026-10/workscene-390.webp",
-      "context": "Anonymous public website; source adoption audited separately. Not v4 consumer qualification."
+      "image": "/use-cases/2026-12/workscene-390.webp",
+      "context": "Anonymous public website; source adoption audited separately."
     },
     {
       "project": "Astro Doctor",
       "url": "https://doctor.santi020k.com/",
-      "capturedAt": "2026-10-03T13:12:38.042Z",
+      "capturedAt": "2026-12-02T21:32:08.896Z",
       "viewport": {
         "width": 1440,
         "height": 1000
       },
       "status": 200,
       "title": "astro-doctor",
-      "image": "/use-cases/2026-10/doctor-1440.webp",
-      "context": "Anonymous public website; source adoption audited separately. Not v4 consumer qualification."
+      "image": "/use-cases/2026-12/doctor-1440.webp",
+      "context": "Anonymous public website; source adoption audited separately."
     },
     {
       "project": "Astro Doctor",
       "url": "https://doctor.santi020k.com/",
-      "capturedAt": "2026-10-03T13:12:38.788Z",
+      "capturedAt": "2026-12-02T21:32:15.070Z",
       "viewport": {
         "width": 390,
         "height": 844
       },
       "status": 200,
       "title": "astro-doctor",
-      "image": "/use-cases/2026-10/doctor-390.webp",
-      "context": "Anonymous public website; source adoption audited separately. Not v4 consumer qualification."
+      "image": "/use-cases/2026-12/doctor-390.webp",
+      "context": "Anonymous public website; source adoption audited separately."
     },
     {
       "project": "Quality",
       "url": "https://quality.santi020k.com/",
-      "capturedAt": "2026-10-03T13:12:40.590Z",
+      "capturedAt": "2026-12-02T21:32:20.626Z",
       "viewport": {
         "width": 1440,
         "height": 1000
       },
       "status": 200,
       "title": "quality — One quality command for every project",
-      "image": "/use-cases/2026-10/quality-1440.webp",
-      "context": "Anonymous public website; source adoption audited separately. Not v4 consumer qualification."
+      "image": "/use-cases/2026-12/quality-1440.webp",
+      "context": "Anonymous public website; source adoption audited separately."
     },
     {
       "project": "Quality",
       "url": "https://quality.santi020k.com/",
-      "capturedAt": "2026-10-03T13:12:41.012Z",
+      "capturedAt": "2026-12-02T21:32:26.701Z",
       "viewport": {
         "width": 390,
         "height": 844
       },
       "status": 200,
       "title": "quality — One quality command for every project",
-      "image": "/use-cases/2026-10/quality-390.webp",
-      "context": "Anonymous public website; source adoption audited separately. Not v4 consumer qualification."
+      "image": "/use-cases/2026-12/quality-390.webp",
+      "context": "Anonymous public website; source adoption audited separately."
     },
     {
       "project": "Commitprompt",
       "url": "https://commitprompt.santi020k.com/",
-      "capturedAt": "2026-10-03T13:12:39.347Z",
+      "capturedAt": "2026-12-02T21:32:32.652Z",
       "viewport": {
         "width": 1440,
         "height": 1000
       },
       "status": 200,
       "title": "Commitprompt — Commit with intent",
-      "image": "/use-cases/2026-10/commitprompt-1440.webp",
-      "context": "Anonymous public website; source adoption audited separately. Not v4 consumer qualification."
+      "image": "/use-cases/2026-12/commitprompt-1440.webp",
+      "context": "Anonymous public website; source adoption audited separately."
     },
     {
       "project": "Commitprompt",
       "url": "https://commitprompt.santi020k.com/",
-      "capturedAt": "2026-10-03T13:12:39.847Z",
+      "capturedAt": "2026-12-02T21:32:37.553Z",
       "viewport": {
         "width": 390,
         "height": 844
       },
       "status": 200,
       "title": "Commitprompt — Commit with intent",
-      "image": "/use-cases/2026-10/commitprompt-390.webp",
-      "context": "Anonymous public website; source adoption audited separately. Not v4 consumer qualification."
+      "image": "/use-cases/2026-12/commitprompt-390.webp",
+      "context": "Anonymous public website; source adoption audited separately."
     },
     {
       "project": "Santi020k Themes",
       "url": "https://theme.santi020k.com/codex/",
-      "capturedAt": "2026-10-03T13:26:54.779Z",
+      "capturedAt": "2026-12-02T21:32:43.656Z",
       "viewport": {
         "width": 1440,
         "height": 1000
       },
       "status": 200,
       "title": "Santi020k Codex Theme — Dark and Light Presets",
-      "image": "/use-cases/2026-10/theme-codex-1440.webp",
-      "context": "Anonymous public website; source adoption audited separately. Not v4 consumer qualification."
+      "image": "/use-cases/2026-12/theme-codex-1440.webp",
+      "context": "Anonymous public website; source adoption audited separately."
     },
     {
       "project": "Santi020k Themes",
       "url": "https://theme.santi020k.com/codex/",
-      "capturedAt": "2026-10-03T13:26:56.001Z",
+      "capturedAt": "2026-12-02T21:32:49.162Z",
       "viewport": {
         "width": 390,
         "height": 844
       },
       "status": 200,
       "title": "Santi020k Codex Theme — Dark and Light Presets",
-      "image": "/use-cases/2026-10/theme-codex-390.webp",
-      "context": "Anonymous public website; source adoption audited separately. Not v4 consumer qualification."
+      "image": "/use-cases/2026-12/theme-codex-390.webp",
+      "context": "Anonymous public website; source adoption audited separately."
     },
     {
       "project": "Open Graph",
       "url": "https://og.santi020k.com/",
-      "capturedAt": "2026-10-03T13:26:51.654Z",
+      "capturedAt": "2026-12-02T21:32:55.934Z",
       "viewport": {
         "width": 1440,
         "height": 1000
       },
       "status": 200,
-      "title": "@santi020k/og — Open Graph image generation",
-      "image": "/use-cases/2026-10/og-1440.webp",
-      "context": "Anonymous public website; source adoption audited separately. Not v4 consumer qualification."
+      "title": "Open Graph image generation — @santi020k/og",
+      "image": "/use-cases/2026-12/og-1440.webp",
+      "context": "Anonymous public website; source adoption audited separately."
     },
     {
       "project": "Open Graph",
       "url": "https://og.santi020k.com/",
-      "capturedAt": "2026-10-03T13:26:52.353Z",
+      "capturedAt": "2026-12-02T21:33:02.972Z",
       "viewport": {
         "width": 390,
         "height": 844
       },
       "status": 200,
-      "title": "@santi020k/og — Open Graph image generation",
-      "image": "/use-cases/2026-10/og-390.webp",
-      "context": "Anonymous public website; source adoption audited separately. Not v4 consumer qualification."
+      "title": "Open Graph image generation — @santi020k/og",
+      "image": "/use-cases/2026-12/og-390.webp",
+      "context": "Anonymous public website; source adoption audited separately."
     },
     {
       "project": "Dep Beacon",
       "url": "https://beacon.santi020k.com/",
-      "capturedAt": "2026-10-03T13:26:50.338Z",
+      "capturedAt": "2026-12-02T21:33:10.340Z",
       "viewport": {
         "width": 1440,
         "height": 1000
       },
       "status": 200,
       "title": "Dep Beacon",
-      "image": "/use-cases/2026-10/beacon-1440.webp",
-      "context": "Anonymous public website; source adoption audited separately. Not v4 consumer qualification."
+      "image": "/use-cases/2026-12/beacon-1440.webp",
+      "context": "Anonymous public website; source adoption audited separately."
     },
     {
       "project": "Dep Beacon",
       "url": "https://beacon.santi020k.com/",
-      "capturedAt": "2026-10-03T13:26:50.859Z",
+      "capturedAt": "2026-12-02T21:33:17.842Z",
       "viewport": {
         "width": 390,
         "height": 844
       },
       "status": 200,
       "title": "Dep Beacon",
-      "image": "/use-cases/2026-10/beacon-390.webp",
-      "context": "Anonymous public website; source adoption audited separately. Not v4 consumer qualification."
+      "image": "/use-cases/2026-12/beacon-390.webp",
+      "context": "Anonymous public website; source adoption audited separately."
     },
     {
       "project": "Auth",
       "url": "https://auth.santi020k.com/",
-      "capturedAt": "2026-10-03T13:26:47.610Z",
+      "capturedAt": "2026-12-02T21:33:26.475Z",
       "viewport": {
         "width": 1440,
         "height": 1000
       },
       "status": 200,
-      "title": "santi020k auth",
-      "image": "/use-cases/2026-10/auth-1440.webp",
-      "context": "Anonymous public website; source adoption audited separately. Not v4 consumer qualification."
+      "title": "Reusable authentication policy · santi020k auth",
+      "image": "/use-cases/2026-12/auth-1440.webp",
+      "context": "Anonymous public website; source adoption audited separately."
     },
     {
       "project": "Auth",
       "url": "https://auth.santi020k.com/",
-      "capturedAt": "2026-10-03T13:26:48.052Z",
+      "capturedAt": "2026-12-02T21:33:33.876Z",
       "viewport": {
         "width": 390,
         "height": 844
       },
       "status": 200,
-      "title": "santi020k auth",
-      "image": "/use-cases/2026-10/auth-390.webp",
-      "context": "Anonymous public website; source adoption audited separately. Not v4 consumer qualification."
+      "title": "Reusable authentication policy · santi020k auth",
+      "image": "/use-cases/2026-12/auth-390.webp",
+      "context": "Anonymous public website; source adoption audited separately."
     },
     {
       "project": "ESLint Config Basic",
       "url": "https://eslint.santi020k.com/",
-      "capturedAt": "2026-10-03T13:26:53.350Z",
+      "capturedAt": "2026-12-02T21:33:39.864Z",
       "viewport": {
         "width": 1440,
         "height": 1000
       },
       "status": 200,
       "title": "Lean ESLint Flat Config for Modern Stacks | ESLint Config",
-      "image": "/use-cases/2026-10/eslint-1440.webp",
-      "context": "Anonymous public website; source adoption audited separately. Not v4 consumer qualification."
+      "image": "/use-cases/2026-12/eslint-1440.webp",
+      "context": "Anonymous public website; source adoption audited separately."
     },
     {
       "project": "ESLint Config Basic",
       "url": "https://eslint.santi020k.com/",
-      "capturedAt": "2026-10-03T13:26:53.966Z",
+      "capturedAt": "2026-12-02T21:33:44.869Z",
       "viewport": {
         "width": 390,
         "height": 844
       },
       "status": 200,
       "title": "Lean ESLint Flat Config for Modern Stacks | ESLint Config",
-      "image": "/use-cases/2026-10/eslint-390.webp",
-      "context": "Anonymous public website; source adoption audited separately. Not v4 consumer qualification."
+      "image": "/use-cases/2026-12/eslint-390.webp",
+      "context": "Anonymous public website; source adoption audited separately."
     },
     {
       "project": "Santiago Molina",
       "url": "https://santi020k.com/portfolio/",
-      "capturedAt": "2026-10-03T13:26:56.878Z",
+      "capturedAt": "2026-12-02T21:33:49.858Z",
       "viewport": {
         "width": 1440,
         "height": 1000
       },
       "status": 200,
       "title": "Selected Portfolio | santi020k",
-      "image": "/use-cases/2026-10/website-1440.webp",
-      "context": "Anonymous public website; source adoption audited separately. Not v4 consumer qualification."
+      "image": "/use-cases/2026-12/website-1440.webp",
+      "context": "Anonymous public website; source adoption audited separately."
     },
     {
       "project": "Santiago Molina",
       "url": "https://santi020k.com/portfolio/",
-      "capturedAt": "2026-10-03T13:26:57.668Z",
+      "capturedAt": "2026-12-02T21:33:54.668Z",
       "viewport": {
         "width": 390,
         "height": 844
       },
       "status": 200,
       "title": "Selected Portfolio | santi020k",
-      "image": "/use-cases/2026-10/website-390.webp",
-      "context": "Anonymous public website; source adoption audited separately. Not v4 consumer qualification."
+      "image": "/use-cases/2026-12/website-390.webp",
+      "context": "Anonymous public website; source adoption audited separately."
     }
   ]
 }

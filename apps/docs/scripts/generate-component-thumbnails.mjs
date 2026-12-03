@@ -53,6 +53,9 @@ const captureMode = async mode => {
 
         if (response?.status() !== 200) throw new Error(`HTTP ${response?.status()}`)
 
+        // The Lumen runtime imports interactive features after `load`; until they bind, tabs and
+        // similar demos show their no-script fallback. Idle network means those chunks have run.
+        await page.waitForLoadState('networkidle', { timeout: 20_000 }).catch(() => undefined)
         await page.evaluate(() => document.fonts.ready)
 
         // The Astro dev toolbar floats over previews when capturing from `astro dev`.

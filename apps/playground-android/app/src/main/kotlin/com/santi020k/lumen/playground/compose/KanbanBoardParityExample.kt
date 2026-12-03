@@ -14,7 +14,7 @@ import com.santi020k.lumen.LumenKanbanColumnData
 @Composable
 fun KanbanBoardParityExample() {
     var columns by remember { mutableStateOf(listOf(
-        LumenKanbanColumnData("todo", "To do", listOf(LumenKanbanCard("design", "Design mobile board"), LumenKanbanCard("test", "Test keyboard moves"))),
+        LumenKanbanColumnData("todo", "To do", listOf(LumenKanbanCard("design", "Design mobile board", meta = "Design · Due today"), LumenKanbanCard("test", "Test keyboard moves"))),
         LumenKanbanColumnData("done", "Done (capacity 1)", emptyList(), capacity = 1)
     )) }
     var disabled by remember { mutableStateOf(false) }

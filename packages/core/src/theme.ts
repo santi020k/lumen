@@ -503,7 +503,7 @@ export const createThemePreset = (
   const tokens: LumenThemeTokens = {
     ...colors,
     ...definition.cssColors[scheme],
-    ...createGlassThemeTokens(preset === 'studio' ? 0 : 220, scheme),
+    ...createGlassThemeTokens(220, scheme),
     ...createStructureTokens(222, scheme),
     ...definition.effects[scheme],
     'ui-border-width': `${definition.borderWidth}px`,
@@ -521,7 +521,10 @@ export const createThemePreset = (
     )
   }
 
-  if (definition.elevationScale === 0) {
+  // Generated definitions are literal types; read the scale as a number so a future flat preset still works.
+  const elevationScale: number = definition.elevationScale
+
+  if (elevationScale === 0) {
     for (const name of lumenShadowTokenNames) tokens[name] = 'none'
   }
 

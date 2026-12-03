@@ -246,6 +246,6 @@
     inset 0 1px 0 hsl(var(--surface) / 0.85),
     0 8px 20px hsl(var(--brand) / 0.07);
 }
-[data-lumen-preset="studio"] .desktop-detail .ui-card {
+[data-lumen-palette="studio"] .desktop-detail .ui-card {
   box-shadow: none;
 }

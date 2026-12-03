@@ -117,14 +117,15 @@ A link styled as a button.
 rsx! {
     ButtonLink { href: "/start", "Get started" }
     ButtonLink { href: "/docs", variant: ButtonLinkVariant::Secondary, "Docs" }
+    ButtonLink { href: "/blog/rss.xml", variant: ButtonLinkVariant::Outline, "Follow via RSS" }
 }
 ```
 
-| Prop      | Type                               | Default   | Notes                                                  |
-| --------- | ---------------------------------- | --------- | ------------------------------------------------------ |
-| `variant` | `ButtonLinkVariant`                | `Primary` | `Primary`, `Secondary`, `Ghost`, `Inline`, `Unstyled`. |
-| `shape`   | `ButtonLinkShape`                  | `Default` | `Icon` for icon-only links; give them an `aria_label`. |
-| `onclick` | `Option<EventHandler<MouseEvent>>` | none      | Call `prevent_default` to route inside the app.        |
+| Prop      | Type                               | Default   | Notes                                                             |
+| --------- | ---------------------------------- | --------- | ----------------------------------------------------------------- |
+| `variant` | `ButtonLinkVariant`                | `Primary` | `Primary`, `Secondary`, `Outline`, `Ghost`, `Inline`, `Unstyled`. |
+| `shape`   | `ButtonLinkShape`                  | `Default` | `Icon` for icon-only links; give them an `aria_label`.            |
+| `onclick` | `Option<EventHandler<MouseEvent>>` | none      | Call `prevent_default` to route inside the app.                   |
 
 lumen-react's `asChild` has no Dioxus equivalent.
 
@@ -459,7 +460,8 @@ API, so it stays hidden on Dioxus Native, which also needs `on_copy` to copy.
 
 ## Sidebar
 
-The side panel of an application shell.
+The side panel of an application shell. With `collapse: SidebarCollapse::Sheet` it becomes an
+off-canvas sheet below 48rem that a [`SidebarTrigger`](#sidebartrigger) opens.
 
 ```rust
 rsx! {
@@ -472,10 +474,29 @@ rsx! {
 }
 ```
 
-| Prop      | Type                | Default   | Notes                            |
-| --------- | ------------------- | --------- | -------------------------------- |
-| `variant` | `NavigationVariant` | `Default` | `Unstyled` keeps only the hooks. |
-| `glass`   | `Glass`             | `Off`     | Glass intensity.                 |
+| Prop       | Type                | Default   | Notes                                               |
+| ---------- | ------------------- | --------- | --------------------------------------------------- |
+| `variant`  | `NavigationVariant` | `Default` | `Unstyled` keeps only the hooks.                    |
+| `glass`    | `Glass`             | `Off`     | Glass intensity.                                    |
+| `collapse` | `SidebarCollapse`   | `None`    | `Sheet` collapses below 48rem and requires an `id`. |
+
+`Sheet` renders lumen-react's markup: the `ui-sidebar--sheet` class, `popover="auto"`,
+`data-collapse="sheet"`, and `data-ui-sidebar`, with `data-ui-owner="dioxus"` where lumen-react
+writes `"react"`. From 48rem the sidebar stays in the page flow. Below that, the browser's Popover
+API opens it as a drawer with a scrim, closes it on Escape and outside presses, and returns focus,
+without a script. Set `id` yourself: a Rust prop cannot be required only for `Sheet`.
+
+Renderer notes:
+
+- lumen-react's controller also closes the sheet after a link click inside it, when focus leaves
+  it, and when the viewport grows past 48rem, and mirrors `data-state` on the root. lumen-dioxus
+  leaves the sheet to the Popover API, so it stays open in those cases until it is dismissed. Put
+  a `SidebarTrigger` with `action: SidebarTriggerAction::Close` inside it, and after an in-app
+  route change on web or desktop close it with
+  `document::eval("document.getElementById('app-nav')?.hidePopover?.()")`.
+- Dioxus Native has no Popover API: Blitz never matches `:popover-open` and ignores
+  `popovertarget`, so below 48rem the sheet stays hidden and its trigger does nothing. Keep
+  `collapse` at `None` on Native unless the window is always at least 48rem wide.
 
 ## SidebarItem
 
@@ -497,6 +518,46 @@ rsx! {
 | `badge`               | `Option<String>`                   | none    | Read as "Label (badge)"; blank values render nothing. |
 | `current`, `disabled` | `bool`                             | `false` | `disabled` drops `href` and sets `aria-disabled`.     |
 | `onclick`             | `Option<EventHandler<MouseEvent>>` | none    | Not called while disabled.                            |
+
+## SidebarTrigger
+
+A ghost button that opens or closes a [`Sidebar`](#sidebar) rendered with
+`collapse: SidebarCollapse::Sheet`.
+
+```rust
+rsx! {
+    AppHeader {
+        leading: rsx! { SidebarTrigger { target: "app-nav" } },
+        span { "Inbox" }
+    }
+    Sidebar { aria_label: "App", collapse: SidebarCollapse::Sheet, id: "app-nav",
+        SidebarTrigger { action: SidebarTriggerAction::Close, target: "app-nav" }
+        nav { aria_label: "Workspace",
+            SidebarItem { current: true, href: "/inbox", label: "Inbox" }
+            SidebarItem { href: "/projects", label: "Projects" }
+        }
+    }
+}
+```
+
+| Prop       | Type                               | Default  | Notes                                              |
+| ---------- | ---------------------------------- | -------- | -------------------------------------------------- |
+| `target`   | `String`                           |          | The `id` of a `Sheet` sidebar.                     |
+| `action`   | `SidebarTriggerAction`             | `Toggle` | `Close` hides the sheet from inside it.            |
+| `label`    | `Option<String>`                   | `Menu`   | Hidden name of the icon; `Close menu` for `Close`. |
+| `disabled` | `bool`                             | `false`  | Disables the button.                               |
+| `onclick`  | `Option<EventHandler<MouseEvent>>` | none     | Click handler.                                     |
+| `children` | `Element`                          |          | Replaces the icon and its hidden label.            |
+
+It renders lumen-react's `SidebarTrigger` markup: `Button` classes for the ghost variant with
+`data-slot="sidebar-trigger"`, `data-action`, `aria-controls`, `popovertarget`, and
+`popovertargetaction` (`toggle`, or `hide` for `Close`). Without children it is an icon button,
+and a blank `label` falls back to the default; children render at the default button size and
+replace the icon and its label. Lumen's CSS hides the trigger from 48rem and in browsers without
+the Popover API. Set the target with `target` and `action`, not the `popovertarget` attributes.
+
+Renderer notes: the browser runs the trigger on web and desktop. Dioxus Native has no Popover API,
+so the trigger does nothing there; see [`Sidebar`](#sidebar).
 
 ## SiteFooter
 

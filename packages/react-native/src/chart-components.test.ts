@@ -8,15 +8,19 @@ import {
   LumenBulletChart,
   LumenCalendarHeatmap,
   LumenComboChart,
+  LumenDumbbellChart,
   LumenFunnelChart,
   LumenHeatmap,
   LumenHistogram,
   LumenLineChart,
+  LumenLollipopChart,
   LumenPieChart,
   LumenRangeChart,
   LumenScatterChart,
   LumenWaterfallChart
 } from './chart-components.js'
+import { lumenBoxPlotInset, lumenCalendarHeatmapRamp } from './chart-recipes.js'
+import { lumenChartOpacities } from './tokens.generated.js'
 
 vi.mock('./chart-layout.js', () => ({
   useLumenChartLayout: () => ({ width: 640, height: 320, onLayout: () => undefined })
@@ -65,11 +69,12 @@ vi.mock('./theme-context.js', () => ({
       success: '#06a77d',
       surface: '#ffffff',
       surfaceMuted: '#f3f4f6',
+      surfaceStrong: '#e5e7eb',
       warning: '#d97706'
     },
     fontFamilies: { sans: ['sans-serif'] },
-    fontSizes: { lg: 18, sm: 14 },
-    radii: { lg: 16, sm: 8 },
+    fontSizes: { lg: 18, sm: 14, xs: 12 },
+    radii: { full: 9999, lg: 16, sm: 8 },
     spacing: { lg: 16, md: 12, sm: 8, xs: 4 }
   })
 }))
@@ -198,8 +203,9 @@ describe('Lumen React Native chart components', () => {
     expect(text).toContain('Ben')
     expect(text).toContain('0 pts')
     expect(descendants.some(element => propsOf(element).accessibilityLabel === 'Datos del gráfico')).toBe(true)
+    // The zero baseline is the full-opacity `line` color, slightly stronger than the gridlines.
     expect(
-      descendants.some(element => propsOf(element).stroke === '#6b7280' && propsOf(element).strokeOpacity === 1)
+      descendants.some(element => propsOf(element).stroke === '#d1d5db' && propsOf(element).strokeOpacity === 1)
     ).toBe(true)
     expect(chart.props.summary).toBe('Ana has minus four points; Ben has eight.')
   })
@@ -739,4 +745,337 @@ test('box plot keeps all statistics accessible with the data list disabled', () 
   expect(propsOf(row).accessibilityLabel).toBe(
     'A. Lower whisker: 1. First quartile: 2. Median: 3. Third quartile: 4. Upper whisker: 5. Outliers: 8.'
   )
+})
+
+const isChartList = (value: unknown): value is readonly unknown[] => Array.isArray(value)
+
+const textsOf = (node: ReactNode): unknown[] => descendantsOf(node).map(element => propsOf(element).children)
+
+const gridLinesOf = (node: ReactNode): Props[] =>
+  descendantsOf(node)
+    .map(propsOf)
+    .filter(props => props.y1 !== undefined && props.y1 === props.y2)
+
+const stylesOf = (node: ReactNode): Props[] =>
+  descendantsOf(node)
+    .map(element => propsOf(element).style)
+    .filter(isProps)
+
+const renderChartContent = (chart: ReactElement): ReactElement => {
+  if (typeof chart.type !== 'function') throw new Error('Expected native chart content')
+
+  const rendered: unknown = Reflect.apply(chart.type, undefined, [chart.props])
+
+  if (!isValidElement(rendered)) throw new Error('Expected native chart frame')
+
+  return rendered
+}
+
+const axisTicksOf = (node: ReactNode): Props[] => {
+  const ticks = propsOf(descendantsOf(node).find(element => isChartList(propsOf(element).ticks))).ticks
+
+  return isChartList(ticks) ? ticks.filter(isProps) : []
+}
+
+describe('native value axes', () => {
+  it('rounds bar domains to nice ticks with compact default labels and exact readable values', () => {
+    const chart = LumenBarChart({
+      label: 'Revenue',
+      series: [
+        {
+          data: [
+            { x: 'Q1', y: 12_000 },
+            { x: 'Q2', y: 18_000 }
+          ],
+          id: 'revenue',
+          label: 'Revenue'
+        }
+      ]
+    }) as ReactElement<ChartFrameOutputProps>
+    const texts = textsOf(chart)
+
+    for (const label of ['0', '5K', '10K', '15K', '20K']) expect(texts).toContain(label)
+    expect(texts).not.toContain('5000')
+    // Every tick gets a hairline, including 20K on the plot's top edge; zero is the full-opacity baseline.
+    expect(gridLinesOf(chart).map(line => [line.stroke, line.strokeOpacity])).toEqual([
+      ['#d1d5db', 1],
+      ['#d1d5db', lumenChartOpacities.grid],
+      ['#d1d5db', lumenChartOpacities.grid],
+      ['#d1d5db', lumenChartOpacities.grid],
+      ['#d1d5db', lumenChartOpacities.grid]
+    ])
+    expect(textsOf(renderDataOutput(chart))).toContain('Q1, Revenue: 12000')
+  })
+
+  it('labels line axes on the nice domain with a gridline at every tick', () => {
+    const chart = LumenLineChart({
+      label: 'Temperature',
+      series: [
+        {
+          data: [
+            { x: 'Mon', y: 12 },
+            { x: 'Tue', y: 18 }
+          ],
+          id: 'temperature',
+          label: 'Temperature'
+        }
+      ],
+      showData: false
+    }) as ReactElement<ChartFrameOutputProps>
+    const texts = textsOf(chart)
+
+    for (const label of ['12', '14', '16', '18']) expect(texts).toContain(label)
+    // No zero in the domain, so all four ticks, edges included, are hairlines.
+    expect(gridLinesOf(chart).map(line => line.strokeOpacity)).toEqual([
+      lumenChartOpacities.grid,
+      lumenChartOpacities.grid,
+      lumenChartOpacities.grid,
+      lumenChartOpacities.grid
+    ])
+  })
+
+  it('keeps a consumer value formatter on every tick instead of compact labels', () => {
+    const chart = LumenLineChart({
+      formatValue: value => `${value} pts`,
+      label: 'Score',
+      series: [
+        {
+          data: [
+            { x: 'Mon', y: 0 },
+            { x: 'Tue', y: 15_000 }
+          ],
+          id: 'score',
+          label: 'Score'
+        }
+      ],
+      showData: false
+    }) as ReactElement<ChartFrameOutputProps>
+    const texts = textsOf(chart)
+
+    expect(texts).toContain('5000 pts')
+    expect(texts).not.toContain('5K')
+  })
+
+  it('draws the combo value axis, gridlines, and category labels', () => {
+    const data = [
+      { x: 'Mon', y: 4 },
+      { x: 'Tue', y: 8 },
+      { x: 'Wed', y: 6 }
+    ]
+    const chart = LumenComboChart({
+      label: 'Activity',
+      series: [
+        { data, id: 'bars', label: 'Bars', mark: 'bar' },
+        { data, id: 'line', label: 'Line', mark: 'line' }
+      ],
+      showData: false
+    }) as ReactElement<ChartFrameOutputProps>
+    const texts = textsOf(chart)
+
+    for (const label of ['0', '2', '4', '6', '8', 'Mon', 'Tue', 'Wed']) expect(texts).toContain(label)
+    expect(gridLinesOf(chart).map(line => line.strokeOpacity)).toEqual([
+      1,
+      lumenChartOpacities.grid,
+      lumenChartOpacities.grid,
+      lumenChartOpacities.grid,
+      lumenChartOpacities.grid
+    ])
+  })
+
+  it('formats waterfall and histogram axes with the core compact rule by default', () => {
+    const waterfall = LumenWaterfallChart({
+      data: [
+        { id: 'opening', kind: 'total', label: 'Balance', value: 100_000 },
+        { id: 'income', label: 'Income', value: 40_000 }
+      ],
+      label: 'Revenue'
+    })
+    const histogram = LumenHistogram({
+      data: [
+        { count: 4, end: 10_000, start: 0 },
+        { count: 9, end: 20_000, start: 10_000 }
+      ],
+      label: 'Distribution'
+    })
+
+    expect(intervalModelOf(waterfall)).toMatchObject({ tickLabels: ['0', '50K', '100K', '150K'] })
+    expect(intervalModelOf(histogram)).toMatchObject({ marks: [{ label: '0–10K' }, { label: '10K–20K' }] })
+  })
+})
+
+describe('native compact chart axes', () => {
+  it('keeps core nice bullet ticks and formats them with the shared axis rule', () => {
+    const percent = renderChartContent(
+      LumenBulletChart({
+        formatValue: value => `${value}%`,
+        label: 'On-time delivery',
+        ranges: [
+          { end: 70, label: 'Developing' },
+          { end: 90, label: 'Consistent' },
+          { end: 100, label: 'Excellent' }
+        ],
+        target: 95,
+        value: 86
+      })
+    )
+    const plain = renderChartContent(LumenBulletChart({ label: 'Orders', target: 3_000, value: 2_400 }))
+
+    expect(axisTicksOf(percent).map(tick => [tick.label, tick.align])).toEqual([
+      ['0%', 'start'],
+      ['25%', 'center'],
+      ['50%', 'center'],
+      ['75%', 'center'],
+      ['100%', 'end']
+    ])
+    // The core axis preserves its nice steps; labels group thousands.
+    expect(axisTicksOf(plain).map(tick => [tick.label, tick.ratio])).toEqual([
+      ['0', 0],
+      ['1,000', 1 / 3],
+      ['2,000', 2 / 3],
+      ['3,000', 1]
+    ])
+    // A 2px ink target marker over a fully rounded track that clips its bands.
+    expect(stylesOf(percent).some(style => style.width === 2 && style.backgroundColor === '#111827')).toBe(true)
+    expect(stylesOf(percent).some(style => style.borderRadius === 9999 && style.overflow === 'hidden')).toBe(true)
+  })
+
+  it('keeps core nice lollipop and dumbbell ticks with compact default labels', () => {
+    const lollipop = renderChartContent(
+      LumenLollipopChart({
+        data: [
+          { id: 'north', label: 'North', value: 12_000 },
+          { id: 'south', label: 'South', value: 18_500 }
+        ],
+        label: 'Revenue'
+      })
+    )
+    const dumbbell = renderChartContent(
+      LumenDumbbellChart({
+        data: [
+          { id: 'north', label: 'North', reference: 30, value: 42 },
+          { id: 'south', label: 'South', reference: 64, value: 87 }
+        ],
+        label: 'Satisfaction'
+      })
+    )
+
+    expect(axisTicksOf(lollipop).map(tick => tick.label)).toEqual(['0', '5K', '10K', '15K', '20K'])
+    expect(axisTicksOf(dumbbell).map(tick => [tick.label, tick.ratio, tick.align])).toEqual([
+      ['0', 0, 'start'],
+      ['25', 0.25, 'center'],
+      ['50', 0.5, 'center'],
+      ['75', 0.75, 'center'],
+      ['100', 1, 'end']
+    ])
+  })
+
+  it('keeps explicit bounds while positioning their interior ticks by value', () => {
+    const chart = renderChartContent(
+      LumenBulletChart({
+        label: 'Progress',
+        value: 64,
+        target: 80,
+        domain: { min: -13, max: 87 }
+      })
+    )
+    const ticks = axisTicksOf(chart)
+
+    expect(ticks.length).toBeGreaterThan(3)
+    expect(ticks).toEqual(expect.arrayContaining([expect.objectContaining({ value: 0, ratio: 0.13 })]))
+    expect(ticks.some(tick => tick.ratio === 0 || tick.ratio === 1)).toBe(false)
+  })
+
+  it('insets box plot whiskers from the plot edges on the shared nice axis', () => {
+    const chart = LumenBoxPlot({
+      data: [{ id: 'a', label: 'A', max: 10, median: 5, min: 0, q1: 2, q3: 8 }],
+      label: 'Distribution'
+    })
+    const coordinates = descendantsOf(chart)
+      .map(propsOf)
+      .flatMap(props => [props.x1, props.x2, props.cx])
+      .filter((value): value is number => typeof value === 'number')
+
+    expect(Math.min(...coordinates)).toBe(lumenBoxPlotInset)
+    expect(Math.max(...coordinates)).toBe(640 - lumenBoxPlotInset)
+    expect(axisTicksOf(chart).map(tick => tick.label)).toEqual(['0', '2.5', '5', '7.5', '10'])
+  })
+
+  it('tints the box over the surface with a hairline series stroke and a 2px median', () => {
+    const chart = LumenBoxPlot({
+      data: [{ id: 'a', label: 'A', max: 5, median: 3, min: 1, outliers: [8, 9], q1: 2, q3: 4 }],
+      label: 'Distribution'
+    })
+    const props = descendantsOf(chart).map(propsOf)
+    const box = props.find(item => item.fillOpacity === 0.25)
+
+    expect(box).toMatchObject({ fill: '#2463eb', rx: 3, stroke: '#2463eb', strokeWidth: 1.5 })
+    expect(props.some(item => item.fill === '#ffffff' && item.rx === 3)).toBe(true)
+    expect(props.find(item => item.stroke === '#111827')).toMatchObject({ strokeWidth: 2 })
+    expect(axisTicksOf(chart).map(tick => tick.label)).toEqual(['0', '2.5', '5', '7.5', '10'])
+  })
+})
+
+describe('native calendar heatmap and funnel styling', () => {
+  it('shades calendar cells on a continuous series ramp, steps the legend, and strokes only missing days', () => {
+    const chart = LumenCalendarHeatmap({
+      data: [
+        { date: '2024-02-27', value: 2 },
+        { date: '2024-02-28', value: 3 },
+        { date: '2024-02-29', value: 8 }
+      ],
+      endDate: '2024-02-29',
+      label: 'Daily',
+      showData: false,
+      startDate: '2024-02-26'
+    })
+    const cells = descendantsOf(chart)
+      .map(propsOf)
+      .filter(props => props.width === 15)
+    const swatches = stylesOf(chart).filter(style => style.width === 10 && style.height === 10)
+    const opacities = cells.slice(1).map(cell => Number(cell.fillOpacity))
+
+    expect(cells.map(cell => [cell.fill, cell.stroke])).toEqual([
+      ['#f3f4f6', '#d1d5db'],
+      ['#2463eb', undefined],
+      ['#2463eb', undefined],
+      ['#2463eb', undefined]
+    ])
+    expect(cells[0]?.fillOpacity).toBeUndefined()
+    // 0.15 + ratio × 0.85, as on the web: 3 sits a sixth of the way from 2 to 8, between two legend steps.
+    for (const [index, expected] of [0.15, 0.15 + 0.85 / 6, 1].entries()) {
+      expect(opacities[index]).toBeCloseTo(expected, 10)
+    }
+    expect(cells.map(cell => cell.rx)).toEqual([3, 3, 3, 3])
+    expect(swatches.map(style => style.opacity)).toEqual(lumenCalendarHeatmapRamp)
+    expect(swatches.every(style => style.backgroundColor === '#2463eb')).toBe(true)
+    expect(textsOf(chart)).toEqual(expect.arrayContaining(['Low: 2', 'High: 8', '× Not available']))
+  })
+
+  it('cycles funnel stages through the series palette with rounded bars', () => {
+    const chart = LumenFunnelChart({
+      data: [
+        { id: 'visits', label: 'Visits', value: 1_200 },
+        { id: 'started', label: 'Started', value: 720 },
+        { id: 'completed', label: 'Completed', value: 360 }
+      ],
+      label: 'Sign-up stages'
+    })
+    const bars = stylesOf(chart).filter(style => style.height === 28 && typeof style.width === 'string')
+    const value = descendantsOf(chart).find(element => propsOf(element).children === '1200')
+    const valueStyle = propsOf(value).style
+
+    expect(bars.map(style => [style.backgroundColor, style.borderRadius])).toEqual([
+      ['#2463eb', 4],
+      ['#854dff', 4],
+      ['#06a77d', 4]
+    ])
+    expect(isProps(valueStyle) ? valueStyle : {}).toMatchObject({
+      color: '#111827',
+      fontSize: 13,
+      fontVariant: ['tabular-nums']
+    })
+    expect(
+      descendantsOf(chart).some(element => propsOf(element).children === 'Visits' && isProps(propsOf(element).style))
+    ).toBe(true)
+  })
 })

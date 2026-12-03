@@ -16,7 +16,7 @@ test.each(['astro', 'react', 'elements'] as const)('installs the complete media 
     const stylesheet = await readFile(join(directory, 'src/lumen/media-workspace.css'), 'utf8')
     const stylePackage = target === 'elements' ? 'lumen-elements' : 'lumen-core'
     expect(stylesheet).toContain(`@santi020k/${stylePackage}/styles/effects/glass.css`)
-    expect(stylesheet.includes('/styles/themes/studio.css')).toBe(target === 'elements')
+    expect(stylesheet).not.toContain('/styles/themes/')
     expect(stylesheet).toContain('./media-workspace-layout.css')
     const layout = await readFile(join(directory, 'src/lumen/media-workspace-layout.css'), 'utf8')
     expect(layout).toContain('@container')

@@ -68,6 +68,8 @@ export const runtimeBehaviorComponentNames = [
   'SecretValue',
   'Select',
   'Sheet',
+  'Sidebar',
+  'SidebarTrigger',
   'SpeedDial',
   'Tabs',
   'TagGroup',

@@ -1231,10 +1231,7 @@ const collectCssFindings = (root: string, boundaries: ApplicationBoundary[]): Lu
   })
 
 const namedAppearance = (name: string, value: string): string | undefined => {
-  if (
-    name === 'data-lumen-preset' &&
-    ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 'kinjar', 'classic', 'studio', 'glass'].includes(value)
-  )
+  if (name === 'data-lumen-preset' && ['paper', 'luminous', 'voltage', 'signal', 'classic', 'glass'].includes(value))
     return value
 
   if (name === 'data-theme' && value.startsWith('santi020k-')) return 'santi020k'

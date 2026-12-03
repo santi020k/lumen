@@ -114,7 +114,7 @@ import '@santi020k/lumen-react/styles/components/button.css'
 import '@santi020k/lumen-react/styles/components/dialog.css'
 ```
 
-The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/field.css`, `styles/themes/clay.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/kinjar.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance.
+The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme.
 
 The full stylesheet remains available as a convenient alternative:
 
@@ -127,7 +127,7 @@ import `@santi020k/lumen-react/styles/critical.css` instead. It is generated fro
 stylesheet and remains materially smaller than the complete catalog.
 
 The foundation self-hosts variable Inter with `font-display: swap`; the normal stylesheet import
-loads its font declarations automatically. Luminous and KinJar use bundled Manrope, Voltage uses
+loads its font declarations automatically. Luminous uses bundled Manrope, Voltage uses
 Inter, Signal uses Bricolage Grotesque, and Classic uses Montserrat. Browsers fetch the faces and
 Latin or Latin Extended subsets only when used. No font-service request or separate font setup is
 required for these appearances.
@@ -168,7 +168,7 @@ ThemeToggle supports `--ui-theme-toggle-icon-size` independently of its control 
 
 ## Appearance presets
 
-Use a scoped `data-lumen-preset="studio"` container, or select a preset with `useThemeBuilder`. See [appearance presets](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md) for theme overrides and explicit glass surfaces.
+Use a scoped `data-lumen-preset="glass"` container, or select a preset with `useThemeBuilder`. Add `data-lumen-palette` for colors generated with `createLumenPalette` from `@santi020k/lumen-core`. See [appearance presets](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md) for theme overrides, custom palettes and explicit glass surfaces.
 
 ## Usage
 
@@ -553,7 +553,7 @@ const series = [{
 ## Next.js and server components
 
 React Select (including custom `useSelect` roots), DatePicker, Calendar (including custom
-`useCalendar` roots), InputOTP, and ListBox render
+`useCalendar` roots), InputOTP, ListBox, and a `collapse="sheet"` Sidebar render
 `data-ui-owner="react"`. The Astro runtime and Elements enhancers skip owned roots, so React islands
 keep their ids, labels, and state on pages that also load those runtimes.
 
@@ -695,6 +695,42 @@ export function SettingsButton() {
   )
 }
 ```
+
+## Responsive app shell
+
+`Sidebar collapse="sheet"` stays in the page flow from 48rem and becomes an off-canvas popover below
+that width, so it requires an `id`. Point a `SidebarTrigger` at that `id`, usually from the
+`AppHeader` leading slot. The native Popover API opens it before hydration and closes it on Escape
+or an outside press; React also closes it after a link inside is followed, when focus leaves it, and
+when the viewport widens. The trigger hides itself from 48rem and in browsers without popover
+support, where the sidebar stays in the page flow.
+
+```tsx
+import '@santi020k/lumen-react/styles/components/app-header.css'
+import '@santi020k/lumen-react/styles/components/sidebar.css'
+import '@santi020k/lumen-react/styles/components/sidebar-item.css'
+import '@santi020k/lumen-react/styles/components/sidebar-trigger.css'
+
+import { AppHeader, Sidebar, SidebarItem, SidebarTrigger } from '@santi020k/lumen-react'
+
+export function ProjectsShell() {
+  return (
+    <>
+      <AppHeader leading={<SidebarTrigger target="app-nav" />}>Projects</AppHeader>
+      <Sidebar aria-label="App" collapse="sheet" id="app-nav">
+        <nav aria-label="Workspace">
+          <SidebarItem current href="/projects" label="Projects" />
+          <SidebarItem href="/settings" label="Settings" />
+        </nav>
+      </Sidebar>
+    </>
+  )
+}
+```
+
+`SidebarTrigger` renders a ghost icon `Button` named "Menu"; set `label` to rename it, or pass
+children to replace the icon and name. Use `action="close"` for a close button inside the sidebar.
+Without `collapse`, `Sidebar` keeps its in-flow markup and needs no `id`.
 
 ## Disclosure indicators
 

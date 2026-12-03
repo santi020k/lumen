@@ -36,7 +36,7 @@ interactive release-readiness, catalog-health, and profile patterns with represe
 states. The Motion pattern demonstrates expandable content, simulated save feedback, and a native
 sheet. Its local reduction toggle disables demo effects; native sheet motion follows Android's
 animation scale. Normal Components launches add category discovery, while Settings demonstrates
-Normal, Studio, Glass, santi020k, Paper and Field. Choose System, Light or Dark independently.
+Normal, Glass, santi020k and Paper. Choose System, Light or Dark independently.
 Open **Open Harbor note** to edit a draft in an app-owned theme. The note follows the
 playground, or you can turn off **Match note to app appearance** to keep it light while
 changing the surrounding scheme. The draft survives closing the sheet and changing the selected theme.
@@ -228,3 +228,14 @@ extra `darkTheme=true` or `false`. Replace `ready` with `disabled` or `loading`.
 The fixture shows all three hierarchies and both semantic tones, including icon buttons.
 Use Android font scaling for enlarged text. Icon buttons are disabled during loading;
 the current public icon-button API has no loading indicator.
+
+### Documentation capture color scheme
+
+Use `LUMEN_CAPTURE_DARK=true` with `scripts/capture-component-screenshots.sh` to capture dark
+phone examples. The default is explicitly light. Set `LUMEN_CAPTURE_THEME=Classic` for a
+Classic comparison; theme selection defaults to the normal Lumen theme.
+`LUMEN_CAPTURE_SETTLE_SECONDS` adds a settling delay on a busy emulator (default: one second). Write dark evidence to a separate output directory,
+for example `build/screenshots-dark`, to preserve the light captures used by the docs sync. The
+capture script never writes Store screenshots unless that directory is explicitly passed.
+Copy the dark phone PNGs into `build/screenshots/phone/dark` before syncing the docs gallery;
+the sync command associates them with the matching light capture by component filename.

@@ -146,7 +146,7 @@ private func calendarDay(_ theme: LumenTheme = .light, selected: Bool = false, t
     let lift = try #require(LumenSegmentedMetrics.selectedShadow(theme: theme))
     #expect(lift == LumenResolvedShadow(color: theme.colors.ink, opacity: 0.12, radius: 1, x: 0, y: 1))
     // Flat appearances and outline themes keep the selected segment flat.
-    #expect(LumenSegmentedMetrics.selectedShadow(theme: LumenTheme(preset: .studio, scheme: .light)) == nil)
+    #expect(LumenSegmentedMetrics.selectedShadow(theme: LumenTheme(colors: LumenColors.light, scheme: .light, appearance: LumenAppearance(elevationScale: 0))) == nil)
     #expect(LumenSegmentedMetrics.selectedShadow(theme: LumenTheme(.signal, scheme: .light)) == nil)
 }
 

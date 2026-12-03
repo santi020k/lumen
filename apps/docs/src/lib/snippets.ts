@@ -872,7 +872,7 @@ export const Example = () => (
 `,
   SidebarItem: `import { Icon, Sidebar, SidebarItem } from '@santi020k/lumen-react'
 
-// On narrow screens, render the same nav inside a Sheet opened from the AppHeader leading button.
+// On narrow screens, give the Sidebar collapse="sheet" and an id, and open it with a SidebarTrigger.
 export const Example = () => (
   <Sidebar>
     <nav aria-label="Workspace">
@@ -882,6 +882,30 @@ export const Example = () => (
       <SidebarItem description="Ask an owner for access" disabled icon={<Icon name="credit-card" />} label="Billing" />
     </nav>
   </Sidebar>
+)
+`,
+  SidebarTrigger: `import { AppHeader, Icon, Sidebar, SidebarItem, SidebarTrigger, Stack, Typography } from '@santi020k/lumen-react'
+
+// Below 48rem the Sidebar is an off-canvas sheet; from 48rem it stays in the page flow and both triggers hide.
+export const Example = () => (
+  <Stack gap="related">
+    <AppHeader leading={<SidebarTrigger target="app-nav" />}>
+      <span>Inbox</span>
+    </AppHeader>
+    <Stack direction="horizontal" gap="related">
+      <Sidebar aria-label="App" collapse="sheet" id="app-nav">
+        <SidebarTrigger action="close" target="app-nav" />
+        <nav aria-label="Workspace">
+          <SidebarItem current href="/inbox" icon={<Icon name="inbox" />} label="Inbox" />
+          <SidebarItem href="/projects" icon={<Icon name="folder" />} label="Projects" />
+          <SidebarItem href="/settings" icon={<Icon name="settings" />} label="Settings" />
+        </nav>
+      </Sidebar>
+      <Typography>
+        <p>Below 48rem, the menu button opens the sidebar as a sheet. From 48rem, it stays beside the content.</p>
+      </Typography>
+    </Stack>
+  </Stack>
 )
 `,
   SecretValue: `import { SecretValue, Stack } from '@santi020k/lumen-react'
@@ -1129,6 +1153,9 @@ export const Example = () => (
     <ButtonLink href="https://santi020k.com" target="_blank" rel="noopener noreferrer">
       Visit Santiago <Icon decorative name="arrow-up-right" />
     </ButtonLink>
+    <ButtonLink href="/docs" variant="outline">
+      Read the docs
+    </ButtonLink>
     <ButtonLink aria-label="Santiago's website" href="https://santi020k.com" shape="icon" variant="secondary" target="_blank" rel="noopener noreferrer">
       <Icon decorative name="globe" />
     </ButtonLink>
@@ -1296,7 +1323,7 @@ export const Example = () => (
     alt="Lumen UI logo"
     height={80}
     src="/logo.svg"
-    width={310}
+    width={268}
   />
 )
 `
@@ -1453,6 +1480,31 @@ const elementsOverrides: Record<string, string> = {
     <lumen-sidebar-item disabled>
       <a data-slot="sidebar-item-link" href="/billing">
         <span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Billing</span></span>
+      </a>
+    </lumen-sidebar-item>
+  </nav>
+</lumen-sidebar>
+`,
+  SidebarTrigger: `${elementsHeader}
+
+<lumen-app-header>
+  <div data-slot="app-header-leading">
+    <lumen-sidebar-trigger target="app-nav"></lumen-sidebar-trigger>
+  </div>
+  <span>Inbox</span>
+</lumen-app-header>
+
+<lumen-sidebar collapse="sheet" id="app-nav">
+  <lumen-sidebar-trigger target="app-nav" action="close"></lumen-sidebar-trigger>
+  <nav aria-label="Workspace">
+    <lumen-sidebar-item current>
+      <a data-slot="sidebar-item-link" href="/inbox">
+        <span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Inbox</span></span>
+      </a>
+    </lumen-sidebar-item>
+    <lumen-sidebar-item>
+      <a data-slot="sidebar-item-link" href="/projects">
+        <span data-slot="sidebar-item-text"><span data-slot="sidebar-item-label">Projects</span></span>
       </a>
     </lumen-sidebar-item>
   </nav>
@@ -1827,7 +1879,7 @@ const accent = "hsl(var(--accent))";</code></pre>
   height="80"
   loading="lazy"
   src="/logo.svg"
-  width="310"
+  width="268"
 />
 `,
   Combobox: `${elementsHeader}

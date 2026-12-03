@@ -506,10 +506,9 @@ Swift, and Xcode baselines, and use the
 
 ## Appearance presets
 
-Use `.lumenThemeScope(.paper)`, `.lumenThemeScope(.field)`, `.lumenThemeScope(.clay)`,
-`.lumenThemeScope(.luminous)`, `.lumenThemeScope(.voltage)`, `.lumenThemeScope(.signal)`,
-`.lumenThemeScope(.kinjar)`, `.lumenThemeScope(.classic)`, or
-`.lumenThemeScope(.santi020k)` on a view.
+Use `.lumenThemeScope(.paper)`, `.lumenThemeScope(.luminous)`, `.lumenThemeScope(.voltage)`,
+`.lumenThemeScope(.signal)`, `.lumenThemeScope(.classic)`, or `.lumenThemeScope(.santi020k)` on a
+view.
 At the root the view follows the system. A nested scope follows the nearest Lumen theme. Pass
 `scheme: .light` or `.dark` to pin that subtree, including its controls. A `.lumenSheet` presented
 inside the scope takes its appearance from that scope. Apply the scope outside the presentation
@@ -532,21 +531,18 @@ struct ReadingNotes: View {
                 }
                 .lumenThemeScope(.paper, scheme: .light)
         }
-        .lumenThemeScope(.field)
+        .lumenThemeScope(.luminous)
     }
 }
 ```
 
-Paper uses a scalable serif title. Field supplies rounded corners. Clay pairs cream surfaces with
-terracotta actions and rounded controls for product screens. The santi020k theme gives primary
+Paper uses a scalable serif title and tighter corners. The santi020k theme gives primary
 buttons an ink fill and uses violet for links and charts. Its status labels in light mode use readable ink while icons and borders carry their status colors.
 
-Luminous, Voltage, Signal, and KinJar also bundle a font family and component treatments. Luminous
+Luminous, Voltage, and Signal also bundle a font family and component treatments. Luminous
 uses Manrope, pill buttons, and soft brand-tinted card shadows. Voltage uses Inter, hairline ink
 rings, and compact button chrome that keeps the full hit target. Signal uses Bricolage Grotesque,
-1.5 pt outlines, and solid offset shadows on cards and outlined actions. KinJar pairs Manrope and
-pill buttons with sprout-green actions, a honey accent, and soft shadows for family and education
-apps. Classic keeps the Lumen 5 default look: warm paper neutrals, a deep teal brand, Montserrat,
+1.5 pt outlines, and solid offset shadows on cards and outlined actions. Classic keeps the Lumen 5 default look: warm paper neutrals, a deep teal brand, Montserrat,
 and a 10 pt base radius with the default control shape and flat surfaces. LumenUI registers the bundled
 variable fonts for the process on first use and falls back to the system font when registration
 fails. Text keeps Dynamic Type scaling. The fonts are licensed under the SIL Open Font License; see
@@ -555,23 +551,38 @@ The default preset uses bundled Inter through the same automatic registration. N
 step is needed. See the [font guide](https://lumen.santi020k.com/docs/fonts) for the shared catalog
 and platform setup differences.
 
-Each named theme uses solid surfaces by default. Pick the existing Studio or Glass preset through
-`LumenTheme(preset: .studio, scheme: .light)`. Surface and Card also support explicitly selected
+Each named theme uses solid surfaces by default. Pick the Glass preset through
+`LumenTheme(preset: .glass, scheme: .light)`. Surface and Card also support explicitly selected
 glass material with accessibility fallbacks.
 
-Create an app theme from two typed palettes with `LumenNamedTheme(light:dark:)`, or derive it from an existing named theme. This Harbor example customizes Field’s accent in each scheme.
+Create an app theme from two typed palettes with `LumenNamedTheme(light:dark:)`, or derive it from an existing named theme. This Harbor example customizes Paper’s accent in each scheme.
 Use this same value with `.lumenThemeScope(harbor)`, or supply the resolved theme to an app-owned
 window with `.lumenTheme(LumenTheme(harbor, scheme: .dark))`. Pass `applyTint: false` to retain
 application tint. A product that owns its title font can pass `textStyles:` to the initializer.
 
 ```swift
-let harbor = LumenNamedTheme.field.overridingColors { palette, scheme in
+let harbor = LumenNamedTheme.paper.overridingColors { palette, scheme in
     palette.overriding(accent: scheme == .dark ? LumenColors.dark.brand : LumenColors.light.brand)
 }
 ```
 
 See [appearance presets](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md)
 for shared semantic roles and platform differences.
+
+### Retired Field, Clay, KinJar and Studio
+
+Lumen 6 removes `LumenNamedTheme.field`, `.clay` and `.kinjar` and the `LumenThemePreset.studio`
+case. The palette generator in `@santi020k/lumen-core` replaces them. `lumenPaletteStarters` holds
+`field`, `clay`, `kinjar` and `studio` entries, which are starting points based on the retired
+themes. Pass an entry's `seeds` to `createLumenPalette(seeds)` for light and dark color tokens. Pass
+the result to
+`lumenPaletteToThemePack(name, palette)`, then call `exportLumenThemePackNative(pack, 'swiftui')` to
+write a Swift source file with your app's themes.
+
+- Field and Clay: generate a pack from the matching starter.
+- KinJar: use `.luminous` for Manrope, pill actions and soft depth, with a palette pack generated
+  from the `kinjar` starter.
+- Studio: keep the default preset and apply a pack generated from the `studio` starter.
 
 ## Data visualization
 
@@ -589,6 +600,13 @@ and a readable disclosure list. See the shared
 Pass `labels` for localized support copy. A finite zero remains valid data. Line charts also accept
 `reference: LumenChartReference(...)`; set a datum's `tone` and `toneLabel` together so an
 intensity or status encoding is never communicated by color alone.
+
+Value axes match the web: they round the data outward to 1, 2, 2.5, or 5 × 10ⁿ ticks, and bar,
+combo, waterfall, and histogram axes include zero. Ticks use grouped labels and switch the whole
+axis to compact notation (`15K`, `1.25M`) when a label would pass five characters, in the
+environment locale. A `formatValue` that renders any tick differently from the default
+`formatted()` is treated as your own and labels every tick unchanged. Gridlines are hairlines in
+the theme's `line` color with a full-strength zero baseline; category axes draw none.
 
 `LumenLineChart` and `LumenBarChart` accept `bare: true` inside an existing surface and an exact
 plot `height` in points. The default is 220; zero, negative, or nonfinite heights fall back to 220.
@@ -741,8 +759,10 @@ LumenCalendarHeatmap(data: [.init(date: "2026-09-01", value: 0)],
 
 All three use `LumenChartLabels` for application-localized numeric formatting, missing and invalid
 states, and expandable exact data. Funnel and box rows require unique IDs and nonempty labels.
-Optional increasing calendar/box domains must include every observed value; omitted domains
-resolve from measurements with finite padding for constant values. No raw-sample aggregation is
+Optional increasing calendar/box domains must include every observed value. An omitted box-plot
+domain rounds outward to about five nice value-axis ticks; an omitted calendar domain resolves
+from measurements with finite padding for constant values. Calendar cells ramp the first series
+color from 15% opacity, and the legend shows that ramp as five swatches. No raw-sample aggregation is
 performed. Native fonts, semantic chart colors and adaptive row labels preserve text accessibility.
 
 `LumenRangeSlider` provides a controlled numeric interval with independently named endpoints,
@@ -914,7 +934,7 @@ Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); thir
 
 ### Default v6 typography
 
-The v6 default preset and `LumenTheme.light` / `.dark` use bundled Inter, registered automatically with the existing font registry. Dynamic Type and explicitly supplied text styles remain supported. Named themes keep their own typography; Studio and Glass retain their prior font behavior.
+The v6 default preset and `LumenTheme.light` / `.dark` use bundled Inter, registered automatically with the existing font registry. Dynamic Type and explicitly supplied text styles remain supported. Named themes keep their own typography; Glass retains its prior font behavior.
 
 ## Lumen Classic
 
@@ -924,3 +944,36 @@ The redesigned default remains unchanged. Native charts use the existing named-t
 scale mapping; sequential middle/high values do not exactly reproduce historical web gradients.
 Status colors use the v6 accessible values, so status text meets AA
 contrast. Classic preserves appearance, not old runtime behavior.
+
+### Optional native v6 details
+
+`LumenStat` accepts a `trend: LumenStatTrend?` with localized text, an `.up` or `.down`
+arrow, and an independent `.neutral`, `.success`, `.warning`, or `.danger` tone. A decrease
+can therefore use the success tone. Include the meaning of the change in the label for VoiceOver.
+
+```swift
+LumenStat("Revenue", value: "$12,400",
+          trend: .init("Up 12% this month", direction: .up, tone: .success))
+LumenSettingsGroup {
+    LumenSettingsRow("Notifications") { LumenToggle("Enabled", isOn: $notifications) }
+    LumenSettingsRow("Sync") { LumenToggle("Enabled", isOn: $sync) }
+}
+```
+
+Pass `closeLabel: "Close details"` to `lumenSheet` to display an accessible close icon.
+The button follows the binding and respects `dismissible: false`; `onDismiss` remains the system
+sheet dismissal callback. Omitting the label preserves the previous presentation. Confirmation
+alerts use SwiftUI's native alert and its explicit cancel action; the system alert does not allow a
+custom close icon.
+
+`LumenSchedule` accepts `now: LumenScheduleNow(day: day, minute: 615, label: "Now, 10:15")`.
+The host owns time-zone conversion, localized label, and clock updates. Invalid minutes or times
+outside the visible range are omitted. `LumenKanbanCard` accepts optional host-localized `meta`
+text beneath its content. Visible movement controls remain available.
+
+Classic uses the named theme's `flatCards` treatment: full line borders and no card shadow.
+Overlay depth remains intact, and color overrides preserve this treatment.
+
+Small comparison, bullet, and box-plot charts use the shared value-axis rules: automatic domains
+round outward to readable bounds and target five ticks. Explicit bounds remain exact; marks and
+ticks share the same numeric positions.

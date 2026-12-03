@@ -168,6 +168,17 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
       }))
   },
   {
+    name: 'sidebar',
+    selector: '[data-ui-sidebar]',
+    load: () =>
+      import('./features/sidebar.js').then(m => ({
+        init: scope => {
+          m.initSidebars(scope)
+        },
+        cleanup: m.cleanupSidebars
+      }))
+  },
+  {
     name: 'site-header',
     selector: '[data-ui-site-header]',
     load: () =>

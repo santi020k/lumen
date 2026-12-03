@@ -110,10 +110,10 @@ describe('Lumen React Native depth', () => {
   })
 
   it('keeps zero-elevation presets flat', () => {
-    const studio = createLumenTheme('light', { preset: 'studio' })
+    const flat = createLumenTheme('light', { elevation: { resting: 0, raised: 0, overlay: 0 } })
 
-    expect(resolveLumenShadowStyle(studio, 'sm')).toEqual({})
-    expect(resolveLumenOverlayShadowStyle(studio)).toEqual({})
+    expect(resolveLumenShadowStyle(flat, 'sm')).toEqual({})
+    expect(resolveLumenOverlayShadowStyle(flat)).toEqual({})
   })
 
   it('replaces the brand-tinted soft glow with the dark token scale', () => {
@@ -208,7 +208,10 @@ describe('Lumen React Native field states', () => {
     expect(resolveLumenFieldChrome(signal, state).boxShadow).toEqual([
       tokenShadow('light', 'sm', 'rgba(26, 26, 35, 0.05)')
     ])
-    expect(resolveLumenFieldChrome(createLumenTheme('light', { preset: 'studio' }), state).boxShadow).toEqual([])
+    expect(
+      resolveLumenFieldChrome(createLumenTheme('light', { elevation: { resting: 0, raised: 0, overlay: 0 } }), state)
+        .boxShadow
+    ).toEqual([])
   })
 })
 

@@ -4,11 +4,11 @@ use std::collections::HashSet;
 
 use dioxus::prelude::*;
 
-use super::super::format::{css_percent, js_number};
+use super::super::format::css_percent;
 use super::super::frame::{ChartPresentation, render_frame};
 use super::super::model::{ChartDomain, ChartLabels, ChartTone, format_with};
-use super::super::scale::scale_value;
-use super::{empty_status, is_blank, summary_table, three_ticks};
+use super::super::scale::{chart_ticks, nice_domain, scale_value};
+use super::{empty_status, is_blank, summary_table, tick_style};
 use crate::class::{Glass, compose};
 
 /// One distribution in a [`BoxPlot`]: either all five statistics or none of them.
@@ -184,7 +184,7 @@ pub(crate) struct BoxRow {
 pub(crate) struct BoxModel {
     pub(crate) valid: bool,
     pub(crate) domain: ChartDomain,
-    pub(crate) ticks: [f64; 3],
+    pub(crate) ticks: Vec<f64>,
     pub(crate) rows: Vec<BoxRow>,
 }
 
@@ -256,7 +256,7 @@ pub(crate) fn box_geometry(data: &[BoxPlotDatum], domain: Option<ChartDomain>) -
     } else {
         Vec::new()
     };
-    let requested = domain.unwrap_or_else(|| automatic_domain(&values));
+    let requested = domain.unwrap_or_else(|| nice_domain(automatic_domain(&values)));
     let valid = valid_data && encloses(requested, &values);
     let domain = if valid {
         requested
@@ -283,7 +283,7 @@ pub(crate) fn box_geometry(data: &[BoxPlotDatum], domain: Option<ChartDomain>) -
     BoxModel {
         valid,
         domain,
-        ticks: three_ticks(domain.min, domain.max),
+        ticks: chart_ticks(domain),
         rows,
     }
 }
@@ -422,7 +422,12 @@ pub fn BoxPlot(props: BoxPlotProps) -> Element {
     let ticks: Vec<(String, String)> = model
         .ticks
         .iter()
-        .map(|tick| (js_number(*tick), format_with(format_value.as_ref(), *tick)))
+        .map(|tick| {
+            (
+                tick_style(scale_value(*tick, model.domain, 0.0, 1.0)),
+                format_with(format_value.as_ref(), *tick),
+            )
+        })
         .collect();
     let mut headings = vec![("category", labels.category.clone())];
     headings.extend(
@@ -486,7 +491,7 @@ pub fn BoxPlot(props: BoxPlotProps) -> Element {
         }
         div { class: "ui-bullet-chart__ticks", aria_hidden: "true",
             for (key, text) in ticks {
-                span { key: "{key}", "{text}" }
+                span { key: "{key}", style: "{key}", "{text}" }
             }
         }
         {details}
@@ -509,10 +514,10 @@ mod tests {
     fn rows_share_one_domain() {
         let model = box_geometry(&[api(), BoxPlotDatum::missing("jobs", "Jobs")], None);
         assert!(model.valid);
-        assert_eq!(model.domain, ChartDomain::new(40.0, 610.0));
-        assert_eq!(model.ticks, [40.0, 325.0, 610.0]);
-        assert_eq!(model.rows[0].positions[0], Some(0.0));
-        assert_eq!(model.rows[0].outlier_positions[1], 1.0);
+        assert_eq!(model.domain, ChartDomain::new(0.0, 750.0));
+        assert_eq!(model.ticks, vec![0.0, 250.0, 500.0, 750.0]);
+        assert_eq!(model.rows[0].positions[0], Some(40.0 / 750.0));
+        assert_eq!(model.rows[0].outlier_positions[1], 610.0 / 750.0);
         assert_eq!(model.rows[1].positions, [None; 5]);
     }
 
@@ -524,6 +529,17 @@ mod tests {
         let empty = box_geometry(&[], None);
         assert!(empty.valid && empty.rows.is_empty());
         assert_eq!(empty.domain, ChartDomain::new(0.0, 1.0));
+    }
+
+    #[test]
+    fn exact_bounds_keep_whiskers_and_outliers_on_the_same_scale() {
+        let domain = ChartDomain::new(39.0, 611.0);
+        let model = box_geometry(&[api()], Some(domain));
+        assert!(model.valid);
+        assert_eq!(model.domain, domain);
+        assert_eq!(model.rows[0].positions[0], Some(1.0 / 572.0));
+        assert_eq!(model.rows[0].outlier_positions[1], 571.0 / 572.0);
+        assert_eq!(model.ticks, vec![100.0, 200.0, 300.0, 400.0, 500.0, 600.0]);
     }
 
     #[test]

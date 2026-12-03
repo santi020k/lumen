@@ -1,7 +1,8 @@
 import LumenUI
 import SwiftUI
 
-private enum ExamplePattern: String, CaseIterable, Identifiable {
+/// Product patterns in the shared playground order. Home links to each one directly.
+enum PlaygroundExamplePattern: String, CaseIterable, Identifiable {
     case release
     case health
     case profile
@@ -10,6 +11,31 @@ private enum ExamplePattern: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
     var title: String { rawValue.capitalized }
+
+    var systemName: String {
+        switch self {
+        case .release: "checkmark.seal"
+        case .health: "chart.xyaxis.line"
+        case .profile: "person.crop.circle"
+        case .workspace: "rectangle.split.2x1"
+        case .motion: "sparkles"
+        }
+    }
+
+    var summary: LocalizedStringKey {
+        switch self {
+        case .release:
+            "Prepare and review a component release with explicit operational states."
+        case .health:
+            "Inspect factual catalog distribution and recoverable health states."
+        case .profile:
+            "Complete contributor onboarding and verify saved preference feedback."
+        case .workspace:
+            "Search records, edit a protected form, and inspect activity across adaptive panes."
+        case .motion:
+            "Explore expandable content, state feedback, and native sheets with optional motion."
+        }
+    }
 }
 
 private enum ReferenceState: String, CaseIterable, Identifiable {
@@ -23,12 +49,11 @@ private enum ReferenceState: String, CaseIterable, Identifiable {
 }
 
 struct PlaygroundExamplesView: View {
-    @Environment(\.lumenTheme) private var theme
+    @Binding var pattern: PlaygroundExamplePattern
     @State private var accessibilityReviewed = true
     @State private var email = "release@lumen.dev"
     @State private var healthState: ReferenceState = .success
     @State private var notificationsEnabled = true
-    @State private var pattern: ExamplePattern = .release
     @State private var profileDensity = "Comfortable"
     @State private var profileName = "Lumen Contributor"
     @State private var profileStep = 1
@@ -54,36 +79,27 @@ struct PlaygroundExamplesView: View {
         LumenTabs(
             "Pattern gallery",
             selection: $pattern,
-            options: ExamplePattern.allCases.map { item in
+            options: PlaygroundExamplePattern.allCases.map { item in
                 LumenSelectionOption(item.title, value: item)
             }
         ) { selection in
-            VStack(alignment: .leading, spacing: LumenSpacing.md) {
+            VStack(alignment: .leading, spacing: LumenSpacing.xl) {
                 patternSummary(selection)
                 patternContent(selection)
             }
-            .padding(.top, LumenSpacing.sm)
+            .padding(.top, LumenSpacing.lg)
         }
     }
 
-    private func patternSummary(_ selection: ExamplePattern) -> some View {
-        LumenCard(variant: .accent) {
-            LumenListRow {
-                // Decorative: the visible pattern title already names the row.
-                LumenIcon(name: patternIcon(selection))
-            } content: {
-                VStack(alignment: .leading, spacing: LumenSpacing.xs) {
-                    LumenText(LocalizedStringKey(selection.title), variant: .label)
-                    LumenText(patternDescription(selection), variant: .caption, tone: .muted)
-                }
-            } trailing: {
-                LumenBadge("Interactive", tone: .accent)
-            }
-        }
+    /// One open line introduces the selected pattern; the sections below carry the containers.
+    private func patternSummary(_ selection: PlaygroundExamplePattern) -> some View {
+        LumenText(selection.summary, tone: .soft)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: 640, alignment: .leading)
     }
 
     @ViewBuilder
-    private func patternContent(_ selection: ExamplePattern) -> some View {
+    private func patternContent(_ selection: PlaygroundExamplePattern) -> some View {
         switch selection {
         case .release:
             releasePattern
@@ -198,14 +214,14 @@ struct PlaygroundExamplesView: View {
             "Catalog entries",
             value: String(PlaygroundCatalog.componentNames.count),
             detail: "Public examples",
-            icon: .blocks,
+            systemName: "square.grid.2x2",
             tone: .brand
         )
         LumenStat(
             "Categories",
             value: "6",
             detail: "Product intent",
-            icon: .layoutGrid,
+            systemName: "rectangle.3.group",
             tone: .accent
         )
     }
@@ -236,7 +252,7 @@ struct PlaygroundExamplesView: View {
                         LumenSettingsRow(
                             "Review notifications",
                             description: "Example preference stored only for this session.",
-                            icon: .bell
+                            systemName: "bell"
                         ) {
                             LumenToggle(isOn: $notificationsEnabled) { Text("Review notifications") }
                                 .labelsHidden()
@@ -344,7 +360,7 @@ struct PlaygroundExamplesView: View {
         case .empty:
             LumenEmptyState(
                 "Nothing needs attention",
-                icon: .inbox,
+                systemName: "tray",
                 description: "The current reference queue has no pending items."
             ) {
                 LumenButton("Create sample item", intent: .secondary) { state.wrappedValue = .success }
@@ -354,6 +370,7 @@ struct PlaygroundExamplesView: View {
             LumenBanner(
                 "Refresh could not finish",
                 description: "Existing local data remains safe. Retry to restore the successful state.",
+                systemName: "exclamationmark.triangle",
                 variant: .destructive
             ) {
                 LumenButton("Retry", intent: .danger) { state.wrappedValue = .loading }
@@ -362,8 +379,7 @@ struct PlaygroundExamplesView: View {
             LumenCard(variant: .success) {
                 VStack(alignment: .leading, spacing: LumenSpacing.md) {
                     LumenListRow {
-                        // Decorative: the title and the Success badge carry the status.
-                        LumenIcon(name: .circleCheck, color: theme.colors.success)
+                        LumenIcon(systemName: "checkmark.circle.fill", label: "Complete")
                     } content: {
                         VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                             LumenText("Reference is current", variant: .label, tone: .success)
@@ -391,31 +407,6 @@ struct PlaygroundExamplesView: View {
         let initials = words.compactMap(\.first).map(String.init).joined()
         return initials.isEmpty ? "?" : initials.uppercased()
     }
-
-    private func patternIcon(_ selection: ExamplePattern) -> LumenIconName {
-        switch selection {
-        case .release: .badgeCheck
-        case .health: .chartLine
-        case .profile: .circleUser
-        case .workspace: .columns2
-        case .motion: .sparkles
-        }
-    }
-
-    private func patternDescription(_ selection: ExamplePattern) -> LocalizedStringKey {
-        switch selection {
-        case .release:
-            "Prepare and review a component release with explicit operational states."
-        case .health:
-            "Inspect factual catalog distribution and recoverable health states."
-        case .profile:
-            "Complete contributor onboarding and verify saved preference feedback."
-        case .workspace:
-            "Search records, edit a protected form, and inspect activity across adaptive panes."
-        case .motion:
-            "Explore expandable content, state feedback, and native sheets with optional motion."
-        }
-    }
 }
 
 private struct PlaygroundMotionExample: View {
@@ -432,10 +423,11 @@ private struct PlaygroundMotionExample: View {
     }
 
     var body: some View {
-        LumenCard {
+        PlaygroundSection(
+            "Motion playground",
+            description: "Brief, optional transitions. This save is simulated; no data is sent."
+        ) {
             VStack(alignment: .leading, spacing: LumenSpacing.lg) {
-                LumenText("Motion playground", variant: .title)
-                LumenText("Brief, optional transitions. This save is simulated; no data is sent.", tone: .muted)
                 LumenToggle("Reduce demo effects", isOn: $reduceDemo)
                 LumenText(reduced ? "Demo effects are immediate." : "Demo effects follow the system preference.")
                 LumenDisclosure("Expandable details", isExpanded: $expanded) {
@@ -448,8 +440,10 @@ private struct PlaygroundMotionExample: View {
                     LumenStatusBar("Demonstration saved.", tone: .success) { EmptyView() }
                         .transition(.opacity)
                 }
-                LumenButton("Simulate save", disabled: saving) { saved = false; saving = true }
-                LumenButton("Open sheet") { sheet = true }
+                FlowLayout {
+                    LumenButton("Simulate save", disabled: saving) { saved = false; saving = true }
+                    LumenButton("Open sheet", intent: .secondary) { sheet = true }
+                }
                 LumenText("Native sheet motion follows the operating system.", tone: .muted)
             }
             .animation(animation, value: saved)

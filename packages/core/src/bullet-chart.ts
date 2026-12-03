@@ -1,4 +1,11 @@
-import { type LumenChartDomain, type LumenChartTone, lumenChartTones, scaleLumenChartValue } from './charts.js'
+import {
+  getLumenChartNiceDomain,
+  getLumenChartTicks,
+  type LumenChartDomain,
+  type LumenChartTone,
+  lumenChartTones,
+  scaleLumenChartValue
+} from './charts.js'
 
 export interface LumenBulletRange {
   end: number
@@ -72,7 +79,7 @@ const resolveBulletModel = (value: number | null, target: number, options: Lumen
   const finiteRanges = inputRanges !== null
   const ranges = [...(inputRanges ?? [])].sort((left, right) => left.end - right.end)
   const values = [0, target, ...ranges.map(range => range.end), ...(value === null ? [] : [value])]
-  const requested = options.domain ?? automaticBulletDomain(values)
+  const requested = options.domain ?? getLumenChartNiceDomain(automaticBulletDomain(values))
   const domain = validBulletDomain(requested) ? requested : { min: 0, max: 1 }
   const withinDomain = values.every(number => Number.isFinite(number) && number >= domain.min && number <= domain.max)
   const valid = finiteRanges && validBulletDomain(requested) && withinDomain && orderedBulletRanges(ranges, domain)
@@ -102,7 +109,7 @@ export const createLumenBulletGeometry = (value: number | null, target: number, 
     target,
     targetRatio: valid ? position(target) : zero,
     ticks: valid
-      ? [domain.min, domain.min / 2 + domain.max / 2, domain.max].map(tick => ({
+      ? getLumenChartTicks(domain).map(tick => ({
           value: tick,
           position: position(tick)
         }))

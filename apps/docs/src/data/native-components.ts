@@ -3382,7 +3382,11 @@ export function ManagedToggle() {
       'The explanatory copy and trailing control remain contained while the control preserves independent focus and semantics.',
     category: 'Forms',
     examples: {
-      android: `LumenSettingsRow(
+      android: [
+        {
+          id: 'basic',
+          label: 'Basic',
+          code: `LumenSettingsRow(
     title = "Automatic updates",
     description = "Download stable updates automatically.",
     control = {
@@ -3393,16 +3397,46 @@ export function ManagedToggle() {
             onCheckedChange = ::setAutomaticUpdates
         )
     }
-)`,
-      apple: `LumenSettingsRow(
+)`
+        },
+        {
+          id: 'framed-group',
+          label: 'Framed group',
+          description: 'One frame with hairline separators between visible rows.',
+          code: `LumenSettingsGroup(rows = listOf(
+    { LumenSettingsRow("Automatic updates") { LumenToggle("Automatic updates", automaticUpdates, ::setAutomaticUpdates) } },
+    { LumenSettingsRow("Notifications") { LumenToggle("Notifications", notifications, ::setNotifications) } }
+))`
+        }
+      ],
+      apple: [
+        {
+          id: 'basic',
+          label: 'Basic',
+          code: `LumenSettingsRow(
     "Automatic updates",
     description: "Download stable updates automatically.",
     icon: .refreshCw
 ) {
     LumenToggle("Automatic updates", isOn: $automaticUpdates)
         .labelsHidden()
-}`,
-      'react-native': `<LumenSettingsRow
+}`
+        },
+        {
+          id: 'framed-group',
+          label: 'Framed group',
+          description: 'One frame with hairline separators between visible rows.',
+          code: `LumenSettingsGroup {
+    LumenSettingsRow("Automatic updates") { LumenToggle("Automatic updates", isOn: $automaticUpdates) }
+    LumenSettingsRow("Notifications") { LumenToggle("Notifications", isOn: $notifications) }
+}`
+        }
+      ],
+      'react-native': [
+        {
+          id: 'basic',
+          label: 'Basic',
+          code: `<LumenSettingsRow
   title="Automatic updates"
   description="Download stable updates automatically."
   control={
@@ -3414,6 +3448,17 @@ export function ManagedToggle() {
     />
   }
 />`
+        },
+        {
+          id: 'framed-group',
+          label: 'Framed group',
+          description: 'One frame with hairline separators between visible rows.',
+          code: `<LumenSettingsGroup>
+  <LumenSettingsRow title="Automatic updates" control={<LumenToggle label="Automatic updates" value={automaticUpdates} onValueChange={setAutomaticUpdates} />} />
+  <LumenSettingsRow title="Notifications" control={<LumenToggle label="Notifications" value={notifications} onValueChange={setNotifications} />} />
+</LumenSettingsGroup>`
+        }
+      ]
     },
     exports: {
       android: 'LumenSettingsRow',
@@ -3424,6 +3469,16 @@ export function ManagedToggle() {
       'Use to align repeated settings rows. The trailing content should be a compact native control rather than unrelated actions.',
     name: 'Settings row',
     properties: [
+      property(
+        'LumenSettingsGroup',
+        {
+          android: 'rows: List<@Composable () -> Unit>',
+          apple: '@ViewBuilder content',
+          'react-native': 'children: ReactNode'
+        },
+        'Optional wrapper',
+        'Frames related rows and separates visible children with hairlines.'
+      ),
       property(
         'title',
         {
@@ -5825,20 +5880,23 @@ export function TrialBanner() {
     label = "Open windows",
     value = "12",
     detail = "Across 3 workspaces",
-    tone = LumenMetricTone.Accent
+    tone = LumenMetricTone.Accent,
+    trend = LumenStatTrend("2 more this week", LumenStatTrendDirection.Up, LumenMetricTone.Success)
 )`,
       apple: `LumenStat(
     "Open windows",
     value: "12",
     detail: "Across 3 workspaces",
     icon: .appWindowMac,
-    tone: .accent
+    tone: .accent,
+    trend: LumenStatTrend("2 more this week", direction: .up, tone: .success)
 )`,
       'react-native': `<LumenStat
   label="Open windows"
   value="12"
   detail="Across 3 workspaces"
   tone="accent"
+  trend={{ label: "2 more this week", direction: "up", tone: "success" }}
 />`
     },
     exports: {
@@ -5850,6 +5908,12 @@ export function TrialBanner() {
       'Use for a compact product metric. Avoid decorative dashboard numbers that do not support a decision or task.',
     name: 'Stat',
     properties: [
+      property(
+        'trend',
+        'Optional LumenStatTrend',
+        'Absent',
+        'Adds a localized trend label with an up/down arrow and semantic tone; direction and tone are independent.'
+      ),
       property(
         'label',
         {
@@ -5881,7 +5945,7 @@ export function TrialBanner() {
         { android: 'null', apple: 'nil', 'react-native': 'undefined' },
         'Adds an optional semantic graphic.'
       ),
-      property('tone', 'neutral · brand · accent · success · warning · danger', 'brand', 'Selects semantic emphasis.')
+      property('tone', 'neutral · brand · accent · success · warning · danger', 'neutral', 'Selects semantic emphasis.')
     ],
     slug: 'stat',
     summary: 'Display a compact product metric with semantic tone and optional supporting context.'
@@ -7055,6 +7119,7 @@ fun PublishDialogExample() {
     LumenAlertDialog(
         visible = visible,
         title = "Publish release?",
+        closeLabel = "Close confirmation",
         description = "Everyone in the workspace will see this release.",
         confirmLabel = "Publish",
         onConfirm = {
@@ -7169,6 +7234,7 @@ export function PublishDialog() {
         }}
         onDismiss={() => setVisible(false)}
         title="Publish release?"
+        closeLabel="Close confirmation"
         visible={visible}
       />
     </>
@@ -7217,6 +7283,12 @@ export function DeleteProjectDialog() {
       'Use for short consequential confirmations. Keep visibility and mutation state in the application and reserve destructive styling for irreversible or difficult-to-recover actions.',
     name: 'Alert dialog',
     properties: [
+      property(
+        { android: 'closeLabel', 'react-native': 'closeLabel' },
+        'Optional localized string',
+        'Absent',
+        'Adds a labeled x close action. SwiftUI system alerts keep their native cancel action; use lumenSheet for a custom close button.'
+      ),
       property(
         { android: 'visible', apple: 'isPresented', 'react-native': 'visible' },
         {
@@ -7278,6 +7350,7 @@ fun ReleaseDetailsSheetExample() {
         visible = visible,
         onDismiss = { visible = false },
         title = "Release details",
+        closeLabel = "Close details",
         description = "Atlas 2.4 · shipped this week"
     ) {
         LumenText("Faster sync and a redesigned activity feed.")
@@ -7325,7 +7398,7 @@ struct ReleaseDetailsSheetExample: View {
         LumenButton("View details") { isPresented = true }
             .lumenSheet(
                 isPresented: $isPresented,
-                title: "Release details",
+                title: "Release details", closeLabel: "Close details",
                 description: "Atlas 2.4 · shipped this week"
             ) {
                 LumenText("Faster sync and a redesigned activity feed.")
@@ -7372,6 +7445,7 @@ export function ReleaseDetailsSheet() {
     <>
       <LumenButton onPress={() => setVisible(true)}>View details</LumenButton>
       <LumenSheet
+        closeLabel="Close details"
         description="Atlas 2.4 · shipped this week"
         onDismiss={() => setVisible(false)}
         title="Release details"
@@ -7427,6 +7501,12 @@ export function RenameSheet() {
       'Use for supplemental editing or detail that should not replace the current screen. Keep form state and dismissal decisions application-owned.',
     name: 'Sheet',
     properties: [
+      property(
+        'closeLabel',
+        'Optional localized string',
+        'Absent',
+        'Shows a labeled x close action. Omit it to retain the existing presentation.'
+      ),
       property(
         'dismissible',
         'Boolean',
@@ -7609,7 +7689,7 @@ export function FileMenu() {
       accessibilityLabel="File actions"
       items={[
         { disabled: true, label: 'Move to shared drive', onPress: () => setDeleted(false) },
-        { destructive: true, label: 'Delete file', onPress: () => setDeleted(true) }
+        { separatorBefore: true, destructive: true, label: 'Delete file', onPress: () => setDeleted(true) }
       ]}
       trigger={<LumenText>{deleted ? 'File deleted' : 'More'}</LumenText>}
     />
@@ -7630,6 +7710,12 @@ export function FileMenu() {
       "Use for a short set of contextual actions. Keep labels unique and concise, and do not hide a screen's only primary action inside a menu.",
     name: 'Menu',
     properties: [
+      property(
+        { 'react-native': 'item.separatorBefore' },
+        'boolean',
+        'false',
+        'Adds a decorative hairline before this action, except the first item.'
+      ),
       property('items', 'Native Lumen menu item collection', 'Required', 'Provides labeled actions and states.'),
       property(
         {
@@ -9820,16 +9906,24 @@ export function FilteredProjectTable() {
     accessibility: 'Localized event day/time names, collision-safe native targets and accessible move controls.',
     category: 'Data display',
     examples: {
-      apple: 'LumenSchedule("Project schedule", selectedDay: $day, events: events)',
-      android: 'LumenSchedule("Project schedule", day, { day = it }, events)',
+      apple:
+        'LumenSchedule("Project schedule", selectedDay: $day, events: events, now: LumenScheduleNow(day: day, minute: 630, label: "Now · 10:30"))',
+      android:
+        'LumenSchedule("Project schedule", day, { day = it }, events, now = LumenScheduleNow(day, 630, "Now · 10:30"))',
       'react-native':
-        '<LumenSchedule label="Project schedule" selectedDay={day} onSelectedDayChange={setDay} events={events} />'
+        '<LumenSchedule label="Project schedule" selectedDay={day} onSelectedDayChange={setDay} events={events} now={{ day, minute: 630, label: "Now · 10:30" }} />'
     },
     exports: { apple: 'LumenSchedule', android: 'LumenSchedule', 'react-native': 'LumenSchedule' },
     guidance:
       'Hosts own civil-day conversion and rescheduling. Timed overlaps occupy lanes with minimum touch rectangles; dense days scroll horizontally. Accessible move requests are available; pointer drag rescheduling is absent.',
     name: 'Schedule',
     properties: [
+      property(
+        'now',
+        { android: 'LumenScheduleNow?', apple: 'LumenScheduleNow?', 'react-native': '{ day; minute; label }' },
+        'Absent',
+        'Draws a labeled current-time marker only in its visible day/time window. The host owns timezone conversion and clock updates.'
+      ),
       property(
         'selectedDay / events',
         'Controlled civil day / LumenAgendaEvent records',
@@ -9908,15 +10002,24 @@ export function FilteredProjectTable() {
       'Localized labels, native controls, selected or disabled state and safe loading/error/empty presentation.',
     category: 'Data display',
     examples: {
-      apple: 'LumenKanbanBoard("Project board", columns: $columns)',
-      android: 'LumenKanbanBoard("Project board", columns, { columns = it })',
-      'react-native': '<LumenKanbanBoard label="Project board" columns={columns} onColumnsChange={setColumns} />'
+      apple:
+        'let card = LumenKanbanCard(id: "design", label: "Review design", meta: "Sofia · Due Friday")\nLumenKanbanBoard("Project board", columns: $columns)',
+      android:
+        'val card = LumenKanbanCard(id = "design", label = "Review design", meta = "Sofia · Due Friday")\nLumenKanbanBoard("Project board", columns, { columns = it })',
+      'react-native':
+        'const card = { id: "design", label: "Review design", meta: "Sofia · Due Friday" }\n<LumenKanbanBoard label="Project board" columns={columns} onColumnsChange={setColumns} />'
     },
     exports: { apple: 'LumenKanbanBoard', android: 'LumenKanbanBoard', 'react-native': 'LumenKanbanBoard' },
     guidance:
       'Hosts own immutable columns and persistence. Invalid IDs and full targets reject moves. Accessible move controls reach columns outside the viewport; drag auto-scrolling is unavailable.',
     name: 'Kanban board',
     properties: [
+      property(
+        'card.meta',
+        'Optional localized string',
+        'Absent',
+        'Adds a secondary card metadata line without changing card movement or persistence.'
+      ),
       property(
         'columns',
         'Controlled LumenKanbanColumnData records',
@@ -9932,15 +10035,24 @@ export function FilteredProjectTable() {
       'Localized labels, native controls, selected or disabled state and safe loading/error/empty presentation.',
     category: 'Data display',
     examples: {
-      apple: 'LumenKanbanColumn(column: $column)',
-      android: 'LumenKanbanColumn(column, { column = it })',
-      'react-native': '<LumenKanbanColumn column={column} onColumnChange={setColumn} />'
+      apple:
+        'let card = LumenKanbanCard(id: "design", label: "Review design", meta: "Sofia · Due Friday")\nLumenKanbanColumn(column: $column)',
+      android:
+        'val card = LumenKanbanCard(id = "design", label = "Review design", meta = "Sofia · Due Friday")\nLumenKanbanColumn(column, { column = it })',
+      'react-native':
+        'const card = { id: "design", label: "Review design", meta: "Sofia · Due Friday" }\n<LumenKanbanColumn column={column} onColumnChange={setColumn} />'
     },
     exports: { apple: 'LumenKanbanColumn', android: 'LumenKanbanColumn', 'react-native': 'LumenKanbanColumn' },
     guidance:
       'Use stable card identities and capacity. Native dragging and localized reorder actions request host state changes. Read-only blocks mutations while allowing details.',
     name: 'Kanban column',
     properties: [
+      property(
+        'card.meta',
+        'Optional localized string',
+        'Absent',
+        'Adds a secondary card metadata line without changing card movement or persistence.'
+      ),
       property(
         'column',
         'Controlled LumenKanbanColumnData',

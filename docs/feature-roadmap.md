@@ -260,9 +260,10 @@ in several of them. The count in each item is how many projects build their own 
 each item against the current catalog before starting, and prefer a recipe when a composition
 of existing primitives covers the need.
 
-- **P2: Responsive sidebar.** Consider a Sidebar that collapses into a Sheet on narrow screens.
-  It came up with the settings row and sidebar item (6 projects), which `SettingsRow` and
-  `SidebarItem` now cover.
+- **P2: Shell starters on the collapsible Sidebar.** `Sidebar collapse="sheet"` and `SidebarTrigger`
+  now cover the responsive sidebar. The `dashboard-shell` and `docs-shell` starters still render
+  their navigation twice, in a Sidebar and in a Sheet below 64rem. Move them to the component, and
+  decide whether dashboards need a collapse breakpoint wider than its fixed 48rem.
 - **P2: Native countdown and elapsed timer.** One project needs it on three platforms. Web `Timer`
   covers the browser; React Native, SwiftUI, and Compose have no equivalent. It must announce
   updates politely and respect reduced motion.

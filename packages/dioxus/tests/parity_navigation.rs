@@ -194,6 +194,11 @@ fn cases() -> Vec<Case> {
                 }
             }
         }),
+        ("button-link-outline", || {
+            rsx! {
+                ButtonLink { href: "/blog/rss.xml", variant: ButtonLinkVariant::Outline, "Follow via RSS" }
+            }
+        }),
         (
             "button-link-primary",
             || rsx! { ButtonLink { href: "/start", "Get started" } },
@@ -476,6 +481,11 @@ fn cases() -> Vec<Case> {
             "share-links-unsafe",
             || rsx! { ShareLinks { url: "/relative" } },
         ),
+        ("sidebar-collapse-none", || {
+            rsx! {
+                Sidebar { aria_label: "Workspace", collapse: SidebarCollapse::None, "Links" }
+            }
+        }),
         ("sidebar-default", || {
             rsx! {
                 Sidebar { aria_label: "Workspace",
@@ -514,6 +524,46 @@ fn cases() -> Vec<Case> {
         ("sidebar-item-unsafe", || {
             rsx! {
                 SidebarItem { badge: "  ", description: " ", href: "javascript:x", label: "Inbox" }
+            }
+        }),
+        ("sidebar-sheet", || {
+            rsx! {
+                Sidebar { aria_label: "App", collapse: SidebarCollapse::Sheet, id: "app-nav",
+                    nav { "Links" }
+                }
+            }
+        }),
+        ("sidebar-sheet-glass-unstyled", || {
+            rsx! {
+                Sidebar {
+                    class: "extra",
+                    collapse: SidebarCollapse::Sheet,
+                    glass: Glass::Subtle,
+                    id: "app-nav",
+                    variant: NavigationVariant::Unstyled,
+                    "Links"
+                }
+            }
+        }),
+        ("sidebar-trigger-children", || {
+            rsx! {
+                SidebarTrigger { class: "extra", label: "Ignored", target: "app-nav",
+                    span { "Navigation" }
+                }
+            }
+        }),
+        ("sidebar-trigger-close", || {
+            rsx! {
+                SidebarTrigger { action: SidebarTriggerAction::Close, label: "   ", target: "app-nav" }
+            }
+        }),
+        (
+            "sidebar-trigger-default",
+            || rsx! { SidebarTrigger { target: "app-nav" } },
+        ),
+        ("sidebar-trigger-label", || {
+            rsx! {
+                SidebarTrigger { label: "  Open navigation  ", target: "app-nav" }
             }
         }),
         (

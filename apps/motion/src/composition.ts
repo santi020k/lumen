@@ -39,7 +39,9 @@ export const appearances = [
     label: 'Studio',
     headline: 'Keep it essential.',
     scheme: 'light',
-    preset: 'studio',
+    // Studio is the default preset with the monochrome studio starter palette and flat surfaces.
+    preset: 'default',
+    palette: 'studio',
     theme: 'lumen-light',
     start: 8,
     still: 9

@@ -1,6 +1,6 @@
 # Lumen Astro Starter
 
-Four free, editable Astro templates built from public Lumen UI 6 components, with fourteen theme
+Four free, editable Astro templates built from public Lumen UI 6 components, with ten theme
 families in light and dark. Use them for personal or commercial projects under the included MIT
 license.
 

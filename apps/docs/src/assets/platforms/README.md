@@ -1,13 +1,14 @@
-# Homepage platform previews
+# README platform previews
 
-<!-- cspell:words prebuild -->
+<!-- cspell:words prebuild screencapture -->
 
 [Documentation app](../../../README.md) · [Web preview](../../../../../README.md#one-system-your-framework) · [Native previews](../../../../../README.md#try-it-on-native)
 
 ## Capture sources
 
-These WebP images show real Lumen interfaces. Keep each capture at its original aspect ratio;
-the homepage displays the complete image without a cover crop or a fading overlay.
+These WebP images show real Lumen interfaces in the root and playground READMEs; the docs site
+itself doesn't render them. Keep each capture at its original aspect ratio, because the READMEs
+display the complete image without a cover crop or a fading overlay.
 
 - `web.webp`: the homepage `HomeWorkbench` canvas, captured in the Lumen light theme at a
   1440 px viewport. Only the canvas bounds are captured (1184 × 744 px).
@@ -22,8 +23,10 @@ the homepage displays the complete image without a cover crop or a fading overla
 
 ## Provenance and refresh
 
-The web screenshot was refreshed for Lumen 6 on December 1, 2026, from the docs dev server with
-the Astro dev toolbar hidden. The React Native and native screenshots were refreshed for Lumen 6 on
+The web screenshot was refreshed for Lumen 6 on December 2, 2026, from the docs dev server at local
+`release/v6.0.0` `b7aa0cfef`, after the radius, badge, font, and surface passes. It was captured in
+Chrome through Playwright at device scale 1 with reduced motion and the Astro dev toolbar hidden. The
+React Native and native screenshots were refreshed for Lumen 6 on
 December 2, 2026, from local `release/v6.0.0` at `4e6cd031a`, with the default foundation in light
 mode:
 
@@ -32,7 +35,10 @@ mode:
   captured in Chrome through Playwright at device scale 1 with reduced motion.
 - SwiftUI: `pnpm playground:apple:capture-store` with `LUMEN_IPHONE_STORE_UDID` and
   `LUMEN_IPAD_STORE_UDID` set to the iPhone 18 Pro Max and iPad Pro 13-inch (M5) simulators on
-  iOS 27.0, built with Xcode 27.2 on macOS 27.2.1.
+  iOS 27.0, built with Xcode 27.2 on macOS 27.2.1. Without those variables the script picks the
+  same simulators on the newest installed iOS runtime and logs the name, runtime, and UDID it used.
+  It waits for a stable frame and rejects blank launch frames (under 100 KB after the alpha strip)
+  and frames taken after the app stopped.
 - Compose: `LUMEN_ANDROID_STORE_SCALE=1 pnpm playground:android:capture-store` with a local Debug
   APK on the `LumenReleaseAssets` emulator (Android 17, API 37, Google Play arm64 system image),
   overridden to 1080 × 1920 at density 420. The script waits for a stable frame, rejects frames
@@ -52,11 +58,17 @@ The same pass refreshed both store sets and the native documentation previews in
   emulator, showing the Components destination that the docs live preview opens. Android draws the
   system font because the bundled Inter is a variable font without registered static weights.
 
-The Mac store set in
-`apps/playground-apple/Store/macOS/Screenshots` was not recaptured and still predates Lumen 6.
-Its procedure needs macOS Screen Recording permission for the capturing process. The checksums and
-capture records in the [v5 asset kit](../../../../../docs/assets/releases/v5.0.0/README.md) describe the
-earlier images and no longer match these files.
+The Mac store set in `apps/playground-apple/Store/macOS/Screenshots` was recaptured the same day
+from `e6fb8e657`, with the `pnpm playground:mac:app` Debug build on macOS 27.2.1 and Xcode 27.2. Each
+scene launched the app with `-ApplePersistenceIgnoreState YES` and its `--destination` (plus `--dark`),
+in a 1240 × 818 point window on the built-in 2× display, activated it, moved the pointer over the title
+bar, and captured the window with `screencapture -o -l` once two frames matched.
+`apps/docs/scripts/prepare-mac-release-screenshots.mjs` then cropped and exported the 1280 × 800 PNGs.
+The capturing shell needs macOS Screen Recording permission, and nothing else may click on screen
+during the run. The checksums and capture records in the
+[v5 asset kit](../../../../../docs/assets/releases/v5.0.0/README.md) describe the earlier images and no
+longer match these files; that export script also rewrites the kit's `native-captures.json`, so restore
+it afterwards.
 Native images reuse current simulator/emulator store captures; they do not establish device qualification.
 All images use WebP quality 88, generated with the docs app's existing Sharp dependency. Refresh
 them from these sources when the showcased compositions change. Do not recreate native controls

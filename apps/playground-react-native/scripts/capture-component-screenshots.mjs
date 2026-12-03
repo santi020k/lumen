@@ -28,6 +28,7 @@ const focusedCaptureSlugs = [
 // Keep parity examples in a reproducible phone layout instead of mixing manual crops
 // and desktop catalog captures in the documentation baseline.
 const phoneExampleSlugs = [
+  'settings-row',
   'timeline',
   'table',
   'stepper',
@@ -69,13 +70,16 @@ await mkdir(outputDirectory, { recursive: true })
 // Set LUMEN_PLAYWRIGHT_CHANNEL=chrome to capture with an installed Chrome instead of the bundled browser.
 const channel = process.env.LUMEN_PLAYWRIGHT_CHANNEL
 const browser = await chromium.launch(channel ? { channel } : {})
-const page = await browser.newPage({ viewport: { height: 900, width: 1280 } })
+// Every capture uses the same phone viewport at 2x, so the docs show React Native at the size people
+// use it and its posters match the iOS and Android captures.
+const phoneViewport = { height: 900, width: 390 }
+const page = await browser.newPage({ deviceScaleFactor: 2, viewport: phoneViewport })
 
 try {
   for (const component of components) {
     const phoneExample = phoneExampleSlugs.includes(component.slug)
 
-    await page.setViewportSize({ height: 900, width: phoneExample ? 390 : 1280 })
+    await page.setViewportSize(phoneViewport)
 
     const url = new URL(baseURL)
 
@@ -92,7 +96,7 @@ try {
     })
 
     if (component.slug === 'menu') {
-      await page.getByRole('button', { name: 'More actions' }).click()
+      await page.getByLabel('Component actions').click()
     }
 
     const focusedExample = page.getByTestId(`component-${component.slug}`)

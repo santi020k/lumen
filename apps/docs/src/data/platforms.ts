@@ -642,7 +642,7 @@ pnpm playground:android:build`,
       },
       {
         description:
-          'The v6 foundation aligns surfaces, status fills, tabs, tables, and selection rows with the web design. Fields retain Material floating labels and focus behavior, and Cascader opens from a select-style trigger.',
+          'The v6 foundation aligns surfaces, status fills, tabs, tables, and selection rows with the web design. Fields show their label above the field like the web, and Cascader opens from a select-style trigger.',
         title: 'Lumen 6 surfaces and navigation'
       }
     ],
@@ -837,6 +837,7 @@ const docsPlatformPrefixes: readonly (readonly [string, DocsPlatformId])[] = [
   ['/docs/icons', 'web'],
   ['/docs/brand-icons', 'web'],
   ['/docs/theme-playground', 'web'],
+  ['/docs/palettes', 'web'],
   ['/docs/theme-packs', 'web'],
   ['/docs/studio-media-workspaces', 'web'],
   ['/docs/motion-playground', 'web'],

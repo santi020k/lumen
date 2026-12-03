@@ -77,6 +77,7 @@ import {
   lumenCodeTokenClassNames,
   lumenIllustrations,
   normalizeLumenAnimatedNumberVariant,
+  normalizeLumenButtonLinkVariant,
   normalizeLumenFormErrors,
   parseLumenDate as parseCalendarDate,
   resolveLumenDateLabels as resolveDateControlLabels,
@@ -6080,24 +6081,7 @@ export const Sheet = ({ className, glass = false, ...props }: SheetProps) => (
   />
 )
 
-export interface SidebarProps extends ComponentPropsWithoutRef<'aside'>, SurfaceProps {
-  variant?: 'default' | 'unstyled'
-}
-
-export const Sidebar = ({ className, glass = false, variant = 'default', ...props }: SidebarProps) => (
-  <aside
-    className={composeClassName(
-      'ui-sidebar',
-      variant === 'unstyled' && 'ui-sidebar--unstyled',
-      glassSurfaceClass('ui-sidebar', glass),
-      className
-    )}
-    data-slot="sidebar"
-    data-surface={resolveSurface(glass)}
-    data-variant={variant}
-    {...props}
-  />
-)
+export { Sidebar, type SidebarProps, SidebarTrigger, type SidebarTriggerProps } from './sidebar.js'
 
 export type SliderProps = ComponentPropsWithRef<'input'>
 export const Slider = ({ className, ref, type = 'range', ...props }: SliderProps) => (
@@ -7473,7 +7457,7 @@ export const AnimatedPortrait = ({ className, ...props }: AnimatedPortraitProps)
 export type ButtonLinkProps = ComponentPropsWithRef<'a'> & {
   asChild?: boolean
   shape?: 'default' | 'icon'
-  variant?: 'ghost' | 'inline' | 'primary' | 'secondary' | 'unstyled'
+  variant?: 'ghost' | 'inline' | 'outline' | 'primary' | 'secondary' | 'unstyled'
 }
 
 const getButtonLinkVariantClass = (variant: NonNullable<ButtonLinkProps['variant']>): string => {
@@ -7481,7 +7465,7 @@ const getButtonLinkVariantClass = (variant: NonNullable<ButtonLinkProps['variant
 
   if (variant === 'inline') return 'ui-button ui-button--inline'
 
-  return `ui-button ui-button--${variant} min-h-11 rounded-[var(--ui-button-link-radius,9999px)] border`
+  return `ui-button ui-button--${variant} rounded-[var(--ui-button-link-radius,9999px)] border`
 }
 
 export const ButtonLink = ({
@@ -7490,9 +7474,11 @@ export const ButtonLink = ({
   className,
   ref,
   shape = 'default',
-  variant = 'primary',
+  variant: variantProp = 'primary',
   ...props
 }: ButtonLinkProps) => {
+  // Untyped callers can pass a Button-only variant such as `destructive`; render the default style instead.
+  const variant = normalizeLumenButtonLinkVariant(variantProp)
   const variantClass = getButtonLinkVariantClass(variant)
 
   const shapeClass = shape === 'icon' && variant !== 'inline' ? 'ui-button-link--icon' : undefined

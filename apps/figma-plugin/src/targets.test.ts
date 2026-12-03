@@ -76,7 +76,9 @@ test('rejects unknown releases and unavailable appearances at the message bounda
     ['elements', '5.0.0', 'classic'],
     ['astro', '4.4.0', 'paper'],
     ['react-native', '6.0.0', 'project'],
-    ['compose', '5.0.0', 'clay'],
+    ['compose', '5.0.0', 'voltage'],
+    ['astro', '6.0.0', 'studio'],
+    ['react', '6.0.0', 'field'],
     ['swiftui-ios', '6.0.0', 'signal']
   ]) {
     expect(readTarget(platform, version, appearance)).toBeNull()

@@ -560,3 +560,10 @@ test.each([
   expect(viewBox).toBeGreaterThan(0)
   expect(Number(style)).toBe(viewBox)
 })
+
+test('small chart tick labels use the numeric domain instead of three flex columns', () => {
+  const element = chart('lumen-bullet-chart', { value: '67', target: '83' })
+  const ticks = [...element.querySelectorAll<HTMLElement>('.ui-bullet-chart__ticks > span')]
+  expect(ticks.map(tick => tick.textContent)).toEqual(['0', '25', '50', '75', '100'])
+  expect(ticks.map(tick => tick.style.left)).toEqual(['0%', '25%', '50%', '75%', '100%'])
+})

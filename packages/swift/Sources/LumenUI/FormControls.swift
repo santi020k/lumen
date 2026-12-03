@@ -33,8 +33,34 @@ public extension LumenToggle where Label == Text {
     }
 }
 
+private struct LumenSettingsGroupKey: EnvironmentKey {
+    static let defaultValue = false
+}
+private extension EnvironmentValues {
+    var lumenSettingsGrouped: Bool {
+        get { self[LumenSettingsGroupKey.self] }
+        set { self[LumenSettingsGroupKey.self] = newValue }
+    }
+}
+
+/// A framed group of settings rows with hairline separators and token radii.
+public struct LumenSettingsGroup<Content: View>: View {
+    private let content: Content
+
+    public init(@ViewBuilder content: () -> Content) { self.content = content() }
+
+    public var body: some View {
+        VStack(spacing: 0) { content }
+            .environment(\.lumenSettingsGrouped, true)
+            .modifier(LumenPanelChrome(radius: .lg, usesCardBorder: true))
+            .accessibilityElement(children: .contain)
+    }
+}
+
 public struct LumenSettingsRow<Control: View>: View {
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.lumenSettingsGrouped) private var grouped
+    @Environment(\.colorSchemeContrast) private var contrast
 
     private let control: Control
     private let description: LocalizedStringKey?
@@ -99,6 +125,10 @@ public struct LumenSettingsRow<Control: View>: View {
         }
         .padding(.vertical, LumenSpacing.md)
         .frame(minHeight: 56)
+        .padding(.horizontal, grouped ? LumenSpacing.lg : 0)
+        .overlay(alignment: .bottom) {
+            if grouped { LumenHairline(color: theme.cardBorder(increasedContrast: contrast == .increased)) }
+        }
         .accessibilityElement(children: .contain)
     }
 }

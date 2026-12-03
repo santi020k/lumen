@@ -267,9 +267,11 @@ public struct LumenNamedTheme: Sendable {
     let elevation: LumenThemeElevation?
     let borderWidth: CGFloat?
     let density: LumenThemeDensity
+    let flatCards: Bool
 
     /// `typography`, `controlShape`, `elevation`, `borderWidth` and `density` are optional treatments;
-    /// their defaults keep Lumen's system fonts, rounded controls, flat cards, hairlines and spacing.
+    /// their defaults keep Lumen's foundation fonts, rounded controls, v6 depth, borders and spacing.
+    /// `flatCards` preserves full card borders and omits card shadows without flattening overlays.
     /// `borderWidth` is 1 to 3 points.
     public init(
         light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil,
@@ -279,7 +281,7 @@ public struct LumenNamedTheme: Sendable {
         lightStatusText: Color? = nil, darkStatusText: Color? = nil,
         typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded,
         elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil,
-        density: LumenThemeDensity = .comfortable
+        density: LumenThemeDensity = .comfortable, flatCards: Bool = false
     ) {
         if let borderWidth { precondition((1...3).contains(borderWidth), "Named theme borders are 1 to 3 points") }
         self.light = light
@@ -298,6 +300,7 @@ public struct LumenNamedTheme: Sendable {
         self.elevation = elevation
         self.borderWidth = borderWidth
         self.density = density
+        self.flatCards = flatCards
     }
 
     /// Derive an app theme from a named appearance while retaining its shape, type, elevation and action treatments.
@@ -308,7 +311,7 @@ public struct LumenNamedTheme: Sendable {
              lightOnSuccess: lightOnSuccess, darkOnSuccess: darkOnSuccess,
              lightStatusText: lightStatusText, darkStatusText: darkStatusText,
              typography: typography, controlShape: controlShape, elevation: elevation,
-             borderWidth: borderWidth, density: density)
+             borderWidth: borderWidth, density: density, flatCards: flatCards)
     }
 }
 

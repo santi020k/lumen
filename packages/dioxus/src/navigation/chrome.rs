@@ -1,15 +1,16 @@
 //! Site and application chrome: `AppHeader`, `SiteHeader`, `SiteFooter`, `Sidebar`,
-//! `SidebarItem`, and `ContextNavigation`.
+//! `SidebarItem`, `SidebarTrigger`, and `ContextNavigation`.
 
 use std::rc::Rc;
 
 use dioxus::prelude::*;
 
+use crate::ButtonSize;
 use crate::class::{Glass, compose};
 use crate::hooks::use_unique_id;
 use crate::overlay::{focus_element, is_escape};
 
-use super::util::{has_slot, optional_text, resolve_safe_href};
+use super::util::{has_content, has_slot, optional_text, resolve_safe_href};
 use super::web::use_scroll_past;
 
 /// `data-surface` for a glass prop.
@@ -280,6 +281,28 @@ pub fn SiteHeader(props: SiteHeaderProps) -> Element {
     }
 }
 
+/// How a [`Sidebar`] behaves on narrow viewports.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum SidebarCollapse {
+    /// The sidebar always stays in the page flow.
+    #[default]
+    None,
+    /// The sidebar stays in the page flow from 48rem and becomes an off-canvas popover sheet
+    /// below that width, opened by a [`SidebarTrigger`]. The sidebar needs an `id`.
+    Sheet,
+}
+
+impl SidebarCollapse {
+    /// The collapse name, like lumen-core's `LumenSidebarCollapse`.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::None => "none",
+            Self::Sheet => "sheet",
+        }
+    }
+}
+
 /// Props for [`Sidebar`].
 #[derive(Props, Clone, PartialEq)]
 pub struct SidebarProps {
@@ -289,10 +312,13 @@ pub struct SidebarProps {
     /// Glass intensity.
     #[props(default, into)]
     pub glass: Glass,
+    /// Narrow-viewport behavior. `Sheet` requires an `id`, which [`SidebarTrigger`] targets.
+    #[props(default)]
+    pub collapse: SidebarCollapse,
     /// Extra classes appended after the Lumen classes.
     #[props(into)]
     pub class: Option<String>,
-    /// Any other `<aside>` or global attribute.
+    /// Any other `<aside>` or global attribute. Set `id` when `collapse` is `Sheet`.
     #[props(extends = GlobalAttributes, extends = aside)]
     pub attributes: Vec<Attribute>,
     /// Navigation, usually a `nav` of [`SidebarItem`]s.
@@ -300,12 +326,22 @@ pub struct SidebarProps {
 }
 
 /// The side panel of an application shell.
+///
+/// With `collapse: SidebarCollapse::Sheet` and an `id`, the sidebar is a native popover: it stays
+/// in the page flow from 48rem and is hidden below that width until a [`SidebarTrigger`] opens it
+/// as a drawer with a scrim. The browser's Popover API opens and closes it, closes it on Escape
+/// and outside presses, and returns focus, without a script. Unlike lumen-react, the sheet does
+/// not close itself after a link click inside it or when the viewport grows past 48rem. Dioxus
+/// Native has no Popover API, so keep `collapse` at `None` there: below 48rem the sheet would stay
+/// hidden.
 #[component]
 pub fn Sidebar(props: SidebarProps) -> Element {
+    let sheet = props.collapse == SidebarCollapse::Sheet;
     let unstyled = props.variant.modifier("ui-sidebar");
     let glass = props.glass.class("ui-sidebar");
     let class = compose([
         Some("ui-sidebar"),
+        sheet.then_some("ui-sidebar--sheet"),
         unstyled.as_deref(),
         glass.as_deref(),
         props.class.as_deref(),
@@ -314,9 +350,14 @@ pub fn Sidebar(props: SidebarProps) -> Element {
     rsx! {
         aside {
             class,
+            "data-collapse": sheet.then_some(props.collapse.as_str()),
             "data-slot": "sidebar",
             "data-surface": surface(props.glass),
+            // lumen-react marks the sheet so Lumen's web runtime leaves it alone.
+            "data-ui-owner": sheet.then_some("dioxus"),
+            "data-ui-sidebar": sheet.then_some(""),
             "data-variant": props.variant.as_str(),
+            popover: sheet.then_some("auto"),
             ..props.attributes,
             {props.children}
         }
@@ -411,6 +452,130 @@ pub fn SidebarItem(props: SidebarItemProps) -> Element {
                     span { class: "ui-sr-only", " (" }
                     "{badge}"
                     span { class: "ui-sr-only", ")" }
+                }
+            }
+        }
+    }
+}
+
+/// What a [`SidebarTrigger`] does to its sheet.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum SidebarTriggerAction {
+    /// Opens the sheet, or closes it when it is open. For a trigger outside the sheet.
+    #[default]
+    Toggle,
+    /// Closes the sheet. For a trigger inside it.
+    Close,
+}
+
+impl SidebarTriggerAction {
+    /// The `data-action` value.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Toggle => "toggle",
+            Self::Close => "close",
+        }
+    }
+
+    /// The `popovertargetaction` value, like `resolveLumenSidebarTriggerAction`.
+    fn popover_target_action(self) -> &'static str {
+        match self {
+            Self::Toggle => "toggle",
+            Self::Close => "hide",
+        }
+    }
+
+    /// The default accessible name, like `resolveLumenSidebarTriggerLabel`.
+    fn default_label(self) -> &'static str {
+        match self {
+            Self::Toggle => "Menu",
+            Self::Close => "Close menu",
+        }
+    }
+}
+
+/// Props for [`SidebarTrigger`].
+#[derive(Props, Clone, PartialEq)]
+pub struct SidebarTriggerProps {
+    /// The `id` of a [`Sidebar`] rendered with `collapse: SidebarCollapse::Sheet`.
+    #[props(into)]
+    pub target: String,
+    /// `Toggle` opens and closes the sheet from outside it; `Close` hides it from inside.
+    #[props(default)]
+    pub action: SidebarTriggerAction,
+    /// Accessible name of the default icon. Defaults to `Menu`, or `Close menu` for `Close`.
+    /// Ignored when the trigger has children.
+    #[props(into)]
+    pub label: Option<String>,
+    /// Disables the button.
+    #[props(default)]
+    pub disabled: bool,
+    /// Click handler.
+    pub onclick: Option<EventHandler<MouseEvent>>,
+    /// Extra classes appended after the Lumen classes.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Any other `<button>` or global attribute. `target` and `action` already set
+    /// `popovertarget` and `popovertargetaction`.
+    #[props(extends = GlobalAttributes, extends = button)]
+    pub attributes: Vec<Attribute>,
+    /// Visible content. It replaces the default icon and its visually hidden label.
+    pub children: Element,
+}
+
+/// A ghost [`Button`](crate::Button) that opens or closes a [`Sidebar`] rendered with
+/// `collapse: SidebarCollapse::Sheet`.
+///
+/// It is wired with `popovertarget`, so the browser's Popover API runs it without a script. It is
+/// an icon button with a visually hidden label unless it has children, which render at the default
+/// button size instead. Lumen's CSS hides the trigger from 48rem and in browsers without the
+/// Popover API.
+#[component]
+pub fn SidebarTrigger(props: SidebarTriggerProps) -> Element {
+    let action = props.action;
+    let has_children = has_content(&props.children);
+    let size = if has_children {
+        ButtonSize::Default
+    } else {
+        ButtonSize::Icon
+    };
+    let class = compose([
+        Some("ui-button"),
+        Some("ui-button--ghost"),
+        Some(size.class()),
+        Some("ui-sidebar-trigger"),
+        props.class.as_deref(),
+    ]);
+    let label =
+        optional_text(props.label.as_deref()).unwrap_or_else(|| action.default_label().to_string());
+    let controls = props.target.clone();
+    let onclick = props.onclick;
+
+    // Rendered directly rather than through `Button` so `data-slot` names the trigger, like
+    // `DialogClose`.
+    rsx! {
+        button {
+            aria_controls: controls,
+            class,
+            "data-action": action.as_str(),
+            "data-slot": "sidebar-trigger",
+            disabled: props.disabled,
+            popovertarget: props.target,
+            popovertargetaction: action.popover_target_action(),
+            r#type: "button",
+            onclick: move |event| {
+                if let Some(handler) = onclick {
+                    handler.call(event);
+                }
+            },
+            ..props.attributes,
+            span { class: "ui-button__content",
+                if has_children {
+                    {props.children}
+                } else {
+                    span { aria_hidden: "true", class: "ui-sidebar-trigger__icon" }
+                    span { class: "ui-sr-only", "{label}" }
                 }
             }
         }

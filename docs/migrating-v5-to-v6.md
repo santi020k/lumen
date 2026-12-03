@@ -32,6 +32,7 @@ source preparation; confirm the versions you need are available before running t
 | Native Cascader    | The panel opens from a select-style trigger and closes after a leaf is chosen                        | Remove host workarounds that kept space for an always-open panel                                |
 | Charts and stats   | Default series order changes; `Stat variant="accent"` no longer colors the value                     | Review [chart tones and stat values](#chart-tones-and-stat-values)                              |
 | Native visuals     | Default depth, opaque tones, field focus, segmented tabs, framed tables and quiet tree rows          | Review native snapshots; see [native components](#native-components)                            |
+| Themes             | Field, Clay, KinJar and Studio removed                                                               | Apply a generated [palette](#retired-field-clay-kinjar-and-studio-themes)                       |
 | CLI and MCP        | `lumen migrate v2`, `v3` and `v4`, and MCP migration target `4.0.0`, removed                         | Use the Lumen 5 CLI for projects still on 4.x or older; see [retired tooling](#retired-tooling) |
 
 ## 1. Update packages together
@@ -330,6 +331,39 @@ Lumen 6 ships Compose and Wear as `com.santi020k:lumen-compose:5.0.0` and
 because hidden `LumenNamedTheme` constructor and `copy` overloads were removed; that part needs no
 source change.
 
+### Retired Field, Clay, KinJar and Studio themes
+
+Lumen 6 removes the Field, Clay and KinJar named themes and the Studio token preset. Generate a
+palette with `createLumenPalette` from `@santi020k/lumen-core` instead, load the CSS from
+`exportLumenPaletteCss` after the Lumen stylesheet, and apply it with `data-lumen-palette` on top of
+a style preset. `lumenPaletteStarters` provides `field`, `clay`, `kinjar` and `studio` starting points
+based on the retired themes. They preserve the hues and character, but do not reproduce identical
+token values. See [custom palettes](appearance-presets.md#custom-palettes).
+
+```ts
+import { createLumenPalette, exportLumenPaletteCss, lumenPaletteStarters } from '@santi020k/lumen-core'
+
+const fieldCss = exportLumenPaletteCss('field', createLumenPalette(lumenPaletteStarters.field.seeds))
+```
+
+```diff
+- <html data-theme="lumen-light" data-lumen-preset="field">
++ <html data-theme="lumen-light" data-lumen-palette="field">
+```
+
+| Removed                                                                                                                                                                | Replacement                                                                                                                       |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `styles/themes/field.css`, `styles/themes/clay.css`, and the `field` and `clay` values of `data-lumen-preset`                                                          | Keep the default style and apply the corresponding `lumenPaletteStarters` palette                                                 |
+| `styles/themes/kinjar.css` and `data-lumen-preset="kinjar"`                                                                                                            | Apply the `kinjar` starter palette over `data-lumen-preset="luminous"`                                                            |
+| `styles/themes/studio.css`, `data-lumen-preset="studio"`, `createThemePreset('studio')` and ThemeBuilder's Studio option                                               | Apply the `studio` starter palette; add ThemeBuilder's `elevation: 'flat'` and `radiusScale: 0.6` for the flat, small-radius look |
+| React Native `themes/field`, `themes/clay`, `themes/kinjar`; SwiftUI `LumenNamedTheme.field`, `.clay`, `.kinjar`; Compose `LumenNamedThemes.Field`, `.Clay`, `.Kinjar` | Wrap the corresponding palette with `lumenPaletteToThemePack` and pass it to `exportLumenThemePackNative`                         |
+| React Native `preset="studio"`, SwiftUI `preset: .studio` and Compose `LumenThemePreset.Studio`                                                                        | Export the `studio` starter palette the same way and review shape and elevation overrides                                         |
+| `lumen create --theme studio` and `--theme field`                                                                                                                      | Use `default`, `glass`, `paper`, `santi020k` or `custom`                                                                          |
+
+Palettes change semantic colors, leaving typography, shape, elevation and chart tokens to the chosen
+style. Review those properties when replacing a retired theme. Santi020k Mono remains available as
+`santi020k-mono-light` and `santi020k-mono-dark`; it does not require this migration.
+
 ### Retired tooling
 
 | Removed                                                                                                                                           | Replacement                                                                                            |
@@ -355,7 +389,9 @@ import is needed. The default foundation now uses:
   own radius scales. Review custom corner overrides and layouts that matched the earlier shapes.
 
 Token names do not change, and custom theme overrides remain authoritative. Named themes such as
-Paper, Field, Clay, Luminous, Voltage, Signal, KinJar, Studio and santi020k keep their own palettes.
+Classic, Paper, Luminous, Voltage, Signal, santi020k and Santi020k Mono keep their own palettes.
+Field, Clay, KinJar and Studio are removed; see
+[retired themes](#retired-field-clay-kinjar-and-studio-themes).
 
 Review these areas before accepting new visual baselines:
 
@@ -402,6 +438,10 @@ palette. If a color conveys a fixed meaning in your product, review hardcoded se
 carry brand emphasis. Compare chart legends and summaries with your product's existing meanings,
 including custom theme overrides.
 
+Comparison, bullet, and box plots now use the shared readable tick engine. Automatic bounds round
+outward (for example, 0–83 becomes 0–100); observations and explicit `domain` bounds are unchanged.
+Web tick labels are positioned numerically, including when explicit bounds are not themselves ticks.
+
 ### Native components
 
 React Native, SwiftUI and Compose now follow the same v6 component language as the web in the
@@ -434,6 +474,14 @@ default theme. Named themes with their own elevation keep it.
   fields step with minus and plus icon buttons, and date and time triggers use the field look with
   a trailing calendar or clock. Accessible labels are unchanged; update UI tests that matched `▾`,
   `✓` or visible `+`/`−` text.
+
+Native applications can opt into localized Stat trends, labeled sheet close buttons, framed settings
+groups, schedule current-time markers, and Kanban card metadata. React Native menus can add separators.
+React Native and Compose confirmation dialogs can show a labeled close button; SwiftUI system alerts
+retain their native cancel action. These additions are optional. Hosts retain ownership of clock
+updates, localization, dismissal, and card movement; the visible Kanban move controls remain.
+Defaulted native parameters preserve ordinary source calls. Rebuild Swift and Compose consumers
+against the new package: generated initializer and Kotlin data-class JVM signatures have changed.
 
 ## Keep the Lumen 5 look with Classic
 
@@ -474,9 +522,11 @@ None of these is required for the upgrade. Browse the
 - The [motion playground](https://lumen.santi020k.com/docs/motion-playground) covers `SplitText`,
   scroll reveals, route transitions, parallax and motion groups. The new `entrance` and `scene`
   durations apply to editorial entrances; interaction components retain their shorter timings.
-- Clay, Luminous, Voltage, Signal and KinJar are optional product themes on web and native.
+- Luminous, Voltage and Signal are optional product themes on web and native.
   [Portable theme packs](https://lumen.santi020k.com/docs/theme-packs) export paired light/dark
   palettes for web, native adapters and Figma.
+- `createLumenPalette` generates light and dark semantic colors from a brand seed for any style
+  preset; see [custom palettes](appearance-presets.md#custom-palettes).
 - `lumen create` and the [Create](https://lumen.santi020k.com/create) page generate new projects;
   use `--dry-run` and a new destination. Existing applications don't need to regenerate source.
 - [Product workbenches](https://lumen.santi020k.com/docs/web/workbenches) add editable records,

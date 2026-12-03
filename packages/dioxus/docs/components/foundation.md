@@ -403,10 +403,10 @@ and font. Lumen's stylesheet reads the same `data-theme`, `data-lumen-scheme`, a
 or nest it to theme one section. This component is specific to lumen-dioxus; on the web, other
 adapters set the same attributes on `<html>`.
 
-| Prop     | Type          | Default   | Description                                                                                            |
-| -------- | ------------- | --------- | ------------------------------------------------------------------------------------------------------ |
-| `scheme` | `LumenScheme` | `Light`   | `Light` or `Dark`                                                                                      |
-| `preset` | `LumenPreset` | `Default` | `Default`, `Classic`, `Paper`, `Field`, `Clay`, `Luminous`, `Voltage`, `Signal`, `KinJar`, or `Studio` |
+| Prop     | Type          | Default   | Description                                                       |
+| -------- | ------------- | --------- | ----------------------------------------------------------------- |
+| `scheme` | `LumenScheme` | `Light`   | `Light` or `Dark`                                                 |
+| `preset` | `LumenPreset` | `Default` | `Default`, `Classic`, `Paper`, `Luminous`, `Voltage`, or `Signal` |
 
 ```rust
 let mut scheme = use_signal(|| LumenScheme::Light);

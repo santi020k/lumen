@@ -64,14 +64,6 @@
       "types": "./dist/themes/paper.d.ts",
       "import": "./dist/themes/paper.js"
     },
-    "./themes/field": {
-      "types": "./dist/themes/field.d.ts",
-      "import": "./dist/themes/field.js"
-    },
-    "./themes/clay": {
-      "types": "./dist/themes/clay.d.ts",
-      "import": "./dist/themes/clay.js"
-    },
     "./themes/luminous": {
       "types": "./dist/themes/luminous.d.ts",
       "import": "./dist/themes/luminous.js"
@@ -87,10 +79,6 @@
     "./themes/classic": {
       "types": "./dist/themes/classic.d.ts",
       "import": "./dist/themes/classic.js"
-    },
-    "./themes/kinjar": {
-      "types": "./dist/themes/kinjar.d.ts",
-      "import": "./dist/themes/kinjar.js"
     }
   },
   "main": "./dist/index.js",

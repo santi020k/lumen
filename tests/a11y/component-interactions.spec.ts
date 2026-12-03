@@ -629,6 +629,52 @@ behaviorTest(
   dialogScenario('sheet', 'Open details', 'Close')
 )
 
+behaviorTest(
+  ['Sidebar', 'SidebarTrigger'],
+  'SidebarTrigger opens the collapsed Sidebar as a sheet until the viewport keeps it in flow',
+  async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ height: 812, width: 375 })
+    await openPreview(page, 'sidebar-trigger')
+
+    const preview = page.locator('.component-doc-preview')
+    const sidebar = preview.locator('[data-ui-sidebar]')
+    const trigger = preview.getByRole('button', { name: 'Menu', exact: true })
+    const close = sidebar.getByRole('button', { name: 'Close menu', exact: true })
+    const isOpen = () => sidebar.evaluate(element => element.matches(':popover-open'))
+
+    await expect(trigger).toBeVisible()
+    await expect(sidebar).toBeHidden()
+
+    await trigger.click()
+    await expect.poll(isOpen).toBe(true)
+    await expect(sidebar).toBeVisible()
+    await expect(sidebar).toHaveAttribute('data-state', 'open')
+
+    await close.focus()
+    await page.keyboard.press('Escape')
+    await expect.poll(isOpen).toBe(false)
+    await expect(sidebar).toBeHidden()
+    await expect(sidebar).toHaveAttribute('data-state', 'closed')
+    await expect(trigger).toBeFocused()
+
+    await trigger.press('Enter')
+    await expect.poll(isOpen).toBe(true)
+    await close.click()
+    await expect.poll(isOpen).toBe(false)
+    await expect(trigger).toBeFocused()
+
+    await trigger.click()
+    await expect.poll(isOpen).toBe(true)
+    await page.setViewportSize({ height: 800, width: 1280 })
+    await expect.poll(isOpen).toBe(false)
+    await expect(trigger).toBeHidden()
+    await expect(close).toBeHidden()
+    await expect(sidebar).toBeVisible()
+    await expect.poll(() => sidebar.evaluate(element => getComputedStyle(element).position)).toBe('static')
+  }
+)
+
 behaviorTest(['Popover'], 'Popover toggles and dismisses with Escape', async ({ page }) => {
   await openPreview(page, 'popover')
 

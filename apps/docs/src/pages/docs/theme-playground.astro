@@ -10,6 +10,7 @@ import {
   Grid,
   Input,
   Label,
+  Link,
   NumberField,
   Select,
   Slider,
@@ -25,6 +26,8 @@ import DocsActionLink from '../../components/DocsActionLink.astro'
 import DocsPageHero from '../../components/DocsPageHero.astro'
 import PrimitiveShowcase from '../../components/PrimitiveShowcase.astro'
 import StudioReference from '../../components/StudioReference.astro'
+import ThemeAppearanceGallery from '../../components/ThemeAppearanceGallery.astro'
+import { playgroundAppearances } from '../../data/playground-appearances'
 import DocsLayout from '../../layouts/DocsLayout.astro'
 
 const defaultHue = 264
@@ -58,13 +61,14 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
       eyebrow="Theme studio"
       stats={[
         { label: 'Semantic tokens', value: lumenTokenNames.length },
-        { label: 'Schemes', value: 2 },
+        { label: 'Lumen 6 themes', value: playgroundAppearances.length },
         { label: 'Export formats', value: 3 }
       ]}
       title="Shape a theme. See it live."
     >
       <Fragment slot="actions">
         <DocsActionLink href="#theme-workbench">Start building</DocsActionLink>
+        <DocsActionLink href="#theme-appearances" variant="outline">Compare Lumen 6 themes</DocsActionLink>
         <DocsActionLink href="/docs/web/themes" variant="outline">Use and share your theme</DocsActionLink>
       </Fragment>
 
@@ -76,6 +80,8 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
         <span style="--theme-swatch: hsl(var(--danger));"><small>Danger</small></span>
       </div>
     </DocsPageHero>
+
+    <ThemeAppearanceGallery />
 
     <div class="theme-workbench-heading">
       <div>
@@ -105,11 +111,10 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
           <Label id="theme-preset-label">Appearance preset</Label>
           <Stack direction="horizontal" wrap role="group" aria-labelledby="theme-preset-label">
             <Button variant="outline" aria-pressed="false" data-ui-theme-preset="default">Default</Button>
-            <Button variant="outline" aria-pressed="false" data-ui-theme-preset="studio">Studio</Button>
             <Button variant="outline" aria-pressed="false" data-ui-theme-preset="glass">Glass</Button>
             <Button variant="secondary" aria-pressed="true" data-ui-theme-preset="custom">Custom colors</Button>
           </Stack>
-          <p>Studio takes its neutral palette from PostLens. Use Manual to customize a preset's action colors. Glass stays an explicit component choice.</p>
+          <p>Use Manual to customize a preset's action colors. Glass stays an explicit component choice. Named themes such as Classic or Paper apply with <code>data-lumen-preset</code>; compare them in the <a href="#theme-appearances">appearance gallery</a>. For seeded light and dark colors, use the <Link href="/docs/palettes">palette generator</Link>.</p>
         </Field>
         <Field>
           <Label for="theme-radius-scale">Corner radius multiplier</Label>
@@ -489,10 +494,9 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 0.45rem;
     padding: 0.75rem;
-    border: 1px solid hsl(var(--line));
-    border-radius: 1.1rem;
-    background: hsl(var(--canvas) / 0.62);
-    backdrop-filter: blur(14px);
+    border: 1px solid hsl(var(--line) / 0.8);
+    border-radius: var(--ui-radius-lg, 1rem);
+    background: hsl(var(--surface));
   }
 
   .theme-hero-swatches span {
@@ -508,12 +512,11 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
   .theme-hero-swatches small {
     width: 100%;
     padding: 0.45rem 0.25rem;
-    background: hsl(var(--canvas) / 0.76);
+    background: hsl(var(--surface) / 0.92);
     color: hsl(var(--ink-soft));
-    font-size: 0.55rem;
-    font-weight: 800;
+    font-size: 0.625rem;
+    font-weight: 700;
     text-align: center;
-    backdrop-filter: blur(10px);
   }
 
   .theme-workbench-heading {
@@ -547,10 +550,20 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
   }
 
   .theme-playground {
-    --theme-playground-panel: hsl(var(--surface-muted) / 0.78);
-    --theme-playground-panel-strong: hsl(var(--surface) / 0.9);
-    --theme-playground-border: hsl(var(--line));
-    --theme-playground-shadow: var(--ui-shadow-sm);
+    --theme-playground-panel: hsl(var(--surface-muted));
+    --theme-playground-panel-strong: hsl(var(--surface));
+    --theme-playground-border: hsl(var(--line) / 0.8);
+    --theme-playground-shadow: none;
+    --theme-hue-scale: linear-gradient(
+      90deg,
+      hsl(0 72% 56%),
+      hsl(60 72% 50%),
+      hsl(120 60% 42%),
+      hsl(180 64% 42%),
+      hsl(240 72% 62%),
+      hsl(300 64% 56%),
+      hsl(359 72% 56%)
+    );
     display: grid;
     gap: 1rem;
     scroll-margin-top: 6rem;
@@ -561,10 +574,14 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
     display: grid;
     gap: 1rem;
     border-color: var(--theme-playground-border);
-    border-radius: 1.1rem;
+    border-radius: var(--ui-radius-lg, 1rem);
     background: var(--theme-playground-panel);
-    box-shadow: var(--theme-playground-shadow);
-    padding: 1rem;
+    padding: 1.125rem;
+  }
+
+  .theme-playground__controls code,
+  .theme-playground__controls a {
+    font-size: 0.85em;
   }
 
   .theme-playground__section-heading {
@@ -656,13 +673,22 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
   :global(.theme-playground .ui-slider::-webkit-slider-runnable-track) {
     height: 0.4rem;
     border-radius: 999px;
-    background: linear-gradient(90deg, hsl(var(--brand-solid)), hsl(var(--brand)));
+    background: hsl(var(--surface-strong));
   }
 
   :global(.theme-playground .ui-slider::-moz-range-track) {
     height: 0.4rem;
     border-radius: 999px;
-    background: linear-gradient(90deg, hsl(var(--brand-solid)), hsl(var(--brand)));
+    background: hsl(var(--surface-strong));
+  }
+
+  /* Hue tracks show the scale the slider selects from. */
+  :global(.theme-playground__tab-panel .ui-slider::-webkit-slider-runnable-track) {
+    background: var(--theme-hue-scale);
+  }
+
+  :global(.theme-playground__tab-panel .ui-slider::-moz-range-track) {
+    background: var(--theme-hue-scale);
   }
 
   :global(.theme-playground .ui-slider::-webkit-slider-thumb) {
@@ -715,12 +741,8 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
     overflow: hidden;
     border: 1px solid var(--theme-playground-border);
     border-radius: 1.1rem;
-    background:
-      linear-gradient(135deg, hsl(var(--brand) / 0.14), transparent 35%),
-      linear-gradient(315deg, hsl(var(--accent) / 0.14), transparent 38%),
-      hsl(var(--canvas));
+    background: hsl(var(--canvas));
     color: hsl(var(--ink));
-    box-shadow: var(--theme-playground-shadow);
     padding: 1rem;
   }
 
@@ -790,73 +812,19 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
     line-height: 1.6;
   }
 
-  :global(:root[data-theme="dark"]) .theme-playground,
-  :global(:root[data-theme="lumen-dark"]) .theme-playground,
-  :global(:root[data-theme="santi020k-dark"]) .theme-playground {
-    --theme-playground-panel: hsl(260 20% 11% / 0.78);
-    --theme-playground-panel-strong: hsl(260 20% 13% / 0.88);
-    --theme-playground-border: hsl(260 18% 38% / 0.72);
-    --theme-playground-shadow:
-      inset 0 1px 0 hsl(260 45% 96% / 0.08),
-      0 18px 48px hsl(260 55% 3% / 0.42);
-  }
-
-  :global(:root[data-theme="dark"]) .theme-playground__controls,
-  :global(:root[data-theme="dark"]) .theme-playground__export,
-  :global(:root[data-theme="lumen-dark"]) .theme-playground__controls,
-  :global(:root[data-theme="lumen-dark"]) .theme-playground__export,
-  :global(:root[data-theme="santi020k-dark"]) .theme-playground__controls,
-  :global(:root[data-theme="santi020k-dark"]) .theme-playground__export {
-    background:
-      linear-gradient(180deg, hsl(260 38% 92% / 0.055), transparent 42%),
-      var(--theme-playground-panel);
-  }
-
-  :global(:root[data-theme="dark"]) .theme-playground__preview,
-  :global(:root[data-theme="lumen-dark"]) .theme-playground__preview,
-  :global(:root[data-theme="santi020k-dark"]) .theme-playground__preview {
-    border-color: hsl(260 18% 44% / 0.82);
-    background:
-      linear-gradient(135deg, hsl(var(--brand) / 0.18), transparent 38%),
-      linear-gradient(315deg, hsl(var(--accent) / 0.16), transparent 42%),
-      linear-gradient(180deg, hsl(var(--canvas)), hsl(var(--surface-muted) / 0.92));
-    box-shadow:
-      inset 0 1px 0 hsl(260 45% 96% / 0.18),
-      0 20px 54px hsl(260 55% 3% / 0.36);
-  }
-
-  :global(:root[data-theme="dark"]) .theme-playground__preview-card,
-  :global(:root[data-theme="lumen-dark"]) .theme-playground__preview-card,
-  :global(:root[data-theme="santi020k-dark"]) .theme-playground__preview-card {
-    border-color: hsl(var(--line) / 0.82);
-    background:
-      linear-gradient(180deg, hsl(var(--ink) / 0.07), transparent 44%),
-      hsl(var(--surface) / 0.84);
-  }
-
-  :global(:root[data-theme="dark"]) .theme-playground__swatches > span,
-  :global(:root[data-theme="lumen-dark"]) .theme-playground__swatches > span,
-  :global(:root[data-theme="santi020k-dark"]) .theme-playground__swatches > span {
-    border-color: hsl(var(--line) / 0.82);
-    background: hsl(var(--surface) / 0.82);
-    color: hsl(var(--ink-soft));
-  }
-
-  :global(:root[data-theme="dark"]) .theme-playground__css,
-  :global(:root[data-theme="lumen-dark"]) .theme-playground__css,
-  :global(:root[data-theme="santi020k-dark"]) .theme-playground__css {
-    border-color: hsl(260 18% 34% / 0.9);
-    background: hsl(260 24% 6% / 0.96);
-    box-shadow:
-      inset 0 1px 0 hsl(260 45% 96% / 0.06),
-      inset 0 0 0 1px hsl(260 45% 96% / 0.025);
-    color: hsl(260 18% 91%);
-  }
-
   @media (min-width: 1024px) {
     .theme-playground {
       grid-template-columns: minmax(18rem, 0.8fr) minmax(0, 1.35fr);
       align-items: start;
+    }
+
+    .theme-playground__controls {
+      position: sticky;
+      top: 5.5rem;
+      max-height: calc(100dvh - 6.5rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
     }
 
     .theme-playground__export {

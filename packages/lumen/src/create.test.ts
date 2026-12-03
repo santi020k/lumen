@@ -33,6 +33,8 @@ describe('Lumen Create configuration', () => {
   it.each([
     { framework: 'astro; touch unsafe' },
     { theme: 'invalid' },
+    { theme: 'studio' },
+    { theme: 'field' },
     { template: '../outside' },
     { hue: Number.POSITIVE_INFINITY },
     { hue: -1 },
@@ -146,7 +148,7 @@ describe('Lumen Create installation', () => {
     const path = join(cwd, 'lumen-create.json')
 
     try {
-      const config = createLumenConfig({ framework: 'compose', theme: 'field' })
+      const config = createLumenConfig({ framework: 'compose', theme: 'paper' })
 
       await writeFile(path, JSON.stringify({ schemaVersion: 1, ...config }))
 

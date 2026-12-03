@@ -38,32 +38,11 @@ export const siteThemeFamilies = [
     colors: monoThemeColors
   },
   {
-    label: 'Studio',
-    value: 'studio',
-    preset: 'studio',
-    description: 'Precise, restrained surfaces for focused work.',
-    colors: presetThemeColors('studio')
-  },
-  {
     label: 'Paper',
     value: 'paper',
     preset: 'paper',
     description: 'Warm paper, editorial typography, and burgundy ink.',
     colors: readingThemeColors('paper')
-  },
-  {
-    label: 'Field',
-    value: 'field',
-    preset: 'field',
-    description: 'Botanical greens and soft, natural surfaces.',
-    colors: readingThemeColors('field')
-  },
-  {
-    label: 'Clay',
-    value: 'clay',
-    preset: 'clay',
-    description: 'Warm neutrals with an earthy, tactile character.',
-    colors: readingThemeColors('clay')
   },
   {
     label: 'Luminous',
@@ -85,13 +64,6 @@ export const siteThemeFamilies = [
     preset: 'signal',
     description: 'Clear structure with distinctive color signals.',
     colors: readingThemeColors('signal')
-  },
-  {
-    label: 'KinJar',
-    value: 'kinjar',
-    preset: 'kinjar',
-    description: 'Friendly color and generous rounded surfaces.',
-    colors: readingThemeColors('kinjar')
   },
   {
     label: 'Glass',

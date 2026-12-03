@@ -65,7 +65,7 @@ private func srgb(_ red: Double, _ green: Double, _ blue: Double) -> Color {
 }
 
 @Test func flatAppearancesAndOutlineThemesDrawNoBlur() {
-    #expect(LumenTheme(preset: .studio, scheme: .light).depthShadow(.sm) == nil)
+    #expect(LumenTheme(colors: LumenColors.light, scheme: .light, appearance: LumenAppearance(elevationScale: 0)).depthShadow(.sm) == nil)
     let half = LumenTheme(colors: LumenColors.light, scheme: .light, appearance: LumenAppearance(elevationScale: 0.5))
     #expect(half.depthShadow(.md)?.opacity == LumenShadows.light.md.opacity * 0.5)
     for scheme in [LumenColorScheme.light, .dark] {

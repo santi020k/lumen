@@ -90,8 +90,7 @@ export interface LumenThemeBuilderResult {
   tokens: LumenThemeTokens
 }
 
-export const coerceThemePreset = (value?: string | null): LumenThemePreset =>
-  value === 'studio' || value === 'glass' ? value : 'default'
+export const coerceThemePreset = (value?: string | null): LumenThemePreset => (value === 'glass' ? 'glass' : 'default')
 
 export const coerceThemeBuilderExportFormat = (value?: string | null): LumenThemeBuilderExportFormat => {
   if (value === 'figma' || value === 'tokens') return value

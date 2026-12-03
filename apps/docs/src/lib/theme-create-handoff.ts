@@ -19,7 +19,7 @@ export const initializeThemeCreateHandoff = (): void => {
       ?.getAttribute('data-ui-theme-scheme')
     const hue = root.querySelector<HTMLInputElement>('[data-ui-theme-brand-hue]')?.value
     const accentHue = root.querySelector<HTMLInputElement>('[data-ui-theme-accent-hue]')?.value
-    const theme = preset === 'default' || preset === 'studio' || preset === 'glass' ? preset : 'custom'
+    const theme = preset === 'default' || preset === 'glass' ? preset : 'custom'
     const config = createLumenConfig({ theme, scheme, hue, accentHue })
 
     link.href = `/create?${lumenCreateQuery(config)}`

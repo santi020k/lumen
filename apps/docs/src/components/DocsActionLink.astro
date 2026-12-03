@@ -13,22 +13,17 @@ const { class: classProp = '', className = '', href, variant = 'default', ...res
 ---
 
 <ButtonLink
-  class:list={[
-    'docs-action-link ui-button--default-size',
-    variant === 'outline' && 'ui-button--outline',
-    classProp,
-    className
-  ]}
+  class:list={['docs-action-link ui-button--default-size', classProp, className]}
   href={href}
-  variant={variant === 'outline' ? 'secondary' : 'primary'}
+  variant={variant === 'outline' ? 'outline' : 'primary'}
   {...rest}
 >
   <slot />
 </ButtonLink>
 
 <style>
+  /* Docs actions keep the small radius in every preset; height comes from the Button token. */
   :global(.docs-action-link.ui-button-link) {
-    min-height: 2.5rem;
     border-radius: var(--ui-radius-sm);
     padding: 0.5rem 1rem;
   }

@@ -3,14 +3,10 @@ export const templateThemeStorageKey = 'lumen-template-theme'
 export const templateThemeFamilies = [
   { label: 'Lumen', value: 'lumen', preset: null },
   { label: 'Lumen Classic', value: 'classic', preset: 'classic' },
-  { label: 'Studio', value: 'studio', preset: 'studio' },
   { label: 'Paper', value: 'paper', preset: 'paper' },
-  { label: 'Field', value: 'field', preset: 'field' },
-  { label: 'Clay', value: 'clay', preset: 'clay' },
   { label: 'Luminous', value: 'luminous', preset: 'luminous' },
   { label: 'Voltage', value: 'voltage', preset: 'voltage' },
   { label: 'Signal', value: 'signal', preset: 'signal' },
-  { label: 'KinJar', value: 'kinjar', preset: 'kinjar' },
   { label: 'Glass', value: 'glass', preset: 'glass' },
   { label: 'Santi020k', value: 'santi020k', preset: null },
   { label: 'Santi020k Mono', value: 'santi020k-mono', preset: null }

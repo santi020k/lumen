@@ -8,11 +8,19 @@ struct LumenApplePlaygroundApp: App {
     var body: some Scene {
         WindowGroup("Lumen Playground", id: "playground") {
             PlaygroundRootView()
+                .task {
+                    guard ProcessInfo.processInfo.arguments.contains("--capture-ready") else { return }
+                    let marker = FileManager.default.temporaryDirectory.appendingPathComponent("lumen-component-capture-ready")
+                    do {
+                        try Data("ready".utf8).write(to: marker, options: .atomic)
+                    } catch {
+                        print("Could not mark component capture ready: \(error.localizedDescription)")
+                    }
+                }
                 #if os(macOS)
                 .frame(minWidth: 760, minHeight: 620)
-                #else
-                .frame(minWidth: 420, minHeight: 620)
                 #endif
+            // iOS follows the device or window size without a minimum width.
         }
         #if os(macOS)
         .defaultSize(width: 1240, height: 860)
@@ -25,6 +33,7 @@ struct LumenApplePlaygroundApp: App {
 }
 
 struct ComponentsCatalogView: View {
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var email = "hello@lumen.dev"
     @State private var accessibilityReviewed = false
     @State private var componentSearch = ""
@@ -77,50 +86,56 @@ struct ComponentsCatalogView: View {
     }
 
     var body: some View {
-        LumenSurface(tone: .canvas, padding: .none, radius: .none) {
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: LumenSpacing.lg) {
+        PlaygroundScrollPage {
+            LazyVStack(alignment: .leading, spacing: LumenSpacing.size2xl) {
                 if isDeterministicFilter {
-                    hero
-                    LumenSearchField("Search components", text: $query)
-                    catalogCountRow
+                    VStack(alignment: .leading, spacing: LumenSpacing.lg) {
+                        hero
+                        LumenSearchField("Search components", text: $query)
+                        catalogCountRow
+                    }
                 } else {
-                    #if os(macOS)
-                    PlaygroundPageHeading(
-                        "Find your next building block.",
-                        subtitle: "Explore real SwiftUI controls, compare their states, and compose them into your next Mac app."
-                    )
-                    #endif
                     catalogHeader
                 }
 
-                AdaptiveColumns {
-                    foundationsSection
-                } secondary: {
-                    visualSection
+                // Gate each pair so an empty pair adds no section spacing.
+                if matches(any: CatalogSection.foundations + CatalogSection.visual) {
+                    AdaptiveColumns {
+                        foundationsSection
+                    } secondary: {
+                        visualSection
+                    }
                 }
                 PlaygroundMediaWorkspaceView(matches: { matches($0) })
                 PlaygroundAdvancedInputsView(matches: { matches($0) })
                 PlaygroundParityExamplesView(matches: { matches($0) })
-                AdaptiveColumns {
-                    actionsSection
-                } secondary: {
-                    formsSection
+                if matches(any: CatalogSection.actions + CatalogSection.forms) {
+                    AdaptiveColumns {
+                        actionsSection
+                    } secondary: {
+                        formsSection
+                    }
                 }
-                AdaptiveColumns {
-                    feedbackSection
-                } secondary: {
-                    contentStatesSection
+                if matches(any: CatalogSection.feedback + CatalogSection.contentStates) {
+                    AdaptiveColumns {
+                        feedbackSection
+                    } secondary: {
+                        contentStatesSection
+                    }
                 }
-                AdaptiveColumns {
-                    dataSection
-                } secondary: {
-                    chartSection
+                if matches(any: CatalogSection.data + CatalogSection.charts) {
+                    AdaptiveColumns {
+                        dataSection
+                    } secondary: {
+                        chartSection
+                    }
                 }
-                AdaptiveColumns {
-                    navigationSection
-                } secondary: {
-                    presentationSection
+                if matches(any: CatalogSection.navigation + CatalogSection.presentation) {
+                    AdaptiveColumns {
+                        navigationSection
+                    } secondary: {
+                        presentationSection
+                    }
                 }
                 emptyStateSection
 
@@ -135,79 +150,72 @@ struct ComponentsCatalogView: View {
                 if visibleCount == 0 {
                     LumenEmptyState(
                         "No matching component",
-                        icon: .searchX,
+                        systemName: "magnifyingglass",
                         description: "Try another component name or reset the catalog."
                     ) {
                         LumenButton("Reset filters", intent: .secondary) {
-                            query = ""
-                            selectedCategory = .all
+                            resetFilters()
                         }
                     }
+                    .frame(maxWidth: .infinity)
                 }
-
-                LumenStatusBar("Built with LumenUI", tone: .success) {
-                    LumenText("\(componentNames.count) components", variant: .caption, tone: .muted)
-                }
-            }
-                .frame(maxWidth: playgroundPageMaximumWidth)
-                .padding(isDeterministicFilter ? LumenSpacing.xl : LumenSpacing.lg)
-                .padding(.bottom, playgroundBottomScrollClearance)
-                .frame(maxWidth: .infinity)
             }
         }
     }
 
     private var catalogHeader: some View {
-        PlaygroundSection(
-            "SwiftUI component library",
-            description: "Search every public playground entry or narrow the catalog by product intent."
-        ) {
-            VStack(alignment: .leading, spacing: LumenSpacing.md) {
-                HStack(alignment: .center) {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: LumenSpacing.sm) {
-                            LumenBadge("\(componentNames.count) components", tone: .accent)
-                            LumenBadge("Lumen \(PlaygroundCatalog.lumenVersion)", tone: .neutral)
-                            LumenBadge("3 platforms", tone: .success)
-                        }
-                    }
-                    Spacer(minLength: LumenSpacing.sm)
-                    themeButton
-                }
-                LumenSearchField("Search components", text: $query)
-                LumenText("Browse by category", variant: .label)
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: LumenSpacing.sm) {
-                        ForEach(PlaygroundComponentCategory.allCases) { category in
-                            LumenChip(
-                                LocalizedStringKey(category.title),
-                                selected: selectedCategory == category,
-                                onPress: { selectedCategory = category }
-                            )
-                        }
-                    }
-                    .padding(.vertical, 1)
-                }
-                catalogCountRow
-                if !query.isEmpty || selectedCategory != .all {
-                    LumenButton("Reset filters", intent: .quiet) {
-                        query = ""
-                        selectedCategory = .all
-                    }
-                }
+        VStack(alignment: .leading, spacing: LumenSpacing.lg) {
+            HStack(alignment: .top, spacing: LumenSpacing.md) {
+                PlaygroundPageHeading(
+                    "Components",
+                    subtitle: "Every public SwiftUI component, live. Search by name or ID, or narrow by category."
+                )
+                themeButton
             }
+            LumenSearchField("Search components", text: $query)
+            categoryChips
+            catalogCountRow
         }
     }
 
+    private var categoryChips: some View {
+        let inset = playgroundPageInset(horizontalSizeClass)
+        return ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: LumenSpacing.sm) {
+                ForEach(PlaygroundComponentCategory.allCases) { category in
+                    LumenChip(
+                        LocalizedStringKey(category.title),
+                        selected: selectedCategory == category,
+                        onPress: { selectedCategory = category }
+                    )
+                }
+            }
+            .padding(.horizontal, inset)
+            .padding(.vertical, 1)
+        }
+        .padding(.horizontal, -inset)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Category")
+    }
+
+    private func resetFilters() {
+        query = ""
+        selectedCategory = .all
+    }
+
     private var catalogCountRow: some View {
-        HStack {
+        HStack(alignment: .center, spacing: LumenSpacing.md) {
             LumenText("\(visibleCount) \(visibleCount == 1 ? "component" : "components")", variant: .label)
-            Spacer()
-            LumenText(
-                selectedCategory == .all ? "iOS · iPadOS · macOS" : LocalizedStringKey(selectedCategory.title),
-                variant: .caption,
-                tone: .muted
-            )
+            Spacer(minLength: LumenSpacing.sm)
+            if !isDeterministicFilter, !query.isEmpty || selectedCategory != .all {
+                LumenButton("Reset filters", intent: .quiet, size: .sm) { resetFilters() }
+            } else {
+                LumenText(
+                    selectedCategory == .all ? "iOS · iPadOS · macOS" : LocalizedStringKey(selectedCategory.title),
+                    variant: .caption,
+                    tone: .muted
+                )
+            }
         }
     }
 
@@ -222,13 +230,13 @@ struct ComponentsCatalogView: View {
 
     @ViewBuilder
     private var visualSection: some View {
-        if matches("Graphic", "Backdrop", "Illustration", "Image") {
+        if matches(any: CatalogSection.visual) {
             PlaygroundSection(
                 "Visual composition",
                 description: "Decorative primitives use semantic color and keep meaningful artwork labeled."
             ) {
                 LumenBackdrop(intensity: .subtle, tone: .accent, variant: .grid) {
-                    HStack(spacing: LumenSpacing.lg) {
+                    FlowLayout(spacing: LumenSpacing.lg) {
                         LumenGraphic(label: "Shared component orbit", size: .sm, tone: .brand, variant: .orbit) {
                             LumenIcon(name: .sparkles, size: .lg)
                         }
@@ -244,12 +252,14 @@ struct ComponentsCatalogView: View {
                             radius: .md,
                             label: "Photo placeholder"
                         ) {
-                            LumenIcon(name: .image, size: .lg)
+                            Image(systemName: "photo.on.rectangle.angled")
+                                .resizable()
+                                .symbolRenderingMode(.hierarchical)
                         }
                         .frame(width: 96)
                     }
                     .frame(maxWidth: .infinity)
-                    .padding(LumenSpacing.lg)
+                    .padding(LumenSpacing.md)
                 }
                 .frame(minHeight: 190)
                 .clipShape(RoundedRectangle(cornerRadius: LumenRadius.md, style: .continuous))
@@ -258,14 +268,12 @@ struct ComponentsCatalogView: View {
     }
 
     private var hero: some View {
-        HStack(alignment: .top, spacing: LumenSpacing.lg) {
-            VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-                LumenBadge("SwiftUI", tone: .accent)
-                LumenText("Lumen Playground", variant: .title)
-                LumenText(
-                    "Explore the public SwiftUI components with native controls and state.",
-                    tone: .soft
-                )
+        HStack(alignment: .center, spacing: LumenSpacing.md) {
+            PlaygroundAppMark(size: 32)
+            VStack(alignment: .leading, spacing: 2) {
+                LumenText("Lumen Playground", variant: .label)
+                    .accessibilityAddTraits(.isHeader)
+                LumenText(.verbatim("SwiftUI · \(PlaygroundLinks.lumenRelease)"), variant: .caption, tone: .muted)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -278,34 +286,19 @@ struct ComponentsCatalogView: View {
             "About Lumen Playground",
             description: "A living, offline catalog for evaluating Lumen's native SwiftUI components."
         ) {
-            LumenSurface(tone: .muted, padding: .lg) {
-                VStack(alignment: .leading, spacing: LumenSpacing.md) {
-                    HStack(spacing: LumenSpacing.sm) {
-                        LumenBadge("Version \(appVersion)", tone: .accent)
-                        LumenBadge("No data collection", tone: .success)
-                    }
-                    LumenText(
-                        "Search the complete catalog, exercise interactive states, and compare light and dark themes without creating an account.",
-                        tone: .soft
-                    )
-                    FlowLayout {
-                        LumenLink(
-                            "Documentation",
-                            destination: playgroundURL("https://lumen.santi020k.com/docs/apple"),
-                            showsExternalIndicator: true
-                        )
-                        LumenLink(
-                            "Feedback & support",
-                            destination: playgroundURL("https://lumen.santi020k.com/support"),
-                            showsExternalIndicator: true
-                        )
-                        LumenLink(
-                            "Privacy",
-                            destination: playgroundURL("https://lumen.santi020k.com/privacy"),
-                            showsExternalIndicator: true
-                        )
-                    }
-                }
+            FlowLayout {
+                LumenBadge("Version \(appVersion)", tone: .neutral)
+                LumenBadge("No data collection", tone: .success)
+            }
+            LumenText(
+                "Search the complete catalog, exercise interactive states, and compare every theme in light and dark without creating an account.",
+                tone: .soft
+            )
+            .fixedSize(horizontal: false, vertical: true)
+            FlowLayout {
+                LumenLink("Documentation", destination: PlaygroundLinks.documentation, showsExternalIndicator: true)
+                LumenLink("Feedback & support", destination: PlaygroundLinks.support, showsExternalIndicator: true)
+                LumenLink("Privacy", destination: PlaygroundLinks.privacy, showsExternalIndicator: true)
             }
         }
     }
@@ -315,28 +308,22 @@ struct ComponentsCatalogView: View {
             ?? "Development"
     }
 
-    private func playgroundURL(_ value: String) -> URL {
-        URL(string: value) ?? URL(fileURLWithPath: "/")
-    }
-
     @ViewBuilder
     private var foundationsSection: some View {
-        if matches("Theme", "Text", "Surface", "Icon", "Icon button") {
+        if matches(any: CatalogSection.foundations) {
             PlaygroundSection(
                 "Foundations",
                 description: "Theme, typography, surfaces, and shared Lumen icons use semantic roles."
             ) {
-                LumenSurface(tone: .muted, padding: .lg) {
-                    VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-                        HStack(spacing: LumenSpacing.md) {
-                            LumenIcon(name: .star, label: "Star")
-                            LumenIcon(name: .brandGithub, label: "GitHub")
-                            LumenText("Shared native foundations", variant: .label)
-                            Spacer()
-                            LumenIconButton(name: .search, label: "Search") {}
-                        }
-                        LumenText("Colors, spacing, radii, typography, and motion stay native.", tone: .soft)
+                VStack(alignment: .leading, spacing: LumenSpacing.sm) {
+                    HStack(spacing: LumenSpacing.md) {
+                        LumenIcon(name: .star, label: "Lumen")
+                        LumenIcon(name: .brandGithub, label: "GitHub")
+                        LumenText("Shared native foundations", variant: .label)
+                        Spacer()
+                        LumenIconButton(name: .search, label: "Search") {}
                     }
+                    LumenText("Colors, spacing, radii, typography, and motion stay native.", tone: .soft)
                 }
             }
         }
@@ -344,7 +331,7 @@ struct ComponentsCatalogView: View {
 
     @ViewBuilder
     private var actionsSection: some View {
-        if matches("Button", "Button group", "Chip", "Link") {
+        if matches(any: CatalogSection.actions) {
             PlaygroundSection("Buttons", description: "Try every intent, loading, and disabled state.") {
                 LumenButtonGroup {
                     LumenButton("Primary") {}
@@ -372,7 +359,7 @@ struct ComponentsCatalogView: View {
 
     @ViewBuilder
     private var navigationSection: some View {
-        if matches("Navigation bar", "Tab bar minimization", "Tab accessory") {
+        if matches(any: CatalogSection.navigation) {
             PlaygroundSection(
                 "Navigation",
                 description: "Destination state and re-selection remain application-owned."
@@ -382,9 +369,24 @@ struct ComponentsCatalogView: View {
                     LumenNavigationBar(
                         selection: $selectedDestination,
                         items: [
-                            LumenNavigationItem("Home", value: "home", icon: .house),
-                            LumenNavigationItem("Activity", value: "activity", icon: .bell, badge: .count(12)),
-                            LumenNavigationItem("Profile", value: "profile", icon: .user, badge: .dot())
+                            LumenNavigationItem(
+                                "Home",
+                                value: "home",
+                                systemName: "house",
+                                selectedSystemName: "house.fill"
+                            ),
+                            LumenNavigationItem(
+                                "Activity",
+                                value: "activity",
+                                systemName: "bell",
+                                badge: .count(12)
+                            ),
+                            LumenNavigationItem(
+                                "Profile",
+                                value: "profile",
+                                systemName: "person",
+                                badge: .dot()
+                            )
                         ]
                     )
                     #if os(iOS)
@@ -404,10 +406,10 @@ struct ComponentsCatalogView: View {
                                 }
                                 .padding(LumenSpacing.md)
                             }
-                            .tabItem { Label { Text("Feed") } icon: { Image(lumenIcon: .layers) } }
+                            .tabItem { Label("Feed", systemImage: "rectangle.stack") }
 
                             LumenText("Profile", variant: .title)
-                                .tabItem { Label { Text("Profile") } icon: { Image(lumenIcon: .user) } }
+                                .tabItem { Label("Profile", systemImage: "person") }
                         }
                         .frame(height: 320)
                         .lumenTabBarMinimizeBehavior(.onScrollDown)
@@ -432,7 +434,7 @@ struct ComponentsCatalogView: View {
 
     @ViewBuilder
     private var presentationSection: some View {
-        if matches("Alert dialog", "Sheet", "Menu", "Share button") {
+        if matches(any: CatalogSection.presentation) {
             PlaygroundSection(
                 "Presentation",
                 description: "System-owned overlays retain native dismissal, keyboard, and assistive behavior."
@@ -456,16 +458,17 @@ struct ComponentsCatalogView: View {
                     .lumenSheet(
                         isPresented: $showSheet,
                         title: "Release details",
-                        description: "Application-owned content inside a native sheet."
+                        description: "Application-owned content inside a native sheet.",
+                        closeLabel: "Close release details"
                     ) {
                         LumenText("All Apple component contracts are represented.", tone: .soft)
                     }
 
                     LumenMenu(
                         items: [
-                            LumenMenuItem("Duplicate", icon: .copyPlus, action: {}),
-                            LumenMenuItem("Archive", icon: .archive, disabled: true, action: {}),
-                            LumenMenuItem("Delete", icon: .trash, role: .destructive, action: {})
+                            LumenMenuItem("Duplicate", systemName: "plus.square.on.square", action: {}),
+                            LumenMenuItem("Archive", systemName: "archivebox", disabled: true, action: {}),
+                            LumenMenuItem("Delete", systemName: "trash", role: .destructive, action: {})
                         ]
                     ) {
                         LumenBadge("More actions", tone: .accent)
@@ -479,24 +482,7 @@ struct ComponentsCatalogView: View {
 
     @ViewBuilder
     private var formsSection: some View {
-        if matches(
-            "Text field",
-            "Textarea",
-            "Field group",
-            "Phone input",
-            "Toggle",
-            "Settings row",
-            "Picker",
-            "Slider",
-            "Range slider",
-            "Date field",
-            "Date range field",
-            "Search field",
-            "Checkbox",
-            "Radio group",
-            "Segmented control",
-            "Tabs"
-        ) {
+        if matches(any: CatalogSection.forms) {
             PlaygroundSection("Forms", description: "Edit controls to exercise native focus and input behavior.") {
                 VStack(alignment: .leading, spacing: LumenSpacing.lg) {
                     if matches("Text field") {
@@ -530,16 +516,21 @@ struct ComponentsCatalogView: View {
                         )
                     }
                     if matches("Settings row") {
+                      LumenSettingsGroup {
                         LumenSettingsRow(
                             "Demo notification preference",
                             description: "Example state only. The playground does not register for notifications.",
-                            icon: .bell
+                            systemName: "bell"
                         ) {
                             LumenToggle(isOn: $notificationsEnabled) {
                                 Text("Demo notification preference")
                             }
                             .labelsHidden()
                         }
+                        LumenSettingsRow("Accessibility review", description: "Review progress for this session.", systemName: "checkmark.circle") {
+                            LumenToggle("Accessibility review", isOn: $accessibilityReviewed).labelsHidden()
+                        }
+                      }
                     }
                     if matches("Toggle") {
                         LumenToggle("Demo notification preference", isOn: $notificationsEnabled)
@@ -648,7 +639,7 @@ struct ComponentsCatalogView: View {
 
     @ViewBuilder
     private var contentStatesSection: some View {
-        if matches("Skeleton", "Disclosure") {
+        if matches(any: CatalogSection.contentStates) {
             PlaygroundSection(
                 "Content states",
                 description: "Loading placeholders and disclosures preserve native semantics."
@@ -678,7 +669,7 @@ struct ComponentsCatalogView: View {
 
     @ViewBuilder
     private var feedbackSection: some View {
-        if matches("Badge", "Divider", "Spinner", "Alert", "Progress", "Banner", "Toast") {
+        if matches(any: CatalogSection.feedback) {
             PlaygroundSection("Feedback", description: "Status and progress remain understandable without color alone.") {
                 VStack(alignment: .leading, spacing: LumenSpacing.lg) {
                     if matches("Badge", "Spinner") {
@@ -712,7 +703,7 @@ struct ComponentsCatalogView: View {
                             LumenBanner(
                                 "Native SwiftUI implementation",
                                 description: "Dismiss this banner to exercise local state.",
-                                icon: .brandSwift,
+                                systemName: "swift",
                                 variant: .accent,
                                 onDismiss: { showBanner = false }
                             )
@@ -735,7 +726,7 @@ struct ComponentsCatalogView: View {
 
     @ViewBuilder
     private var chartSection: some View {
-        if matches("Sparkline", "Line chart", "Bar chart", "Pie chart", "Scatter chart", "Waterfall chart", "Histogram", "Bullet chart", "Lollipop chart", "Dumbbell chart", "Calendar heatmap", "Funnel chart", "Box plot", "Heatmap", "Range chart", "Combo chart") {
+        if matches(any: CatalogSection.charts) {
             PlaygroundSection(
                 "Data visualization",
                 description: "Tokenized plots include a factual accessibility summary and readable fallback data."
@@ -916,7 +907,7 @@ struct ComponentsCatalogView: View {
 
     @ViewBuilder
     private var dataSection: some View {
-        if matches("Card", "Avatar", "List row", "Stat", "Gauge", "Section header") {
+        if matches(any: CatalogSection.data) {
             PlaygroundSection("Data display", description: "Cards, identity, metrics, and structured rows.") {
                 VStack(alignment: .leading, spacing: LumenSpacing.lg) {
                     if matches("Section header") {
@@ -933,8 +924,9 @@ struct ComponentsCatalogView: View {
                                     "Components",
                                     value: String(componentNames.count),
                                     detail: "SwiftUI APIs",
-                                    icon: .blocks,
-                                    tone: .brand
+                                    systemName: "square.grid.2x2",
+                                    tone: .brand,
+                                    trend: .init("Up 12% this month", direction: .up, tone: .success)
                                 )
                             }
                             if matches("Gauge") {
@@ -942,7 +934,7 @@ struct ComponentsCatalogView: View {
                                     "Coverage",
                                     value: progress,
                                     valueLabel: "\(Int(progress))%",
-                                    icon: .badgeCheck,
+                                    systemName: "checkmark.seal",
                                     tone: .success
                                 )
                                 .frame(maxWidth: .infinity)
@@ -992,7 +984,7 @@ struct ComponentsCatalogView: View {
                     if matches("Empty state") {
                         LumenEmptyState(
                             "Everything is documented",
-                            icon: .circleCheck,
+                            systemName: "checkmark.circle",
                             description: "Browse another category or try the native controls above."
                         ) {
                             LumenButton("Explore components") { query = "" }
@@ -1041,6 +1033,10 @@ struct ComponentsCatalogView: View {
     }
 
     private func matches(_ names: String...) -> Bool {
+        matches(any: names)
+    }
+
+    private func matches(any names: [String]) -> Bool {
         names.contains(where: isVisible)
     }
 
@@ -1050,46 +1046,135 @@ struct ComponentsCatalogView: View {
     }
 }
 
+/// Catalog entries demonstrated by each built-in section.
+private enum CatalogSection {
+    static let foundations = ["Theme", "Text", "Surface", "Icon", "Icon button"]
+    static let visual = ["Graphic", "Backdrop", "Illustration", "Image"]
+    static let actions = ["Button", "Button group", "Chip", "Link"]
+    static let forms = [
+        "Text field", "Textarea", "Field group", "Phone input", "Toggle", "Settings row", "Picker", "Slider",
+        "Range slider", "Date field", "Date range field", "Search field", "Checkbox", "Radio group",
+        "Segmented control", "Tabs"
+    ]
+    static let feedback = ["Badge", "Divider", "Spinner", "Alert", "Progress", "Banner", "Toast"]
+    static let contentStates = ["Skeleton", "Disclosure"]
+    static let data = ["Card", "Avatar", "List row", "Stat", "Gauge", "Section header"]
+    static let charts = [
+        "Sparkline", "Line chart", "Bar chart", "Pie chart", "Scatter chart", "Waterfall chart", "Histogram",
+        "Bullet chart", "Lollipop chart", "Dumbbell chart", "Calendar heatmap", "Funnel chart", "Box plot",
+        "Heatmap", "Range chart", "Combo chart"
+    ]
+    static let navigation = ["Navigation bar", "Tab bar minimization", "Tab accessory"]
+    static let presentation = ["Alert dialog", "Sheet", "Menu", "Share button"]
+}
+
+/// An open section header above one contained preview surface. Grouped lists pass
+/// `padding: .none` and supply their own divided rows; `footer` adds a muted note below.
 struct PlaygroundSection<Content: View>: View {
     private let content: Content
     private let description: LocalizedStringKey
+    private let footer: LocalizedStringKey?
+    private let padding: LumenSurfacePadding
     private let title: LocalizedStringKey
 
     init(
         _ title: LocalizedStringKey,
         description: LocalizedStringKey,
+        padding: LumenSurfacePadding = .lg,
+        footer: LocalizedStringKey? = nil,
         @ViewBuilder content: () -> Content
     ) {
         self.title = title
         self.description = description
+        self.padding = padding
+        self.footer = footer
         self.content = content()
     }
 
     var body: some View {
-        LumenCard {
-            VStack(alignment: .leading, spacing: LumenSpacing.lg) {
-                VStack(alignment: .leading, spacing: LumenSpacing.xs) {
-                    LumenText(title, variant: .label)
-                    LumenText(description, variant: .caption, tone: .muted)
+        VStack(alignment: .leading, spacing: LumenSpacing.md) {
+            PlaygroundSectionHeader(title, description: description)
+            LumenCard(padding: padding, radius: .lg) {
+                VStack(alignment: .leading, spacing: padding == LumenSurfacePadding.none ? 0 : LumenSpacing.lg) {
+                    content
                 }
-                LumenDivider()
-                content
+            }
+            if let footer {
+                LumenText(footer, variant: .caption, tone: .muted)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 }
 
+/// Lays out actions, chips, and badges in rows that wrap to the available width.
 struct FlowLayout<Content: View>: View {
     private let content: Content
+    private let spacing: CGFloat
 
-    init(@ViewBuilder content: () -> Content) {
+    init(spacing: CGFloat = LumenSpacing.sm, @ViewBuilder content: () -> Content) {
         self.content = content()
+        self.spacing = spacing
     }
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: LumenSpacing.sm) { content }
-            VStack(alignment: .leading, spacing: LumenSpacing.sm) { content }
+        PlaygroundWrapLayout(spacing: spacing) { content }
+    }
+}
+
+/// Places children left to right, starts a new row when the next child does not fit, and
+/// centers children vertically within each row. Children wider than a row may wrap their text.
+struct PlaygroundWrapLayout: Layout {
+    let spacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        arrange(subviews, maxWidth: proposal.width ?? .infinity).size
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let arrangement = arrange(subviews, maxWidth: bounds.width)
+        for (subview, frame) in zip(subviews, arrangement.frames) {
+            subview.place(
+                at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
+                proposal: ProposedViewSize(frame.size)
+            )
         }
+    }
+
+    private func arrange(_ subviews: Subviews, maxWidth: CGFloat) -> (frames: [CGRect], size: CGSize) {
+        var rows: [[(index: Int, size: CGSize)]] = [[]]
+        var rowWidth: CGFloat = 0
+        for (index, subview) in subviews.enumerated() {
+            var size = subview.sizeThatFits(.unspecified)
+            if size.width > maxWidth {
+                size = subview.sizeThatFits(ProposedViewSize(width: maxWidth, height: nil))
+            }
+            let needed = (rows[rows.count - 1].isEmpty ? 0 : spacing) + size.width
+            if !rows[rows.count - 1].isEmpty, rowWidth + needed > maxWidth {
+                rows.append([])
+                rowWidth = 0
+            }
+            rowWidth += (rows[rows.count - 1].isEmpty ? 0 : spacing) + size.width
+            rows[rows.count - 1].append((index, size))
+        }
+
+        var frames = Array(repeating: CGRect.zero, count: subviews.count)
+        var y: CGFloat = 0
+        var width: CGFloat = 0
+        for row in rows where !row.isEmpty {
+            let height = row.map(\.size.height).max() ?? 0
+            var x: CGFloat = 0
+            for item in row {
+                frames[item.index] = CGRect(
+                    origin: CGPoint(x: x, y: y + (height - item.size.height) / 2),
+                    size: item.size
+                )
+                x += item.size.width + spacing
+            }
+            width = max(width, x - spacing)
+            y += height + spacing
+        }
+        return (frames, CGSize(width: width, height: max(0, y - spacing)))
     }
 }

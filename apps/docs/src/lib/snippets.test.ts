@@ -183,10 +183,10 @@ import { Button, ErrorState } from '@santi020k/lumen-astro'
     const elements = snippets[2]?.code
 
     expect(react).toContain('src="/logo.svg"')
-    expect(react).toContain('width={310}')
+    expect(react).toContain('width={268}')
     expect(react).not.toContain('invertOnDark')
     expect(elements).toContain('src="/logo.svg"')
-    expect(elements).toContain('width="310"')
+    expect(elements).toContain('width="268"')
     expect(elements).not.toContain('ui-image--invert-dark')
     expect(elements).not.toContain('/logo.avif')
     expect(elements).not.toContain('/logo.webp')

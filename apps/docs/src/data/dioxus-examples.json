@@ -692,7 +692,7 @@
     "group": "navigation"
   },
   "ButtonLink": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        ButtonLink { href: \"/start\", \"Get started\" }\n        ButtonLink { href: \"/docs\", variant: ButtonLinkVariant::Secondary, \"Docs\" }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        ButtonLink { href: \"/start\", \"Get started\" }\n        ButtonLink { href: \"/docs\", variant: ButtonLinkVariant::Secondary, \"Docs\" }\n        ButtonLink { href: \"/blog/rss.xml\", variant: ButtonLinkVariant::Outline, \"Follow via RSS\" }\n    }\n}",
     "group": "navigation"
   },
   "Command": {
@@ -753,6 +753,10 @@
   },
   "SidebarItem": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        SidebarItem { current: true, href: \"/inbox\", label: \"Inbox\", description: \"All mail\", badge: \"12\" }\n        SidebarItem { disabled: true, href: \"/spam\", label: \"Spam\" }\n    }\n}",
+    "group": "navigation"
+  },
+  "SidebarTrigger": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        AppHeader {\n            leading: rsx! { SidebarTrigger { target: \"app-nav\" } },\n            span { \"Inbox\" }\n        }\n        Sidebar { aria_label: \"App\", collapse: SidebarCollapse::Sheet, id: \"app-nav\",\n            SidebarTrigger { action: SidebarTriggerAction::Close, target: \"app-nav\" }\n            nav { aria_label: \"Workspace\",\n                SidebarItem { current: true, href: \"/inbox\", label: \"Inbox\" }\n                SidebarItem { href: \"/projects\", label: \"Projects\" }\n            }\n        }\n    }\n}",
     "group": "navigation"
   },
   "SiteFooter": {

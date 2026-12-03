@@ -34,7 +34,7 @@ const makePack = () =>
   })
 
 describe('portable theme packs', () => {
-  it.each(['default', 'studio', 'glass'] as const)(
+  it.each(['default', 'glass'] as const)(
     'round trips both actual %s preset modes including multiline CSS values',
     preset => {
       const modes = {

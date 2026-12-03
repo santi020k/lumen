@@ -7,16 +7,13 @@ const axePath = createRequire(new URL('../../packages/elements/package.json', im
 )
 const brands = {
   paper: { light: '354 43% 34%', dark: '8 58% 74%' },
-  field: { light: '148 38% 27%', dark: '132 34% 72%' },
-  clay: { light: '19 74% 38%', dark: '20 78% 66%' },
   luminous: { light: '186 94% 26%', dark: '178 76% 56%' },
   voltage: { light: '236 80% 54%', dark: '234 100% 76%' },
   signal: { light: '12 88% 42%', dark: '16 100% 64%' },
-  kinjar: { light: '166 82% 25%', dark: '160 58% 56%' },
   classic: { light: '192 72% 24%', dark: '189 66% 30%' }
 }
 
-for (const theme of ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 'kinjar', 'classic'] as const) {
+for (const theme of ['paper', 'luminous', 'voltage', 'signal', 'classic'] as const) {
   for (const scheme of ['light', 'dark'] as const) {
     for (const width of [390, 1440]) {
       test(`${theme} article and form in ${scheme} at ${width}px`, async ({ page }, testInfo) => {
@@ -72,7 +69,7 @@ for (const theme of ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 
   }
 }
 
-for (const theme of ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 'kinjar', 'classic'] as const) {
+for (const theme of ['paper', 'luminous', 'voltage', 'signal', 'classic'] as const) {
   test(`${theme} follows the nearest scheme and respects a nested default preset`, async ({ page }) => {
     await page.goto(`/internal/reading-themes/${theme}`)
     await page.evaluate(preset => {
@@ -98,7 +95,7 @@ for (const theme of ['paper', 'field', 'clay', 'luminous', 'voltage', 'signal', 
   })
 }
 
-for (const theme of ['luminous', 'voltage', 'signal', 'kinjar'] as const) {
+for (const theme of ['luminous', 'voltage', 'signal'] as const) {
   test(`a preset nested inside ${theme} starts again from the foundation appearance`, async ({ page }) => {
     await page.goto(`/internal/reading-themes/${theme}`)
     await page.evaluate(preset => {
@@ -121,7 +118,7 @@ for (const theme of ['luminous', 'voltage', 'signal', 'kinjar'] as const) {
   })
 }
 
-for (const theme of ['luminous', 'voltage', 'signal', 'kinjar'] as const) {
+for (const theme of ['luminous', 'voltage', 'signal'] as const) {
   test(`${theme} gives phones readable fields, 44px targets and wider card content`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(`/internal/reading-themes/${theme}`)
