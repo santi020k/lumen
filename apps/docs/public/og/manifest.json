@@ -2,7 +2,7 @@
   "generatorVersion": "1.2.2",
   "routes": {
     "/blog/accessible-by-default-keyboard-and-focus": {
-      "alt": "Accessible by default: the keyboard and focus contract behind every component — Blog social preview from Lumen UI",
+      "alt": "Accessible by default: keyboard and focus in every component — Blog social preview from Lumen UI",
       "description": "How Lumen components handle Tab and arrow keys, Escape, focus return, visible focus, target size and reduced motion, and the tests that enforce them.",
       "images": [
         {
@@ -10,16 +10,16 @@
           "height": 630,
           "output": "blog--accessible-by-default-keyboard-and-focus.webp",
           "primary": true,
-          "url": "/og/pages/blog--accessible-by-default-keyboard-and-focus.webp?v=0d92140c9e4c",
-          "version": "0d92140c9e4c",
+          "url": "/og/pages/blog--accessible-by-default-keyboard-and-focus.webp?v=eaaa4792fa42",
+          "version": "eaaa4792fa42",
           "width": 1200
         }
       ],
       "pathname": "/blog/accessible-by-default-keyboard-and-focus",
-      "title": "Accessible by default: the keyboard and focus contract behind every component"
+      "title": "Accessible by default: keyboard and focus in every component"
     },
     "/blog": {
-      "alt": "Blog: UI design, components & accessibility — Blog social preview from Lumen UI",
+      "alt": "Blog: UI Design, Components & Accessibility — Blog social preview from Lumen UI",
       "description": "Notes on UI design, accessibility, design tokens, and building components for web and native apps, from the team behind Lumen UI.",
       "images": [
         {
@@ -27,16 +27,16 @@
           "height": 630,
           "output": "blog.webp",
           "primary": true,
-          "url": "/og/pages/blog.webp?v=07da87824ad1",
-          "version": "07da87824ad1",
+          "url": "/og/pages/blog.webp?v=f496e9887eaf",
+          "version": "f496e9887eaf",
           "width": 1200
         }
       ],
       "pathname": "/blog",
-      "title": "Blog: UI design, components & accessibility — Lumen UI"
+      "title": "Blog: UI Design, Components & Accessibility - Lumen UI"
     },
     "/blog/one-design-native-everywhere": {
-      "alt": "One design, native everywhere: web, SwiftUI, Compose, and React Native — Blog social preview from Lumen UI",
+      "alt": "One design system, native on web, iOS, and Android — Blog social preview from Lumen UI",
       "description": "How Lumen shares semantic roles, one token document, and behavior contracts across web, SwiftUI, Compose, and React Native while each stays native.",
       "images": [
         {
@@ -44,13 +44,13 @@
           "height": 630,
           "output": "blog--one-design-native-everywhere.webp",
           "primary": true,
-          "url": "/og/pages/blog--one-design-native-everywhere.webp?v=f66f05c9ad1e",
-          "version": "f66f05c9ad1e",
+          "url": "/og/pages/blog--one-design-native-everywhere.webp?v=fe9a1e5392b6",
+          "version": "fe9a1e5392b6",
           "width": 1200
         }
       ],
       "pathname": "/blog/one-design-native-everywhere",
-      "title": "One design, native everywhere: web, SwiftUI, Compose, and React Native"
+      "title": "One design system, native on web, iOS, and Android"
     },
     "/blog/semantic-tokens-that-survive-every-theme": {
       "alt": "Semantic tokens that survive every theme — Blog social preview from Lumen UI",
@@ -172,7 +172,7 @@
       "title": "Accessibility Evidence and Verification Scope - Lumen UI"
     },
     "/docs/ai-skill": {
-      "alt": "Build UI with AI coding agents — Documentation social preview from Lumen UI",
+      "alt": "Build UI with AI Coding Agents — Documentation social preview from Lumen UI",
       "description": "Build accessible interfaces with AI coding agents using Lumen skills, focused MCP context, and real component APIs. Start with a working Astro or React example.",
       "images": [
         {
@@ -180,30 +180,30 @@
           "height": 630,
           "output": "docs--ai-skill.webp",
           "primary": true,
-          "url": "/og/pages/docs--ai-skill.webp?v=0b4b539f31b8",
-          "version": "0b4b539f31b8",
+          "url": "/og/pages/docs--ai-skill.webp?v=d68835657945",
+          "version": "d68835657945",
           "width": 1200
         }
       ],
       "pathname": "/docs/ai-skill",
-      "title": "Build UI with AI coding agents - Lumen UI"
+      "title": "Build UI with AI Coding Agents - Lumen UI"
     },
     "/docs/android/ai": {
-      "alt": "Android Build with AI — Android / Compose social preview from Lumen UI",
-      "description": "Give your coding agent platform-specific prompts, package context, and accessibility requirements. Learn how with Lumen for Android / Compose.",
+      "alt": "Build Jetpack Compose Apps with AI Coding Agents — Android / Compose social preview from Lumen UI",
+      "description": "Build Jetpack Compose interfaces with AI coding agents: give your agent the Lumen workflow, platform prompts, package context, and accessibility rules.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--android--ai.webp",
           "primary": true,
-          "url": "/og/pages/docs--android--ai.webp?v=b154747c6dc9",
-          "version": "b154747c6dc9",
+          "url": "/og/pages/docs--android--ai.webp?v=6140c17bc254",
+          "version": "6140c17bc254",
           "width": 1200
         }
       ],
       "pathname": "/docs/android/ai",
-      "title": "Android Build with AI - Lumen UI"
+      "title": "Build Jetpack Compose Apps with AI Coding Agents - Lumen UI"
     },
     "/docs/android/components/adaptive-list-detail-scaffold": {
       "alt": "Adaptive list detail scaffold for Jetpack Compose — Android / Compose social preview from Lumen UI",
@@ -2144,38 +2144,38 @@
       "title": "Wearable status for Android Jetpack Compose - Lumen UI"
     },
     "/docs/android": {
-      "alt": "Lumen for Android — Android / Compose social preview from Lumen UI",
-      "description": "Use the shared Lumen foundations through Jetpack Compose and Material 3 while preserving Android interaction and accessibility conventions.",
+      "alt": "Jetpack Compose Component Library for Android — Android / Compose social preview from Lumen UI",
+      "description": "Build Android apps with Lumen's Jetpack Compose components on Material 3, sharing Lumen foundations while keeping Android interaction and accessibility.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--android.webp",
           "primary": true,
-          "url": "/og/pages/docs--android.webp?v=253e0e3491ae",
-          "version": "253e0e3491ae",
+          "url": "/og/pages/docs--android.webp?v=b8895c0005d1",
+          "version": "b8895c0005d1",
           "width": 1200
         }
       ],
       "pathname": "/docs/android",
-      "title": "Lumen for Android - Lumen UI"
+      "title": "Jetpack Compose Component Library for Android - Lumen UI"
     },
     "/docs/android/installation": {
-      "alt": "Android Installation — Android / Compose social preview from Lumen UI",
-      "description": "Check requirements, install the package, and configure your first native screen. Learn how with Lumen for Android / Compose.",
+      "alt": "Jetpack Compose Components: Installation & Setup — Android / Compose social preview from Lumen UI",
+      "description": "Install Lumen UI for Jetpack Compose: check the requirements, add the package, apply the theme, and run your first accessible native screen.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--android--installation.webp",
           "primary": true,
-          "url": "/og/pages/docs--android--installation.webp?v=615e99c47f93",
-          "version": "615e99c47f93",
+          "url": "/og/pages/docs--android--installation.webp?v=ac62325723e6",
+          "version": "ac62325723e6",
           "width": 1200
         }
       ],
       "pathname": "/docs/android/installation",
-      "title": "Android Installation - Lumen UI"
+      "title": "Jetpack Compose Components: Installation & Setup - Lumen UI"
     },
     "/docs/android/playground": {
       "alt": "Android Playground: Jetpack Compose Gallery — Android / Compose social preview from Lumen UI",
@@ -2196,15 +2196,15 @@
     },
     "/docs/android/theming": {
       "alt": "Jetpack Compose Theming and Dark Mode — Android / Compose social preview from Lumen UI",
-      "description": "Apply semantic tokens, follow system appearance, and verify light and dark themes. Learn how with Lumen for Android / Compose.",
+      "description": "Theme Jetpack Compose apps with Lumen semantic roles: choose and change the theme, follow the system light or dark appearance, and verify both appearances.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--android--theming.webp",
           "primary": true,
-          "url": "/og/pages/docs--android--theming.webp?v=03e0e7cc1a50",
-          "version": "03e0e7cc1a50",
+          "url": "/og/pages/docs--android--theming.webp?v=957bf4d7b84d",
+          "version": "957bf4d7b84d",
           "width": 1200
         }
       ],
@@ -2212,21 +2212,21 @@
       "title": "Jetpack Compose Theming and Dark Mode - Lumen UI"
     },
     "/docs/apple/ai": {
-      "alt": "Apple Build with AI — SwiftUI social preview from Lumen UI",
-      "description": "Give your coding agent platform-specific prompts, package context, and accessibility requirements. Learn how with Lumen for Apple / SwiftUI.",
+      "alt": "Build SwiftUI Apps with AI Coding Agents — SwiftUI social preview from Lumen UI",
+      "description": "Build SwiftUI interfaces with AI coding agents: give your agent the Lumen workflow, platform prompts, package context, and accessibility rules.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--apple--ai.webp",
           "primary": true,
-          "url": "/og/pages/docs--apple--ai.webp?v=6b58528460fc",
-          "version": "6b58528460fc",
+          "url": "/og/pages/docs--apple--ai.webp?v=425dc5031805",
+          "version": "425dc5031805",
           "width": 1200
         }
       ],
       "pathname": "/docs/apple/ai",
-      "title": "Apple Build with AI - Lumen UI"
+      "title": "Build SwiftUI Apps with AI Coding Agents - Lumen UI"
     },
     "/docs/apple/components/agenda": {
       "alt": "Agenda for SwiftUI — SwiftUI social preview from Lumen UI",
@@ -4184,38 +4184,38 @@
       "title": "Widget text for SwiftUI - Lumen UI"
     },
     "/docs/apple": {
-      "alt": "Lumen for Apple platforms — SwiftUI social preview from Lumen UI",
-      "description": "Share a Lumen design language across iPhone, iPad, Mac, Apple TV, and Apple Watch while keeping SwiftUI behavior native.",
+      "alt": "SwiftUI Component Library for iOS and macOS — SwiftUI social preview from Lumen UI",
+      "description": "Lumen's SwiftUI components share one design language across iPhone, iPad, Mac, Apple TV, and Apple Watch while keeping behavior and accessibility native.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--apple.webp",
           "primary": true,
-          "url": "/og/pages/docs--apple.webp?v=1afda45984c8",
-          "version": "1afda45984c8",
+          "url": "/og/pages/docs--apple.webp?v=98880f18b4b8",
+          "version": "98880f18b4b8",
           "width": 1200
         }
       ],
       "pathname": "/docs/apple",
-      "title": "Lumen for Apple platforms - Lumen UI"
+      "title": "SwiftUI Component Library for iOS and macOS - Lumen UI"
     },
     "/docs/apple/installation": {
-      "alt": "Apple Installation — SwiftUI social preview from Lumen UI",
-      "description": "Check requirements, install the package, and configure your first native screen. Learn how with Lumen for Apple / SwiftUI.",
+      "alt": "SwiftUI Components: Installation & Setup — SwiftUI social preview from Lumen UI",
+      "description": "Install Lumen UI for SwiftUI: check the requirements, add the package, apply the theme, and run your first accessible native screen.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--apple--installation.webp",
           "primary": true,
-          "url": "/og/pages/docs--apple--installation.webp?v=a13d99c1bab7",
-          "version": "a13d99c1bab7",
+          "url": "/og/pages/docs--apple--installation.webp?v=c5f3141f5a13",
+          "version": "c5f3141f5a13",
           "width": 1200
         }
       ],
       "pathname": "/docs/apple/installation",
-      "title": "Apple Installation - Lumen UI"
+      "title": "SwiftUI Components: Installation & Setup - Lumen UI"
     },
     "/docs/apple/playground": {
       "alt": "Apple Playground: SwiftUI Component Gallery — SwiftUI social preview from Lumen UI",
@@ -4236,15 +4236,15 @@
     },
     "/docs/apple/theming": {
       "alt": "SwiftUI Theming and Dark Mode — SwiftUI social preview from Lumen UI",
-      "description": "Apply semantic tokens, follow system appearance, and verify light and dark themes. Learn how with Lumen for Apple / SwiftUI.",
+      "description": "Theme SwiftUI apps with Lumen semantic roles: choose and change the theme, follow the system light or dark appearance, and verify both appearances.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--apple--theming.webp",
           "primary": true,
-          "url": "/og/pages/docs--apple--theming.webp?v=41524dbbe134",
-          "version": "41524dbbe134",
+          "url": "/og/pages/docs--apple--theming.webp?v=e1a8804f6c8a",
+          "version": "e1a8804f6c8a",
           "width": 1200
         }
       ],
@@ -4269,21 +4269,21 @@
       "title": "Brand Icons for Web and Native Apps - Lumen UI"
     },
     "/docs/classic": {
-      "alt": "Lumen Classic theme - keep the Lumen 5 look — Documentation social preview from Lumen UI",
-      "description": "Lumen Classic keeps the Lumen 5 appearance as an opt-in theme for Lumen 6: warm paper neutrals, a deep teal brand, Montserrat, and 10px radii on web, React Native, SwiftUI, and Compose.",
+      "alt": "Lumen Classic Theme: Keep the Lumen 5 Look — Documentation social preview from Lumen UI",
+      "description": "Lumen Classic keeps the Lumen 5 look as an opt-in Lumen 6 theme: warm neutrals, teal, Montserrat, and 10px radii on web, React Native, SwiftUI, and Compose.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--classic.webp",
           "primary": true,
-          "url": "/og/pages/docs--classic.webp?v=d18c52f4350c",
-          "version": "d18c52f4350c",
+          "url": "/og/pages/docs--classic.webp?v=1c68837f6007",
+          "version": "1c68837f6007",
           "width": 1200
         }
       ],
       "pathname": "/docs/classic",
-      "title": "Lumen Classic theme - keep the Lumen 5 look - Lumen UI"
+      "title": "Lumen Classic Theme: Keep the Lumen 5 Look - Lumen UI"
     },
     "/docs/components/accordion": {
       "alt": "Accordion Component for Astro, React & Web Components — Web components social preview from Lumen UI",
@@ -8332,21 +8332,21 @@
       "title": "Figma Library, Templates and Plugin - Lumen UI"
     },
     "/docs/fonts": {
-      "alt": "Fonts and typography — Documentation social preview from Lumen UI",
-      "description": "Use Lumen's self-hosted fonts, compare four variable families, customize typography with one token, and keep web and native setup clear.",
+      "alt": "Fonts & Typography: Self-Hosted Variable Fonts — Documentation social preview from Lumen UI",
+      "description": "Use Lumen's self-hosted Inter, compare four variable font families, change typography with one CSS token, and set up SwiftUI, Compose, and React Native fonts.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--fonts.webp",
           "primary": true,
-          "url": "/og/pages/docs--fonts.webp?v=4957718e0666",
-          "version": "4957718e0666",
+          "url": "/og/pages/docs--fonts.webp?v=586b56e61290",
+          "version": "586b56e61290",
           "width": 1200
         }
       ],
       "pathname": "/docs/fonts",
-      "title": "Fonts and typography - Lumen UI"
+      "title": "Fonts & Typography: Self-Hosted Variable Fonts - Lumen UI"
     },
     "/docs/forms/astro-actions": {
       "alt": "Astro Actions Forms with Server Validation — Documentation social preview from Lumen UI",
@@ -8417,21 +8417,21 @@
       "title": "React Hook Form Integration - Lumen UI"
     },
     "/docs/foundations": {
-      "alt": "Shared foundations — Documentation social preview from Lumen UI",
-      "description": "Understand the semantic tokens and cross-platform contracts that keep every Lumen implementation recognizably part of one system.",
+      "alt": "Design Tokens & Cross-Platform UI Foundations — Documentation social preview from Lumen UI",
+      "description": "Learn the semantic design tokens for color, spacing, type, and motion, and the shared contracts behind Lumen on web, React Native, SwiftUI, and Compose.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--foundations.webp",
           "primary": true,
-          "url": "/og/pages/docs--foundations.webp?v=78987f4b4549",
-          "version": "78987f4b4549",
+          "url": "/og/pages/docs--foundations.webp?v=c8953c95a1ae",
+          "version": "c8953c95a1ae",
           "width": 1200
         }
       ],
       "pathname": "/docs/foundations",
-      "title": "Shared foundations - Lumen UI"
+      "title": "Design Tokens & Cross-Platform UI Foundations - Lumen UI"
     },
     "/docs/frameworks/astro": {
       "alt": "Astro UI Components: Installation & Setup — Web frameworks social preview from Lumen UI",
@@ -8485,7 +8485,7 @@
       "title": "Web Components: Installation & Setup - Lumen UI"
     },
     "/docs/frameworks/react/hooks": {
-      "alt": "React hooks reference — Web frameworks social preview from Lumen UI",
+      "alt": "React UI Hooks: Overlays, Menus, Forms & Selection — Web frameworks social preview from Lumen UI",
       "description": "Browse every documented Lumen React behavior hook. Each hook has its own options, controller reference, copyable example, and related component preview.",
       "images": [
         {
@@ -8493,336 +8493,336 @@
           "height": 630,
           "output": "docs--frameworks--react--hooks.webp",
           "primary": true,
-          "url": "/og/pages/docs--frameworks--react--hooks.webp?v=1a5f8343b7b2",
-          "version": "1a5f8343b7b2",
+          "url": "/og/pages/docs--frameworks--react--hooks.webp?v=d99e701636da",
+          "version": "d99e701636da",
           "width": 1200
         }
       ],
       "pathname": "/docs/frameworks/react/hooks",
-      "title": "React hooks reference — Lumen UI"
+      "title": "React UI Hooks: Overlays, Menus, Forms & Selection - Lumen UI"
     },
     "/docs/frameworks/react/hooks/use-calendar": {
-      "alt": "useCalendar: React hook examples & API — Web frameworks social preview from Lumen UI",
-      "description": "Builds an Astro-compatible calendar grid with hidden input value, min/max clamping, month navigation, selection, and roving keyboard focus. React usage, options, controller return values, and a Calendar component preview.",
+      "alt": "useCalendar: React Hook Examples & API — Web frameworks social preview from Lumen UI",
+      "description": "useCalendar React hook for an accessible calendar grid with month navigation, min and max dates, a hidden input value, and roving keyboard focus.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--frameworks--react--hooks--use-calendar.webp",
           "primary": true,
-          "url": "/og/pages/docs--frameworks--react--hooks--use-calendar.webp?v=33ae3961c5aa",
-          "version": "33ae3961c5aa",
+          "url": "/og/pages/docs--frameworks--react--hooks--use-calendar.webp?v=826ccbe91909",
+          "version": "826ccbe91909",
           "width": 1200
         }
       ],
       "pathname": "/docs/frameworks/react/hooks/use-calendar",
-      "title": "useCalendar: React hook examples & API — Lumen UI"
+      "title": "useCalendar: React Hook Examples & API - Lumen UI"
     },
     "/docs/frameworks/react/hooks/use-context-menu": {
-      "alt": "useContextMenu: React hook examples & API — Web frameworks social preview from Lumen UI",
-      "description": "Binds a trigger to a context menu that opens on right-click or Shift+F10 and supports Escape and roving item focus. React usage, options, controller return values, and a ContextMenu component preview.",
+      "alt": "useContextMenu: React Hook Examples & API — Web frameworks social preview from Lumen UI",
+      "description": "useContextMenu React hook for a context menu that opens on right-click or Shift+F10, closes on Escape, and moves focus between items. Includes a live example.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--frameworks--react--hooks--use-context-menu.webp",
           "primary": true,
-          "url": "/og/pages/docs--frameworks--react--hooks--use-context-menu.webp?v=c65b9be7fd92",
-          "version": "c65b9be7fd92",
+          "url": "/og/pages/docs--frameworks--react--hooks--use-context-menu.webp?v=d2a69b3f0693",
+          "version": "d2a69b3f0693",
           "width": 1200
         }
       ],
       "pathname": "/docs/frameworks/react/hooks/use-context-menu",
-      "title": "useContextMenu: React hook examples & API — Lumen UI"
+      "title": "useContextMenu: React Hook Examples & API - Lumen UI"
     },
     "/docs/frameworks/react/hooks/use-date-range-picker": {
-      "alt": "useDateRangePicker: React hook examples & API — Web frameworks social preview from Lumen UI",
-      "description": "Keeps paired native date inputs constrained so the end date cannot be before the start date. React usage, options, controller return values, and a DateRangePicker component preview.",
+      "alt": "useDateRangePicker: React Hook Examples & API — Web frameworks social preview from Lumen UI",
+      "description": "useDateRangePicker React hook that keeps paired native date inputs valid, so the end date never comes before the start date. Options and a live example.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--frameworks--react--hooks--use-date-range-picker.webp",
           "primary": true,
-          "url": "/og/pages/docs--frameworks--react--hooks--use-date-range-picker.webp?v=b85157927b82",
-          "version": "b85157927b82",
+          "url": "/og/pages/docs--frameworks--react--hooks--use-date-range-picker.webp?v=97a668178d50",
+          "version": "97a668178d50",
           "width": 1200
         }
       ],
       "pathname": "/docs/frameworks/react/hooks/use-date-range-picker",
-      "title": "useDateRangePicker: React hook examples & API — Lumen UI"
+      "title": "useDateRangePicker: React Hook Examples & API - Lumen UI"
     },
     "/docs/frameworks/react/hooks/use-dialog": {
-      "alt": "useDialog: React hook examples & API — Web frameworks social preview from Lumen UI",
-      "description": "Manages modal and alert dialog lifecycle — open, close, focus trapping, backdrop click dismiss, and Escape key handling. Spreads props onto a dialog element. React usage, options, controller return values, and a Dialog component preview.",
+      "alt": "useDialog: React Hook Examples & API — Web frameworks social preview from Lumen UI",
+      "description": "useDialog React hook for modal and alert dialogs: open state, focus trapping, Escape and backdrop dismissal, and props for the dialog element. Live example.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--frameworks--react--hooks--use-dialog.webp",
           "primary": true,
-          "url": "/og/pages/docs--frameworks--react--hooks--use-dialog.webp?v=19b0a1e6aa05",
-          "version": "19b0a1e6aa05",
+          "url": "/og/pages/docs--frameworks--react--hooks--use-dialog.webp?v=5853dac23246",
+          "version": "5853dac23246",
           "width": 1200
         }
       ],
       "pathname": "/docs/frameworks/react/hooks/use-dialog",
-      "title": "useDialog: React hook examples & API — Lumen UI"
+      "title": "useDialog: React Hook Examples & API - Lumen UI"
     },
     "/docs/frameworks/react/hooks/use-dropdown-menu": {
-      "alt": "useDropdownMenu: React hook examples & API — Web frameworks social preview from Lumen UI",
-      "description": "Manages dropdown menu disclosure — identical API to usePopover but sets aria-haspopup to \"menu\" for correct ARIA semantics on menu triggers. React usage, options, controller return values, and a DropdownMenu component preview.",
+      "alt": "useDropdownMenu: React Hook Examples & API — Web frameworks social preview from Lumen UI",
+      "description": "useDropdownMenu React hook for menu buttons with menu ARIA semantics, outside-click and Escape dismissal, and item focus. Options and a live example.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--frameworks--react--hooks--use-dropdown-menu.webp",
           "primary": true,
-          "url": "/og/pages/docs--frameworks--react--hooks--use-dropdown-menu.webp?v=fa059176d924",
-          "version": "fa059176d924",
+          "url": "/og/pages/docs--frameworks--react--hooks--use-dropdown-menu.webp?v=6a5481da43d7",
+          "version": "6a5481da43d7",
           "width": 1200
         }
       ],
       "pathname": "/docs/frameworks/react/hooks/use-dropdown-menu",
-      "title": "useDropdownMenu: React hook examples & API — Lumen UI"
+      "title": "useDropdownMenu: React Hook Examples & API - Lumen UI"
     },
     "/docs/frameworks/react/hooks/use-form-validation": {
-      "alt": "useFormValidation: React hook examples & API — Web frameworks social preview from Lumen UI",
-      "description": "Enhances native HTML form validation with custom error messages via data-error-* attributes, live field description syncing, and programmatic validity control. React usage, options, controller return values, and a Form component preview.",
+      "alt": "useFormValidation: React Hook Examples & API — Web frameworks social preview from Lumen UI",
+      "description": "useFormValidation React hook that extends native form validation with custom error messages, live field descriptions, and programmatic validity control.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--frameworks--react--hooks--use-form-validation.webp",
           "primary": true,
-          "url": "/og/pages/docs--frameworks--react--hooks--use-form-validation.webp?v=bd676ceacc43",
-          "version": "bd676ceacc43",
+          "url": "/og/pages/docs--frameworks--react--hooks--use-form-validation.webp?v=bab79ab56b62",
+          "version": "bab79ab56b62",
           "width": 1200
         }
       ],
       "pathname": "/docs/frameworks/react/hooks/use-form-validation",
-      "title": "useFormValidation: React hook examples & API — Lumen UI"
+      "title": "useFormValidation: React Hook Examples & API - Lumen UI"
     },
     "/docs/frameworks/react/hooks/use-input-otp": {
-      "alt": "useInputOTP: React hook examples & API — Web frameworks social preview from Lumen UI",
-      "description": "Builds an Astro-compatible OTP field with a native input, visual segments, sanitized values, and caret navigation. React usage, options, controller return values, and a InputOTP component preview.",
+      "alt": "useInputOTP: React Hook Examples & API — Web frameworks social preview from Lumen UI",
+      "description": "useInputOTP React hook for one-time code fields: a native input with visual segments, sanitized values, and caret navigation. Options and a live example.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--frameworks--react--hooks--use-input-otp.webp",
           "primary": true,
-          "url": "/og/pages/docs--frameworks--react--hooks--use-input-otp.webp?v=443160320f21",
-          "version": "443160320f21",
+          "url": "/og/pages/docs--frameworks--react--hooks--use-input-otp.webp?v=ee3f05883bfb",
+          "version": "ee3f05883bfb",
           "width": 1200
         }
       ],
       "pathname": "/docs/frameworks/react/hooks/use-input-otp",
-      "title": "useInputOTP: React hook examples & API — Lumen UI"
+      "title": "useInputOTP: React Hook Examples & API - Lumen UI"
     },
     "/docs/frameworks/react/hooks/use-kanban": {
-      "alt": "useKanban: React hook examples & API — Web frameworks social preview from Lumen UI",
-      "description": "Provides controlled Kanban move requests and accessible props for boards, columns, items, and dedicated drag handles across keyboard, mouse, and touch input. React usage, options, controller return values, and a KanbanBoard component preview.",
+      "alt": "useKanban: React Hook Examples & API — Web frameworks social preview from Lumen UI",
+      "description": "useKanban React hook for accessible Kanban boards, with controlled move requests and drag handles that work with keyboard, mouse, and touch. Live example.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--frameworks--react--hooks--use-kanban.webp",
           "primary": true,
-          "url": "/og/pages/docs--frameworks--react--hooks--use-kanban.webp?v=72e8a0877b78",
-          "version": "72e8a0877b78",
+          "url": "/og/pages/docs--frameworks--react--hooks--use-kanban.webp?v=53bc31e7170a",
+          "version": "53bc31e7170a",
           "width": 1200
         }
       ],
       "pathname": "/docs/frameworks/react/hooks/use-kanban",
-      "title": "useKanban: React hook examples & API — Lumen UI"
+      "title": "useKanban: React Hook Examples & API - Lumen UI"
     },
     "/docs/frameworks/react/hooks/use-language-toggle": {
-      "alt": "useLanguageToggle: React hook examples & API — Web frameworks social preview from Lumen UI",
-      "description": "Coordinates controlled or uncontrolled locale cycling, persistence, and document language synchronization for React applications. React usage, options, controller return values, and a LanguageToggle component preview.",
+      "alt": "useLanguageToggle: React Hook Examples & API — Web frameworks social preview from Lumen UI",
+      "description": "useLanguageToggle React hook for cycling locales, persisting the choice, and keeping the document language in sync. Options, return values, and a live example.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--frameworks--react--hooks--use-language-toggle.webp",
           "primary": true,
-          "url": "/og/pages/docs--frameworks--react--hooks--use-language-toggle.webp?v=32d1aae8a871",
-          "version": "32d1aae8a871",
+          "url": "/og/pages/docs--frameworks--react--hooks--use-language-toggle.webp?v=51a05f3d5f86",
+          "version": "51a05f3d5f86",
           "width": 1200
         }
       ],
       "pathname": "/docs/frameworks/react/hooks/use-language-toggle",
-      "title": "useLanguageToggle: React hook examples & API — Lumen UI"
+      "title": "useLanguageToggle: React Hook Examples & API - Lumen UI"
     },
     "/docs/frameworks/react/hooks/use-popover": {
-      "alt": "usePopover: React hook examples & API — Web frameworks social preview from Lumen UI",
-      "description": "Manages popover disclosure — toggle, outside click close, Escape key dismiss, and arrow key navigation through focusable panel items. React usage, options, controller return values, and a Popover component preview.",
+      "alt": "usePopover: React Hook Examples & API — Web frameworks social preview from Lumen UI",
+      "description": "usePopover React hook for popovers that close on outside click or Escape and support arrow-key navigation through panel items. Options and a live example.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--frameworks--react--hooks--use-popover.webp",
           "primary": true,
-          "url": "/og/pages/docs--frameworks--react--hooks--use-popover.webp?v=c9888dff7928",
-          "version": "c9888dff7928",
+          "url": "/og/pages/docs--frameworks--react--hooks--use-popover.webp?v=0ce345559405",
+          "version": "0ce345559405",
           "width": 1200
         }
       ],
       "pathname": "/docs/frameworks/react/hooks/use-popover",
-      "title": "usePopover: React hook examples & API — Lumen UI"
+      "title": "usePopover: React Hook Examples & API - Lumen UI"
     },
     "/docs/frameworks/react/hooks/use-resizable": {
-      "alt": "useResizable: React hook examples & API — Web frameworks social preview from Lumen UI",
-      "description": "Provides pane sizing props and separator handle props for horizontal or vertical resizable groups. React usage, options, controller return values, and a Resizable component preview.",
+      "alt": "useResizable: React Hook Examples & API — Web frameworks social preview from Lumen UI",
+      "description": "useResizable React hook for horizontal or vertical resizable panes, with pane sizing props and accessible separator handles. Options and a live example.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--frameworks--react--hooks--use-resizable.webp",
           "primary": true,
-          "url": "/og/pages/docs--frameworks--react--hooks--use-resizable.webp?v=eb1143211ff6",
-          "version": "eb1143211ff6",
+          "url": "/og/pages/docs--frameworks--react--hooks--use-resizable.webp?v=693eabd6702b",
+          "version": "693eabd6702b",
           "width": 1200
         }
       ],
       "pathname": "/docs/frameworks/react/hooks/use-resizable",
-      "title": "useResizable: React hook examples & API — Lumen UI"
+      "title": "useResizable: React Hook Examples & API - Lumen UI"
     },
     "/docs/frameworks/react/hooks/use-rich-text-editor": {
-      "alt": "useRichTextEditor: React hook examples & API — Web frameworks social preview from Lumen UI",
-      "description": "Provides rich text editing commands, values, shortcuts, active toolbar state, and HTML/text change details. React usage, options, controller return values, and a RichTextEditor component preview.",
+      "alt": "useRichTextEditor: React Hook Examples & API — Web frameworks social preview from Lumen UI",
+      "description": "useRichTextEditor React hook for rich text editing commands, keyboard shortcuts, active toolbar state, and HTML and text change details. Live example.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--frameworks--react--hooks--use-rich-text-editor.webp",
           "primary": true,
-          "url": "/og/pages/docs--frameworks--react--hooks--use-rich-text-editor.webp?v=2b547ec22279",
-          "version": "2b547ec22279",
+          "url": "/og/pages/docs--frameworks--react--hooks--use-rich-text-editor.webp?v=95691cb056b0",
+          "version": "95691cb056b0",
           "width": 1200
         }
       ],
       "pathname": "/docs/frameworks/react/hooks/use-rich-text-editor",
-      "title": "useRichTextEditor: React hook examples & API — Lumen UI"
+      "title": "useRichTextEditor: React Hook Examples & API - Lumen UI"
     },
     "/docs/frameworks/react/hooks/use-schedule": {
-      "alt": "useSchedule: React hook examples & API — Web frameworks social preview from Lumen UI",
-      "description": "Provides props for schedule/agenda slot and event elements, and emits change details when a slot or event is interacted with. React usage, options, controller return values, and a Schedule component preview.",
+      "alt": "useSchedule: React Hook Examples & API — Web frameworks social preview from Lumen UI",
+      "description": "useSchedule React hook that wires schedule and agenda slots and events and reports change details when a slot or event is used. Options and a live example.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--frameworks--react--hooks--use-schedule.webp",
           "primary": true,
-          "url": "/og/pages/docs--frameworks--react--hooks--use-schedule.webp?v=e3705e37dfa8",
-          "version": "e3705e37dfa8",
+          "url": "/og/pages/docs--frameworks--react--hooks--use-schedule.webp?v=46759bbe801c",
+          "version": "46759bbe801c",
           "width": 1200
         }
       ],
       "pathname": "/docs/frameworks/react/hooks/use-schedule",
-      "title": "useSchedule: React hook examples & API — Lumen UI"
+      "title": "useSchedule: React Hook Examples & API - Lumen UI"
     },
     "/docs/frameworks/react/hooks/use-select": {
-      "alt": "useSelect: React hook examples & API — Web frameworks social preview from Lumen UI",
-      "description": "Manages a fully custom select with native select fallback, ARIA listbox, typeahead character search, keyboard navigation, and external form integration. React usage, options, controller return values, and a Select component preview.",
+      "alt": "useSelect: React Hook Examples & API — Web frameworks social preview from Lumen UI",
+      "description": "useSelect React hook for a custom select with a native fallback, an ARIA listbox, typeahead, keyboard navigation, and form integration. Live example.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--frameworks--react--hooks--use-select.webp",
           "primary": true,
-          "url": "/og/pages/docs--frameworks--react--hooks--use-select.webp?v=cf4c222ce3c1",
-          "version": "cf4c222ce3c1",
+          "url": "/og/pages/docs--frameworks--react--hooks--use-select.webp?v=870f2efaac24",
+          "version": "870f2efaac24",
           "width": 1200
         }
       ],
       "pathname": "/docs/frameworks/react/hooks/use-select",
-      "title": "useSelect: React hook examples & API — Lumen UI"
+      "title": "useSelect: React Hook Examples & API - Lumen UI"
     },
     "/docs/frameworks/react/hooks/use-tabs": {
-      "alt": "useTabs: React hook examples & API — Web frameworks social preview from Lumen UI",
-      "description": "Manages a tabbed interface with controlled/uncontrolled value, arrow key navigation, roving tabindex, and automatic ARIA attributes for tab triggers and panels. React usage, options, controller return values, and a Tabs component preview.",
+      "alt": "useTabs: React Hook Examples & API — Web frameworks social preview from Lumen UI",
+      "description": "useTabs React hook for accessible tabs with a controlled or uncontrolled value, arrow-key navigation, roving tabindex, and ARIA wiring. Live example.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--frameworks--react--hooks--use-tabs.webp",
           "primary": true,
-          "url": "/og/pages/docs--frameworks--react--hooks--use-tabs.webp?v=268093b198e2",
-          "version": "268093b198e2",
+          "url": "/og/pages/docs--frameworks--react--hooks--use-tabs.webp?v=527c1b663d70",
+          "version": "527c1b663d70",
           "width": 1200
         }
       ],
       "pathname": "/docs/frameworks/react/hooks/use-tabs",
-      "title": "useTabs: React hook examples & API — Lumen UI"
+      "title": "useTabs: React Hook Examples & API - Lumen UI"
     },
     "/docs/frameworks/react/hooks/use-theme-builder": {
-      "alt": "useThemeBuilder: React hook examples & API — Web frameworks social preview from Lumen UI",
-      "description": "Interactive theme builder with controllable hue, accent, mode (generated/manual), scheme (light/dark), color pickers, and export in CSS, Figma variables, or design token formats. React usage, options, controller return values, and a ThemeBuilder component preview.",
+      "alt": "useThemeBuilder: React Hook Examples & API — Web frameworks social preview from Lumen UI",
+      "description": "useThemeBuilder React hook for a theme builder with hue, accent, light and dark schemes, color pickers, and CSS, Figma variable, or token export.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--frameworks--react--hooks--use-theme-builder.webp",
           "primary": true,
-          "url": "/og/pages/docs--frameworks--react--hooks--use-theme-builder.webp?v=fa06a76b4fcb",
-          "version": "fa06a76b4fcb",
+          "url": "/og/pages/docs--frameworks--react--hooks--use-theme-builder.webp?v=b7eb4f29ab21",
+          "version": "b7eb4f29ab21",
           "width": 1200
         }
       ],
       "pathname": "/docs/frameworks/react/hooks/use-theme-builder",
-      "title": "useThemeBuilder: React hook examples & API — Lumen UI"
+      "title": "useThemeBuilder: React Hook Examples & API - Lumen UI"
     },
     "/docs/frameworks/react/hooks/use-theme-toggle": {
-      "alt": "useThemeToggle: React hook examples & API — Web frameworks social preview from Lumen UI",
-      "description": "Reads the theme from the document root and switches it between a light and a dark theme with the contract the Astro ThemeToggle and lumen-theme-toggle share: the choice is saved under lumen-theme and announced with a bubbling ui:theme-change. On mount it only restores a saved choice, so a theme the page sets is left alone, and toggles from any adapter stay in sync. The optional pointer-origin transition respects reduced motion. React usage, options, controller return values, and a ThemeToggle component preview.",
+      "alt": "useThemeToggle: React Hook Examples & API — Web frameworks social preview from Lumen UI",
+      "description": "useThemeToggle React hook that switches between light and dark themes, saves the choice, and leaves a theme set by the page alone. Options and a live example.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--frameworks--react--hooks--use-theme-toggle.webp",
           "primary": true,
-          "url": "/og/pages/docs--frameworks--react--hooks--use-theme-toggle.webp?v=6fd1e6cbf63d",
-          "version": "6fd1e6cbf63d",
+          "url": "/og/pages/docs--frameworks--react--hooks--use-theme-toggle.webp?v=da412f5fc971",
+          "version": "da412f5fc971",
           "width": 1200
         }
       ],
       "pathname": "/docs/frameworks/react/hooks/use-theme-toggle",
-      "title": "useThemeToggle: React hook examples & API — Lumen UI"
+      "title": "useThemeToggle: React Hook Examples & API - Lumen UI"
     },
     "/docs/frameworks/react/hooks/use-toast": {
-      "alt": "useToast: React hook examples & API — Web frameworks social preview from Lumen UI",
-      "description": "Consumes the ToastProvider context to create, update, and dismiss toast notifications. Requires a ToastProvider ancestor in the component tree. React usage, options, controller return values, and a Toast component preview.",
+      "alt": "useToast: React Hook Examples & API — Web frameworks social preview from Lumen UI",
+      "description": "useToast React hook for creating, updating, and dismissing toast notifications from React state inside a ToastProvider. Options and a live example.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--frameworks--react--hooks--use-toast.webp",
           "primary": true,
-          "url": "/og/pages/docs--frameworks--react--hooks--use-toast.webp?v=ccaeeeefc0ad",
-          "version": "ccaeeeefc0ad",
+          "url": "/og/pages/docs--frameworks--react--hooks--use-toast.webp?v=0402e5489851",
+          "version": "0402e5489851",
           "width": 1200
         }
       ],
       "pathname": "/docs/frameworks/react/hooks/use-toast",
-      "title": "useToast: React hook examples & API — Lumen UI"
+      "title": "useToast: React Hook Examples & API - Lumen UI"
     },
     "/docs/frameworks/react/hooks/use-tooltip": {
-      "alt": "useTooltip: React hook examples & API — Web frameworks social preview from Lumen UI",
-      "description": "Manages tooltip show/hide with configurable delay, hover and focus triggers, and Escape key dismissal. React usage, options, controller return values, and a Tooltip component preview.",
+      "alt": "useTooltip: React Hook Examples & API — Web frameworks social preview from Lumen UI",
+      "description": "useTooltip React hook for tooltips that show on hover and focus after a configurable delay and close on Escape. Options, return values, and a live example.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--frameworks--react--hooks--use-tooltip.webp",
           "primary": true,
-          "url": "/og/pages/docs--frameworks--react--hooks--use-tooltip.webp?v=3de4c315c351",
-          "version": "3de4c315c351",
+          "url": "/og/pages/docs--frameworks--react--hooks--use-tooltip.webp?v=522a480ffbf4",
+          "version": "522a480ffbf4",
           "width": 1200
         }
       ],
       "pathname": "/docs/frameworks/react/hooks/use-tooltip",
-      "title": "useTooltip: React hook examples & API — Lumen UI"
+      "title": "useTooltip: React Hook Examples & API - Lumen UI"
     },
     "/docs/frameworks/react": {
       "alt": "React UI Components: Installation & Setup — Web frameworks social preview from Lumen UI",
@@ -8842,21 +8842,21 @@
       "title": "React UI Components: Installation & Setup - Lumen UI"
     },
     "/docs/icons": {
-      "alt": "Lucide icon library for web and native — Documentation social preview from Lumen UI",
-      "description": "Browse the 2151 Lucide icons available through the Lumen Icon component across web, React Native, SwiftUI, and Compose.",
+      "alt": "Lucide Icon Library for Web and Native — Documentation social preview from Lumen UI",
+      "description": "Search 2151 Lucide icons in one accessible Icon component for Astro, React, Web Components, React Native, SwiftUI, and Compose, and copy any icon name.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--icons.webp",
           "primary": true,
-          "url": "/og/pages/docs--icons.webp?v=168fcbaaef4a",
-          "version": "168fcbaaef4a",
+          "url": "/og/pages/docs--icons.webp?v=f8268cf80240",
+          "version": "f8268cf80240",
           "width": 1200
         }
       ],
       "pathname": "/docs/icons",
-      "title": "Lucide icon library for web and native - Lumen UI"
+      "title": "Lucide Icon Library for Web and Native - Lumen UI"
     },
     "/docs": {
       "alt": "UI Library Setup & API Documentation — Documentation social preview from Lumen UI",
@@ -8876,84 +8876,84 @@
       "title": "UI Library Setup & API Documentation - Lumen UI"
     },
     "/docs/lu": {
-      "alt": "Lu mascot: animation and project integration — Documentation social preview from Lumen UI",
-      "description": "Meet Lu, Lumen’s animated lantern companion. Reuse idle, thinking, and celebration states with a small optional player, shared assets, and reduced-motion support.",
+      "alt": "Lu Mascot: Animation and Project Integration — Documentation social preview from Lumen UI",
+      "description": "Meet Lu, Lumen’s animated lantern mascot. Add idle, thinking, and celebration states in Astro or React with a small optional player and reduced-motion support.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--lu.webp",
           "primary": true,
-          "url": "/og/pages/docs--lu.webp?v=57a212f24a82",
-          "version": "57a212f24a82",
+          "url": "/og/pages/docs--lu.webp?v=1964199f62fd",
+          "version": "1964199f62fd",
           "width": 1200
         }
       ],
       "pathname": "/docs/lu",
-      "title": "Lu mascot: animation and project integration - Lumen UI"
+      "title": "Lu Mascot: Animation and Project Integration - Lumen UI"
     },
     "/docs/mcp/clients": {
-      "alt": "MCP client setup and plugins — Documentation social preview from Lumen UI",
-      "description": "Connect Lumen to Codex, Claude, Cursor, VS Code, Devin Desktop, Zed, Gemini CLI, Cline, Continue, or any stdio or HTTP MCP client. Copy working configurations or install the bundled Lumen UI plugin.",
+      "alt": "MCP Client Setup: Codex, Claude, Cursor, VS Code — Documentation social preview from Lumen UI",
+      "description": "Connect the Lumen MCP server to Codex, Claude, Cursor, VS Code, Zed, Gemini CLI, Cline, or any stdio or HTTP client, or install the bundled Lumen UI plugin.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--mcp--clients.webp",
           "primary": true,
-          "url": "/og/pages/docs--mcp--clients.webp?v=9abe08eeecca",
-          "version": "9abe08eeecca",
+          "url": "/og/pages/docs--mcp--clients.webp?v=09a5d5365b61",
+          "version": "09a5d5365b61",
           "width": 1200
         }
       ],
       "pathname": "/docs/mcp/clients",
-      "title": "MCP client setup and plugins — Lumen UI"
+      "title": "MCP Client Setup: Codex, Claude, Cursor, VS Code - Lumen UI"
     },
     "/docs/mcp": {
-      "alt": "MCP server overview — Documentation social preview from Lumen UI",
-      "description": "Give AI agents the Lumen component catalog. Choose client setup or explore the MCP tool and resource reference for web and native development.",
+      "alt": "MCP Server for UI Components and AI Agents — Documentation social preview from Lumen UI",
+      "description": "The Lumen MCP server gives AI coding agents the component catalog, native contracts, tokens, and recipes. Set up a client or browse every tool and resource.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--mcp.webp",
           "primary": true,
-          "url": "/og/pages/docs--mcp.webp?v=0eae9a18fb5f",
-          "version": "0eae9a18fb5f",
+          "url": "/og/pages/docs--mcp.webp?v=feb4cffdf00e",
+          "version": "feb4cffdf00e",
           "width": 1200
         }
       ],
       "pathname": "/docs/mcp",
-      "title": "MCP server overview — Lumen UI"
+      "title": "MCP Server for UI Components and AI Agents - Lumen UI"
     },
     "/docs/mcp/reference": {
-      "alt": "MCP tools, resources, and workflow reference — Documentation social preview from Lumen UI",
-      "description": "Browse all Lumen MCP tools, workflow prompts, and resource URIs, including component discovery, native contracts, compatibility checks, catalog diagnostics, tokens, and recipes.",
+      "alt": "MCP Tools, Prompts and Resources Reference — Documentation social preview from Lumen UI",
+      "description": "Every Lumen MCP tool, workflow prompt, and resource URI: component search, native contracts, compatibility checks, catalog diagnostics, tokens, and recipes.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--mcp--reference.webp",
           "primary": true,
-          "url": "/og/pages/docs--mcp--reference.webp?v=7a85f2dd2a1d",
-          "version": "7a85f2dd2a1d",
+          "url": "/og/pages/docs--mcp--reference.webp?v=ca83961ee116",
+          "version": "ca83961ee116",
           "width": 1200
         }
       ],
       "pathname": "/docs/mcp/reference",
-      "title": "MCP tools, resources, and workflow reference — Lumen UI"
+      "title": "MCP Tools, Prompts and Resources Reference - Lumen UI"
     },
     "/docs/migrations": {
       "alt": "UI Library Version Upgrade & Migration Guides — Documentation social preview from Lumen UI",
-      "description": "Upgrade the Lumen UI component library between major versions. Follow version-by-version API changes, package updates, verification steps, and rollback guidance.",
+      "description": "Upgrade the Lumen UI component library between major versions with step-by-step API changes, package updates, verification checks, and rollback guidance.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--migrations.webp",
           "primary": true,
-          "url": "/og/pages/docs--migrations.webp?v=619f0a04089e",
-          "version": "619f0a04089e",
+          "url": "/og/pages/docs--migrations.webp?v=de10b520b9c2",
+          "version": "de10b520b9c2",
           "width": 1200
         }
       ],
@@ -9046,33 +9046,33 @@
       "title": "Lumen 5 to Lumen 6 migration - Lumen UI"
     },
     "/docs/motion-playground": {
-      "alt": "Motion playground — Documentation social preview from Lumen UI",
-      "description": "Explore Lumen motion presets, native disclosures, dialog transitions, feedback, and list changes with reduced-motion support.",
+      "alt": "UI Motion Playground: Transitions & Reduced Motion — Documentation social preview from Lumen UI",
+      "description": "Try fade, slide, and scale presets on entrances, accordions, dialogs, drawers, sheets, save feedback, and list changes, then preview them with reduced motion.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--motion-playground.webp",
           "primary": true,
-          "url": "/og/pages/docs--motion-playground.webp?v=93c9fe385df9",
-          "version": "93c9fe385df9",
+          "url": "/og/pages/docs--motion-playground.webp?v=a1eefc6ccea6",
+          "version": "a1eefc6ccea6",
           "width": 1200
         }
       ],
       "pathname": "/docs/motion-playground",
-      "title": "Motion playground - Lumen UI"
+      "title": "UI Motion Playground: Transitions & Reduced Motion - Lumen UI"
     },
     "/docs/packages": {
       "alt": "Package Directory: Install Commands and Versions — Documentation social preview from Lumen UI",
-      "description": "Find the Lumen package for your framework or platform, with release versions, install commands, and setup guides.",
+      "description": "Find the Lumen package for Astro, React, Web Components, React Native, SwiftUI, Compose, or Dioxus, with release versions, install commands, and setup guides.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--packages.webp",
           "primary": true,
-          "url": "/og/pages/docs--packages.webp?v=9caaec1d4351",
-          "version": "9caaec1d4351",
+          "url": "/og/pages/docs--packages.webp?v=86b30250bc9f",
+          "version": "86b30250bc9f",
           "width": 1200
         }
       ],
@@ -9080,24 +9080,24 @@
       "title": "Package Directory: Install Commands and Versions - Lumen UI"
     },
     "/docs/palettes": {
-      "alt": "Palette generator — Documentation social preview from Lumen UI",
-      "description": "Generate an accessible light and dark Lumen palette from one brand color and apply it on top of any style preset.",
+      "alt": "Color Palette Generator for Light & Dark UI Themes — Documentation social preview from Lumen UI",
+      "description": "Generate light and dark palettes from one brand color, meet WCAG AA or AAA contrast, and export CSS, theme-pack JSON, SwiftUI, Compose, or React Native code.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--palettes.webp",
           "primary": true,
-          "url": "/og/pages/docs--palettes.webp?v=935a19ea8cc3",
-          "version": "935a19ea8cc3",
+          "url": "/og/pages/docs--palettes.webp?v=7f2c64a8c0af",
+          "version": "7f2c64a8c0af",
           "width": 1200
         }
       ],
       "pathname": "/docs/palettes",
-      "title": "Palette generator - Lumen UI"
+      "title": "Color Palette Generator for Light & Dark UI Themes - Lumen UI"
     },
     "/docs/parity": {
-      "alt": "Cross-platform parity — Documentation social preview from Lumen UI",
+      "alt": "Cross-Platform Component Parity: Web, iOS & Android — Documentation social preview from Lumen UI",
       "description": "See which Lumen adapters implement each component contract on the web, in Rust, and on iOS, Android, and HarmonyOS, generated from the repository registries.",
       "images": [
         {
@@ -9105,30 +9105,30 @@
           "height": 630,
           "output": "docs--parity.webp",
           "primary": true,
-          "url": "/og/pages/docs--parity.webp?v=9a0ee044250f",
-          "version": "9a0ee044250f",
+          "url": "/og/pages/docs--parity.webp?v=45c01cd08a30",
+          "version": "45c01cd08a30",
           "width": 1200
         }
       ],
       "pathname": "/docs/parity",
-      "title": "Cross-platform parity — Lumen UI"
+      "title": "Cross-Platform Component Parity: Web, iOS & Android - Lumen UI"
     },
     "/docs/react-native/ai": {
-      "alt": "React Native Build with AI — React Native social preview from Lumen UI",
-      "description": "Give your coding agent platform-specific prompts, package context, and accessibility requirements. Learn how with Lumen for React Native.",
+      "alt": "Build React Native Apps with AI Coding Agents — React Native social preview from Lumen UI",
+      "description": "Build React Native interfaces with AI coding agents: give your agent the Lumen workflow, platform prompts, package context, and accessibility rules.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--react-native--ai.webp",
           "primary": true,
-          "url": "/og/pages/docs--react-native--ai.webp?v=72617312634e",
-          "version": "72617312634e",
+          "url": "/og/pages/docs--react-native--ai.webp?v=83a6813acd38",
+          "version": "83a6813acd38",
           "width": 1200
         }
       ],
       "pathname": "/docs/react-native/ai",
-      "title": "React Native Build with AI - Lumen UI"
+      "title": "Build React Native Apps with AI Coding Agents - Lumen UI"
     },
     "/docs/react-native/components/adaptive-modal": {
       "alt": "Adaptive modal for React Native — React Native social preview from Lumen UI",
@@ -10967,38 +10967,38 @@
       "title": "React Native hooks - Lumen UI"
     },
     "/docs/react-native": {
-      "alt": "Lumen for React Native — React Native social preview from Lumen UI",
-      "description": "Use Lumen foundations and native primitives in React Native without depending on CSS, DOM behavior, or the web runtime.",
+      "alt": "React Native UI Component Library — React Native social preview from Lumen UI",
+      "description": "Build React Native apps with Lumen's native components, shared tokens, and accessible behavior, without depending on CSS, the DOM, or the web runtime.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--react-native.webp",
           "primary": true,
-          "url": "/og/pages/docs--react-native.webp?v=fc593f1cbc8c",
-          "version": "fc593f1cbc8c",
+          "url": "/og/pages/docs--react-native.webp?v=103286f35899",
+          "version": "103286f35899",
           "width": 1200
         }
       ],
       "pathname": "/docs/react-native",
-      "title": "Lumen for React Native - Lumen UI"
+      "title": "React Native UI Component Library - Lumen UI"
     },
     "/docs/react-native/installation": {
-      "alt": "React Native Installation — React Native social preview from Lumen UI",
-      "description": "Check requirements, install the package, and configure your first native screen. Learn how with Lumen for React Native.",
+      "alt": "React Native Components: Installation & Setup — React Native social preview from Lumen UI",
+      "description": "Install Lumen UI for React Native: check the requirements, add the package, apply the theme, and run your first accessible native screen.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--react-native--installation.webp",
           "primary": true,
-          "url": "/og/pages/docs--react-native--installation.webp?v=00559e3d9e68",
-          "version": "00559e3d9e68",
+          "url": "/og/pages/docs--react-native--installation.webp?v=209c42a44bc9",
+          "version": "209c42a44bc9",
           "width": 1200
         }
       ],
       "pathname": "/docs/react-native/installation",
-      "title": "React Native Installation - Lumen UI"
+      "title": "React Native Components: Installation & Setup - Lumen UI"
     },
     "/docs/react-native/playground": {
       "alt": "React Native Playground: Browser and Expo — React Native social preview from Lumen UI",
@@ -11019,15 +11019,15 @@
     },
     "/docs/react-native/theming": {
       "alt": "React Native Theming and Dark Mode — React Native social preview from Lumen UI",
-      "description": "Apply semantic tokens, follow system appearance, and verify light and dark themes. Learn how with Lumen for React Native.",
+      "description": "Theme React Native apps with Lumen semantic roles: choose and change the theme, follow the system light or dark appearance, and verify both appearances.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--react-native--theming.webp",
           "primary": true,
-          "url": "/og/pages/docs--react-native--theming.webp?v=affb029858da",
-          "version": "affb029858da",
+          "url": "/og/pages/docs--react-native--theming.webp?v=5566b20afa84",
+          "version": "5566b20afa84",
           "width": 1200
         }
       ],
@@ -11052,21 +11052,21 @@
       "title": "Studio Media Workspace Recipe - Lumen UI"
     },
     "/docs/theme-packs": {
-      "alt": "Portable theme packs — Documentation social preview from Lumen UI",
-      "description": "Validate paired light and dark themes, then export CSS, Figma variables, and React Native, SwiftUI, or Compose configuration.",
+      "alt": "Portable Theme Packs: Export to CSS, Figma & Native — Documentation social preview from Lumen UI",
+      "description": "Validate paired light and dark themes or a Figma variable collection, preview both modes, and export CSS, Figma variables, React Native, SwiftUI, or Compose.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--theme-packs.webp",
           "primary": true,
-          "url": "/og/pages/docs--theme-packs.webp?v=8fc028af5ec9",
-          "version": "8fc028af5ec9",
+          "url": "/og/pages/docs--theme-packs.webp?v=dfc11ea03225",
+          "version": "dfc11ea03225",
           "width": 1200
         }
       ],
       "pathname": "/docs/theme-packs",
-      "title": "Portable theme packs - Lumen UI"
+      "title": "Portable Theme Packs: Export to CSS, Figma & Native - Lumen UI"
     },
     "/docs/theme-playground": {
       "alt": "Theme playground — Documentation social preview from Lumen UI",
@@ -11222,7 +11222,7 @@
       "title": "Changelog and notification recipes"
     },
     "/docs/web/consumer-workflows": {
-      "alt": "Consumer workflows — Documentation social preview from Lumen UI",
+      "alt": "Consumer Workflow Recipes for Forms and Records — Documentation social preview from Lumen UI",
       "description": "Compose editable forms, exact amount inputs, responsive record actions and activity feeds using public Lumen components.",
       "images": [
         {
@@ -11230,13 +11230,13 @@
           "height": 630,
           "output": "docs--web--consumer-workflows.webp",
           "primary": true,
-          "url": "/og/pages/docs--web--consumer-workflows.webp?v=e13ec94cf2ca",
-          "version": "e13ec94cf2ca",
+          "url": "/og/pages/docs--web--consumer-workflows.webp?v=e13f45843020",
+          "version": "e13f45843020",
           "width": 1200
         }
       ],
       "pathname": "/docs/web/consumer-workflows",
-      "title": "Consumer workflows — Lumen UI"
+      "title": "Consumer Workflow Recipes for Forms and Records - Lumen UI"
     },
     "/docs/web/data-visualization/accessibility": {
       "alt": "Accessible Charts: Labels, Data Tables, Keyboard — Documentation social preview from Lumen UI",
@@ -11273,7 +11273,7 @@
       "title": "Prepare Chart Data: Scales, Formats and Gaps - Lumen UI"
     },
     "/docs/web/data-visualization/gallery": {
-      "alt": "Interactive chart gallery — Documentation social preview from Lumen UI",
+      "alt": "Interactive Chart Gallery for Astro and React — Documentation social preview from Lumen UI",
       "description": "Explore the same dataset in Astro, React, and Web Components with interactive charts, accessible legends, and exact source data.",
       "images": [
         {
@@ -11281,16 +11281,16 @@
           "height": 630,
           "output": "docs--web--data-visualization--gallery.webp",
           "primary": true,
-          "url": "/og/pages/docs--web--data-visualization--gallery.webp?v=39858a3f23c5",
-          "version": "39858a3f23c5",
+          "url": "/og/pages/docs--web--data-visualization--gallery.webp?v=13dcd6905c84",
+          "version": "13dcd6905c84",
           "width": 1200
         }
       ],
       "pathname": "/docs/web/data-visualization/gallery",
-      "title": "Interactive chart gallery — Lumen UI"
+      "title": "Interactive Chart Gallery for Astro and React - Lumen UI"
     },
     "/docs/web/data-visualization": {
-      "alt": "Chart guides & data visualization — Documentation social preview from Lumen UI",
+      "alt": "Accessible Chart Guides & Data Visualization — Documentation social preview from Lumen UI",
       "description": "Choose from 16 accessible chart types. Explore visual examples, copy Astro, React, and Web Component code, and learn each chart's data contract.",
       "images": [
         {
@@ -11298,13 +11298,13 @@
           "height": 630,
           "output": "docs--web--data-visualization.webp",
           "primary": true,
-          "url": "/og/pages/docs--web--data-visualization.webp?v=ac35c3f2a4e6",
-          "version": "ac35c3f2a4e6",
+          "url": "/og/pages/docs--web--data-visualization.webp?v=6187ba46e5ed",
+          "version": "6187ba46e5ed",
           "width": 1200
         }
       ],
       "pathname": "/docs/web/data-visualization",
-      "title": "Chart guides & data visualization — Lumen UI"
+      "title": "Accessible Chart Guides & Data Visualization - Lumen UI"
     },
     "/docs/web/data-visualization/native": {
       "alt": "Native Charts for SwiftUI, Compose and React Native — Documentation social preview from Lumen UI",
@@ -11341,7 +11341,7 @@
       "title": "Chart Setup for Astro, React and Web Components - Lumen UI"
     },
     "/docs/web": {
-      "alt": "Web documentation — Documentation social preview from Lumen UI",
+      "alt": "Web UI Library Setup: Astro, React & Web Components — Documentation social preview from Lumen UI",
       "description": "Install Lumen UI for Astro, React, or Web Components, choose a style setup, apply light, dark, and Paper themes, and mount the Astro enhancement runtime.",
       "images": [
         {
@@ -11349,13 +11349,13 @@
           "height": 630,
           "output": "docs--web.webp",
           "primary": true,
-          "url": "/og/pages/docs--web.webp?v=55f2d258a26e",
-          "version": "55f2d258a26e",
+          "url": "/og/pages/docs--web.webp?v=166ec15cdff8",
+          "version": "166ec15cdff8",
           "width": 1200
         }
       ],
       "pathname": "/docs/web",
-      "title": "Web documentation - Lumen UI"
+      "title": "Web UI Library Setup: Astro, React & Web Components - Lumen UI"
     },
     "/docs/web/playground": {
       "alt": "Web playground — Documentation social preview from Lumen UI",
@@ -11443,7 +11443,7 @@
       "title": "Product Workbench Recipes for React - Lumen UI"
     },
     "/docs/web/world-map/destinations": {
-      "alt": "WorldMap destination examples — Documentation social preview from Lumen UI",
+      "alt": "Interactive World Map Destination Examples — Documentation social preview from Lumen UI",
       "description": "Copy regional WorldMap examples for Astro, React, and Web Components, and customize country highlights, labels, and colors.",
       "images": [
         {
@@ -11451,16 +11451,16 @@
           "height": 630,
           "output": "docs--web--world-map--destinations.webp",
           "primary": true,
-          "url": "/og/pages/docs--web--world-map--destinations.webp?v=5febc6efabac",
-          "version": "5febc6efabac",
+          "url": "/og/pages/docs--web--world-map--destinations.webp?v=de411f4c5134",
+          "version": "de411f4c5134",
           "width": 1200
         }
       ],
       "pathname": "/docs/web/world-map/destinations",
-      "title": "WorldMap destination examples — Lumen UI"
+      "title": "Interactive World Map Destination Examples - Lumen UI"
     },
     "/docs/web/world-map": {
-      "alt": "WorldMap guide — Documentation social preview from Lumen UI",
+      "alt": "Interactive World Map Component Guide — Documentation social preview from Lumen UI",
       "description": "Build reusable destination and coverage maps with country highlights, cursor-centered zoom, drag panning, and regional views.",
       "images": [
         {
@@ -11468,30 +11468,30 @@
           "height": 630,
           "output": "docs--web--world-map.webp",
           "primary": true,
-          "url": "/og/pages/docs--web--world-map.webp?v=a98242d33673",
-          "version": "a98242d33673",
+          "url": "/og/pages/docs--web--world-map.webp?v=3ab44ee7520e",
+          "version": "3ab44ee7520e",
           "width": 1200
         }
       ],
       "pathname": "/docs/web/world-map",
-      "title": "WorldMap guide — Lumen UI"
+      "title": "Interactive World Map Component Guide - Lumen UI"
     },
     "/docs/whats-new": {
-      "alt": "What's new in Lumen 6 — Documentation social preview from Lumen UI",
-      "description": "Explore Lumen 6: new components, the updated default and Classic theme, responsive dialogs, product workflows, Dioxus, native improvements, and migration guidance.",
+      "alt": "What's New in Lumen 6 — Documentation social preview from Lumen UI",
+      "description": "Explore Lumen 6: new components, the updated default and Classic themes, responsive dialogs, product workflows, Dioxus, native improvements, and upgrade steps.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--whats-new.webp",
           "primary": true,
-          "url": "/og/pages/docs--whats-new.webp?v=a629a8da8374",
-          "version": "a629a8da8374",
+          "url": "/og/pages/docs--whats-new.webp?v=88d75ed18ff5",
+          "version": "88d75ed18ff5",
           "width": 1200
         }
       ],
       "pathname": "/docs/whats-new",
-      "title": "What's new in Lumen 6 - Lumen UI"
+      "title": "What's New in Lumen 6 - Lumen UI"
     },
     "/guides/build-an-astro-starter": {
       "alt": "Build with the free Lumen Astro starter — Product guides social preview from Lumen UI",
@@ -11502,13 +11502,13 @@
           "height": 630,
           "output": "guides--build-an-astro-starter.webp",
           "primary": true,
-          "url": "/og/pages/guides--build-an-astro-starter.webp?v=28f196da26cc",
-          "version": "28f196da26cc",
+          "url": "/og/pages/guides--build-an-astro-starter.webp?v=073802013b87",
+          "version": "073802013b87",
           "width": 1200
         }
       ],
       "pathname": "/guides/build-an-astro-starter",
-      "title": "Build with the free Lumen Astro starter — Lumen UI"
+      "title": "Build with the free Lumen Astro starter - Lumen UI"
     },
     "/guides/build-an-editorial-article": {
       "alt": "Build an editorial article — Product guides social preview from Lumen UI",
@@ -11519,13 +11519,13 @@
           "height": 630,
           "output": "guides--build-an-editorial-article.webp",
           "primary": true,
-          "url": "/og/pages/guides--build-an-editorial-article.webp?v=5f5b59e30840",
-          "version": "5f5b59e30840",
+          "url": "/og/pages/guides--build-an-editorial-article.webp?v=fd62295e029a",
+          "version": "fd62295e029a",
           "width": 1200
         }
       ],
       "pathname": "/guides/build-an-editorial-article",
-      "title": "Build an editorial article — Lumen UI"
+      "title": "Build an editorial article - Lumen UI"
     },
     "/guides/build-ui-with-ai": {
       "alt": "Build accessible UI with AI in Astro and React — Product guides social preview from Lumen UI",
@@ -11536,13 +11536,13 @@
           "height": 630,
           "output": "guides--build-ui-with-ai.webp",
           "primary": true,
-          "url": "/og/pages/guides--build-ui-with-ai.webp?v=85a57c1fed59",
-          "version": "85a57c1fed59",
+          "url": "/og/pages/guides--build-ui-with-ai.webp?v=db563398c94f",
+          "version": "db563398c94f",
           "width": 1200
         }
       ],
       "pathname": "/guides/build-ui-with-ai",
-      "title": "Build accessible UI with AI in Astro and React — Lumen UI"
+      "title": "Build accessible UI with AI in Astro and React - Lumen UI"
     },
     "/guides": {
       "alt": "Astro & React UI Tutorials — Product guides social preview from Lumen UI",
@@ -11553,13 +11553,13 @@
           "height": 630,
           "output": "guides.webp",
           "primary": true,
-          "url": "/og/pages/guides.webp?v=a5d47aa0f358",
-          "version": "a5d47aa0f358",
+          "url": "/og/pages/guides.webp?v=cea91a0e9419",
+          "version": "cea91a0e9419",
           "width": 1200
         }
       ],
       "pathname": "/guides",
-      "title": "Astro & React UI Tutorials — Lumen UI"
+      "title": "Astro & React UI Tutorials - Lumen UI"
     },
     "/guides/measure-ai-ui-token-usage": {
       "alt": "Measure AI token usage when building UI — Product guides social preview from Lumen UI",
@@ -11570,13 +11570,13 @@
           "height": 630,
           "output": "guides--measure-ai-ui-token-usage.webp",
           "primary": true,
-          "url": "/og/pages/guides--measure-ai-ui-token-usage.webp?v=9f05d8697500",
-          "version": "9f05d8697500",
+          "url": "/og/pages/guides--measure-ai-ui-token-usage.webp?v=e38638493835",
+          "version": "e38638493835",
           "width": 1200
         }
       ],
       "pathname": "/guides/measure-ai-ui-token-usage",
-      "title": "Measure AI token usage when building UI — Lumen UI"
+      "title": "Measure AI token usage when building UI - Lumen UI"
     },
     "/guides/readable-markdown-tables": {
       "alt": "Make Markdown tables readable — Product guides social preview from Lumen UI",
@@ -11597,37 +11597,37 @@
     },
     "/guides/ship-a-settings-screen": {
       "alt": "Ship an accessible settings screen — Product guides social preview from Lumen UI",
-      "description": "Evaluate Lumen with a production-shaped account surface that includes forms, states, theming, and accessibility checks.",
+      "description": "Build an accessible settings screen in Astro, React, or Web Components with labeled fields, switches, validation, save feedback, and keyboard checks.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "guides--ship-a-settings-screen.webp",
           "primary": true,
-          "url": "/og/pages/guides--ship-a-settings-screen.webp?v=b8d4e51e8800",
-          "version": "b8d4e51e8800",
+          "url": "/og/pages/guides--ship-a-settings-screen.webp?v=80251df7bc11",
+          "version": "80251df7bc11",
           "width": 1200
         }
       ],
       "pathname": "/guides/ship-a-settings-screen",
-      "title": "Ship an accessible settings screen — Lumen UI"
+      "title": "Ship an accessible settings screen - Lumen UI"
     },
     "/": {
       "alt": "A shared language. Every interface. — Lumen UI social preview from Lumen UI",
-      "description": "Build with AI using 235 accessible primitives, agent skills, and focused MCP context. One UI library for web and native apps.",
+      "description": "Build with AI using 235 accessible primitives, agent skills, and focused MCP context. One UI library for Astro, React, SwiftUI, Compose, and React Native.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "index.webp",
           "primary": true,
-          "url": "/og/pages/index.webp?v=dcc519957134",
-          "version": "dcc519957134",
+          "url": "/og/pages/index.webp?v=0593c8a581c9",
+          "version": "0593c8a581c9",
           "width": 1200
         }
       ],
       "pathname": "/",
-      "title": "Lumen UI — Accessible Components for AI Coding Agents"
+      "title": "Lumen UI - Accessible Components for AI Coding Agents"
     },
     "/privacy": {
       "alt": "Privacy Policy: Website, Apps and MCP Server — Community & resources social preview from Lumen UI",
@@ -11818,20 +11818,20 @@
     },
     "/templates": {
       "alt": "Free Astro Templates & App UI Recipes — Templates social preview from Lumen UI",
-      "description": "Free Astro templates for landing pages, ecommerce, dashboards, and portfolios with eleven Lumen themes. Explore the starter and framework-specific product recipes.",
+      "description": "Free Astro templates for landing pages, ecommerce, dashboards, and portfolios in eleven Lumen themes, plus product recipes for Astro, React, and Web Components.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "templates.webp",
           "primary": true,
-          "url": "/og/pages/templates.webp?v=71f6eeb27e70",
-          "version": "71f6eeb27e70",
+          "url": "/og/pages/templates.webp?v=0435c766f63f",
+          "version": "0435c766f63f",
           "width": 1200
         }
       ],
       "pathname": "/templates",
-      "title": "Free Astro Templates & App UI Recipes — Lumen UI"
+      "title": "Free Astro Templates & App UI Recipes - Lumen UI"
     },
     "/templates/project-workspace": {
       "alt": "Project Management Workspace Template — Templates social preview from Lumen UI",
