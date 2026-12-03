@@ -1,0 +1,10 @@
+.native-build/
+# Signing and local SDK configuration belong only in disposable snapshots.
+harmony/build-profile.json5
+.hvigor/
+oh_modules/
+oh-package-lock.json5
+local.properties
+*.p12
+*.p7b
+*.cer

@@ -2,6 +2,7 @@ import { mkdir, readdir, readFile, rm, unlink, writeFile } from 'node:fs/promise
 import { dirname, join, relative, resolve } from 'node:path'
 
 import { normalizeCoreSvgPathData } from './core-svg-path.mjs'
+import { formatGenerated } from './format-generated.mjs'
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
 const catalogPath = join(repositoryRoot, 'icons/lumen.icons.json')
@@ -17,11 +18,13 @@ const swiftAssetsPath = join(repositoryRoot, 'packages/swift/Sources/LumenUI/Res
 const composePath = join(repositoryRoot, 'packages/compose/src/main/kotlin/com/santi020k/lumen/Icons.generated.kt')
 
 const composeDrawablesPath = join(repositoryRoot, 'packages/compose/src/main/res/drawable')
+const arkUIIconsPath = join(repositoryRoot, 'packages/arkui/src/main/ets/icons')
 
 const packageNoticePaths = [
   join(repositoryRoot, 'packages/react-native/THIRD_PARTY_NOTICES.md'),
   join(repositoryRoot, 'packages/swift/THIRD_PARTY_NOTICES.md'),
   join(repositoryRoot, 'packages/compose/THIRD_PARTY_NOTICES.md'),
+  join(repositoryRoot, 'packages/arkui/THIRD_PARTY_NOTICES.md'),
   join(repositoryRoot, 'packages/compose/src/main/resources/META-INF/THIRD_PARTY_NOTICES.md')
 ]
 
@@ -433,6 +436,121 @@ const javaStringHash = value => {
 
 const composeLookupChunkCount = 16
 
+const generateArkUI = icons => {
+  const chunks = Array.from({ length: 16 }, () => [])
+
+  for (const icon of icons) chunks[javaStringHash(icon.publicName) % chunks.length].push(icon)
+
+  const renderVector = icon => {
+    const viewport = iconViewport(icon)
+    const paths = icon.node.map(node => {
+      const filled = icon.style === 'fill' || node[1].fill === 'currentColor'
+
+      return `new LumenIconPath(${JSON.stringify(vectorPathData(node))}, ${filled}, ${icon.style === 'stroke' ? 2 : 0})`
+    })
+
+    return `new LumenIconVector(${viewport.dimension}, ${viewport.minX}, ${viewport.minY}, [${paths.join(', ')}])`
+  }
+
+  const fallback = icons.find(icon => icon.publicName === 'circle-question-mark')
+
+  if (!fallback) throw new Error('The ArkUI icon fallback must exist in the canonical catalog.')
+
+  const files = new Map()
+  const add = (name, source) => {
+    const path = join(arkUIIconsPath, name)
+
+    files.set(path, formatGenerated(path, `${generatedHeader}\n\n${source}`))
+  }
+
+  chunks.forEach((chunk, index) => {
+    add(
+      `IconVectors${index}.generated.ts`,
+      `import { LumenIconPath, LumenIconVector } from './IconData.generated'
+import { LumenIconName } from './IconNames.generated'
+
+export const lumenIconVector${index} = (name: string): LumenIconVector | undefined => {
+  switch (name) {
+${chunk.map(icon => `    case LumenIconName.${toPascalCase(icon.publicName)}: return ${renderVector(icon)}`).join('\n')}
+    default: return undefined
+  }
+}
+`
+    )
+  })
+
+  add(
+    'IconNames.generated.ts',
+    `export enum LumenIconName {
+${icons.map(icon => `  ${toPascalCase(icon.publicName)} = ${JSON.stringify(icon.publicName)}`).join(',\n')}
+}
+`
+  )
+
+  add(
+    'IconData.generated.ts',
+    `/** Canonical path geometry; fill and stroke are independent for filled Lucide details. */
+export class LumenIconPath {
+  readonly commands: string
+  readonly filled: boolean
+  readonly strokeWidth: number
+
+  constructor(commands: string, filled: boolean, strokeWidth: number) {
+    this.commands = commands
+    this.filled = filled
+    this.strokeWidth = strokeWidth
+  }
+}
+
+/** Square source viewport, centered without distorting non-square brand artwork. */
+export class LumenIconVector {
+  readonly dimension: number
+  readonly minX: number
+  readonly minY: number
+  readonly paths: LumenIconPath[]
+
+  constructor(dimension: number, minX: number, minY: number, paths: LumenIconPath[]) {
+    this.dimension = dimension
+    this.minX = minX
+    this.minY = minY
+    this.paths = paths
+  }
+}
+`
+  )
+
+  add(
+    'Icons.generated.ts',
+    `import { LumenIconPath, LumenIconVector } from './IconData.generated'
+${chunks.map((_, index) => `import { lumenIconVector${index} } from './IconVectors${index}.generated'`).join('\n')}
+
+export { LumenIconPath, LumenIconVector } from './IconData.generated'
+export { LumenIconName } from './IconNames.generated'
+
+// Small dispatch modules keep generated source and ArkTS bytecode methods bounded.
+export const lumenIconVector = (name: string): LumenIconVector => {
+  if (name.length > ${Math.max(...icons.map(icon => icon.publicName.length))}) return ${renderVector(fallback)}
+
+  let hash = 0
+
+  for (let index = 0; index < name.length; index += 1) {
+    hash = (Math.imul(31, hash) + name.charCodeAt(index)) | 0
+  }
+
+  let vector: LumenIconVector | undefined
+
+  switch ((hash & 0x7fff_ffff) % ${chunks.length}) {
+${chunks.map((_, index) => `    case ${index}: vector = lumenIconVector${index}(name); break`).join('\n')}
+  }
+
+  return vector ?? ${renderVector(fallback)}
+}
+`
+  )
+
+  return files
+}
+
 const generateCompose = icons => {
   const entries = icons
     .map(icon => {
@@ -633,6 +751,7 @@ const expectedFiles = async notices => {
     [nativeIconDictionaryPath, generateNativeIconDictionary(icons)],
     [swiftPath, generateSwift(icons)],
     [composePath, generateCompose(icons)],
+    ...generateArkUI(icons),
     [join(swiftAssetsPath, 'Contents.json'), assetCatalogContents],
     ...packageNoticePaths.map(path => [path, notices])
   ])
@@ -697,6 +816,7 @@ const checkGeneratedFiles = async files => {
   const generatedFiles = [
     ...(await listFiles(reactNativeGraphicsPath)),
     ...(await listFiles(swiftAssetsPath)),
+    ...(await listFiles(arkUIIconsPath)),
     ...(await listFiles(composeDrawablesPath)).filter(path => /lumen_icon_[^/]+\.xml$/.test(path))
   ]
 
@@ -713,6 +833,8 @@ const writeGeneratedFiles = async files => {
   await rm(reactNativeGraphicsPath, { force: true, recursive: true })
 
   await rm(swiftAssetsPath, { force: true, recursive: true })
+
+  await rm(arkUIIconsPath, { force: true, recursive: true })
 
   for (const path of await listFiles(composeDrawablesPath)) {
     if (/lumen_icon_[^/]+\.xml$/.test(path)) await unlink(path)

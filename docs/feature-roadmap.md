@@ -120,7 +120,8 @@ for captured browser/native evidence and its limits.
   captures for tone/hierarchy, light/dark, disabled/loading, and enlarged text from before the
   new default palette/font. Refresh that matrix against the new foundation. React Native's
   current source compiles, but the available Expo Go host remains blocked at its opening prompt;
-  ArkUI has no DevEco/hdc host. Complete those captures on accessible hosts, and verify icon-only
+  ArkUI has an SDK 24 compile probe and a repository consumer harness, but no phone runtime
+  evidence. Complete those captures on accessible hosts, and verify icon-only
   labels with platform assistive technology. Screenshot inspection is not screen-reader acceptance.
 - **P2: Broaden native visual themes.** The initial native tone matrix uses Lumen's light/dark
   palette. Extend it to Paper, Voltage, Signal, Studio and consumer overrides before claiming visual
@@ -163,6 +164,22 @@ Elements Stat attribute rendering are covered by the [v6 dashboard additions](re
     `AnimatedNumber` rolls again when a theme font changes its reel height.
   - Docs: `apps/docs/src/pages/blog/[slug].astro` puts `Pill`s straight inside `TagGroup`
     (`role="list"`) without list items.
+
+### ArkUI graduation
+
+The eighteen-component ArkUI pilot now includes the shared icon catalog, labeled icon actions,
+selection contrast fixes, and a [native consumer harness](../apps/playground-arkui/README.md).
+Keep its pilot maturity until the [HarmonyOS graduation requirements](harmonyos.md#native-arkui-adapter-pilot)
+are met:
+
+- **P1: Verify the final revision natively.** Build the HAR and consuming HAP, then record
+  phone rendering, interaction, screen-reader, font-scale, and light/dark evidence. The historical
+  SDK 24 probe covers an earlier sixteen-component revision only.
+- **P1: Establish supported delivery.** Configure an authorized ohpm publisher and a GitHub
+  release workflow with exact-revision native evidence and artifact verification before publication.
+- **P2: Finish the declared catalog and typography.** Icon and IconButton now have source coverage;
+  Tour, Mentions, the remaining shared components, and canonical font registration remain incomplete. The native registry's
+  graduated-adapter contract requires all non-wearable shared components, not just universal ones.
 
 ### Docs site content
 

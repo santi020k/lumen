@@ -7,7 +7,8 @@ import {
   LumenSelectionMetrics,
   lumenRadioGroupName,
   lumenRadioShouldSelect,
-  lumenSelectionMetrics
+  lumenSelectionMetrics,
+  lumenSelectionPalette
 } from './Selection'
 import { LumenControlSize, lumenDisabledOpacity } from './Styles'
 
@@ -57,9 +58,9 @@ export struct LumenRadioGroup {
               Radio({ value: option.value, group: this.resolvedGroupName() })
                 .checked(this.value === option.value)
                 .radioStyle({
-                  checkedBackgroundColor: this.lumenTheme.colors.brandSolid,
-                  uncheckedBorderColor: this.lumenTheme.colors.line,
-                  indicatorColor: this.lumenTheme.colors.onBrand
+                  checkedBackgroundColor: lumenSelectionPalette(this.lumenTheme.colors).selectedBackground,
+                  uncheckedBorderColor: lumenSelectionPalette(this.lumenTheme.colors).unselectedBorder,
+                  indicatorColor: lumenSelectionPalette(this.lumenTheme.colors).selectedForeground
                 })
                 .width(this.metrics().width)
                 .height(this.metrics().height)

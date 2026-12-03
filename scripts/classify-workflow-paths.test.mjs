@@ -382,7 +382,10 @@ test('ArkUI pilot changes run native contracts without Apple or Android jobs', (
     'packages/arkui/Index.ets',
     'packages/arkui/src/main/ets/components/LumenButton.ets',
     'packages/arkui/src/main/ets/tokens/Tokens.generated.ts',
-    'packages/arkui/tests/styles.test.ts'
+    'packages/arkui/tests/styles.test.ts',
+    'apps/playground-arkui/harmony/entry/src/main/ets/pages/Index.ets',
+    'apps/playground-arkui/scripts/build-native.mjs',
+    'apps/playground-arkui/scripts/prepare-native.test.mjs'
   ]) {
     const classification = classifyCiPaths([path])
 

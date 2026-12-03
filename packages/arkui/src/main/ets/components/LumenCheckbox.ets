@@ -1,6 +1,12 @@
 import { LumenThemeValues, lumenThemeValues } from '../theme/ThemeValues'
 import { LumenSpacing, LumenTypography } from '../tokens/Tokens.generated'
-import { LumenSelectionKind, LumenSelectionMetrics, lumenSelectionMetrics, lumenSelectionShouldNotify } from './Selection'
+import {
+  LumenSelectionKind,
+  LumenSelectionMetrics,
+  lumenSelectionMetrics,
+  lumenSelectionPalette,
+  lumenSelectionShouldNotify
+} from './Selection'
 import { LumenControlSize, lumenDisabledOpacity } from './Styles'
 
 @Component
@@ -23,9 +29,9 @@ export struct LumenCheckbox {
       Row() {
         Checkbox()
         .select(this.checked)
-        .unselectedColor(this.lumenTheme.colors.line)
-        .mark({ strokeColor: this.lumenTheme.colors.onBrand })
-        .selectedColor(this.lumenTheme.colors.brandSolid)
+        .unselectedColor(lumenSelectionPalette(this.lumenTheme.colors).unselectedBorder)
+        .mark({ strokeColor: lumenSelectionPalette(this.lumenTheme.colors).selectedForeground })
+        .selectedColor(lumenSelectionPalette(this.lumenTheme.colors).selectedBackground)
         .width(this.metrics().width)
         .height(this.metrics().height)
         .margin(0)

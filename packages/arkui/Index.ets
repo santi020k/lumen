@@ -1,4 +1,16 @@
 export { LumenAlert } from './src/main/ets/components/LumenAlert'
+export { LumenIcon } from './src/main/ets/components/LumenIcon'
+export { LumenIconButton } from './src/main/ets/components/LumenIconButton'
+export { LumenIconName, LumenIconPath, LumenIconVector, lumenIconVector } from './src/main/ets/icons/Icons.generated'
+export {
+  LumenIconButtonMetrics,
+  lumenIconAccessibilityLevel,
+  lumenIconButtonCanPress,
+  lumenIconButtonLoadingLabel,
+  lumenIconButtonMetrics,
+  lumenIconColor,
+  lumenIconSize
+} from './src/main/ets/components/Icon'
 export { LumenAlertPalette, LumenAlertVariant, lumenAlertPalette } from './src/main/ets/components/Alert'
 export { LumenCheckbox } from './src/main/ets/components/LumenCheckbox'
 export { LumenRadioGroup } from './src/main/ets/components/LumenRadioGroup'

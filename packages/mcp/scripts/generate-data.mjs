@@ -1231,7 +1231,7 @@ const nativePlatformConfigs = {
     install: () =>
       'Pilot, not published to ohpm. From a checkout of https://github.com/santi020k/lumen, add "@santi020k/lumen-arkui": "file:../path/to/lumen/packages/arkui" to the dependencies in the consuming module\'s oh-package.json5, then run ohpm install. Requires HarmonyOS NEXT 5.0 (API 12).',
     setup:
-      'Render one LumenTheme at the application root; it publishes the palette to every Lumen component in the application. Pilot: the ArkUI sources have not been compiled with DevEco Studio or run on a device, and the API can change in any release.'
+      'Render one LumenTheme inside a built-in application root container; it publishes the palette application-wide. Pilot: an earlier sixteen-component revision compiled with SDK 24, but current-source compilation and device rendering, interaction, and accessibility still require verification. Use apps/playground-arkui for the native consumer build. The API can change in any release.'
   },
   'react-native': {
     adapter: 'reactNative',

@@ -429,9 +429,10 @@ describe('Lumen MCP protocol server', () => {
       ])
 
       expect(list.isError).toBe(false)
-      expect(resultStructuredContent(list)).toMatchObject({ count: 16 })
+      expect(resultStructuredContent(list)).toMatchObject({ count: 18 })
       expect(resultText(list)).toContain('Text field (text-field)')
       expect(resultText(list)).toContain('Radio group (radio-group)')
+      expect(resultText(list)).toContain('Icon button (icon-button)')
       expect(resultText(list)).not.toContain('Tabs')
 
       expect(button.isError).toBe(false)
@@ -450,10 +451,10 @@ describe('Lumen MCP protocol server', () => {
 
       expect(diagnostics.isError).toBe(false)
       expect(resultStructuredContent(diagnostics)).toMatchObject({
-        nativeCoverage: { harmonyos: 16 },
+        nativeCoverage: { harmonyos: 18 },
         status: 'healthy'
       })
-      expect(resultText(diagnostics)).toContain('ArkUI (pilot): 16')
+      expect(resultText(diagnostics)).toContain('ArkUI (pilot): 18')
     })
   })
 

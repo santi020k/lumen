@@ -65,7 +65,8 @@
       "symbols": {
         "reactNative": "LumenIcon",
         "swiftUI": "LumenIcon",
-        "compose": "LumenIcon"
+        "compose": "LumenIcon",
+        "arkUI": "LumenIcon"
       }
     },
     {
@@ -76,7 +77,8 @@
       "symbols": {
         "reactNative": "LumenIconButton",
         "swiftUI": "LumenIconButton",
-        "compose": "LumenIconButton"
+        "compose": "LumenIconButton",
+        "arkUI": "LumenIconButton"
       }
     },
     {

@@ -6,9 +6,13 @@ import {
   lumenRadioGroupName,
   lumenRadioShouldSelect,
   lumenSelectionMetrics,
+  lumenSelectionPalette,
   lumenSelectionShouldNotify
 } from '../src/main/ets/components/Selection'
 import { LumenControlSize } from '../src/main/ets/components/Styles'
+import { LumenColors } from '../src/main/ets/tokens/Tokens.generated'
+
+import { contrastRatio } from './color-contrast'
 
 describe('selection control layout', () => {
   it.each([LumenControlSize.Sm, LumenControlSize.Md, LumenControlSize.Lg])(
@@ -92,5 +96,34 @@ describe('radio group naming', () => {
     expect(lumenRadioGroupName('  density  ', secondFallback)).toBe('density')
     expect(lumenRadioGroupName('', '')).toBe('lumen-radio-group')
     expect(lumenRadioGroupName(' ', '\t')).toBe('lumen-radio-group')
+  })
+})
+
+describe('selection control contrast', () => {
+  it.each([
+    { scheme: 'light', colors: LumenColors.light },
+    { scheme: 'dark', colors: LumenColors.dark }
+  ])('keeps control boundaries and state marks visible in $scheme mode', ({ colors }) => {
+    const palette = lumenSelectionPalette(colors)
+
+    for (const background of [colors.canvas, colors.surface, colors.surfaceMuted, colors.surfaceStrong]) {
+      expect(contrastRatio(palette.unselectedBorder, background)).toBeGreaterThanOrEqual(3)
+      expect(contrastRatio(palette.unselectedBackground, background)).toBeGreaterThanOrEqual(3)
+      expect(contrastRatio(palette.selectedBackground, background)).toBeGreaterThanOrEqual(3)
+    }
+
+    expect(contrastRatio(palette.selectedForeground, palette.selectedBackground)).toBeGreaterThanOrEqual(3)
+    expect(contrastRatio(palette.selectedForeground, palette.unselectedBackground)).toBeGreaterThanOrEqual(3)
+  })
+
+  it('respects replacement palette tokens', () => {
+    const custom = { ...LumenColors.light, inkMuted: '#555555', brandSolid: '#000000', onBrand: '#EEEEEE' }
+
+    expect(lumenSelectionPalette(custom)).toEqual({
+      selectedBackground: custom.brandSolid,
+      selectedForeground: custom.onBrand,
+      unselectedBackground: custom.inkMuted,
+      unselectedBorder: custom.inkMuted
+    })
   })
 })

@@ -30,7 +30,7 @@
 [Components](#components) · [Maintainer checks](#maintainer-checks)
 
 This HarmonyOS library is the pilot of Lumen's native ArkTS and ArkUI adapter. It carries the
-foundations generated from Lumen's canonical design tokens and sixteen primitives that follow the same
+foundations generated from Lumen's canonical design tokens and eighteen primitives that follow the same
 semantic roles as the React Native, SwiftUI, and Jetpack Compose adapters.
 
 ## Action hierarchy and semantic tone
@@ -59,15 +59,17 @@ The TypeScript palette resolver covers this contract; `.ets` rendering still req
 **Pilot, not published.** The package isn't on ohpm, has no stability guarantee, and its API can
 change in any release.
 
-| Part                                              | State                                                                                                                           |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Tokens, theme values, and style resolvers (`.ts`) | Covered by unit tests in `tests/`                                                                                               |
-| ArkUI components (`.ets`)                         | All sixteen pilot components compiled into an unsigned SDK 24 consuming app; device rendering and interaction remain unverified |
+| Part                                              | State                                                                                                                                                  |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Tokens, theme values, and style resolvers (`.ts`) | Covered by unit tests in `tests/`                                                                                                                      |
+| ArkUI components (`.ets`)                         | An earlier sixteen-component revision compiled with SDK 24; the current eighteen-component revision needs a fresh native build and device verification |
 
 The December 3, 2026 [SDK 24 compatibility probe](../../docs/harmonyos.md#sdk-24-compatibility-probe)
 compiled the HAR and all sixteen components with no ArkTS diagnostics in the consuming app.
 This establishes compilation, not a device or accessibility pass. Everything a component decides,
 such as colors, sizes, and error state, lives in the tested `.ts` resolvers.
+The [native ArkUI playground](../../apps/playground-arkui/README.md) provides the repository
+consumer and build commands for new verification. It is separate from the React Native Harmony host.
 For a HarmonyOS application that needs the complete Lumen catalog today, use the
 [React Native preview](../../docs/harmonyos.md).
 
@@ -159,24 +161,26 @@ Token groups are exported for custom components: `LumenColors`, `LumenSpacing`, 
 
 ## Components
 
-| Component         | Contract                                                                                           |
-| ----------------- | -------------------------------------------------------------------------------------------------- |
-| `LumenTheme`      | Light and dark semantic foundations; follows the system color mode                                 |
-| `LumenText`       | Body, caption, label, and title roles with semantic tones                                          |
-| `LumenSurface`    | Canvas, surface, muted, and strong backgrounds with token padding and radius                       |
-| `LumenButton`     | Primary, secondary, quiet, success, and danger intents in three sizes; loading and disabled states |
-| `LumenTextField`  | Labeled single-line entry with error and disabled states                                           |
-| `LumenTextarea`   | Labeled multiline entry with line-clamped minimum height, supporting copy, and error state         |
-| `LumenCard`       | Neutral or semantic bordered container; `onPress` renders a native button                          |
-| `LumenAlert`      | Non-live bordered feedback container in default, destructive, success, and warning variants        |
-| `LumenBadge`      | Noninteractive status text; neutral, accent, danger, success, and warning tones                    |
-| `LumenDivider`    | One-vp horizontal semantic separator; decorative for screen readers                                |
-| `LumenSkeleton`   | Static text, rectangle, and circle placeholders; decorative unless labeled                         |
-| `LumenSpinner`    | Native indeterminate activity; brand tint by default, named unless decorative                      |
-| `LumenProgress`   | Native determinate progress bar with a named range and a configurable maximum                      |
-| `LumenCheckbox`   | Native Boolean selection with label, supporting description, and disabled state                    |
-| `LumenRadioGroup` | Named native single selection from labeled options with descriptions and disabled states           |
-| `LumenToggle`     | Native on/off switch with label, supporting description, and disabled state                        |
+| Component         | Contract                                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `LumenTheme`      | Light and dark semantic foundations; follows the system color mode                                                  |
+| `LumenText`       | Body, caption, label, and title roles with semantic tones                                                           |
+| `LumenIcon`       | Complete shared interface and brand artwork, semantic tint, optional accessible label and native image escape hatch |
+| `LumenIconButton` | Named native icon action with button intents, tones, loading and disabled states, and a minimum 44-vp target        |
+| `LumenSurface`    | Canvas, surface, muted, and strong backgrounds with token padding and radius                                        |
+| `LumenButton`     | Primary, secondary, quiet, success, and danger intents in three sizes; loading and disabled states                  |
+| `LumenTextField`  | Labeled single-line entry with error and disabled states                                                            |
+| `LumenTextarea`   | Labeled multiline entry with line-clamped minimum height, supporting copy, and error state                          |
+| `LumenCard`       | Neutral or semantic bordered container; `onPress` renders a native button                                           |
+| `LumenAlert`      | Non-live bordered feedback container in default, destructive, success, and warning variants                         |
+| `LumenBadge`      | Noninteractive status text; neutral, accent, danger, success, and warning tones                                     |
+| `LumenDivider`    | One-vp horizontal semantic separator; decorative for screen readers                                                 |
+| `LumenSkeleton`   | Static text, rectangle, and circle placeholders; decorative unless labeled                                          |
+| `LumenSpinner`    | Native indeterminate activity; brand tint by default, named unless decorative                                       |
+| `LumenProgress`   | Native determinate progress bar with a named range and a configurable maximum                                       |
+| `LumenCheckbox`   | Native Boolean selection with label, supporting description, and disabled state                                     |
+| `LumenRadioGroup` | Named native single selection from labeled options with descriptions and disabled states                            |
+| `LumenToggle`     | Native on/off switch with label, supporting description, and disabled state                                         |
 
 Some property names differ from the other adapters because a custom component can't redeclare
 ArkUI's universal attributes: `controlSize` instead of `size`, `inset` instead of `padding`,
@@ -185,6 +189,38 @@ ArkUI's universal attributes: `controlSize` instead of `size`, `inset` instead o
 Accessibility: `LumenTextField` exposes its label and `errorMessage` as the input's accessibility
 description, so the entered value is still read. A loading `LumenButton` exposes `loadingLabel`
 as its description and ignores activation. An interactive `LumenCard` is a native button.
+
+Warning alerts retain their semantic fill and border while using readable text. Standalone warning
+text falls back to `ink` when the warning token fails 4.5:1 contrast against an opaque hex canvas
+or surface; custom color notations remain application-owned. Checkbox and radio boundaries and
+inactive switch tracks use `inkMuted`, keeping enabled controls visible in both default schemes.
+Replacement palettes still need application-level contrast verification.
+
+### Icons and icon actions
+
+```ts
+LumenIcon({ name: LumenIconName.Search, label: 'Search', iconSize: 20 })
+LumenIcon({ name: LumenIconName.BrandGithub, label: 'GitHub' })
+LumenIconButton({
+  name: LumenIconName.Plus,
+  label: 'Add item',
+  intent: LumenButtonIntent.Primary,
+  onPress: () => this.addItem()
+})
+```
+
+Import `LumenIcon`, `LumenIconButton`, and `LumenIconName` from the package root. Catalog artwork
+is generated from the same canonical Lucide and namespaced brand packs as the other adapters.
+Icons use native vector paths with semantic `tone` or an explicit `tint`; a `source` resource
+provides an application-owned image with its own colors. `iconSize` defaults to 20 vp and invalid
+dimensions fall back to that size. A blank icon `label` makes the artwork decorative.
+
+Icon buttons require a meaningful nonblank action `label`; blank labels disable activation.
+They use `controlSize` for 16/20/24-vp artwork and 44/44/52-vp targets. `intent`, `tone`,
+`loading`, `loadingLabel`, `isDisabled`, and `onPress` follow the text button contract.
+Loading preserves the action name, adds a progress description, and blocks repeat activation.
+The new icon components require native compilation and rendered accessibility verification;
+the historical sixteen-component probe does not cover them.
 
 ### Status and loading foundations
 

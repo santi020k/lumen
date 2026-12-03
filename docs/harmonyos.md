@@ -7,7 +7,7 @@ Lumen's React Native adapter targets HarmonyOS NEXT through
 Support is a **preview**: `@santi020k/lumen-react-native` needs React Native 0.86.2 or newer, and
 RNOH's 0.86 line is still a release candidate. The latest stable RNOH line, 0.82, is below the
 adapter's minimum peer. A native ArkTS and ArkUI adapter has started as a
-[sixteen-component pilot](#native-arkui-adapter-pilot).
+[eighteen-component pilot](#native-arkui-adapter-pilot).
 
 ## Status
 
@@ -131,24 +131,35 @@ pnpm run playground:harmony         # Metro server for debug builds
 doesn't use React Native. The pilot covers `LumenTheme`, `LumenText`, `LumenSurface`,
 `LumenButton`, `LumenTextField`, `LumenTextarea`, `LumenCard`, `LumenAlert`, `LumenBadge`,
 `LumenDivider`, `LumenSkeleton`, `LumenSpinner`, `LumenCheckbox`, `LumenRadioGroup`, `LumenToggle`,
-and `LumenProgress`, plus every foundation token group.
+`LumenProgress`, `LumenIcon`, and `LumenIconButton`, plus every foundation token group.
 
-| Layer                            | State                        | Evidence                                                                                                                                            |
-| -------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tokens                           | Generated and verified       | `pnpm run check:platform-tokens` keeps `Tokens.generated.ts` in step with `tokens/lumen.tokens.json`.                                               |
-| Theme values and style resolvers | Automated coverage           | Package `test` and `typecheck` scripts plus repository-root linting cover the `.ts` color, size, and error-state decisions.                         |
-| Registry and MCP catalog         | Automated coverage           | `pnpm run check:native-contracts` requires each pilot symbol to be an exported struct. The MCP catalog lists the pilot as the `harmonyos` platform. |
-| ArkUI components                 | Compiled; runtime unverified | The SDK 24 probe compiled all sixteen pilot components into a consuming HAP. No device or emulator run has been performed.                          |
+The [native ArkUI playground](../apps/playground-arkui/README.md) is a separate consumer of this
+library. It provides repeatable source preparation and an unsigned SDK 24 build; it does not use
+React Native or establish a device pass. The earlier compatibility probe below does not validate
+the new icon primitives or the current accessibility fixes.
+
+| Layer                            | State                               | Evidence                                                                                                                                            |
+| -------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tokens                           | Generated and verified              | `pnpm run check:platform-tokens` keeps `Tokens.generated.ts` in step with `tokens/lumen.tokens.json`.                                               |
+| Theme values and style resolvers | Automated coverage                  | Package `test` and `typecheck` scripts plus repository-root linting cover the `.ts` color, size, and error-state decisions.                         |
+| Registry and MCP catalog         | Automated coverage                  | `pnpm run check:native-contracts` requires each pilot symbol to be an exported struct. The MCP catalog lists the pilot as the `harmonyos` platform. |
+| ArkUI components                 | Current native verification pending | The historical SDK 24 probe compiled sixteen components. The current eighteen-component consumer needs a fresh build and device run.                |
 
 The package isn't published to ohpm, and its API can change. `registry/native-components.json`
 marks the adapter `"maturity": "pilot"`, which lets it cover part of the catalog. The pilot
 graduates when:
 
-1. A DevEco Studio build of the module and a device or emulator run succeed.
-2. Device rendering, interaction, and accessibility results are recorded with their tested revision.
-3. The package is published to ohpm through a GitHub release workflow.
-4. Coverage reaches the remaining universal primitives: Icon and IconButton.
-   Badge, Divider, Spinner, Checkbox, and Toggle now have pilot sources; device verification remains required.
+1. The module and repository consumer build from the final release revision with the documented SDK.
+2. Device rendering, interaction, font scaling, light/dark, and accessibility results are recorded
+   with that revision and the device/OS. Exercise enabled, disabled, loading, error, and selection
+   states, including named and decorative icons. Compilation is not runtime evidence.
+3. An authorized ohpm publisher and GitHub release workflow publish the verified HAR, followed by
+   a clean consumer install of that immutable version. No publishing identity or workflow is
+   configured yet; npm publication does not distribute the ArkUI library.
+4. The declared supported catalog and shared font registration are complete. Icon and IconButton
+   now have source implementations; the universal Tour and Mentions entries remain absent. The repository's
+   graduated-adapter contract also requires every non-wearable shared component; completing only
+   the universal tier does not satisfy it. Keep partial coverage explicitly marked as pilot.
 
 ## Graduating from preview
 

@@ -451,7 +451,7 @@ describe('native component tools', () => {
   it('lists exactly the ArkUI pilot components for harmonyos', () => {
     const result = listNativeComponents({ platform: 'harmonyos' })
 
-    expect(result.data.count).toBe(16)
+    expect(result.data.count).toBe(18)
     expect(result.data.components.map(component => component.id).sort()).toEqual([
       'alert',
       'badge',
@@ -459,6 +459,8 @@ describe('native component tools', () => {
       'card',
       'checkbox',
       'divider',
+      'icon',
+      'icon-button',
       'progress',
       'radio-group',
       'skeleton',
@@ -476,6 +478,8 @@ describe('native component tools', () => {
   it.each([
     ['Theme', 'LumenTheme'],
     ['Text', 'LumenText'],
+    ['Icon', 'LumenIcon'],
+    ['Icon button', 'LumenIconButton'],
     ['Surface', 'LumenSurface'],
     ['Button', 'LumenButton'],
     ['Text field', 'LumenTextField'],
@@ -983,7 +987,7 @@ describe('catalog freshness and diagnostics', () => {
     const result = diagnose()
 
     expect(result.data.status).toBe('healthy')
-    expect(result.data.nativeCoverage.harmonyos).toBe(16)
+    expect(result.data.nativeCoverage.harmonyos).toBe(18)
     expect(Object.keys(result.data.nativeCoverage).sort()).toEqual(['compose', 'harmonyos', 'react-native', 'swiftui'])
     expect(result.data.nativeCoverage.compose).toBe(
       data.nativeComponents.filter(component => component.implementations.compose).length
@@ -991,7 +995,7 @@ describe('catalog freshness and diagnostics', () => {
     expect(result.text).toContain(
       `Native coverage — React Native: ${result.data.nativeCoverage['react-native']}, ` +
         `SwiftUI: ${result.data.nativeCoverage.swiftui}, Compose: ${result.data.nativeCoverage.compose}, ` +
-        'ArkUI (pilot): 16'
+        'ArkUI (pilot): 18'
     )
   })
 

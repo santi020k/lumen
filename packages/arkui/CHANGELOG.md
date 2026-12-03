@@ -16,6 +16,14 @@
 
 ### Minor Changes
 
+- Add the complete generated shared icon catalog with `LumenIcon` and accessible
+  `LumenIconButton` actions. Add a dedicated native consumer harness for reproducible SDK 24
+  builds and source/artifact evidence. The adapter remains an unpublished pilot pending
+  current-revision native, device, and delivery verification.
+
+- Improve warning copy and selection boundary contrast, and guard disabled/loading actions
+  when native callbacks arrive. Custom palettes remain application-owned.
+
 - Add optional danger and success button tone independently of primary, secondary, and quiet action
   hierarchy. Preserve existing intent defaults and accessible loading/disabled behavior. Matching
   SwiftUI and Compose adapters support the same contract. Compose adds an optional `tone` parameter

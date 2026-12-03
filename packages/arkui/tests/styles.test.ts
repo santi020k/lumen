@@ -10,6 +10,7 @@ import {
   LumenSurfaceTone,
   LumenTextTone,
   LumenTextVariant,
+  lumenActionShouldNotify,
   lumenButtonPalette,
   lumenCardPalette,
   lumenColorWithAlpha,
@@ -24,24 +25,9 @@ import {
 } from '../src/main/ets/components/Styles'
 import { LumenColors, LumenRadius, LumenSpacing, LumenTypography } from '../src/main/ets/tokens/Tokens.generated'
 
+import { contrastRatio } from './color-contrast'
+
 const colors = LumenColors.light
-
-const contrastRatio = (foreground: string, background: string): number => {
-  const luminances = [foreground, background].map(color => {
-    const rgb = Number.parseInt(color.slice(1), 16)
-    const channels = [(rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255]
-    const weights = [0.2126, 0.7152, 0.0722]
-
-    return channels.reduce((sum, byte, index) => {
-      const normalized = byte / 255
-      const linear = normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4
-
-      return sum + linear * (weights[index] ?? 0)
-    }, 0)
-  })
-
-  return (Math.max(...luminances) + 0.05) / (Math.min(...luminances) + 0.05)
-}
 
 describe('lumenColorWithAlpha', () => {
   it('prefixes the alpha channel in ArkUI order', () => {
@@ -100,7 +86,42 @@ describe('text', () => {
     expect(lumenTextColor(colors, LumenTextTone.Soft)).toBe(colors.inkSoft)
     expect(lumenTextColor(colors, LumenTextTone.Danger)).toBe(colors.danger)
     expect(lumenTextColor(colors, LumenTextTone.Success)).toBe(colors.success)
-    expect(lumenTextColor(colors, LumenTextTone.Warning)).toBe(colors.warning)
+    expect(lumenTextColor(colors, LumenTextTone.Warning)).toBe(colors.ink)
+  })
+})
+
+describe('warning text contrast', () => {
+  it.each([
+    { scheme: 'light', palette: LumenColors.light },
+    { scheme: 'dark', palette: LumenColors.dark }
+  ])('keeps warning copy readable on base surfaces in $scheme mode', ({ palette }) => {
+    const foreground = lumenTextColor(palette, LumenTextTone.Warning)
+
+    for (const background of [palette.canvas, palette.surface]) {
+      expect(contrastRatio(foreground, background)).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it('retains readable semantic warning colors and uses ink for low-contrast overrides', () => {
+    expect(lumenTextColor(LumenColors.dark, LumenTextTone.Warning)).toBe(LumenColors.dark.warning)
+    expect(lumenTextColor({ ...colors, warning: '#FFFFFF' }, LumenTextTone.Warning)).toBe(colors.ink)
+    expect(lumenTextColor({ ...colors, warning: '#000000' }, LumenTextTone.Warning)).toBe('#000000')
+  })
+
+  it('preserves custom notations whose contrast cannot be measured', () => {
+    expect(lumenTextColor({ ...colors, warning: 'orange' }, LumenTextTone.Warning)).toBe('orange')
+    expect(lumenTextColor({ ...colors, canvas: 'white' }, LumenTextTone.Warning)).toBe(colors.warning)
+  })
+})
+
+describe('action activation', () => {
+  it('notifies only while enabled and idle, including the card default', () => {
+    expect(lumenActionShouldNotify(false)).toBe(true)
+    expect(lumenActionShouldNotify(true)).toBe(false)
+    expect(lumenActionShouldNotify(false, false)).toBe(true)
+    expect(lumenActionShouldNotify(false, true)).toBe(false)
+    expect(lumenActionShouldNotify(true, false)).toBe(false)
+    expect(lumenActionShouldNotify(true, true)).toBe(false)
   })
 })
 

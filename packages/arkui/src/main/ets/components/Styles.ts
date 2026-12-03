@@ -90,6 +90,9 @@ export interface LumenCardPalette {
   readonly border: string
 }
 
+/** Recheck action availability when native activation arrives, including in-flight state changes. */
+export const lumenActionShouldNotify = (disabled: boolean, loading = false): boolean => !disabled && !loading
+
 /** Opacity applied to disabled and loading controls. */
 export const lumenDisabledOpacity = 0.52
 
@@ -123,6 +126,27 @@ const linearColorChannel = (color: string, offset: number): number => {
 
 const relativeLuminance = (color: string): number =>
   0.2126 * linearColorChannel(color, 1) + 0.7152 * linearColorChannel(color, 3) + 0.0722 * linearColorChannel(color, 5)
+
+const contrastRatio = (foreground: string, background: string): number => {
+  const foregroundLuminance = relativeLuminance(foreground)
+  const backgroundLuminance = relativeLuminance(background)
+
+  return (
+    (Math.max(foregroundLuminance, backgroundLuminance) + 0.05) /
+    (Math.min(foregroundLuminance, backgroundLuminance) + 0.05)
+  )
+}
+
+/** Keep warning color when readable on base surfaces; custom color notations remain authoritative. */
+const readableWarningForeground = (colors: LumenColorPalette): string => {
+  if (!isOpaqueHex(colors.warning) || !isOpaqueHex(colors.canvas) || !isOpaqueHex(colors.surface)) {
+    return colors.warning
+  }
+
+  return contrastRatio(colors.warning, colors.canvas) >= 4.5 && contrastRatio(colors.warning, colors.surface) >= 4.5
+    ? colors.warning
+    : colors.ink
+}
 
 const readableSuccessForeground = (colors: LumenColorPalette): string => {
   if (!isOpaqueHex(colors.success)) return colors.onBrand
@@ -189,7 +213,7 @@ export const lumenTextColor = (colors: LumenColorPalette, tone: LumenTextTone): 
       return colors.success
 
     case LumenTextTone.Warning:
-      return colors.warning
+      return readableWarningForeground(colors)
 
     default:
       return colors.ink
