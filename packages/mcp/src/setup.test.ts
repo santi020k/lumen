@@ -96,13 +96,13 @@ describe('lumen_get_setup targets', () => {
     const compose = setupFor({ target: 'compose' })
 
     expect(dioxus.install.commands).toEqual(['cargo add lumen-dioxus'])
-    expect(dioxus.install.snippets[0]?.code).toContain('lumen-dioxus = "1.')
+    expect(dioxus.install.snippets[0]?.code).toContain('lumen-dioxus = "6.')
     expect(dioxus.runtime.code?.code).toContain('use lumen_dioxus::prelude::*;')
     expect(dioxus.runtime.code?.code).toContain('LumenStyles {}')
     expect(dioxus.cli).toBeNull()
     // The Dioxus contracts add lumen-dioxus to meta.packageVersions, so its version is checked like the npm packages.
     expect(dioxus.verification.join(' ')).toContain('lumen_check_compatibility')
-    expect(dioxus.verification.join(' ')).toContain('lumen-dioxus 1.')
+    expect(dioxus.verification.join(' ')).toContain('lumen-dioxus 6.')
 
     expect(reactNative.install.commands[0]).toContain('@santi020k/lumen-react-native@')
     expect(reactNative.install.commands[0]).toContain('"react-native-svg@>=12 <16"')

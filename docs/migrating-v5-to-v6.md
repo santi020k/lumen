@@ -38,10 +38,10 @@ source preparation; confirm the versions you need are available before running t
 
 ## 1. Update packages together
 
-Upgrade the umbrella package and every web adapter in one change. Companion packages, such as React
-Native, tokens, Compose and the brand icons, keep independent version numbers: install the versions
-listed in the [release manifest](../registry/release-manifest.json) rather than assigning 6.0.0 to
-every package.
+Upgrade the umbrella package and every web adapter in one change. Every published package now shares
+the Lumen major, so companions such as React Native, tokens, React Hook Form, the brand icons,
+Compose and `lumen-dioxus` also move to 6.0.0, even from 4.x; the
+[release manifest](../registry/release-manifest.json) lists the exact versions.
 
 ```bash
 pnpm add @santi020k/lumen-astro@6 @santi020k/lumen-react@6 @santi020k/lumen-elements@6
@@ -343,8 +343,9 @@ Swift `switch` statements over `LumenIconName`.
 
 ### Compose binaries
 
-Lumen 6 ships Compose and Wear as `com.santi020k:lumen-compose:5.0.0` and
-`com.santi020k:lumen-compose-wear:5.0.0`. The major version covers the removed
+Lumen 6 ships Compose and Wear as `com.santi020k:lumen-compose:6.0.0` and
+`com.santi020k:lumen-compose-wear:6.0.0`. They skip 5.x because every Lumen package shares the
+umbrella major, so they move from 4.1 straight to 6.0.0. The major version covers the removed
 [icon names](#icon-names). Compose consumers compiled against Compose 4.1 must also recompile
 because hidden `LumenNamedTheme` constructor and `copy` overloads were removed; that part needs no
 source change.
@@ -575,7 +576,7 @@ None of these is required for the upgrade. Browse the
 - React Native adds `LumenScreen`, `LumenAdaptiveModal` and `LumenEntrance`. The adaptive modal
   switches at 768 points; it has a different platform contract from the web responsive Dialog.
 - The [Dioxus adapter](https://lumen.santi020k.com/docs/frameworks/dioxus) covers the web catalog
-  with Rust components and versions independently as `lumen-dioxus` 1.x. Early experimental
+  with Rust components and ships as `lumen-dioxus` 6.0.0, sharing the Lumen major. Early experimental
   consumers of the checkbox/switch props must rename `ToggleProps` to `CheckboxProps`; `ToggleProps`
   now belongs to the actual Toggle component. Replace `CardVariant::Glass` with the Card `glass`
   prop. Extensible enums such as `ButtonVariant`, `CardVariant` and `LumenPreset` are now

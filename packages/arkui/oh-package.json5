@@ -1,6 +1,6 @@
 {
   "name": "@santi020k/lumen-arkui",
-  "version": "0.1.0",
+  "version": "6.0.0",
   "description": "ArkUI primitives for Lumen UI on HarmonyOS NEXT (pilot)",
   "main": "Index.ets",
   "author": "Santiago Molina",

@@ -55,13 +55,15 @@ test('offers the explicit Lumen foundation and independent starting modes only i
       expect(readTarget(platform, '6.0.0', 'paper', scheme)).toBeNull()
     }
   }
-  expect(readTarget('react-native', '4.3.0', 'project', 'dark')).toBeNull()
+  expect(readTarget('react-native', '6.0.0', 'project', 'dark')).toBeNull()
   expect(readTarget('astro', '6.0.0', 'santi020k-light', 'dark')).toBeNull()
 })
 
 test('offers current and retained native targets with matching setup and candidate labels', () => {
   for (const platform of ['react-native', 'compose', 'swiftui-ios', 'swiftui-macos'] as const) {
     const available = nativeVersionsFor(platform)
+    // Native adapters share the Lumen major, so their current target matches the web release.
+    expect(available[0]).toBe(versions[0])
     expect(available[0]).toBe(defaultFor(platform).version)
     expect(available).toHaveLength(2)
     for (const version of available) {
@@ -81,11 +83,11 @@ test('rejects unknown releases and unavailable appearances at the message bounda
     ['react', '6.0.1', 'project'],
     ['elements', '5.0.0', 'classic'],
     ['astro', '4.4.0', 'paper'],
-    ['react-native', '6.0.0', 'project'],
-    ['compose', '5.0.0', 'voltage'],
+    ['react-native', '6.0.0', 'paper'],
+    ['compose', '6.0.0', 'voltage'],
     ['astro', '6.0.0', 'clay'],
     ['react', '6.0.0', 'field'],
-    ['compose', '5.0.0', 'studio'],
+    ['compose', '6.0.0', 'studio'],
     ['swiftui-ios', '6.0.0', 'signal']
   ]) {
     expect(readTarget(platform, version, appearance)).toBeNull()

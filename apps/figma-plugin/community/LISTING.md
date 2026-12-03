@@ -22,7 +22,7 @@ Select a frame in a design that uses the [Lumen UI library](https://www.figma.co
 
 **For the web:** Export Astro, React TSX, or HTML with Lumen Web Components. Preview the Lumen 6.0.0 contract, or choose the supported Lumen 5.0.0 and 4.4.0 targets. Match your project's appearance, including Classic, Luminous, Voltage, Signal and Studio themes on v6. Lumen 4.4 uses Astro 4.4.0 and React or Elements 4.3.0.
 
-**For native apps:** Export React Native, Jetpack Compose for Android, or SwiftUI for iPhone and Mac. Native starters include labeled fields, editable checkboxes, and nested layouts. In the Lumen onboarding template, Back and Continue retain the entered name, email and workspace choices. They flag inferred progress indicators for review. The v6 preview targets React Native 4.3.0, Compose 5.0.0 and SwiftUI v6.0.0, reflecting each adapter's release schedule.
+**For native apps:** Export React Native, Jetpack Compose for Android, or SwiftUI for iPhone and Mac. Native starters include labeled fields, editable checkboxes, and nested layouts. In the Lumen onboarding template, Back and Continue retain the entered name, email and workspace choices. They flag inferred progress indicators for review. The v6 preview targets React Native 6.0.0, Compose 6.0.0 and SwiftUI v6.0.0, matching the shared Lumen 6 release.
 
 **Preview availability:** The bundled v6 contract is a release candidate. Confirm that the matching packages are published before installing them, or work from the matching release checkout. A generated starter does not establish publication or compatibility with a different installed version.
 

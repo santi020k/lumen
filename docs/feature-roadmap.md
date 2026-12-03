@@ -149,14 +149,15 @@ Elements Stat attribute rendering are covered by the [v6 dashboard additions](re
 
 ### Rust and Dioxus
 
-`lumen-dioxus` 1.0 covers the complete component catalog and publishes to crates.io through the
+`lumen-dioxus` 6.0 covers the complete component catalog and publishes to crates.io through the
 [release runbook](dioxus-release.md). The remaining Dioxus Native gaps are listed in the
 [crate README](../packages/dioxus/README.md#dioxus-native-support).
 
 - **P1: Verify Dioxus Native's default renderer.** Run the gallery example on macOS with Vello GPU
   and decide whether glass surfaces need the Skia renderer by default.
 - **P1: Move to Dioxus 0.8 when it is stable.** Its Blitz draws tab lists, checkbox marks, and
-  switch thumbs that Dioxus Native 0.7 misses. This is a major crate release.
+  switch thumbs that Dioxus Native 0.7 misses. This is a breaking crate change, so it ships with the
+  next Lumen major.
 - **P2: Native checkbox and switch.** Return `Checkbox` and `Switch` to `<input>` elements and drop
   the generated `[aria-checked]` aliases once Blitz supports `appearance: none`.
 - **P1: Color SVG on Dioxus Native.** Blitz draws inline SVG as an image without Lumen's CSS, so
@@ -173,8 +174,8 @@ Carried from the [Lumen 4.2 consumer upgrade findings](archive/lumen-4.2-consume
 Re-check each one against the v5 CLI before starting work.
 
 - **P1: Release-map-aware rollout.** `lumen rollout` and `lumen migrate --dry-run` should read the
-  release manifest so an independently versioned family does not report false mismatches or
-  downgrade newer compatible packages.
+  release manifest so companions on a different minor or patch version do not report false
+  mismatches or downgrade newer compatible packages.
 - **P2: Verify the transitive umbrella.** `lumen audit-consumer` should compare the resolved graph
   with the release manifest and suggest the smallest package-manager-specific update.
 - **P2: Recognize critical CSS imports.** Consumer audits should follow CSS import chains and

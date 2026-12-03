@@ -5,7 +5,7 @@
   "publication": "unverified",
   "swiftApiBaseline": "v5.4.0",
   "policy": "Publication requires explicit approval of the exact reviewed draft revision. No approval is implied by local integration or validation.",
-  "versionStrategy": "The umbrella and linked web packages use the Changesets release plan; companion packages retain their independently generated release versions.",
+  "versionStrategy": "Every published package, including the npm companions, the Compose and Wear artifacts, the Swift package and the lumen-dioxus crate, releases at 6.0.0 and shares the Lumen major. The npm packages use the Changesets release plan.",
   "changes": [
     {
       "id": "components-and-themes",
@@ -70,8 +70,8 @@
       "kind": "adoption",
       "area": "rust adapter",
       "currentContract": "Lumen 5 has no Rust adapter.",
-      "replacement": "Lumen 6 adds lumen-dioxus 1.0.0, which covers every web registry component for Dioxus 0.7 on web, desktop, mobile, and Dioxus Native and publishes to crates.io.",
-      "migration": "Add lumen-dioxus = \"1.0\", render LumenStyles once, wrap the app in LumenTheme, and import lumen_dioxus::prelude. Earlier experimental builds rename ToggleProps to CheckboxProps.",
+      "replacement": "Lumen 6 adds lumen-dioxus 6.0.0, which covers every web registry component for Dioxus 0.7 on web, desktop, mobile, and Dioxus Native and publishes to crates.io.",
+      "migration": "Add lumen-dioxus = \"6.0\", render LumenStyles once, wrap the app in LumenTheme, and import lumen_dioxus::prelude. Earlier experimental builds rename ToggleProps to CheckboxProps.",
       "packages": ["lumen-dioxus"],
       "evidence": [
         "packages/dioxus/README.md",
