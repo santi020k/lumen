@@ -8,7 +8,7 @@
 "@santi020k/lumen-tokens": major
 ---
 
-Complete the prepared Lumen 6 breaking migration from Field, Clay, KinJar and Studio themes to generated palettes. Lumen retains Santi020k Mono and the style presets that change
+Complete the prepared Lumen 6 breaking migration from the Field, Clay and KinJar themes and the Lumen 5 Studio preset to generated palettes. Lumen retains Santi020k Mono and the style presets that change
 typography, shape, elevation or density (Paper, Luminous, Voltage, Signal, Classic, santi020k, Default and
 Glass) and generates colors for everything else.
 
@@ -29,15 +29,17 @@ AA or AAA contrast target. Every text and action pair meets that target in both 
   - `LumenNamedTheme.field`, `.clay` and `.kinjar` on SwiftUI;
   - `LumenNamedThemes.Field`, `.Clay` and `.Kinjar` on Compose;
   - the Dioxus `LumenPreset` variants.
-- The Studio appearance preset is gone: `data-lumen-preset="studio"`, `createThemePreset('studio')` and the
-  ThemeBuilder option, plus `LumenThemePreset.studio` and `LumenThemePreset.Studio` on native.
+- The Studio appearance preset is gone: `createThemePreset('studio')` and the ThemeBuilder option, plus
+  `LumenThemePreset.studio` and `LumenThemePreset.Studio` on native. `data-lumen-preset="studio"` now selects
+  the new Studio product theme, which has its own changeset.
 
 **Migration.**
 - Field or Clay: keep the default style and apply a palette generated from the matching starter.
 - KinJar: switch to `data-lumen-preset="luminous"` (or the Luminous named theme on native) and apply the
   KinJar starter palette.
-- Studio: apply the Studio starter palette, then use flat elevation and a 0.6 radius scale from the theme
-  builder.
+- Studio: switch to the Studio product theme (`LumenNamedTheme.studio` on SwiftUI, `LumenNamedThemes.Studio` on
+  Compose, `studioTheme` on React Native). For a look closer to Lumen 5, apply the Studio starter palette with
+  flat elevation and a 0.6 radius scale from the theme builder instead.
 - On native, export the palette with `lumenPaletteToThemePack` and `exportLumenThemePackNative`.
 
 Starters keep the retired brand and accent colors but use the generator's neutral scale, so surfaces can
