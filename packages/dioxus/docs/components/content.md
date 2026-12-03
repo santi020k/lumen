@@ -301,24 +301,27 @@ rsx! {
 }
 ```
 
-| Prop                                                 | Type                             | Default    | Notes                                                |
-| ---------------------------------------------------- | -------------------------------- | ---------- | ---------------------------------------------------- |
-| `value`                                              | `FormattedNumberValue`           |            | A number, or a decimal string such as `"2e3"`.       |
-| `format`                                             | `FormattedNumberFormat`          | `Decimal`  | `Currency` needs `currency`; `Unit` needs `unit`.    |
-| `currency`                                           | `Option<String>`                 | none       | ISO 4217 code.                                       |
-| `currency_display`                                   | `FormattedNumberCurrencyDisplay` | `Symbol`   | Symbol, narrow symbol, code, or name.                |
-| `currency_name`                                      | `FormattedNumberCurrencyName`    | `Auto`     | When to read the full currency name.                 |
-| `unit`                                               | `Option<String>`                 | none       | An `Intl` unit such as `kilobyte`, or `X-per-Y`.     |
-| `unit_display`                                       | `FormattedNumberUnitDisplay`     | `Short`    | Short, narrow, or long.                              |
-| `notation`                                           | `FormattedNumberNotation`        | `Standard` | Standard, scientific, engineering, or compact.       |
-| `sign_display`                                       | `FormattedNumberSignDisplay`     | `Auto`     | When to show the sign.                               |
-| `minimum_fraction_digits`, `maximum_fraction_digits` | `Option<f64>`                    | per style  | Clamped to 0 through 20.                             |
-| `locale`                                             | `Option<String>`                 | `en`       | Accepted for parity; every locale formats as `en`.   |
-| `fallback`                                           | `String`                         | `"—"`      | Shown for invalid input, in a `<span data-invalid>`. |
+| Prop                                                 | Type                             | Default    | Notes                                                 |
+| ---------------------------------------------------- | -------------------------------- | ---------- | ----------------------------------------------------- |
+| `value`                                              | `FormattedNumberValue`           |            | A number, or a decimal string such as `"2e3"`.        |
+| `format`                                             | `FormattedNumberFormat`          | `Decimal`  | `Currency` needs `currency`; `Unit` needs `unit`.     |
+| `currency`                                           | `Option<String>`                 | none       | ISO 4217 code.                                        |
+| `currency_display`                                   | `FormattedNumberCurrencyDisplay` | `Symbol`   | Symbol, narrow symbol, code, or name.                 |
+| `currency_name`                                      | `FormattedNumberCurrencyName`    | `Auto`     | When to read the full currency name.                  |
+| `unit`                                               | `Option<String>`                 | none       | An `Intl` unit such as `kilobyte`, or `X-per-Y`.      |
+| `unit_display`                                       | `FormattedNumberUnitDisplay`     | `Short`    | Short, narrow, or long.                               |
+| `notation`                                           | `FormattedNumberNotation`        | `Standard` | Standard, scientific, engineering, or compact.        |
+| `sign_display`                                       | `FormattedNumberSignDisplay`     | `Auto`     | When to show the sign.                                |
+| `minimum_fraction_digits`, `maximum_fraction_digits` | `Option<f64>`                    | per style  | Clamped to 0 through 20.                              |
+| `locale`                                             | `Option<String>`                 | `en`       | BCP 47 locale, including numbering-system extensions. |
+| `fallback`                                           | `String`                         | `"—"`      | Shown for invalid input, in a `<span data-invalid>`.  |
 
 Compact numbers, units, and ambiguous currency symbols add a screen-reader reading, such as
-"1.2 thousand US dollars" for "$1.2K". The English tables are generated from Node's ICU data by
-`scripts/generate-dioxus-content-number-data.mjs`.
+"1.2 thousand US dollars" for "$1.2K". The reading is localized too, and currency ambiguity is
+determined from the symbol shown in that locale. Omitted, malformed, oversized, and unsupported
+language tags use English. ICU4X and generated CLDR unit patterns provide locale behavior on every
+renderer without requiring JavaScript. See the crate README's number-localization notes for
+the pinned dependency and generator policy.
 
 ## Image
 

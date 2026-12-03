@@ -66,7 +66,7 @@
       "FloatingBadge": "57bd44c4c0435730fe5f6b4ff9a3ecd355a5e9855c5c86a34bba1d6a1ebf8601",
       "Form": "4391dd552cafdba63a1605663d52241112caeab8b3fc9fbf8746505fdc5d323e",
       "FormattedDate": "3f9ef7a4c2e1b08f21380e34f383b6625563fce45a0f9fbe57bb3a6717d8fbf0",
-      "FormattedNumber": "a46f129af6eb0d6d4fd17572138dfdbd5364d7dd283f501aa26f8d4d80654a4f",
+      "FormattedNumber": "577f9d9a3610a099003faf5dcd1152651f6013e9b18d5639cb058fb478e9e364",
       "Graphic": "f4dcc29249b5d520fae619bb9e62be68fc4decc4886d257a31dfaa6aecd26a87",
       "HeadingAnchor": "33400ad54bdf40050d405ec1f4aba1297975ede2c8c6a08cc56e531832ed3beb",
       "Hero": "4f8e06d8ed11b3bee20041e484192d960516f6b3cfcd11b1da4c97e4ff18b7b8",
@@ -19863,7 +19863,7 @@
         "install": "cargo add lumen-dioxus",
         "language": "rust",
         "notes": [
-          "Compact numbers, units, and ambiguous currency symbols add a screen-reader reading, such as \"1.2 thousand US dollars\" for \"$1.2K\". The English tables are generated from Node's ICU data by `scripts/generate-dioxus-content-number-data.mjs`."
+          "Compact numbers, units, and ambiguous currency symbols add a screen-reader reading, such as \"1.2 thousand US dollars\" for \"$1.2K\". The reading is localized too, and currency ambiguity is determined from the symbol shown in that locale. Omitted, malformed, oversized, and unsupported language tags use English. ICU4X and generated CLDR unit patterns provide locale behavior on every renderer without requiring JavaScript. See the crate README's number-localization notes for the pinned dependency and generator policy."
         ],
         "props": [
           {
@@ -19928,7 +19928,7 @@
           },
           {
             "default": "en",
-            "description": "Accepted for parity; every locale formats as `en`.",
+            "description": "BCP 47 locale, including numbering-system extensions.",
             "name": "locale",
             "type": "Option<String>"
           },
@@ -73114,6 +73114,7 @@
           "Data visualization components that render the same SVG and HTML markup as `@santi020k/lumen-react`, so Lumen's stylesheet styles them. The geometry (domains, nice ticks, label fitting, and paths) is a Rust port of lumen-core's chart models, and numbers in the markup use JavaScript formatting: `String(value)` for coordinates and values, `toFixed(3)` for path coordinates, and `Intl.NumberFormat('en-US')` for automatic value-axis ticks.",
           "Shared types:",
           "`ChartSeries` and `ChartDatum`: `ChartSeries::new(id, label, data)` with `ChartDatum::new(x, y)`. `x` is a `ChartX` (text or a number, built with `.into()`), `y` is `Option<f64>`; `None` or a non-finite value is a missing measurement. Builders add `with_id`, `with_label`, `with_x_label`, `with_size`, and `with_tone`.",
+          "`ChartSeries::with_dash(ChartSeriesDash::Dashed)` selects `Solid`, `Dashed`, or `Dotted` for line and combo strokes. The default `dash: None` keeps automatic series patterns; explicit `Solid` requests a continuous stroke. Areas, points, tables, and other chart families are unchanged. Direct `ChartSeries` struct literals must include `dash: None` unless overridden. These patterns require a CSS-capable renderer; Native Line/Combo SVG styling remains limited as described below.",
           "`ChartTone`: `Series1` to `Series8`, `Brand`, `Accent`, `Success`, `Warning`, `Danger`, and `Neutral`. Series default to the series tone for their position.",
           "`ChartDomain` (both bounds) and `ChartBounds` (optional bounds, such as `ChartBounds::max(20.0)`).",
           "`ChartLabels`: every visible and assistive string. Override fields with `ChartLabels { empty: \"Nothing yet\".into(), ..ChartLabels::default() }`; the optional `format_*` callbacks replace the generated sentences.",
@@ -73122,9 +73123,9 @@
           "The `lang` attribute does not localize ticks in lumen-dioxus (lumen-react passes it to `Intl.NumberFormat`); ticks always use `en-US` separators. Pass `format_value` (or a histogram's `format_boundary`) to localize them.",
           "`on_datum_activate` receives a `ChartDatumActivation` (`Series`, `Heatmap`, or `Range`) with data identities and values, never pixel coordinates.",
           "Every chart accepts the `Chart` frame props (`heading`, `description`, `value`, `summary`, `caption`, `presentation`, `glass`, `class`) and any `<figure>` attribute.",
-          "`BarChart`, `LineChart`, `RangeChart`, and `ComboChart` accept optional `width: f64` and `height: f64` SVG coordinate dimensions. Bar and line default to 640 × 240; range and combo keep 640 × 320. Finite values clamp to at least 240, while non-finite values use the family's default. CSS still controls the responsive rendered width. Use matching dimensions on neighboring plots; pass `width: 480.0` to preserve the earlier bar-chart proportions.",
+          "`BarChart`, `LineChart`, `RangeChart`, and `ComboChart` accept optional `width: f64` and `height: f64` SVG coordinate dimensions. Bar and line default to 640 × 240; range and combo keep 640 × 320. Finite values clamp to at least 240, while non-finite values use the family's default. Bar, line, range, combo, and scatter value gutters measure formatted labels at the compact 22px size, bounded to preserve plot space. This also applies to localized formatter callbacks; line-only combo charts use the same measured frame as mixed combos. CSS still controls the responsive rendered width. Use matching dimensions on neighboring plots; pass `width: 480.0` to preserve the earlier bar-chart proportions.",
           "Renderer notes that apply to every SVG chart:",
-          "Dioxus Native (Blitz) draws an inline `<svg>` as an image built from the element's own markup. Lumen's stylesheet does not reach the SVG marks there, so tone colors fall back to SVG defaults, and SVG marks cannot receive clicks. Legends, summaries, tables, and the datum action buttons still work. The span-based charts (`FunnelChart`, `BoxPlot`, `BulletChart`, `LollipopChart`, `DumbbellChart`) render fully on Native.",
+          "Dioxus Native (Blitz) draws an inline `<svg>` as an image built from the element's own markup. `BarChart`, `PieChart`, and `Sparkline` embed paint rules generated from canonical chart CSS and tokens, following the nearest `LumenTheme` scheme and preset (Default/light without a provider). Nested themes and theme changes update those paints. Other SVG charts still use SVG defaults. Custom CSS palettes, responsive SVG rules, and SVG animation effects remain unsupported by this fallback; use the public `ChartTone` values for supported Native colors. SVG marks cannot receive clicks. Legends, summaries, tables, and the datum action buttons still work. The span-based charts (`FunnelChart`, `BoxPlot`, `BulletChart`, `LollipopChart`, `DumbbellChart`) render fully on Native.",
           "With `on_datum_activate`, lumen-react marks the figure `data-ui-chart-adapter=\"react\"`; lumen-dioxus writes `\"dioxus\"`, because Rust handles activation. Every mark gets a click handler, and the \"Explore chart data\" menu lists one button per mark for keyboard users.",
           "Where lumen-core throws (an empty, reversed, or non-positive log domain in `ScatterChart`), lumen-dioxus renders the invalid-data status instead of panicking."
         ],
@@ -73212,7 +73213,7 @@
         "name": "overlays",
         "notes": [
           "Feedback states, page progress bars, toasts, dialogs, menus, and anchored panels. They render the same classes and attributes as `@santi020k/lumen-react`, so they share Lumen's stylesheet. Except `ToastProvider`, every component also takes `class` (appended after Lumen's classes) and any global or element attribute; the tables below list only the component's own props. Every example compiles as a test and appears on the Lumen documentation site.",
-          "Dioxus Native has no top layer and no document listeners, so floating panels stay in the normal tree and Lumen's CSS places them with its absolute-positioning fallback. They close through a transparent `DismissLayer` (from `lumen_dioxus::overlay`) rendered behind the open panel, through Escape while focus is inside, and through their own controls. Dialogs render `<dialog open>` with a modal dismiss layer instead of calling `showModal()`. lumen-react's `placement`, `offset`, `collisionPadding`, and positioning props are not supported. Dioxus Native (Blitz 0.2) does not dispatch hover, focus, `contextmenu`, or scroll events yet; each section says what changes there."
+          "Dioxus Native has no top layer and no document listeners, so floating panels stay in the normal tree and Lumen's CSS places them with its absolute-positioning fallback. They close through a transparent `DismissLayer` (from `lumen_dioxus::overlay`) rendered behind the open panel, through Escape while focus is inside, and through their own controls. Dialogs render `<dialog open>` with a modal dismiss layer instead of calling `showModal()`. lumen-react's `placement`, `offset`, `collisionPadding`, and positioning props are not supported. Dioxus Native (Blitz 0.2) does not dispatch hover, focus, `contextmenu`, or scroll events yet; each section says what changes there. Mounted element handles are also unavailable there: references below to moving, trapping, or restoring DOM focus describe web and webview behavior. Native keeps Rust selection/open state and keyboard handling on the control that already has focus. Its `position: fixed` behaves like `absolute`, so an outside press beyond a positioned ancestor may miss the dismiss layer; explicit close controls and the component's keyboard paths remain available."
         ],
         "title": "Overlay components"
       },
@@ -76456,7 +76457,7 @@
     }
   },
   "meta": {
-    "catalogHash": "a018ffb6c1dbb42a75b35d31026898ca130e2b1127052e38a3501a51132d1923",
+    "catalogHash": "622bd24cda8dc64911b2178b80d3dbb8bbad16633fd9208ec4b818a5d478511b",
     "componentCount": 235,
     "nativeComponentCount": 148,
     "packages": [

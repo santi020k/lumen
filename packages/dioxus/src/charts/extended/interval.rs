@@ -250,7 +250,7 @@ impl IntervalFrame {
         let domain = axis_domain(&values, None, true);
         let ticks = chart_ticks(domain);
         let tick_labels = format_ticks(&ticks, format_value);
-        let left = (width - 64.0).min(axis_padding(&tick_labels, 44.0) * font_size / 12.0);
+        let left = (width - 64.0).min(axis_padding(&tick_labels, 44.0, None) * font_size / 12.0);
         let trailing_reach =
             (width / 5.0).min(estimate_chart_label_width(trailing_label, font_size) / 2.0 + 2.0);
 

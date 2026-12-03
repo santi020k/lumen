@@ -1608,7 +1608,7 @@
 @layer lumen.tokens {
   /* BEGIN:generated-santi020k-site-colors */
   /* Generated from @santi020k/theme/site.css v4.0.0. */
-  :root[data-theme="santi020k-light"] {
+  [data-theme="santi020k-light"] {
     --canvas: 0 0% 100%;
     --surface: 0 0% 96%;
     --surface-muted: 0 0% 95%;
@@ -1627,7 +1627,7 @@
     --ui-website-brand: 267 77% 42%;
   }
 
-  :root[data-theme="santi020k-dark"] {
+  [data-theme="santi020k-dark"] {
     --canvas: 0 0% 4%;
     --surface: 0 0% 8%;
     --surface-muted: 0 0% 10%;
@@ -1647,8 +1647,8 @@
   }
   /* END:generated-santi020k-site-colors */
 
-  :root[data-theme="santi020k-light"],
-  :root[data-theme="santi020k-dark"] {
+  [data-theme="santi020k-light"],
+  [data-theme="santi020k-dark"] {
     --chart-series-1: var(--ui-website-brand);
     --chart-series-2: var(--accent);
     --chart-diverging-positive: var(--ui-website-brand);
@@ -1659,12 +1659,12 @@
     --glass-refraction: var(--accent) / 0.12;
   }
 
-  :root[data-theme="santi020k-light"] {
+  [data-theme="santi020k-light"] {
     color-scheme: light;
     --on-danger: 0 0% 100%;
   }
 
-  :root[data-theme="santi020k-dark"] {
+  [data-theme="santi020k-dark"] {
     color-scheme: dark;
     --glass-bg: var(--surface) / 0.78;
     --glass-bg-subtle: var(--surface) / 0.64;
@@ -1679,8 +1679,8 @@
   }
 
   @media (prefers-contrast: more) {
-    :root[data-theme="santi020k-light"],
-    :root[data-theme="santi020k-dark"] {
+    [data-theme="santi020k-light"],
+    [data-theme="santi020k-dark"] {
       --line: var(--ink-soft);
       --ink-muted: var(--ink);
     }
@@ -1688,7 +1688,7 @@
 
   /* Optional santi020k monochrome appearance: ink on white, white on near-black. Actions use ink;
    the santi020k violet stays available to charts and brand marks through --ui-website-brand. */
-  :root[data-theme="santi020k-mono-light"] {
+  [data-theme="santi020k-mono-light"] {
     color-scheme: light;
     --canvas: 0 0% 100%;
     --surface: 0 0% 96%;
@@ -1716,7 +1716,7 @@
     --glass-shade: 0 0% 4% / 0.12;
   }
 
-  :root[data-theme="santi020k-mono-dark"] {
+  [data-theme="santi020k-mono-dark"] {
     color-scheme: dark;
     --canvas: 0 0% 4%;
     --surface: 0 0% 8%;
@@ -1758,8 +1758,8 @@
     --glass-shadow: 0 1px 2px hsl(0 0% 0% / 0.32), 0 16px 40px hsl(0 0% 0% / 0.36), 0 40px 96px hsl(0 0% 0% / 0.4);
   }
 
-  :root[data-theme="santi020k-mono-light"],
-  :root[data-theme="santi020k-mono-dark"] {
+  [data-theme="santi020k-mono-light"],
+  [data-theme="santi020k-mono-dark"] {
     --chart-series-1: var(--ui-website-brand);
     --chart-series-2: var(--ink-soft);
     --chart-diverging-positive: var(--ui-website-brand);
@@ -1771,8 +1771,8 @@
   }
 
   @media (prefers-contrast: more) {
-    :root[data-theme="santi020k-mono-light"],
-    :root[data-theme="santi020k-mono-dark"] {
+    [data-theme="santi020k-mono-light"],
+    [data-theme="santi020k-mono-dark"] {
       --line: var(--ink-soft);
       --ink-muted: var(--ink);
     }
@@ -3437,7 +3437,7 @@ lumen-button-link {
     margin-inline: auto;
   }
 
-@container ui-hero (min-width: 48rem) {
+@container ui-hero (min-width: 64rem) {
     .ui-hero--split > .ui-hero__content,
     .ui-hero--split > [data-slot="hero-content"],
     .ui-hero--split > .ui-hero__aside,
@@ -3979,6 +3979,7 @@ lumen-button-link {
   }
 
 .ui-prose :where(pre:not(.ui-code pre) code) {
+    background: transparent;
     padding: 0;
     overflow-wrap: normal;
   }
@@ -4714,8 +4715,17 @@ lumen-button-link {
   }
 
 .ui-animated-number--odometer[data-ui-scroll-reveal-bound="true"].is-revealed .ui-animated-number__reel {
-    transition: translate var(--ui-motion-duration, var(--ui-duration-scene)) var(--ui-ease-emphasized)
-      calc(var(--ui-odometer-index, 0) * 70ms);
+    animation: ui-odometer-roll var(--ui-motion-duration, var(--ui-duration-scene)) var(--ui-ease-emphasized)
+      calc(var(--ui-odometer-index, 0) * 70ms) both;
+  }
+
+@keyframes ui-odometer-roll {
+    from {
+      translate: 0 0;
+    }
+    to {
+      translate: 0 calc(-100% * (var(--ui-odometer-digit, 0) + 10) / 20);
+    }
   }
 
 @media print {
@@ -4990,8 +5000,12 @@ lumen-button-link {
     display: inline-block;
   }
 
-.ui-split-text__label {
+.ui-split-text__visual {
     user-select: none;
+  }
+
+.ui-split-text__visual [data-ui-split-value]::before {
+    content: attr(data-ui-split-value);
   }
 
 .ui-split-text[data-trigger="load"] .ui-split-text__item {
@@ -5060,6 +5074,7 @@ lumen-button-link {
     /* Reels rest on their final digit and never roll. */
     .ui-animated-number--odometer[data-ui-scroll-reveal-bound="true"]:not(.is-revealed) .ui-animated-number__reel,
     .ui-animated-number--odometer[data-ui-scroll-reveal-bound="true"].is-revealed .ui-animated-number__reel {
+      animation: none;
       transition: none;
       translate: 0 calc(-100% * (var(--ui-odometer-digit, 0) + 10) / 20);
     }
@@ -6340,6 +6355,7 @@ lumen-date-picker.ui-date-picker-field {
   }
 
 .ui-radio-group legend {
+    grid-column: 1 / -1;
     float: inline-start;
     inline-size: 100%;
     margin-block-end: 0.375rem;
@@ -12166,6 +12182,13 @@ lumen-sidebar-trigger {
     color: hsl(var(--brand));
   }
 
+.ui-sparkline svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
 .ui-chart__plot {
     min-width: 0;
     overflow-x: auto;
@@ -12248,10 +12271,6 @@ lumen-sidebar-trigger {
       .ui-chart__plot > svg[style*="--ui-chart-viewbox-width"] {
         --_ui-chart-label-size: 0.75rem;
       }
-    }
-
-    .ui-bar-chart .ui-chart__plot > svg[style*="--ui-chart-viewbox-width"] {
-      --_ui-chart-label-max: 18px;
     }
 
     /* Heatmap row labels end at x=108, so a weekday such as "Wednesday" must stay under 19 units. */
@@ -12907,7 +12926,7 @@ lumen-sidebar-trigger {
       font-size: 0.875rem;
     }
     .ui-bar-chart :is(.ui-chart__grid, .ui-chart__axis-labels) text {
-      font-size: 1.125rem;
+      font-size: 1.375rem;
     }
     .ui-heatmap__missing {
       font-size: 0.875rem;
@@ -12963,14 +12982,14 @@ lumen-sidebar-trigger {
     stroke-width: var(--chart-stroke-reference, 2px);
   }
 
-.ui-pie-chart__plot {
+.ui-pie-chart .ui-pie-chart__plot {
     position: relative;
     display: grid;
     overflow: visible;
     place-items: center;
   }
 
-.ui-pie-chart__plot > svg {
+.ui-pie-chart .ui-pie-chart__plot > svg {
     z-index: 0;
     grid-area: 1 / 1;
     width: min(100%, 15rem);
@@ -13084,13 +13103,6 @@ lumen-sidebar-trigger {
     pointer-events: none;
   }
 
-.ui-sparkline svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-  }
-
 .ui-code--editorial .ui-code__symbol > svg {
     width: 1rem;
     height: 1rem;
@@ -13108,7 +13120,23 @@ lumen-sidebar-trigger {
     )
     .ui-chart__plot
     > svg {
-    min-width: 0;
+    min-width: calc(var(--ui-chart-viewbox-width, 640) * 0.75rem / 22);
+  }
+
+.ui-heatmap .ui-chart__plot > svg {
+    min-width: calc(var(--ui-chart-viewbox-width, 640) * 0.75rem / 19);
+  }
+
+.ui-line-chart__series .ui-line-chart__line[data-ui-chart-dash="dashed"] {
+    stroke-dasharray: 6 4;
+  }
+
+.ui-line-chart__series .ui-line-chart__line[data-ui-chart-dash="dotted"] {
+    stroke-dasharray: 1 4;
+  }
+
+.ui-line-chart__series .ui-line-chart__line[data-ui-chart-dash="solid"] {
+    stroke-dasharray: none;
   }
 
 .ui-animated-logo[data-animation="sequence"] > svg {
@@ -15943,6 +15971,10 @@ lumen-sidebar-trigger {
     overflow: hidden;
     pointer-events: none;
     background: hsl(var(--surface-strong) / 0.48);
+  }
+
+  .ui-scroll-progress[data-ui-scroll-progress-pending] {
+    visibility: hidden;
   }
 
   .ui-scroll-progress--bottom {

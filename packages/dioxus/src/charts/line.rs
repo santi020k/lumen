@@ -22,7 +22,8 @@ use super::interaction::{
     panel_position, publish_sync, svg_x, use_chart_instance,
 };
 use super::model::{
-    ChartBounds, ChartLabels, ChartSeries, ChartTone, ChartX, format_with, summarize,
+    ChartBounds, ChartLabels, ChartSeries, ChartSeriesDash, ChartTone, ChartX, format_with,
+    summarize,
 };
 use super::scale::{CategoryTick, has_chart_data};
 use crate::class::{Glass, compose};
@@ -160,6 +161,7 @@ struct Marker {
 }
 
 struct SeriesLayer {
+    dash: Option<ChartSeriesDash>,
     id: String,
     class: String,
     area: Option<String>,
@@ -568,6 +570,7 @@ pub fn LineChart(props: LineChartProps) -> Element {
                 area: (props.area && !geometry.area_paths.is_empty())
                     .then(|| geometry.area_paths.join(" ")),
                 area_key: format!("[\"area\",{}]", json_string(&item.id)),
+                dash: item.dash,
                 path: geometry.path.clone(),
                 path_key: format!("[\"path\",{}]", json_string(&item.id)),
                 markers,
@@ -901,6 +904,7 @@ pub fn LineChart(props: LineChartProps) -> Element {
                                 path {
                                     "data-ui-chart-motion-key": "{layer.path_key}",
                                     class: "ui-line-chart__line",
+                                    "data-ui-chart-dash": layer.dash.map(ChartSeriesDash::as_str),
                                     d: "{layer.path}",
                                 }
                                 for marker in layer.markers.iter().filter(|marker| marker.visible) {

@@ -171,6 +171,38 @@ a web bundle small, can drop it:
 lumen-dioxus = { version = "6.0", default-features = false }
 ```
 
+## Number localization
+
+`FormattedNumber`, `ImageComparison` value text, and `MediaViewport` zoom text honor BCP 47
+`locale` values on every renderer, including Native. Examples include `es-CO` for Colombian
+currency and `ar-EG-u-nu-latn` for an Arabic locale with Latin digits. Numbers retain their
+machine-readable value while grouping, digits, currency placement, units, compact text, and
+screen-reader long readings use the requested locale.
+
+Omitted, malformed, oversized, and unsupported language tags fall back to `en`; supported
+regional tags use ICU's locale fallback. Invalid numeric input or unavailable formatting data
+uses the component's `fallback` instead of mislabeling English text as localized output.
+`currency_name: Never` retains the visible reading, `Always` names the currency, and `Auto`
+checks the symbol actually shown in that locale. `FormattedDate`'s optional built-in date/time
+formatting remains English/UTC; applications can supply localized date text as children.
+
+The implementation uses pure-Rust [ICU4X 2.4](https://icu4x.unicode.org/) with Rust 1.88 unchanged.
+Currency and compact APIs are experimental and pinned exactly (`icu_experimental = 0.7.0`);
+their types are private to Lumen. Upgrade those packages together and review the independent
+Intl reference fixtures before release. ICU supplies compiled locale data; generated Unicode
+CLDR unit patterns supplement unit categories not covered by ICU4X's formatter yet. Those
+patterns cover 657 locale records, deduplicated to 187 tables (about 1.8 MB of Rust source).
+This source size is not a measured binary or application bundle increase.
+
+Regenerate with `node scripts/generate-dioxus-unit-locales.mjs` and
+`node scripts/generate-dioxus-number-locales-fixtures.mjs` from the repository root. Both accept
+`--check` to compare without writing. The unit generator downloads the SHA-512-pinned CLDR 49
+archive and therefore needs network access even with `--check`. Both generators require
+exactly Node 24.21.0 with ICU 78.3 and reject other generator runtimes before reading,
+fetching, or writing data, including in `--check` mode; the application's supported runtimes are
+unchanged. Neither requires installing a JavaScript package.
+Redistributed locale data is covered by [LOCALE_NOTICES.md](LOCALE_NOTICES.md).
+
 ## Components
 
 `lumen-dioxus` covers every component in the Lumen catalog. Each group links to its reference, with
@@ -180,6 +212,11 @@ every [component page](https://lumen.santi020k.com/docs/components) of the docum
 BarChart and LineChart default to matching 640 × 240 plots. Both accept `width` and `height`;
 RangeChart and ComboChart accept the same dimensions with 640 × 320 defaults. These coordinate
 frames scale responsively; pass `width: 480.0` to retain the earlier bar-chart proportions.
+Value gutters account for compact 22px labels and custom formatter callbacks. Line and combo
+series support `.with_dash(ChartSeriesDash::Dashed)` (`Solid` and `Dotted` are also available);
+leave `dash` unset to retain automatic series patterns. Direct `ChartSeries` literals need the
+new `dash: None` field. Dash patterns require a CSS-capable renderer; Native Line/Combo styling
+retains the SVG limitations documented below.
 
 <!-- BEGIN:generated-components -->
 
@@ -236,14 +273,19 @@ Dioxus Native renders Lumen's HTML and CSS with Blitz, without a webview. Every 
 and clicks, keys, and text input drive the same Rust state as on the web. Blitz 0.2, which ships
 with Dioxus Native 0.7, has these limits:
 
-- **Events.** Blitz reports click, mouse, keyboard, and input events only: no pointer, hover,
-  scroll, wheel, resize, double-click, submit, or mounted events. Hover cards and tooltips open on
-  click, focus, or a controlled `open` prop; drags (Resizable, Kanban, WorldMap, SwipeCard) use
+- **Events and focus.** Blitz reports click, mouse, keyboard, and input events only: no pointer,
+  hover, focus/blur, scroll, wheel, resize, double-click, submit, or mounted events. Hover cards
+  can toggle on click; tooltips require a controlled `open` prop. Programmatic focus and focus
+  restoration remain unavailable without mounted element handles. Drags (Resizable, Kanban, WorldMap, SwipeCard) use
   mouse events with approximate sizes, because elements cannot be measured; scroll-linked
   components (ScrollProgress, BackToTop, Anchor, Parallax, ViewProgress, MessageScroller, and
   VirtualList windowing) take controlled values or settle in a static state.
-- **SVG.** Blitz draws inline SVG as an image, so Lumen's CSS does not reach it. Icons and chart
-  marks keep their default colors and cannot be clicked. Chart legends, data tables, and the
+- **SVG.** Blitz draws inline SVG as an image, so Lumen's CSS does not reach it. `BarChart`,
+  `PieChart`, and `Sparkline` embed generated paint rules when the existing capability probe detects
+  Native. Their colors follow the nearest `LumenTheme`, including scheme/preset changes and nested
+  themes; without a provider they use Default/light. The generated paints do not read custom CSS
+  palettes, responsive rules, or animation effects. Other SVG charts and generic icons still lack
+  inherited paint colors, and SVG marks cannot be clicked. Chart legends, data tables, and the
   HTML-based charts (FunnelChart, BoxPlot, BulletChart, LollipopChart, DumbbellChart) work fully.
 - **Check controls.** Checkbox, Switch, and the controls built on them render as
   `<button role="checkbox">` and `<button role="switch">` with `aria-checked` on every renderer,
@@ -258,8 +300,9 @@ with Dioxus Native 0.7, has these limits:
   `Select`. Color and time inputs fall back to text fields, and FileUpload needs Blitz's file input
   support and has no drag and drop.
 - **Dismissal.** Blitz lays out `position: fixed` like `absolute`, so a `DismissLayer` covers only
-  the nearest positioned ancestor and some outside clicks may not close a panel. Escape, Tab, and
-  the trigger always close it.
+  the nearest positioned ancestor and some outside clicks may not close a panel. Use the panel's
+  close controls and documented keyboard paths; focus trapping, focus restoration, document-wide
+  listeners, and top-layer positioning still depend on upstream renderer support.
 - **Rendering.** Placeholders do not show, text truncation clips without an ellipsis, glass
   (`glass`) needs `backdrop-filter`, which Blitz draws only with its Skia renderer, and tab list
   borders, checkbox marks, and switch thumbs need the newer Blitz on the Dioxus 0.8 line.

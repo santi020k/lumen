@@ -3,8 +3,8 @@
 //! [`format_lumen_number`] ports Lumen's `formatLumenNumber`, which wraps `Intl.NumberFormat`, for
 //! English. It validates options the same way, rounds the shortest round-trip decimal of the value
 //! half away from zero the way ICU does, and reads currency, unit, and compact text from the
-//! generated `number_format_data` tables. Every locale formats as `en`, which matches `en` and
-//! `en-US` output exactly; other English regions such as `en-GB` differ in `Intl`.
+//! generated `number_format_data` tables for `en` and `en-US`. Other locales and Unicode
+//! numbering-system extensions use ICU4X and generated CLDR patterns in `localized`.
 //!
 //! [`format_lumen_date`] renders an ISO 8601 date or date-time as
 //! `Intl.DateTimeFormat("en-US", { timeZone: "UTC" })` does.
@@ -14,6 +14,9 @@
 use super::number_format_data::{
     COMPACT_LONG, COMPACT_SHORT, COMPOUND_UNITS, CURRENCIES, Currency, UNITS, Unit,
 };
+
+#[path = "localized_number.rs"]
+mod localized;
 
 /// Number style for `FormattedNumber`: the `Intl.NumberFormat` `style` option.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -100,7 +103,7 @@ impl FormattedNumberSignDisplay {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum FormattedNumberCurrencyDisplay {
-    /// The English symbol, such as "$" for USD and "CA$" for CAD.
+    /// The locale's symbol, such as "$" for CAD in en-CA and "CA$" in en-US.
     #[default]
     Symbol,
     /// The shortest symbol, such as "$" for both USD and CAD.
@@ -333,7 +336,7 @@ pub(crate) struct NumberFormatOptions {
     pub(crate) unit: Option<String>,
     /// Unit display.
     pub(crate) unit_display: FormattedNumberUnitDisplay,
-    /// BCP 47 locale. Every locale currently formats as `en`.
+    /// BCP 47 locale. Omitted, invalid, or unsupported locales use English.
     pub(crate) locale: Option<String>,
     /// Minimum fraction digits, floored and clamped to 0 through 20.
     pub(crate) minimum_fraction_digits: Option<f64>,
@@ -369,7 +372,7 @@ const AMBIGUOUS_CURRENCY_SYMBOLS: [&str; 18] = [
     "元", "円",
 ];
 
-/// Formats a display-only number like Lumen's `formatLumenNumber` with the `en` locale.
+/// Formats a display-only number like Lumen's `formatLumenNumber` in the requested locale.
 ///
 /// Invalid input renders `fallback`. For compact notation, units, and ambiguous currency symbols
 /// it also returns the long reading for assistive technology, such as "1.2 thousand US dollars"
@@ -390,12 +393,29 @@ pub(crate) fn format_lumen_number(
     let decimal = Decimal::from_f64(number);
     let negative = number.is_sign_negative();
     let used = resolve_spec(options);
-    let text = format_spec(&decimal, negative, &used);
-    let accessible = format_spec(
-        &decimal,
-        negative,
-        &accessible_spec(&used, options.currency_name),
-    );
+    let locale = localized::resolve_locale(options.locale.as_deref());
+    let format = |spec: &Spec| {
+        locale.as_ref().map_or_else(
+            || Some(format_spec(&decimal, negative, spec)),
+            |locale| localized::format(&decimal, negative, spec, locale),
+        )
+    };
+    let Some(text) = format(&used) else {
+        return FormattedNumberText {
+            text: fallback.to_owned(), accessible_text: None, valid: false, value: None,
+        };
+    };
+    let currency_name = match (&used.style, &locale, options.currency_name) {
+        (Style::Currency(currency), Some(locale), FormattedNumberCurrencyName::Auto)
+            if currency.display != FormattedNumberCurrencyDisplay::Name => {
+            if localized::currency_is_ambiguous(currency, locale).unwrap_or(true) {
+                FormattedNumberCurrencyName::Always
+            } else { FormattedNumberCurrencyName::Never }
+        }
+        _ => options.currency_name,
+    };
+    let accessible = format(&accessible_spec(&used, currency_name))
+        .unwrap_or_else(|| text.clone());
 
     FormattedNumberText {
         accessible_text: (accessible != text).then_some(accessible),
@@ -602,8 +622,10 @@ enum Style {
 }
 
 /// A validated unit.
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 struct UnitStyle {
+    /// Validated ECMA-402 unit identifier, retained for locale-specific patterns.
+    id: String,
     /// Patterns for every display.
     patterns: UnitPatterns,
     /// Requested display.
@@ -666,6 +688,7 @@ fn resolve_spec(options: &NumberFormatOptions) -> Spec {
             }
             UnitLookup::Known(patterns, percent) => {
                 spec.style = Style::Unit(UnitStyle {
+                    id: options.unit.as_deref().map(js_trim).unwrap_or_default().to_owned(),
                     patterns,
                     display: options.unit_display,
                     percent,
@@ -2371,16 +2394,13 @@ mod tests {
     }
 
     #[test]
-    fn formats_every_locale_as_english() {
+    fn formats_german_currency_in_its_requested_locale() {
         let german = NumberFormatOptions {
             locale: Some("de".to_owned()),
             ..currency("EUR", Display::Symbol)
         };
 
-        assert_eq!(
-            format_lumen_number(&1234.5.into(), &german, ""),
-            format_lumen_number(&1234.5.into(), &currency("EUR", Display::Symbol), "")
-        );
+        assert_eq!(format_lumen_number(&1234.5.into(), &german, "").text, "1.234,50\u{a0}€");
     }
 
     #[test]

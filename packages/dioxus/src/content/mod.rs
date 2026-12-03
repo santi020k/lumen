@@ -17,6 +17,8 @@ mod media;
 mod number_format;
 #[rustfmt::skip]
 mod number_format_data;
+#[rustfmt::skip]
+mod unit_locales_data;
 mod qr_code;
 mod qr_encoder;
 mod schedule;

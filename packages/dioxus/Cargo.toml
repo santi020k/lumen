@@ -4,7 +4,7 @@ version = "6.0.0"
 edition = "2024"
 rust-version = "1.88"
 description = "Lumen UI components for Dioxus: web, desktop, mobile, and Dioxus Native (Blitz)."
-license = "MIT AND ISC AND OFL-1.1 AND CC-BY-4.0"
+license = "MIT AND ISC AND OFL-1.1 AND CC-BY-4.0 AND Unicode-3.0"
 authors = ["Santiago Molina (https://santi020k.com)"]
 repository = "https://github.com/santi020k/lumen"
 homepage = "https://lumen.santi020k.com/docs/frameworks/dioxus"
@@ -22,6 +22,7 @@ include = [
     "LICENSE",
     "FONT_NOTICES.md",
     "THIRD_PARTY_NOTICES.md",
+    "LOCALE_NOTICES.md",
 ]
 
 [package.metadata.docs.rs]
@@ -29,6 +30,15 @@ features = ["icon-names", "brand-icons"]
 
 [dependencies]
 dioxus = { version = "0.7.10", default-features = false, features = ["macro", "html", "signals", "hooks", "document"] }
+# ICU4X is pure Rust and supports the same Rust 1.88 minimum on every renderer. Keep the
+# experimental currency/percent and compact APIs pinned together; see README localization notes.
+fixed_decimal = "=0.7.3"
+icu_decimal = { version = "=2.4.0", features = ["unstable"] }
+icu_experimental = "=0.7.0"
+icu_locale = "=2.4.0"
+icu_plurals = "=2.4.0"
+icu_provider = "=2.4.0"
+writeable = "=0.6.4"
 
 # Timers for toasts, countdowns, and rolling text. Dioxus desktop and Native already run on Tokio;
 # the web renderer already uses gloo-timers 0.3.

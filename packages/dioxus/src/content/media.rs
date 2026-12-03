@@ -280,7 +280,7 @@ pub struct MediaViewportProps {
     /// the stage (Dioxus Native). The web and desktop measure it. Defaults to 640.
     #[props(default = 640.0)]
     pub drag_extent: f64,
-    /// Locale of the zoom status. Every locale currently formats as `en`.
+    /// BCP 47 locale of the zoom status; defaults to English.
     #[props(into)]
     pub locale: Option<String>,
     /// Extra classes appended after the Lumen class.

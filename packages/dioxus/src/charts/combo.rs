@@ -1,6 +1,6 @@
 //! [`ComboChart`]: bars, lines, and areas on one shared value scale.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use dioxus::prelude::*;
 
@@ -15,7 +15,8 @@ use super::geometry::{
     chart_size, line_geometry,
 };
 use super::model::{
-    ChartBounds, ChartDatum, ChartLabels, ChartSeries, ChartTone, ChartX, format_with, summarize,
+    ChartBounds, ChartDatum, ChartLabels, ChartSeries, ChartSeriesDash, ChartTone, ChartX,
+    format_with, summarize,
 };
 use super::scale::{
     CategoryTick, CategoryTickOptions, LabelContext, align_series, axis_domain, category_label,
@@ -140,6 +141,7 @@ struct PointView {
 }
 
 struct LineView {
+    dash: Option<ChartSeriesDash>,
     key: String,
     class: String,
     areas: Vec<String>,
@@ -184,16 +186,22 @@ pub fn ComboChart(props: ComboChartProps) -> Element {
         .filter(|(mark, _)| *mark != ComboChartMark::Bar)
         .cloned()
         .collect();
-    let bars = bar_geometry(
-        &bar_series,
+    let has_bars = !bar_series.is_empty();
+    let all_aligned: Vec<ChartSeries> = aligned.iter().map(|(_, series)| series.clone()).collect();
+    let mut bars = bar_geometry(
+        if has_bars { &bar_series } else { &all_aligned },
         &BarGeometryOptions {
+            axis_font_size: Some(COMPACT_AXIS_LABEL_SIZE),
+            format_value,
             domain: Some(domain.into()),
             height,
             width,
             ..BarGeometryOptions::default()
         },
     );
-    let has_bars = !bar_series.is_empty();
+    let bar_ids: HashSet<&str> = bar_series.iter().map(|item| item.id.as_str()).collect();
+    bars.marks
+        .retain(|mark| bar_ids.contains(mark.series_id.as_str()));
     let category_positions: HashMap<String, f64> = bars
         .categories
         .iter()
@@ -218,11 +226,14 @@ pub fn ComboChart(props: ComboChartProps) -> Element {
     let mut line_options = LineGeometryOptions::new(width, height, padding);
     line_options.domain = Some(ChartBounds::from(domain));
 
+    line_options.padding_bottom = bars.margin.bottom;
+    line_options.padding_top = bars.margin.top;
     if has_bars {
-        line_options.padding_bottom = bars.margin.bottom;
-        line_options.padding_top = bars.margin.top;
         line_options.x_domain = Some(ChartBounds::new(0.0, 1.0));
         line_options.x_scale = LineChartScale::Linear;
+    } else {
+        line_options.padding_left = bars.margin.left;
+        line_options.padding_right = bars.margin.right;
     }
 
     let lines: Vec<_> = line_series
@@ -336,6 +347,7 @@ pub fn ComboChart(props: ComboChartProps) -> Element {
                 } else {
                     Vec::new()
                 },
+                dash: item.dash,
                 path: geometry.path.clone(),
                 points,
             }
@@ -350,16 +362,12 @@ pub fn ComboChart(props: ComboChartProps) -> Element {
                 .flat_map(|line| line.points.iter().map(|point| point.action.clone())),
         )
         .collect();
-    let (plot_top, plot_bottom, plot_left, plot_right) = if has_bars {
-        (
-            bars.margin.top,
-            height - bars.margin.bottom,
-            bars.margin.left,
-            width - bars.margin.right,
-        )
-    } else {
-        (padding, height - padding, padding, width - padding)
-    };
+    let (plot_top, plot_bottom, plot_left, plot_right) = (
+        bars.margin.top,
+        height - bars.margin.bottom,
+        bars.margin.left,
+        width - bars.margin.right,
+    );
     let ticks = chart_ticks(domain);
     let grid: Vec<(String, String, String)> = ticks
         .iter()
@@ -488,7 +496,11 @@ pub fn ComboChart(props: ComboChartProps) -> Element {
                         for area in line.areas.iter() {
                             path { key: "{area}", class: "ui-line-chart__area", d: "{area}" }
                         }
-                        path { class: "ui-line-chart__line", d: "{line.path}" }
+                        path {
+                            class: "ui-line-chart__line",
+                            "data-ui-chart-dash": line.dash.map(ChartSeriesDash::as_str),
+                            d: "{line.path}",
+                        }
                         for point in line.points.iter() {
                             circle {
                                 key: "{point.key}",

@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url'
 
 import { formatGenerated } from './format-generated.mjs'
 import { findCssGroupEnd, readCssNodes, skipCssLiteral, splitCssSelectors } from './lib/css-source.mjs'
+import { buildDioxusChartPaints } from './lib/dioxus-chart-paints.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const check = process.argv.includes('--check')
@@ -217,17 +218,21 @@ export const buildDioxusCss = async () => {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const css = await buildDioxusCss()
+  const chartPath = join(root, 'packages/dioxus/src/charts/native_paints_data.rs')
+  const chartPaints = await buildDioxusChartPaints(root)
 
   if (check) {
     const current = await readFile(outputPath, 'utf8').catch(() => '')
 
-    if (current !== css) {
+    const currentPaints = await readFile(chartPath, 'utf8').catch(() => '')
+    if (current !== css || currentPaints !== chartPaints) {
       process.stderr.write('packages/dioxus/assets/lumen.css is stale. Run `pnpm run generate:dioxus-css`.\n')
 
       process.exitCode = 1
     }
   } else {
     await writeFile(outputPath, css)
+    await writeFile(chartPath, chartPaints)
 
     process.stdout.write(`Wrote packages/dioxus/assets/lumen.css (${css.length} bytes).\n`)
   }

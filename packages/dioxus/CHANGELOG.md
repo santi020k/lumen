@@ -11,6 +11,23 @@ shares the Lumen major version; no earlier version was published to crates.io.
 
 ### Added
 
+- `ChartSeriesDash` and `ChartSeries::with_dash` for explicit solid, dashed, or dotted LineChart
+  and ComboChart strokes. Constructors retain automatic patterns; direct `ChartSeries` struct
+  literals now need `dash: None` (or an explicit pattern).
+- Match compact 22px chart-label measurement, culling, and gutter caps across BarChart, LineChart,
+  RangeChart, ScatterChart, and ComboChart. Line-only combo charts now share measured margins
+  and formatter-aware category geometry without drawing placeholder bars.
+
+- Generated Native SVG paints for `BarChart`, `PieChart`, and `Sparkline`, automatically following
+  nested and changing `LumenTheme` schemes/presets. Web/SSR styling remains unchanged; custom CSS
+  palettes, other SVG families, and renderer focus/pointer/overlay limitations remain documented.
+
+- Locale-aware number rendering and accessible long readings for `FormattedNumber`,
+  `ImageComparison`, and `MediaViewport`, including regional grouping, currency placement,
+  Unicode numbering systems, plural units, and compact notation. Pure-Rust ICU4X and generated
+  Unicode CLDR 49 data work across web, webviews, SSR, and Native. Experimental formatting APIs
+  are pinned internally; Rust 1.88 and the default English formatting contract are unchanged.
+
 - `SectionHeaderSize::Sm` for compact card headings without changing heading levels, and
   `DataTableColumn::numeric(bool)` plus the native Table `data-numeric` cell contract for
   numeric presentation independent of sorting.
@@ -66,7 +83,7 @@ shares the Lumen major version; no earlier version was published to crates.io.
 - The minimum supported Rust version is 1.88.
 - Number columns in `DataTable` sort cells that are not numbers after every number, in both
   directions, and carousel arrow keys pressed inside a slide are left to the slide.
-- The crate license is `MIT AND ISC AND OFL-1.1 AND CC-BY-4.0`, covering the embedded fonts and the
+- The crate license is `MIT AND ISC AND OFL-1.1 AND CC-BY-4.0 AND Unicode-3.0`, covering locale data, the embedded fonts and the
   bundled icon artwork.
 - Charts follow the Lumen 6 axes: value domains round to nice ticks, category labels are centred,
   and the plot leaves room for edge labels and point markers. Automatic tick and histogram boundary

@@ -1,6 +1,8 @@
 version: "0.2"
 language: en
 words:
+  - CLDR
+  - LDML
   - backgrounding
   - retarget
   - retargeted
@@ -937,6 +939,9 @@ ignorePaths:
   - packages/compose/src/main/kotlin/com/santi020k/lumen/Icons.generated.kt
   - packages/dioxus/src/icons/brand.rs
   - packages/dioxus/src/icons/lucide.rs
+  # Generated Unicode locale data and Intl reference translations; generators remain spell-checked.
+  - packages/dioxus/src/content/unit_locales_data.rs
+  - packages/dioxus/src/content/localized_number_fixtures.rs
   - packages/dioxus/assets/lumen.css
   - packages/dioxus/target/**
   - packages/dioxus/tests/fixtures/**
@@ -965,6 +970,18 @@ dictionaryDefinitions:
     path: ./icons/native-icon-words.generated.txt
     addWords: false
 overrides:
+  - filename:
+      - cspell.config.yaml
+      - packages/dioxus/src/content/localized_number.rs
+      - scripts/lib/dioxus-chart-paints.mjs
+    words:
+      - Canonicalizer
+      - decimalquantity
+      - kilómetros
+      - plurrule
+      - rfind
+      - significand
+      - usvg
   - filename:
       - packages/react-native/src/static-icons/*.generated.tsx
       - packages/react-native/src/static-icon-exports.generated.ts

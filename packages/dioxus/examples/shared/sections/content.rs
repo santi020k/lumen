@@ -218,6 +218,36 @@ fn Formatting() -> Element {
             }
             FormattedNumber { value: 0.256, format: FormattedNumberFormat::Percent, maximum_fraction_digits: 1.0 }
             FormattedNumber { value: 12, format: FormattedNumberFormat::Unit, unit: "kilobyte" }
+            span {
+                "Colombia (COP): "
+                FormattedNumber {
+                    value: revenue(),
+                    locale: "es-CO",
+                    lang: "es-CO",
+                    format: FormattedNumberFormat::Currency,
+                    currency: "COP",
+                }
+            }
+            span {
+                "Arabic digits: "
+                FormattedNumber {
+                    value: revenue(),
+                    locale: "ar-EG-u-nu-arab",
+                    lang: "ar-EG",
+                    dir: "rtl",
+                }
+            }
+            span {
+                "French distance: "
+                FormattedNumber {
+                    value: 2,
+                    locale: "fr-FR",
+                    lang: "fr-FR",
+                    format: FormattedNumberFormat::Unit,
+                    unit: "meter",
+                    unit_display: FormattedNumberUnitDisplay::Long,
+                }
+            }
             FormattedNumber { value: "not a number" }
             FormattedDate { date_time: "2026-12-01", date_style: FormattedDateStyle::Long }
             FormattedDate {

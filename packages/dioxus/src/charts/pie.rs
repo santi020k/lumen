@@ -85,6 +85,7 @@ struct SliceView {
 #[component]
 #[allow(clippy::too_many_lines)]
 pub fn PieChart(props: PieChartProps) -> Element {
+    let native_paints = super::native_paints::use_native_chart_paints(super::model::ChartTone::Series1);
     let labels = props.labels.clone().unwrap_or_default();
     let formatter = props.value_formatter.as_ref();
     let geometry = pie_geometry(&props.series.data, props.variant);
@@ -164,9 +165,13 @@ pub fn PieChart(props: PieChartProps) -> Element {
         }
         div { class: "ui-chart__plot ui-pie-chart__plot", hidden: !has_data,
             svg {
+                id: native_paints.as_ref().map(|paints| paints.id.clone()),
                 "aria-hidden": "true",
                 "preserveAspectRatio": "xMidYMid meet",
                 "viewBox": "0 0 320 320",
+                if let Some(paints) = native_paints {
+                    style { "{paints.css}" }
+                }
                 g { class: "ui-pie-chart__slices",
                     for slice in slices.iter() {
                         path {
