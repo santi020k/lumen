@@ -13,7 +13,7 @@ export const publishedGuides = [
   {
     author: 'Santiago Molina',
     description:
-      'Run a free Astro starter with landing page, ecommerce, dashboard, and portfolio templates. Customize ten Lumen themes and verify the interactive examples.',
+      'Run a free Astro starter with landing, storefront, dashboard, portfolio, and blog templates. Customize its Lumen themes and test the interactive examples.',
     href: '/guides/build-an-astro-starter',
     icon: 'panels-top-left',
     publishedAt: '2026-11-09',
