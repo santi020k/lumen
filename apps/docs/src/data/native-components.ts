@@ -3397,7 +3397,7 @@ export function ManagedToggle() {
       apple: `LumenSettingsRow(
     "Automatic updates",
     description: "Download stable updates automatically.",
-    systemName: "arrow.triangle.2.circlepath"
+    icon: .refreshCw
 ) {
     LumenToggle("Automatic updates", isOn: $automaticUpdates)
         .labelsHidden()
@@ -5200,7 +5200,7 @@ struct NoProjectsExample: View {
     var body: some View {
         LumenEmptyState(
             "No projects yet",
-            systemName: "folder",
+            icon: .folder,
             description: "Projects you create or join appear here."
         )
     }
@@ -5217,7 +5217,7 @@ struct EmptyDraftsExample: View {
 
     var body: some View {
         if drafts == 0 {
-            LumenEmptyState("No drafts", systemName: "tray", description: "Drafts you start on any device sync here.") {
+            LumenEmptyState("No drafts", icon: .inbox, description: "Drafts you start on any device sync here.") {
                 LumenButton("Create a draft") { drafts += 1 }
             }
         } else {
@@ -5237,7 +5237,7 @@ struct NoResultsExample: View {
     var body: some View {
         LumenEmptyState(
             "No matching files",
-            systemName: "magnifyingglass",
+            icon: .searchX,
             description: "Try a shorter search.",
             layout: .compact
         )
@@ -5681,7 +5681,7 @@ struct MaintenanceBannerExample: View {
             LumenBanner(
                 "Scheduled maintenance",
                 description: "Sync pauses on Sunday from 02:00 to 03:00 UTC.",
-                systemName: "wrench.and.screwdriver",
+                icon: .wrench,
                 variant: .accent,
                 onDismiss: { isVisible = false }
             )
@@ -5831,7 +5831,7 @@ export function TrialBanner() {
     "Open windows",
     value: "12",
     detail: "Across 3 workspaces",
-    systemName: "macwindow",
+    icon: .appWindowMac,
     tone: .accent
 )`,
       'react-native': `<LumenStat
@@ -5901,7 +5901,7 @@ export function TrialBanner() {
     "Thermal pressure",
     value: 48,
     valueLabel: "Fair",
-    systemName: "thermometer.medium",
+    icon: .thermometer,
     tone: .warning
 )`,
       'react-native': `<LumenGauge
@@ -6552,7 +6552,7 @@ Scaffold(
     category: 'Actions',
     examples: {
       android: `LumenFloatingActionButton(
-    imageVector = Icons.Default.Add,
+    name = LumenIconName.Plus,
     contentDescription = "Create project",
     onClick = ::createProject,
     scrollState = navigationScrollState,
@@ -7538,8 +7538,8 @@ struct ProjectMenuExample: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             LumenMenu(items: [
-                LumenMenuItem("Rename", systemName: "pencil") { lastAction = "Rename" },
-                LumenMenuItem("Duplicate", systemName: "plus.square.on.square") { lastAction = "Duplicate" }
+                LumenMenuItem("Rename", icon: .pencil) { lastAction = "Rename" },
+                LumenMenuItem("Duplicate", icon: .copyPlus) { lastAction = "Duplicate" }
             ]) {
                 Label("Project actions", systemImage: "ellipsis.circle")
             }
@@ -7560,7 +7560,7 @@ struct FileMenuExample: View {
     var body: some View {
         LumenMenu(items: [
             LumenMenuItem("Move to shared drive", disabled: true) {},
-            LumenMenuItem("Delete file", systemName: "trash", role: .destructive) { isDeleted = true }
+            LumenMenuItem("Delete file", icon: .trash, role: .destructive) { isDeleted = true }
         ]) {
             Label(isDeleted ? "File deleted" : "More", systemImage: "ellipsis.circle")
         }

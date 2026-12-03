@@ -422,7 +422,7 @@ body {
     padding-inline: 0.75rem;
   }
 
-  .docs-header-github span {
+  .docs-header-github__label {
     display: none;
   }
 
