@@ -268,6 +268,7 @@ private fun WearSessionExample(
                 accessibilityLabel = when {
                     complete -> "Session complete"
                     running -> "Pause session"
+                    started -> "Resume session"
                     else -> "Start session"
                 },
                 dimension = 64.dp,

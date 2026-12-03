@@ -1,5 +1,7 @@
 # Lumen Wear playground
 
+<!-- cspell:words Pandroid -->
+
 A watch-sized explorer for the Lumen 6 Wear package. The default overview combines a session
 example with a component directory. It uses public Lumen components and the shared native theme.
 
@@ -11,6 +13,7 @@ example with a component directory. It uses public Lumen components and the shar
 - Open Action button to compare ready, loading, and disabled states. Loading blocks activation.
 - Open Progress ring to inspect empty, partial, and complete values.
 - Explore semantic statuses, tabular metrics, and selectable session rows.
+- Try full-row actions, reminder toggles, and bounded five-minute adjustments in the three input examples.
 - Cycle Lumen, Classic, Studio, Paper, Luminous, Voltage, and Signal themes in either appearance.
   The current example stays mounted when the theme changes.
 - Use touch or the rotary input to scroll. Use the watch Back action or Back to overview to return
@@ -33,9 +36,47 @@ adb shell am start -n com.santi020k.lumen.playground.wear/.WearMainActivity \
 ```
 
 The supported `component` values are `Theme`, `Action button`, `Progress ring`, `Status`, `Metric`,
-and `List row`. Omit it to open the overview. The `theme` value is case insensitive; unknown values
-use Lumen. The default appearance is dark. The repository's Android component capture script
-continues to select these fixtures.
+`List row`, `Action row`, `Toggle`, and `Value stepper`. Omit it to open the overview. The `theme`
+value is case insensitive; unknown values use Lumen. The default appearance is dark. The repository's
+Android component capture script continues to select these fixtures.
 
 The host owns navigation, rotary scrolling, lifecycle, ambient mode, haptics, and any real session
 persistence. None of those policies is added by the component package.
+
+## App interaction regression tests
+
+The instrumentation suite launches `WearMainActivity` and exercises the installed playground.
+It covers session start, pause, resume, completion and reset; loading and disabled actions;
+all nine catalog routes and both Back paths; themes, appearance, rotary scrolling, controlled
+inputs, numeric bounds, and activity recreation. It does not replace physical-watch TalkBack
+acceptance or prove background process persistence.
+
+With a Wear OS emulator running, from the repository root:
+
+```sh
+ANDROID_SERIAL=<wear-emulator-serial> ./packages/compose/gradlew -p apps/playground-android \
+  :wear:connectedDebugAndroidTest --max-workers=2 \
+  -Pandroid.testInstrumentationRunnerArguments.class=com.santi020k.lumen.playground.wear.WearGalleryInteractionTest
+```
+
+For retained screenshots, install the APKs produced above and invoke instrumentation directly.
+Gradle normally uninstalls its test application, removing its external files afterward.
+
+```sh
+adb -s <wear-emulator-serial> install -r apps/playground-android/wear/build/outputs/apk/debug/wear-debug.apk
+adb -s <wear-emulator-serial> install -r apps/playground-android/wear/build/outputs/apk/androidTest/debug/wear-debug-androidTest.apk
+adb -s <wear-emulator-serial> shell am instrument -w -r \
+  -e class com.santi020k.lumen.playground.wear.WearGalleryInteractionTest \
+  -e captureScreenshots true \
+  com.santi020k.lumen.playground.wear.test/androidx.test.runner.AndroidJUnitRunner
+adb -s <wear-emulator-serial> pull \
+  /sdcard/Android/data/com.santi020k.lumen.playground.wear/files/wear-v6-interactions \
+  /tmp/lumen-wear-interactions
+```
+
+Screenshots are temporary local verification evidence and are not tracked. Repeat the suite at an
+enlarged system font scale to check that controls remain reachable, restoring the scale afterward.
+
+Session and appearance state survive navigation and activity recreation. An example's local input
+survives appearance changes and recreation while that example is open; reopening an example starts
+its demonstration again.
