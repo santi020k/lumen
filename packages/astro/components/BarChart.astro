@@ -90,6 +90,7 @@ const motionKeys = new Map(
 const summary = summaryProp ?? formatLumenChartSummary(alignedSeries, formatValue, resolvedLabels)
 
 const geometry = createLumenBarGeometry(alignedSeries, {
+  axisFontSize: 22,
   ...resolveLumenChartSize({ width: requestedWidth, height: requestedHeight }),
   categoryWidth: categoryWidth ?? 160,
   ...(formatCategory === undefined ? {} : { formatCategory }),
@@ -119,7 +120,7 @@ const compactCategoryTicks = getLumenChartCategoryTicks(
   {
     bounds: labelBounds,
     end: geometry.width - margin.right,
-    fontSize: 18,
+    fontSize: 22,
     positions: geometry.categories.map(category => category.x),
     start: margin.left
   }
@@ -129,7 +130,7 @@ const compactCategoryTicks = getLumenChartCategoryTicks(
 const valueTicks = getLumenChartCategoryTicks([...tickLabels], {
   bounds: labelBounds,
   end: geometry.width - margin.right,
-  fontSize: 18,
+  fontSize: 22,
   positions: ticks.map(tick => scaleLumenChartValue(tick, geometry.domain, margin.left, geometry.width - margin.right)),
   start: margin.left
 })

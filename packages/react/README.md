@@ -840,6 +840,11 @@ toggle's `aria-pressed`.
 Toast timeouts pause while hovered or focused and resume only after both interactions end;
 moving focus between a toast's controls preserves its remaining duration. Updating a closing toast
 reopens it with a fresh lifetime using its current duration.
+Set `announce="off"` on `Toast`, or pass `announce: 'off'` to `useToast().create`, when another
+status region already announces the result. The option also accepts `polite` and `assertive`;
+omitting it preserves the variant default. Explicit `aria-live` and `role` props override the
+static Toast defaults. ToastViewport and the provider viewport default to `aria-live="off"`,
+leaving each toast responsible for its own announcement.
 `useRichTextEditor` honors consumer event cancellation before toolbar and shortcut commands.
 It also provides `getEditableProps`, value-bearing commands, common formatting
 shortcuts, active toolbar state, and `{ html, text }` change details.
@@ -895,7 +900,8 @@ to repeat the entrance as the content leaves and enters the viewport.
 ```
 
 `SplitText` renders masked word or character spans (`by="char"` keeps emoji and accents intact)
-with one visually hidden accessible copy. `trigger` accepts `visible` (default), `load`
+with one visually hidden accessible copy. Decorative fragments use generated content, so the DOM
+contains the phrase only once. `trigger` accepts `visible` (default), `load`
 (CSS-only), or `none` to follow an enclosing `ScrollReveal` or `RevealGroup`; `as` selects the root
 element and `offset` continues a stagger across several runs. `maxDelay` caps the last item's
 delay in milliseconds, and `by="line"` staggers each rendered line as one step after mount,

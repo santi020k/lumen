@@ -1,0 +1,101 @@
+---
+import {
+  BarChart,
+  Button,
+  ComboChart,
+  Field,
+  FieldError,
+  Form,
+  Input,
+  Label,
+  LineChart,
+  PieChart,
+  Stack
+} from '@santi020k/lumen-astro'
+import '@santi020k/lumen-elements/styles/components/data-table.css'
+import UIPrimitives from '@santi020k/lumen-astro/runtime'
+import type { LumenChartSeries } from '@santi020k/lumen-core'
+
+const widths = [220, 260, 390, 1440]
+const revenue: LumenChartSeries = {
+  id: 'revenue',
+  label: 'Revenue',
+  dash: 'dashed',
+  data: [
+    { x: 'January', y: 12000 },
+    { x: 'February', y: 28000 },
+    { x: 'March', y: 18000 }
+  ]
+}
+const series = [revenue]
+const combo = [
+  { ...revenue, id: 'orders', label: 'Orders', mark: 'bar' as const },
+  { ...revenue, id: 'forecast', label: 'Forecast', mark: 'line' as const }
+]
+const columns = [
+  { key: 'name', header: 'Project', sortable: true },
+  { key: 'amount', header: 'Revenue', numeric: true }
+]
+const rows = [
+  { id: 'lumen', name: 'Lumen', amount: '$12,000' },
+  { id: 'studio', name: 'Studio', amount: '$28,000' }
+]
+const formatCurrency = (value: number): string => `$${value.toLocaleString('en-US')}\nUSD`
+---
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Lumen 6 completion contracts</title>
+  </head>
+  <body>
+    <main style="padding: 1rem; max-width: 100%; box-sizing: border-box">
+      <Stack gap="section">
+        <h1>Lumen 6 completion contracts</h1>
+        <section aria-labelledby="form-heading" style="max-width: 24rem">
+          <h2 id="form-heading">Submit press and validation</h2>
+          <Form id="submit-contract">
+            <Field controlId="contact-name">
+              <Label for="contact-name">Name</Label>
+              <Input id="contact-name" name="name" required data-error-required="Enter your name." />
+              <FieldError />
+            </Field>
+            <Button id="save-contract" type="submit">Save</Button>
+            <output id="submit-result" aria-live="polite">No submission yet.</output>
+          </Form>
+        </section>
+        <section aria-labelledby="table-heading" style="max-width: 40rem">
+          <h2 id="table-heading">Elements stacked records</h2>
+          <lumen-data-table columns={JSON.stringify(columns)} rows={JSON.stringify(rows)} layout="records" aria-label="Project revenue" />
+        </section>
+        {widths.map(width => (
+          <section data-chart-width={width} style={`width: ${width}px; max-width: 100%`}>
+            <h2>Charts at {width}px</h2>
+            <Stack gap="lg">
+              <BarChart heading="Revenue bars" {series} formatValue={formatCurrency} />
+              <LineChart heading="Revenue trend" {series} formatValue={formatCurrency} />
+              <ComboChart heading="Forecast and orders" series={combo} formatValue={formatCurrency} />
+              <PieChart heading="Revenue share" series={revenue} presentation="bare" />
+            </Stack>
+          </section>
+        ))}
+      </Stack>
+    </main>
+    <UIPrimitives />
+    <script>
+      import { defineLumenElements } from '@santi020k/lumen-elements/define'
+      defineLumenElements(['DataTable'])
+      const form = document.querySelector<HTMLFormElement>('#submit-contract')
+      const result = document.querySelector<HTMLOutputElement>('#submit-result')
+      form?.addEventListener('submit', event => event.preventDefault())
+      form?.addEventListener('ui:invalid', event => {
+        if (event.target === form && result) result.value = 'Validation reached the form.'
+      })
+      form?.addEventListener('ui:valid', event => {
+        if (event.target === form && result) result.value = 'Valid submission reached the form.'
+      })
+    </script>
+  </body>
+</html>

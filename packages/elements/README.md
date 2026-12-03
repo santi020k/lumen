@@ -310,6 +310,11 @@ custom elements: they expose `value`, `form`, `validity`, `validationMessage`, `
 They participate in `FormData`, disabled state, reset, focus, and state restoration. A single
 internal native control provides the same contract when `ElementInternals` is unavailable.
 
+Enhanced native fields defer blur feedback while a submit button is pressed, so an error cannot
+move the button before activation. Submission validates current values once; an abandoned or
+canceled click still finishes field validation after release. Astro and Elements share this
+timing when both runtimes initialize on the same page. Keyboard blur remains immediate.
+
 ```html
 <form data-ui-form method="POST">
   <lumen-input name="email" required type="email"></lumen-input>
@@ -617,6 +622,23 @@ Declarative-Shadow-DOM friendly.
 `<lumen-data-table layout="records">` stacks labelled records on narrow screens. A
 `[data-ui-datatable-expand]` button in a record row reveals the `[data-ui-datatable-detail]` row
 after it. The detail stays visible until registration and moves with its record during sorting.
+
+For text-only records, provide `columns` and `rows` as element properties or JSON attributes.
+Columns accept `key`, `header` (or `label`), `numeric`, `sortable`, and `sort: 'number' | 'string'`.
+Each row maps column keys to scalar values or `{ label, value, sortValue }` cells; `rowValue`,
+`value`, or `id` supplies its stable selection identity. Property values take precedence over
+attributes. Updating data preserves sorting and selection for retained identities. Invalid input
+produces an empty table. Omitting `columns` preserves authored table children, including rich
+links, badges, and expandable detail rows.
+
+```html
+<lumen-data-table
+  layout="records"
+  columns='[{"key":"name","header":"Project","sortable":true},{"key":"revenue","header":"Revenue","numeric":true}]'
+  rows='[{"id":"lumen","name":"Lumen","revenue":{"label":"$12,000","sortValue":12000}}]'
+></lumen-data-table>
+```
+
 Calendar attribute updates preserve the focused day in the owning document after iframe adoption.
 Calendar form resets restore the latest configured `value` attribute; interactive date selections
 do not replace that reset baseline. Form error summaries can focus associated native controls
@@ -696,6 +718,12 @@ See [Kanban feedback](https://github.com/santi020k/lumen/blob/main/docs/kanban.m
 You can also use the shared document events: dispatch `ui:toast` to create, `ui:toast-update` to
 update, and `ui:toast-dismiss` to dismiss runtime toasts. Toast actions emit `ui:toast-action`
 unless an action supplies a custom event name.
+
+Use `<lumen-toast announce="off">` or `LumenToast.create({ title: 'Saved', announce: 'off' })`
+when another status region already announces the result. `announce` also accepts `polite` and
+`assertive`; omission keeps the variant default. Explicit `aria-live` and `role` attributes on a
+static toast take precedence. Toast viewports default to `aria-live="off"`, leaving each toast
+responsible for its announcement; an authored live viewport remains an explicit override.
 
 Use `<lumen-error-state>` when a region or page cannot show its primary content. Keep its visible
 heading, explanation, optional safe reference, and recovery actions in light DOM, label the region

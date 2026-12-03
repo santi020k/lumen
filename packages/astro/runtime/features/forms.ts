@@ -1,4 +1,4 @@
-import { isLumenFieldErrorShown } from '@santi020k/lumen-core'
+import { bindLumenFormBlurValidation, isLumenFieldErrorShown } from '@santi020k/lumen-core'
 
 import { getScopeTarget } from '../relationships.js'
 import { queryScope } from '../scope.js'
@@ -218,35 +218,21 @@ export const initFields = (scope: ParentNode): void => {
   for (const root of queryScope(scope, '.ui-field, [data-ui-field]')) bindFields(root)
 }
 
-const formValidationDocuments = new WeakSet<Document>()
+const validateBlurControl = (control: NativeFormControl, form: HTMLFormElement): void => {
+  const valid = validateControl(control, form)
 
-const observeFormValidation = (ownerDocument: Document): void => {
-  if (formValidationDocuments.has(ownerDocument)) return
-
-  formValidationDocuments.add(ownerDocument)
-
-  ownerDocument.addEventListener('focusout', event => {
-    const control = event.target
-
-    if (!isNativeFormControl(control)) return
-
-    const form = control.form
-
-    if (form?.dataset.uiFormBound !== 'true') return
-
-    const valid = validateControl(control, form)
-
-    form.dispatchEvent(
-      new CustomEvent(valid ? 'ui:valid' : 'ui:invalid', {
-        bubbles: true,
-        detail: valid ? { control, form } : { control, controls: [control], form }
-      })
-    )
-  })
+  form.dispatchEvent(
+    new CustomEvent(valid ? 'ui:valid' : 'ui:invalid', {
+      bubbles: true,
+      detail: valid ? { control, form } : { control, controls: [control], form }
+    })
+  )
 }
 
 const bindForms = (form: HTMLFormElement): void => {
-  observeFormValidation(form.ownerDocument)
+  bindLumenFormBlurValidation(form, control => {
+    validateBlurControl(control, form)
+  })
 
   if (form.dataset.uiFormBound === 'true') return
 

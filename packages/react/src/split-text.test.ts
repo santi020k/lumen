@@ -74,7 +74,11 @@ test('renders one accessible copy and aria-hidden masked words', () => {
   expect(element?.dataset.trigger).toBe('load')
   expect(element?.querySelector('.ui-split-text__label')?.textContent).toBe('Ship  calm')
   expect(element?.querySelector('.ui-split-text__visual')?.getAttribute('aria-hidden')).toBe('true')
-  expect(element?.querySelector('.ui-split-text__visual')?.textContent).toBe('Ship  calm')
+  expect(element?.querySelector('.ui-split-text__visual')?.textContent).toBe('')
+  expect(element?.textContent).toBe('Ship  calm')
+  expect(
+    [...host.querySelectorAll<HTMLElement>('[data-ui-split-value]')].map(item => item.dataset.uiSplitValue).join('')
+  ).toBe('Ship  calm')
   expect(
     [...host.querySelectorAll<HTMLElement>('.ui-split-text__item')].map(item =>
       item.style.getPropertyValue('--ui-split-index')

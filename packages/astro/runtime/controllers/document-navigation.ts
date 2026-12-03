@@ -24,6 +24,8 @@ const updateProgress = (roots: Iterable<HTMLElement> = bars()): void => {
     root.setAttribute('aria-valuenow', String(Math.round(ratio * 100)))
 
     if (bar) bar.style.transform = `scaleX(${ratio})`
+
+    delete root.dataset.uiScrollProgressPending
   }
 }
 

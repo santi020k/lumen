@@ -74,7 +74,7 @@ export const syncSanti020kSiteColors = async styles => {
     const roles = mapSanti020kSiteColors(colors, scheme)
     const declarations = Object.entries(roles).map(([name, value]) => `  --${name}: ${value};`)
 
-    return `:root[data-theme="santi020k-${scheme}"] {\n${declarations.join('\n')}\n}`
+    return `[data-theme="santi020k-${scheme}"] {\n${declarations.join('\n')}\n}`
   })
 
   const source = `/* Generated from @santi020k/theme/site.css v${themePackage.version}. */`

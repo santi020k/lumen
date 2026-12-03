@@ -567,3 +567,37 @@ test('small chart tick labels use the numeric domain instead of three flex colum
   expect(ticks.map(tick => tick.textContent)).toEqual(['0', '25', '50', '75', '100'])
   expect(ticks.map(tick => tick.style.left)).toEqual(['0%', '25%', '50%', '75%', '100%'])
 })
+
+test.each(['solid', 'dashed', 'dotted'])(
+  'line and combo paths draw the %s treatment without changing area fills',
+  dash => {
+    const series = [
+      {
+        id: 'a',
+        label: 'A',
+        dash,
+        mark: 'area',
+        data: [
+          { x: 'Jan', y: 10 },
+          { x: 'Feb', y: 20 }
+        ]
+      }
+    ]
+    for (const name of ['lumen-line-chart', 'lumen-combo-chart']) {
+      const element = chart(name, { series: JSON.stringify(series), area: '' })
+      expect(element.querySelector('.ui-line-chart__line')?.getAttribute('data-ui-chart-dash')).toBe(dash)
+      expect(element.querySelectorAll('.ui-line-chart__area[data-ui-chart-dash]')).toHaveLength(0)
+    }
+  }
+)
+
+test('pie presentation changes preserve its accessible data', () => {
+  const element = chart('lumen-pie-chart', {
+    series: JSON.stringify([{ id: 'a', label: 'A', data: [{ x: 'One', y: 10 }] }]),
+    presentation: 'bare'
+  })
+  expect(element.classList.contains('ui-chart--bare')).toBe(true)
+  expect(element.querySelector('tbody')?.textContent).toContain('One')
+  element.setAttribute('presentation', 'default')
+  expect(element.classList.contains('ui-chart--bare')).toBe(false)
+})

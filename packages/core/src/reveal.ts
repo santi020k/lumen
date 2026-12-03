@@ -72,8 +72,28 @@ const isRevealing = (entry: IntersectionObserverEntry, threshold: number): boole
   return viewport > 0 && entry.intersectionRect.height >= viewport * threshold
 }
 
-const shouldShowImmediately = (root: HTMLElement, media: MediaQueryList | null): boolean =>
-  media?.matches === true || root.contains(root.ownerDocument.activeElement)
+const shouldShowImmediately = (root: HTMLElement, media: MediaQueryList | null): boolean => {
+  if (media?.matches === true || root.contains(root.ownerDocument.activeElement)) return true
+
+  // A visible group's controls were already usable before enhancement. Do not move those
+  // targets away from a pointer when the lazy runtime finally binds; below-fold groups still enter.
+  if (!root.matches('[data-ui-reveal-group], .ui-reveal-group')) return false
+
+  const view = root.ownerDocument.defaultView
+
+  if (!view) return false
+
+  const bounds = root.getBoundingClientRect()
+
+  return (
+    bounds.width > 0 &&
+    bounds.height > 0 &&
+    bounds.bottom > 0 &&
+    bounds.right > 0 &&
+    bounds.top < view.innerHeight &&
+    bounds.left < view.innerWidth
+  )
+}
 
 const observeRevealGeometry = (
   root: HTMLElement,

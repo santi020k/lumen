@@ -74,7 +74,15 @@ const {
 } = Astro.props
 
 const plotId = `ui-scatter-${crypto.randomUUID()}`
+const locale = typeof rest.lang === 'string' && rest.lang ? rest.lang : undefined
+const axisFormatter = Astro.props.formatY ?? Astro.props.formatValue
+const valueAxisOptions = {
+  ...(axisFormatter ? { formatValue: axisFormatter } : {}),
+  ...(locale ? { locale } : {})
+}
 const geometry = createLumenScatterGeometry(series, {
+  axisFontSize: 22,
+  ...valueAxisOptions,
   paddingRight: 24,
   paddingTop: 16,
   xScale,
@@ -96,11 +104,7 @@ const hasData = geometry.points.length > 0
 const summary = summaryProp ?? formatLumenChartSummary(projectedSeries, formatY, resolvedLabels)
 const xTicks = getLumenScatterXTicks(geometry.xDomain, xScale)
 const yTicks = getLumenChartTicks(geometry.domain)
-const locale = typeof rest.lang === 'string' && rest.lang ? rest.lang : undefined
-const yTickLabels = formatLumenChartTicks(yTicks, {
-  formatValue: Astro.props.formatY ?? Astro.props.formatValue,
-  locale
-})
+const yTickLabels = formatLumenChartTicks(yTicks, valueAxisOptions)
 // Time ticks are timestamps, so only numeric axes use the grouped number formatter by default.
 const xTickLabels =
   Astro.props.formatX || xScale === 'time'

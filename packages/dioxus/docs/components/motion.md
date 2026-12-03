@@ -257,7 +257,8 @@ split differently.
 ## SplitText
 
 Splits text into masked words or characters that rise in sequence; assistive technology reads one
-visually hidden copy.
+visually hidden copy. Decorative fragments use CSS-generated content, so the DOM contains the
+phrase only once.
 
 | Prop        | Type               | Default   | Description                                                                                                    |
 | ----------- | ------------------ | --------- | -------------------------------------------------------------------------------------------------------------- |

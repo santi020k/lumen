@@ -92,9 +92,9 @@ export const SplitText = ({
       'span',
       // Keyed by mode so switching away from line mode renders fresh items with word indices.
       { 'aria-hidden': true, className: 'ui-split-text__visual', key: safeBy },
-      parts.map(part =>
+      parts.map((part, partIndex) =>
         part.kind === 'space'
-          ? part.value
+          ? createElement('span', { 'data-ui-split-value': part.value, key: `space-${partIndex}` })
           : createElement(
               'span',
               { className: 'ui-split-text__word', key: part.items[0]?.index },
@@ -102,7 +102,11 @@ export const SplitText = ({
                 createElement(
                   'span',
                   { className: 'ui-split-text__mask', key: item.index },
-                  createElement('span', { className: 'ui-split-text__item', style: indexStyle(item.index) }, item.value)
+                  createElement('span', {
+                    className: 'ui-split-text__item',
+                    'data-ui-split-value': item.value,
+                    style: indexStyle(item.index)
+                  })
                 )
               )
             )

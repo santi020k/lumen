@@ -215,6 +215,41 @@ test('keyboard focus and reduced motion immediately bypass decorative hiding', (
   expect(reduced.dataset.uiScrollRevealBound).toBeUndefined()
 })
 
+test('does not move already visible group controls when enhancement binds after first paint', () => {
+  const root = fixture()
+
+  root.dataset.uiRevealGroup = ''
+  root.innerHTML = '<button>Save</button>'
+
+  const activate = vi.fn<(event: Event) => void>()
+  const button = root.querySelector('button')
+
+  button?.addEventListener('click', activate)
+  cleanup.push(createLumenRevealController(root).destroy)
+
+  expect(root.classList.contains('is-revealed')).toBe(true)
+  expect(root.dataset.uiScrollRevealBound).toBeUndefined()
+  expect(records).toHaveLength(0)
+
+  button?.click()
+  expect(activate).toHaveBeenCalledOnce()
+})
+
+test('still reveals a group that starts below the viewport', () => {
+  const root = fixture()
+
+  root.dataset.uiRevealGroup = ''
+  vi.spyOn(root, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 2000, 100, 100))
+  cleanup.push(createLumenRevealController(root).destroy)
+
+  expect(root.dataset.uiScrollRevealBound).toBe('true')
+  expect(root.classList.contains('is-revealed')).toBe(false)
+
+  deliver(root, 1)
+
+  expect(root.classList.contains('is-revealed')).toBe(true)
+})
+
 test('destroy removes hiding and ignores queued observer entries', () => {
   const root = fixture()
   const controller = createLumenRevealController(root)

@@ -3,7 +3,7 @@ import { createElement, type ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from 'vitest'
 
-import { BarChart, ComboChart, LineChart, RangeChart } from './components.js'
+import { BarChart, ComboChart, LineChart, PieChart, RangeChart } from './components.js'
 
 const series = [
   {
@@ -61,4 +61,25 @@ test('invalid dimensions fall back without losing bar data', () => {
   const host = render(createElement(BarChart, { height: Number.NaN, width: Number.POSITIVE_INFINITY, series }))
   expect(host.querySelector('.ui-chart__plot > svg')?.getAttribute('viewBox')).toBe('0 0 640 240')
   expect(host.querySelectorAll('.ui-bar-chart__marks > rect')).toHaveLength(2)
+})
+
+test.each(['solid', 'dashed', 'dotted'] as const)('line and combo paths expose the %s series treatment', dash => {
+  const values = series.map(item => ({ ...item, dash }))
+  for (const element of [
+    createElement(LineChart, { series: values, area: true }),
+    createElement(ComboChart, { series: values.map(item => ({ ...item, mark: 'line' as const })) })
+  ]) {
+    const host = render(element)
+    expect(host.querySelector('.ui-line-chart__line')?.getAttribute('data-ui-chart-dash')).toBe(dash)
+    expect(host.querySelectorAll('.ui-line-chart__area[data-ui-chart-dash]')).toHaveLength(0)
+    expect(host.querySelector('table')?.textContent).toContain('Jan')
+  }
+})
+
+test('bare pie presentation retains the chart summary and data disclosure', () => {
+  const host = render(
+    createElement(PieChart, { series: { id: 'a', label: 'A', data: [{ x: 'Jan', y: 10 }] }, presentation: 'bare' })
+  )
+  expect(host.querySelector('figure')?.classList.contains('ui-chart--bare')).toBe(true)
+  expect(host.querySelector('details summary')).not.toBeNull()
 })

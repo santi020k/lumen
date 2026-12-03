@@ -250,6 +250,9 @@ export interface LumenBarGeometry {
 }
 
 export interface LumenBarGeometryOptions {
+  /** Largest value-axis text size in SVG coordinates; defaults to 11. */
+  axisFontSize?: number
+
   categoryWidth?: number
   /** Finite bounds are kept exactly; omitted bounds round outward to the next tick. */
   domain?: Partial<LumenChartDomain>
@@ -337,6 +340,11 @@ export interface LumenScatterGeometry {
 export type LumenScatterScaleType = 'linear' | 'log' | 'time'
 
 export interface LumenScatterGeometryOptions {
+  /** Largest value-axis text size in SVG coordinates; defaults to 11. */
+  axisFontSize?: number
+  formatValue?: (value: number) => string
+  locale?: string | readonly string[]
+
   /** Finite bounds are kept exactly; automatic linear bounds round outward to nice ticks. */
   domain?: Partial<LumenChartDomain>
   height?: number
@@ -966,9 +974,10 @@ const estimateLumenChartAxisLabelWidth = (label: string): number => {
 /**
  * Reserves enough SVG space for formatted value-axis labels when text measurement is unavailable
  * during server rendering. The estimate targets Lumen's 0.6875rem chart label style and stays
- * bounded so unusually verbose formatters cannot consume the complete plot.
+ * bounded so unusually verbose formatters cannot consume the complete plot. Web adapters pass
+ * their maximum coordinate font size to reserve room before the SVG scales down.
  */
-export const getLumenChartAxisPadding = (labels: readonly string[], minimum = 44): number => {
+export const getLumenChartAxisPadding = (labels: readonly string[], minimum = 44, fontSize = 11): number => {
   const safeMinimum = Math.max(0, minimum)
 
   const widestLabelWidth = labels.reduce(
@@ -976,7 +985,8 @@ export const getLumenChartAxisPadding = (labels: readonly string[], minimum = 44
     0
   )
 
-  const estimated = widestLabelWidth + chartAxisLabelGap
+  const scale = Number.isFinite(fontSize) && fontSize > 0 ? fontSize / 11 : 1
+  const estimated = widestLabelWidth * scale + chartAxisLabelGap
 
   return Math.min(maximumChartAxisPadding, Math.max(safeMinimum, estimated))
 }
@@ -1675,7 +1685,7 @@ export const createLumenBarGeometry = (
         }
       : {
           bottom: 52,
-          left: getLumenChartAxisPadding(tickLabels, 52),
+          left: Math.min(width - 56, getLumenChartAxisPadding(tickLabels, 52, options.axisFontSize)),
           right: 16,
           top: 16
         }
@@ -2350,6 +2360,17 @@ export const createLumenScatterGeometry = (
     'linear'
   )
 
+  if (options.paddingLeft === undefined && options.axisFontSize !== undefined) {
+    plot.left = Math.min(
+      plot.right - 40,
+      getLumenChartAxisPadding(
+        formatLumenChartTicks(getLumenChartTicks(domain), options),
+        plot.left,
+        options.axisFontSize
+      )
+    )
+  }
+
   const xDomain = niceLumenScatterDomain(
     padLumenScatterDomain(
       calculatedXDomain,
@@ -2520,6 +2541,13 @@ const createLumenRangePoint = (
   }
 }
 
+export interface LumenRangeGeometryOptions extends LumenLineGeometryOptions {
+  /** Largest value-axis text size in SVG coordinates; omitted values retain explicit padding. */
+  axisFontSize?: number
+  formatValue?: (value: number) => string
+  locale?: string | readonly string[]
+}
+
 /** Range charts inset their first and last intervals so edge strokes and labels stay centred. */
 const defaultLumenRangeInset = 8
 
@@ -2529,7 +2557,7 @@ const defaultLumenRangeInset = 8
  */
 export const createLumenRangeGeometry = (
   data: readonly LumenRangeDatum[],
-  options: LumenLineGeometryOptions = {}
+  options: LumenRangeGeometryOptions = {}
 ): LumenRangeGeometry => {
   const {
     domain: requestedDomain,
@@ -2540,16 +2568,6 @@ export const createLumenRangeGeometry = (
     width = 640
   } = options
 
-  const plot: LumenChartPlotFrame = {
-    bottom: height - resolveLumenLinePadding(options.paddingBottom, padding),
-    left: resolveLumenLinePadding(options.paddingLeft, padding),
-    right: width - resolveLumenLinePadding(options.paddingRight, padding),
-    top: resolveLumenLinePadding(options.paddingTop, padding)
-  }
-
-  const pointInset = resolveLumenChartInset(inset, plot.right - plot.left)
-  const pointFrame = { ...plot, left: plot.left + pointInset, right: plot.right - pointInset }
-
   const values = data.flatMap(datum =>
     datum.low !== null && datum.high !== null && Number.isFinite(datum.low) && Number.isFinite(datum.high)
       ? [datum.low, datum.high]
@@ -2557,6 +2575,28 @@ export const createLumenRangeGeometry = (
   )
 
   const domain = resolveLumenChartAxisDomain(values, requestedDomain, includeZero)
+
+  const right = width - resolveLumenLinePadding(options.paddingRight, padding)
+  const plot: LumenChartPlotFrame = {
+    bottom: height - resolveLumenLinePadding(options.paddingBottom, padding),
+    left:
+      options.paddingLeft === undefined && options.axisFontSize !== undefined
+        ? Math.min(
+            right - 40,
+            getLumenChartAxisPadding(
+              formatLumenChartTicks(getLumenChartTicks(domain), options),
+              padding,
+              options.axisFontSize
+            )
+          )
+        : resolveLumenLinePadding(options.paddingLeft, padding),
+    right,
+    top: resolveLumenLinePadding(options.paddingTop, padding)
+  }
+
+  const pointInset = resolveLumenChartInset(inset, plot.right - plot.left)
+  const pointFrame = { ...plot, left: plot.left + pointInset, right: plot.right - pointInset }
+
   const segments: LumenRangeGeometryPoint[][] = []
   let currentSegment: LumenRangeGeometryPoint[] = []
 

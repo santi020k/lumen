@@ -52,13 +52,36 @@ impl ToastVariant {
             "polite"
         }
     }
+}
 
-    fn role(self) -> &'static str {
-        if self == Self::Destructive {
-            "alert"
-        } else {
-            "status"
+/// How a toast announces its content to assistive technology.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum ToastAnnounce {
+    /// Keep the notification visible without duplicating an application-owned announcement.
+    Off,
+    /// Announce after the current speech.
+    Polite,
+    /// Interrupt the current speech for urgent feedback.
+    Assertive,
+}
+
+impl ToastAnnounce {
+    /// The `aria-live` value.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Off => "off",
+            Self::Polite => "polite",
+            Self::Assertive => "assertive",
         }
+    }
+}
+
+fn announcement_role(announcement: &str) -> &'static str {
+    match announcement {
+        "off" => "group",
+        "assertive" => "alert",
+        _ => "status",
     }
 }
 
@@ -101,10 +124,13 @@ pub struct ToastProps {
     /// Tone.
     #[props(default)]
     pub variant: ToastVariant,
+    /// Announcement mode. Omitted uses the variant's default; explicit `aria_live` takes precedence.
+    #[props(into)]
+    pub announce: Option<ToastAnnounce>,
     /// Glass intensity.
     #[props(default, into)]
     pub glass: Glass,
-    /// Overrides the role: `alert` for destructive toasts, otherwise `status`.
+    /// Overrides the resolved announcement role: `group`, `status`, or `alert`.
     #[props(into)]
     pub role: Option<String>,
     /// Overrides the live-region politeness: `assertive` for destructive toasts, otherwise
@@ -132,12 +158,15 @@ pub fn Toast(props: ToastProps) -> Element {
         glass.as_deref(),
         props.class.as_deref(),
     ]);
-    let aria_live = props
-        .aria_live
-        .unwrap_or_else(|| props.variant.live().to_string());
+    let aria_live = props.aria_live.unwrap_or_else(|| {
+        props
+            .announce
+            .map_or(props.variant.live(), ToastAnnounce::as_str)
+            .to_string()
+    });
     let role = props
         .role
-        .unwrap_or_else(|| props.variant.role().to_string());
+        .unwrap_or_else(|| announcement_role(&aria_live).to_string());
 
     rsx! {
         aside {
@@ -165,8 +194,8 @@ pub struct ToastViewportProps {
     /// Accessible name. Defaults to "Notifications".
     #[props(default = "Notifications".to_string(), into)]
     pub aria_label: String,
-    /// Live-region politeness. Defaults to `polite`.
-    #[props(default = "polite".to_string(), into)]
+    /// Live-region politeness. Defaults to `off`; each toast owns its announcement.
+    #[props(default = "off".to_string(), into)]
     pub aria_live: String,
     /// Whether the region is read as a whole. Defaults to `false`.
     #[props(default = "false".to_string(), into)]
@@ -181,7 +210,7 @@ pub struct ToastViewportProps {
     pub children: Element,
 }
 
-/// A fixed live region that stacks static [`Toast`]s. [`ToastProvider`] renders its own.
+/// A fixed notification region that stacks static [`Toast`]s. [`ToastProvider`] renders its own.
 #[component]
 pub fn ToastViewport(props: ToastViewportProps) -> Element {
     let class = compose([Some("ui-tvp"), props.class.as_deref()]);
@@ -266,6 +295,8 @@ pub struct ToastDetail {
     pub description: Option<String>,
     /// Tone. Defaults to [`ToastVariant::Default`].
     pub variant: Option<ToastVariant>,
+    /// Announcement mode. Omitted uses the tone's default and preserves the setting on update.
+    pub announce: Option<ToastAnnounce>,
     /// Time before the toast dismisses itself. Defaults to 5 seconds; `Duration::ZERO` or
     /// `Duration::MAX` keeps it until dismissed.
     pub duration: Option<Duration>,
@@ -299,6 +330,13 @@ impl ToastDetail {
     #[must_use]
     pub fn with_variant(mut self, variant: ToastVariant) -> Self {
         self.variant = Some(variant);
+        self
+    }
+
+    /// Sets how the notification announces its content.
+    #[must_use]
+    pub fn with_announce(mut self, announce: ToastAnnounce) -> Self {
+        self.announce = Some(announce);
         self
     }
 
@@ -342,6 +380,8 @@ pub struct ToastRecord {
     pub description: Option<String>,
     /// Tone.
     pub variant: ToastVariant,
+    /// Explicit announcement mode, or the tone's default when absent.
+    pub announce: Option<ToastAnnounce>,
     /// Time before the toast dismisses itself.
     pub duration: Option<Duration>,
     /// Stack placement.
@@ -365,6 +405,7 @@ fn create_toast_record(detail: ToastDetail, placement: ToastPlacement) -> ToastR
         title: detail.title.unwrap_or_else(|| "Notification".to_string()),
         description: detail.description,
         variant: detail.variant.unwrap_or_default(),
+        announce: detail.announce,
         duration: detail.duration,
         placement: detail.placement.unwrap_or(placement),
         open: true,
@@ -427,6 +468,7 @@ fn apply_update(toasts: &mut Vec<ToastRecord>, id: &str, detail: ToastDetail, ma
         title: detail.title.unwrap_or(current.title),
         description: detail.description.or(current.description),
         variant: detail.variant.unwrap_or(current.variant),
+        announce: detail.announce.or(current.announce),
         duration: detail.duration.or(current.duration),
         placement: detail.placement.unwrap_or(current.placement),
         open: true,
@@ -559,7 +601,7 @@ pub fn ToastProvider(props: ToastProviderProps) -> Element {
                 key: "{stack.as_str()}",
                 aria_atomic: "false",
                 aria_label: "Notifications",
-                aria_live: "polite",
+                aria_live: "off",
                 class: "ui-tvp",
                 "data-placement": stack.as_str(),
                 "data-ui-toast-viewport": "true",
@@ -726,6 +768,7 @@ fn ToastItem(record: ToastRecord) -> Element {
     ));
 
     let variant = record.variant;
+    let announcement = record.announce.map_or(variant.live(), ToastAnnounce::as_str);
     let class = compose([Some("ui-toast"), variant.class().as_deref()]);
     let description = record.description.clone().unwrap_or_default();
     let (leave_id, blur_id, key_id, action_id, dismiss_id) =
@@ -737,7 +780,7 @@ fn ToastItem(record: ToastRecord) -> Element {
 
     rsx! {
         aside {
-            aria_live: variant.live(),
+            aria_live: announcement,
             class,
             "data-description": description.clone(),
             "data-state": if record.open { "open" } else { "closed" },
@@ -745,7 +788,7 @@ fn ToastItem(record: ToastRecord) -> Element {
             "data-ui-toast": "true",
             "data-variant": variant.as_str(),
             id: id.clone(),
-            role: variant.role(),
+            role: announcement_role(announcement),
             onmouseenter: move |_| timer.pause(PAUSE_HOVER),
             onmouseleave: move |_| timer.resume(PAUSE_HOVER, api, leave_id.clone()),
             onfocusin: move |_| timer.pause(PAUSE_FOCUS),
@@ -794,10 +837,36 @@ mod tests {
     use std::time::Duration;
 
     use super::{
-        PAUSE_FOCUS, PAUSE_HOVER, TOAST_TICK, ToastAction, ToastClock, ToastDetail, ToastPlacement,
-        ToastRecord, ToastVariant, apply_create, apply_dismiss, apply_update, create_toast_record,
+        PAUSE_FOCUS, PAUSE_HOVER, TOAST_TICK, ToastAction, ToastAnnounce, ToastClock, ToastDetail,
+        ToastPlacement, ToastRecord, ToastVariant, apply_create, apply_dismiss, apply_update, create_toast_record,
         limit_toast_placement,
     };
+
+    #[test]
+    fn explicit_announcement_survives_content_updates() {
+        let mut toasts = vec![create_toast_record(
+            ToastDetail::new("Saved")
+                .with_id("save")
+                .with_announce(ToastAnnounce::Off),
+            ToastPlacement::BottomRight,
+        )];
+
+        apply_update(
+            &mut toasts,
+            "save",
+            ToastDetail::new("Failed").with_variant(ToastVariant::Destructive),
+            5,
+        );
+        assert_eq!(toasts[0].announce, Some(ToastAnnounce::Off));
+
+        apply_update(
+            &mut toasts,
+            "save",
+            ToastDetail::default().with_announce(ToastAnnounce::Assertive),
+            5,
+        );
+        assert_eq!(toasts[0].announce, Some(ToastAnnounce::Assertive));
+    }
 
     #[test]
     fn dismissed_toasts_never_restart_their_countdown() {

@@ -248,19 +248,23 @@ Renderer notes: without `value`, the bar follows the page (or the `target_id` el
 and desktop through `document::eval`, with the same measurement as lumen-core; the target id is
 sent to the script as data, never interpolated into it. Dioxus Native runs no JavaScript and Blitz
 0.2 reports no scroll events, so pass `value` there, for example from your own reading position.
+An uncontrolled bar keeps its track hidden until the first finite measurement. Unsupported
+renderers or a failed tracking script reveal the static fallback; a supplied `value` is visible
+immediately.
 
 ## Toast
 
 A notification surface. Use it statically inside a `ToastViewport`, or create timed toasts with
 `ToastProvider` and `use_toast`.
 
-| Prop        | Type             | Default                                         | Description                                       |
-| ----------- | ---------------- | ----------------------------------------------- | ------------------------------------------------- |
-| `variant`   | `ToastVariant`   | `Default`                                       | `Default`, `Success`, `Warning`, or `Destructive` |
-| `glass`     | `Glass`          | `Off`                                           | Glass intensity                                   |
-| `role`      | `Option<String>` | `alert` for destructive, otherwise `status`     | Overrides the role                                |
-| `aria_live` | `Option<String>` | `assertive` for destructive, otherwise `polite` | Overrides the politeness                          |
-| `children`  | `Element`        |                                                 | Usually a `strong` title and a short paragraph    |
+| Prop        | Type                    | Default                                         | Description                                                                               |
+| ----------- | ----------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `variant`   | `ToastVariant`          | `Default`                                       | `Default`, `Success`, `Warning`, or `Destructive`                                         |
+| `announce`  | `Option<ToastAnnounce>` | Variant default                                 | `Off`, `Polite`, or `Assertive`; `Off` keeps a visible toast without another announcement |
+| `glass`     | `Glass`                 | `Off`                                           | Glass intensity                                                                           |
+| `role`      | `Option<String>`        | `alert` for destructive, otherwise `status`     | Overrides the role                                                                        |
+| `aria_live` | `Option<String>`        | `assertive` for destructive, otherwise `polite` | Overrides the politeness                                                                  |
+| `children`  | `Element`               |                                                 | Usually a `strong` title and a short paragraph                                            |
 
 ```rust
 rsx! {
@@ -320,8 +324,15 @@ fn ArchiveButton() -> Element {
 | `toasts()`                              | `Vec<ToastRecord>` | The current toasts, oldest first; reading subscribes the component            |
 
 `ToastDetail::new(title)` builds the detail; chain `with_description`, `with_variant`,
-`with_duration`, `with_placement`, `with_action`, and `with_id`, or set the public `max` field to
+`with_duration`, `with_placement`, `with_action`, `with_announce`, and `with_id`, or set the public `max` field to
 limit that toast's stack.
+
+Use `announce: ToastAnnounce::Off` on a static toast or
+`ToastDetail::new("Saved").with_announce(ToastAnnounce::Off)` when an application-owned status
+region already announces the outcome. Content updates retain the explicit mode. An explicit
+static `aria_live` overrides `announce`, and an explicit `role` remains authoritative. Otherwise
+the role follows the resolved mode: `Off` uses `group`, `Polite` uses `status`, and `Assertive`
+uses `alert`. Viewports default to `aria-live="off"` so each toast owns its announcement.
 
 Renderer notes: static `Toast` and `ToastViewport` match lumen-react on every renderer. Provider
 toasts dismiss themselves after 5 seconds by default; `Duration::ZERO` or `Duration::MAX` keeps
@@ -338,14 +349,14 @@ toast rather than state of a component that may unmount first. `use_toast()` pan
 
 ## ToastViewport
 
-A fixed live region that stacks static `Toast`s. `ToastProvider` renders its own.
+A fixed notification region that stacks static `Toast`s. `ToastProvider` renders its own.
 
 | Prop          | Type             | Default           | Description                                                                        |
 | ------------- | ---------------- | ----------------- | ---------------------------------------------------------------------------------- |
 | `placement`   | `ToastPlacement` | `BottomRight`     | `TopLeft`, `TopCenter`, `TopRight`, `BottomLeft`, `BottomCenter`, or `BottomRight` |
 | `max_count`   | `usize`          | `3`               | Written to `data-ui-toast-max`                                                     |
 | `aria_label`  | `String`         | `"Notifications"` | Accessible name                                                                    |
-| `aria_live`   | `String`         | `"polite"`        | Live-region politeness                                                             |
+| `aria_live`   | `String`         | `"off"`           | Each toast owns its announcement; an explicit override is preserved                |
 | `aria_atomic` | `String`         | `"false"`         | Whether the region is read as a whole                                              |
 | `children`    | `Element`        |                   | Static `Toast`s                                                                    |
 

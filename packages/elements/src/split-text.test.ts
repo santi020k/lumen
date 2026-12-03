@@ -63,7 +63,11 @@ test('upgrades initial text into one accessible copy and aria-hidden masks', () 
   expect(element.dataset.trigger).toBe('load')
   expect(element.querySelector('.ui-split-text__label')?.textContent).toBe('Ship calm')
   expect(element.querySelector('.ui-split-text__visual')?.getAttribute('aria-hidden')).toBe('true')
-  expect(element.querySelector('.ui-split-text__visual')?.textContent).toBe('Ship calm')
+  expect(element.querySelector('.ui-split-text__visual')?.textContent).toBe('')
+  expect(element.textContent).toBe('Ship calm')
+  expect(
+    [...element.querySelectorAll<HTMLElement>('[data-ui-split-value]')].map(item => item.dataset.uiSplitValue).join('')
+  ).toBe('Ship calm')
   expect(indexes(element)).toEqual(['0', '1'])
   expect(element.dataset.uiScrollRevealBound).toBeUndefined()
 })
@@ -115,7 +119,8 @@ test('splits text content that arrives after the element connects', async () => 
   await Promise.resolve()
 
   expect(element.querySelector('.ui-split-text__label')?.textContent).toBe('Ship calm')
-  expect(element.querySelector('.ui-split-text__visual')?.textContent).toBe('Ship calm')
+  expect(element.querySelector('.ui-split-text__visual')?.textContent).toBe('')
+  expect(element.textContent).toBe('Ship calm')
 
   element.setAttribute('by', 'char')
 

@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client'
 
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { ToastProvider, useToast } from './index.js'
+import { Toast, ToastProvider, useToast } from './index.js'
 
 let container: HTMLDivElement
 let root: Root
@@ -15,6 +15,14 @@ const ToastActions = () => {
   return createElement(
     'div',
     null,
+    createElement(
+      'button',
+      {
+        type: 'button',
+        onClick: () => toast.create({ duration: 0, id: 'save', title: 'Saved', announce: 'off' })
+      },
+      'Save silently'
+    ),
     createElement(
       'button',
       {
@@ -142,6 +150,32 @@ test('provides the toast API to mounted children and updates and dismisses feedb
 
   await act(() => vi.advanceTimersByTimeAsync(240))
   expect(container.querySelector('#save')).toBeNull()
+})
+
+test('silent notifications preserve visible controls and stay silent through updates', async () => {
+  await clickButton('Save silently')
+  expect(container.querySelector('#save')?.getAttribute('aria-live')).toBe('off')
+  expect(container.querySelector('#save')?.getAttribute('role')).toBe('group')
+  expect(container.querySelector('[data-ui-toast-viewport]')?.getAttribute('aria-live')).toBe('off')
+  expect(container.querySelector('#save button')?.getAttribute('aria-label')).toBe('Dismiss notification')
+
+  await clickButton('Complete')
+  expect(container.querySelector('#save')?.textContent).toContain('Saved')
+  expect(container.querySelector('#save')?.getAttribute('aria-live')).toBe('off')
+})
+
+test('standalone Toast supports silent announcements and preserves explicit ARIA overrides', async () => {
+  await act(async () => {
+    root.render(createElement(Toast, { announce: 'off', variant: 'destructive' }, 'Failed'))
+  })
+  expect(container.querySelector('aside')?.getAttribute('aria-live')).toBe('off')
+  expect(container.querySelector('aside')?.getAttribute('role')).toBe('group')
+
+  await act(async () => {
+    root.render(createElement(Toast, { announce: 'off', 'aria-live': 'polite', role: 'status' }, 'Ready'))
+  })
+  expect(container.querySelector('aside')?.getAttribute('aria-live')).toBe('polite')
+  expect(container.querySelector('aside')?.getAttribute('role')).toBe('status')
 })
 
 test('enforces the viewport limit and expires timed notifications', async () => {

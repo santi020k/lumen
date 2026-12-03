@@ -82,6 +82,22 @@ test('keeps the first visible section current when the page cannot scroll', () =
   expect(last?.hasAttribute('aria-current')).toBe(false)
 })
 
+test('reveals a pending progress track only after its first value is measured', () => {
+  fixture(1600)
+  vi.spyOn(document.documentElement, 'scrollTop', 'get').mockReturnValue(400)
+  document.body.insertAdjacentHTML(
+    'beforeend',
+    '<div data-ui-scroll-progress data-ui-scroll-progress-pending><span class="ui-scroll-progress__bar"></span></div>'
+  )
+  const progress = document.querySelector<HTMLElement>('[data-ui-scroll-progress]')
+
+  initDocumentNavigationControllers(document)
+
+  expect(progress?.getAttribute('aria-valuenow')).toBe('50')
+  expect(progress?.hasAttribute('data-ui-scroll-progress-pending')).toBe(false)
+  expect(progress?.querySelector<HTMLElement>('.ui-scroll-progress__bar')?.style.transform).toBe('scaleX(0.5)')
+})
+
 test('keeps a fragment target current below the native scroll padding and margin', () => {
   const [first, last] = fixture(2000)
   document.documentElement.style.scrollPaddingTop = '20%'

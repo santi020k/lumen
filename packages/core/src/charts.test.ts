@@ -1153,3 +1153,65 @@ describe('value tick formatting', () => {
     expect(formatLumenChartTicks([0, 1e20]).every(label => label.length > 0)).toBe(true)
   })
 })
+
+test('value-axis gutters reserve the declared maximum text size without losing a narrow plot', () => {
+  const labels = ['$ 0', '$ 3.000.000']
+  expect(getLumenChartAxisPadding(labels, 0, 22)).toBe(170)
+  expect(getLumenChartAxisPadding(labels, 0, Number.NaN)).toBe(93)
+  const series = [{ id: 'sales', label: 'Sales', data: [{ x: 'A', y: 3000000 }] }]
+  for (const width of [240, 640]) {
+    const geometry = createLumenBarGeometry(series, {
+      width,
+      axisFontSize: 22,
+      formatValue: value => `$ ${value.toLocaleString('es-CO')}`
+    })
+    expect(width - geometry.margin.left - geometry.margin.right).toBeGreaterThanOrEqual(40)
+    expect(geometry.marks).toHaveLength(1)
+  }
+})
+
+test('range and scatter gutters use their actual formatted value labels', () => {
+  const formatValue = (value: number) => `$ ${value.toLocaleString('es-CO')}`
+  const range = createLumenRangeGeometry([{ x: 'A', low: 0, high: 3000000 }], { axisFontSize: 22, formatValue })
+  const scatter = createLumenScatterGeometry(
+    [
+      {
+        id: 'a',
+        label: 'A',
+        data: [
+          { x: 1, y: 0 },
+          { x: 2, y: 3000000 }
+        ]
+      }
+    ],
+    { axisFontSize: 22, formatValue }
+  )
+  for (const geometry of [range, scatter]) {
+    const labels = formatLumenChartTicks(getLumenChartTicks(geometry.domain), { formatValue })
+    expect(geometry.plot.left).toBeGreaterThanOrEqual(getLumenChartAxisPadding(labels, 44, 22))
+  }
+  expect(range.points).toHaveLength(1)
+  expect(scatter.points).toHaveLength(2)
+})
+
+test('range automatic gutters preserve a plot after custom right or shared padding', () => {
+  const data = [
+    { x: 'A', low: 0, high: 3000000 },
+    { x: 'B', low: 1000000, high: 2000000 }
+  ]
+  const options = { axisFontSize: 22, formatValue: (value: number) => `Revenue USD ${value}`, width: 240 }
+  const geometries = [
+    createLumenRangeGeometry(data, { ...options, paddingRight: 100 }),
+    createLumenRangeGeometry(data, { ...options, padding: 100 })
+  ]
+
+  for (const geometry of geometries) {
+    expect(geometry.plot.right).toBe(140)
+    expect(geometry.plot.right - geometry.plot.left).toBeGreaterThanOrEqual(40)
+    expect(geometry.points).toHaveLength(2)
+    for (const point of geometry.points) {
+      expect(point.xCoordinate).toBeGreaterThanOrEqual(geometry.plot.left)
+      expect(point.xCoordinate).toBeLessThanOrEqual(geometry.plot.right)
+    }
+  }
+})

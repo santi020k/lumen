@@ -250,14 +250,6 @@
 
 @layer lumen.components {
   @supports (font-size: calc(1px * tan(atan2(1px, 1px)))) {
-    .ui-bar-chart .ui-chart__plot > svg[style*="--ui-chart-viewbox-width"] {
-      --_ui-chart-label-max: 18px;
-    }
-  }
-}
-
-@layer lumen.components {
-  @supports (font-size: calc(1px * tan(atan2(1px, 1px)))) {
     .ui-heatmap .ui-chart__plot > svg[style*="--ui-chart-viewbox-width"] {
       --_ui-chart-label-max: 19px;
     }
@@ -706,7 +698,13 @@
     )
     .ui-chart__plot
     > svg {
-    min-width: 0;
+    min-width: calc(var(--ui-chart-viewbox-width, 640) * 0.75rem / 22);
+  }
+}
+
+@layer lumen.components {
+  .ui-heatmap .ui-chart__plot > svg {
+    min-width: calc(var(--ui-chart-viewbox-width, 640) * 0.75rem / 19);
   }
 }
 

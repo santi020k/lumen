@@ -177,7 +177,7 @@ const documentTitle = headline.length + siteTitleSuffix.length > 60 ? headline :
           <div class="blog-closing__topics">
             <Eyebrow>Filed under</Eyebrow>
             <TagGroup aria-label="Topics">
-              {post.tags.map(tag => <Pill variant="outline">{tag}</Pill>)}
+              {post.tags.map(tag => <span role="listitem"><Pill variant="outline">{tag}</Pill></span>)}
             </TagGroup>
           </div>
 

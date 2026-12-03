@@ -220,7 +220,7 @@
 }
 
 @layer lumen.components {
-  @container ui-hero (min-width: 48rem) {
+  @container ui-hero (min-width: 64rem) {
     .ui-hero--split > .ui-hero__content {
       flex: 1 1 0;
     }
@@ -228,7 +228,7 @@
 }
 
 @layer lumen.components {
-  @container ui-hero (min-width: 48rem) {
+  @container ui-hero (min-width: 64rem) {
     .ui-hero--split > [data-slot="hero-content"] {
       flex: 1 1 0;
     }
@@ -236,7 +236,7 @@
 }
 
 @layer lumen.components {
-  @container ui-hero (min-width: 48rem) {
+  @container ui-hero (min-width: 64rem) {
     .ui-hero--split > .ui-hero__aside {
       flex: 1 1 0;
     }
@@ -244,7 +244,7 @@
 }
 
 @layer lumen.components {
-  @container ui-hero (min-width: 48rem) {
+  @container ui-hero (min-width: 64rem) {
     .ui-hero--split > [data-slot="hero-aside"] {
       flex: 1 1 0;
     }

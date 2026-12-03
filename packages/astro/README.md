@@ -739,7 +739,8 @@ rest on the final value without JavaScript, with reduced motion, and in print. P
 
 `SplitText` splits a string during render into masked word or character spans for a staggered
 rise-in. The split spans are `aria-hidden` and one visually hidden copy carries the text, so it is
-announced once; whitespace stays outside the masks. `trigger="visible"` (default) uses the shared
+announced once. Decorative fragments use generated content, so DOM text contains the phrase only
+once; whitespace stays outside the masks. `trigger="visible"` (default) uses the shared
 reveal runtime, `trigger="load"` is CSS-only, and `trigger="none"` lets an enclosing
 `ScrollReveal` or `RevealGroup` drive the words. Use `offset` to continue one stagger across runs.
 `maxDelay` caps the last item's delay in milliseconds, so a long heading shortens its stagger
@@ -1066,6 +1067,24 @@ Action-error normalization ignores malformed fields and non-string messages. Enh
 externally associated native controls. Reinitialize with `LumenInitUiPrimitives(destination)` after
 adopting an enhanced form into another document so blur validation follows its owner, including
 controls created in another document. Timed toasts stay paused while hovered or focused.
+
+Use `<Toast announce="off">` or `LumenToast.create({ title: 'Saved', announce: 'off' })` when
+another status region already announces that result. `announce` also accepts `polite` and
+`assertive`; omitting it keeps the variant default. An explicit `aria-live` or `role` on a static
+Toast takes precedence. ToastViewport defaults to `aria-live="off"` because each toast owns its
+announcement. Application-authored live viewports remain an explicit override.
+
+RevealGroup leaves groups already in the viewport stationary when the runtime initializes, so
+late enhancement cannot move an available control away from an early click. Groups initially
+below the viewport keep their entrance animation. ScrollProgress keeps its track hidden until
+the runtime measures its first value.
+
+Astro form blur validation waits while an enabled submit button is being pressed, including a
+button associated through `form`, so an error cannot move the button before its click completes.
+Submission validates current values once; canceled clicks still finish field validation afterward.
+Keyboard blur remains immediate. `ui:valid` with `detail.control` describes one field; the
+form-level event instead supplies `detail.controls`. Submit application data only from the native
+`submit` event or the form-level result, not every field-valid event.
 
 ### Compound dialog tasks
 
