@@ -8,7 +8,7 @@ import changelogSource from '../../../../packages/lumen/CHANGELOG.md?raw'
 import DocsActionLink from '../components/DocsActionLink.astro'
 import DocsPageHero from '../components/DocsPageHero.astro'
 import DocsLayout from '../layouts/DocsLayout.astro'
-import { parseChangelog } from '../lib/changelog'
+import { parseChangelog, renderChangelogEntry } from '../lib/changelog'
 
 const releases = parseChangelog(changelogSource)
 const latestRelease = releases[0]
@@ -81,6 +81,11 @@ const changelogUrl = 'https://github.com/santi020k/lumen/blob/main/packages/lume
         The Lumen 5 appearance stays available as the opt-in Lumen Classic theme.
       </p>
       <p>
+        Every published Lumen package now shares the Lumen major version: tokens, React Native,
+        React Hook Form, brand icons, Compose, and Dioxus all ship as 6.0.0 alongside the web
+        packages.
+      </p>
+      <p>
         Lumen 6 also removes the compatibility aliases kept from earlier majors. Run
         <code>lumen doctor</code> to find supported source patterns, then review the migration guide
         for behavior changes that need an application-level check.
@@ -142,11 +147,7 @@ const changelogUrl = 'https://github.com/santi020k/lumen/blob/main/packages/lume
                 </div>
                 <ul class="changelog-release__entries">
                   {section.entries.map(entry => (
-                    <li>
-                      {entry.paragraphs.map(paragraph => (
-                        <p set:html={paragraph} />
-                      ))}
-                    </li>
+                    <li set:html={renderChangelogEntry(entry)} />
                   ))}
                 </ul>
               </section>
@@ -322,6 +323,36 @@ const changelogUrl = 'https://github.com/santi020k/lumen/blob/main/packages/lume
     text-decoration: underline;
     text-decoration-color: hsl(var(--brand) / 0.35);
     text-underline-offset: 0.2em;
+  }
+
+  .changelog-release__entries :global(p) {
+    margin: 0;
+  }
+
+  .changelog-release__entries :global(strong) {
+    color: hsl(var(--ink));
+    font-weight: 700;
+  }
+
+  .changelog-release__entries :global(ul) {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+
+  .changelog-release__entries :global(ul ul) {
+    margin-top: 0.35rem;
+    list-style: circle;
+  }
+
+  .changelog-release__entries :global(li li) {
+    padding-left: 0.15rem;
+  }
+
+  .changelog-release__entries :global(li li::marker) {
+    color: hsl(var(--ink-muted));
   }
 
   .changelog-release__entries :global(code) {
