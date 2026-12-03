@@ -79,45 +79,6 @@
   box-shadow: var(--ui-shadow-md);
 }
 
-/* Elements link hosts style an authored anchor, which takes the host's color. */
-.lumen-marketing-shell lumen-link > a {
-  color: inherit;
-}
-
-/* Call-to-action links in Elements keep a 44px target. */
-.lumen-marketing-shell
-  :is([data-slot="site-header-actions"], [data-slot="hero-actions"], [data-slot="section-header-actions"])
-  lumen-link
-  > a {
-  display: inline-flex;
-  min-block-size: 2.75rem;
-  align-items: center;
-}
-
-/* lumen-back-to-top has no button semantics, so its native button child fills the control. */
-.lumen-marketing-shell lumen-back-to-top {
-  padding: 0;
-}
-
-.lumen-marketing-shell lumen-back-to-top > button {
-  display: inline-flex;
-  align-self: stretch;
-  align-items: center;
-  gap: var(--ui-space-sm);
-  padding: 0 var(--ui-space-lg);
-  border: 0;
-  border-radius: inherit;
-  background: none;
-  color: inherit;
-  cursor: inherit;
-  font: inherit;
-}
-
-.lumen-marketing-shell lumen-back-to-top > button:focus-visible {
-  outline: 2px solid hsl(var(--brand));
-  outline-offset: 2px;
-}
-
 /* Lumen's density rule: 44px targets on touch and narrow screens. */
 @media (any-pointer: coarse), (max-width: 40rem) {
   .lumen-marketing-shell {

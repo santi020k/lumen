@@ -738,8 +738,7 @@ and show `BackToTop`.
   `Prose`, `PageNav`, and an "On this page" outline from 80rem. Below 64rem **Browse
   documentation** opens the navigation in a `Sheet`.
 - `marketing-shell`: a `SiteHeader` that collapses its links behind its own menu, an example `Hero`
-  and feature cards, a `SiteFooter`, and `BackToTop`. In Elements the calls to action render as
-  links, because `lumen-button-link` has no button variants yet.
+  and feature cards, a `SiteFooter`, and `BackToTop`.
 
 The React shells render on the server; only the navigation sheet state runs on the client. Keep the
 breakpoints in the stylesheet and the menu trigger's visibility in step when you change them. Use
