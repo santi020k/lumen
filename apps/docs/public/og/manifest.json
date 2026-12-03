@@ -121,21 +121,21 @@
       "title": "Community Showcase and Contributions - Lumen UI"
     },
     "/create": {
-      "alt": "Lumen Create — Start with your framework and theme — Community & resources social preview from Lumen UI",
-      "description": "Choose a framework, theme, and editable template. Preview your design and generate a safe local starter with Lumen Create.",
+      "alt": "Lumen Create: Project Starter Generator — Community & resources social preview from Lumen UI",
+      "description": "Start a Lumen project with Lumen Create: choose a framework, theme, and editable template, preview the design, and generate a safe local starter to build on.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "create.webp",
           "primary": true,
-          "url": "/og/pages/create.webp?v=0f1bf7dbd050",
-          "version": "0f1bf7dbd050",
+          "url": "/og/pages/create.webp?v=5192420c3240",
+          "version": "5192420c3240",
           "width": 1200
         }
       ],
       "pathname": "/create",
-      "title": "Lumen Create — Start with your framework and theme"
+      "title": "Lumen Create: Project Starter Generator - Lumen UI"
     },
     "/device-frame-demo": {
       "alt": "Responsive Device Frame Showcase — Community & resources social preview from Lumen UI",
@@ -11205,21 +11205,21 @@
       "title": "Adaptive Overlay: Dialog to Mobile Sheet - Lumen UI"
     },
     "/docs/web/changelog-and-notifications": {
-      "alt": "Changelog and notification recipes — Documentation social preview from Lumen UI",
-      "description": "Compose a release changelog and a notification bell from Timeline, Badge, FormattedDate, Popover and FloatingBadge.",
+      "alt": "Changelog and Notification Bell Recipes — Documentation social preview from Lumen UI",
+      "description": "Compose a release changelog and a notification bell from Timeline, Badge, FormattedDate, Popover, and FloatingBadge, with no dedicated component or extra CSS.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--web--changelog-and-notifications.webp",
           "primary": true,
-          "url": "/og/pages/docs--web--changelog-and-notifications.webp?v=e3ecfee25c6b",
-          "version": "e3ecfee25c6b",
+          "url": "/og/pages/docs--web--changelog-and-notifications.webp?v=1d2b5744de47",
+          "version": "1d2b5744de47",
           "width": 1200
         }
       ],
       "pathname": "/docs/web/changelog-and-notifications",
-      "title": "Changelog and notification recipes"
+      "title": "Changelog and Notification Bell Recipes - Lumen UI"
     },
     "/docs/web/consumer-workflows": {
       "alt": "Consumer Workflow Recipes for Forms and Records — Documentation social preview from Lumen UI",
@@ -11647,7 +11647,7 @@
       "title": "Privacy Policy: Website, Apps and MCP Server - Lumen UI"
     },
     "/starters/astro/dashboard": {
-      "alt": "A clearer view of your business · Lumen Astro Starter — Community & resources social preview from Lumen UI",
+      "alt": "Free Astro Dashboard Template · Lumen Astro Starter — Community & resources social preview from Lumen UI",
       "description": "A free Astro dashboard template built with Lumen UI, with key metrics, period comparisons, a revenue chart, and a filterable orders table in eleven themes.",
       "images": [
         {
@@ -11655,16 +11655,16 @@
           "height": 630,
           "output": "starters--astro--dashboard.webp",
           "primary": true,
-          "url": "/og/pages/starters--astro--dashboard.webp?v=6a80da473167",
-          "version": "6a80da473167",
+          "url": "/og/pages/starters--astro--dashboard.webp?v=e43766529f05",
+          "version": "e43766529f05",
           "width": 1200
         }
       ],
       "pathname": "/starters/astro/dashboard",
-      "title": "A clearer view of your business · Lumen Astro Starter"
+      "title": "Free Astro Dashboard Template · Lumen Astro Starter"
     },
     "/starters/astro/ecommerce": {
-      "alt": "Objects for everyday living · Lumen Astro Starter — Community & resources social preview from Lumen UI",
+      "alt": "Free Astro Ecommerce Template · Lumen Astro Starter — Community & resources social preview from Lumen UI",
       "description": "A free Astro ecommerce template built with Lumen UI: a sample product collection and a working browser cart, ready for your products and commerce backend.",
       "images": [
         {
@@ -11672,16 +11672,16 @@
           "height": 630,
           "output": "starters--astro--ecommerce.webp",
           "primary": true,
-          "url": "/og/pages/starters--astro--ecommerce.webp?v=40a352beb503",
-          "version": "40a352beb503",
+          "url": "/og/pages/starters--astro--ecommerce.webp?v=b19b1409080c",
+          "version": "b19b1409080c",
           "width": 1200
         }
       ],
       "pathname": "/starters/astro/ecommerce",
-      "title": "Objects for everyday living · Lumen Astro Starter"
+      "title": "Free Astro Ecommerce Template · Lumen Astro Starter"
     },
     "/starters/astro": {
-      "alt": "Make room for your next idea · Lumen Astro Starter — Community & resources social preview from Lumen UI",
+      "alt": "Free Astro Landing Page Template · Lumen Astro Starter — Community & resources social preview from Lumen UI",
       "description": "A free Astro landing page template built with Lumen UI, linking the storefront, dashboard, and portfolio templates, with a picker for eleven themes.",
       "images": [
         {
@@ -11689,16 +11689,16 @@
           "height": 630,
           "output": "starters--astro.webp",
           "primary": true,
-          "url": "/og/pages/starters--astro.webp?v=ce04753fa10a",
-          "version": "ce04753fa10a",
+          "url": "/og/pages/starters--astro.webp?v=06cf4bab2668",
+          "version": "06cf4bab2668",
           "width": 1200
         }
       ],
       "pathname": "/starters/astro",
-      "title": "Make room for your next idea · Lumen Astro Starter"
+      "title": "Free Astro Landing Page Template · Lumen Astro Starter"
     },
     "/starters/astro/portfolio": {
-      "alt": "Good design makes space · Lumen Astro Starter — Community & resources social preview from Lumen UI",
+      "alt": "Free Astro Portfolio Template · Lumen Astro Starter — Community & resources social preview from Lumen UI",
       "description": "A free Astro portfolio template built with Lumen UI, with filterable projects, an about section, and a testimonial, shown in eleven light and dark themes.",
       "images": [
         {
@@ -11706,13 +11706,13 @@
           "height": 630,
           "output": "starters--astro--portfolio.webp",
           "primary": true,
-          "url": "/og/pages/starters--astro--portfolio.webp?v=e1e12913fee5",
-          "version": "e1e12913fee5",
+          "url": "/og/pages/starters--astro--portfolio.webp?v=2d79f8c22ff1",
+          "version": "2d79f8c22ff1",
           "width": 1200
         }
       ],
       "pathname": "/starters/astro/portfolio",
-      "title": "Good design makes space · Lumen Astro Starter"
+      "title": "Free Astro Portfolio Template · Lumen Astro Starter"
     },
     "/support": {
       "alt": "Feedback and Support: Bugs, Questions, Roadmap — Community & resources social preview from Lumen UI",
