@@ -26,6 +26,19 @@ import Testing
     #expect(LumenSliderMetrics.tickFractions(bounds: 0...1, step: 0.3).count == 4)
 }
 
+@Test func sliderKeyboardAllowsSystemArrowFlagsButRejectsShortcutModifiers() {
+    let shortcutModifiers: EventModifiers = [.command, .control, .option, .shift]
+    let systemModifiers = EventModifiers.all.subtracting(shortcutModifiers)
+    #expect(LumenSliderMetrics.allowsKeyboardAdjustment(modifiers: []))
+    #expect(LumenSliderMetrics.allowsKeyboardAdjustment(modifiers: .numericPad))
+    #expect(LumenSliderMetrics.allowsKeyboardAdjustment(modifiers: [.numericPad, .capsLock]))
+    #expect(LumenSliderMetrics.allowsKeyboardAdjustment(modifiers: systemModifiers))
+    for modifier in [EventModifiers.command, .control, .option, .shift] {
+        #expect(!LumenSliderMetrics.allowsKeyboardAdjustment(modifiers: modifier))
+        #expect(!LumenSliderMetrics.allowsKeyboardAdjustment(modifiers: systemModifiers.union(modifier)))
+    }
+}
+
 @Test func sliderKeyboardArrowsFollowVisualDirectionAndReachableSteps() {
     for rightToLeft in [false, true] {
         #expect(LumenSliderMetrics.keyboardValue(50, in: 0...100, step: 10, direction: .right,

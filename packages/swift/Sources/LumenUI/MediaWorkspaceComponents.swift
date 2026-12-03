@@ -253,7 +253,7 @@ func resolveMediaThumbnailStateLabel(_ state: LumenMediaThumbnailState, label: S
 }
 
 /// A photo-picker tile from `.ui-media-thumbnail`: the image is the surface, selection is an inset
-/// brand ring with a brand check badge, the order sits in a chip in the opposite corner, and the
+/// brand ring with a solid brand check badge, the order sits in a chip in the opposite corner, and the
 /// caption is one quiet truncated line. The tile is `9rem` wide unless its container is narrower.
 public struct LumenMediaThumbnail<Content: View>: View {
     @Environment(\.lumenTheme) private var theme
@@ -328,7 +328,7 @@ public struct LumenMediaThumbnail<Content: View>: View {
                 }
             }
             .overlay(alignment: .topLeading) {
-                if chrome.selected { checkBadge.padding(LumenMediaThumbnailChrome.badgeInset) }
+                if chrome.selected { checkBadge(chrome).padding(LumenMediaThumbnailChrome.badgeInset) }
             }
             .overlay(alignment: .topTrailing) {
                 if let order { orderChip(order).padding(LumenMediaThumbnailChrome.badgeInset) }
@@ -336,14 +336,14 @@ public struct LumenMediaThumbnail<Content: View>: View {
             .accessibilityHidden(true)
     }
 
-    private var checkBadge: some View {
+    private func checkBadge(_ chrome: LumenMediaThumbnailChrome) -> some View {
         ZStack {
-            Circle().fill(theme.colors.brand)
+            Circle().fill(chrome.badgeFill)
             Image(lumenIcon: .check)
                 .resizable()
                 .scaledToFit()
                 .frame(width: LumenMediaThumbnailChrome.checkGlyphSize, height: LumenMediaThumbnailChrome.checkGlyphSize)
-                .foregroundStyle(theme.colors.onBrand)
+                .foregroundStyle(chrome.badgeForeground)
         }
         .frame(width: LumenMediaThumbnailChrome.badgeSize, height: LumenMediaThumbnailChrome.badgeSize)
         .overlay(Circle().strokeBorder(theme.colors.surface, lineWidth: 2).padding(-2))
@@ -366,6 +366,8 @@ struct LumenMediaThumbnailChrome: Equatable {
     let selected: Bool
     let ring: Color
     let innerRing: Color
+    let badgeFill: Color
+    let badgeForeground: Color
     let hairline: Color
     let grayscale: Double
     let mediaOpacity: Double
@@ -392,6 +394,7 @@ struct LumenMediaThumbnailChrome: Equatable {
 
     static func resolve(theme: LumenTheme, selected: Bool, state: LumenMediaThumbnailState) -> Self {
         Self(selected: selected, ring: theme.colors.brand, innerRing: theme.colors.surface.opacity(0.85),
+             badgeFill: theme.colors.brandSolid, badgeForeground: theme.colors.onBrand,
              hairline: theme.colors.ink.opacity(0.08), grayscale: state == .error ? 1 : 0,
              mediaOpacity: state == .error ? failedOpacity : 1)
     }

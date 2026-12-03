@@ -22,7 +22,7 @@ import Testing
 
         // Complete steps trade their number for a check on the solid brand.
         let complete = LumenStepperStyle.resolve(.complete, theme: theme)
-        #expect(complete == LumenStepperStyle(markerFill: colors.brand, markerBorder: colors.brand,
+        #expect(complete == LumenStepperStyle(markerFill: colors.brandSolid, markerBorder: colors.brandSolid,
                                               markerForeground: colors.onBrand, ring: nil, showsCheck: true,
                                               title: colors.inkSoft, connector: colors.brand))
     }

@@ -42,7 +42,7 @@ public struct LumenCard<Content: View>: View {
                 Button(action: action) {
                     cardSurface
                 }
-                .buttonStyle(LumenCardButtonStyle())
+                .buttonStyle(LumenCardButtonStyle(cornerRadius: theme.surfaceRadius(radius)))
             } else {
                 cardSurface
             }
@@ -96,10 +96,31 @@ struct LumenCardSurface: Equatable {
 }
 
 private struct LumenCardButtonStyle: ButtonStyle {
+    let cornerRadius: CGFloat
+
     func makeBody(configuration: Configuration) -> some View {
+        LumenCardButtonBody(configuration: configuration, cornerRadius: cornerRadius)
+    }
+}
+
+private struct LumenCardButtonBody: View {
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.lumenTheme) private var theme
+    @State private var hovering = false
+    let configuration: ButtonStyleConfiguration
+    let cornerRadius: CGFloat
+
+    var body: some View {
+        let pressed = isEnabled && configuration.isPressed
+        let active = isEnabled && (hovering || pressed)
+        let border = pressed ? theme.colors.inkSoft : lumenColorMix(theme.colors.ink, 0.25, theme.colors.line)
         configuration.label
-            .opacity(configuration.isPressed ? 0.84 : 1)
-            .scaleEffect(configuration.isPressed ? 0.995 : 1)
+            // An inset edge signals interaction without dimming content or moving the card.
+            .overlay {
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .strokeBorder(active ? border : .clear, lineWidth: theme.appearance.borderWidth)
+            }
+            .lumenHover($hovering)
     }
 }
 

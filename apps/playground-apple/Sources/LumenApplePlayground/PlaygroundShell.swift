@@ -976,6 +976,104 @@ struct PlaygroundFooter: View {
     }
 }
 
+extension View {
+    /// Adds Mac pointer and focus feedback without changing the native button's label or geometry.
+    func playgroundInteractionStyle(cornerRadius: CGFloat, inset: CGFloat = LumenSpacing.xs) -> some View {
+        modifier(PlaygroundInteractionStyle(cornerRadius: cornerRadius, inset: inset))
+    }
+}
+
+private struct PlaygroundInteractionStyle: ViewModifier {
+    #if os(macOS)
+    @FocusState private var isFocused: Bool
+    #endif
+    let cornerRadius: CGFloat
+    let inset: CGFloat
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        #if os(macOS)
+        if #available(macOS 14, *) {
+            content
+                .buttonStyle(PlaygroundInteractionButtonStyle(cornerRadius: cornerRadius, inset: inset,
+                                                               isFocused: isFocused))
+                .focused($isFocused)
+                .focusEffectDisabled()
+        } else {
+            // Older macOS keeps the native button's focus halo as its only focus treatment.
+            content.buttonStyle(PlaygroundInteractionButtonStyle(cornerRadius: cornerRadius, inset: inset,
+                                                                 isFocused: false))
+        }
+        #else
+        content.buttonStyle(.plain)
+        #endif
+    }
+}
+
+#if os(macOS)
+private struct PlaygroundInteractionButtonStyle: ButtonStyle {
+    let cornerRadius: CGFloat
+    let inset: CGFloat
+    let isFocused: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        PlaygroundInteractionButtonBody(configuration: configuration, cornerRadius: cornerRadius,
+                                        inset: inset, isFocused: isFocused)
+    }
+}
+
+private struct PlaygroundInteractionButtonBody: View {
+    @Environment(\.controlActiveState) private var controlActiveState
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.lumenTheme) private var theme
+    @State private var hovered = false
+
+    let configuration: ButtonStyleConfiguration
+    let cornerRadius: CGFloat
+    let inset: CGFloat
+    let isFocused: Bool
+
+    var body: some View {
+        // Keep row feedback clear of a containing card's clipped edge and separator.
+        let shape = RoundedRectangle(cornerRadius: cornerRadius + inset, style: .continuous).inset(by: inset)
+        let highlighted = isEnabled && (hovered || configuration.isPressed)
+        let focused = isEnabled && isFocused && controlActiveState == .key
+        configuration.label
+            .background {
+                shape.fill(fill).allowsHitTesting(false)
+            }
+            .overlay {
+                // The edge remains visible around labels containing their own painted theme preview.
+                shape.strokeBorder(highlighted ? theme.colors.line : .clear, lineWidth: 1)
+                    .allowsHitTesting(false)
+            }
+            .overlay {
+                shape.strokeBorder(focused ? theme.colors.brand : .clear, lineWidth: 2)
+                    .allowsHitTesting(false)
+            }
+            .onHover { hovered = $0 }
+    }
+
+    private var fill: Color {
+        guard isEnabled else { return .clear }
+        if configuration.isPressed { return theme.colors.surfaceStrong }
+        return hovered ? theme.colors.surfaceMuted : .clear
+    }
+}
+#endif
+
+/// Decorative selection feedback; the containing button exposes the selected accessibility trait.
+struct PlaygroundThemeSelectionBadge: View {
+    @Environment(\.lumenTheme) private var theme
+
+    var body: some View {
+        LumenIcon(name: .check, size: .sm, color: theme.colors.onBrand)
+            .frame(width: 22, height: 22)
+            .background(Circle().fill(theme.colors.brandSolid))
+            .accessibilityHidden(true)
+    }
+}
+
 /// A theme choice drawn with that theme's own canvas, title typeface, and action colors.
 struct PlaygroundThemeSwatch: View {
     @Environment(\.lumenTheme) private var activeTheme
@@ -992,12 +1090,17 @@ struct PlaygroundThemeSwatch: View {
                 tile
                 LumenText(.verbatim(preset.title), variant: .caption, tone: isSelected ? .default : .soft)
                     .lineLimit(1)
+                    #if os(macOS)
+                    .padding(.horizontal, LumenSpacing.sm)
+                    .padding(.bottom, LumenSpacing.sm)
+                    #else
                     .padding(.horizontal, 3)
+                    #endif
             }
             .frame(width: tileWidth + 6, alignment: .leading)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .playgroundInteractionStyle(cornerRadius: LumenRadius.md + 3, inset: 0)
         .accessibilityLabel(Text(verbatim: preset.title))
         .accessibilityHint(Text(verbatim: preset.summary))
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
@@ -1045,10 +1148,7 @@ struct PlaygroundThemeSwatch: View {
         }
         .overlay(alignment: .bottomTrailing) {
             if isSelected {
-                // Decorative: the button already carries the selected trait.
-                LumenIcon(name: .check, size: .sm, color: activeTheme.colors.onBrand)
-                    .frame(width: 22, height: 22)
-                    .background(Circle().fill(activeTheme.colors.brand))
+                PlaygroundThemeSelectionBadge()
                     .padding(LumenSpacing.sm)
             }
         }

@@ -86,6 +86,12 @@ surface with no border, and their labels mix the tone with ink, as on the web. D
 a neutral muted surface, line border, and muted label at full opacity. Named theme status-text and
 on-success overrides remain active.
 
+Pointer hover and press feedback follow the active theme without changing control geometry.
+Buttons, icon buttons, tabs, segmented choices, and actionable cards retain native keyboard
+activation; disabled controls do not highlight on hover. Quiet actions keep a transparent surface,
+so they can sit inside selected navigation rows without adding a second filled rectangle.
+Mac loading indicators draw in the control's foreground color and pause under Reduce Motion.
+
 The default theme draws the shared v6 depth from `LumenShadows`: cards, neutral alerts, primary
 buttons, and fields rest on the small shadow and toasts on the large one, in the active color
 scheme. Card borders mix the line color 55% toward the surface; alert, toast, banner, and badge

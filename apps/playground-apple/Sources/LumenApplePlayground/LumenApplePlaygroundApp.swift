@@ -231,7 +231,7 @@ struct ComponentsCatalogView: View {
                                         LumenIcon(name: .chevronRight, size: .sm, color: theme.colors.inkMuted)
                                     }
                                 }
-                                .buttonStyle(.plain)
+                                .playgroundInteractionStyle(cornerRadius: LumenRadius.sm * theme.appearance.radiusScale)
                                 .accessibilityLabel(Text(verbatim: name))
                                 .accessibilityHint("Opens an interactive example")
                                 .accessibilityIdentifier("component-entry-" + PlaygroundComponentSearch.normalized(name))
@@ -416,8 +416,26 @@ struct ComponentsCatalogView: View {
                         LumenIconButton(name: .search, label: "Search") {}
                     }
                     LumenText("Colors, spacing, radii, typography, and motion stay native.", tone: .soft)
+                    if matches("Icon button") {
+                        FlowLayout {
+                            iconButtonSample("Primary", intent: .primary)
+                            iconButtonSample("Secondary", intent: .secondary)
+                            iconButtonSample("Outline", intent: .outline)
+                            iconButtonSample("Quiet", intent: .quiet)
+                            iconButtonSample("Loading", intent: .primary, loading: true)
+                            iconButtonSample("Disabled", intent: .primary, disabled: true)
+                        }
+                    }
                 }
             }
+        }
+    }
+
+    private func iconButtonSample(_ title: LocalizedStringKey, intent: LumenButtonIntent,
+                                  loading: Bool = false, disabled: Bool = false) -> some View {
+        VStack(spacing: LumenSpacing.sm) {
+            LumenIconButton(name: .search, label: title, intent: intent, loading: loading, disabled: disabled) {}
+            LumenText(title, variant: .caption, tone: .soft)
         }
     }
 
