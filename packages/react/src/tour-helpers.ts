@@ -64,8 +64,6 @@ const focusableSelector = [
   '[tabindex]:not([tabindex="-1"])'
 ].join(',')
 
-export const resolveTourHiddenOpen = (hidden: boolean | undefined): boolean => hidden === false
-
 export const clampTourStep = (stepIndex: number, count: number): number => {
   if (count <= 0 || !Number.isFinite(stepIndex)) return 0
 

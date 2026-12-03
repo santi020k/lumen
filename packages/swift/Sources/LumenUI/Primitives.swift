@@ -449,53 +449,8 @@ public struct LumenIconButton: View {
         intent: LumenButtonIntent = .quiet,
         tone: LumenButtonTone? = nil,
         size: LumenControlSize = .md,
-        disabled: Bool = false,
-        action: @escaping () -> Void
-    ) {
-        self.init(
-            name: name,
-            label: label,
-            intent: intent,
-            tone: tone,
-            size: size,
-            role: nil,
-            loading: false,
-            disabled: disabled,
-            action: action
-        )
-    }
-
-    public init(
-        name: LumenIconName,
-        label: LocalizedStringKey,
-        intent: LumenButtonIntent = .quiet,
-        tone: LumenButtonTone? = nil,
-        size: LumenControlSize = .md,
-        role: ButtonRole?,
-        disabled: Bool = false,
-        action: @escaping () -> Void
-    ) {
-        self.init(
-            name: name,
-            label: label,
-            intent: intent,
-            tone: tone,
-            size: size,
-            role: role,
-            loading: false,
-            disabled: disabled,
-            action: action
-        )
-    }
-
-    public init(
-        name: LumenIconName,
-        label: LocalizedStringKey,
-        intent: LumenButtonIntent = .quiet,
-        tone: LumenButtonTone? = nil,
-        size: LumenControlSize = .md,
         role: ButtonRole? = nil,
-        loading: Bool,
+        loading: Bool = false,
         loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
         disabled: Bool = false,
         action: @escaping () -> Void
@@ -519,53 +474,8 @@ public struct LumenIconButton: View {
         intent: LumenButtonIntent = .quiet,
         tone: LumenButtonTone? = nil,
         size: LumenControlSize = .md,
-        disabled: Bool = false,
-        action: @escaping () -> Void
-    ) {
-        self.init(
-            systemName: systemName,
-            label: label,
-            intent: intent,
-            tone: tone,
-            size: size,
-            role: nil,
-            loading: false,
-            disabled: disabled,
-            action: action
-        )
-    }
-
-    public init(
-        systemName: String,
-        label: LocalizedStringKey,
-        intent: LumenButtonIntent = .quiet,
-        tone: LumenButtonTone? = nil,
-        size: LumenControlSize = .md,
-        role: ButtonRole?,
-        disabled: Bool = false,
-        action: @escaping () -> Void
-    ) {
-        self.init(
-            systemName: systemName,
-            label: label,
-            intent: intent,
-            tone: tone,
-            size: size,
-            role: role,
-            loading: false,
-            disabled: disabled,
-            action: action
-        )
-    }
-
-    public init(
-        systemName: String,
-        label: LocalizedStringKey,
-        intent: LumenButtonIntent = .quiet,
-        tone: LumenButtonTone? = nil,
-        size: LumenControlSize = .md,
         role: ButtonRole? = nil,
-        loading: Bool,
+        loading: Bool = false,
         loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
         disabled: Bool = false,
         action: @escaping () -> Void
@@ -732,52 +642,8 @@ public struct LumenButton<Label: View>: View {
         tone: LumenButtonTone? = nil,
         size: LumenControlSize = .md,
         loading: Bool = false,
-        disabled: Bool = false,
-        action: @escaping () -> Void,
-        @ViewBuilder label: () -> Label
-    ) {
-        self.init(
-            intent: intent,
-            tone: tone,
-            size: size,
-            loading: loading,
-            loadingAccessibilityValue: .localizedKey("Loading"),
-            disabled: disabled,
-            action: action,
-            label: label
-        )
-    }
-
-    public init(
-        intent: LumenButtonIntent = .primary,
-        tone: LumenButtonTone? = nil,
-        size: LumenControlSize = .md,
-        loading: Bool = false,
         loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
-        disabled: Bool = false,
-        action: @escaping () -> Void,
-        @ViewBuilder label: () -> Label
-    ) {
-        self.init(
-            intent: intent,
-            tone: tone,
-            size: size,
-            loading: loading,
-            loadingAccessibilityValue: loadingAccessibilityValue,
-            role: nil,
-            disabled: disabled,
-            action: action,
-            label: label
-        )
-    }
-
-    public init(
-        intent: LumenButtonIntent = .primary,
-        tone: LumenButtonTone? = nil,
-        size: LumenControlSize = .md,
-        loading: Bool = false,
-        loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
-        role: ButtonRole?,
+        role: ButtonRole? = nil,
         disabled: Bool = false,
         action: @escaping () -> Void,
         @ViewBuilder label: () -> Label
@@ -832,52 +698,8 @@ public extension LumenButton where Label == Text {
         tone: LumenButtonTone? = nil,
         size: LumenControlSize = .md,
         loading: Bool = false,
-        disabled: Bool = false,
-        action: @escaping () -> Void
-    ) {
-        self.init(
-            title,
-            intent: intent,
-            tone: tone,
-            size: size,
-            loading: loading,
-            loadingAccessibilityValue: .localizedKey("Loading"),
-            disabled: disabled,
-            action: action
-        )
-    }
-
-    init(
-        _ title: LocalizedStringKey,
-        intent: LumenButtonIntent = .primary,
-        tone: LumenButtonTone? = nil,
-        size: LumenControlSize = .md,
-        loading: Bool = false,
         loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
-        disabled: Bool = false,
-        action: @escaping () -> Void
-    ) {
-        self.init(
-            title,
-            intent: intent,
-            tone: tone,
-            size: size,
-            loading: loading,
-            loadingAccessibilityValue: loadingAccessibilityValue,
-            role: nil,
-            disabled: disabled,
-            action: action
-        )
-    }
-
-    init(
-        _ title: LocalizedStringKey,
-        intent: LumenButtonIntent = .primary,
-        tone: LumenButtonTone? = nil,
-        size: LumenControlSize = .md,
-        loading: Bool = false,
-        loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
-        role: ButtonRole?,
+        role: ButtonRole? = nil,
         disabled: Bool = false,
         action: @escaping () -> Void
     ) {
@@ -902,30 +724,7 @@ public extension LumenButton where Label == Text {
         size: LumenControlSize = .md,
         loading: Bool = false,
         loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
-        disabled: Bool = false,
-        action: @escaping () -> Void
-    ) {
-        self.init(
-            title,
-            intent: intent,
-            tone: tone,
-            size: size,
-            loading: loading,
-            loadingAccessibilityValue: loadingAccessibilityValue,
-            role: nil,
-            disabled: disabled,
-            action: action
-        )
-    }
-
-    init(
-        _ title: LumenTextContent,
-        intent: LumenButtonIntent = .primary,
-        tone: LumenButtonTone? = nil,
-        size: LumenControlSize = .md,
-        loading: Bool = false,
-        loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
-        role: ButtonRole?,
+        role: ButtonRole? = nil,
         disabled: Bool = false,
         action: @escaping () -> Void
     ) {
@@ -1102,20 +901,12 @@ public struct LumenSpinner: View {
     private let label: LumenTextContent
     private let tint: Color?
 
-    public init(_ label: LocalizedStringKey = "Loading") {
-        self.init(label, tint: nil)
-    }
-
-    public init(_ label: LocalizedStringKey = "Loading", tint: Color?) {
+    public init(_ label: LocalizedStringKey = "Loading", tint: Color? = nil) {
         self.label = .localized(label)
         self.tint = tint
     }
 
-    public init(_ label: LumenTextContent) {
-        self.init(label, tint: nil)
-    }
-
-    public init(_ label: LumenTextContent, tint: Color?) {
+    public init(_ label: LumenTextContent, tint: Color? = nil) {
         self.label = label
         self.tint = tint
     }

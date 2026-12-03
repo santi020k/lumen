@@ -16,6 +16,28 @@
   static web icon exports. Import the current names (`CircleExclamationPoint`, `Trash`, `LetterB`);
   `docs/releases/v6.0.0.md` lists every rename.
 
+- Replace the default Lumen visual foundation with cool neutral surfaces, graphite primary actions,
+  violet selection accents and bundled Inter typography; the 6/10/12px corner scale is unchanged.
+  Theme exports and native foundations share the new defaults; existing named themes retain their own palettes.
+  Applications using default tokens adopt this appearance automatically on upgrading to v6. Existing
+  custom theme overrides remain authoritative. React Native custom fonts still require host font
+  registration; Android keeps its system fallback unless static font weights are registered.
+
+- Remove the remaining legacy web hooks:
+
+  - `resolveLumenGlass` is no longer exported from `@santi020k/lumen-core`. It returned its argument
+    unchanged; pass the `glass` value directly.
+  - `migrateLumenVersionSource` is no longer exported from `@santi020k/lumen`. It never changed source;
+    use `lumen migrate v5` or `migrateLumenVersion`.
+  - Theme builders no longer read `data-ui-theme-hue`. Use `data-ui-theme-brand-hue` on the root or
+    the hue input.
+  - The `.ui-toggle--pressed` class no longer styles a pressed toggle. Set `aria-pressed="true"`, or
+    `data-state="on"` on toolbar and rich text editor commands.
+  - React `Tour` no longer opens from `hidden={false}`, and `TourProps` omits `hidden`. Use
+    `defaultOpen`, or control it with `open` and `onOpenChange`.
+
+  See `docs/migrating-v5-to-v6.md#legacy-web-hooks`.
+
 ### Minor Changes
 
 - Add an opt-in `layout="responsive"` to Dialog. It stays a centered panel on wide screens and becomes
@@ -91,6 +113,550 @@
 
   `defineLumenElements(['ShareLinks'])` also defines `CopyButton`, and `TestimonialGroup` also defines `Testimonial`.
 
+- Add three AI components that complete the assistant workbench.
+
+  - `Reasoning` discloses model reasoning. It opens while `status` is `streaming` and closes once when
+    streaming ends, unless the person already opened or closed it. Set `collapseOnComplete={false}`
+    to keep it open. The content is busy while streaming and never announces each token.
+  - `MessageActions` groups copy, retry, and a good or bad rating under a message. Pressing the
+    current rating clears it. It emits `ui:message-retry` and a cancelable `ui:message-feedback`
+    (React: `onRetry`, `onFeedback`, controlled `feedback` or `defaultFeedback`); the application
+    owns regeneration, storage, and any follow-up question.
+  - `PromptSuggestions` offers starter prompts as pill buttons. With `target` set to a PromptComposer,
+    choosing one fills it, and `submitOnSelect` also submits it. It emits a cancelable
+    `ui:prompt-suggestion` (React: `onSuggestionSelect`).
+
+  Core exports the shared decisions and binders: `resolveLumenReasoningOpen`,
+  `normalizeLumenStreamStatus`, `nextLumenMessageFeedback`, `normalizeLumenPromptSuggestions`,
+  `fillLumenPromptComposer`, and `bindLumenReasoning`, `bindLumenMessageActions`, and
+  `bindLumenPromptSuggestions`.
+
+- Add an odometer variant to `AnimatedNumber`, shaped by santi020k.com's year marks.
+
+  - `variant="odometer"` puts each digit on a reel that rolls a full turn into place the first
+    time the number is seen, staggered by digit, over the `scene` duration unless `duration` is
+    set. Separators, affixes, and non-ASCII digits stay plain text, and one visually hidden copy is
+    read aloud.
+  - Each digit keeps a hidden copy of itself, so the number keeps its width and text baseline while
+    a generated reel rolls behind a `clip-path`; copying or searching the page finds the number
+    once. The number stays one left-to-right run that never wraps between digits. Without
+    JavaScript, with reduced motion (system or `data-ui-motion="reduce"`), and in print the reels
+    rest on the final value.
+  - `grouping` (default `true`; Elements `grouping="false"`) turns the thousands separator off for
+    years and identifiers, in both variants.
+  - The reels use the shared reveal controller in the Astro runtime, React, and Elements. Core
+    exports `splitLumenOdometer`, `lumenOdometerMaxReels`, and `normalizeLumenAnimatedNumberVariant`.
+  - React's count animation now cancels its frame on cleanup.
+
+- Drop two more borders that added weight without adding structure.
+
+  - Inline success, warning and destructive alerts drop their border and use a slightly stronger tint.
+    Toasts keep their toned hairline because they float over content, and forced colors still draws
+    the alert border.
+  - The chart data table no longer draws a second frame inside the chart; its row dividers carry the
+    structure.
+
+- `ButtonLink` gains an `outline` variant that matches Button's outline style, and it now takes its
+  height from the shared Button token. It used to fix every styled ButtonLink at 44px, 4px taller than
+  the Buttons beside it on desktop; it now measures 40px there and still rises to 44px on touch
+  screens and narrow viewports. Icon-shaped links follow the same size as icon Buttons. In the
+  santi020k theme, outline Buttons and ButtonLinks use the theme's 0.75rem button radius like the
+  other filled variants.
+
+  `ShareLinks` actions now use the same control height as Buttons, so they reach 44px on touch
+  screens and narrow viewports instead of staying at 40px.
+
+  To keep the previous fixed 44px ButtonLink, set `min-height: 2.75rem` on `.ui-button-link` in your
+  application CSS.
+
+- Add `CharacterCount` to show the characters left for an input or textarea. Pair it with
+  `controlId` (Elements: `for`) or let it find the control of the enclosing `Field`; it adds itself
+  to the control's `aria-describedby`. It counts grapheme clusters with `Intl.Segmenter` (code points
+  otherwise), localizes `{count}` templates with `Intl.PluralRules`, and sets `data-state` to
+  `within`, `near`, or `over`. A polite live region announces only when typing crosses `announceAt`
+  thresholds (default 20, 10, and 0 left), goes over the limit, or returns within it, and stays silent
+  during IME composition. It never truncates input: validate the limit in the form with the exported
+  `countLumenCharacters`.
+
+- Reorder the default categorical chart series so neighboring series stay distinct.
+
+  - The series now run indigo, green, gold, teal, rose, purple, orange, slate (previously indigo, green,
+    purple, orange, rose, teal, gold, slate). Charts with two to four series no longer put two cool
+    violets next to each other, and the first three colors stay apart under common color vision
+    deficiencies.
+  - Light, dark and santi020k mono themes use the new order. Lumen Classic keeps its Lumen 5 palette.
+  - WaterfallChart decreases default to `series-5` (rose) instead of `series-3`, so they keep a warm
+    decrease color against green increases. A `tone` set on a step still wins.
+
+  Migration: charts that pin a tone by index, such as `tone="series-3"`, now draw gold instead of
+  purple. Use `series-6` to keep purple, `series-7` for orange, `series-4` for teal and `series-3` for gold.
+
+- Give TagGroup tags the control radius and keep the 6/10/12px corner scale under the new foundation.
+
+  - The default radius scale stays 6/10/12px (`--ui-radius-sm`, `--ui-radius`, `--ui-radius-lg`).
+    Buttons and fields use 6px, panels such as alerts, menus and accordion items use 10px, and cards
+    and dialogs use 12px. The token document, generated SwiftUI, Compose, React Native, ArkUI and core
+    values, and the Glass preset that scales from it all follow.
+  - TagGroup tags are 6px rounded rectangles instead of full pills, so selectable and removable tags
+    share the button corner. Read-only Badge, Pill, switches and segmented controls keep their rounded
+    shape, which keeps status labels distinct from actions.
+  - Named themes with their own radii (Paper, Luminous, Voltage, Signal, Studio and Classic) are
+    unchanged.
+
+- Add compact SectionHeader sizing and numeric table presentation independent of sorting across
+  web adapters, mirrored by Dioxus. `size="sm"` preserves the chosen heading level. DataTable
+  columns accept `numeric`; native Table cells accept `data-numeric="true"`. Numeric-sort columns
+  retain their previous presentation unless explicitly opted out with `numeric: false`.
+
+  Fix Elements Stat `label` and `value` shorthand: attributes fill missing parts as plain text,
+  update or remove only generated parts, and preserve authored content and supporting children.
+
+- Extend DataTable for operational records. Astro renders expandable detail rows from `detailsKey`,
+  and Astro and Elements enhance authored `data-ui-datatable-expand` disclosures. Their detail rows
+  stay visible without JavaScript and move with their record during sorting. React adds a selection
+  column, ordered multi-column sorting and `getRowLabel` for record-named controls. Astro
+  `layout="records"` and `<lumen-data-table layout="records">` now apply the responsive record layout.
+  The docs show a row actions pattern built on DropdownMenu.
+
+  **Breaking (React):** `DataTable` with `selectable` now renders and owns its checkbox column instead
+  of relying on the Astro runtime. It no longer dispatches the `ui:data-table-selection-change` DOM
+  event, and it ignores selection seeded through row `aria-selected` or `data-state` attributes.
+  Migrate by passing `selectedRowIds` with `onSelectedRowIdsChange` for controlled selection, or
+  `defaultSelectedRowIds` for an initial selection:
+
+  ```tsx
+  // Before: DOM event listener and seeded row attributes
+  <DataTable selectable rows={rows} ref={node => node?.addEventListener('ui:data-table-selection-change', onChange)} />
+  // After: React state
+  <DataTable selectable rows={rows} selectedRowIds={ids} onSelectedRowIdsChange={setIds} />
+  ```
+
+  Selected record rows in every adapter now expose `data-state="selected"` only. `aria-selected` is no
+  longer written on rows, because it is invalid inside a static `role="table"`; the Astro and Elements
+  runtimes still read an authored `aria-selected="true"` as an initial selection and then remove it.
+  The Astro and Elements row checkboxes are named after the record ("Select row: Invoice 1043") when
+  the row has `data-ui-datatable-row-label`, which Astro `DataTable` now renders from the first column.
+
+  React `multiSort` needs `sorting` or `defaultSorting`; a controlled `sort` holds one criterion, so
+  Shift additions collapse back to the primary column.
+
+- Add an editorial motion layer shaped by santi020k.com's entrances.
+
+  - Motion tokens gain `entrance` (700ms) and `scene` (1000ms) durations and `in-out` and
+    `accelerate` easings across CSS (`--ui-duration-entrance`, `--ui-duration-scene`,
+    `--ui-ease-in-out`, `--ui-ease-accelerate`), theme tokens, Core `lumenMotion`, and the
+    Swift, Compose, React Native, and ArkUI token adapters.
+  - `ScrollReveal` and `RevealGroup` accept `animation="curtain"`, which uncovers content from
+    its bottom edge while direct media settles from a slight zoom, and `animation="rule"`, which
+    draws a divider from the start edge. Both clip only while they animate and honor reduced
+    motion. A new `distance` prop (`sm`, `md`, `lg`) sets slide-up travel; `md` keeps the
+    previous 1.5rem.
+  - `ScrollReveal`, `RevealGroup`, `SplitText`, and `AnimatedNumber` accept the `entrance` and
+    `scene` durations. `animateLumenPresence` accepts them too. `MotionGroup` and `ChartMotion`
+    keep the `fast`, `standard`, and `slow` interaction durations.
+  - The optional Tailwind bridge adds `ease-ui`, `ease-ui-emphasized`, `ease-ui-in-out`, and
+    `ease-ui-accelerate` utilities.
+
+  Fixes:
+
+  - Per-component CSS (`styles/components/scroll-reveal.css`, `reveal-group.css`,
+    `split-text.css`, and `animated-number.css`) now includes the reveal variants and motion
+    durations. Before, selective imports, the Astro default, dropped `slide-up` and `scale`
+    and fell back to the slow duration for every `duration` value.
+  - `lumen-reveal-group` honors `stagger="0"` instead of falling back to 80ms.
+  - `lumen-scroll-reveal` and `lumen-reveal-group` observe `distance` changes after connection.
+
+- Add Lumen Classic, an opt-in theme that keeps the Lumen 5 default look on top of the v6 foundation:
+  warm paper neutrals, a deep teal brand, bundled Montserrat typography, 6/10/12px radii, the Lumen 5
+  shadows and teal chart emphasis, with the v6 accessible status colors. The redesigned v6 default is
+  unchanged. Import `styles/themes/classic.css` and set `data-lumen-preset="classic"` on the web, or use
+  `classicTheme` from `@santi020k/lumen-react-native/themes/classic`, `LumenNamedTheme.classic` and
+  `LumenNamedThemes.Classic` on React Native, SwiftUI and Compose. Full CSS includes Classic.
+  Montserrat joins the self-hosted OFL theme fonts in the web, React Native, SwiftUI and Compose packages.
+
+  The docs and template toolbars now offer a searchable gallery of all fourteen web theme families,
+  with light/dark palette swatches, descriptions, persistent selection, and keyboard focus return.
+
+- Add scroll-linked speed to `Marquee`, shaped by santi020k.com's GSAP velocity band.
+
+  - `velocity="boost"` speeds the loop up with window scroll speed, one extra loop speed per 220 px/s
+    up to seven times, and eases it back over about a second. `velocity="follow"` also reverses the
+    loop while the page scrolls up.
+  - It changes the CSS animation's playback rate, so the pause control, hover and focus pausing, and
+    reduced motion keep working. It reacts only while the band is on screen, catches up when the band
+    scrolls back into view, and covers vertical bands too.
+  - Astro requires `<UIPrimitives />`, which loads a small controller only for bands that set
+    `velocity`; React adds a
+    hidden client binder only then, so other bands still render on the server; Elements bind in the
+    element. Core exports `bindLumenMarqueeVelocity`, `resolveLumenMarqueeBoost`,
+    `easeLumenMarqueeRate`, and `normalizeLumenMarqueeVelocity`.
+
+- Add spring motion, OKLCH color values and a layered material treatment.
+
+  - **Springs.** The token document has a `motion.spring` group (`fast`, `standard`, `slow`, `bouncy`). Each spring is a unit-mass `dampingRatio` and `stiffness`.
+    - The web gets `--ui-spring-<name>` `linear()` easings plus matching `--ui-spring-<name>-duration` values. Browsers without `linear()` fall back to `--ui-ease-emphasized`.
+    - Core and React Native export `lumenSprings`, and `lumenMotion` gains `spring*` strings.
+    - SwiftUI adds `LumenSpring` and `LumenMotion.<name>Spring` with an `animation`. Compose adds `LumenSpring.spec()` and `LumenMotion.<Name>Spring`. ArkUI gains the same values.
+    - Spatial movement now uses springs: button press, interactive cards, menus, popovers, selects, dialogs, sheets, drawers, toasts and the switch thumb. Color and opacity keep the cubic Bézier easings.
+    - Reduced motion still removes the movement.
+  - **OKLCH.** The generator now derives OKLCH values from the canonical sRGB colors.
+    - Core and React Native export `lumenOklchColorTokens` and `lumenChartOklchColorTokens`.
+    - CSS adds `--ui-color-<name>` aliases for every semantic color. They are derived with relative color syntax from the HSL channel tokens, so theme and preset overrides still apply. Browsers without relative color get the sRGB value.
+    - The HSL channel tokens (`--brand`, `--surface` and the rest) remain the source of truth.
+    - Filled actions retain contrast-fitted palette colors during hover; tactile shadows provide state feedback.
+  - **Materials.**
+    - The default theme's `--ui-shadow-sm`, `-md` and `-lg` are now layered contact and ambient shadows.
+    - In dark mode each shadow adds a 1px inset top highlight in place of a heavier drop shadow.
+    - Filled buttons get a 1px tactile edge and an inset pressed state.
+    - `lumenShadow` and the default preset follow the new values. Classic, the reading themes, the santi020k themes and generated themes keep their own shadows.
+
+- Let `MotionGroup` stagger entering items, shaped by santi020k.com's search list.
+
+  - `stagger` (milliseconds, clamped to 1000) lets entering items rise one after another in document
+    order; items already showing never replay an entrance. The default of 0 keeps today's behavior.
+  - `maxDelay` (Elements `max-delay`, clamped to 2000) caps how long any entering item waits and
+    defaults to eight staggers, so a long list enters together after that point instead of trailing.
+    Waiting items hold their hidden first frame, and focusing or pressing one shows it at once.
+  - Running entrances no longer count as an interruption: the next update commits them and animates
+    its own changes, where before it skipped animation while any entrance was still running.
+  - Core exports `resolveLumenMotionGroupStagger`, and `LumenMotionGroupOptions` gains `stagger` and
+    `maxDelay`.
+
+- Add `PageNav`, `HeadingAnchor`, `RouteProgress`, and `LoadMore`. `PageNav` links to the previous and
+  next pages of a series with localizable direction labels, the destination title, and optional
+  position text such as "Part 2 of 5"; either side is optional, unsafe destinations are dropped, and
+  the arrows flip in right-to-left layouts. `HeadingAnchor` wraps an h2–h6 section heading with a
+  permalink that works as a plain fragment link without JavaScript; with script, a CopyButton copies
+  the section's absolute URL. Its controls appear on hover or focus and stay visible on touch screens.
+  `RouteProgress` is a thin top loading bar for page transitions that waits 150ms before showing,
+  trickles toward the end, and completes when the navigation finishes. Astro follows View Transitions
+  events and listens for `ui:route-progress-start` and `ui:route-progress-done`, React takes a
+  controlled `active` prop, and Elements exposes `active`, `start()`, and `done()`. It is a named
+  progressbar only while visible and stays static with reduced motion. `LoadMore` requests the next
+  page of a feed from a button or, with `auto`, an IntersectionObserver sentinel. It never fetches:
+  it emits `onLoadMore` or a cancelable `ui:load-more` event, and your code updates `loading`,
+  `hasMore`, and `error`. It shows idle, loading, error-with-retry, and done states, keeps focus on
+  the button or moves it to the first new item with `focusNewItems`, and politely announces how many
+  items were added. With `href` it works without JavaScript as a link to the next page.
+
+  `LoadMore` `locale` only formats counts: the root carries `data-locale` instead of `lang`, so it no
+  longer changes the language screen readers use for the surrounding content. React `LoadMore` forwards
+  a consumer `ref` to the root while keeping its own, and `HeadingAnchor` in Astro renders a plain
+  heading without a permalink when `id` is missing or blank instead of throwing.
+
+- Add `PageHeader`, `SectionHeader`, and `Hero` for the eyebrow, title, description, and actions block
+  you used to build by hand. In Astro and React, `PageHeader` renders a `<header>` with an `h1` by
+  default, an optional leading icon or avatar, and actions that sit at the end on wide containers and
+  wrap under the text on narrow ones. `SectionHeader` uses the same parts with an `h2`, a smaller
+  title, and an optional count that screen readers hear as part of the heading. `Hero` is a landing
+  section labelled by its heading, with a description, actions, a footnote block that can hold an
+  `InstallCommand`, and an aside that sits beside the copy in the default `split` layout or under it
+  in `centered`. Pick the heading element with `headingLevel`; values outside 1 to 6 are clamped. In
+  Web Components, `lumen-page-header` and `lumen-section-header` have no landmark role and
+  `lumen-hero` is a region labelled by its title. Set `heading`, `eyebrow`, `description`,
+  `heading-level`, and `count` (section header) to generate the parts, or author them as `data-slot`
+  children. Core exports `resolveLumenHeadingLevel`, `resolveLumenHeroLayout`, and
+  `resolveLumenOptionalText`.
+
+- Make React Transfer interactive with controlled and uncontrolled target membership,
+  disabled items, named form values, and form reset handling. Add hover and keyboard
+  focus behavior to Elements HoverCard and React HoverCard compound children.
+
+  React HoverCard accepts PopoverTrigger and PopoverPanel children plus controlled
+  or uncontrolled visibility. Existing static children remain supported.
+
+  Keep hover previews open briefly while the pointer crosses the gap to the panel.
+  Cancel pending hover dismissal when focus or the pointer returns.
+
+  Refresh the packaged native catalog with the ArkUI pilot foundations and selection controls.
+
+- Make Popconfirm interactive in React and Web Components with accessible triggers,
+  confirmation and cancellation handling, keyboard dismissal, and focus restoration.
+
+  React Popconfirm now requires a single trigger element or text child (single-child fragments
+  are supported). Its `onCancel` prop handles the Cancel button rather than a native root cancel
+  event. Handle the confirmed operation in `onConfirm`; dismissing the panel does not perform it.
+
+- Refine the v6 web design language with flat content surfaces, opaque tonal card groups, theme-aware
+  balanced headings, and quieter secondary actions. Interactive cards expose focus feedback; buttons
+  use motion-aware press feedback without shifting their pointer targets on hover. Segmented tabs
+  keep visible selection in forced colors. Paper, Voltage, and Signal retain distinct editorial,
+  product, and expressive treatments. Existing component APIs and palette tokens are preserved.
+
+- Add interactive React parity to `Cascader` and `Tour`:
+
+  - `Cascader` adds `value`, `defaultValue`, `onValueChange`, `disabled`, and `CascaderOption.disabled` propagation, `usePopover` disclosure and positioning, full column keyboard navigation, focus restoration before `ui:cascader-change` / `onValueChange`, and form `reset` handling.
+  - `Tour` adds controlled/uncontrolled `open`, `defaultOpen`, `onOpenChange`, `step`, `defaultStep`, `onStepChange`, `prevLabel`, and `label` (`Guided tour` default), drives the root `hidden` attribute from the open state instead of a `hidden` prop, manages target positioning and step focus, handles `Escape` and `[data-ui-tour-open="#id"]` triggers, and restores opener focus on close.
+
+- Add standalone interactive activation parity to React `Toggle`:
+
+  - Support uncontrolled `defaultPressed`, externally owned `pressed` / inherited `aria-pressed` (with `pressed` taking precedence), `onPressedChange`, and `controlled` / `data-ui-controlled` modes without changing static SSR markup.
+  - Compose consumer `onClick` ahead of a bubbling, cancelable `ui:toggle-intent` event (`{ detail: { pressed } }`), honoring `preventDefault()` on either event and blocking activation when disabled (`disabled`, `<fieldset disabled>`, or `aria-disabled="true"`).
+
+- Add roving keyboard focus management to `ToggleGroup` matching the Astro runtime contract while preserving independent `Toggle` activation, controlled state, and SSR markup.
+
+- Add `ReorderableList` and `SelectionBar`. `ReorderableList` reorders a vertical list by dragging a
+  handle, by keyboard (Space or Enter to grab, arrow keys to move, Space or Enter to drop, Escape to
+  cancel), or with optional Move up and Move down buttons, and announces each move politely with
+  localizable copy. React takes controlled `items` with `onReorder` or uncontrolled `defaultItems`;
+  Astro and Elements reorder the DOM and dispatch a cancelable `ui:reorder` event with
+  `{ id, from, to, order }`. `SelectionBar` is a floating bulk-action bar that shows a pluralized
+  selected count, your actions, and a clear button. It hides at a count of 0, announces count changes
+  without flooding screen readers, respects the bottom safe-area inset, and can stick to its scroll
+  container or pin to the viewport while reserving its own space so the last items stay reachable.
+
+  `SelectionBar` `locale` only formats the count: the root carries `data-locale` instead of `lang`. React
+  `SelectionBar` runs a consumer `onBlur` together with its own focus tracking instead of replacing it.
+
+- Add a responsive mode to `Sidebar` and a new `SidebarTrigger`.
+
+  - `Sidebar collapse="sheet"` stays in the page flow from 48rem and becomes an off-canvas drawer below
+    that width. It needs an `id`. The drawer is a native popover, so it opens from its trigger, closes on
+    Escape or a press outside, and returns focus to the trigger without script. The Lumen runtime, the
+    React component, and the `lumen-sidebar` element also close it after a link inside is followed, when
+    focus moves outside it, and when the viewport grows past 48rem. Browsers without the Popover API keep
+    the sidebar in the page flow and hide the trigger. Without `collapse`, the markup is unchanged.
+  - `SidebarTrigger` is a ghost icon `Button` that opens the sidebar named by `target`. It shows only while
+    the sidebar is collapsed. Put it in the `AppHeader` `leading` slot. `action="close"` hides the drawer
+    from inside it. `label` names the default icon (`Menu` or `Close menu`); children replace the icon.
+  - Core exports `createLumenSidebarController`, `lumenSidebarCollapseQuery`,
+    `resolveLumenSidebarCollapse`, `resolveLumenSidebarTriggerAction`, and
+    `resolveLumenSidebarTriggerLabel`.
+  - React `SidebarProps` is now a type alias, so the sheet mode can require `id`. Code that declares
+    `interface X extends SidebarProps` must use an intersection type instead.
+  - Astro `Button` now takes a `data-slot` from the component that composes it instead of rendering a
+    second attribute that the browser ignored, so `DialogClose`, `SelectionBar`'s clear button, and
+    `SidebarTrigger` expose their own slot.
+
+- Add two CSS-only scroll-linked components shaped by santi020k.com's GSAP effects.
+
+  - `Parallax` moves its direct children while the root crosses the viewport, with `from` and
+    `to` offsets as percentages of each child's height, a constant `zoom`, and `clip` for framed
+    images. The root names a view timeline and never moves; children use the individual
+    `translate` and `scale` properties, and a `figcaption` or nested `Parallax` stays put.
+  - `ViewProgress` scrubs a registered, non-inherited `--ui-view-progress` number from 0 to 1 on
+    its own root across a `cover`, `contain`, `entry`, or `exit` range, for consumer styles such
+    as flattening a sheet's arc.
+  - Both run on CSS scroll-driven animations with no JavaScript, and stay static where those are
+    unsupported or motion is reduced (`Parallax` children rest in place; `ViewProgress` rests at 1).
+  - Core exports `resolveLumenParallax`, `lumenParallaxStyleProperties`, and
+    `normalizeLumenViewProgressRange` so adapters clamp input the same way.
+
+- Add `SettingsRow` and `SidebarItem`. `SettingsRow` puts a label and description on the start side and a
+  control on the end side, and moves the control under the text when its container is narrower than
+  28rem. Pass `controlId` and the label points at the control with `for`; the description id is the
+  `controlId` followed by `-description`, for the control's `aria-describedby`. In React, pass the control
+  as a function child to get `id`, `aria-labelledby`, and `aria-describedby` without wiring them yourself.
+  Consecutive rows draw a separator, so a Card with a SectionHeader is a titled settings group.
+  `SidebarItem` is a link for `Sidebar` with an optional icon, a second line, and a trailing count that
+  screen readers hear in parentheses. `current` sets `aria-current="page"`, and `disabled` removes the
+  `href` and sets `aria-disabled`. Each item is at least 44px tall. Sidebar's own link styles no longer
+  apply to `SidebarItem`. Core exports `resolveLumenSettingsRowIds`, `normalizeLumenElementId`,
+  `resolveLumenSidebarItemLink`, and `resolveLumenSidebarItemBadge`.
+
+  `SidebarItem` drops unsafe destinations with the same policy as `PageNav` and `Pagination`: executable
+  schemes such as `javascript:`, protocol-relative URLs, and URLs with credentials render without `href`.
+
+- Draw component chrome with the shared icon catalog on every adapter.
+
+  - Web: Calendar and Cascader chevrons, the DatePicker calendar, the FileUpload upload icon,
+    HeadingAnchor copy states, PageNav arrows, WorldMap zoom buttons and ReorderableList controls
+    render catalog icons instead of text glyphs or hand-drawn paths, and the React Rating star
+    matches Astro. Calendar and Cascader chevrons mirror in right-to-left layouts. The missing-data
+    `×` in heatmap legends and the comparison legend arrow are hidden from screen readers.
+  - Core adds `createLumenIconElement(document, icon, options)`, which builds a catalog SVG with DOM
+    APIs, and exports the `LumenIconSvgOptions` type from the root.
+  - React Native: navigation items accept `iconName` and `selectedIconName`. Date and date-range
+    triggers show a calendar, the time trigger uses the field look with a clock, number fields step
+    with minus and plus icon buttons, the selected media thumbnail shows a check icon, menu triggers
+    keep a 44-point target, and decorative icons are hidden from assistive technology on every
+    platform. `LumenNavigationItem` is now a type alias rather than an interface.
+  - SwiftUI and Compose replace their remaining text glyphs and SF Symbols in shared components with
+    catalog icons, align banner and status-bar tone icons across adapters, and add catalog-name
+    APIs: SwiftUI `icon:` initializers and `Image(lumenIcon:)`; Compose `lumenIconPainter`,
+    `lumenNavigationItem`, `LumenMenuItem.leadingIconName` and a `LumenFloatingActionButton` name
+    overload.
+
+- Close three component gaps found while building the application shell starters.
+
+  - `Sheet` takes `side="start"` to dock to and slide in from the inline start, for panels such as
+    filters. The default stays `end`, and right-to-left pages mirror both edges, including the entry
+    transition. Astro, React, Elements (`side` attribute), and `lumen-dioxus` (`SheetSide`) add the
+    `ui-sheet--start` class. App navigation keeps using `Sidebar collapse="sheet"`.
+  - Elements `lumen-button-link` now has the `variant` and `shape` contract of the Astro and React
+    `ButtonLink`. Wrap one native `<a href>` in it: the host renders no box of its own and gives the
+    link the same classes, so calls to action look like buttons and keep native navigation. The host
+    keeps `ui-button-link`; `data-slot="button-link"` moves to the link.
+  - Elements `lumen-back-to-top` is a `role="button"` host in the tab order that activates on Enter and
+    Space like a native button. Remove any native `<button>` nested inside it.
+  - The Elements `marketing-shell`, `commerce-dashboard`, and `project-workspace` starters use
+    `lumen-button-link` calls to action, and the marketing shell's `lumen-back-to-top` no longer nests a
+    native button.
+
+- Add `SiteHeader`, `SiteFooter`, and `AppHeader` for website and app chrome. `SiteHeader` takes a
+  brand, primary links, and actions; on narrow widths the links and actions collapse behind a menu
+  toggle that closes on Escape, on link activation, or when the header widens. Without JavaScript the
+  links stay visible and wrap below the brand. Every `SiteHeader` gets `data-scrolled` once the page
+  scrolls, which adds a border; a sticky header also shrinks. `SiteFooter` lays out a brand column,
+  link groups, and a legal row. `AppHeader` frames an app shell's top bar with leading, title, status,
+  and actions parts; long titles truncate and status wraps below on narrow widths. In Web Components,
+  mark parts with `data-slot` (for example `data-slot="site-header-brand"` or
+  `data-slot="app-header-status"`); other children become the navigation or title. Like a native
+  `<header>` or `<footer>`, `lumen-site-header` and `lumen-app-header` are a banner landmark and
+  `lumen-site-footer` is a contentinfo landmark only outside `article`, `aside`, `main`, `nav`, and
+  `section`.
+
+- Give `SplitText` a stagger budget and a line mode, shaped by santi020k.com's GSAP headings.
+
+  - `maxDelay` (Elements: `max-delay`) caps the delay of the last item in milliseconds. CSS
+    derives the step as `min(stagger, maxDelay / last index)`, so long headings shorten the
+    stagger instead of dragging on. Adapters write `--ui-split-last` and `--ui-split-max-delay`
+    beside `--ui-split-stagger`.
+  - `by="line"` renders words and staggers each rendered line as one step. The Astro runtime,
+    React, and Elements group the words after layout with Core's `bindLumenSplitTextLines` and
+    regroup after resizes and font loads; without JavaScript the words rise one by one.
+  - Core exports `lumenSplitTextStyleProperties` and `normalizeLumenSplitTextMaxDelay`.
+
+- Add segmented quotas to `Meter`, plus `FormattedNumber` and `StatGroup`.
+
+  `Meter` accepts `segments` to draw one mark per slot, such as `segments={5}` for "3 of 5 seats". It
+  stays a native `<meter>`: a CSS mask cuts the bar into slots, and the value reads as "3 of 5" through
+  `aria-valuetext`. The default counts from `min`, so a 10 to 20 meter at 15 reads "5 of 10", matching
+  the filled share. Use whole counts from 2 to 24; other counts render the continuous bar. `valueLabel`
+  localizes the text with `{value}`, `{min}`, and `{max}`, and an authored `aria-valuetext` still wins.
+  React now exports `Meter` from the server entry. `lumen-meter` now exposes `role="meter"`, mirrors
+  `value`, `min`, and `max` to `aria-value*`, and paints a `meter-fill` part.
+
+  `FormattedNumber` formats a number, amount, percentage, compact count, or unit with
+  `Intl.NumberFormat` and renders `<data value>` with the raw number, without client JavaScript. Set
+  `format` (`decimal`, `currency`, `percent`, or `unit`; named `format` because `style` is the CSS
+  attribute), `locale` (default `en`), `currency`, `currencyDisplay`, `unit`, `notation`, `signDisplay`,
+  and fraction digits. Compact numbers, units, and ambiguous currency symbols such as `$` also render a
+  screen-reader-only long reading, such as "1.3 million US dollars"; `currencyName` controls the
+  currency part. Invalid values render `fallback` (default "—") in a span with `data-invalid`.
+
+  `StatGroup` lays out related `Stat`s in a row that wraps into as many columns as fit. It is a
+  `role="group"` you name with `aria-label`; `dividers` joins the Stats into one framed strip whose
+  dividers follow wrapped rows. Core exports `formatLumenNumber`, `resolveLumenMeterSegments`,
+  `resolveLumenMeterValueText`, and related helpers.
+
+- Add `StatusDot`, a small colored dot for live, healthy, pending, or failing status. It follows the
+  surrounding text or Badge variant by default, accepts `success`, `warning`, `danger`, `brand`, and
+  `neutral` tones, and can pulse for live state without animating under reduced motion. It is hidden
+  from assistive technology unless you pass `label`. Place it inside `Badge` for a status badge.
+
+- Add `Steps` and `FeatureGrid` for the numbered quick-start lists and feature grids you used to build
+  by hand. `Steps` renders an ordered list of `StepsItem` children, each with a title heading, a body
+  for text, code, or an install command, and a marker that shows the step number or your own "01",
+  letter, or icon. Set `start` to begin at another number and `layout="rail"` to draw a line between
+  markers. Markers stay hidden from screen readers, which already announce each position; use
+  `announceMarker` when a custom marker means something more. Use `Stepper` instead to show progress
+  through a task. `FeatureGrid` renders a list of `FeatureGridItem` children with an optional
+  decorative icon or index, a title, a description, and an optional title link. `columns` caps the
+  grid at 2, 3, or 4 columns and it drops to fewer as it narrows; `variant="card"` frames each feature
+  and makes the whole card clickable when it has a link. Both work without JavaScript. Core exports
+  the resolvers they share.
+
+- Add Studio, a dense and quiet product theme for pro tools such as editors, consoles and admin
+  workspaces. It replaces the color-only Lumen 5 Studio preset with a theme that changes shape, density,
+  elevation and type, as well as color:
+
+  - **Color:** pure grays with ink primary actions, one blue for links, selection, focus and the first chart
+    series, and a violet accent for the second series.
+  - **Shape and elevation:** 4, 6 and 8px radii. Surfaces are flat, with full-strength hairline borders and no
+    card shadows. Menus, popovers and dialogs keep a ring and shadow so they stand apart from the page.
+  - **Density and type:** 32px controls and 13px control text on fine pointers. Touch screens keep 44px
+    targets and 16px field text. Inter is the font, with tabular figures in stats and tables.
+
+  Apply it with `data-lumen-preset="studio"`. Full CSS includes it; selective installs import
+  `styles/themes/studio.css` from the umbrella, Core, Astro, React or Elements package. Native apps use
+  `LumenNamedTheme.studio` on SwiftUI, `LumenNamedThemes.Studio` on Compose and `studioTheme` from
+  `@santi020k/lumen-react-native/themes/studio`.
+
+- Add `SwipeCard`, a card people swipe toward the start or end to choose one of two actions, such as
+  skip or save. A cue fades in while dragging; the card commits past 35% of its width or on a quick
+  flick and springs back otherwise. Every action is also a visible button below the card, and the
+  focused card accepts ArrowLeft and ArrowRight, following the writing direction in RTL. Each commit
+  fires `ui:swipe` (Astro and Elements) or `onSwipe` (React) once and is announced politely. Vertical
+  drags keep scrolling the page, and reduced motion commits without the fly-out. React Native adds
+  `LumenSwipeCard`, built on `PanResponder` and `Animated` with accessibility actions and the same
+  visible buttons. The pure decision helpers are exported from `@santi020k/lumen-core/swipe-card`.
+
+  After a commit the card stays dismissed: it becomes `inert`, so it leaves the tab order and the
+  accessibility tree, and the action buttons get `aria-disabled="true"` while staying focusable.
+  `reset()` restores both. Move focus to the next card from the `ui:swipe` or `onSwipe` handler; in
+  React, render the next item with a new `key` and focus its card from an effect.
+
+- Add `Terminal` and `InstallCommand` for developer sites. `Terminal` shows commands, output, and
+  comments in a dark terminal window from a `lines` array or your own children, with optional
+  `copy` that copies only the commands. `InstallCommand` shows one command with a copy button and
+  scrolls long commands in a named region without hiding the button; an empty command shows no copy
+  button. Empty or whitespace `label` and `title` values fall back to the
+  default names. In both, the prompt is decorative: screen readers
+  skip it, selection leaves it out, and it is never copied. Use `CodeTabs` when the command differs
+  per package manager.
+
+- The Astro `ThemeToggle`, React `useThemeToggle` and Elements `lumen-theme-toggle` now share one theme
+  contract, so a page can mix them and a visitor's choice carries over between them.
+
+  - The choice is saved under `lumen-theme`, or under the `storageKey` (Elements: `storage-key`) you set.
+  - Picking a theme dispatches `ui:theme-change`, which bubbles from the toggle to `window` with
+    `{ previousTheme, storageKey, theme }`.
+  - Toggles switch between `lightTheme` and `darkTheme` (Elements: `light-theme`, `dark-theme`). `dark`
+    and any theme ending in `-dark` count as dark, as in Lumen's CSS, so `paper-dark` switches to the
+    light theme.
+  - On load a toggle only puts a saved choice back on the page; it never writes a default. Every toggle
+    follows changes to the root's `data-theme` or `dark` class, whoever makes them.
+
+  Core exports the shared pieces: `lumenThemeStorageKey`, `lumenThemeChangeEventName`,
+  `resolveLumenThemeToggleOptions`, `isLumenDarkTheme`, `readLumenRootTheme`, `resolveLumenNextTheme`,
+  `readLumenStoredTheme`, `applyLumenRootTheme`, `restoreLumenStoredTheme`, `commitLumenTheme` and
+  `observeLumenRootTheme`.
+
+  **Breaking for React and Elements.**
+
+  - `useThemeToggle` takes an options object, `{ lightTheme, darkTheme, storageKey, defaultTheme }`,
+    instead of a `defaultTheme` string. It also returns `isDark` for `aria-pressed`.
+  - React and Elements no longer save under `theme` or dispatch `theme-change` on `window`. Listen for
+    `ui:theme-change` instead. To keep choices visitors saved with an earlier version, set the storage
+    key to `theme`.
+  - `lumen-theme-toggle` now paints its transition from the page background instead of fixed santi020k
+    colors.
+
+- Add `Timer` for live countdowns and elapsed time. Set `to` for a countdown or `mode="elapsed"` with
+  `from`, using an ISO 8601 date-time with an offset or epoch milliseconds. Choose the `units` shown and
+  a `clock` (`01:02:03`) or localized `units` (`1h 2m 3s`) format. It renders a `<time>` with an ISO
+  duration and `role="timer"`, never announces each tick, and can announce once per minute or only at
+  completion. A countdown stops at zero, sets `data-state="complete"`, and fires `ui:timer-complete` or
+  `onComplete` once. Ticks follow the clock without drift and pause while the tab is hidden. Invalid
+  dates show `--:--` instead of throwing. Pure helpers such as `parseLumenTimerInstant` and
+  `formatLumenTimerIsoDuration` are exported from core.
+
+- Make React TreeSelect interactive with keyboard navigation, selected values and form
+  handling. Align Elements Cascader with Astro availability checks, canceled actions,
+  column navigation and focus restoration. Restore Cascader form defaults in both
+  Astro and Elements while honoring canceled resets.
+
+  Add ArkUI Progress to the packaged native catalog. The pilot component uses a native
+  progress range, finite clamped values and semantic theme colors.
+
+  Distinguish disabled tree and Cascader options with shared semantic styling, and
+  prevent unavailable options from receiving hover emphasis.
+
+  Refresh the generated critical stylesheet for the existing responsive Dialog layout.
+
+- Align BarChart with LineChart on a 640 × 240 SVG coordinate frame and expose validated width and
+  height across Astro, React, and Web Components. RangeChart and ComboChart also accept dimensions
+  and retain their 640 × 320 defaults. LineChart's minimum and custom sizing are unchanged.
+
+  Dimensions below 240 clamp to 240; missing or non-finite values use the family default. Set a
+  BarChart width of 480 to retain its earlier proportions. Coordinate sizes control the aspect ratio;
+  CSS continues to determine the responsive rendered width.
+
+- Add optional danger and success Button tone independently of visual prominence. Existing variants
+  retain their appearance when tone is omitted. Quiet, outlined, supporting, and primary actions can
+  now share semantic meaning without sharing visual weight.
+
 ### Patch Changes
 
 - Polish the Luminous, Voltage, Signal and KinJar themes on phones. On touch devices and viewports up to 40rem, form fields use 16px text so iOS Safari no longer zooms the page when a field gains focus, and buttons, fields and menu options keep 44px touch targets without a density attribute. On narrow viewports, cards use a 1rem inset so content gets more width. KinJar also aligns statistic and table numbers with tabular figures. Desktop layouts and the classic themes are unchanged.
@@ -108,6 +674,516 @@
   DataTable markup, and sticky-column tables give the whole header row the pinned cell's fill.
 - Updated dependencies [`0a8b437`, `e91f7ac`, `f384c9e`, `78bab55`, `0a8b437`, `811fcb0`, `ace4d76`]:
   - @santi020k/lumen-core@6.0.0
+
+- Select compact bar-chart category labels using their enlarged rendered font size. Responsive
+  labels retain endpoint context and readable spacing while every bar, full tooltip, and accessible
+  data-table row remains available. Label density adapts without client JavaScript.
+
+  The shared `getLumenChartCategoryTicks` helper accepts optional `fontSize` in SVG user units.
+  Omitting it retains the existing 11px estimate.
+
+- Space an icon from the label inside `Badge`, as a status dot already was. A badge such as
+  `<Badge><Icon name="layout-template" />Templates</Badge>` no longer renders the icon touching its text.
+
+- `ButtonLink` in Astro and React now renders an unsupported `variant` with the default `primary`
+  style. A Button-only value such as `destructive`, or any other value from untyped markup, previously
+  produced a link with a border and minimum height but no button padding or colors. Core exports
+  `normalizeLumenButtonLinkVariant` and `lumenButtonLinkVariants` so other adapters can share the same
+  rule. TypeScript still rejects unsupported values; valid variants render as before.
+
+- `Button` now restyles when a script toggles its `disabled` attribute.
+
+  Before this fix, a native button rendered disabled kept the `ui-button--disabled` class after a script set
+  `button.disabled = false`. It looked disabled and ignored pointer input.
+
+  - Native buttons no longer render `ui-button--disabled`. The Button styles already match `:disabled`,
+    which follows the attribute.
+  - React `Button asChild` and `<lumen-button>` keep the class, since their elements have no native
+    disabled state.
+  - The core runtimes and the visual-block and editable-ticket templates no longer sync the class by hand.
+
+  If your CSS or tests target `.ui-button--disabled` on a native button, match `:disabled` instead.
+
+- Name months on the CalendarHeatmap axis instead of printing raw dates.
+
+  - **CalendarHeatmap**
+    - The axis shows short month names such as `Jan` and `Feb`, once per month, under the week column of the month's first day. It no longer prints an `MM-DD` date every fourth week.
+    - A partial first or last month without two columns of room is left unnamed, so names never overlap or run past the plot.
+    - Month names follow the chart's `lang` attribute (for example `lang="es"` shows `ene`, `feb`) and default to English. They always use the Gregorian calendar and read months from the `YYYY-MM-DD` dates, so time zones never shift them.
+    - Month names use the new `ui-calendar-heatmap__month` class instead of `ui-calendar-heatmap__weekday`.
+    - Every adapter orders the legend as low value, scale, high value, then the missing-day mark. Astro now prefixes the values with the `low` and `high` labels, and React reads `× Not available` with a space like the others.
+  - **Core**
+    - `resolveLumenCalendarHeatmapMonthLabels(model, { locale })` returns the month names and columns for a `createLumenCalendarHeatmapGeometry` result.
+
+- Polish Callout, InputOTP, ListBox, and RangeChart.
+
+  - **Callout**
+    - A leading info mark and an even brand-tinted hairline replace the inline-start stripe that bent around rounded corners.
+    - The title is semibold.
+  - **InputOTP**
+    - Six- and eight-digit codes split into two groups with a short dash.
+    - Digits use the interface font with tabular figures instead of monospace.
+  - **ListBox**
+    - Selected options show a trailing check mark, so the selection doesn't rely on color alone.
+    - Section labels are semibold.
+  - **RangeChart**
+    - Daily intervals are quiet dashed guides inside the band and become solid on hover.
+
+- Reset the chart figure margin. Charts render as `<figure>`, and without a CSS reset the browser's
+  default 40px inline margin inset every chart in its grid column. The bare presentation is unchanged.
+
+- Keep chart axis, grid, and annotation labels at a steady rendered size. Line, bar, combo, range,
+  scatter, heatmap, histogram, and waterfall plots now expose their viewBox width as
+  `--ui-chart-viewbox-width`, and the chart stylesheet uses it to cancel the plot's scale. Labels
+  read at 11px (12px in charts narrower than 480px) instead of growing to 22px in wide layouts.
+  Very narrow plots still shrink their labels so they stay inside the room the plot reserves for
+  them, and heatmap row labels such as "Wednesday" no longer clip on phones. Browsers without CSS
+  trigonometric functions keep the previous sizing.
+
+- Simplify code block chrome and compact actions.
+
+  - Default Code block headers share the code surface. The filename comes first, the language
+    follows as a quiet uppercase label, and copy is a compact ghost icon button. Window dots are
+    opt-in through `--ui-code-dots-display`. The editorial appearance keeps its own header.
+  - Buttons inside a ButtonGroup nest their corner radius inside the tray's.
+  - SwipeCard toned actions are soft tonal buttons, and the neutral action stays an outline button.
+    The first heading and paragraph in its content get title and body styles.
+
+- Polish components that rendered broken or dated:
+
+  - Toast now stacks its title and description whether or not they are wrapped in the toast body.
+    Before this, unwrapped content overlapped.
+  - Floating toasts and toned alerts use opaque tone fills with quieter borders, so page content no
+    longer shows through a toast.
+  - PasswordField shows an eye or eye-off icon inside the field instead of overflowing text. Its
+    accessible name still comes from `showLabel` and `hideLabel`.
+  - RadioGroup drops its framed fieldset and uses a custom radio control, matching CheckboxGroup.
+  - Checked and indeterminate checkboxes now share the empty checkbox's baseline.
+  - Menubar items get padding and a pressed state.
+  - The DropdownMenu trigger keeps its Button styling.
+  - A NavigationMenu inside ContextNavigation drops its own frame.
+  - Bare lists inside Prose and Typography show markers again under CSS resets such as Tailwind
+    preflight.
+
+- Compound dialogs reset the spacing of their body and later parts without `:has()`, so inserting
+  elements anywhere on the page no longer restyles the whole document.
+
+- Refine empty states, steppers, disclosures, resizable handles, and input group addons.
+
+  - Empty gives its first heading a semibold title and the following paragraph a muted hint, with a
+    slightly stronger dashed border.
+  - Completed Stepper steps fill with the brand and show a check. The numeral stays available to
+    assistive technology, and progress uses one accent.
+  - Accordion and Collapsible indicators stay neutral on hover and when open. The
+    `--ui-disclosure-*` properties still override them.
+  - Resizable handles are a hairline with a 0.75rem hit area, plus a grip on hover, focus, and drag.
+  - InputGroup text addons are muted segments separated from the field by a hairline.
+
+- Keep the `ErrorSummary` title bold when a CSS reset, such as Tailwind's preflight, makes headings
+  inherit normal weight. The title now sets an explicit weight, so it no longer reads lighter than the
+  linked errors below it.
+
+- Flatten composite components so each nesting level draws at most one border. Inner rows now use
+  hairline dividers or spacing instead of their own boxes.
+
+  - **Agenda and Schedule**
+    - Rows and events are flat.
+    - Headings are semibold and times are muted, tabular figures.
+    - Schedule shows day columns, with events as tinted blocks with a leading tone bar.
+  - **Calendar**
+    - Ghost navigation buttons and a quieter weekday row.
+    - Today shows as a brand dot.
+    - Selected days use the on-brand text color, so the number stays readable in dark mode.
+  - **Timeline**
+    - The title leads and the time sits on its own muted line.
+    - Placement uses logical properties for RTL.
+  - **TreeGrid**
+    - Rows share a column grid, with a muted header row and hairline dividers.
+    - Children indent by `aria-level`, and expandable rows get a rotating chevron.
+    - Two new variables control the layout: `--ui-tree-grid-columns` and `--ui-tree-grid-indent`.
+  - **VirtualList and Tree**
+    - Rows are flat with hairline dividers.
+    - The VirtualList root shows a focus indicator.
+    - Tree rows are 2rem.
+  - **Transfer**
+    - Panels drop the grey header band and show item counts.
+  - **Message, Bubble and MessageScroller**
+    - One bubble per message, with no border, sized to its content.
+    - User messages align to the inline end.
+    - MessageScroller drops its frame, with an edge fade set by `--ui-message-scroller-fade-size`.
+  - **StreamMessage**
+    - Renders as plain prose with a small status dot.
+  - **Attachment, AttachmentList and AttachmentPreview**
+    - Each attachment has a file-type tile, name and meta.
+    - AttachmentList is one bordered list.
+    - AttachmentPreview frames its media and puts the caption and actions on one row.
+  - **KanbanBoard**
+    - Columns are quiet fills with a semibold heading.
+  - **Carousel**
+    - Drops its outer frame; slides are surface cards.
+  - **Command**
+    - The search input becomes the palette's header row.
+    - Items gain icon and shortcut slots and a neutral highlight.
+  - **Badge**
+    - Stays tag-sized inside flex and grid parents.
+
+- Refine pickers and selection cards.
+
+  - DateRangePicker draws no outer frame around its two fields. Its separator is an arrow icon that
+    flips in RTL, points down when stacked, and turns brand while the end date is being chosen.
+  - CheckboxCard and RadioCard controls use the brand color, so a selected card shows one selection
+    color. Disabled cards dim as a whole, which keeps them distinct from the soft variant.
+  - Combobox inputs show the Select chevron, so they read as pickers.
+
+- Unify form states.
+
+  - Invalid inputs, textareas, selects, OTP inputs, input groups, and phone inputs share one
+    treatment: a danger border at rest and the danger focus outline (or ring, for phone input) only
+    on focus. Phone input error text uses the shared field error color.
+  - Read-only fields keep a solid border on the muted fill instead of a dashed outline, and disabled
+    or read-only textareas no longer show a resize grip.
+  - ErrorSummary is a flat danger-tinted panel with a leading alert icon. Its links are medium-weight
+    underlined text without an indent.
+  - Labels that lead with a checkbox lay out as a row with a 0.5rem gap, aligned to the first line.
+  - ColorPicker's swatch fills the control without the browser's inner padding.
+
+- The `glass` appearance preset now uses the bundled Inter foundation font, like the default preset.
+  It previously kept the Lumen 5 `"Montserrat", "Avenir Next", "Segoe UI", sans-serif` stack.
+  Lumen doesn't register the plain `Montserrat` family, so most browsers rendered a system fallback. The
+  canonical tokens, the generated `theme-presets` definitions, `styles/effects/glass.css`, the full
+  and critical stylesheets, and the Dioxus stylesheet all change. To keep the previous glass
+  typography, set `--ui-font` inside `[data-lumen-preset="glass"]` in your application CSS. Native
+  presets don't carry a font and are unchanged.
+
+- The styles for Note, Timeline, Pill, ScrollProgress, CoverImage, the icon ButtonLink, Stepper,
+  FileUpload, Tour, Anchor, Segmented, Descriptions, Popconfirm and the shared Popover panel, Transfer,
+  TreeSelect, Cascader, Mentions, QRCode, Watermark, Affix, SpeedDial, DeviceFrame, MediaViewport,
+  MediaThumbnail, MediaFilmstrip and AmountField, plus the reduced-motion hover reset for Button and
+  Card, now sit in the `lumen.components` cascade layer like the rest of the catalog, so theme presets,
+  glass variants and your own CSS can override them without extra selector weight. Anchored Popover,
+  Popconfirm, Cascader and TreeSelect panels now follow the shared top-layer placement as written, so
+  Cascader and TreeSelect panels open 8px from their trigger instead of 6px.
+
+- Polish media pickers, the calendar heatmap, the world map, and chart values.
+
+  - **MediaThumbnail and MediaFilmstrip**
+    - Thumbnails are photo tiles without a card frame: the image carries a hairline edge and the tile shows a neutral hover.
+    - Selection is an inset brand ring with a check badge instead of a tinted card and a text check mark.
+    - The order number is a small floating pill, captions are one truncated line, and unavailable media is grayed out.
+    - The filmstrip heading is semibold, with a muted selection count.
+  - **CalendarHeatmap**
+    - The legend shows five discrete steps that match the cell ramp instead of a gradient.
+    - Weekday labels alternate (for example Mon, Wed, Fri, Sun) and missing-day marks are smaller.
+  - **WorldMap**
+    - Zoom controls form one compact toolbar: ghost zoom steps around the level readout, then fit and reset after a divider.
+    - Highlighted countries render as chips with a highlight-colored dot.
+    - The heading, description, and caption have a clear type hierarchy.
+  - **Chart**
+    - The header value is a calmer semibold figure with tabular digits.
+    - An SVG placed directly in a Chart draws with the first series color instead of the text color.
+
+- Make media components predictable with any image source.
+
+  - **MediaThumbnail** is 9rem wide by default, set by the new `--ui-media-thumbnail-size` variable.
+    A standalone thumbnail used to grow to its image's intrinsic width, so a 1440 px photo filled the
+    row. `MediaFilmstrip` items use the same variable. To fill a grid cell as before, set
+    `--ui-media-thumbnail-size: 100%` on the thumbnail or a parent.
+  - **CoverImage** (Astro) accepts a URL string for `image`, with `imageWidth` and `imageHeight` for
+    its intrinsic size. Imported images still go through `astro:assets`.
+  - **CoverImage and AnimatedPortrait** (Astro) render a string source that Astro can't transform,
+    such as a file in `public/` or a remote host outside `image.domains`, as a plain `img`. The file
+    is served unchanged and keeps embedded metadata such as C2PA provenance. AnimatedPortrait used to
+    wrap such files in `picture` sources labelled AVIF and WebP whatever their real format.
+
+- Keep chart ticks within explicit domains at large numeric offsets and preserve React Sidebar callback-ref cleanup when it collapses into a sheet.
+
+- Chart value axes now end on nice ticks. Automatic domains round outward on 1, 2, 2.5, or 5 × 10ⁿ
+  steps, so data never rises past the last labelled gridline. Default tick labels are grouped
+  (`1,500`) and switch the whole axis to compact notation (`20K`) when a label would exceed five
+  characters; a supplied `formatValue` still wins, and the chart's `lang` attribute selects the
+  locale.
+
+  Category labels stay centred on their point or band and are culled only on real collisions.
+  Line and range charts give their end points a small inset so markers and labels are no longer
+  clipped, and line, range, scatter, waterfall, and histogram plots reserve less empty space above
+  the top gridline.
+
+  New core helpers: `getLumenChartNiceDomain`, `getLumenChartAxisDomain`,
+  `resolveLumenChartAxisDomain`, `formatLumenChartTicks`, and `createLumenChartTickFormatter`.
+  `getLumenChartCategoryTicks` accepts `bounds` and `maximumFontSize` and its default gap is now 8.
+  The line-chart model adds `paddingTop`, `paddingRight`, `paddingBottom`, `clip`, `inset`, and
+  `tickLabels`; its `padding` field now means the bottom padding only.
+
+- Polish overlays, dated controls, and navigation weight.
+
+  - **Dialog, AlertDialog, Drawer and Sheet**
+    - Titles get a semibold heading scale, with the following text as a muted description.
+    - Compound headers, bodies, and footers share one even frame, and a close button in the header sits in the top inline-end corner.
+    - Section dividers appear only while the body scrolls under them.
+    - The backdrop is a neutral 48% scrim with a light blur.
+    - Sheet uses logical placement, so it opens from the start edge in RTL.
+  - **Popover, Popconfirm and Tour**
+    - Shadows come from the shadow tokens, so dark mode no longer gets a light glow.
+    - Tour actions align to the end edge.
+  - **DropdownMenu and ContextMenu**
+    - Compact 2rem rows with 4px panel padding and a neutral highlight.
+    - Separators run edge to edge, with a minimum width.
+  - **Tooltip**
+    - Medium weight and tighter padding.
+  - **FilterBar**
+    - A compact icon disclosure with a rotating chevron, a single control row, and pill chips with an icon remove button.
+  - **ShareLinks, SecretValue and InstallCommand**
+    - Actions are icon buttons inside or beside the field.
+    - InstallCommand fades long commands at the clipped edge.
+  - **MediaViewport**
+    - Controls become a floating icon toolbar over the stage, with a zoom readout pill.
+    - Enabled buttons stay clickable after hydration.
+  - **PromptComposer**
+    - Sends from an icon button inside the composer frame.
+  - **AppHeader and Kbd**
+    - AppHeader leading icon buttons are compact.
+    - Kbd uses the interface font with a hairline key edge.
+  - **Breadcrumb and Pagination**
+    - Medium weight, with only the current item at semibold.
+    - Pagination uses ghost page links: a neutral hover, and the brand tint only on the current page.
+
+- Complete the prepared Lumen 6 breaking migration from the Field, Clay and KinJar themes and the Lumen 5 Studio preset to generated palettes. Lumen retains Santi020k Mono and the style presets that change
+  typography, shape, elevation or density (Paper, Luminous, Voltage, Signal, Classic, santi020k, Default and
+  Glass) and generates colors for everything else.
+
+  **Added.** `createLumenPalette(seeds)` in `@santi020k/lumen-core` builds light and dark semantic colors
+  from a brand color. You can also pass an accent, a neutral hue and tint, monochrome ink actions, and an
+  AA or AAA contrast target. Every text and action pair meets that target in both schemes.
+  - `exportLumenPaletteCss(name, palette)` emits CSS that applies with `data-lumen-palette="<name>"`, on its
+    own or with any `data-lumen-preset` style.
+  - `lumenPaletteToThemePack(name, palette)` feeds the Figma and native theme-pack exporters.
+  - `parseLumenPaletteSeeds`, `parseLumenPalette` and `auditLumenPalette` validate and check stored input.
+  - `lumenPaletteStarters` offers Field, Clay, KinJar and Studio starting points based on the retired themes.
+  - The docs add an interactive palette generator at `/docs/palettes`.
+
+  **Removed (breaking).**
+  - The Field, Clay and KinJar reading themes are gone everywhere:
+    - their stylesheets and `data-lumen-preset` values;
+    - React Native `fieldTheme`, `clayTheme` and `kinjarTheme` and their `./themes/*` subpaths;
+    - `LumenNamedTheme.field`, `.clay` and `.kinjar` on SwiftUI;
+    - `LumenNamedThemes.Field`, `.Clay` and `.Kinjar` on Compose;
+    - the Dioxus `LumenPreset` variants.
+  - The Studio appearance preset is gone: `createThemePreset('studio')` and the ThemeBuilder option, plus
+    `LumenThemePreset.studio` and `LumenThemePreset.Studio` on native. `data-lumen-preset="studio"` now selects
+    the new Studio product theme, which has its own changeset.
+
+  **Migration.**
+  - Field or Clay: keep the default style and apply a palette generated from the matching starter.
+  - KinJar: switch to `data-lumen-preset="luminous"` (or the Luminous named theme on native) and apply the
+    KinJar starter palette.
+  - Studio: switch to the Studio product theme (`LumenNamedTheme.studio` on SwiftUI, `LumenNamedThemes.Studio` on
+    Compose, `studioTheme` on React Native). For a look closer to Lumen 5, apply the Studio starter palette with
+    flat elevation and a 0.6 radius scale from the theme builder instead.
+  - On native, export the palette with `lumenPaletteToThemePack` and `exportLumenThemePackNative`.
+
+  Starters keep the retired brand and accent colors but use the generator's neutral scale, so surfaces can
+  shift slightly. Copy the old values into your own CSS or theme pack if you need an exact match.
+
+- Tighten accessibility and error handling found by the stricter lint standard:
+
+  - Toast viewports are now a named `region` landmark ("Notifications" by default) in Astro, React and Elements. An
+    explicit `role` or `aria-label` still wins.
+  - React `Autocomplete` relies on the input's native combobox semantics instead of setting `role="combobox"`.
+  - React: the heatmap legend is now a labelled group, the copy-recovery fields are labelled, and decorative SVGs are
+    hidden from assistive technology.
+  - Copy, reveal and confirm handlers now catch promise rejections and report them through the window's `reportError`,
+    instead of leaving them as unhandled rejections.
+    - The Elements code copy dispatches `ui:copy-error`.
+    - The core and Astro Secret Value runtime shows its error state when a reveal fails. Only the latest reveal request
+      updates it.
+  - Page and section header recipes no longer put `aria-labelledby` on `<header>`; ARIA doesn't allow naming a header
+    there. Their heading ids remain.
+  - Recipe templates:
+    - The onboarding checkbox is labelled, and the React recipe generates its id with `useId()`.
+    - The collection tree and grid get the tab stops the runtime sets.
+    - Async failures are reported instead of discarded.
+  - `@santi020k/lumen-core/styles/critical.css` now includes the responsive dialog rules, matching the other adapters'
+    critical CSS.
+
+- Give fields 16px text on touch screens and viewports up to 40rem even outside a density scope, so
+  iOS no longer zooms the page when a field takes focus. Inputs, textareas, selects, small fields,
+  toolbar selects, the secret value display, and the command palette search input are covered.
+
+- Polish AnimatedPortrait badges, ImageComparison, LanguageToggle, and BackToTop.
+
+  - **AnimatedPortrait**
+    - Floating badges drop the side stripes that bent around their rounded corners.
+    - Labels use tighter tracking, and the experience figure is semibold.
+  - **ImageComparison**
+    - The divider handle is a white grip with a chevron icon instead of a text arrow.
+  - **LanguageToggle**
+    - The default label gets a leading translate icon.
+  - **LanguageToggle and BackToTop**
+    - Both use medium weight with a neutral hover in place of the brand-colored lift.
+
+- Refine the editorial Prose pull quote and Hero art placement.
+
+  - Editorial Prose blockquotes keep only the brand rail, without top and bottom rules.
+  - Images, video, and Graphic art in a Hero aside are centered when the aside is wider than the art, so a stacked Hero no longer leaves an empty half.
+
+- Keep whole words in `Prose` and Markdown table cells. Prose wraps long tokens anywhere, which let
+  auto-sized table columns shrink until ordinary words split across lines, such as "Sever / ity".
+  Cells now break only words that overflow, and wide tables keep scrolling horizontally.
+
+- Fix React ref/handler composition, Tabs indicator binding, Dialog alert prop forwarding,
+  useResizable state stability, and Web Component parity for ThemeToggle, LanguageToggle,
+  DropdownMenu, Rating, Toast, VisuallyHidden, and ToolActivity.
+
+- `useThemeToggle` no longer writes a theme when it mounts. It reads the theme from the document
+  root, so a page that sets `data-theme="dark"` or a custom theme keeps it, and it follows changes
+  other toggles make. On mount it only restores a choice saved by an earlier toggle. Server rendering
+  reports `defaultTheme`, so hydration matches, and the reveal overlay now starts from the page's own
+  background instead of fixed santi020k colors. The React docs shell starter marks its theme toggle
+  with `aria-pressed`.
+
+- Curtain and rule reveals hide with a mask instead of `clip-path`. Chromium applied the clip to the
+  observed element's intersection ratio, so a `ScrollReveal` curtain or rule never reached its
+  threshold and stayed hidden. A local `data-ui-motion="reduce"` scope now also shows split text at
+  rest.
+
+- Reveals taller than the viewport now animate in once they fill the threshold's share of the
+  viewport instead of showing at rest, and the reveal controller reads layout once per resize
+  rather than on every observer step. Reduced motion also clears the curtain and rule masks.
+
+- `ScrollReveal`, `RevealGroup` and `SplitText` reveal an element taller than the viewport once
+  its visible part fills the threshold's share of the viewport, so rows already on screen in a long
+  list no longer wait until that share of the whole list is visible.
+
+- Polish site chrome, review rows, and citations.
+
+  - **SiteHeader**
+    - The header collapses into its menu toggle below a 40rem container width (previously 48rem), matching AppHeader, so tablet widths keep inline navigation and actions.
+  - **SiteFooter**
+    - The brand name is semibold and its tagline muted.
+    - Group headings use a smaller semibold label.
+    - Group links are muted 0.875rem rows of at least 2rem, or the density touch target when it is larger.
+  - **KanbanBoard**
+    - Cards use 0.875rem text with semibold titles.
+  - **ChangeSummary**
+    - The state is a small pill (brand for changed, neutral for unchanged) instead of a tinted row.
+    - Changed rows strike through the old value and emphasize the new one, and unchanged values recede.
+    - The heading is semibold, with a muted summary line.
+  - **Item**
+    - Strong text is ink, and `small` metadata is muted.
+    - A trailing Badge, Button, or ButtonLink aligns to the end edge.
+  - **SourceCitation**
+    - Renders as a compact neutral chip with a globe mark that darkens on hover. Links keep their accessible name.
+
+- Use the shared chart axis engine for comparison, bullet, and box plots. Automatic bounds round outward to readable ticks; explicit domains retain their exact bounds. Position web tick labels on the numeric scale, including custom domains, and mirror the behavior in Dioxus.
+
+- Soften cards and fields:
+
+  - Cards use a border a step lighter than fields, mixed from the theme line, plus the theme's small
+    shadow. Override them with the new `--ui-card-border-color` and `--ui-card-shadow` hooks.
+    High-contrast mode restores the full line color. Classic keeps flat Lumen 5 cards, Signal keeps
+    its ink border, and Voltage keeps cards without its ring shadow.
+  - Fields drop the inset shadow for a soft drop shadow, hover in a neutral tone, and draw focus as a
+    2px brand edge with a halo attached to the field instead of an offset outline. Invalid fields use
+    the same ring in danger, and input groups and glass fields share it.
+  - Outside a density scope, fields now match buttons at 2.5rem (40px). Both grow to 2.75rem on
+    touch screens and viewports up to 40rem. Set `data-ui-density="comfortable"` to keep 44px
+    fields everywhere.
+
+- Soften the borders of surfaces to match cards. Tables, dialogs, drawers, sheets, menus, popovers,
+  accordions, code blocks, charts, calendars, alerts, toasts, attachments and the dividers inside
+  them now use a line a step lighter than controls: the theme line mixed toward the surface. Fields,
+  checkboxes, switches, buttons, chips and the rich text editor keep the full line. Override the
+  surface line with the new `--ui-surface-border-color` hook; high-contrast mode restores the full
+  line, and Classic and Signal keep it everywhere. Open Select and DatePicker triggers now keep the
+  same focus ring as a focused field.
+
+- Modernize tables, editing chrome, and dashboard primitives.
+
+  - **Table and DataTable**
+    - Header rows lose their grey band; labels are muted 0.8125rem text.
+    - Rows are 2.5rem with hairline dividers only. The pinned column edge is an inset line that fades in once rows scroll beneath it.
+    - Row headers use weight 500.
+    - DataTable right-aligns number-sorted columns with tabular figures, and the checkbox column is 2.5rem.
+    - Captions now render as a muted footnote below the table.
+  - **Toolbar and RichTextEditor**
+    - Toolbar controls are compact 2rem ghost buttons, with separators between groups instead of boxed groups.
+    - The editor is one frame: a single toolbar row above an unframed writing area that restores list markers and heading sizes under CSS resets.
+    - Toolbar rules move into the `lumen.components` layer.
+  - **Stat family**
+    - Every variant shares one label, value, and description scale.
+    - StatIcon is a tinted 2rem tile beside the label.
+    - StatTrend is a compact tinted pill.
+    - Stat is now a grid, and its rules, along with Rating and Meter, move into the `lumen.components` layer so glass, theme, and consumer overrides apply.
+    - The accent variant no longer recolors the value; use `tone="brand"` for that.
+  - **Meter and Rating**
+    - Meter is an 8px rounded bar filled with the brand color, and maps low, high, and optimum ranges to warning and danger.
+    - Rating shows solid 20px stars with focus and hover states.
+  - **Terminal, Note, and HeadingAnchor**
+    - Terminal's copy action is compact.
+    - Note is a hairline panel with a clipped accent bar.
+    - HeadingAnchor headings keep a type scale under CSS resets.
+
+- Polish toast dismissal, option highlights, chart chrome, and shell highlighting.
+
+  - Toast dismiss buttons that carry an `aria-label` (every built-in adapter sets one) render as a
+    compact x icon button, and the accessible name is unchanged.
+  - Select and Combobox options use a neutral highlight on hover and keyboard focus, matching menus.
+    The selected option keeps the brand tint. Option and ListBox text use full ink.
+  - The chart data disclosure is a compact inline control, and headings placed directly in a chart
+    header get the title and subtitle styles.
+  - The shell code tokenizer only treats word-initial dashes as flags, so package names such as
+    `@santi020k/lumen-astro` are no longer split into a `-astro` flag.
+
+- Make the `Transfer` empty state translatable and name each Astro list by its title.
+
+  - An empty list now shows a `.ui-transfer__empty` paragraph instead of the English `No items` text
+    that the stylesheet generated, so translations and screen readers get the real message. Astro and
+    React accept `emptyLabel` (default `No items`); pass a translated label for other locales.
+  - The message carries `data-ui-transfer-empty="source"` or `"target"` and the `hidden` attribute
+    while its list has items. The Astro runtime and `lumen-transfer` update it after every move and
+    when they bind, so authored Elements markup can include the paragraph for each list.
+  - Astro lists now set `aria-labelledby` to their visible `sourceTitle` and `targetTitle`, matching
+    React. The title ids derive from the root `id`, or from a per-render counter when it has none.
+
+- Hide the children of a collapsed `Tree` branch. A `role="group"` placed right after a treeitem, or
+  inside it, is now hidden while that item has `aria-expanded="false"`, so server-rendered closed
+  branches start hidden and collapsing a branch removes its children from view and from the
+  accessibility tree. Before, the Astro runtime flipped `aria-expanded` but the children stayed
+  visible. The runtime's arrow, Home, and End keys now skip items in collapsed branches, and the
+  branch you expand or collapse keeps the tab stop.
+
+- Fix issues found reviewing the Lumen 6 surface, field, tree, transfer and chart changes:
+
+  - **Tree and TreeGrid:** the Astro runtime now expands and collapses a branch or row on click, so
+    pointer and touch users can open collapsed content. Clicks on links, buttons and form controls
+    inside an item, canceled clicks, and `aria-disabled` branches are left alone. A focused item
+    takes the tab stop, and plain trees now follow `aria-expanded` changes made by application code,
+    moving focus out of a hidden group. Roots marked `data-ui-owner` are left to their adapter. The
+    last visible TreeGrid row no longer draws a second bottom line when the rows after it are hidden.
+  - **Transfer:** the empty message also follows items that application code adds or removes, in the
+    Astro runtime and `lumen-transfer`.
+  - **PhoneInput** matches the other fields at 40px, and at 44px on touch screens and phones.
+  - **Open Select and DatePicker triggers** keep their ring while hovered, and use the danger ring
+    when invalid.
+  - **High contrast** keeps the full surface line inside presets nested in Classic or Signal.
+  - **Cards:** `--ui-card-shadow` set on any ancestor now wins in Classic, Voltage and Signal too.
+  - **Glass fields** inside an input group draw only the group's ring.
+  - **Descriptions** dividers and menu separators use the softened surface line, matching their frames.
+  - **Chart labels** no longer grow on plots wider than about 900px; they stay at 11px.
+  - **CalendarHeatmap:** one malformed tag in a `lang` preference list is skipped instead of making
+    the whole list fall back to English.
+
+- `Watermark` now draws its tiled text with `Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI,
+  sans-serif`, the system-safe tail of the Theme 4 sans stack. It previously kept the Lumen 5
+  `Montserrat, Avenir Next, Segoe UI, sans-serif` stack. The tile is an SVG data-URI mask, which can't
+  load the self-hosted `Lumen Inter` face, so it uses an installed Inter when one exists and otherwise
+  the platform UI font. `lumen-dioxus` emits the same markup, and the MCP component snapshot shows the
+  new source.
+
+- Fix `WorldMap` zooming to the wrong region for people who prefer reduced motion. The global
+  reduced-motion reset gave the map a 1ms width transition, so `initialView="highlighted"`, the fit
+  button, and the zoom buttons wrote the scroll position before the map widened and ended at the top
+  left corner. The map plot no longer transitions its zoomed width.
 
 ## 5.3.0
 

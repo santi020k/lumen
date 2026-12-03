@@ -198,18 +198,6 @@ const readAttributeLabels = (root: HTMLElement): Partial<LumenReorderableListLab
   return labels
 }
 
-/**
- * Path data for the grip and the Move up and Move down arrows that Lumen 5 drew by hand.
- *
- * @deprecated Every adapter now draws these controls with the `grip-vertical`, `chevron-up`, and
- * `chevron-down` catalog icons. Render those names with `Icon` or `renderLumenIconSvg` instead.
- */
-export const lumenReorderableListIcons = {
-  down: 'm6 9 6 6 6-6',
-  handle: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
-  up: 'm18 15-6-6-6 6'
-} as const
-
 const createControl = (document: Document, className: string, slot: string, icon: LumenIconData): HTMLButtonElement => {
   const button = document.createElement('button')
 

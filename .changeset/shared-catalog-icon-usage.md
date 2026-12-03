@@ -1,11 +1,5 @@
 ---
-"@santi020k/lumen": minor
-"@santi020k/lumen-core": minor
-"@santi020k/lumen-astro": minor
-"@santi020k/lumen-react": minor
-"@santi020k/lumen-elements": minor
 "@santi020k/lumen-react-native": minor
-"@santi020k/lumen-mcp": patch
 ---
 
 Draw component chrome with the shared icon catalog on every adapter.
@@ -16,8 +10,7 @@ Draw component chrome with the shared icon catalog on every adapter.
   matches Astro. Calendar and Cascader chevrons mirror in right-to-left layouts. The missing-data
   `×` in heatmap legends and the comparison legend arrow are hidden from screen readers.
 - Core adds `createLumenIconElement(document, icon, options)`, which builds a catalog SVG with DOM
-  APIs, and exports the `LumenIconSvgOptions` type from the root. `lumenReorderableListIcons` is
-  deprecated; render `grip-vertical`, `chevron-up` and `chevron-down` instead.
+  APIs, and exports the `LumenIconSvgOptions` type from the root.
 - React Native: navigation items accept `iconName` and `selectedIconName`. Date and date-range
   triggers show a calendar, the time trigger uses the field look with a clock, number fields step
   with minus and plus icon buttons, the selected media thumbnail shows a check icon, menu triggers

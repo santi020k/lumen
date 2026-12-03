@@ -93,6 +93,7 @@ const ThemeSwatch = ({ checked, onPress, option, sample, wide }: ThemeSwatchProp
       accessibilityLabel={option.label}
       accessibilityRole="radio"
       accessibilityState={{ checked }}
+      aria-checked={checked}
       onPress={onPress}
       padding="none"
       radius="lg"

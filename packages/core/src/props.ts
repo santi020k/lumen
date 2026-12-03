@@ -16,5 +16,3 @@ export const resolveLumenAstroProps = (
   classList: [...classList, classProp, className],
   passthrough: rest
 })
-
-export const resolveLumenGlass = (glass: LumenGlass = false): LumenGlass => glass

@@ -31,7 +31,9 @@ adaptive destinations: Home, complete Examples, the searchable Components catalo
 Install the phone gallery from
 [Google Play](https://play.google.com/store/apps/details?id=com.santi020k.lumen.playground.compose),
 or build it locally using the instructions below.
-Home presents the checked-in component and category totals as a release workspace. Examples includes
+Home opens with a small interactive project card: edit its name, toggle readiness, and watch the
+progress and status update. Theme swatches, category shortcuts, and example links follow the preview.
+Examples includes
 interactive release-readiness, catalog-health, and profile patterns with representative product
 states. The Motion pattern demonstrates expandable content, simulated save feedback, and a native
 sheet. Its local reduction toggle disables demo effects; native sheet motion follows Android's
@@ -45,17 +47,20 @@ An Android launch may select Settings with `--es destination settings`, choose a
 `--es theme paper`, and pin appearance with `--ez darkTheme true` or `false`. Omit the
 appearance extra to follow the system. Settings also groups accessibility, platform,
 privacy, and support information. Wide windows use paired panes alongside
-the adaptive navigation rail instead of stretching the phone layout.
+the adaptive navigation rail instead of stretching the phone layout. Theme swatch columns adapt to
+the available width and Android font scale, including narrow settings panes.
 
-The Components destination preserves the complete basic and complex catalog: foundations, actions, forms,
+The Components destination starts with searchable component rows grouped by category. Select a row
+to open its interactive demo; Back restores the current search and category. Deterministic component
+launches retain the direct capture layout. The catalog covers foundations, actions, forms,
 feedback, visual content, structured data, controlled overlays, Android sharing, bottom
 navigation, navigation accessories, and adaptive navigation within the same six discovery categories
 used by the other phone playgrounds. The Wear gallery renders every API
 in its intentionally smaller package, including the supported metric and list-row
 compositions.
 
-> **Local candidate:** This checkout uses the Lumen 4 adapter. Search accepts component IDs and
-> supports filter reset. See the [v4 playground guide](../../docs/playgrounds.md#lumen-4-workspace)
+> **Local candidate:** This checkout prepares Lumen 6 using the local Compose adapter. The catalog
+> header displays its manifest version. Search accepts component IDs and supports filter reset. See the [v6 playground guide](../../docs/playgrounds.md#lumen-6-workspace)
 > for release-version display and capture behavior.
 
 ## Run locally

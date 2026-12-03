@@ -193,6 +193,31 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
 }
 
 #if os(macOS)
+@MainActor private func selectionPixels<Content: View>(_ content: Content, theme: LumenTheme) throws -> Data {
+    let renderer = ImageRenderer(content: content
+        .frame(width: 320)
+        .padding(8)
+        .lumenTheme(theme))
+    let image = try #require(renderer.cgImage)
+    let bitmap = NSBitmapImageRep(cgImage: image)
+    return try #require(bitmap.representation(using: .png, properties: [:]))
+}
+
+@MainActor @Test func checkboxAndRadioLabelsRenderTheSelectedFontFamily() throws {
+    let font = LumenThemeTypography(family: "Montserrat", resource: "Montserrat")
+    let themed = LumenTheme(LumenNamedTheme(
+        light: LumenColors.light, dark: LumenColors.dark, typography: font
+    ), scheme: .light)
+    let system = LumenTheme(colors: LumenColors.light, scheme: .light)
+    let checkbox = LumenCheckbox("Project notifications", isChecked: .constant(true),
+                                 description: "Receive an update when a project changes.")
+    let radio = LumenRadioGroup("Delivery", selection: .constant("daily"), options: [
+        LumenSelectionOption("Daily summary", value: "daily", description: "One update each morning.")
+    ])
+    #expect(try selectionPixels(checkbox, theme: themed) != selectionPixels(checkbox, theme: system))
+    #expect(try selectionPixels(radio, theme: themed) != selectionPixels(radio, theme: system))
+}
+
 /// Fraction of ink coverage for a line of text rendered black on white.
 @MainActor private func inkCoverage(_ font: Font) throws -> Double {
     let content = Text("The quick brown fox jumps 0123")

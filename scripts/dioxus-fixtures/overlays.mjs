@@ -216,7 +216,7 @@ export default ({ h, L }) => {
       {
         className: 'extra',
         closeLabel: 'Skip',
-        hidden: false,
+        defaultOpen: true,
         id: 'welcome-tour',
         nextLabel: 'Continue',
         steps: [{ content: 'Only step.', target: '#only', title: 'Welcome' }]

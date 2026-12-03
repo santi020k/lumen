@@ -7,7 +7,7 @@ Bring React Native surfaces, actions and fields to the v6 web look.
 - Themes without a named depth treatment now use the token shadow scale for their scheme: cards,
   neutral alerts, primary buttons and resting fields rest on the small shadow, toasts on the large
   one, and menus, alert dialogs and sheets layer both. Muted cards, tone alerts and zero-elevation
-  presets such as Studio stay flat. Dark soft themes no longer cast a near-white brand glow.
+  presets stay flat. Dark soft themes no longer cast a near-white brand glow.
 - Default cards draw a border mixed from the line toward the surface; named depth themes keep the
   full line.
 - Tone alerts, toasts, banners, badges and stats use opaque tone surfaces mixed into the surface and
