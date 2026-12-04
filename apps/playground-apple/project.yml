@@ -161,7 +161,7 @@ targets:
   LumenWatchPlaygroundUITests:
     type: bundle.ui-testing
     platform: watchOS
-    deploymentTarget: "9.0"
+    deploymentTarget: "10.0"
     sources:
       - WatchUITests
     dependencies:

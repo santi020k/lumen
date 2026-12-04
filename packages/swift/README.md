@@ -477,7 +477,7 @@ Reversed minimum and maximum values are normalized, a nonpositive step becomes o
 saturates at the bounds without overflowing. An out-of-range binding is clamped for display; Lumen writes only after a user
 action. Equal bounds disable both buttons. Supply `formatValue` for units or localized numbers and
 `decrementLabel` / `incrementLabel` for localized action labels; each button combines its label with
-the control title for context.
+the control title for context and exposes the formatted current value to VoiceOver.
 
 ```swift
 #if os(watchOS)

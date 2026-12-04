@@ -193,6 +193,25 @@ runtime installed, run `apps/playground-apple/scripts/test-watch-playground.sh`;
 installs the watch runtime and runs this scheme as part of its gate. No additional CI provider or
 paid runner is required. Simulator tests do not establish physical-watch or TestFlight behavior.
 
+The watch UI-test runner requires watchOS 10 or later to match Xcode's XCTest frameworks. The
+playground application and LumenUI library retain their watchOS 9 minimum.
+
+`WatchControlsVoiceOverTests` exercises the actual guest VoiceOver service on watchOS 27 or later
+with Xcode 27 and Swift 6.4. It checks spoken names, roles, values, disabled states, focus traversal,
+double-tap activation, and adjustable gestures for the action row, toggle, and value stepper.
+The tests retain speech and accessibility-tree attachments and restore the initial VoiceOver
+setting. Older SDKs and operating systems explicitly skip this suite; a skip is not VoiceOver
+verification. Use a dedicated simulator or test watch:
+
+```bash
+xcodebuild -project apps/playground-apple/LumenApplePlayground.xcodeproj \
+  -scheme LumenWatchPlayground \
+  -destination 'platform=watchOS Simulator,id=<owned-simulator-udid>' \
+  -only-testing:LumenWatchPlaygroundUITests/WatchControlsVoiceOverTests \
+  -parallel-testing-enabled NO \
+  CODE_SIGNING_ALLOWED=NO test
+```
+
 See [`docs/playgrounds.md`](../../docs/playgrounds.md) for prerequisites and the complete Xcode,
 device, signing, and TestFlight workflow.
 
