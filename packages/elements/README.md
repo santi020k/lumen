@@ -644,8 +644,8 @@ Calendar form resets restore the latest configured `value` attribute; interactiv
 do not replace that reset baseline. Form error summaries can focus associated native controls
 outside the form subtree when their `form` attribute names that form.
 FileUpload, Tour, Anchor, CopyButton, Progress, ScrollProgress, Transfer, Mentions, Cascader,
-TreeSelect, Drawer, Sheet, SpeedDial, Toggle, and ToggleGroup also run directly through their
-registered custom elements; no Astro runtime or host controller is required.
+TreeSelect, Drawer, Sheet, SpeedDial, Toggle, ToggleGroup, Toolbar, and Menubar also run directly
+through their registered custom elements; no Astro runtime or host controller is required.
 
 `lumen-speed-dial` manages `data-state="open" | "closed"` and `aria-expanded` on its owned
 `[data-ui-speed-dial-trigger]` and `[data-ui-speed-dial-actions]` controls. Arrow keys on the
@@ -663,12 +663,15 @@ synchronizes with `aria-pressed`, and `disabled` reflects `aria-disabled="true"`
 explicit author `aria-disabled` values; either `disabled` or `aria-disabled="true"` suppresses
 activation and sets `tabindex="-1"` until re-enabled while preserving authored `tabindex` values.
 
-`<lumen-toggle-group>` manages roving `tabindex` and keyboard focus (`ArrowLeft`, `ArrowRight`,
-`ArrowUp`, `ArrowDown`, `Home`, and `End`, with RTL horizontal reversal) across its owned toggles,
-buttons, links, and menu items without mutating pressed state or emitting activation events.
-Navigation skips disabled, hidden, and inert items while keeping `aria-disabled="true"` items in
-roving focus order, isolates nested roving groups and `[data-ui-owner]` subtrees, and preserves
-individual `<lumen-toggle>` activation and controlled state.
+`<lumen-toggle-group>`, `<lumen-toolbar>`, and `<lumen-menubar>` share focus-only roving `tabindex`
+and keyboard focus (`ArrowLeft`, `ArrowRight`, `ArrowUp`, `ArrowDown`, `Home`, and `End`, with RTL
+horizontal reversal) across their owned toggles, buttons (`<lumen-button>`, `<button>`, and
+`[role="button"]`), links (`a[href]`, including links inside `<lumen-link>` and
+`<lumen-button-link>`), and menu items (`[role="menuitem"]`) without mutating pressed or expanded
+state or emitting activation events. Navigation skips disabled, hidden, and inert items while
+keeping `aria-disabled="true"` items in roving focus order, isolates nested roving groups and
+`[data-ui-owner]` subtrees, and preserves individual `<lumen-toggle>` and `<lumen-button>`
+activation and controlled state.
 
 Rich text controls may provide `data-ui-editor-value` for commands such as `formatBlock` and
 `createLink`; editable surfaces emit `ui:editor-change` with both HTML and plain text, support common

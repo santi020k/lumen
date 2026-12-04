@@ -13138,6 +13138,7 @@ const toggleNestedInteractiveSelector = [
   '[role="radio"]',
   '[role="switch"]',
   '[role="tab"]',
+  'lumen-button',
   'lumen-toggle'
 ].join(', ')
 
@@ -13164,7 +13165,9 @@ const isToggleInteractive = (element: Element): boolean => !isToggleForeignOwned
 
 const isToggleActivationKey = (key: string): boolean => key === 'Enter' || key === ' '
 
-const toggleGroupBoundarySelector = [
+const lumenRovingGroupSelector = 'lumen-menubar, lumen-toggle-group, lumen-toolbar'
+
+const rovingGroupBoundarySelector = [
   '[data-ui-menubar]',
   '[data-ui-radio-group]',
   '[data-ui-toggle-group]',
@@ -13175,50 +13178,58 @@ const toggleGroupBoundarySelector = [
   'lumen-toolbar'
 ].join(', ')
 
-const toggleGroupItemSelector = 'lumen-toggle, [data-ui-toggle], button, a[href], [role="button"], [role="menuitem"]'
-const toggleGroupForwardKeys: readonly string[] = ['ArrowRight', 'ArrowDown']
-const toggleGroupRovingKeys = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'])
-const toggleGroupObservedAttributes = ['disabled', 'hidden', 'inert', 'aria-disabled']
+const rovingGroupItemSelector = [
+  'lumen-toggle',
+  '[data-ui-toggle]',
+  'lumen-button',
+  'button',
+  'a[href]',
+  '[role="button"]',
+  '[role="menuitem"]'
+].join(', ')
+const rovingGroupForwardKeys: readonly string[] = ['ArrowRight', 'ArrowDown']
+const rovingGroupKeys = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'])
+const rovingGroupObservedAttributes = ['disabled', 'hidden', 'inert', 'aria-disabled']
 
-const isToggleGroupHiddenOrInert = (element: Element): boolean => element.closest('[hidden], [inert]') !== null
+const isRovingGroupHiddenOrInert = (element: Element): boolean => element.closest('[hidden], [inert]') !== null
 
-const isToggleGroupDisabled = (element: Element): boolean =>
+const isRovingGroupDisabled = (element: Element): boolean =>
   element.matches(':disabled') || hasEnabledToggleAttribute(element, 'disabled')
 
-const isToggleGroupAriaDisabled = (element: Element): boolean => element.getAttribute('aria-disabled') === 'true'
+const isRovingGroupAriaDisabled = (element: Element): boolean => element.getAttribute('aria-disabled') === 'true'
 
-const isNavigableToggleGroupItem = (item: Element): boolean =>
-  !isToggleGroupDisabled(item) && !isToggleGroupHiddenOrInert(item)
+const isNavigableRovingGroupItem = (item: Element): boolean =>
+  !isRovingGroupDisabled(item) && !isRovingGroupHiddenOrInert(item)
 
 const isVisibleNativeDisabledItem = (item: Element): boolean =>
-  item.matches(':disabled') && !isToggleGroupHiddenOrInert(item)
+  item.matches(':disabled') && !isRovingGroupHiddenOrInert(item)
 
-const hasOwnedToggleGroupAncestorItem = (root: HTMLElement, item: Element): boolean => {
-  const ancestorItem = item.parentElement?.closest(toggleGroupItemSelector) ?? null
+const hasOwnedRovingGroupAncestorItem = (root: HTMLElement, item: Element): boolean => {
+  const ancestorItem = item.parentElement?.closest(rovingGroupItemSelector) ?? null
 
   return ancestorItem !== null && ancestorItem !== root && root.contains(ancestorItem)
 }
 
-const isOwnedToggleGroupItem = (root: HTMLElement, item: Element): boolean =>
+const isOwnedRovingGroupItem = (root: HTMLElement, item: Element): boolean =>
   item !== root &&
-  item.closest(toggleGroupBoundarySelector) === root &&
+  item.closest(rovingGroupBoundarySelector) === root &&
   !isToggleForeignOwned(item) &&
-  !hasOwnedToggleGroupAncestorItem(root, item)
+  !hasOwnedRovingGroupAncestorItem(root, item)
 
-const isOwnedByLumenToggleGroup = (element: Element): boolean => {
-  const group = element.closest<HTMLElement>(toggleGroupBoundarySelector)
+const isOwnedByLumenRovingGroup = (element: Element): boolean => {
+  const group = element.closest<HTMLElement>(rovingGroupBoundarySelector)
 
-  if (!group?.matches('lumen-toggle-group')) return false
+  if (!group?.matches(lumenRovingGroupSelector)) return false
 
-  return !isToggleForeignOwned(group) && isOwnedToggleGroupItem(group, element)
+  return !isToggleForeignOwned(group) && isOwnedRovingGroupItem(group, element)
 }
 
 const isToggleFocusDisabled = (element: Element): boolean => {
   if (!isToggleDisabled(element)) return false
 
-  if (isToggleGroupDisabled(element)) return true
+  if (isRovingGroupDisabled(element)) return true
 
-  return !isOwnedByLumenToggleGroup(element)
+  return !isOwnedByLumenRovingGroup(element)
 }
 
 const isToggleKeyboardEvent = (event: Event, element: Element): event is KeyboardEvent => {
@@ -13516,8 +13527,8 @@ class LumenToggleBehaviorElement extends LumenElement {
   }
 }
 
-const getOwnedToggleGroupItems = (root: HTMLElement): HTMLElement[] =>
-  [...root.querySelectorAll<HTMLElement>(toggleGroupItemSelector)].filter(item => isOwnedToggleGroupItem(root, item))
+const getOwnedRovingGroupItems = (root: HTMLElement): HTMLElement[] =>
+  [...root.querySelectorAll<HTMLElement>(rovingGroupItemSelector)].filter(item => isOwnedRovingGroupItem(root, item))
 
 const setRovingTabIndex = (item: HTMLElement, value: 0 | -1): void => {
   const attributeValue = String(value)
@@ -13527,29 +13538,29 @@ const setRovingTabIndex = (item: HTMLElement, value: 0 | -1): void => {
   item.tabIndex = value
 }
 
-const selectToggleGroupTabStop = (
+const selectRovingGroupTabStop = (
   candidates: readonly HTMLElement[],
   activeTabStop: HTMLElement | null
 ): HTMLElement | undefined => (activeTabStop && candidates.includes(activeTabStop) ? activeTabStop : candidates[0])
 
-const resolveToggleGroupTabStop = (
+const resolveRovingGroupTabStop = (
   root: HTMLElement,
   items: readonly HTMLElement[],
   activeTabStop: HTMLElement | null
 ): HTMLElement | undefined => {
-  const navigableItems = items.filter(isNavigableToggleGroupItem)
+  const navigableItems = items.filter(isNavigableRovingGroupItem)
   const activeElement = getScopeActiveElement(root)
   const focusedItem = navigableItems.find(item => item === activeElement)
 
   if (focusedItem) return focusedItem
 
-  const enabledNavigableItems = navigableItems.filter(item => !isToggleGroupAriaDisabled(item))
+  const enabledNavigableItems = navigableItems.filter(item => !isRovingGroupAriaDisabled(item))
 
-  if (enabledNavigableItems.length > 0) return selectToggleGroupTabStop(enabledNavigableItems, activeTabStop)
+  if (enabledNavigableItems.length > 0) return selectRovingGroupTabStop(enabledNavigableItems, activeTabStop)
 
-  if (navigableItems.length > 0) return selectToggleGroupTabStop(navigableItems, activeTabStop)
+  if (navigableItems.length > 0) return selectRovingGroupTabStop(navigableItems, activeTabStop)
 
-  return selectToggleGroupTabStop(items.filter(isVisibleNativeDisabledItem), activeTabStop)
+  return selectRovingGroupTabStop(items.filter(isVisibleNativeDisabledItem), activeTabStop)
 }
 
 const getTargetElement = (target: EventTarget | null): Element | null => {
@@ -13558,8 +13569,8 @@ const getTargetElement = (target: EventTarget | null): Element | null => {
   return target instanceof Element ? target : target.parentElement
 }
 
-const isOwnedToggleGroupTarget = (root: HTMLElement, element: Element): boolean =>
-  element !== root && !isToggleForeignOwned(element) && element.closest(toggleGroupBoundarySelector) === root
+const isOwnedRovingGroupTarget = (root: HTMLElement, element: Element): boolean =>
+  element !== root && !isToggleForeignOwned(element) && element.closest(rovingGroupBoundarySelector) === root
 
 const hasNestedInteractiveDescendant = (item: Element, targetElement: Element): boolean => {
   const closestInteractive = targetElement.closest(toggleNestedInteractiveSelector)
@@ -13567,39 +13578,39 @@ const hasNestedInteractiveDescendant = (item: Element, targetElement: Element): 
   return closestInteractive !== null && closestInteractive !== item && item.contains(closestInteractive)
 }
 
-const resolveToggleGroupTargetItem = (root: HTMLElement, target: EventTarget | null): HTMLElement | null => {
+const resolveRovingGroupTargetItem = (root: HTMLElement, target: EventTarget | null): HTMLElement | null => {
   const targetElement = getTargetElement(target)
 
-  if (!targetElement || !isOwnedToggleGroupTarget(root, targetElement)) return null
+  if (!targetElement || !isOwnedRovingGroupTarget(root, targetElement)) return null
 
-  const item = targetElement.closest<HTMLElement>(toggleGroupItemSelector)
+  const item = targetElement.closest<HTMLElement>(rovingGroupItemSelector)
 
-  if (!item || !isOwnedToggleGroupItem(root, item)) return null
+  if (!item || !isOwnedRovingGroupItem(root, item)) return null
 
   return hasNestedInteractiveDescendant(item, targetElement) ? null : item
 }
 
-const isIgnoredToggleGroupKeydown = (root: Element, event: KeyboardEvent): boolean =>
-  isToggleForeignOwned(root) || shouldIgnoreKeydown(event) || !toggleGroupRovingKeys.has(event.key)
+const isIgnoredRovingGroupKeydown = (root: Element, event: KeyboardEvent): boolean =>
+  isToggleForeignOwned(root) || shouldIgnoreKeydown(event) || !rovingGroupKeys.has(event.key)
 
-const getNextNavigableToggleGroupItem = (
+const getNextNavigableRovingGroupItem = (
   items: readonly HTMLElement[],
   key: string,
   currentIndex: number
 ): HTMLElement | undefined => {
-  const nextIndex = getLoopedIndex(key, currentIndex, items.length, toggleGroupForwardKeys)
-  const step = key === 'Home' || toggleGroupForwardKeys.includes(key) ? 1 : -1
+  const nextIndex = getLoopedIndex(key, currentIndex, items.length, rovingGroupForwardKeys)
+  const step = key === 'Home' || rovingGroupForwardKeys.includes(key) ? 1 : -1
 
   for (let offset = 0; offset < items.length; offset += 1) {
     const item = items[(nextIndex + offset * step + items.length) % items.length]
 
-    if (item && isNavigableToggleGroupItem(item)) return item
+    if (item && isNavigableRovingGroupItem(item)) return item
   }
 
   return undefined
 }
 
-class LumenToggleGroupBehaviorElement extends LumenElement {
+class LumenRovingGroupBehaviorElement extends LumenElement {
   #abortController: AbortController | undefined
   #activeTabStop: HTMLElement | null = null
   #boundAttributeApplied = false
@@ -13691,7 +13702,7 @@ class LumenToggleGroupBehaviorElement extends LumenElement {
     })
 
     this.#observer.observe(this, {
-      attributeFilter: toggleGroupObservedAttributes,
+      attributeFilter: rovingGroupObservedAttributes,
       attributes: true,
       childList: true,
       subtree: true
@@ -13707,7 +13718,7 @@ class LumenToggleGroupBehaviorElement extends LumenElement {
   }
 
   #syncTabStops(): void {
-    const items = getOwnedToggleGroupItems(this)
+    const items = getOwnedRovingGroupItems(this)
 
     if (!items.length) {
       this.#activeTabStop = null
@@ -13715,33 +13726,33 @@ class LumenToggleGroupBehaviorElement extends LumenElement {
       return
     }
 
-    this.#applyTabStop(items, resolveToggleGroupTabStop(this, items, this.#activeTabStop))
+    this.#applyTabStop(items, resolveRovingGroupTabStop(this, items, this.#activeTabStop))
   }
 
   #handleFocusIn(event: FocusEvent): void {
     if (isToggleForeignOwned(this)) return
 
-    const targetItem = resolveToggleGroupTargetItem(this, event.target)
+    const targetItem = resolveRovingGroupTargetItem(this, event.target)
 
-    if (!targetItem || !isNavigableToggleGroupItem(targetItem)) return
+    if (!targetItem || !isNavigableRovingGroupItem(targetItem)) return
 
-    this.#applyTabStop(getOwnedToggleGroupItems(this), targetItem)
+    this.#applyTabStop(getOwnedRovingGroupItems(this), targetItem)
   }
 
   #handleKeydown(event: KeyboardEvent): void {
-    if (isIgnoredToggleGroupKeydown(this, event)) return
+    if (isIgnoredRovingGroupKeydown(this, event)) return
 
-    const targetItem = resolveToggleGroupTargetItem(this, event.target)
+    const targetItem = resolveRovingGroupTargetItem(this, event.target)
 
-    if (!targetItem || isToggleGroupHiddenOrInert(targetItem)) return
+    if (!targetItem || isRovingGroupHiddenOrInert(targetItem)) return
 
-    const items = getOwnedToggleGroupItems(this)
+    const items = getOwnedRovingGroupItems(this)
     const currentIndex = items.indexOf(targetItem)
 
     if (currentIndex < 0) return
 
     const directionalKey = getLumenDirectionalKey(this, event.key)
-    const nextItem = getNextNavigableToggleGroupItem(items, directionalKey, currentIndex)
+    const nextItem = getNextNavigableRovingGroupItem(items, directionalKey, currentIndex)
 
     if (!nextItem) return
 
@@ -13807,6 +13818,7 @@ const behaviorElementClasses: Partial<Record<LumenComponentName, typeof LumenEle
   LanguageToggle: LumenLanguageToggleBehaviorElement,
   LineChart: LumenLineChartBehaviorElement,
   ListBox: LumenListBoxBehaviorElement,
+  Menubar: LumenRovingGroupBehaviorElement,
   Mentions: LumenMentionsBehaviorElement,
   MessageScroller: MessageElement,
   NativeSelect: LumenNativeSelectFormControlElement,
@@ -13840,7 +13852,8 @@ const behaviorElementClasses: Partial<Record<LumenComponentName, typeof LumenEle
   ToastViewport: LumenToastViewportBehaviorElement,
   TimeField: LumenScalarFormControlElement,
   Toggle: LumenToggleBehaviorElement,
-  ToggleGroup: LumenToggleGroupBehaviorElement,
+  ToggleGroup: LumenRovingGroupBehaviorElement,
+  Toolbar: LumenRovingGroupBehaviorElement,
   Tour: LumenTourBehaviorElement,
   Transfer: LumenTransferBehaviorElement,
   TreeSelect: LumenTreeSelectBehaviorElement,
