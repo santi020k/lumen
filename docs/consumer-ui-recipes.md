@@ -284,19 +284,23 @@ pnpm exec lumen add section-header --target react
 pnpm exec lumen add page-header --target elements
 ```
 
-These are copyable recipes composed from Stack, Typography, Breadcrumb, Badge, Link and Button.
-They do not add a second heading or navigation primitive. PageHeader names the page with an `h1`,
-optional ancestor breadcrumbs, description, status, and actions. SectionHeader uses an `h2` by
-default; Astro and React accept a `level` from 2 through 6 to match the surrounding document.
-Associate the containing section with the same `headingId` through `aria-labelledby`.
+These recipes wrap the public `PageHeader` and `SectionHeader` components, which own the layout,
+typography and responsive action placement. The `page-header` recipe adds ancestor breadcrumbs above
+the header, a status badge in the header body, and a named action group. It names the page with an
+`h1`. The `section-header` recipe uses an `h2` by default; Astro and React accept a `level` from 2
+through 6 to match the surrounding document. Associate the containing section with the same
+`headingId` through `aria-labelledby`. The id names the title text, so the count is not part of the
+section's name.
 
 Astro recipes accept required `title` and `headingId`, optional `description`, and translated
-`actionsLabel`. PageHeader also accepts `breadcrumbs`, `breadcrumbLabel` and `status`. SectionHeader
-accepts a caller-formatted `count`, including an empty string or zero label. Put controls in the
-`actions` slot. React uses equivalent props and an `actions` node. Elements recipes contain native
-heading markup: edit the heading text, level, id, breadcrumb labels, count and action-group names
-in the copied HTML. Breadcrumb uses a native `nav` child and Link wraps a native anchor to retain
-link activation and keyboard semantics. Supply an accessible, meaningful count such as “12 records” or “12 registros”.
+`actionsLabel`. The page recipe also accepts `breadcrumbs`, `breadcrumbLabel` and `status`. The section
+recipe accepts a caller-formatted `count`; `SectionHeader` renders it inside the heading, read as
+"Title (count)", and renders nothing for an empty string. Put controls in the `actions` slot. React
+uses equivalent props and an `actions` node. Elements recipes author the `lumen-page-header` and
+`lumen-section-header` parts with `data-slot` attributes: edit the heading text, level, id,
+breadcrumb labels, `count` attribute and action-group names in the copied HTML. Breadcrumb uses a
+native `nav` child and Link wraps a native anchor to retain link activation and keyboard semantics.
+Supply an accessible, meaningful count such as “12 records” or “12 registros”.
 
 Identity and action groups wrap naturally. The identity column can shrink to the available width
 and wraps long tokens. Optional descriptions, badges and actions leave no empty containers.

@@ -67,6 +67,7 @@ export const CardDetailRecipe = ({
       ) : (
         <Dialog
           id={id}
+          layout="responsive"
           open={dialog.open}
           onOpenChange={dialog.setOpen}
           aria-labelledby={`${id}-title`}

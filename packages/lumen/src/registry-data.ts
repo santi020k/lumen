@@ -143,14 +143,14 @@ export const lumenRegistry = {
       components: [
         'Button',
         'Collapsible',
-        'CopyButton',
         'Dialog',
         'DialogBody',
         'DialogClose',
         'DialogHeader',
         'DialogTitle',
         'Input',
-        'Link'
+        'Link',
+        'ShareLinks'
       ],
       dependencies: ['@santi020k/lumen-astro'],
       setup: {
@@ -296,13 +296,13 @@ export const lumenRegistry = {
     {
       name: 'page-header',
       type: 'recipe',
-      components: ['Badge', 'Breadcrumb', 'Button', 'Link', 'Stack', 'Typography'],
+      components: ['Badge', 'Breadcrumb', 'Button', 'Link', 'PageHeader', 'Stack'],
       files: ['docs/consumer-ui-recipes.md']
     },
     {
       name: 'section-header',
       type: 'recipe',
-      components: ['Badge', 'Button', 'Stack', 'Typography'],
+      components: ['Button', 'SectionHeader', 'Stack'],
       files: ['docs/consumer-ui-recipes.md']
     },
     {
@@ -3682,7 +3682,7 @@ export const lumenRegistry = {
         'packages/core/src/share.ts',
         'packages/astro/styles/lumen.css'
       ],
-      dependencies: ['styles', 'CopyButton']
+      dependencies: ['styles', 'Button', 'CopyButton']
     },
     {
       name: 'Testimonial',

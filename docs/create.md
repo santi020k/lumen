@@ -66,14 +66,17 @@ lumen add adaptive-overlay --target react
 lumen add adaptive-overlay --target elements
 ```
 
-The recipe composes the public Dialog and its parts. A single content tree becomes a bottom sheet
-below 48 rem and remains a centered dialog above it. CSS changes presentation without remounting
-fields, preserving their draft, selection, focus, and scroll position. Modal semantics, Escape,
-outside dismissal, and trigger focus restoration remain owned by the existing Dialog controller.
+The recipe composes the public Dialog and its parts with `layout="responsive"`. A single content
+tree becomes a bottom sheet at 40 rem and narrower and remains a centered dialog above it. CSS
+changes presentation without remounting fields, preserving their draft, selection, focus, and
+scroll position. Modal semantics, Escape, outside dismissal, and trigger focus restoration remain
+owned by the existing Dialog controller. The recipe stylesheet only widens the centered dialog and
+lets its header wrap.
 
 Supply meaningful labels and a real fallback route. Astro and React accept `id`, `title`,
 `triggerLabel`, `closeLabel`, and `fallbackHref`; place your fields in the slot or children.
 Elements installs editable markup and registrations. Keep IDs unique for every instance.
 The recipe retains native dialog modality at every width; it does not change a menu into a modal
-or invent drag gestures. Test nested controls, long content, keyboard overlap, and focus in your
-application. Existing React Native adaptive sheets remain unchanged.
+or invent drag gestures. Elements keeps the native `dialog` child, which the `layout` attribute does
+not style yet, so its stylesheet carries the same phone drawer. Test nested controls, long content,
+keyboard overlap, and focus in your application. Existing React Native adaptive sheets remain unchanged.

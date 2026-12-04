@@ -109,27 +109,24 @@ const elementsMarkup = [elementsPage, elementsSection]
         <section aria-label="Elements en"><Stack gap="section"><Fragment set:html={elementsMarkup} /></Stack></section>
         <section lang="es" aria-label="Elements es">
           <lumen-stack gap="section">
-            <header aria-labelledby="elements-page-es">
-              <lumen-stack gap="group">
-                <lumen-breadcrumb><nav aria-label="Ruta de navegación"><ol><li><lumen-link><a href="#">Espacio de trabajo</a></lumen-link></li><li aria-current="page">Operaciones de cartera y seguimiento de cobros pendientes</li></ol></nav></lumen-breadcrumb>
-                <lumen-stack direction="horizontal" align="start" justify="between" gap="group" wrap>
-                  <lumen-stack gap="related" style="flex: 1 1 20rem; min-width: 0; overflow-wrap: anywhere">
-                    <lumen-typography><h1 id="elements-page-es">Operaciones de cartera y seguimiento de cobros pendientes</h1><p>Revisa la actividad del periodo seleccionado sin perder el contexto.</p></lumen-typography>
-                    <lumen-badge variant="outline" style="align-self: flex-start">Activo</lumen-badge>
-                  </lumen-stack>
-                  <lumen-stack direction="horizontal" align="center" gap="related" wrap role="group" aria-label="Acciones de la página"><lumen-button type="button">Exportar informe detallado</lumen-button><lumen-button type="button">Crear un nuevo registro</lumen-button></lumen-stack>
-                </lumen-stack>
-              </lumen-stack>
-            </header>
+            <lumen-stack gap="group">
+              <lumen-breadcrumb><nav aria-label="Ruta de navegación"><ol><li><lumen-link><a href="#">Espacio de trabajo</a></lumen-link></li><li aria-current="page">Operaciones de cartera y seguimiento de cobros pendientes</li></ol></nav></lumen-breadcrumb>
+              <lumen-page-header>
+                <div data-slot="page-header-content">
+                  <h1 data-slot="page-header-title" id="elements-page-es">Operaciones de cartera y seguimiento de cobros pendientes</h1>
+                  <p data-slot="page-header-description">Revisa la actividad del periodo seleccionado sin perder el contexto.</p>
+                </div>
+                <div data-slot="page-header-actions" role="group" aria-label="Acciones de la página"><lumen-button type="button">Exportar informe detallado</lumen-button><lumen-button type="button">Crear un nuevo registro</lumen-button></div>
+                <div data-slot="page-header-body"><lumen-badge variant="outline">Activo</lumen-badge></div>
+              </lumen-page-header>
+            </lumen-stack>
             <section aria-labelledby="elements-section-es">
-              <header aria-labelledby="elements-section-es">
-                <lumen-stack direction="horizontal" align="start" justify="between" gap="group" wrap>
-                  <lumen-stack gap="related" style="flex: 1 1 20rem; min-width: 0; overflow-wrap: anywhere">
-                    <lumen-stack direction="horizontal" align="center" gap="related" wrap><lumen-typography><h2 id="elements-section-es">Registros operativos actualizados recientemente</h2></lumen-typography><lumen-badge variant="secondary">0 registros</lumen-badge></lumen-stack>
-                  </lumen-stack>
-                  <lumen-stack direction="horizontal" align="center" gap="related" wrap role="group" aria-label="Acciones de la sección"><lumen-button type="button">Ver toda la actividad</lumen-button></lumen-stack>
-                </lumen-stack>
-              </header>
+              <lumen-section-header count="0 registros">
+                <div data-slot="section-header-content">
+                  <h2 data-slot="section-header-title"><span id="elements-section-es">Registros operativos actualizados recientemente</span></h2>
+                </div>
+                <div data-slot="section-header-actions" role="group" aria-label="Acciones de la sección"><lumen-button type="button">Ver toda la actividad</lumen-button></div>
+              </lumen-section-header>
             </section>
           </lumen-stack>
         </section>
@@ -139,7 +136,7 @@ const elementsMarkup = [elementsPage, elementsSection]
     <script>
       import { defineLumenElements } from '@santi020k/lumen-elements/define'
 
-      defineLumenElements(['Badge', 'Breadcrumb', 'Button', 'Link', 'Stack', 'Typography'])
+      defineLumenElements(['Badge', 'Breadcrumb', 'Button', 'Link', 'PageHeader', 'SectionHeader', 'Stack'])
     </script>
   </body>
 </html>
