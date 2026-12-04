@@ -266,6 +266,7 @@ public struct LumenDateField: View {
     @Binding private var selection: Date
     @Environment(\.lumenTheme) private var theme
 
+    private let accessibilityTitle: LumenTextContent
     private let bounds: LumenDateFieldBounds
     private let components: LumenDateFieldComponents
     private let description: LumenTextContent?
@@ -294,6 +295,7 @@ public struct LumenDateField: View {
         description: LumenTextContent? = nil,
         errorMessage: LumenTextContent? = nil
     ) {
+        self.accessibilityTitle = title
         self.title = title
         self.label = AnyView(title.text)
         _selection = selection
@@ -303,15 +305,18 @@ public struct LumenDateField: View {
         self.errorMessage = errorMessage
     }
 
-    /// A native date picker with caller-owned label content. Give icon-only labels an accessible name.
+    /// A native date picker with caller-owned label content and an explicit accessible name.
+    /// Supply a name matching the visible label; use localized or verbatim content as appropriate.
     public init<Label: View>(
         selection: Binding<Date>,
+        accessibilityLabel: LumenTextContent,
         components: LumenDateFieldComponents = .date,
         bounds: LumenDateFieldBounds = .unbounded,
         description: LumenTextContent? = nil,
         errorMessage: LumenTextContent? = nil,
         @ViewBuilder label: () -> Label
     ) {
+        self.accessibilityTitle = accessibilityLabel
         self.label = AnyView(label())
         self.title = nil
         _selection = selection
@@ -336,44 +341,21 @@ public struct LumenDateField: View {
                     hint: errorMessage ?? description
                 )
             } else {
-                // Caller-owned labels retain the native picker's label and accessibility contract.
-                datePicker
-                    .tint(theme.colors.brandSolid)
-                    .lumenAccessibilityHint(errorMessage ?? description)
+                HStack(spacing: LumenSpacing.sm) {
+                    label
+                        .accessibilityHidden(true)
+                    // A native Text label preserves the picker's own control roles and values.
+                    lumenDatePicker(accessibilityTitle, selection: boundedSelection, bounds: bounds, components: components)
+                        .labelsHidden()
+                        .tint(theme.colors.brandSolid)
+                        .lumenAccessibilityHint(errorMessage ?? description)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                }
             }
 
             LumenDateFieldMessage(description: description, errorMessage: errorMessage)
         }
         .accessibilityElement(children: .contain)
-    }
-
-    @ViewBuilder
-    private var datePicker: some View {
-        switch bounds {
-        case let .closed(range):
-            DatePicker(
-                selection: boundedSelection,
-                in: range,
-                displayedComponents: components.displayedComponents
-            ) { label }
-        case let .from(lowerBound):
-            DatePicker(
-                selection: boundedSelection,
-                in: lowerBound...,
-                displayedComponents: components.displayedComponents
-            ) { label }
-        case let .through(upperBound):
-            DatePicker(
-                selection: boundedSelection,
-                in: ...upperBound,
-                displayedComponents: components.displayedComponents
-            ) { label }
-        case .unbounded:
-            DatePicker(
-                selection: boundedSelection,
-                displayedComponents: components.displayedComponents
-            ) { label }
-        }
     }
 
     private var boundedSelection: Binding<Date> {

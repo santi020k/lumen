@@ -7,7 +7,13 @@ import SwiftUI
 struct LumenApplePlaygroundApp: App {
     var body: some Scene {
         WindowGroup("Lumen Playground", id: "playground") {
-            PlaygroundRootView()
+            Group {
+                if ProcessInfo.processInfo.arguments.contains("--datefield-ax-probe") {
+                    DateFieldAXProbe()
+                } else {
+                    PlaygroundRootView()
+                }
+            }
                 .task {
                     guard ProcessInfo.processInfo.arguments.contains("--capture-ready") else { return }
                     let marker = FileManager.default.temporaryDirectory.appendingPathComponent("lumen-component-capture-ready")
@@ -29,6 +35,61 @@ struct LumenApplePlaygroundApp: App {
             PlaygroundMacCommands()
         }
         #endif
+    }
+}
+
+private struct DateFieldAXProbe: View {
+    @State private var date = Date(timeIntervalSince1970: 1_796_299_200)
+    private let bounded = ProcessInfo.processInfo.arguments.contains("--probe-bounded")
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 24) {
+                DatePicker(selection: $date, displayedComponents: .date) { Text(verbatim: "Concrete plain") }
+                    .labelsHidden()
+                DatePicker(selection: $date, displayedComponents: .date) { Text(verbatim: "Concrete direct hint") }
+                    .labelsHidden()
+                    .accessibilityHint(Text(verbatim: "Example hint"))
+                DatePicker(selection: $date, displayedComponents: .date) { Text(verbatim: "Concrete optional hint") }
+                    .labelsHidden()
+                    .dateFieldProbeHint("Example hint")
+                conditionalPicker("Conditional plain")
+                    .labelsHidden()
+                conditionalPicker("Conditional direct hint")
+                    .labelsHidden()
+                    .accessibilityHint(Text(verbatim: "Example hint"))
+                conditionalPicker("Conditional optional hint")
+                    .labelsHidden()
+                    .dateFieldProbeHint("Example hint")
+                LumenDateField(selection: $date, accessibilityLabel: .verbatim("Lumen plain")) {
+                    LumenText(.verbatim("Lumen plain"))
+                }
+                LumenDateField(selection: $date, accessibilityLabel: .verbatim("Lumen hint"), description: .verbatim("Example hint")) {
+                    LumenText(.verbatim("Lumen hint"))
+                }
+            }
+            .padding(24)
+        }
+        .datePickerStyle(.compact)
+        .environment(\.locale, Locale(identifier: "en_US"))
+        .environment(\.calendar, Calendar(identifier: .gregorian))
+        .environment(\.timeZone, TimeZone(secondsFromGMT: 0) ?? .current)
+    }
+
+    @ViewBuilder private func conditionalPicker(_ title: String) -> some View {
+        if bounded {
+            DatePicker(selection: $date, in: Date(timeIntervalSince1970: 0)..., displayedComponents: .date) {
+                Text(verbatim: title)
+            }
+        } else {
+            DatePicker(selection: $date, displayedComponents: .date) { Text(verbatim: title) }
+        }
+    }
+}
+
+private extension View {
+    @ViewBuilder func dateFieldProbeHint(_ hint: String?) -> some View {
+        if let hint { accessibilityHint(Text(verbatim: hint)) } else { self }
     }
 }
 
@@ -845,6 +906,7 @@ struct ComponentsCatalogView: View {
                         .accessibilityIdentifier("runtime-release-date")
                         LumenDateField(
                             selection: $releaseDate,
+                            accessibilityLabel: .verbatim("Publish on"),
                             description: .verbatim("The custom label uses the same release date.")
                         ) {
                             HStack(spacing: LumenSpacing.sm) {

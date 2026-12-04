@@ -3,6 +3,58 @@ import XCTest
 
 final class CatalogParityInteractionTests: XCTestCase {
     @MainActor
+    func testDateFieldAXProbe() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--datefield-ax-probe"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Concrete plain"].waitForExistence(timeout: 15))
+        for name in ["Concrete plain", "Concrete direct hint", "Concrete optional hint", "Conditional plain", "Conditional direct hint", "Conditional optional hint", "Lumen plain", "Lumen hint"] {
+            let elements = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", name)).allElementsBoundByIndex
+            for element in elements {
+                print("AX_PROBE \(name): type=\(element.elementType.rawValue) label=\(element.label) value=\(String(describing: element.value))")
+            }
+            print("AX_PROBE \(name): buttonExists=\(app.buttons[name].exists)")
+        }
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = "native-date-picker-matrix"
+        tree.lifetime = .keepAlways
+        add(tree)
+        app.terminate()
+    }
+
+    @MainActor
+    func testCustomDateFieldNamesItsCompactPickerButtonAndPreservesItsValue() throws {
+        for dark in [false, true] {
+            let app = launch("Date field", dark: dark)
+            let runtimeTrigger = app.buttons["Release date"].firstMatch
+            reveal(runtimeTrigger, app: app)
+            XCTAssertEqual(runtimeTrigger.label, "Release date")
+            let runtimeDate = try XCTUnwrap(runtimeTrigger.value as? String)
+            XCTAssertFalse(runtimeDate.isEmpty)
+
+            // The compact picker is a button, not its visible label or containing field group.
+            let compactPicker = app.buttons["Publish on"].firstMatch
+            reveal(compactPicker, app: app)
+            XCTAssertEqual(compactPicker.label, "Publish on")
+            let selectedDate = try XCTUnwrap(compactPicker.value as? String)
+            XCTAssertFalse(selectedDate.isEmpty)
+            XCTAssertFalse(app.buttons["Date Picker"].exists)
+
+            compactPicker.tap()
+            let dismiss = app.buttons["PopoverDismissRegion"]
+            XCTAssertTrue(dismiss.waitForExistence(timeout: 5))
+            dismiss.tap()
+            let dismissed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: dismiss)
+            XCTAssertEqual(XCTWaiter.wait(for: [dismissed], timeout: 5), .completed)
+            XCTAssertTrue(compactPicker.waitForExistence(timeout: 5))
+            XCTAssertEqual(compactPicker.label, "Publish on")
+            XCTAssertEqual(compactPicker.value as? String, selectedDate)
+            XCTAssertEqual(runtimeTrigger.value as? String, runtimeDate)
+            app.terminate()
+        }
+    }
+
+    @MainActor
     func testMixedCheckboxSelectsAndReadOnlyFieldsDoNotEdit() {
         let checkboxApp = launch("Checkbox", dark: false)
         let mixed = checkboxApp.buttons["Indeterminate"]

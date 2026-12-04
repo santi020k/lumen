@@ -37,9 +37,15 @@ import Testing
     for bounds: LumenDateFieldBounds in [.unbounded, .from(date), .through(date), .closed(date...date)] {
         _ = LumenDateField(.verbatim("**Date**"), selection: .constant(date), bounds: bounds,
                            description: .verbatim("Application language"), errorMessage: .verbatim("Pick a date")).body
-        _ = LumenDateField(selection: .constant(date), bounds: bounds) {
-            Label("Due date", systemImage: "calendar")
-        }.body
+        for accessibleName: LumenTextContent in [.verbatim("**Due date**"), .localized(LocalizedStringKey("Due date"))] {
+            _ = LumenDateField(selection: .constant(date), accessibilityLabel: accessibleName, bounds: bounds,
+                               description: .verbatim("Application language"), errorMessage: .verbatim("Pick a date")) {
+                HStack {
+                    LumenIcon(name: .calendar).accessibilityHidden(true)
+                    LumenText(.verbatim("**Due date**"), variant: .label)
+                }
+            }.body
+        }
     }
     _ = LumenDateField("Due date", selection: .constant(date)).body
     _ = LumenErrorState(.verbatim("Unavailable"), description: .verbatim("Try again"),

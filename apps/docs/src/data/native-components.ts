@@ -6605,14 +6605,20 @@ Scaffold(
       'react-native': 'LumenDateField'
     },
     guidance:
-      'Use for native date input that needs Lumen supporting and validation context. SwiftUI also supports time and combined date-time input.',
+      'Use for native date input that needs Lumen supporting and validation context. SwiftUI also supports time and combined date-time input; its custom-label initializer requires an explicit accessibilityLabel matching the visible label.',
     name: 'Date field',
     properties: [
       property(
         { android: 'label', apple: 'title', 'react-native': 'label' },
-        { android: 'String', apple: 'LocalizedStringKey', 'react-native': 'string' },
+        { android: 'String', apple: 'LocalizedStringKey · LumenTextContent', 'react-native': 'string' },
         'Required',
         'Labels the native date picker.'
+      ),
+      property(
+        { apple: 'accessibilityLabel / label' },
+        { apple: 'LumenTextContent / () -> View' },
+        { apple: 'Required for custom-label initializer' },
+        'Replaces the title with custom visible content and explicitly names the native picker while preserving its control roles and values.'
       ),
       property(
         { android: 'value / onValueChange', apple: 'selection', 'react-native': 'value / onValueChange' },
@@ -6638,7 +6644,7 @@ Scaffold(
       ),
       property(
         'description / errorMessage',
-        { android: 'String?', apple: 'LocalizedStringKey?', 'react-native': 'string?' },
+        { android: 'String?', apple: 'LocalizedStringKey? · LumenTextContent?', 'react-native': 'string?' },
         { android: 'null', apple: 'nil', 'react-native': 'undefined' },
         'Shows supporting text or a semantic danger validation message.'
       )

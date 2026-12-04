@@ -389,6 +389,18 @@ render as before. Only an unapplied reference to a removed overload, such as `Lu
 or `lumenTheme(_:enforceColorScheme:)`, needs the full selector (for example
 `LumenSpinner.init(_:tint:)`) or a closure.
 
+The custom-label `LumenDateField` overload introduced during v6 development requires
+`accessibilityLabel: LumenTextContent`. Add this argument if you adopted the earlier v6 preview;
+it names the native picker directly rather than relying on an arbitrary label view's text.
+Use `.localized(...)` for catalog-backed names or `.verbatim(...)` for application-resolved names,
+and match the visible label. Existing title-based initializers remain unchanged.
+
+```swift
+LumenDateField(selection: $releaseDate, accessibilityLabel: .verbatim("Publish on")) {
+    LumenText(.verbatim("Publish on"), variant: .label)
+}
+```
+
 `LumenWatchActionButton` adds defaulted `loading` and `loadingAccessibilityValue` parameters, and
 `LumenWidgetCompactStat` adds defaulted `detail`. Existing calls keep their defaults. Unapplied
 initializer references must use the new complete selectors or a closure. The Watch action also
