@@ -196,7 +196,7 @@ import {
 } from './primitive-surface.js'
 import { hasSelectPlaceholderLabelChild, parseSelectChildren } from './select-children.js'
 import { Input, type InputProps, Label, Textarea } from './server-components.js'
-import { useToggleGroupRoving } from './toggle-group-roving.js'
+import { useRovingGroup } from './toggle-group-roving.js'
 import {
   clampTourStep,
   getTourActiveElement,
@@ -4277,16 +4277,21 @@ export const Marker = ({ className, variant = 'default', ...props }: MarkerProps
   />
 )
 
-export interface MenubarProps extends ComponentPropsWithoutRef<'nav'>, SurfaceProps {}
+export interface MenubarProps extends ComponentPropsWithRef<'nav'>, SurfaceProps {}
 
-export const Menubar = ({ className, glass = false, ...props }: MenubarProps) => (
-  <nav
-    className={composeClassName('ui-menubar', glassSurfaceClass('ui-menubar', glass), className)}
-    data-surface={resolveSurface(glass)}
-    data-ui-menubar
-    {...props}
-  />
-)
+export const Menubar = ({ className, glass = false, onFocus, onKeyDown, ref, ...props }: MenubarProps) => {
+  const rovingProps = useRovingGroup({ onFocus, onKeyDown, ref })
+
+  return (
+    <nav
+      className={composeClassName('ui-menubar', glassSurfaceClass('ui-menubar', glass), className)}
+      data-surface={resolveSurface(glass)}
+      data-ui-menubar
+      {...props}
+      {...rovingProps}
+    />
+  )
+}
 
 export interface MessageProps extends ComponentPropsWithoutRef<'article'> {
   from?: MessageFrom
@@ -6534,7 +6539,7 @@ export const Toggle = ({
 
 export type ToggleGroupProps = ComponentPropsWithRef<'div'>
 export const ToggleGroup = ({ className, onFocus, onKeyDown, ref, ...props }: ToggleGroupProps) => {
-  const rovingProps = useToggleGroupRoving({ onFocus, onKeyDown, ref })
+  const rovingProps = useRovingGroup({ onFocus, onKeyDown, ref })
 
   return (
     <div className={composeClassName('ui-toggle-group', className)} data-ui-toggle-group {...props} {...rovingProps} />
@@ -8000,25 +8005,33 @@ export const Segmented = ({
   </div>
 )
 
-export interface ToolbarProps extends ComponentPropsWithoutRef<'div'> {
+export interface ToolbarProps extends ComponentPropsWithRef<'div'> {
   orientation?: Orientation
 }
 export const Toolbar = ({
   'aria-label': ariaLabel = 'Toolbar',
   className,
+  onFocus,
+  onKeyDown,
   orientation = 'horizontal',
+  ref,
   ...props
-}: ToolbarProps) => (
-  <div
-    aria-label={ariaLabel}
-    aria-orientation={orientation}
-    className={composeClassName('ui-toolbar', orientation === 'vertical' && 'ui-toolbar--vertical', className)}
-    data-orientation={orientation}
-    data-ui-toolbar
-    role="toolbar"
-    {...props}
-  />
-)
+}: ToolbarProps) => {
+  const rovingProps = useRovingGroup({ onFocus, onKeyDown, ref })
+
+  return (
+    <div
+      aria-label={ariaLabel}
+      aria-orientation={orientation}
+      className={composeClassName('ui-toolbar', orientation === 'vertical' && 'ui-toolbar--vertical', className)}
+      data-orientation={orientation}
+      data-ui-toolbar
+      role="toolbar"
+      {...props}
+      {...rovingProps}
+    />
+  )
+}
 
 export interface DescriptionsItem {
   label: ReactNode
