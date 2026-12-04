@@ -122,3 +122,44 @@ jobs:
 
       - name: Check the minimum supported Rust version
         run: cargo "+${LUMEN_GPUI_MSRV}" check --locked --lib --all-features
+
+  examples:
+    name: GPUI example (${{ matrix.example }})
+    # Both examples compile real GPUI backends: the showcase checks every ThemeSet JSON against
+    # gpui-component (gpui-kit on gpui-pre), and the gpui-ce example runs a headless gpui-ce app.
+    runs-on: macos-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        example: [showcase, gpui-ce]
+    defaults:
+      run:
+        working-directory: packages/gpui-theme/examples/${{ matrix.example }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the stable Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          rustup default stable
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            packages/gpui-theme/examples/${{ matrix.example }}/target
+          key: gpui-example-${{ matrix.example }}-${{ runner.os }}-${{ hashFiles(format('packages/gpui-theme/examples/{0}/Cargo.lock', matrix.example)) }}
+
+      - name: Check formatting
+        run: cargo fmt --check
+
+      - name: Lint
+        run: cargo clippy --all-targets --locked -- -D warnings
+
+      - name: Test
+        run: cargo test --locked
