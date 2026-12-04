@@ -7,6 +7,12 @@ export interface GpuiPresetRow {
   preset: string
 }
 
+export interface GpuiFlavorRow {
+  flavor: string
+  themeSet: string
+  tokens: string
+}
+
 export interface GpuiFeatureRow {
   defaultEnabled: string
   feature: string
@@ -114,6 +120,34 @@ impl AssetSource for LumenAssets {
         gpui_kit::assets::Assets.list(path)
     }
 }`
+
+export const gpuiCeCargoToml = `[dependencies]
+gpui = { package = "gpui-ce", version = "0.3" }
+gpui_platform = { package = "gpui_ce_platform", version = "0.3" }
+${gpuiCrate.name} = { version = "${gpuiCrate.requirement}", features = ["fonts", "icons"] }`
+
+export const gpuiCeSnippet = `use gpui::{App, AsyncApp, Rgba, rgba};
+use lumen_gpui_theme::prelude::*;
+
+fn color(token: LumenColor) -> Rgba {
+    rgba(token.to_u32_rgba())
+}
+
+pub fn run(cx: &mut App) {
+    let _ = cx.text_system().add_fonts(lumen_gpui_theme::fonts::all_font_bytes());
+
+    // gpui-ce 0.3.0 deadlocks on macOS when this callback opens a window directly.
+    cx.spawn(async |cx: &mut AsyncApp| cx.update(open_window)).detach();
+}`
+
+export const gpuiCeExampleCommand =
+  'CARGO_TARGET_DIR=/tmp/lumen-gpui-ce-target cargo run --manifest-path packages/gpui-theme/examples/gpui-ce/Cargo.toml'
+
+export const gpuiFlavors: readonly GpuiFlavorRow[] = [
+  { flavor: 'gpui-kit / gpui-component 0.12 (gpui-pre)', themeSet: 'Yes', tokens: 'Yes' },
+  { flavor: 'Zed gpui', themeSet: 'Through gpui-component only', tokens: 'Yes' },
+  { flavor: 'gpui-ce 0.3', themeSet: 'No: gpui-component pins gpui-pre', tokens: 'Yes' }
+]
 
 export const gpuiShowcaseCommand =
   'CARGO_TARGET_DIR=/tmp/lumen-gpui-showcase-target cargo run --manifest-path packages/gpui-theme/examples/showcase/Cargo.toml'
