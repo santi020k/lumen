@@ -1828,6 +1828,13 @@ direction reversal), skipping native disabled, hidden, and inert controls while 
 click, keyboard activation, cancellation, and controlled state. Nested roving groups and foreign
 `[data-ui-owner]` subtrees remain isolated, and `ToggleGroup` forwards React 19 `ref` handles.
 
+`Toolbar` and `Menubar` share the same focus-only roving keyboard contract with Arrow, `Home`, and
+`End` navigation (including RTL horizontal reversal), skipping native disabled, hidden, and inert
+items while keeping `aria-disabled="true"` controls focusable. Navigation moves focus only without
+changing pressed or expanded state or emitting click or change events; nested roving groups (such as
+a `ToggleGroup` inside a `Toolbar`) and foreign `[data-ui-owner]` subtrees stay isolated, and both
+components forward React 19 `ref` handles to their root elements.
+
 ## Dashboard composition
 
 `SectionHeader size="sm"` fits headings inside cards; `size="md"` keeps the default section

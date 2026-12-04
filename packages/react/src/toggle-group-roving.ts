@@ -41,9 +41,9 @@ const rovingKeys = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '
 const forwardRovingKeys: readonly string[] = ['ArrowRight', 'ArrowDown']
 const rovingObservedAttributes = ['disabled', 'hidden', 'inert', 'aria-disabled', 'data-ui-owner']
 
-interface ToggleGroupBindingState {
+interface RovingGroupBindingState {
   activeItem: HTMLElement | null
-  boundRoot: HTMLDivElement | null
+  boundRoot: HTMLElement | null
   observer: MutationObserver | null
   ownsBound: boolean
 }
@@ -191,7 +191,7 @@ const applyRovingTabIndex = (items: readonly HTMLElement[], activeItem: HTMLElem
   }
 }
 
-const syncToggleGroupTabStops = (root: HTMLElement, binding: ToggleGroupBindingState): void => {
+const syncRovingGroupTabStops = (root: HTMLElement, binding: RovingGroupBindingState): void => {
   const items = getOwnedRovingItems(root)
 
   if (items.length === 0) {
@@ -206,7 +206,7 @@ const syncToggleGroupTabStops = (root: HTMLElement, binding: ToggleGroupBindingS
   applyRovingTabIndex(items, activeItem)
 }
 
-const teardownToggleGroupBinding = (binding: ToggleGroupBindingState): void => {
+const teardownRovingGroupBinding = (binding: RovingGroupBindingState): void => {
   binding.observer?.disconnect()
   binding.observer = null
 
@@ -219,10 +219,10 @@ const teardownToggleGroupBinding = (binding: ToggleGroupBindingState): void => {
   binding.activeItem = null
 }
 
-const attachToggleGroupBinding = (root: HTMLDivElement, binding: ToggleGroupBindingState): void => {
+const attachRovingGroupBinding = (root: HTMLElement, binding: RovingGroupBindingState): void => {
   if (binding.boundRoot === root) return
 
-  teardownToggleGroupBinding(binding)
+  teardownRovingGroupBinding(binding)
 
   const ownsBound = root.dataset.uiBound !== 'true'
 
@@ -237,12 +237,12 @@ const attachToggleGroupBinding = (root: HTMLDivElement, binding: ToggleGroupBind
 
   const observer = new MutationObserverCtor(() => {
     if (isForeignOwnedRoot(root)) {
-      teardownToggleGroupBinding(binding)
+      teardownRovingGroupBinding(binding)
 
       return
     }
 
-    syncToggleGroupTabStops(root, binding)
+    syncRovingGroupTabStops(root, binding)
   })
 
   observer.observe(root, {
@@ -286,7 +286,7 @@ const getNextNavigableRovingItem = (
   return undefined
 }
 
-const isIgnoredRovingKey = (event: ReactKeyboardEvent<HTMLDivElement>): boolean =>
+const isIgnoredRovingKey = (event: ReactKeyboardEvent<HTMLElement>): boolean =>
   event.defaultPrevented ||
   event.nativeEvent.defaultPrevented ||
   event.nativeEvent.isComposing ||
@@ -295,9 +295,9 @@ const isIgnoredRovingKey = (event: ReactKeyboardEvent<HTMLDivElement>): boolean 
   event.metaKey ||
   !rovingKeys.has(event.key)
 
-const assignToggleGroupRef = (
-  ref: Ref<HTMLDivElement> | undefined,
-  node: HTMLDivElement | null
+const assignRovingGroupRef = <ElementType extends HTMLElement>(
+  ref: Ref<ElementType> | undefined,
+  node: ElementType | null
 ): (() => void) | undefined => {
   if (typeof ref === 'function') {
     const cleanup = ref(node)
@@ -312,21 +312,25 @@ const assignToggleGroupRef = (
   return undefined
 }
 
-export interface ToggleGroupRovingOptions {
-  onFocus: FocusEventHandler<HTMLDivElement> | undefined
-  onKeyDown: KeyboardEventHandler<HTMLDivElement> | undefined
-  ref: Ref<HTMLDivElement> | undefined
+export interface RovingGroupOptions<ElementType extends HTMLElement = HTMLDivElement> {
+  onFocus: FocusEventHandler<ElementType> | undefined
+  onKeyDown: KeyboardEventHandler<ElementType> | undefined
+  ref: Ref<ElementType> | undefined
 }
 
-export interface ToggleGroupRovingProps {
-  onFocus: FocusEventHandler<HTMLDivElement>
-  onKeyDown: KeyboardEventHandler<HTMLDivElement>
-  ref: Ref<HTMLDivElement>
+export interface RovingGroupProps<ElementType extends HTMLElement = HTMLDivElement> {
+  onFocus: FocusEventHandler<ElementType>
+  onKeyDown: KeyboardEventHandler<ElementType>
+  ref: Ref<ElementType>
 }
 
-export const useToggleGroupRoving = ({ onFocus, onKeyDown, ref }: ToggleGroupRovingOptions): ToggleGroupRovingProps => {
-  const rootRef = useRef<HTMLDivElement | null>(null)
-  const bindingRef = useRef<ToggleGroupBindingState>({
+export const useRovingGroup = <ElementType extends HTMLElement = HTMLDivElement>({
+  onFocus,
+  onKeyDown,
+  ref
+}: RovingGroupOptions<ElementType>): RovingGroupProps<ElementType> => {
+  const rootRef = useRef<ElementType | null>(null)
+  const bindingRef = useRef<RovingGroupBindingState>({
     activeItem: null,
     boundRoot: null,
     observer: null,
@@ -334,10 +338,10 @@ export const useToggleGroupRoving = ({ onFocus, onKeyDown, ref }: ToggleGroupRov
   })
 
   const mergedRef = useCallback(
-    (node: HTMLDivElement | null) => {
+    (node: ElementType | null) => {
       rootRef.current = node
 
-      const cleanup = assignToggleGroupRef(ref, node)
+      const cleanup = assignRovingGroupRef(ref, node)
 
       if (cleanup) {
         return () => {
@@ -353,7 +357,7 @@ export const useToggleGroupRoving = ({ onFocus, onKeyDown, ref }: ToggleGroupRov
     const binding = bindingRef.current
 
     return () => {
-      teardownToggleGroupBinding(binding)
+      teardownRovingGroupBinding(binding)
     }
   }, [])
 
@@ -362,16 +366,16 @@ export const useToggleGroupRoving = ({ onFocus, onKeyDown, ref }: ToggleGroupRov
     const binding = bindingRef.current
 
     if (!root || isForeignOwnedRoot(root)) {
-      teardownToggleGroupBinding(binding)
+      teardownRovingGroupBinding(binding)
 
       return
     }
 
-    attachToggleGroupBinding(root, binding)
-    syncToggleGroupTabStops(root, binding)
+    attachRovingGroupBinding(root, binding)
+    syncRovingGroupTabStops(root, binding)
   })
 
-  const handleFocus = (event: FocusEvent<HTMLDivElement>): void => {
+  const handleFocus = (event: FocusEvent<ElementType>): void => {
     onFocus?.(event)
 
     const root = rootRef.current
@@ -387,7 +391,7 @@ export const useToggleGroupRoving = ({ onFocus, onKeyDown, ref }: ToggleGroupRov
     applyRovingTabIndex(items, target)
   }
 
-  const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>): void => {
+  const handleKeyDown = (event: ReactKeyboardEvent<ElementType>): void => {
     onKeyDown?.(event)
 
     if (isIgnoredRovingKey(event)) return
