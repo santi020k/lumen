@@ -119,7 +119,8 @@ impl Default for LumenCeExample {
 fn control_radius(spec: &LumenThemeSpec) -> f32 {
     match spec.appearance.control_shape {
         LumenControlShape::Pill => spec.radii.full,
-        LumenControlShape::Rounded => spec.radii.md,
+        // `LumenControlShape` is non-exhaustive: later shapes fall back to the medium radius.
+        _ => spec.radii.md,
     }
 }
 
