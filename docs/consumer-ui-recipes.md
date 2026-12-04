@@ -761,3 +761,189 @@ you edit the layout. The React shells render on the server, and only the sidebar
 the client. Use
 the [complete product recipes](../packages/lumen/README.md) when you want finished pages rather
 than a frame.
+
+## Hosted payment fields
+
+Lumen has no card-number, expiry or security-code component, on purpose. Collect card details with
+your payment provider's hosted fields, such as Stripe's Payment Element or the hosted fields from
+Adyen or Braintree. They render inside the provider's iframes, so card numbers never reach your page,
+which keeps your PCI DSS scope as small as it can be. A card input in your own DOM moves that data,
+and the compliance work that comes with it, onto your site.
+
+Hosted fields can't read Lumen CSS, and providers accept only concrete values: Stripe's color
+variables reject `var()` and translucent colors. Install the theme helper to bridge the two:
+
+```bash
+pnpm exec lumen add hosted-payment-fields --target react
+```
+
+Every target installs the same `src/lumen/hosted-payment-fields.ts`, with no new dependencies:
+
+- `resolveLumenPaymentTheme(container?)` reads the public `--ui-color-*` aliases in effect at
+  `container` (the document by default) and returns opaque `#rrggbb` colors, the `--ui-font` stack,
+  the root font size and Lumen's input radius. It throws a clear error when the Lumen stylesheet
+  isn't loaded or a token is translucent.
+- `toStripeAppearance(theme)` maps that theme to Stripe's Appearance API: the `stripe` or `night`
+  base theme, color, font and radius variables, Lumen's field focus ring, and input, label, error and
+  tab states. The result is assignable to `Appearance` from `@stripe/stripe-js` without importing it.
+- `observeLumenPaymentTheme(onChange, container?)` calls back with new values after a `ThemeToggle`
+  switch, a palette or preset attribute change, or a system color-scheme change, and returns a
+  function that stops observing.
+
+In React, resolve the theme on the client, then keep the fields in step with theme changes. The form
+itself is a Lumen `Card` with an order summary, the Payment Element and one submit `Button`:
+
+```tsx
+'use client'
+
+import {
+  Alert,
+  Button,
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  FormattedNumber,
+  Separator,
+  Stack
+} from '@santi020k/lumen-react'
+import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js'
+import { loadStripe } from '@stripe/stripe-js'
+import { type FormEvent, useEffect, useState } from 'react'
+
+import {
+  type LumenStripeAppearance,
+  observeLumenPaymentTheme,
+  resolveLumenPaymentTheme,
+  toStripeAppearance
+} from './lumen/hosted-payment-fields'
+
+const stripePromise = loadStripe(import.meta.env.PUBLIC_STRIPE_KEY)
+
+const CheckoutForm = ({ returnUrl, total }: { returnUrl: string; total: number }) => {
+  const stripe = useStripe()
+  const elements = useElements()
+  const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+
+  useEffect(() => {
+    if (!elements) return undefined
+
+    return observeLumenPaymentTheme(theme => {
+      elements.update({ appearance: toStripeAppearance(theme) })
+    })
+  }, [elements])
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+
+    if (!stripe || !elements) return
+
+    setSubmitting(true)
+
+    // confirmPayment redirects on success, so it only returns when the shopper must act.
+    const { error: failure } = await stripe.confirmPayment({ elements, confirmParams: { return_url: returnUrl } })
+
+    setError(failure.message ?? 'The payment didn’t go through. Check your details and try again.')
+    setSubmitting(false)
+  }
+
+  return (
+    <Card as="form" aria-labelledby="checkout-title" onSubmit={submit}>
+      <CardHeader>
+        <CardTitle as="h2" id="checkout-title">
+          Payment
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <Stack gap="group">
+          <Stack direction="horizontal" justify="between">
+            <span>Pro plan, billed annually</span>
+            <FormattedNumber currency="USD" format="currency" value={total} />
+          </Stack>
+          <Separator />
+          <PaymentElement />
+          {error ? <Alert variant="destructive">{error}</Alert> : null}
+        </Stack>
+      </CardContent>
+      <CardFooter>
+        <Button disabled={!stripe} loading={submitting} type="submit">
+          Pay <FormattedNumber currency="USD" format="currency" value={total} />
+        </Button>
+      </CardFooter>
+    </Card>
+  )
+}
+
+export const Checkout = ({
+  clientSecret,
+  returnUrl,
+  total
+}: {
+  clientSecret: string
+  returnUrl: string
+  total: number
+}) => {
+  const [appearance, setAppearance] = useState<LumenStripeAppearance>()
+
+  // The theme comes from computed styles, so resolve it in the browser after the stylesheet loads.
+  useEffect(() => {
+    setAppearance(toStripeAppearance(resolveLumenPaymentTheme()))
+  }, [])
+
+  if (!appearance) return null
+
+  return (
+    <Elements options={{ appearance, clientSecret }} stripe={stripePromise}>
+      <CheckoutForm returnUrl={returnUrl} total={total} />
+    </Elements>
+  )
+}
+```
+
+Astro and Elements use Stripe.js directly in a client script. Pass the element that contains the
+form when a section sets its own `data-theme`:
+
+```ts
+import { loadStripe } from '@stripe/stripe-js'
+
+import { observeLumenPaymentTheme, resolveLumenPaymentTheme, toStripeAppearance } from './lumen/hosted-payment-fields'
+
+// The server renders the payment intent's client secret into data-client-secret.
+const container = document.querySelector<HTMLElement>('#checkout')
+const stripe = await loadStripe(import.meta.env.PUBLIC_STRIPE_KEY)
+const clientSecret = container?.dataset.clientSecret
+
+if (stripe && container && clientSecret) {
+  const appearance = toStripeAppearance(resolveLumenPaymentTheme(container))
+  const elements = stripe.elements({ appearance, clientSecret })
+
+  elements.create('payment').mount('#payment-element')
+
+  const stop = observeLumenPaymentTheme(theme => {
+    elements.update({ appearance: toStripeAppearance(theme) })
+  }, container)
+
+  // In Astro, release the observer before a view transition replaces the page.
+  document.addEventListener('astro:before-swap', stop, { once: true })
+}
+```
+
+Fonts and limits:
+
+- The fields render inside the provider's iframe, so your page's fonts aren't available there. System
+  font stacks work as they are. For Lumen's bundled fonts, host the files on an `https` URL and pass
+  them through Stripe's `fonts` option, either as `{ cssSrc }` for a stylesheet of `@font-face` rules
+  or as `{ family, src, weight }`, where `weight` is a string. Use the first family name in
+  `--ui-font`, such as `Lumen Inter`. Otherwise the fields fall back to the next font in the stack.
+- The Appearance API covers the Payment, Address and Express Checkout Elements. The legacy Card
+  Element ignores it and takes a `style` object instead.
+- For another provider, map the `LumenPaymentTheme` fields to its style options the same way; the
+  resolved values are plain strings.
+
+The application owns everything that touches money: the provider script and keys, creating the payment
+intent on the server, `confirmPayment`, 3-D Secure and other redirects, error recovery, receipts and
+refunds. The helper only reads computed styles; it never loads a provider or sees card data. Pair it
+with the [`interactive-pricing`](visual-interactions.md#installable-product-blocks) recipe, whose
+`ui:plan-select` event or `onSelect` callback can start your checkout.

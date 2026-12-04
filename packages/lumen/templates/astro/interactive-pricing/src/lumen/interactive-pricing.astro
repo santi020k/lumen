@@ -1,13 +1,167 @@
 ---
-import { Button, Card, Grid, Stack, Typography, VisualEffect } from '@santi020k/lumen-astro'
+import {
+  Badge,
+  Button,
+  Card,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  FormattedNumber,
+  Grid,
+  Icon,
+  Segmented,
+  Stack,
+  Typography,
+  VisuallyHidden
+} from '@santi020k/lumen-astro'
+
+type BillingPeriod = 'monthly' | 'annual'
+
+interface Plan {
+  /** Used for element ids and as `plan` in the `ui:plan-select` event detail. */
+  id: string
+  name: string
+  /** One line about who the plan is for. */
+  pitch: string
+  /** Price per month in whole US dollars for each billing period. Zero marks a free plan. */
+  price: Readonly<Record<BillingPeriod, number>>
+  features: readonly string[]
+  /** Button label. The button requests a plan selection; your application owns checkout. */
+  cta: string
+  recommended?: boolean
+}
+
+/**
+ * Illustrative plans. Change names, prices, and features here. An annual price is the per-month
+ * equivalent when billed yearly: ten months of the monthly price buy the year, so annual billing
+ * saves two months.
+ */
+const plans: readonly Plan[] = [
+  {
+    id: 'starter',
+    name: 'Starter',
+    pitch: 'For trying an idea on a side project.',
+    price: { monthly: 0, annual: 0 },
+    features: ['One project', '1 GB of storage', 'Community support'],
+    cta: 'Start for free'
+  },
+  {
+    id: 'pro',
+    name: 'Pro',
+    pitch: 'For makers shipping real work to customers.',
+    price: { monthly: 12, annual: 10 },
+    features: ['Unlimited projects', '50 GB of storage', 'Custom domains', 'Priority email support'],
+    cta: 'Choose Pro',
+    recommended: true
+  },
+  {
+    id: 'team',
+    name: 'Team',
+    pitch: 'For small teams that plan and ship together.',
+    price: { monthly: 48, annual: 40 },
+    features: ['Everything in Pro', 'Up to 10 members', 'Shared workspaces and roles', 'Single sign-on'],
+    cta: 'Choose Team'
+  }
+]
+
+const defaultBilling: BillingPeriod = 'monthly'
+
+const billingPeriods = [
+  {
+    value: 'monthly',
+    label: 'Monthly',
+    note: 'billed monthly',
+    status: 'Showing monthly prices in US dollars.'
+  },
+  {
+    value: 'annual',
+    label: 'Annual',
+    note: 'billed annually at',
+    status: 'Showing annual prices in US dollars, with 2 months free.'
+  }
+] as const satisfies readonly { value: BillingPeriod; label: string; note: string; status: string }[]
+
+/** Whole US dollars. Screen readers hear "12 US dollars" for a visible "$12". */
+const usd = { currency: 'USD', format: 'currency', maximumFractionDigits: 0, minimumFractionDigits: 0 } as const
+
+const statusFor = (billing: BillingPeriod) => billingPeriods.find(period => period.value === billing)?.status
 ---
 
-<section data-product-block="pricing" aria-label="Example pricing">
-  <Typography><h2>A plan for your next project</h2><p>Illustrative prices. Connect selections to your own checkout.</p></Typography>
-  <Stack direction="horizontal" gap="related" role="group" aria-label="Billing period"><Button data-billing="monthly" aria-pressed="true">Monthly</Button><Button data-billing="annual" aria-pressed="false">Annual</Button></Stack>
-  <Grid columns="auto"><Card><VisualEffect variant="border"><Typography><h3>Starter</h3><p data-monthly="10" data-annual="96">$10 / month</p></Typography><Button data-plan="starter">Choose starter</Button></VisualEffect></Card><Card><VisualEffect variant="mesh"><Typography><h3>Team</h3><p data-monthly="24" data-annual="240">$24 / month</p></Typography><Button data-plan="team">Choose team</Button></VisualEffect></Card></Grid>
-  <p role="status" data-block-status>Select a plan to compare billing.</p>
-</section>
+<Stack aria-labelledby="interactive-pricing-title" as="section" data-product-block="pricing" gap="group">
+  <Typography>
+    <h2 id="interactive-pricing-title">Plans that grow with your project</h2>
+    <p>Start free, then upgrade when your project needs more room.</p>
+  </Typography>
+
+  <Stack align="center" direction="horizontal" gap="related" wrap>
+    <Segmented
+      aria-describedby="interactive-pricing-saving"
+      aria-label="Billing period"
+      data-billing-control
+      name="interactive-pricing-billing"
+      options={billingPeriods.map(({ label, value }) => ({ label, value }))}
+      value={defaultBilling}
+    />
+    <Badge id="interactive-pricing-saving" variant="success">
+      <Icon decorative name="gift" size="sm" />
+      <span>2 months free<VisuallyHidden> with annual billing</VisuallyHidden></span>
+    </Badge>
+  </Stack>
+
+  <Grid columns="auto">
+    {plans.map(plan => (
+      <Card aria-labelledby={`interactive-pricing-${plan.id}-name`} as="article">
+        <CardHeader>
+          <Stack align="center" direction="horizontal" gap="related" justify="between" wrap>
+            <CardTitle as="h3" id={`interactive-pricing-${plan.id}-name`}>{plan.name}</CardTitle>
+            {plan.recommended && <Badge>Most popular</Badge>}
+          </Stack>
+          <CardDescription as="p">{plan.pitch}</CardDescription>
+        </CardHeader>
+
+        {plan.price.monthly === 0 ? (
+          <p>
+            <strong><FormattedNumber value={0} {...usd} /></strong><span aria-hidden="true"> / month</span><VisuallyHidden> per month</VisuallyHidden>, free forever
+          </p>
+        ) : (
+          billingPeriods.map(period => (
+            <p data-billing-period={period.value} hidden={period.value !== defaultBilling}>
+              <strong><FormattedNumber value={plan.price[period.value]} {...usd} /></strong><span aria-hidden="true"> / month</span><VisuallyHidden> per month</VisuallyHidden>, {period.note}
+              {period.value === 'annual' && <FormattedNumber value={plan.price.annual * 12} {...usd} />}
+            </p>
+          ))
+        )}
+
+        <Stack aria-label={`${plan.name} features`} gap="sm" role="list">
+          {plan.features.map(feature => (
+            <Stack align="center" direction="horizontal" gap="sm" role="listitem">
+              <Icon decorative name="check" size="sm" />
+              <span>{feature}</span>
+            </Stack>
+          ))}
+        </Stack>
+
+        <CardFooter>
+          <Button data-plan={plan.id} data-plan-name={plan.name} variant={plan.recommended ? 'default' : 'secondary'}>
+            {plan.cta}
+          </Button>
+        </CardFooter>
+      </Card>
+    ))}
+  </Grid>
+
+  {/* `product-blocks.ts` announces the wording from `data-status-<period>` when the billing period changes. */}
+  <p
+    data-block-status
+    data-status-annual={statusFor('annual')}
+    data-status-monthly={statusFor('monthly')}
+    role="status"
+  >
+    {statusFor(defaultBilling)}
+  </p>
+  <p>Illustrative prices in US dollars. Connect plan selections to your own checkout.</p>
+</Stack>
 
 <script>
   import { mountProductBlocks } from './product-blocks'

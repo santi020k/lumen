@@ -695,6 +695,11 @@ The shared catalog includes:
   `lumen add <recipe>` for Astro, or add `--target react` / `--target elements`. Keep the generated
   shared template stylesheet, then replace sample data and routes while preserving public Lumen
   components, semantic tokens, accessible names, focus paths, and responsive navigation.
+- Start pricing sections from `lumen add interactive-pricing` and edit the plan data at the top of
+  the installed file. Never build card-number, expiry, or security-code inputs: collect card details
+  in the payment provider's hosted fields and theme them with `lumen add hosted-payment-fields`
+  (`toStripeAppearance(resolveLumenPaymentTheme())`). See the hosted payment fields section of
+  `docs/consumer-ui-recipes.md`.
 - Use `Sparkline` for a compact trend beside a labelled metric, `BarChart` for categorical
   comparison, `LineChart` for ordered or time-series data, `PieChart` for a small
   part-to-whole breakdown. Pass already-aggregated `LumenChartSeries` data; keep statistics,

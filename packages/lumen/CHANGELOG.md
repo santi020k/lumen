@@ -67,6 +67,19 @@
 
 ### Minor Changes
 
+- Add the `hosted-payment-fields` recipe. `lumen add hosted-payment-fields` installs a dependency-free
+  helper for every target that resolves the active Lumen theme into opaque colors, the `--ui-font`
+  stack and the input radius, maps them to Stripe's Appearance API, and reports theme changes so
+  hosted card fields follow `ThemeToggle`. Lumen keeps card data in the provider's iframes and ships no
+  card-number input; see `docs/consumer-ui-recipes.md`.
+
+- Rebuild the `interactive-pricing` recipe for Astro, React, and Elements: three editable plans with a
+  recommended badge, a `Segmented` billing switch, `FormattedNumber` prices that read their billing
+  period, and feature lists. The `ui:plan-select` event and React `onSelect` callback keep their
+  `{ billing, plan }` shape; plan ids are now `starter`, `pro` and `team`, and canceling the event
+  leaves the status message to the application. The shared `product-blocks.ts` no longer drives the
+  old `data-billing` buttons, so reinstall the pricing markup and `product-blocks.ts` together.
+
 - Add installable `notification-bell` and `changelog` recipes for Astro, React, and Elements.
   The editable starters include loading, empty, error, and ready states, explicit retry requests,
   and application-owned notification read state. They compose public Lumen primitives and retain

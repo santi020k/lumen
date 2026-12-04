@@ -1,63 +1,190 @@
 'use client'
 
-import { Button, Card, Grid, Stack, Typography, VisualEffect } from '@santi020k/lumen-react'
-import { useState } from 'react'
+import {
+  Badge,
+  Button,
+  Card,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  FormattedNumber,
+  Grid,
+  Icon,
+  Segmented,
+  Stack,
+  Typography,
+  VisuallyHidden
+} from '@santi020k/lumen-react'
+import { type ReactNode, useId, useState } from 'react'
+
+export type BillingPeriod = 'monthly' | 'annual'
+
+export type PlanId = 'starter' | 'pro' | 'team'
 
 export interface PlanSelection {
-  billing: 'monthly' | 'annual'
-  plan: 'starter' | 'team'
+  billing: BillingPeriod
+  plan: PlanId
 }
-export const InteractivePricingRecipe = ({ onSelect }: { onSelect?: (selection: PlanSelection) => void }) => {
-  const [billing, setBilling] = useState<PlanSelection['billing']>('monthly')
-  const [selected, setSelected] = useState('')
-  const prices = { starter: { monthly: 10, annual: 96 }, team: { monthly: 24, annual: 240 } }
+
+interface Plan {
+  id: PlanId
+  name: string
+  /** One line about who the plan is for. */
+  pitch: string
+  /** Price per month in whole US dollars for each billing period. Zero marks a free plan. */
+  price: Readonly<Record<BillingPeriod, number>>
+  features: readonly string[]
+  /** Button label. The button requests a plan selection; your application owns checkout. */
+  cta: string
+  recommended?: boolean
+}
+
+/**
+ * Illustrative plans. Change names, prices, and features here. An annual price is the per-month
+ * equivalent when billed yearly: ten months of the monthly price buy the year, so annual billing
+ * saves two months.
+ */
+const plans: readonly Plan[] = [
+  {
+    id: 'starter',
+    name: 'Starter',
+    pitch: 'For trying an idea on a side project.',
+    price: { monthly: 0, annual: 0 },
+    features: ['One project', '1 GB of storage', 'Community support'],
+    cta: 'Start for free'
+  },
+  {
+    id: 'pro',
+    name: 'Pro',
+    pitch: 'For makers shipping real work to customers.',
+    price: { monthly: 12, annual: 10 },
+    features: ['Unlimited projects', '50 GB of storage', 'Custom domains', 'Priority email support'],
+    cta: 'Choose Pro',
+    recommended: true
+  },
+  {
+    id: 'team',
+    name: 'Team',
+    pitch: 'For small teams that plan and ship together.',
+    price: { monthly: 48, annual: 40 },
+    features: ['Everything in Pro', 'Up to 10 members', 'Shared workspaces and roles', 'Single sign-on'],
+    cta: 'Choose Team'
+  }
+]
+
+const billingPeriods = [
+  { value: 'monthly', label: 'Monthly', status: 'Showing monthly prices in US dollars.' },
+  { value: 'annual', label: 'Annual', status: 'Showing annual prices in US dollars, with 2 months free.' }
+] as const satisfies readonly { value: BillingPeriod; label: string; status: string }[]
+
+/** Whole US dollars. Screen readers hear "12 US dollars" for a visible "$12". */
+const usd = { currency: 'USD', format: 'currency', maximumFractionDigits: 0, minimumFractionDigits: 0 } as const
+
+const findBillingPeriod = (value: string) => billingPeriods.find(period => period.value === value)
+
+const priceNote = (plan: Plan, billing: BillingPeriod): ReactNode => {
+  if (plan.price.monthly === 0) return 'free forever'
+
+  if (billing === 'monthly') return 'billed monthly'
 
   return (
-    <Stack gap="group" aria-label="Example pricing">
-      <Typography>
-        <h2>A plan for your next project</h2>
-        <p>Illustrative prices. Connect selections to your own checkout.</p>
-      </Typography>
-      <Stack direction="horizontal" gap="related" role="group" aria-label="Billing period">
-        <Button
-          aria-pressed={billing === 'monthly'}
-          onClick={() => {
-            setBilling('monthly')
-          }}
-        >
-          Monthly
-        </Button>
-        <Button
-          aria-pressed={billing === 'annual'}
-          onClick={() => {
-            setBilling('annual')
-          }}
-        >
-          Annual
-        </Button>
-      </Stack>
-      <Grid columns="auto">
-        {(['starter', 'team'] as const).map(plan => (
-          <Card key={plan}>
-            <VisualEffect variant={plan === 'team' ? 'mesh' : 'border'}>
-              <Typography>
-                <h3>{plan === 'starter' ? 'Starter' : 'Team'}</h3>
-                <p>{`$${prices[plan][billing]} / ${billing === 'annual' ? 'year' : 'month'}`}</p>
-              </Typography>
-              <Button
-                onClick={() => {
-                  setSelected(`${plan}, ${billing}`)
+    <>
+      billed annually at <FormattedNumber value={plan.price.annual * 12} {...usd} />
+    </>
+  )
+}
 
-                  onSelect?.({ plan, billing })
+export interface InteractivePricingRecipeProps {
+  /** Called when a plan button is pressed. Connect it to your own checkout or sign-up flow. */
+  onSelect?: (selection: PlanSelection) => void
+}
+
+export const InteractivePricingRecipe = ({ onSelect }: InteractivePricingRecipeProps) => {
+  const id = useId()
+  const [billing, setBilling] = useState<BillingPeriod>('monthly')
+  const [status, setStatus] = useState<string>(billingPeriods[0].status)
+
+  return (
+    <Stack aria-labelledby={`${id}-title`} as="section" gap="group">
+      <Typography>
+        <h2 id={`${id}-title`}>Plans that grow with your project</h2>
+        <p>Start free, then upgrade when your project needs more room.</p>
+      </Typography>
+
+      <Stack align="center" direction="horizontal" gap="related" wrap>
+        <Segmented
+          aria-describedby={`${id}-saving`}
+          aria-label="Billing period"
+          name={`${id}-billing`}
+          options={billingPeriods.map(({ label, value }) => ({ label, value }))}
+          value={billing}
+          onValueChange={value => {
+            const period = findBillingPeriod(value)
+
+            if (!period) return
+
+            setBilling(period.value)
+
+            setStatus(period.status)
+          }}
+        />
+        <Badge id={`${id}-saving`} variant="success">
+          <Icon decorative name="gift" size="sm" />
+          <span>
+            2 months free<VisuallyHidden> with annual billing</VisuallyHidden>
+          </span>
+        </Badge>
+      </Stack>
+
+      <Grid columns="auto">
+        {plans.map(plan => (
+          <Card aria-labelledby={`${id}-${plan.id}-name`} as="article" key={plan.id}>
+            <CardHeader>
+              <Stack align="center" direction="horizontal" gap="related" justify="between" wrap>
+                <CardTitle as="h3" id={`${id}-${plan.id}-name`}>
+                  {plan.name}
+                </CardTitle>
+                {plan.recommended && <Badge>Most popular</Badge>}
+              </Stack>
+              <CardDescription as="p">{plan.pitch}</CardDescription>
+            </CardHeader>
+
+            <p>
+              <strong>
+                <FormattedNumber value={plan.price[billing]} {...usd} />
+              </strong>
+              <span aria-hidden="true"> / month</span>
+              <VisuallyHidden> per month</VisuallyHidden>, {priceNote(plan, billing)}
+            </p>
+
+            <Stack aria-label={`${plan.name} features`} gap="sm" role="list">
+              {plan.features.map(feature => (
+                <Stack align="center" direction="horizontal" gap="sm" key={feature} role="listitem">
+                  <Icon decorative name="check" size="sm" />
+                  <span>{feature}</span>
+                </Stack>
+              ))}
+            </Stack>
+
+            <CardFooter>
+              <Button
+                variant={plan.recommended ? 'default' : 'secondary'}
+                onClick={() => {
+                  setStatus(`Selected ${plan.name} with ${billing} billing.`)
+
+                  onSelect?.({ billing, plan: plan.id })
                 }}
               >
-                {`Choose ${plan}`}
+                {plan.cta}
               </Button>
-            </VisualEffect>
+            </CardFooter>
           </Card>
         ))}
       </Grid>
-      <span role="status">{selected ? `Selected ${selected}.` : 'Select a plan to compare billing.'}</span>
+
+      <p role="status">{status}</p>
+      <p>Illustrative prices in US dollars. Connect plan selections to your own checkout.</p>
     </Stack>
   )
 }
