@@ -703,6 +703,26 @@
   - The Web Components recipes now render stats, timeline items, labels and links that work. The
     theme-builder recipe uses Slider, and the rich text editor uses Toggle.
 
+- Rebuild five recipes on the components that already provide their behavior, so new installs stop
+  carrying a second copy of it. Recipe props are unchanged; copies you already installed keep working.
+
+  - `page-header` and `section-header` wrap `PageHeader` and `SectionHeader` in Astro, React and Web
+    Components instead of rebuilding them from Stack and Typography. The title, description and
+    responsive action placement now come from the components. The page recipe keeps its breadcrumbs
+    above the header and moves its status badge into the header body, below the actions on narrow
+    screens. The section count renders inside the heading, read as "Title (count)", and an empty
+    count renders nothing. `headingId` now names the title text, so a labelled section's name
+    excludes the count.
+  - `share` uses `ShareLinks` for the copy action and the native share button instead of its own
+    `navigator.share` code. The recipe still closes the dialog after a completed share and announces
+    cancellation and failure. A pending share marks the button `aria-busy` instead of disabling it,
+    and a new `labels.actions` names the share actions group.
+  - `adaptive-overlay` and `card-detail` use `Dialog layout="responsive"` instead of their own phone
+    placement CSS: centered on wide screens and a bottom drawer at 40rem and narrower. The adaptive
+    overlay's drawer used to start below 48rem; card-detail used to stay a narrow centered dialog on
+    phones, and its sheet now fills a phone's width. The Web Components adaptive overlay keeps its
+    native `dialog` child for full modality, so its stylesheet carries the same 40rem drawer.
+
 ### Patch Changes
 
 - Polish the Luminous, Voltage and Signal themes on phones. On touch devices and viewports up to 40rem, form fields use 16px text so iOS Safari no longer zooms the page when a field gains focus, and buttons, fields and menu options keep 44px touch targets without a density attribute. On narrow viewports, cards use a 1rem inset so content gets more width. Desktop layouts and the classic themes are unchanged.

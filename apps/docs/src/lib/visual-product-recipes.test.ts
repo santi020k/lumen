@@ -50,6 +50,9 @@ test.each(['dialog', 'sheet'] as const)(
       const dialog = required(container.querySelector('dialog'))
       expect(dialog.open).toBe(true)
       expect(dialog.getAttribute('aria-labelledby')).toBeTruthy()
+      // The dialog becomes a bottom drawer on phones; the sheet keeps its own inline-edge placement.
+      expect(dialog.getAttribute('data-layout')).toBe(presentation === 'dialog' ? 'responsive' : null)
+      expect(dialog.classList.contains('ui-dialog--responsive')).toBe(presentation === 'dialog')
       const close = required(dialog.querySelector<HTMLButtonElement>('button'))
       await interact(() => {
         close.focus()

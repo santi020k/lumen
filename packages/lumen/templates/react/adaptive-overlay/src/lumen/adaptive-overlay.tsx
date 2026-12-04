@@ -57,7 +57,14 @@ export const AdaptiveOverlay = ({
       ) : (
         <Link href={fallbackHref}>{triggerLabel}</Link>
       )}
-      <Dialog className="adaptive-overlay" id={id} open={open} onOpenChange={setOpen} aria-labelledby={`${id}-title`}>
+      <Dialog
+        className="adaptive-overlay"
+        layout="responsive"
+        id={id}
+        open={open}
+        onOpenChange={setOpen}
+        aria-labelledby={`${id}-title`}
+      >
         <DialogHeader className="adaptive-overlay__heading">
           <DialogTitle id={`${id}-title`}>{title}</DialogTitle>
           <DialogClose variant="outline">{closeLabel}</DialogClose>
