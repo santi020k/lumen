@@ -215,9 +215,23 @@ the same localized-versus-verbatim distinction. Existing localized-key initializ
 Locale selection, translation dictionaries, and persistence remain application-owned; changing the SwiftUI locale
 environment or application copy state updates mounted views normally.
 
-`LumenDateField(selection: ...) { label }` accepts custom native label content while preserving its
-bounds and validation hints. This custom-label overload keeps the native picker; localized and runtime
-text labels use the styled field trigger. Give an icon-only label an accessible name. A section header can use
+`LumenDateField(selection:accessibilityLabel:...) { label }` accepts custom native label content while
+preserving its bounds and validation hints. Its required `accessibilityLabel: LumenTextContent` names
+the native picker directly, including when the visible label combines an icon and text. Match that name
+to the visible label, using `.localized(...)` for catalog copy or `.verbatim(...)` for resolved copy.
+This custom-label overload keeps the native picker; localized and runtime title initializers use the
+styled field trigger and derive their accessible name from the title.
+
+```swift
+LumenDateField(selection: $releaseDate, accessibilityLabel: .verbatim("Publish on")) {
+    HStack(spacing: LumenSpacing.sm) {
+        LumenIcon(name: .calendar, size: .sm).accessibilityHidden(true)
+        LumenText(.verbatim("Publish on"), variant: .label)
+    }
+}
+```
+
+A section header can use
 `leading: { LumenIcon(name: .calendar) }` before its `actions` closure; the leading slot is decorative
 and hidden from accessibility, so meaningful information belongs in the title or subtitle.
 `LumenToast(..., dismissLabel: .verbatim(copy.dismiss))` gives its close button application-resolved

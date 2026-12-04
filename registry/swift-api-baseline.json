@@ -38883,13 +38883,13 @@
           "precise": "s:7LumenUI0A9DateFieldV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init<Label>(selection: Binding<Date>, components: LumenDateFieldComponents = .date, bounds: LumenDateFieldBounds = .unbounded, description: LumenTextContent? = nil, errorMessage: LumenTextContent? = nil, @ViewBuilder label: () -> Label) where Label : View",
+          "declaration": "@MainActor init<Label>(selection: Binding<Date>, accessibilityLabel: LumenTextContent, components: LumenDateFieldComponents = .date, bounds: LumenDateFieldBounds = .unbounded, description: LumenTextContent? = nil, errorMessage: LumenTextContent? = nil, @ViewBuilder label: () -> Label) where Label : View",
           "kind": "swift.init",
           "path": [
             "LumenDateField",
-            "init(selection:components:bounds:description:errorMessage:label:)"
+            "init(selection:accessibilityLabel:components:bounds:description:errorMessage:label:)"
           ],
-          "precise": "s:7LumenUI0A9DateFieldV9selection10components6bounds11description12errorMessage5labelAC05SwiftB07BindingVy10Foundation0C0VG_AA0acD10ComponentsOAA0acD6BoundsOAA0A11TextContentOSgAWxyXEtcAJ4ViewRzlufc"
+          "precise": "s:7LumenUI0A9DateFieldV9selection18accessibilityLabel10components6bounds11description12errorMessage5labelAC05SwiftB07BindingVy10Foundation0C0VG_AA0A11TextContentOAA0acD10ComponentsOAA0acD6BoundsOASSgAXxyXEtcAK4ViewRzlufc"
         },
         {
           "declaration": "enum LumenElevation",
@@ -78557,13 +78557,13 @@
           "precise": "s:7LumenUI0A9DateFieldV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init<Label>(selection: Binding<Date>, components: LumenDateFieldComponents = .date, bounds: LumenDateFieldBounds = .unbounded, description: LumenTextContent? = nil, errorMessage: LumenTextContent? = nil, @ViewBuilder label: () -> Label) where Label : View",
+          "declaration": "@MainActor init<Label>(selection: Binding<Date>, accessibilityLabel: LumenTextContent, components: LumenDateFieldComponents = .date, bounds: LumenDateFieldBounds = .unbounded, description: LumenTextContent? = nil, errorMessage: LumenTextContent? = nil, @ViewBuilder label: () -> Label) where Label : View",
           "kind": "swift.init",
           "path": [
             "LumenDateField",
-            "init(selection:components:bounds:description:errorMessage:label:)"
+            "init(selection:accessibilityLabel:components:bounds:description:errorMessage:label:)"
           ],
-          "precise": "s:7LumenUI0A9DateFieldV9selection10components6bounds11description12errorMessage5labelAC05SwiftB07BindingVy10Foundation0C0VG_AA0acD10ComponentsOAA0acD6BoundsOAA0A11TextContentOSgAWxyXEtcAJ4ViewRzlufc"
+          "precise": "s:7LumenUI0A9DateFieldV9selection18accessibilityLabel10components6bounds11description12errorMessage5labelAC05SwiftB07BindingVy10Foundation0C0VG_AA0A11TextContentOAA0acD10ComponentsOAA0acD6BoundsOASSgAXxyXEtcAK4ViewRzlufc"
         },
         {
           "declaration": "enum LumenElevation",
@@ -153355,13 +153355,13 @@
           "precise": "s:7LumenUI0A9DateFieldV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init<Label>(selection: Binding<Date>, components: LumenDateFieldComponents = .date, bounds: LumenDateFieldBounds = .unbounded, description: LumenTextContent? = nil, errorMessage: LumenTextContent? = nil, @ViewBuilder label: () -> Label) where Label : View",
+          "declaration": "@MainActor init<Label>(selection: Binding<Date>, accessibilityLabel: LumenTextContent, components: LumenDateFieldComponents = .date, bounds: LumenDateFieldBounds = .unbounded, description: LumenTextContent? = nil, errorMessage: LumenTextContent? = nil, @ViewBuilder label: () -> Label) where Label : View",
           "kind": "swift.init",
           "path": [
             "LumenDateField",
-            "init(selection:components:bounds:description:errorMessage:label:)"
+            "init(selection:accessibilityLabel:components:bounds:description:errorMessage:label:)"
           ],
-          "precise": "s:7LumenUI0A9DateFieldV9selection10components6bounds11description12errorMessage5labelAC05SwiftB07BindingVy10Foundation0C0VG_AA0acD10ComponentsOAA0acD6BoundsOAA0A11TextContentOSgAWxyXEtcAJ4ViewRzlufc"
+          "precise": "s:7LumenUI0A9DateFieldV9selection18accessibilityLabel10components6bounds11description12errorMessage5labelAC05SwiftB07BindingVy10Foundation0C0VG_AA0A11TextContentOAA0acD10ComponentsOAA0acD6BoundsOASSgAXxyXEtcAK4ViewRzlufc"
         },
         {
           "declaration": "enum LumenElevation",
