@@ -19,7 +19,8 @@ const nativeDirectories = {
   swift: { directory: 'packages/swift/Sources/LumenUI/Resources/Fonts', name: (_id, font) => font.variable },
   compose: { directory: 'packages/compose/src/main/res/font', name: id => `${androidFontResource(id)}.ttf` },
   reactNative: { directory: 'packages/react-native/fonts', name: (_id, font) => font.variable },
-  arkUI: { directory: 'packages/arkui/src/main/resources/rawfile/lumen-fonts', name: (_id, font) => font.variable }
+  arkUI: { directory: 'packages/arkui/src/main/resources/rawfile/lumen-fonts', name: (_id, font) => font.variable },
+  gpuiTheme: { directory: 'packages/gpui-theme/fonts', name: (_id, font) => font.variable }
 }
 
 const noticeTargets = [
@@ -35,7 +36,9 @@ const noticeTargets = [
   // The HAR ships raw resources with the font license and source attribution.
   'packages/arkui/src/main/resources/rawfile/lumen-fonts/FONT_NOTICES.md',
   // The crate's bundled stylesheet embeds the web font subsets as data URLs.
-  'packages/dioxus/FONT_NOTICES.md'
+  'packages/dioxus/FONT_NOTICES.md',
+  // The GPUI theme crate bundles the variable TrueType files under its optional `fonts` feature.
+  'packages/gpui-theme/FONT_NOTICES.md'
 ]
 
 const outputs = new Map()

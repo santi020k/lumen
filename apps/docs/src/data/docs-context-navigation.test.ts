@@ -42,6 +42,10 @@ describe('documentation context navigation', () => {
 
     expect(getCurrentDocsContextLink(links, '/docs/frameworks/dioxus')?.label).toBe('Dioxus')
     expect(labels.indexOf('Dioxus')).toBe(labels.indexOf('Elements') + 1)
+    expect(getCurrentDocsContextLink(links, '/docs/frameworks/gpui')?.label).toBe('GPUI')
+    expect(labels.indexOf('GPUI')).toBe(labels.indexOf('Dioxus') + 1)
+    expect(getCurrentDocsContextLink(links, '/docs/frameworks/tauri')?.label).toBe('Tauri v2')
+    expect(labels.indexOf('Tauri v2')).toBe(labels.indexOf('GPUI') + 1)
   })
 
   it('marks the migration collection current on every version guide', () => {

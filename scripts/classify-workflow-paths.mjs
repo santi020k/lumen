@@ -158,7 +158,8 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
     /^packages\/(?:arkui|compose|icons-brand|react-native|swift)\//u,
     /^Package\.swift$/u,
     /^packages\/dioxus\/(?:Cargo\.toml|README\.md|docs\/components\/[^/]+\.md|src\/|assets\/)/u,
-    /^scripts\/(?:lib\/dioxus-catalog\.mjs|sync-dioxus-version\.mjs)$/u,
+    /^packages\/gpui-theme\/(?:Cargo\.toml|README\.md|themes\/|src\/)/u,
+    /^scripts\/(?:lib\/dioxus-catalog\.mjs|sync-dioxus-version\.mjs|sync-gpui-version\.mjs)$/u,
     /^(?:fonts|icons|tokens)\//u,
     /^registry\/(?:lumen\.registry|native-components|release-manifest)\.json$/u,
     /^apps\/docs\/src\/data\/site-themes\.ts$/u,
@@ -299,7 +300,7 @@ export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = fal
     /^scripts\/(check-approved-release-revision(?:\.test)?|check-coordinated-release-revision(?:\.test)?|check-release-contract(?:\.test)?|contract-approval|check-maven-(pom-metadata|release-artifacts)(?:\.test)?|maven-pom-metadata|check-npm-release-provenance(?:\.test)?|check-published-package-family(?:\.test)?|check-package-majors(?:\.test)?|check-playground-eas-version(?:\.test)?|check-react-native-peer-docs(?:\.test)?|check-release-workflows\.test|check-web-api-baseline(?:\.test)?|check-web-consumer-evidence(?:\.test)?|generate-release-manifest(?:\.test)?|smoke-consumer-packages|smoke-react-native-native-package)\.mjs$/u,
     /^scripts\/prepare-packed-react-native-canary\.mjs$/u,
     /^scripts\/generate-v5-migration\.mjs$/u,
-    /^\.github\/workflows\/(publish-compose|publish-dioxus|release|release-canary|verify-native-release)\.yml$/u,
+    /^\.github\/workflows\/(publish-compose|publish-dioxus|publish-gpui-theme|release|release-canary|verify-native-release)\.yml$/u,
     sharedConfiguration
   ])
 

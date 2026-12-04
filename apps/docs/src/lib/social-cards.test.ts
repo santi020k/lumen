@@ -56,6 +56,8 @@ test('selects section visuals for chart and agent guides and labels each native 
   expect(getSocialCardMetadata(page('/docs/android/components/button')).badge).toBe('Android / Compose')
   expect(getSocialCardMetadata(page('/docs/react-native/components/button')).badge).toBe('React Native')
   expect(getSocialCardMetadata(page('/docs/frameworks/dioxus')).badge).toBe('Dioxus / Rust')
+  expect(getSocialCardMetadata(page('/docs/frameworks/gpui')).badge).toBe('GPUI / Rust')
+  expect(getSocialCardMetadata(page('/docs/frameworks/tauri')).badge).toBe('Tauri / Rust')
   expect(getSocialCardMetadata(page('/docs/frameworks/react')).badge).toBe('Web frameworks')
   expect(getSocialCardMetadata(page('/blog/what-makes-a-ui-primitive')).badge).toBe('Blog')
   expect(getSocialCardMetadata(page('/blog')).badge).toBe('Blog')

@@ -1,0 +1,17 @@
+[workspace]
+
+[package]
+name = "lumen-tauri-ai-workbench"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Local Tauri v2 desktop smoke app exercising Lumen's tauri-ai-workbench Rust commands."
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = [] }
+tokio = { version = "1", features = ["time"] }

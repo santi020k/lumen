@@ -1,0 +1,184 @@
+import releaseManifest from '../../../../registry/release-manifest.json'
+
+export interface GpuiPresetRow {
+  character: string
+  file: string
+  font: string
+  preset: string
+}
+
+export interface GpuiFeatureRow {
+  defaultEnabled: string
+  feature: string
+  purpose: string
+}
+
+const gpuiVersion = releaseManifest.release.gpuiTheme.version
+
+const crateRequirement = gpuiVersion.split('.').slice(0, 2).join('.')
+
+export const gpuiCrate = {
+  msrv: '1.88',
+  name: 'lumen-gpui-theme',
+  requirement: crateRequirement,
+  version: gpuiVersion
+} as const
+
+export const gpuiGuideHref = '/docs/frameworks/gpui'
+
+export const gpuiSummary =
+  'Zero-dependency Rust crate delivering Lumen’s 7 presets (14 themes), 100+ gpui-component color tokens, Zed-compatible syntax highlighting, pure-Rust custom palettes, bundled OFL variable fonts, and Lucide SVG assets for GPUI desktop apps.'
+
+export const gpuiInstallCommand = `cargo add ${gpuiCrate.name}`
+
+export const gpuiCargoToml = `[dependencies]
+${gpuiCrate.name} = "${gpuiCrate.requirement}"`
+
+export const gpuiCargoAllFeaturesToml = `[dependencies]
+${gpuiCrate.name} = { version = "${gpuiCrate.requirement}", features = ["fonts", "icons"] }`
+
+export const gpuiKitApplySnippet = `use std::rc::Rc;
+
+use gpui_kit::component::{Theme, ThemeSet};
+use gpui_kit::App;
+use lumen_gpui_theme::{LumenPreset, LumenScheme, gpui_component_theme_name};
+
+pub fn apply_lumen_theme(preset: LumenPreset, scheme: LumenScheme, cx: &mut App) {
+    // Load Lumen's bundled variable TTF fonts (requires the \`fonts\` feature).
+    let _ = cx.text_system().add_fonts(lumen_gpui_theme::fonts::all_font_bytes());
+
+    let set: ThemeSet = serde_json::from_str(preset.theme_set_json())
+        .expect("embedded Lumen ThemeSet JSON is valid");
+    let target = gpui_component_theme_name(preset, scheme);
+
+    if let Some(config) = set.themes.into_iter().find(|theme| theme.name.as_ref() == target) {
+        Theme::update(cx, |theme| theme.apply_config(&Rc::new(config)));
+    }
+}`
+
+export const gpuiCustomPaletteSnippet = `use std::rc::Rc;
+
+use gpui_kit::component::{Theme, ThemeSet};
+use gpui_kit::App;
+use lumen_gpui_theme::prelude::*;
+
+pub fn apply_custom_brand(brand_hex: &str, scheme: LumenScheme, cx: &mut App) {
+    let seeds = LumenPaletteSeeds::from_hex(brand_hex)
+        .expect("valid #RRGGBB brand color")
+        .with_contrast(LumenPaletteContrast::Aa);
+    let palette = create_palette(seeds);
+    let json = palette.to_gpui_component_theme_set_json("Acme Studio", LumenPreset::Studio);
+
+    let set: ThemeSet = serde_json::from_str(&json).expect("generated ThemeSet is valid");
+    let target = if scheme.is_dark() { "Acme Studio Dark" } else { "Acme Studio Light" };
+
+    if let Some(config) = set.themes.into_iter().find(|theme| theme.name.as_ref() == target) {
+        Theme::update(cx, |theme| theme.apply_config(&Rc::new(config)));
+    }
+}`
+
+export const gpuiRawSnippet = `use gpui::{div, hsla, prelude::*, px, rgb};
+use lumen_gpui_theme::prelude::*;
+
+fn studio_card() -> impl IntoElement {
+    let theme = LumenPreset::Studio.dark();
+    let [h, s, l, a] = theme.palette.brand.to_hsla();
+
+    div()
+        .bg(rgb(theme.palette.surface.to_u32_rgb()))
+        .text_color(rgb(theme.palette.ink.to_u32_rgb()))
+        .border_1()
+        .border_color(rgb(theme.palette.line.to_u32_rgb()))
+        .rounded(px(theme.radii.md))
+        .p(px(theme.spacing().md))
+        .child(div().text_color(hsla(h, s, l, a)).child("Lumen Studio on GPUI"))
+}`
+
+export const gpuiAssetSourceSnippet = `use std::borrow::Cow;
+
+use gpui_kit::{AssetSource, Result, SharedString};
+use lumen_gpui_theme::icons;
+
+pub struct LumenAssets;
+
+impl AssetSource for LumenAssets {
+    fn load(&self, path: &str) -> Result<Option<Cow<'static, [u8]>>> {
+        if let Some(bytes) = icons::load_asset_path(path) {
+            return Ok(Some(Cow::Owned(bytes)));
+        }
+
+        gpui_kit::assets::Assets.load(path)
+    }
+
+    fn list(&self, path: &str) -> Result<Vec<SharedString>> {
+        gpui_kit::assets::Assets.list(path)
+    }
+}`
+
+export const gpuiShowcaseCommand =
+  'CARGO_TARGET_DIR=/tmp/lumen-gpui-showcase-target cargo run --manifest-path packages/gpui-theme/examples/showcase/Cargo.toml'
+
+export const gpuiFeatures: readonly GpuiFeatureRow[] = [
+  {
+    defaultEnabled: 'Default (zero deps)',
+    feature: '(core)',
+    purpose:
+      'Typed tokens, all 7 presets (14 themes), 100+ gpui-component colors + syntax highlighting, and runtime custom palette generator.'
+  },
+  {
+    defaultEnabled: 'Optional',
+    feature: 'fonts',
+    purpose:
+      'Embeds Inter, Manrope, Bricolage Grotesque, and Montserrat variable TTF fonts (OFL 1.1) for cx.text_system().add_fonts(...).'
+  },
+  {
+    defaultEnabled: 'Optional',
+    feature: 'icons',
+    purpose: 'Embeds the full Lucide interface SVG catalog (ISC) with icons::load_asset_path for GPUI AssetSource.'
+  }
+]
+
+export const gpuiPresets: readonly GpuiPresetRow[] = [
+  {
+    character: 'Dense, quiet pro-tool look with compact density, flat cards, and hairline borders.',
+    file: 'themes/lumen-studio.json',
+    font: 'Inter',
+    preset: 'LumenPreset::Studio'
+  },
+  {
+    character: 'Lumen 6 balanced foundation with crisp contrast and soft elevation.',
+    file: 'themes/lumen-default.json',
+    font: 'Inter',
+    preset: 'LumenPreset::Default'
+  },
+  {
+    character: 'Warm editorial surfaces with serif heading preference and tight radii.',
+    file: 'themes/lumen-paper.json',
+    font: 'Inter',
+    preset: 'LumenPreset::Paper'
+  },
+  {
+    character: 'High-clarity teal/violet surfaces with Manrope typography and pill controls.',
+    file: 'themes/lumen-luminous.json',
+    font: 'Manrope',
+    preset: 'LumenPreset::Luminous'
+  },
+  {
+    character: 'High-contrast technical preset with compact density and ring borders.',
+    file: 'themes/lumen-voltage.json',
+    font: 'Inter',
+    preset: 'LumenPreset::Voltage'
+  },
+  {
+    character: 'Expressive Bricolage Grotesque preset with crisp offset shadows.',
+    file: 'themes/lumen-signal.json',
+    font: 'Bricolage Grotesque',
+    preset: 'LumenPreset::Signal'
+  },
+  {
+    character: 'Lumen 5 visual continuity with Montserrat headings and flat cards.',
+    file: 'themes/lumen-classic.json',
+    font: 'Montserrat',
+    preset: 'LumenPreset::Classic'
+  }
+]

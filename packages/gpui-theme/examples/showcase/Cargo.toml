@@ -1,0 +1,13 @@
+[workspace]
+
+[package]
+name = "lumen-gpui-showcase"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Native GPUI desktop playground for previewing all 7 Lumen presets (14 themes), custom runtime palettes, bundled OFL fonts, and Lucide icons."
+
+[dependencies]
+gpui-kit = "0.12"
+lumen-gpui-theme = { path = "../..", features = ["fonts", "icons"] }
+serde_json = "1"

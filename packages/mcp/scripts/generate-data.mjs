@@ -2179,6 +2179,7 @@ const main = async () => {
   packageVersions['com.santi020k:lumen-compose-wear'] = releaseManifest.release.compose.version
 
   packageVersions[dioxus.crate.crate] = dioxus.crate.version
+  packageVersions['lumen-gpui-theme'] = readCrateVersion(await readFile(p('packages/gpui-theme/Cargo.toml'), 'utf8'))
 
   // Install and setup facts for lumen_get_setup (themes-setup-data.mjs).
   const setup = await buildSetup({ components, nativeComponents, packageVersions, releaseManifest, repoRoot })
@@ -2252,7 +2253,8 @@ const main = async () => {
           ...nativeComponents.flatMap(component =>
             Object.values(component.implementations).map(implementation => implementation.packageName)
           ),
-          dioxus.crate.crate
+          dioxus.crate.crate,
+          'lumen-gpui-theme'
         ])
       ],
       packageVersions,

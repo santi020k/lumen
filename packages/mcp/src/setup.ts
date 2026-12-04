@@ -329,6 +329,13 @@ const resolveComponents = (
   const missing: { name: string; suggestions: string[] }[] = []
   const unavailable: string[] = []
 
+  if (target === 'gpui' && names.length > 0) {
+    return setupError(
+      'lumen-gpui-theme provides tokens, gpui-component ThemeSet JSONs, syntax highlighting, runtime custom palettes, bundled fonts, and Lucide SVG assets rather than GPUI widget primitives. Omit components when calling lumen_get_setup with target "gpui".',
+      []
+    )
+  }
+
   for (const name of unique(names)) {
     if (isNativeTarget(target)) {
       const component = resolveNativeName(name, data)
@@ -688,11 +695,30 @@ const webThemeSetup = (
 const nativeLanguages: Record<Exclude<LumenSetupTarget, WebTarget>, string> = {
   compose: 'kotlin',
   dioxus: 'rust',
+  gpui: 'rust',
   harmonyos: 'arkts',
   'react-native': 'tsx',
   swiftui: 'swift',
   widgetkit: 'swift',
   wearos: 'kotlin'
+}
+
+const nativeThemeSteps = (target: LumenSetupTarget, entry: LumenThemeSnapshot['native'][number]): string[] => {
+  if (target === 'dioxus') {
+    return [
+      `Pass preset: ${entry.api} to LumenTheme. LumenStyles already embeds every preset stylesheet.`,
+      'LumenTheme also takes scheme: LumenScheme::Light or LumenScheme::Dark.'
+    ]
+  }
+
+  if (target === 'gpui') {
+    return [
+      `Deserialize ${entry.api}.theme_set_json() into gpui_kit::component::ThemeSet and apply the Light or Dark ThemeConfig via Theme::update.`,
+      'Enable the optional `fonts` feature to register Lumen’s bundled variable TrueType faces with cx.text_system().add_fonts(...).'
+    ]
+  }
+
+  return [`Use ${entry.api}: ${entry.usage}`]
 }
 
 const themeSetup = (
@@ -711,13 +737,7 @@ const themeSetup = (
   const usage = target === 'dioxus' ? ['rsx! {', '    LumenStyles {}', `    ${entry.usage}`, '}'] : [entry.usage]
   const code = [entry.importStatement, '', ...usage].join('\n')
 
-  const steps =
-    target === 'dioxus'
-      ? [
-          `Pass preset: ${entry.api} to LumenTheme. LumenStyles already embeds every preset stylesheet.`,
-          'LumenTheme also takes scheme: LumenScheme::Light or LumenScheme::Dark.'
-        ]
-      : [`Use ${entry.api}: ${entry.usage}`]
+  const steps = nativeThemeSteps(target, entry)
 
   return {
     code: { code, language: nativeLanguages[target] },
@@ -822,6 +842,11 @@ const verificationSteps = (
     dioxus: [
       'Confirm LumenStyles renders once near the root and that LumenTheme wraps the app.',
       'Run the app with your renderer, for example dx serve --platform web.'
+    ],
+    gpui: [
+      'Confirm lumen-gpui-theme resolves with zero transitive dependencies and that your gpui-kit / gpui-component app applies the selected ThemeConfig via Theme::update.',
+      'When using non-Inter presets (Manrope, Bricolage Grotesque, Montserrat), enable the `fonts` feature and call cx.text_system().add_fonts(lumen_gpui_theme::fonts::all_font_bytes()).',
+      'Keep Cargo build artifacts outside the repository when validating locally and run cargo test --all-features and cargo clippy --all-targets --all-features -- -D warnings.'
     ],
     harmonyos: [
       'Confirm ohpm resolves the local source dependency from the intended checkout; the ArkUI package is an unpublished pilot, not an npm install.',

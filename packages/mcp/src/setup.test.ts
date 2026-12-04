@@ -106,6 +106,16 @@ describe('lumen_get_setup targets', () => {
     expect(dioxus.verification.join(' ')).toContain('lumen_check_compatibility')
     expect(dioxus.verification.join(' ')).toContain('lumen-dioxus 6.')
 
+    const gpui = setupFor({ target: 'gpui', theme: 'studio' })
+
+    expect(gpui.install.commands).toEqual(['cargo add lumen-gpui-theme'])
+    expect(gpui.install.snippets[0]?.code).toContain('lumen-gpui-theme = "6.')
+    expect(gpui.runtime.code?.code).toContain('preset.theme_set_json()')
+    expect(gpui.theme?.code?.code).toContain('LumenPreset::Studio')
+    expect(gpui.cli).toBeNull()
+    expect(gpui.verification.join(' ')).toContain('lumen-gpui-theme 6.')
+    expect(failureFor({ components: ['Button'], target: 'gpui' }).message).toContain('Omit components')
+
     expect(reactNative.install.commands[0]).toContain('@santi020k/lumen-react-native@')
     expect(reactNative.install.commands[0]).toContain('"react-native-svg@>=12 <16"')
     expect(reactNative.runtime.code?.code).toContain('<LumenProvider')
@@ -495,14 +505,28 @@ describe('lumen_get_setup over MCP', () => {
   })
 
   it('returns schema-valid structured content for every target', async () => {
+    const sampleComponents = (target: LumenSetupTarget): string[] | undefined => {
+      if (target === 'gpui') return undefined
+      if (target === 'dioxus') return ['Button']
+      if (target === 'widgetkit') return ['Widget text']
+      if (target === 'wearos') return ['Wearable action']
+
+      return ['button']
+    }
+
     await withClient(async client => {
       for (const target of lumenSetupTargets) {
+        const components = sampleComponents(target)
         const result = await client.callTool({
-          arguments: { components: target === 'dioxus' ? ['Button'] : ['button'], target, theme: 'default' },
+          arguments: {
+            ...(components ? { components } : {}),
+            target,
+            theme: 'default'
+          },
           name: 'lumen_get_setup'
         })
 
-        expect(result.isError).toBe(false)
+        expect(result.isError, `${target}: ${JSON.stringify(result.content)}`).toBe(false)
         expect(lumenSetupOutputSchema.safeParse(result.structuredContent).success).toBe(true)
         expect(result.structuredContent).toMatchObject({ found: true, setup: { target, theme: { id: 'default' } } })
       }

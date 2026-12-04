@@ -19,6 +19,8 @@ Treat Astro as the reference surface, while following the user's existing stack.
    - React: `@santi020k/lumen-react`
    - Web Components or framework-neutral HTML: `@santi020k/lumen-elements`
    - Dioxus (Rust) on web, desktop, mobile, or Dioxus Native: the `lumen-dioxus` crate
+   - GPUI (Rust native desktop): the zero-dependency `lumen-gpui-theme` crate (tokens, 100+ `gpui-component` ThemeSet colors + syntax highlighting, runtime custom palettes, optional `fonts` and `icons`)
+   - Tauri v2 (Rust desktop): `@santi020k/lumen-react` (with `lumen add tauri-ai-workbench --target react`), `@santi020k/lumen-elements`, or `lumen-dioxus` (`web` feature)
    - React Native or Expo: `@santi020k/lumen-react-native`; HarmonyOS through RNOH is a preview
    - SwiftUI on iOS, macOS, tvOS, visionOS, or watchOS: `LumenUI`
    - WidgetKit on iOS, macOS, or watchOS: the separate `LumenWidgetUI` product
@@ -61,6 +63,7 @@ Treat Astro as the reference surface, while following the user's existing stack.
 5. Read only the matching setup and runtime reference:
    [Astro](references/astro.md), [React](references/react.md),
    [Elements](references/elements.md), [Dioxus](references/dioxus.md),
+   [GPUI](references/gpui.md), [Tauri v2](references/rust-desktop.md),
    [React Native / Expo](references/react-native.md),
    [SwiftUI](references/swiftui.md), [WidgetKit](references/widgetkit.md),
    [Compose](references/compose.md), [Wear OS](references/wearos.md), or

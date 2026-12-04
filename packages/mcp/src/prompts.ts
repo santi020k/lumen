@@ -46,6 +46,9 @@ const isNativeTarget = (target: LumenPromptTarget | undefined): target is keyof 
   target !== undefined && target in lumenNativeSetupPlatforms
 
 const targetGuidance = (target: LumenPromptTarget | undefined): string => {
+  if (target === 'gpui')
+    return 'lumen-gpui-theme is a zero-dependency Rust crate providing Lumen tokens, 100+ gpui-component ThemeSet colors, Zed-compatible syntax highlighting, pure-Rust custom palettes (create_palette), optional bundled variable OFL fonts (`fonts` feature), and optional Lucide SVG assets (`icons` feature). Pair it with gpui-kit / gpui-component for desktop widgets or raw gpui::rgb/hsla for custom elements.'
+
   if (target === 'harmonyos')
     return 'ArkUI is an unpublished pilot installed from a pinned source checkout with ohpm. Use platform "harmonyos" for native tools; React Native on HarmonyOS instead uses target and platform "react-native". Use LumenIcon with LumenIconName for shared icons. LumenTheme registers bundled fonts with LumenFontFamily.Inter by default; other families and System are explicit choices. Only the default semantic palette is supported, without named presets. Compile the consuming app with DevEco Studio and verify it on a device; catalog coverage is not device qualification.'
 
@@ -62,6 +65,9 @@ const targetGuidance = (target: LumenPromptTarget | undefined): string => {
 }
 
 const discoveryStep = (target: LumenPromptTarget | undefined): string => {
+  if (target === 'gpui')
+    return 'Call lumen_get_setup with target "gpui" and lumen_get_tokens to inspect presets, semantic color roles, and bundled font metadata.'
+
   if (isNativeTarget(target))
     return `Call lumen_search with platform "${lumenNativeSetupPlatforms[target]}", kind "native-component", and limit 5.`
 
@@ -71,6 +77,9 @@ const discoveryStep = (target: LumenPromptTarget | undefined): string => {
 }
 
 const contractStep = (target: LumenPromptTarget | undefined): string => {
+  if (target === 'gpui')
+    return 'Use lumen-gpui-theme preset ThemeSet JSONs or create_palette() for theming, optional fonts::all_font_bytes() for variable fonts, and icons::load_asset_path() for GPUI AssetSource; pair with gpui-kit / gpui-component widgets.'
+
   if (isNativeTarget(target))
     return `Read each selected contract with lumen_get_native_component, platform "${lumenNativeSetupPlatforms[target]}", at detail "usage". Check packageName and supportedPlatforms for the intended application target.`
 
@@ -87,6 +96,9 @@ const reviewContractStep = (target: LumenPromptTarget | undefined): string => {
   if (target === 'dioxus')
     return '2. Compare usage with lumen_get_component and framework "dioxus"; lumen_validate checks web files only, so check Rust against the installed crate.'
 
+  if (target === 'gpui')
+    return '2. Compare theme, font, and icon usage with lumen_get_setup (target: "gpui") and the installed lumen-gpui-theme crate; lumen_validate checks web files only.'
+
   return `2. Compare usage with lumen_get_native_component, platform "${isNativeTarget(target) ? lumenNativeSetupPlatforms[target] : target}"; lumen_validate checks web files only.`
 }
 
@@ -101,7 +113,7 @@ const detectTargetPrompt = (workflow: string, request: string): string =>
     targetLine(undefined),
     request,
     'Inspect the project manifests, lock files, source imports, and intended app or extension target before selecting Lumen tools. Do not infer a web framework from an omitted target.',
-    `Supported targets: ${lumenPromptTargets.join(', ')}. SwiftUI app targets use swiftui; WidgetKit extensions use widgetkit; Wear OS apps use wearos; ArkUI uses harmonyos; React Native on HarmonyOS uses react-native. Rust uses dioxus.`,
+    `Supported targets: ${lumenPromptTargets.join(', ')}. SwiftUI app targets use swiftui; WidgetKit extensions use widgetkit; Wear OS apps use wearos; ArkUI uses harmonyos; React Native on HarmonyOS uses react-native. Rust uses dioxus (full component catalog) or gpui (lumen-gpui-theme tokens, ThemeSets, fonts, and icons).`,
     `Once identified, request the ${workflow} prompt again with the explicit target and the same request arguments, then follow that target-specific workflow. If the project contains several targets, review each affected target separately. Ask for the intended target only when project evidence cannot resolve it.`,
     'Do not choose web component tools, web recipe starters, a validator, or a migration codemod until the target is known.'
   ].join('\n\n')

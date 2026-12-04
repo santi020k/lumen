@@ -135,7 +135,8 @@ describe('@santi020k/lumen umbrella package', () => {
       'records-workbench',
       'ai-workbench',
       'collection-movement',
-      'adaptive-overlay'
+      'adaptive-overlay',
+      'tauri-ai-workbench'
     ])
 
     expect(getLumenRegistryItem('scheduler')).toMatchObject({

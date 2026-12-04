@@ -9,6 +9,7 @@ pnpm add @santi020k/lumen-react react react-dom
 pnpm add -D @santi020k/lumen
 pnpm exec lumen add records-workbench --target react
 pnpm exec lumen add ai-workbench --target react
+pnpm exec lumen add tauri-ai-workbench --target react
 pnpm exec lumen add collection-movement --target react
 ```
 
@@ -101,6 +102,27 @@ inspection, authorization, malware checks, storage lifecycle and deletion of aba
 
 No history, drafts, file bytes, approvals or messages are persisted or logged by these recipes. The
 host should set its own thread/version limits and storage policies before using unbounded sessions.
+
+## Tauri v2 desktop AI workbench
+
+Install `tauri-ai-workbench` (`lumen add tauri-ai-workbench --target react`) when hosting a Lumen
+AI workbench inside a Tauri v2 desktop app with a Rust backend. The installed files stay under
+`src/lumen/` and include:
+
+- `src/lumen/tauri-ai-workbench.tsx` and `src/lumen/tauri-ai-workbench.css`: a Studio-themed
+  desktop workbench (`data-lumen-preset="studio"`) with scheme toggling, streaming reasoning,
+  tool status, source citations, and explicit approval cards.
+- `src/lumen/tauri-ai-transport.ts`: a zero-dependency structural bridge (`createTauriAiTransport`
+  and `createTauriApprovalHandler`) that accepts `{ Channel, invoke }` from `@tauri-apps/api/core`,
+  validates every Rust stream frame, forwards `AbortSignal` to `lumen_cancel_stream`, and falls back
+  to `uncertain` if an approval command throws or returns an unrecognized status.
+- `src/lumen/tauri-ai-commands.rs` and `src/lumen/tauri-ai-capability.json`: copy-ready Tauri v2
+  Rust command handlers (`lumen_stream_prompt`, `lumen_cancel_stream`, `lumen_resolve_approval`)
+  with `CancellationRegistry` and a least-privilege `core:default` capability definition.
+
+Copy the Rust module into `src-tauri/src/lumen_ai.rs` and merge the capability into
+`src-tauri/capabilities/` manually. Keep local inference, provider credentials, filesystem access,
+and side effects owned by Rust behind explicit approvals.
 
 ## Collection movement
 

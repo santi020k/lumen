@@ -6,6 +6,8 @@ Read only the setup reference for the application target:
 - [React](react.md)
 - [Web Components](elements.md)
 - [Dioxus](dioxus.md)
+- [GPUI (`lumen-gpui-theme`)](gpui.md)
+- [Tauri v2](rust-desktop.md)
 - [React Native and Expo, including the HarmonyOS preview](react-native.md)
 - [SwiftUI on iOS, macOS, tvOS, visionOS, and watchOS](swiftui.md)
 - [WidgetKit presentation](widgetkit.md)
@@ -13,7 +15,7 @@ Read only the setup reference for the application target:
 - [Wear OS](wearos.md)
 - [HarmonyOS ArkUI pilot](arkui.md)
 
-For `lumen_get_setup`, use `astro`, `react`, `elements`, `dioxus`, `react-native`, `swiftui`,
+For `lumen_get_setup`, use `astro`, `react`, `elements`, `dioxus`, `gpui`, `react-native`, `swiftui`,
 `widgetkit`, `compose`, `wearos`, or `harmonyos` respectively. Native component lookup groups
 WidgetKit under `swiftui` and Wear OS under `compose`; inspect `supportedPlatforms` and the
 returned product/artifact. `harmonyos` selects the ArkUI pilot, not the React Native preview.

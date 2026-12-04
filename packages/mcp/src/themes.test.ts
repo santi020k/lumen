@@ -65,7 +65,8 @@ describe('lumen_get_tokens themes', () => {
       ['swiftui', 'LumenNamedTheme.studio'],
       ['compose', 'LumenNamedThemes.Studio'],
       ['wearos', 'LumenNamedThemes.Studio'],
-      ['dioxus', 'LumenPreset::Studio']
+      ['dioxus', 'LumenPreset::Studio'],
+      ['gpui', 'LumenPreset::Studio']
     ])
 
     expect(studio?.native.find(entry => entry.platform === 'react-native')?.importStatement).toBe(

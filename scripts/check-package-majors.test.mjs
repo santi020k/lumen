@@ -9,6 +9,7 @@ import {
   dioxusMemberName,
   findMajorMismatches,
   formatMismatch,
+  gpuiThemeMemberName,
   isChangesetFileName,
   parseChangesetFrontmatter,
   parseMajor,
@@ -35,6 +36,7 @@ const sources = (overrides = {}) => ({
   changesets: [],
   composeVersion: '6.1.0',
   dioxusVersion: '6.0.1',
+  gpuiThemeVersion: '6.0.0',
   packageManifests: [
     ...npmFamily,
     { name: '@santi020k/lumen-templates', private: true, version: '0.0.1' },
@@ -75,7 +77,7 @@ test('accepts a family that shares the umbrella major with different minors and 
 
   assert.deepEqual(result.notes, [])
 
-  assert.equal(result.summary, 'All 6 Lumen release members share major 6; no pending Changeset makes a major release.')
+  assert.equal(result.summary, 'All 7 Lumen release members share major 6; no pending Changeset makes a major release.')
 })
 
 test('reports npm package drift from the umbrella major', () => {
@@ -104,6 +106,12 @@ test('reports Dioxus crate drift', () => {
   const result = checkPackageMajors(sources({ dioxusVersion: '1.0.0' }))
 
   assert.ok(result.errors[0]?.split('\n').includes(`${dioxusMemberName} 1.0.0 (expected major 6)`))
+})
+
+test('reports GPUI theme crate drift', () => {
+  const result = checkPackageMajors(sources({ gpuiThemeVersion: '0.1.0' }))
+
+  assert.ok(result.errors[0]?.split('\n').includes(`${gpuiThemeMemberName} 0.1.0 (expected major 6)`))
 })
 
 test('reports Swift tag drift and tags without the v prefix', () => {
@@ -143,7 +151,7 @@ test('ignores private packages and packages outside the Lumen family', () => {
 
   assert.deepEqual(
     members.filter(member => member.kind !== 'npm').map(member => member.kind),
-    ['compose', 'dioxus', 'swift']
+    ['compose', 'dioxus', 'gpui-theme', 'swift']
   )
 })
 
@@ -204,7 +212,10 @@ test('rejects a partial major release in pending Changesets', () => {
 
   assert.ok(!lines.includes('@santi020k/lumen-tokens'))
 
-  assert.match(lines.at(-1) ?? '', /lumenComposeVersion.*packages\/dioxus\/Cargo\.toml to 7\.0\.0 by hand/u)
+  assert.match(
+    lines.at(-1) ?? '',
+    /lumenComposeVersion.*packages\/dioxus\/Cargo\.toml and packages\/gpui-theme\/Cargo\.toml to 7\.0\.0 by hand/u
+  )
 })
 
 test('accepts a major release for every npm package across several changesets', () => {

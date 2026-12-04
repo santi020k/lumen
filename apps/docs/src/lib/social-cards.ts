@@ -11,6 +11,8 @@ const sections = [
   { prefix: '/docs/react-native', badge: 'React Native' },
   { prefix: '/docs/components', badge: 'Web components' },
   { prefix: '/docs/frameworks/dioxus', badge: 'Dioxus / Rust' },
+  { prefix: '/docs/frameworks/gpui', badge: 'GPUI / Rust' },
+  { prefix: '/docs/frameworks/tauri', badge: 'Tauri / Rust' },
   { prefix: '/docs/frameworks', badge: 'Web frameworks' },
   { prefix: '/docs', badge: 'Documentation' }
 ]

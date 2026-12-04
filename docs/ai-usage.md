@@ -639,6 +639,27 @@ Use icon constants such as `Icon { icon: &icons::lucide::SEARCH }`; brand icons 
 scroll-observer, `contenteditable`, and Rive features fall back to documented states. Each
 component's reference lives in `packages/dioxus/docs/components/`.
 
+## Tauri v2 and Rust desktop
+
+For Rust desktop apps built with **Tauri v2**, keep local models, file access, and IPC in Rust and
+use Lumen's existing web or Rust frontend adapters inside the system webview:
+
+- **React 19 + Tauri v2**: Use `@santi020k/lumen-react` and install `lumen add tauri-ai-workbench --target react`
+  for a Studio-themed AI workbench wired to Tauri v2 `Channel` streaming and explicit approval
+  commands. Pass `{ Channel, invoke }` from `@tauri-apps/api/core` to `TauriAIWorkbench`.
+- **Web Components + Tauri v2**: Use `@santi020k/lumen-elements` with `defineLumenElements()` and
+  `data-lumen-preset="studio"` for minimal-JS HTML frontends.
+- **Dioxus + Tauri v2**: Compile `lumen-dioxus` with `dioxus = { version = "0.7", features = ["web"] }`
+  into WASM inside Tauri's webview when sharing Rust types across frontend and backend.
+
+For native GPU-rendered Rust desktop apps built with Zed's **GPUI** and `gpui-kit` /
+`gpui-component`, use `lumen-gpui-theme = "6.0"` (zero required runtime dependencies): typed tokens
+for all seven presets (`Default`, `Studio`, `Paper`, `Luminous`, `Voltage`, `Signal`, `Classic`) in
+light and dark modes, 100+ `gpui-component` `ThemeConfigColors` tokens + harmonized Zed/GPUI
+syntax highlighting (`preset.theme_set_json()`), pure-Rust WCAG AA/AAA custom palettes
+(`create_palette`), optional bundled variable TrueType fonts (`fonts` feature), and optional Lucide
+SVG assets (`icons` feature). Call `lumen_get_setup(target: "gpui")` when Lumen MCP is connected.
+
 ## Component Selection
 
 The shared catalog includes:

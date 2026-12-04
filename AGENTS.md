@@ -30,6 +30,16 @@ the other packages adapt or expose shared pieces.
   (`pnpm run check:dioxus-coverage`). Releases follow [docs/dioxus-release.md](docs/dioxus-release.md).
   Build the crate with `CARGO_TARGET_DIR` outside the repository, or run `cargo clean` before
   committing: a large `packages/dioxus/target` exceeds `pawl check`'s directory scan limit.
+- `packages/gpui-theme` holds the stable, zero-dependency `lumen-gpui-theme` Rust crate for Zed's
+  GPUI and `gpui-component`: typed tokens, complete `gpui-component` `ThemeSet` JSONs (100+ color
+  keys + Zed-compatible syntax highlighting) for all seven presets, pure-Rust runtime custom
+  palettes (`create_palette`), optional bundled OFL variable fonts (`fonts` feature), and optional
+  Lucide SVG icon assets (`icons` feature). Run `pnpm run generate:platform-fonts` after changing
+  fonts, `pnpm run generate:gpui-theme` after changing `tokens/lumen.tokens.json` or
+  `fonts/lumen.fonts.json`, `pnpm run generate:gpui-icons` after changing `icons/lumen.icons.json`,
+  and `pnpm run sync:gpui-version` after changing `packages/gpui-theme/Cargo.toml`. Releases follow
+  [docs/gpui-release.md](docs/gpui-release.md). Build or test it with `CARGO_TARGET_DIR` outside
+  the repository.
 - `packages/lumen` is the umbrella package and public package map.
 - `apps/docs` is the Astro documentation and demo site.
 

@@ -605,6 +605,20 @@ test('lumen-dioxus reference sources select the MCP snapshot checks', () => {
   assert.equal(classifyCiPaths(['packages/dioxus/tests/doc_examples.rs']).mcp, false)
 })
 
+test('lumen-gpui-theme reference sources select the MCP snapshot checks', () => {
+  for (const path of [
+    'packages/gpui-theme/Cargo.toml',
+    'packages/gpui-theme/README.md',
+    'packages/gpui-theme/themes/lumen-studio.json',
+    'packages/gpui-theme/src/palette.rs',
+    'scripts/sync-gpui-version.mjs'
+  ]) {
+    assert.equal(classifyCiPaths([path]).mcp, true, path)
+  }
+
+  assert.equal(classifyCiPaths(['packages/gpui-theme/tests/themes.rs']).mcp, false)
+})
+
 test('hosted MCP deployment changes select protocol validation without native platform jobs', () => {
   for (const path of [
     '.github/workflows/deploy-mcp.yml',

@@ -66,6 +66,31 @@ words:
   - progressbar
   - rustup
   - serde
+  - gpui
+  - GPUI
+  - tauri
+  - Tauri
+  - hsla
+  - HSLA
+  - Ollama
+  - ollama
+  - WebKitGTK
+  - rustfmt
+  - ThemeSet
+  - ThemeSets
+  - AssetSource
+  - HighlightThemeStyle
+  - gpuiTheme
+  - SFNT
+  - sfnt
+  - kinjar
+  - Bricolage
+  - workbenches
+  - Workbenches
+  - frontends
+  - codegen
+  - preproc
+  - titlebar
   - Skia
   - tablist
   - valuemin
@@ -940,6 +965,7 @@ ignorePaths:
   - packages/compose/src/main/kotlin/com/santi020k/lumen/Icons.generated.kt
   - packages/dioxus/src/icons/brand.rs
   - packages/dioxus/src/icons/lucide.rs
+  - packages/gpui-theme/src/icons/lucide.rs
   # Generated Unicode locale data and Intl reference translations; generators remain spell-checked.
   - packages/dioxus/src/content/unit_locales_data.rs
   - packages/dioxus/src/content/localized_number_fixtures.rs

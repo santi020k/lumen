@@ -2,10 +2,10 @@
 
 export enum LumenFontFamily {
   System = '',
-  Manrope = 'Lumen Manrope',
-  Inter = 'Lumen Inter',
-  BricolageGrotesque = 'Lumen Bricolage Grotesque',
-  Montserrat = 'Lumen Montserrat'
+  Manrope = "Lumen Manrope",
+  Inter = "Lumen Inter",
+  BricolageGrotesque = "Lumen Bricolage Grotesque",
+  Montserrat = "Lumen Montserrat"
 }
 
 export class LumenFontDefinition {
@@ -26,14 +26,13 @@ export class LumenFontDefinition {
 export const lumenFontDefinition = (family: string): LumenFontDefinition | undefined => {
   switch (family) {
     case LumenFontFamily.Manrope:
-      return new LumenFontDefinition(LumenFontFamily.Manrope, 'Manrope.ttf', 200, 800)
+      return new LumenFontDefinition(LumenFontFamily.Manrope, "Manrope.ttf", 200, 800)
     case LumenFontFamily.Inter:
-      return new LumenFontDefinition(LumenFontFamily.Inter, 'Inter.ttf', 100, 900)
+      return new LumenFontDefinition(LumenFontFamily.Inter, "Inter.ttf", 100, 900)
     case LumenFontFamily.BricolageGrotesque:
-      return new LumenFontDefinition(LumenFontFamily.BricolageGrotesque, 'BricolageGrotesque.ttf', 200, 800)
+      return new LumenFontDefinition(LumenFontFamily.BricolageGrotesque, "BricolageGrotesque.ttf", 200, 800)
     case LumenFontFamily.Montserrat:
-      return new LumenFontDefinition(LumenFontFamily.Montserrat, 'Montserrat.ttf', 100, 900)
-    default:
-      return undefined
+      return new LumenFontDefinition(LumenFontFamily.Montserrat, "Montserrat.ttf", 100, 900)
+    default: return undefined
   }
 }

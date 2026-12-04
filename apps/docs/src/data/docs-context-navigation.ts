@@ -77,6 +77,8 @@ const contextLinks: Record<DocsPlatformId | 'all', DocsContextLink[]> = {
     { href: '/docs/frameworks/react', label: 'React', match: 'prefix' },
     { href: '/docs/frameworks/elements', label: 'Elements', match: 'prefix' },
     { href: '/docs/frameworks/dioxus', label: 'Dioxus', match: 'prefix' },
+    { href: '/docs/frameworks/gpui', label: 'GPUI', match: 'prefix' },
+    { href: '/docs/frameworks/tauri', label: 'Tauri v2', match: 'prefix' },
     { href: '/docs/web/tailwind', label: 'Tailwind CSS', match: 'prefix' },
     { href: '/docs/forms', label: 'Forms', match: 'prefix' },
     { href: '/docs/web/consumer-workflows', label: 'Consumer workflows' },

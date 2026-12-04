@@ -1,0 +1,260 @@
+---
+import { Breadcrumb, Card, Link, Note, Table } from '@santi020k/lumen-astro'
+
+import CodeBlock from '../../../components/CodeBlock.astro'
+import DocsActionLink from '../../../components/DocsActionLink.astro'
+import DocsPageHero from '../../../components/DocsPageHero.astro'
+import {
+  gpuiAssetSourceSnippet,
+  gpuiCargoAllFeaturesToml,
+  gpuiCargoToml,
+  gpuiCrate,
+  gpuiCustomPaletteSnippet,
+  gpuiFeatures,
+  gpuiInstallCommand,
+  gpuiKitApplySnippet,
+  gpuiPresets,
+  gpuiRawSnippet,
+  gpuiShowcaseCommand,
+  gpuiSummary
+} from '../../../data/gpui'
+import DocsLayout from '../../../layouts/DocsLayout.astro'
+---
+
+<DocsLayout
+  breadcrumbs={[
+    { href: '/docs', label: 'Docs' },
+    { href: '/docs/web', label: 'Web' },
+    { href: '/docs/frameworks/gpui', label: 'GPUI' }
+  ]}
+  description="Bring Lumen UI tokens, 100+ gpui-component colors, Zed-compatible syntax highlighting, custom palettes, bundled OFL fonts, and Lucide SVGs to Rust GPUI desktop apps."
+  pageNavigation={[
+    { id: 'playground-title', label: 'Interactive preview' },
+    { id: 'install-title', label: 'Installation' },
+    { id: 'gpui-kit-title', label: 'gpui-kit & gpui-component' },
+    { id: 'presets-title', label: 'Presets & syntax themes' },
+    { id: 'custom-palette-title', label: 'Custom palettes' },
+    { id: 'raw-gpui-title', label: 'Raw GPUI & Lucide icons' },
+    { id: 'showcase-title', label: 'Native desktop showcase' }
+  ]}
+  title="GPUI (Rust Native Desktop): Themes, Tokens & Icons - Lumen UI"
+>
+  <div class="framework-page gpui-page">
+    <Breadcrumb class="docs-breadcrumb">
+      <ol>
+        <li><a href="/docs">Docs</a></li>
+        <li><span aria-current="page">GPUI</span></li>
+      </ol>
+    </Breadcrumb>
+
+    <DocsPageHero
+      compact
+      description={gpuiSummary}
+      eyebrow="Framework guide"
+      stats={[
+        { label: 'Crate', value: gpuiCrate.name },
+        { label: 'Dependencies', value: '0 required' },
+        { label: 'Themes', value: '14 + custom' }
+      ]}
+      title="GPUI"
+    >
+      <Fragment slot="actions">
+        <DocsActionLink href="#install-title">
+          Install the crate
+        </DocsActionLink>
+        <DocsActionLink href="/docs/frameworks/tauri" variant="outline">
+          Compare with Tauri v2
+        </DocsActionLink>
+      </Fragment>
+    </DocsPageHero>
+
+    <Note>
+      <p>
+        <code>lumen-gpui-theme</code> ships <strong>zero required runtime dependencies</strong> so
+        your desktop app stays insulated from pre-1.0 upstream <code>gpui</code> / <code>gpui-kit</code>
+        churn. Pair it with <code>gpui-kit</code> / <code>gpui-component</code> for desktop widgets,
+        or use its <code>to_u32_rgb()</code> / <code>to_hsla()</code> helpers directly in raw GPUI.
+      </p>
+    </Note>
+
+    <section class="docs-section space-y-4" aria-labelledby="playground-title">
+      <div class="docs-section-heading">
+        <h2 id="playground-title" class="text-xl font-bold text-ink">Interactive ThemeSet preview</h2>
+        <p class="text-sm/6 text-ink-soft">
+          Every preset below reads directly from the generated <code>packages/gpui-theme/themes/lumen-*.json</code>
+          files shipped inside the crate (100+ <code>ThemeConfigColors</code> keys plus harmonized syntax highlighting).
+        </p>
+      </div>
+      <div data-gpui-theme-playground><p class="text-sm text-ink-muted">Loading GPUI theme preview…</p></div>
+    </section>
+
+    <section class="docs-section space-y-4" aria-labelledby="install-title">
+      <div class="docs-section-heading">
+        <h2 id="install-title" class="text-xl font-bold text-ink">Installation</h2>
+        <p class="text-sm/6 text-ink-soft">
+          Requires Rust {gpuiCrate.msrv} or later. Default installation adds zero transitive crates;
+          opt into <code>fonts</code> and <code>icons</code> only when your app needs bundled variable
+          TrueType faces or Lucide SVG assets.
+        </p>
+      </div>
+      <div class="grid gap-4">
+        <Card variant="muted" class="space-y-2">
+          <p class="text-xs font-black tracking-[0.14em] text-ink-muted uppercase">Cargo</p>
+          <CodeBlock code={gpuiInstallCommand} lang="bash" />
+        </Card>
+        <Card variant="muted" class="space-y-2">
+          <p class="text-xs font-black tracking-[0.14em] text-ink-muted uppercase">Minimal Cargo.toml</p>
+          <CodeBlock code={gpuiCargoToml} lang="toml" />
+        </Card>
+        <Card variant="muted" class="space-y-2">
+          <p class="text-xs font-black tracking-[0.14em] text-ink-muted uppercase">With bundled fonts &amp; Lucide icons</p>
+          <CodeBlock code={gpuiCargoAllFeaturesToml} lang="toml" />
+        </Card>
+      </div>
+      <Table>
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>Status</th>
+            <th>What it adds</th>
+          </tr>
+        </thead>
+        <tbody>
+          {gpuiFeatures.map(row => (
+            <tr>
+              <td><code>{row.feature}</code></td>
+              <td>{row.defaultEnabled}</td>
+              <td>{row.purpose}</td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+    </section>
+
+    <section class="docs-section space-y-4" aria-labelledby="gpui-kit-title">
+      <div class="docs-section-heading">
+        <h2 id="gpui-kit-title" class="text-xl font-bold text-ink">Apply themes in gpui-kit / gpui-component</h2>
+        <p class="text-sm/6 text-ink-soft">
+          Deserialize any embedded <code>ThemeSet</code> JSON straight into <code>gpui-component</code>’s
+          <code>Theme::update</code>. Every widget—buttons, tables, lists, tabs, switches, sliders,
+          scrollbars, charts, status bar, and Tree-sitter syntax highlighting—picks up Lumen’s palette automatically.
+        </p>
+      </div>
+      <Card variant="muted" class="space-y-2">
+        <p class="text-xs font-black tracking-[0.14em] text-ink-muted uppercase">Load fonts &amp; apply a Lumen preset</p>
+        <CodeBlock code={gpuiKitApplySnippet} lang="rust" />
+      </Card>
+    </section>
+
+    <section class="docs-section space-y-4" aria-labelledby="presets-title">
+      <div class="docs-section-heading">
+        <h2 id="presets-title" class="text-xl font-bold text-ink">Built-in presets</h2>
+        <p class="text-sm/6 text-ink-soft">
+          All seven presets ship both <code>LumenScheme::Light</code> and <code>LumenScheme::Dark</code>
+          from canonical <code>tokens/lumen.tokens.json</code> values.
+        </p>
+      </div>
+      <Table>
+        <thead>
+          <tr>
+            <th>Preset</th>
+            <th>ThemeSet JSON</th>
+            <th>Typeface</th>
+            <th>Character</th>
+          </tr>
+        </thead>
+        <tbody>
+          {gpuiPresets.map(row => (
+            <tr>
+              <td><code>{row.preset}</code></td>
+              <td><code>{row.file}</code></td>
+              <td>{row.font}</td>
+              <td>{row.character}</td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+    </section>
+
+    <section class="docs-section space-y-4" aria-labelledby="custom-palette-title">
+      <div class="docs-section-heading">
+        <h2 id="custom-palette-title" class="text-xl font-bold text-ink">Runtime custom palettes</h2>
+        <p class="text-sm/6 text-ink-soft">
+          Need a product brand color or user-customizable workspace theme? <code>create_palette</code>
+          walks lightness steps in pure Rust until every text, surface, and solid action pair passes
+          WCAG AA (4.5:1) or AAA (7.0:1), then exports a complete <code>gpui-component</code> <code>ThemeSet</code> JSON.
+        </p>
+      </div>
+      <Card variant="muted" class="space-y-2">
+        <p class="text-xs font-black tracking-[0.14em] text-ink-muted uppercase">Generate a brand theme at runtime</p>
+        <CodeBlock code={gpuiCustomPaletteSnippet} lang="rust" />
+      </Card>
+    </section>
+
+    <section class="docs-section space-y-4" aria-labelledby="raw-gpui-title">
+      <div class="docs-section-heading">
+        <h2 id="raw-gpui-title" class="text-xl font-bold text-ink">Raw GPUI tokens &amp; Lucide AssetSource</h2>
+        <p class="text-sm/6 text-ink-soft">
+          Building custom elements directly on <code>gpui</code>? Use <code>LumenColor::to_u32_rgb()</code>,
+          <code>to_u32_rgba()</code>, and <code>to_hsla()</code>, and delegate <code>icons/lumen/*.svg</code>
+          paths inside your <code>AssetSource</code>.
+        </p>
+      </div>
+      <div class="grid gap-4">
+        <Card variant="muted" class="space-y-2">
+          <p class="text-xs font-black tracking-[0.14em] text-ink-muted uppercase">Raw GPUI styling</p>
+          <CodeBlock code={gpuiRawSnippet} lang="rust" />
+        </Card>
+        <Card variant="muted" class="space-y-2">
+          <p class="text-xs font-black tracking-[0.14em] text-ink-muted uppercase">Lucide AssetSource (icons feature)</p>
+          <CodeBlock code={gpuiAssetSourceSnippet} lang="rust" />
+        </Card>
+      </div>
+    </section>
+
+    <section class="docs-section space-y-4" aria-labelledby="showcase-title">
+      <div class="docs-section-heading">
+        <h2 id="showcase-title" class="text-xl font-bold text-ink">Run the native desktop showcase</h2>
+        <p class="text-sm/6 text-ink-soft">
+          Launch the standalone <code>gpui-kit 0.12</code> showcase crate in this repository to inspect
+          all 14 themes, bundled variable fonts, and Lucide SVGs in a real GPU-rendered window.
+          Also see <Link href="/docs/frameworks/dioxus">Dioxus</Link> for full Rust component parity
+          and <Link href="/docs/frameworks/tauri">Tauri v2</Link> for webview-based Rust desktop apps.
+        </p>
+      </div>
+      <Card variant="muted" class="space-y-2">
+        <p class="text-xs font-black tracking-[0.14em] text-ink-muted uppercase">Run locally (keep Cargo target outside the repo)</p>
+        <CodeBlock code={gpuiShowcaseCommand} lang="bash" />
+      </Card>
+    </section>
+  </div>
+</DocsLayout>
+
+<script>
+  import { createElement } from 'react'
+  import { createRoot, type Root } from 'react-dom/client'
+
+  import { GpuiThemePlayground } from '../../../components/GpuiThemePlayground'
+
+  const roots: Root[] = []
+
+  const mount = () => {
+    const container = document.querySelector<HTMLElement>('[data-gpui-theme-playground]')
+
+    if (!container || container.dataset.mounted) return
+
+    container.dataset.mounted = 'true'
+
+    const root = createRoot(container)
+
+    roots.push(root)
+    root.render(createElement(GpuiThemePlayground))
+  }
+
+  mount()
+
+  document.addEventListener('astro:page-load', mount)
+  document.addEventListener('astro:before-swap', () => {
+    for (const root of roots.splice(0)) root.unmount()
+  })
+</script>

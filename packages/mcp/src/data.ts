@@ -376,6 +376,7 @@ export const lumenThemeNativePlatforms = [
   'swiftui',
   'compose',
   'dioxus',
+  'gpui',
   'harmonyos',
   'widgetkit',
   'wearos'
@@ -425,6 +426,7 @@ export const lumenSetupTargets = [
   'react',
   'elements',
   'dioxus',
+  'gpui',
   'react-native',
   'swiftui',
   'compose',

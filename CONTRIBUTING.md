@@ -540,6 +540,8 @@ publishes every member at exactly `X.0.0`. The family is:
 - the Compose and Wear Maven artifacts, versioned by `lumenComposeVersion` in
   `packages/compose/gradle.properties`;
 - the `lumen-dioxus` crate, versioned in the `[package]` table of `packages/dioxus/Cargo.toml`;
+- the `lumen-gpui-theme` crate, versioned in the `[package]` table of
+  `packages/gpui-theme/Cargo.toml`;
 - the Swift package, tagged from `release.swift.tag` in `registry/release-manifest.json`.
 
 Private packages, such as the apps, `@santi020k/lumen-templates` and the ArkUI pilot, are outside
@@ -559,9 +561,10 @@ For a major release:
 
 1. Add a `major` changeset for every npm member. A package with no breaking change still takes the
    major; its changelog entry says it is version-aligned with no API changes.
-2. In the same change as `pnpm run version-packages`, bump `lumenComposeVersion` and the Dioxus
-   crate `version` to `X.0.0` by hand. Bump them first, because `version-packages` regenerates the
-   release manifest from both files. Then run `pnpm run sync:compose-version` and
-   `node scripts/sync-dioxus-version.mjs`.
+2. In the same change as `pnpm run version-packages`, bump `lumenComposeVersion`, the Dioxus crate
+   `version`, and the GPUI theme crate `version` to `X.0.0` by hand. Bump them first, because
+   `version-packages` regenerates the release manifest from those files. Then run
+   `pnpm run sync:compose-version`, `node scripts/sync-dioxus-version.mjs`, and
+   `node scripts/sync-gpui-version.mjs`.
 3. Leave the Swift tag to the tooling: `version-packages` regenerates the release manifest, whose tag
    follows the umbrella version, and runs `sync:swift-version`.

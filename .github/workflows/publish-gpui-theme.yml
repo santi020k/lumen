@@ -1,0 +1,199 @@
+name: Publish GPUI theme to crates.io
+
+# Publishes lumen-gpui-theme from an immutable gpui-theme-v<version> tag on main. The Release
+# workflow creates the tag on the approved release commit and dispatches this workflow; the first
+# crates.io publication of a new crate name is the documented manual bootstrap in
+# docs/gpui-release.md, because crates.io Trusted Publishing only works for crates that already
+# exist.
+on:
+  push:
+    tags:
+      - gpui-theme-v*
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-gpui-theme-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify lumen-gpui-theme
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # No OIDC permission here: build and test code runs before any registry credential exists.
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Resolve and validate version
+        id: version
+        run: |
+          LUMEN_GPUI_VERSION="$(node scripts/sync-gpui-version.mjs --print)"
+          if [[ ! "$LUMEN_GPUI_VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Invalid crate version: $LUMEN_GPUI_VERSION" >&2
+            exit 1
+          fi
+
+          if [[ "$GITHUB_REF" != "refs/tags/gpui-theme-v$LUMEN_GPUI_VERSION" ]]; then
+            echo "Run GPUI theme publication from the immutable gpui-theme-v$LUMEN_GPUI_VERSION tag." >&2
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "The GPUI theme release tag must point to a commit on main." >&2
+            exit 1
+          fi
+
+          echo "version=$LUMEN_GPUI_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Verify approved release candidate
+        run: |
+          # lumen-gpui-theme shares the Lumen major, so an initial umbrella major (for example 6.0.0)
+          # must also prove the approved umbrella contract for the shared release commit.
+          umbrella_version="$(node -p "require('./packages/lumen/package.json').version")"
+          if [[ "$umbrella_version" =~ ^[1-9][0-9]*\.0\.0$ ]]; then
+            test "$(git rev-parse "refs/tags/v${umbrella_version}^{commit}")" = "$GITHUB_SHA"
+            node scripts/check-approved-release-revision.mjs \
+              --require-current-approval --candidate-ref "$GITHUB_SHA"
+          fi
+
+      - name: Validate release contracts
+        run: node scripts/check-release-contract.mjs --require-approved
+
+      # Generated sources are formatted with the workspace's Biome and checked by the GPUI PR workflow.
+      - name: Validate documented version
+        run: node scripts/sync-gpui-version.mjs --check
+
+      - name: Install the stable Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          rustup default stable
+
+      - name: Check, lint, test, and package the crate
+        working-directory: packages/gpui-theme
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets --all-features --locked -- -D warnings
+          cargo test --all-features --locked
+          cargo package --locked
+
+  publish:
+    name: Publish lumen-gpui-theme
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      LUMEN_GPUI_VERSION: ${{ needs.verify.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the stable Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - name: Check for an existing crates.io release
+        id: registry
+        run: |
+          status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            --user-agent 'lumen-release (https://github.com/santi020k/lumen)' \
+            "https://crates.io/api/v1/crates/lumen-gpui-theme/${LUMEN_GPUI_VERSION}")"
+          case "$status" in
+            200)
+              echo "published=true" >> "$GITHUB_OUTPUT"
+              echo "lumen-gpui-theme ${LUMEN_GPUI_VERSION} is already on crates.io; keeping the immutable release." >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            404)
+              echo "published=false" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "crates.io answered HTTP $status; retry the workflow once the registry is reachable." >&2
+              exit 1
+              ;;
+          esac
+
+      - name: Authenticate with crates.io Trusted Publishing
+        if: steps.registry.outputs.published == 'false'
+        id: auth
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+
+      - name: Publish to crates.io
+        if: steps.registry.outputs.published == 'false'
+        working-directory: packages/gpui-theme
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        # The verify job already packaged and built this commit; skipping the verify build keeps
+        # compilation out of the job that holds the registry token.
+        run: |
+          cargo publish --locked --no-verify
+          echo "Published lumen-gpui-theme ${LUMEN_GPUI_VERSION} to crates.io." >> "$GITHUB_STEP_SUMMARY"
+
+  smoke:
+    name: Smoke-test the published crate
+    needs: [verify, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      LUMEN_GPUI_VERSION: ${{ needs.verify.outputs.version }}
+    steps:
+      - name: Install the stable Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - name: Smoke-test the published crate
+        run: |
+          consumer="$(mktemp -d)"
+          cd "$consumer"
+          cargo new --quiet --bin lumen-gpui-theme-smoke
+          cd lumen-gpui-theme-smoke
+          cat > src/main.rs <<'RUST'
+          use lumen_gpui_theme::prelude::*;
+
+          fn main() {
+              let json = LumenPreset::Studio.theme_set_json();
+              assert!(json.contains("\"Lumen Studio Dark\""), "missing Lumen Studio Dark theme");
+              assert!(json.contains("\"highlight\""), "missing highlight syntax palette");
+
+              let palette = create_palette(LumenPaletteSeeds::from_hex("#2563EB").expect("hex"));
+              let custom = palette.to_gpui_component_theme_set_json("Smoke", LumenPreset::Studio);
+              assert!(custom.contains("\"Smoke Dark\""), "custom palette failed");
+
+              let fonts = lumen_gpui_theme::fonts::all_font_bytes();
+              assert_eq!(fonts.len(), 4, "expected 4 bundled fonts");
+
+              let svg = lumen_gpui_theme::icons::load_asset_path("icons/search.svg")
+                  .expect("missing Lucide search icon");
+              assert!(svg.starts_with(b"<svg"), "invalid Lucide SVG");
+          }
+          RUST
+
+          # crates.io indexes new versions within seconds to a few minutes.
+          for attempt in {1..30}; do
+            if cargo add "lumen-gpui-theme@=${LUMEN_GPUI_VERSION}" --features fonts,icons >/dev/null 2>&1; then
+              break
+            fi
+            if [[ "$attempt" == "30" ]]; then
+              echo "lumen-gpui-theme ${LUMEN_GPUI_VERSION} did not resolve from crates.io." >&2
+              exit 1
+            fi
+            sleep 10
+          done
+
+          cargo run --quiet
+          echo "A fresh consumer resolved and ran lumen-gpui-theme ${LUMEN_GPUI_VERSION} with fonts and icons." >> "$GITHUB_STEP_SUMMARY"

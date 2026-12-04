@@ -1171,6 +1171,40 @@
           ]
         }
       }
+    },
+    {
+      "name": "tauri-ai-workbench",
+      "type": "recipe",
+      "components": [
+        "Alert",
+        "ApprovalCard",
+        "Badge",
+        "Button",
+        "Card",
+        "Empty",
+        "Message",
+        "MessageActions",
+        "MessageScroller",
+        "PromptComposer",
+        "PromptSuggestions",
+        "Reasoning",
+        "SourceCitation",
+        "Stack",
+        "StreamMessage",
+        "ToolActivity"
+      ],
+      "files": ["docs/workbench-recipes.md"],
+      "dependencies": ["@santi020k/lumen-react", "@tauri-apps/api"],
+      "setup": {
+        "react": {
+          "dependencies": ["@santi020k/lumen-react", "@tauri-apps/api", "react", "react-dom"],
+          "instructions": [
+            "Import @santi020k/lumen-react/styles.css once in your Tauri frontend entry and pass { Channel, invoke } from @tauri-apps/api/core to TauriAIWorkbench.",
+            "Copy src/lumen/tauri-ai-commands.rs into src-tauri/src/lumen_ai.rs, manage CancellationRegistry, and register the three Tauri commands in generate_handler![...].",
+            "Merge src/lumen/tauri-ai-capability.json into src-tauri/capabilities/ and keep filesystem, model credentials, and side effects gated behind explicit approvals in Rust."
+          ]
+        }
+      }
     }
   ],
   "components": [

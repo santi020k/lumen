@@ -469,6 +469,33 @@ const parseDioxusPresets = async p => {
   return presets
 }
 
+const parseGpuiPresets = async p => {
+  const source = await readFile(p('packages/gpui-theme/src/theme.rs'), 'utf8')
+  const implStart = source.indexOf('pub const fn slug(self)')
+
+  if (implStart === -1) fail('packages/gpui-theme/src/theme.rs lacks LumenPreset::slug')
+
+  const presets = new Map()
+
+  for (const line of linesOf(source.slice(implStart, source.indexOf('\n    }\n', implStart)))) {
+    if (!line.startsWith('Self::') || !line.endsWith('",')) continue
+
+    const arrow = line.indexOf(' => "')
+
+    if (arrow === -1) continue
+
+    presets.set(line.slice(arrow + ' => "'.length, -2), line.slice('Self::'.length, arrow))
+  }
+
+  for (const id of presets.keys()) {
+    if (!(await exists(p(`packages/gpui-theme/themes/lumen-${id}.json`)))) {
+      fail(`packages/gpui-theme/themes/lumen-${id}.json is missing`)
+    }
+  }
+
+  return presets
+}
+
 const lowerSymbol = symbol => symbol.toLowerCase()
 
 const focusedThemeEntries = async p => {
@@ -555,7 +582,7 @@ const focusedThemeEntries = async p => {
   return { entries, wearNamedThemes }
 }
 
-const nativeThemeEntries = ({ compose, dioxus, focused, id, isPreset, reactNative, selfHostedFont, swift }) => {
+const nativeThemeEntries = ({ compose, dioxus, focused, gpui, id, isPreset, reactNative, selfHostedFont, swift }) => {
   const entries = []
 
   if (id === 'default') entries.push(...focused.entries)
@@ -652,6 +679,21 @@ const nativeThemeEntries = ({ compose, dioxus, focused, id, isPreset, reactNativ
       notes: [],
       platform: 'dioxus',
       usage: `LumenTheme { preset: LumenPreset::${dioxusVariant}, /* app content */ }`
+    })
+  }
+
+  const gpuiVariant = gpui.get(id)
+
+  if (gpuiVariant) {
+    entries.push({
+      api: `LumenPreset::${gpuiVariant}`,
+      importStatement: 'use lumen_gpui_theme::prelude::*;',
+      notes: [
+        'Embeds 100+ gpui-component ThemeConfigColors tokens and a harmonized Zed/GPUI highlight syntax theme for both light and dark modes.',
+        'Enable the optional `fonts` feature to register Lumen’s bundled variable fonts with cx.text_system().add_fonts(lumen_gpui_theme::fonts::all_font_bytes()).'
+      ],
+      platform: 'gpui',
+      usage: `LumenPreset::${gpuiVariant}.theme_set_json()`
     })
   }
 
@@ -752,6 +794,7 @@ export const buildThemes = async ({ fontCatalog, repoRoot, tokenDocument }) => {
   const swift = await parseSwiftThemes(p)
   const compose = await parseComposeThemes(p)
   const dioxus = await parseDioxusPresets(p)
+  const gpui = await parseGpuiPresets(p)
   const focused = await focusedThemeEntries(p)
   const themes = []
 
@@ -805,6 +848,7 @@ export const buildThemes = async ({ fontCatalog, repoRoot, tokenDocument }) => {
         compose,
         dioxus,
         focused,
+        gpui,
         id,
         isPreset,
         reactNative,
@@ -825,7 +869,8 @@ export const buildThemes = async ({ fontCatalog, repoRoot, tokenDocument }) => {
     ...reactNative.named.keys(),
     ...swift.named.map(lowerSymbol),
     ...compose.named.map(lowerSymbol),
-    ...dioxus.keys()
+    ...dioxus.keys(),
+    ...gpui.keys()
   ]
 
   for (const id of expected) {
@@ -1105,6 +1150,62 @@ const buildDioxusTarget = async (p, releaseManifest) => {
   }
 }
 
+const buildGpuiTarget = async (p, releaseManifest) => {
+  const readme = await readFile(p('packages/gpui-theme/README.md'), 'utf8')
+  const cargo = await readFile(p('packages/gpui-theme/Cargo.toml'), 'utf8')
+  const cargoLines = linesOf(cargo.slice(0, cargo.indexOf('\n[', cargo.indexOf('[package]') + 1)))
+
+  const field = name => {
+    const line = cargoLines.find(candidate => candidate.startsWith(`${name} = "`))
+
+    if (!line) fail(`packages/gpui-theme/Cargo.toml lacks ${name}`)
+
+    return line.slice(`${name} = "`.length, -1)
+  }
+
+  const name = field('name')
+  const version = field('version')
+
+  if (releaseManifest.release?.gpuiTheme?.version && releaseManifest.release.gpuiTheme.version !== version) {
+    fail('registry/release-manifest.json and packages/gpui-theme/Cargo.toml disagree on the GPUI theme version')
+  }
+
+  const command = requireBlock(readme, '## Install', block => block.code.startsWith(`cargo add ${name}`), 'cargo add')
+  const toml = requireBlock(readme, '## Install', block => block.language === 'toml', 'Cargo.toml snippet')
+  const usage = requireBlock(
+    readme,
+    '## Usage with `gpui-kit` / `gpui-component`',
+    block => block.language === 'rust',
+    'gpui-kit usage snippet'
+  )
+
+  requireText(toml.code, `${name} = "${version.split('.')[0]}.`, 'packages/gpui-theme/README.md Cargo.toml snippet')
+  requireText(usage.code, 'preset.theme_set_json()', 'packages/gpui-theme/README.md usage snippet')
+
+  return {
+    docs: field('homepage'),
+    ecosystem: 'cargo',
+    installCommands: [command.code.split('\n')[0]],
+    installNotes: [
+      'Zero required runtime dependencies. Enable optional `fonts` for bundled OFL variable TrueType faces and `icons` for Lucide SVG assets.',
+      'Pair with `gpui-kit` / `gpui-component` for desktop widgets, or use `LumenColor::to_u32_rgb()` / `to_hsla()` directly in raw GPUI.'
+    ],
+    installSnippets: [{ code: toml.code, language: 'toml' }],
+    label: 'GPUI (lumen-gpui-theme)',
+    packages: [{ name, version }],
+    peers: [],
+    requirements: [`Rust ${field('rust-version')} or later`, 'GPUI or gpui-kit / gpui-component in the application'],
+    runtime: {
+      code: { code: usage.code, language: 'rust' },
+      summary:
+        'Deserialize any preset ThemeSet JSON into gpui-component Theme::update, register optional bundled fonts, or read typed LumenColor tokens directly in raw GPUI.'
+    },
+    styles: noStyles('none', [
+      'GPUI renders directly on the GPU without CSS; lumen-gpui-theme supplies 100+ gpui-component color tokens, Zed-compatible syntax highlighting, and runtime custom palettes.'
+    ])
+  }
+}
+
 const buildNativeTargets = async (p, { nativeComponents, packageVersions }) => {
   const rnManifest = await readJson(p('packages/react-native/package.json'))
   const rnReadme = await readFile(p('packages/react-native/README.md'), 'utf8')
@@ -1367,6 +1468,7 @@ export const buildSetup = async ({ components, nativeComponents, packageVersions
       react: web.react,
       elements: web.elements,
       dioxus: await buildDioxusTarget(p, releaseManifest),
+      gpui: await buildGpuiTarget(p, releaseManifest),
       'react-native': native['react-native'],
       swiftui: native.swiftui,
       compose: native.compose,

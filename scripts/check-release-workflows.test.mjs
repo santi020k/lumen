@@ -71,6 +71,7 @@ const assertSelectsCanary = (input, canary) => {
 const releaseInputs = [
   '.github/workflows/publish-compose.yml',
   '.github/workflows/publish-dioxus.yml',
+  '.github/workflows/publish-gpui-theme.yml',
   '.github/workflows/release.yml',
   '.github/workflows/verify-native-release.yml',
   'registry/compose-api-classification.json',
@@ -750,6 +751,68 @@ test('npm releases launch the Dioxus release from the tagged release commit', ()
     'git tag -a "$DIOXUS_TAG"',
     'A tag pushed with GITHUB_TOKEN does not trigger another workflow run',
     'gh workflow run publish-dioxus.yml --ref "$DIOXUS_TAG"'
+  ])
+})
+
+test('GPUI theme publication verifies the approved release commit before crates.io credentials', async () => {
+  const gpuiWorkflow = await readWorkflow('publish-gpui-theme.yml')
+
+  assertOrderedCommands(gpuiWorkflow, 'GPUI theme publication', [
+    'fetch-depth: 0',
+    'if [[ "$GITHUB_REF" != "refs/tags/gpui-theme-v$LUMEN_GPUI_VERSION" ]]; then',
+    'git merge-base --is-ancestor "$GITHUB_SHA" origin/main',
+    'name: Verify approved release candidate',
+    `refs/tags/v\${umbrella_version}^{commit}`,
+    '--require-current-approval --candidate-ref "$GITHUB_SHA"',
+    'node scripts/check-release-contract.mjs --require-approved',
+    'node scripts/sync-gpui-version.mjs --check',
+    'cargo fmt --check',
+    'cargo clippy --all-targets --all-features --locked -- -D warnings',
+    'cargo test --all-features --locked',
+    'cargo package --locked',
+    'name: Authenticate with crates.io Trusted Publishing',
+    'rust-lang/crates-io-auth-action@',
+    'cargo publish --locked --no-verify',
+    'name: Smoke-test the published crate',
+    `cargo add "lumen-gpui-theme@=\${LUMEN_GPUI_VERSION}" --features fonts,icons`
+  ])
+
+  assert.match(gpuiWorkflow, /id-token: write/u, 'Trusted Publishing needs an OIDC token')
+
+  const verifyJob = gpuiWorkflow.slice(gpuiWorkflow.indexOf('  verify:'), gpuiWorkflow.indexOf('  publish:'))
+
+  assert.ok(verifyJob.includes('cargo test --all-features --locked'), 'the verify job must run the crate tests')
+  assert.ok(!verifyJob.includes('id-token'), 'build scripts and tests must run without an OIDC token')
+  assert.ok(gpuiWorkflow.includes('crates.io answered HTTP'), 'unexpected registry answers must fail the publication')
+
+  const publishJob = gpuiWorkflow.slice(gpuiWorkflow.indexOf('  publish:'), gpuiWorkflow.indexOf('  smoke:'))
+  const smokeJob = gpuiWorkflow.slice(gpuiWorkflow.indexOf('  smoke:'))
+
+  assert.ok(publishJob.includes('cargo publish --locked --no-verify'), 'the token job must not build dependencies')
+  assert.ok(!publishJob.includes('cargo run'), 'the smoke test must not run in the token job')
+  assert.ok(smokeJob.includes('cargo run --quiet'), 'the smoke test must run the published crate')
+  assert.ok(!smokeJob.includes('id-token'), 'the smoke test must run without an OIDC token')
+
+  assert.ok(!gpuiWorkflow.includes('secrets.'), 'GPUI theme publication must not use long-lived registry secrets')
+
+  assert.ok(!gpuiWorkflow.includes('pnpm run'), 'GPUI theme publication must not invoke pnpm before installing it')
+})
+
+test('npm releases launch the GPUI theme release from the tagged release commit', () => {
+  assertOrderedCommands(npmWorkflow, 'GPUI theme release launch', [
+    'name: Create and launch Dioxus release',
+    'name: Create and launch GPUI theme release',
+    `release_commit="$(git rev-list -n 1 "v\${VERSION}")"`,
+    'GPUI_VERSION="$(node scripts/sync-gpui-version.mjs --print)"',
+    `GPUI_TAG="gpui-theme-v\${GPUI_VERSION}"`,
+    `"https://crates.io/api/v1/crates/lumen-gpui-theme/\${GPUI_VERSION}"`,
+    'is already on crates.io; keeping its immutable tag and crate.',
+    'crates.io answered HTTP',
+    'follow docs/gpui-release.md for the initial publication',
+    'git diff --quiet "$GPUI_TAG" "$GITHUB_SHA" -- packages/gpui-theme',
+    'git tag -a "$GPUI_TAG"',
+    'A tag pushed with GITHUB_TOKEN does not trigger another workflow run',
+    'gh workflow run publish-gpui-theme.yml --ref "$GPUI_TAG"'
   ])
 })
 
