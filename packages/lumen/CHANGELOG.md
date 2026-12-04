@@ -78,7 +78,12 @@
   period, and feature lists. The `ui:plan-select` event and React `onSelect` callback keep their
   `{ billing, plan }` shape; plan ids are now `starter`, `pro` and `team`, and canceling the event
   leaves the status message to the application. The shared `product-blocks.ts` no longer drives the
-  old `data-billing` buttons, so reinstall the pricing markup and `product-blocks.ts` together.
+  old `data-billing` buttons, so reinstall the pricing markup and `product-blocks.ts` together. A
+  scoped `interactive-pricing.css` sets display-size prices, check-marked feature lists, a ring on the
+  recommended plan, and aligned full-width buttons; React applications import it once.
+
+- `Grid` and `Stack` rendered as `ul` or `ol` drop the browser bullets, indent and margins. Add
+  `role="list"` so Safari keeps announcing the list.
 
 - Add installable `notification-bell` and `changelog` recipes for Astro, React, and Elements.
   The editable starters include loading, empty, error, and ready states, explicit retry requests,

@@ -1208,7 +1208,8 @@ Stack and Grid own sibling spacing. Their gap accepts `related`, `group` (defaul
 or canonical `none`, `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl` sizes. Card owns the inset and gap
 between its visible parts; use `density="compact"`, `"comfortable"` (default) or `"spacious"`.
 Elements uses the same names as attributes. Use a nested Stack for CardContent groups and Field
-for label/control/feedback. See [content flow](https://github.com/santi020k/lumen/blob/main/docs/content-flow.md) and the
+for label/control/feedback. Render Grid or Stack as a list with `as="ul"` or `as="ol"`
+and `role="list"`: Lumen removes the bullets and indent, and the role keeps the list announced in Safari. See [content flow](https://github.com/santi020k/lumen/blob/main/docs/content-flow.md) and the
 [v4 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-to-lumen.md) for ownership and changed explicit gaps.
 
 ### Reading and complete compositions

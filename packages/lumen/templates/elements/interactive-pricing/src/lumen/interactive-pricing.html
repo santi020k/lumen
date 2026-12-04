@@ -1,9 +1,10 @@
+<link rel="stylesheet" href="./interactive-pricing.css" />
 <!--
   Illustrative plans. Edit names, prices, and features in the markup. Prices are whole US dollars per month;
-  an annual price is the per-month equivalent when billed yearly, and "billed annually at" shows the yearly
+  an annual price is the per-month equivalent when billed yearly, and "Billed annually at" shows the yearly
   total. Each plan button requests a selection through the `ui:plan-select` event; your application owns checkout.
 -->
-<section aria-labelledby="interactive-pricing-title" data-product-block="pricing">
+<section aria-labelledby="interactive-pricing-title" class="lumen-interactive-pricing" data-product-block="pricing">
   <lumen-stack gap="group">
     <lumen-typography>
       <h2 id="interactive-pricing-title">Plans that grow with your project</h2>
@@ -21,28 +22,30 @@
       </lumen-badge>
     </lumen-stack>
 
-    <lumen-grid columns="auto">
-      <lumen-card aria-labelledby="interactive-pricing-starter-name" role="article">
+    <lumen-grid class="lumen-interactive-pricing__plans" columns="auto">
+      <lumen-card aria-labelledby="interactive-pricing-starter-name" class="lumen-interactive-pricing__plan" role="article">
         <lumen-card-header>
           <lumen-stack align="center" direction="horizontal" gap="related" justify="between" wrap>
             <lumen-card-title aria-level="3" id="interactive-pricing-starter-name" role="heading">Starter</lumen-card-title>
           </lumen-stack>
           <lumen-card-description>For trying an idea on a side project.</lumen-card-description>
         </lumen-card-header>
-        <p>
-          <strong><lumen-formatted-number currency="USD" format="currency" maximum-fraction-digits="0" minimum-fraction-digits="0" value="0">$0</lumen-formatted-number></strong><span aria-hidden="true"> / month</span><lumen-visually-hidden> per month</lumen-visually-hidden>, free forever
+        <p class="lumen-interactive-pricing__price">
+          <span class="lumen-interactive-pricing__figure"><lumen-formatted-number class="lumen-interactive-pricing__amount" currency="USD" format="currency" maximum-fraction-digits="0" minimum-fraction-digits="0" value="0">$0</lumen-formatted-number><span aria-hidden="true" class="lumen-interactive-pricing__unit">/ month</span></span>
+          <lumen-visually-hidden> per month, </lumen-visually-hidden>
+          <span class="lumen-interactive-pricing__note">Free forever</span>
         </p>
-        <lumen-stack aria-label="Starter features" gap="sm" role="list">
-          <lumen-stack align="center" direction="horizontal" gap="sm" role="listitem"><lumen-icon decorative name="check" size="sm"></lumen-icon><span>One project</span></lumen-stack>
-          <lumen-stack align="center" direction="horizontal" gap="sm" role="listitem"><lumen-icon decorative name="check" size="sm"></lumen-icon><span>1 GB of storage</span></lumen-stack>
-          <lumen-stack align="center" direction="horizontal" gap="sm" role="listitem"><lumen-icon decorative name="check" size="sm"></lumen-icon><span>Community support</span></lumen-stack>
-        </lumen-stack>
-        <lumen-card-footer>
-          <lumen-button data-plan="starter" data-plan-name="Starter" variant="secondary">Start for free</lumen-button>
+        <ul aria-label="Starter features" class="lumen-interactive-pricing__features" role="list">
+          <li class="lumen-interactive-pricing__feature"><lumen-icon class="lumen-interactive-pricing__check" decorative name="check" size="sm"></lumen-icon><span>One project</span></li>
+          <li class="lumen-interactive-pricing__feature"><lumen-icon class="lumen-interactive-pricing__check" decorative name="check" size="sm"></lumen-icon><span>1 GB of storage</span></li>
+          <li class="lumen-interactive-pricing__feature"><lumen-icon class="lumen-interactive-pricing__check" decorative name="check" size="sm"></lumen-icon><span>Community support</span></li>
+        </ul>
+        <lumen-card-footer class="lumen-interactive-pricing__action">
+          <lumen-button class="lumen-interactive-pricing__cta" data-plan="starter" data-plan-name="Starter" variant="secondary">Start for free</lumen-button>
         </lumen-card-footer>
       </lumen-card>
 
-      <lumen-card aria-labelledby="interactive-pricing-pro-name" role="article">
+      <lumen-card aria-labelledby="interactive-pricing-pro-name" class="lumen-interactive-pricing__plan" data-recommended role="article">
         <lumen-card-header>
           <lumen-stack align="center" direction="horizontal" gap="related" justify="between" wrap>
             <lumen-card-title aria-level="3" id="interactive-pricing-pro-name" role="heading">Pro</lumen-card-title>
@@ -50,57 +53,64 @@
           </lumen-stack>
           <lumen-card-description>For makers shipping real work to customers.</lumen-card-description>
         </lumen-card-header>
-        <p data-billing-period="monthly">
-          <strong><lumen-formatted-number currency="USD" format="currency" maximum-fraction-digits="0" minimum-fraction-digits="0" value="12">$12</lumen-formatted-number></strong><span aria-hidden="true"> / month</span><lumen-visually-hidden> per month</lumen-visually-hidden>, billed monthly
+        <p class="lumen-interactive-pricing__price" data-billing-period="monthly">
+          <span class="lumen-interactive-pricing__figure"><lumen-formatted-number class="lumen-interactive-pricing__amount" currency="USD" format="currency" maximum-fraction-digits="0" minimum-fraction-digits="0" value="12">$12</lumen-formatted-number><span aria-hidden="true" class="lumen-interactive-pricing__unit">/ month</span></span>
+          <lumen-visually-hidden> per month, </lumen-visually-hidden>
+          <span class="lumen-interactive-pricing__note">Billed monthly</span>
         </p>
-        <p data-billing-period="annual" hidden>
-          <strong><lumen-formatted-number currency="USD" format="currency" maximum-fraction-digits="0" minimum-fraction-digits="0" value="10">$10</lumen-formatted-number></strong><span aria-hidden="true"> / month</span><lumen-visually-hidden> per month</lumen-visually-hidden>, billed annually at
-          <lumen-formatted-number currency="USD" format="currency" maximum-fraction-digits="0" minimum-fraction-digits="0" value="120">$120</lumen-formatted-number>
+        <p class="lumen-interactive-pricing__price" data-billing-period="annual" hidden>
+          <span class="lumen-interactive-pricing__figure"><lumen-formatted-number class="lumen-interactive-pricing__amount" currency="USD" format="currency" maximum-fraction-digits="0" minimum-fraction-digits="0" value="10">$10</lumen-formatted-number><span aria-hidden="true" class="lumen-interactive-pricing__unit">/ month</span></span>
+          <lumen-visually-hidden> per month, </lumen-visually-hidden>
+          <span class="lumen-interactive-pricing__note">Billed annually at <lumen-formatted-number currency="USD" format="currency" maximum-fraction-digits="0" minimum-fraction-digits="0" value="120">$120</lumen-formatted-number></span>
         </p>
-        <lumen-stack aria-label="Pro features" gap="sm" role="list">
-          <lumen-stack align="center" direction="horizontal" gap="sm" role="listitem"><lumen-icon decorative name="check" size="sm"></lumen-icon><span>Unlimited projects</span></lumen-stack>
-          <lumen-stack align="center" direction="horizontal" gap="sm" role="listitem"><lumen-icon decorative name="check" size="sm"></lumen-icon><span>50 GB of storage</span></lumen-stack>
-          <lumen-stack align="center" direction="horizontal" gap="sm" role="listitem"><lumen-icon decorative name="check" size="sm"></lumen-icon><span>Custom domains</span></lumen-stack>
-          <lumen-stack align="center" direction="horizontal" gap="sm" role="listitem"><lumen-icon decorative name="check" size="sm"></lumen-icon><span>Priority email support</span></lumen-stack>
-        </lumen-stack>
-        <lumen-card-footer>
-          <lumen-button data-plan="pro" data-plan-name="Pro" variant="default">Choose Pro</lumen-button>
+        <ul aria-label="Pro features" class="lumen-interactive-pricing__features" role="list">
+          <li class="lumen-interactive-pricing__feature"><lumen-icon class="lumen-interactive-pricing__check" decorative name="check" size="sm"></lumen-icon><span>Unlimited projects</span></li>
+          <li class="lumen-interactive-pricing__feature"><lumen-icon class="lumen-interactive-pricing__check" decorative name="check" size="sm"></lumen-icon><span>50 GB of storage</span></li>
+          <li class="lumen-interactive-pricing__feature"><lumen-icon class="lumen-interactive-pricing__check" decorative name="check" size="sm"></lumen-icon><span>Custom domains</span></li>
+          <li class="lumen-interactive-pricing__feature"><lumen-icon class="lumen-interactive-pricing__check" decorative name="check" size="sm"></lumen-icon><span>Priority email support</span></li>
+        </ul>
+        <lumen-card-footer class="lumen-interactive-pricing__action">
+          <lumen-button class="lumen-interactive-pricing__cta" data-plan="pro" data-plan-name="Pro" variant="default">Choose Pro</lumen-button>
         </lumen-card-footer>
       </lumen-card>
 
-      <lumen-card aria-labelledby="interactive-pricing-team-name" role="article">
+      <lumen-card aria-labelledby="interactive-pricing-team-name" class="lumen-interactive-pricing__plan" role="article">
         <lumen-card-header>
           <lumen-stack align="center" direction="horizontal" gap="related" justify="between" wrap>
             <lumen-card-title aria-level="3" id="interactive-pricing-team-name" role="heading">Team</lumen-card-title>
           </lumen-stack>
           <lumen-card-description>For small teams that plan and ship together.</lumen-card-description>
         </lumen-card-header>
-        <p data-billing-period="monthly">
-          <strong><lumen-formatted-number currency="USD" format="currency" maximum-fraction-digits="0" minimum-fraction-digits="0" value="48">$48</lumen-formatted-number></strong><span aria-hidden="true"> / month</span><lumen-visually-hidden> per month</lumen-visually-hidden>, billed monthly
+        <p class="lumen-interactive-pricing__price" data-billing-period="monthly">
+          <span class="lumen-interactive-pricing__figure"><lumen-formatted-number class="lumen-interactive-pricing__amount" currency="USD" format="currency" maximum-fraction-digits="0" minimum-fraction-digits="0" value="48">$48</lumen-formatted-number><span aria-hidden="true" class="lumen-interactive-pricing__unit">/ month</span></span>
+          <lumen-visually-hidden> per month, </lumen-visually-hidden>
+          <span class="lumen-interactive-pricing__note">Billed monthly</span>
         </p>
-        <p data-billing-period="annual" hidden>
-          <strong><lumen-formatted-number currency="USD" format="currency" maximum-fraction-digits="0" minimum-fraction-digits="0" value="40">$40</lumen-formatted-number></strong><span aria-hidden="true"> / month</span><lumen-visually-hidden> per month</lumen-visually-hidden>, billed annually at
-          <lumen-formatted-number currency="USD" format="currency" maximum-fraction-digits="0" minimum-fraction-digits="0" value="480">$480</lumen-formatted-number>
+        <p class="lumen-interactive-pricing__price" data-billing-period="annual" hidden>
+          <span class="lumen-interactive-pricing__figure"><lumen-formatted-number class="lumen-interactive-pricing__amount" currency="USD" format="currency" maximum-fraction-digits="0" minimum-fraction-digits="0" value="40">$40</lumen-formatted-number><span aria-hidden="true" class="lumen-interactive-pricing__unit">/ month</span></span>
+          <lumen-visually-hidden> per month, </lumen-visually-hidden>
+          <span class="lumen-interactive-pricing__note">Billed annually at <lumen-formatted-number currency="USD" format="currency" maximum-fraction-digits="0" minimum-fraction-digits="0" value="480">$480</lumen-formatted-number></span>
         </p>
-        <lumen-stack aria-label="Team features" gap="sm" role="list">
-          <lumen-stack align="center" direction="horizontal" gap="sm" role="listitem"><lumen-icon decorative name="check" size="sm"></lumen-icon><span>Everything in Pro</span></lumen-stack>
-          <lumen-stack align="center" direction="horizontal" gap="sm" role="listitem"><lumen-icon decorative name="check" size="sm"></lumen-icon><span>Up to 10 members</span></lumen-stack>
-          <lumen-stack align="center" direction="horizontal" gap="sm" role="listitem"><lumen-icon decorative name="check" size="sm"></lumen-icon><span>Shared workspaces and roles</span></lumen-stack>
-          <lumen-stack align="center" direction="horizontal" gap="sm" role="listitem"><lumen-icon decorative name="check" size="sm"></lumen-icon><span>Single sign-on</span></lumen-stack>
-        </lumen-stack>
-        <lumen-card-footer>
-          <lumen-button data-plan="team" data-plan-name="Team" variant="secondary">Choose Team</lumen-button>
+        <ul aria-label="Team features" class="lumen-interactive-pricing__features" role="list">
+          <li class="lumen-interactive-pricing__feature"><lumen-icon class="lumen-interactive-pricing__check" decorative name="check" size="sm"></lumen-icon><span>Everything in Pro</span></li>
+          <li class="lumen-interactive-pricing__feature"><lumen-icon class="lumen-interactive-pricing__check" decorative name="check" size="sm"></lumen-icon><span>Up to 10 members</span></li>
+          <li class="lumen-interactive-pricing__feature"><lumen-icon class="lumen-interactive-pricing__check" decorative name="check" size="sm"></lumen-icon><span>Shared workspaces and roles</span></li>
+          <li class="lumen-interactive-pricing__feature"><lumen-icon class="lumen-interactive-pricing__check" decorative name="check" size="sm"></lumen-icon><span>Single sign-on</span></li>
+        </ul>
+        <lumen-card-footer class="lumen-interactive-pricing__action">
+          <lumen-button class="lumen-interactive-pricing__cta" data-plan="team" data-plan-name="Team" variant="secondary">Choose Team</lumen-button>
         </lumen-card-footer>
       </lumen-card>
     </lumen-grid>
 
     <p
+      class="lumen-interactive-pricing__status"
       data-block-status
       data-status-annual="Showing annual prices in US dollars, with 2 months free."
       data-status-monthly="Showing monthly prices in US dollars."
       role="status"
     >Showing monthly prices in US dollars.</p>
-    <p>Illustrative prices in US dollars. Connect plan selections to your own checkout.</p>
+    <p class="lumen-interactive-pricing__fine">Illustrative prices in US dollars. Connect plan selections to your own checkout.</p>
   </lumen-stack>
 </section>
 <script type="module">

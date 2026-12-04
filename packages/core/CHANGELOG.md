@@ -36,6 +36,9 @@
 
 ### Minor Changes
 
+- The `.ui-grid` and `.ui-stack` styles reset `ul` and `ol` hosts: no bullets, indent or margins.
+  Keep `role="list"` on the list so Safari still announces it.
+
 - Add `isLumenFieldErrorShown(control)`, which form workflows use to show the browser's validation
   bubble only when no Lumen field error already shows its message, and
   `setLumenButtonLoading(button, loading)`, which gives a script-driven button the same busy markup as

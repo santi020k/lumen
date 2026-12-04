@@ -40,6 +40,9 @@
 
 ### Minor Changes
 
+- `Grid` and `Stack` rendered with `as="ul"` or `as="ol"` drop the browser bullets, indent and
+  margins. Add `role="list"` so Safari keeps announcing the list.
+
 - Localize Kanban requested, completed and failed announcements with shared locale defaults and
   safe message templates. Astro and Elements accept explicit application-owned move results; React
   useKanban exposes announcement state, live-region props and a result-reporting method. Accepted

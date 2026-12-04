@@ -16708,6 +16708,12 @@
     min-width: 0;
     gap: var(--ui-stack-gap, var(--ui-space-group));
   }
+  /* A stack rendered as a list: same reset as .ui-grid, kept separate so each part stays independent. */
+  .ui-stack:where(ol, ul) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
   .ui-stack--vertical {
     flex-direction: column;
   }
@@ -16806,6 +16812,14 @@
     min-width: 0;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ui-grid-min, 16rem)), 1fr));
     gap: var(--ui-grid-gap, var(--ui-space-group));
+  }
+
+  /* A grid rendered as a list keeps its list semantics without bullets or the browser indent.
+     Add role="list" as well: Safari drops list semantics once list-style is none. */
+  .ui-grid:where(ol, ul) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   .ui-grid--columns-1 {

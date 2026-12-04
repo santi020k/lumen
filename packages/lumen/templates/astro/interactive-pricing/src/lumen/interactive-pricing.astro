@@ -1,4 +1,6 @@
 ---
+import './interactive-pricing.css'
+
 import {
   Badge,
   Button,
@@ -71,13 +73,13 @@ const billingPeriods = [
   {
     value: 'monthly',
     label: 'Monthly',
-    note: 'billed monthly',
+    note: 'Billed monthly',
     status: 'Showing monthly prices in US dollars.'
   },
   {
     value: 'annual',
     label: 'Annual',
-    note: 'billed annually at',
+    note: 'Billed annually at',
     status: 'Showing annual prices in US dollars, with 2 months free.'
   }
 ] as const satisfies readonly { value: BillingPeriod; label: string; note: string; status: string }[]
@@ -88,7 +90,13 @@ const usd = { currency: 'USD', format: 'currency', maximumFractionDigits: 0, min
 const statusFor = (billing: BillingPeriod) => billingPeriods.find(period => period.value === billing)?.status
 ---
 
-<Stack aria-labelledby="interactive-pricing-title" as="section" data-product-block="pricing" gap="group">
+<Stack
+  aria-labelledby="interactive-pricing-title"
+  as="section"
+  class="lumen-interactive-pricing"
+  data-product-block="pricing"
+  gap="group"
+>
   <Typography>
     <h2 id="interactive-pricing-title">Plans that grow with your project</h2>
     <p>Start free, then upgrade when your project needs more room.</p>
@@ -109,9 +117,14 @@ const statusFor = (billing: BillingPeriod) => billingPeriods.find(period => peri
     </Badge>
   </Stack>
 
-  <Grid columns="auto">
+  <Grid class="lumen-interactive-pricing__plans" columns="auto">
     {plans.map(plan => (
-      <Card aria-labelledby={`interactive-pricing-${plan.id}-name`} as="article">
+      <Card
+        aria-labelledby={`interactive-pricing-${plan.id}-name`}
+        as="article"
+        class="lumen-interactive-pricing__plan"
+        data-recommended={plan.recommended ? '' : undefined}
+      >
         <CardHeader>
           <Stack align="center" direction="horizontal" gap="related" justify="between" wrap>
             <CardTitle as="h3" id={`interactive-pricing-${plan.id}-name`}>{plan.name}</CardTitle>
@@ -121,29 +134,52 @@ const statusFor = (billing: BillingPeriod) => billingPeriods.find(period => peri
         </CardHeader>
 
         {plan.price.monthly === 0 ? (
-          <p>
-            <strong><FormattedNumber value={0} {...usd} /></strong><span aria-hidden="true"> / month</span><VisuallyHidden> per month</VisuallyHidden>, free forever
+          <p class="lumen-interactive-pricing__price">
+            <span class="lumen-interactive-pricing__figure">
+              <FormattedNumber class="lumen-interactive-pricing__amount" value={0} {...usd} />
+              <span aria-hidden="true" class="lumen-interactive-pricing__unit">/ month</span>
+            </span>
+            <VisuallyHidden> per month, </VisuallyHidden>
+            <span class="lumen-interactive-pricing__note">Free forever</span>
           </p>
         ) : (
           billingPeriods.map(period => (
-            <p data-billing-period={period.value} hidden={period.value !== defaultBilling}>
-              <strong><FormattedNumber value={plan.price[period.value]} {...usd} /></strong><span aria-hidden="true"> / month</span><VisuallyHidden> per month</VisuallyHidden>, {period.note}
-              {period.value === 'annual' && <FormattedNumber value={plan.price.annual * 12} {...usd} />}
+            <p class="lumen-interactive-pricing__price" data-billing-period={period.value} hidden={period.value !== defaultBilling}>
+              <span class="lumen-interactive-pricing__figure">
+                <FormattedNumber class="lumen-interactive-pricing__amount" value={plan.price[period.value]} {...usd} />
+                <span aria-hidden="true" class="lumen-interactive-pricing__unit">/ month</span>
+              </span>
+              <VisuallyHidden> per month, </VisuallyHidden>
+              <span class="lumen-interactive-pricing__note">
+                {period.note} {period.value === 'annual' && <FormattedNumber value={plan.price.annual * 12} {...usd} />}
+              </span>
             </p>
           ))
         )}
 
-        <Stack aria-label={`${plan.name} features`} gap="sm" role="list">
+        <Grid
+          aria-label={`${plan.name} features`}
+          as="ul"
+          class="lumen-interactive-pricing__features"
+          columns={1}
+          gap="sm"
+          role="list"
+        >
           {plan.features.map(feature => (
-            <Stack align="center" direction="horizontal" gap="sm" role="listitem">
-              <Icon decorative name="check" size="sm" />
+            <li class="lumen-interactive-pricing__feature">
+              <Icon class="lumen-interactive-pricing__check" decorative name="check" size="sm" />
               <span>{feature}</span>
-            </Stack>
+            </li>
           ))}
-        </Stack>
+        </Grid>
 
-        <CardFooter>
-          <Button data-plan={plan.id} data-plan-name={plan.name} variant={plan.recommended ? 'default' : 'secondary'}>
+        <CardFooter class="lumen-interactive-pricing__action">
+          <Button
+            class="lumen-interactive-pricing__cta"
+            data-plan={plan.id}
+            data-plan-name={plan.name}
+            variant={plan.recommended ? 'default' : 'secondary'}
+          >
             {plan.cta}
           </Button>
         </CardFooter>
@@ -153,6 +189,7 @@ const statusFor = (billing: BillingPeriod) => billingPeriods.find(period => peri
 
   {/* `product-blocks.ts` announces the wording from `data-status-<period>` when the billing period changes. */}
   <p
+    class="lumen-interactive-pricing__status"
     data-block-status
     data-status-annual={statusFor('annual')}
     data-status-monthly={statusFor('monthly')}
@@ -160,7 +197,7 @@ const statusFor = (billing: BillingPeriod) => billingPeriods.find(period => peri
   >
     {statusFor(defaultBilling)}
   </p>
-  <p>Illustrative prices in US dollars. Connect plan selections to your own checkout.</p>
+  <p class="lumen-interactive-pricing__fine">Illustrative prices in US dollars. Connect plan selections to your own checkout.</p>
 </Stack>
 
 <script>
