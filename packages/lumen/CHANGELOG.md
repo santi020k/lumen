@@ -67,6 +67,19 @@
 
 ### Minor Changes
 
+- Add the `hosted-payment-fields` recipe. `lumen add hosted-payment-fields` installs a dependency-free
+  helper for every target that resolves the active Lumen theme into opaque colors, the `--ui-font`
+  stack and the input radius, maps them to Stripe's Appearance API, and reports theme changes so
+  hosted card fields follow `ThemeToggle`. Lumen keeps card data in the provider's iframes and ships no
+  card-number input; see `docs/consumer-ui-recipes.md`.
+
+- Rebuild the `interactive-pricing` recipe for Astro, React, and Elements: three editable plans with a
+  recommended badge, a `Segmented` billing switch, `FormattedNumber` prices that read their billing
+  period, and feature lists. The `ui:plan-select` event and React `onSelect` callback keep their
+  `{ billing, plan }` shape; plan ids are now `starter`, `pro` and `team`, and canceling the event
+  leaves the status message to the application. The shared `product-blocks.ts` no longer drives the
+  old `data-billing` buttons, so reinstall the pricing markup and `product-blocks.ts` together.
+
 - Add installable `notification-bell` and `changelog` recipes for Astro, React, and Elements.
   The editable starters include loading, empty, error, and ready states, explicit retry requests,
   and application-owned notification read state. They compose public Lumen primitives and retain
@@ -689,6 +702,26 @@
     `__focus-progress` classes are removed; re-add them in your copy if you depend on them.
   - The Web Components recipes now render stats, timeline items, labels and links that work. The
     theme-builder recipe uses Slider, and the rich text editor uses Toggle.
+
+- Rebuild five recipes on the components that already provide their behavior, so new installs stop
+  carrying a second copy of it. Recipe props are unchanged; copies you already installed keep working.
+
+  - `page-header` and `section-header` wrap `PageHeader` and `SectionHeader` in Astro, React and Web
+    Components instead of rebuilding them from Stack and Typography. The title, description and
+    responsive action placement now come from the components. The page recipe keeps its breadcrumbs
+    above the header and moves its status badge into the header body, below the actions on narrow
+    screens. The section count renders inside the heading, read as "Title (count)", and an empty
+    count renders nothing. `headingId` now names the title text, so a labelled section's name
+    excludes the count.
+  - `share` uses `ShareLinks` for the copy action and the native share button instead of its own
+    `navigator.share` code. The recipe still closes the dialog after a completed share and announces
+    cancellation and failure. A pending share marks the button `aria-busy` instead of disabling it,
+    and a new `labels.actions` names the share actions group.
+  - `adaptive-overlay` and `card-detail` use `Dialog layout="responsive"` instead of their own phone
+    placement CSS: centered on wide screens and a bottom drawer at 40rem and narrower. The adaptive
+    overlay's drawer used to start below 48rem; card-detail used to stay a narrow centered dialog on
+    phones, and its sheet now fills a phone's width. The Web Components adaptive overlay keeps its
+    native `dialog` child for full modality, so its stylesheet carries the same 40rem drawer.
 
 ### Patch Changes
 

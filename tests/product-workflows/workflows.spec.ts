@@ -101,9 +101,12 @@ test('a folded highlighted example copies the complete source and recovers from 
 
 test('share cancellation, errors, and successful completion preserve the fallback and focus', async ({ page }) => {
   await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true })
     Object.defineProperty(navigator, 'share', {
       configurable: true,
-      value: () => {
+      value: (data?: ShareData) => {
+        document.documentElement.dataset.sharedUrl = data?.url ?? ''
+        document.documentElement.dataset.sharedTitle = data?.title ?? ''
         const mode = document.documentElement.dataset.shareMode
         if (mode === 'success') return Promise.resolve()
         if (mode === 'failure') return Promise.reject(new Error('Unavailable'))
@@ -115,16 +118,24 @@ test('share cancellation, errors, and successful completion preserve the fallbac
   const trigger = page.getByRole('button', { name: 'Share this page', exact: true })
   await trigger.click()
   const dialog = page.getByRole('dialog', { name: 'Share this page' })
-  const native = dialog.getByRole('button', { name: 'Share using this device' })
+  const actions = dialog.getByRole('group', { name: 'Share options' })
+  const native = actions.getByRole('button', { name: 'Share using this device' })
+  await expect(actions.getByRole('button', { name: 'Copy link' })).toBeVisible()
   await native.click()
   await expect(dialog.getByRole('status')).toHaveText('Sharing canceled.')
   await expect(native).toBeFocused()
+  await expect(native).not.toHaveAttribute('aria-busy')
+  await expect(page.locator('html')).toHaveAttribute('data-shared-url', 'https://example.com/guide/')
+  await expect(page.locator('html')).toHaveAttribute('data-shared-title', 'Product workflows')
   await expect(dialog.getByRole('link', { name: 'Email the guide' })).toHaveAttribute('rel', 'noopener noreferrer')
   await page.locator('html').evaluate(root => {
     root.dataset.shareMode = 'failure'
   })
   await native.click()
-  await expect(dialog.getByRole('status')).toContainText('Choose a destination or copy the link.')
+  await expect(dialog.getByRole('status')).toHaveText(
+    'Sharing could not complete. Choose a destination or copy the link.'
+  )
+  await expect(native).toBeFocused()
   await page.locator('html').evaluate(root => {
     root.dataset.shareMode = 'success'
   })
@@ -133,27 +144,52 @@ test('share cancellation, errors, and successful completion preserve the fallbac
   await expect(trigger).toBeFocused()
 })
 
-test('navigation ignores a pending native share result', async ({ page }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'share', {
-      configurable: true,
-      value: () =>
-        new Promise<void>(resolve => {
-          document.addEventListener(
-            'test:share-finish',
-            () => {
-              resolve()
-            },
-            { once: true }
-          )
-        })
-    })
+const deferNativeShare = (): void => {
+  Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true })
+  Object.defineProperty(navigator, 'share', {
+    configurable: true,
+    value: () =>
+      new Promise<void>(resolve => {
+        document.addEventListener(
+          'test:share-finish',
+          () => {
+            resolve()
+          },
+          { once: true }
+        )
+      })
   })
+}
+
+test('closing the dialog ignores a pending native share result', async ({ page }) => {
+  await page.addInitScript(deferNativeShare)
+  await page.goto('/')
+  const trigger = page.getByRole('button', { name: 'Share this page', exact: true })
+  await trigger.click()
+  const dialog = page.getByRole('dialog', { name: 'Share this page' })
+  const native = dialog.getByRole('button', { name: 'Share using this device' })
+  await native.click()
+  await expect(native).toHaveAttribute('aria-busy', 'true')
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(dialog).not.toBeVisible()
+  await expect(trigger).toBeFocused()
+  await trigger.click()
+  await expect(dialog).toBeVisible()
+  await page.evaluate(() => {
+    document.dispatchEvent(new Event('test:share-finish'))
+  })
+  await expect(native).not.toHaveAttribute('aria-busy')
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByRole('status')).toHaveText('')
+})
+
+test('navigation ignores a pending native share result', async ({ page }) => {
+  await page.addInitScript(deferNativeShare)
   await page.goto('/')
   await page.getByRole('button', { name: 'Share this page', exact: true }).click()
   const native = page.getByRole('button', { name: 'Share using this device' })
   await native.click()
-  await expect(native).toBeDisabled()
+  await expect(native).toHaveAttribute('aria-busy', 'true')
   await page.evaluate(() => {
     document.dispatchEvent(new Event('fixture:navigate'))
   })

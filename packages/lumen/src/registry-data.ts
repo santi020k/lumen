@@ -143,14 +143,14 @@ export const lumenRegistry = {
       components: [
         'Button',
         'Collapsible',
-        'CopyButton',
         'Dialog',
         'DialogBody',
         'DialogClose',
         'DialogHeader',
         'DialogTitle',
         'Input',
-        'Link'
+        'Link',
+        'ShareLinks'
       ],
       dependencies: ['@santi020k/lumen-astro'],
       setup: {
@@ -296,13 +296,13 @@ export const lumenRegistry = {
     {
       name: 'page-header',
       type: 'recipe',
-      components: ['Badge', 'Breadcrumb', 'Button', 'Link', 'Stack', 'Typography'],
+      components: ['Badge', 'Breadcrumb', 'Button', 'Link', 'PageHeader', 'Stack'],
       files: ['docs/consumer-ui-recipes.md']
     },
     {
       name: 'section-header',
       type: 'recipe',
-      components: ['Badge', 'Button', 'Stack', 'Typography'],
+      components: ['Button', 'SectionHeader', 'Stack'],
       files: ['docs/consumer-ui-recipes.md']
     },
     {
@@ -882,7 +882,22 @@ export const lumenRegistry = {
     {
       name: 'interactive-pricing',
       type: 'recipe',
-      components: ['Button', 'Card', 'Grid', 'Stack', 'Typography', 'VisualEffect'],
+      components: [
+        'Badge',
+        'Button',
+        'Card',
+        'CardDescription',
+        'CardFooter',
+        'CardHeader',
+        'CardTitle',
+        'FormattedNumber',
+        'Grid',
+        'Icon',
+        'Segmented',
+        'Stack',
+        'Typography',
+        'VisuallyHidden'
+      ],
       files: ['docs/visual-interactions.md']
     },
     {
@@ -1204,6 +1219,38 @@ export const lumenRegistry = {
             'Import @santi020k/lumen-react/styles.css once in your Tauri frontend entry and pass { Channel, invoke } from @tauri-apps/api/core to TauriAIWorkbench.',
             'Copy src/lumen/tauri-ai-commands.rs into src-tauri/src/lumen_ai.rs, manage CancellationRegistry, and register the three Tauri commands in generate_handler![...].',
             'Merge src/lumen/tauri-ai-capability.json into src-tauri/capabilities/ and keep filesystem, model credentials, and side effects gated behind explicit approvals in Rust.'
+          ]
+        }
+      }
+    },
+    {
+      name: 'hosted-payment-fields',
+      type: 'recipe',
+      components: ['Alert', 'Button', 'Card', 'FormattedNumber', 'Separator', 'Stack'],
+      files: ['docs/consumer-ui-recipes.md'],
+      setup: {
+        astro: {
+          dependencies: ['@santi020k/lumen-astro'],
+          instructions: [
+            "Load your payment provider's script and mount its hosted fields yourself. The helper never loads a provider or sees card data.",
+            'Pass toStripeAppearance(resolveLumenPaymentTheme(container)) as the Elements appearance, and call elements.update({ appearance }) from observeLumenPaymentTheme when the theme changes.',
+            'Resolve the theme in a client script after the Lumen stylesheet loads, and serve custom fonts to the provider from an https URL.'
+          ]
+        },
+        react: {
+          dependencies: ['@santi020k/lumen-react'],
+          instructions: [
+            "Load your payment provider's script and mount its hosted fields yourself. The helper never loads a provider or sees card data.",
+            'Pass toStripeAppearance(resolveLumenPaymentTheme(container)) as the Elements appearance, and call elements.update({ appearance }) from observeLumenPaymentTheme when the theme changes.',
+            'Resolve the theme in an effect after the Lumen stylesheet loads, and serve custom fonts to the provider from an https URL.'
+          ]
+        },
+        elements: {
+          dependencies: ['@santi020k/lumen-elements'],
+          instructions: [
+            "Load your payment provider's script and mount its hosted fields yourself. The helper never loads a provider or sees card data.",
+            'Pass toStripeAppearance(resolveLumenPaymentTheme(container)) as the Elements appearance, and call elements.update({ appearance }) from observeLumenPaymentTheme when the theme changes.',
+            'Resolve the theme after defineLumenElements() and the stylesheet load, and serve custom fonts to the provider from an https URL.'
           ]
         }
       }
@@ -3682,7 +3729,7 @@ export const lumenRegistry = {
         'packages/core/src/share.ts',
         'packages/astro/styles/lumen.css'
       ],
-      dependencies: ['styles', 'CopyButton']
+      dependencies: ['styles', 'Button', 'CopyButton']
     },
     {
       name: 'Testimonial',
