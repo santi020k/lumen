@@ -635,7 +635,7 @@ export const lumenStylingContracts = {
     stability: 'stable'
   },
   ThemeToggle: {
-    customProperties: ['--ui-theme-toggle-size', '--ui-theme-toggle-icon-size'],
+    customProperties: ['--ui-theme-toggle-size', '--ui-theme-toggle-icon-size', '--ui-theme-toggle-glow-color'],
     parts: ['theme-toggle-sun', 'theme-toggle-moon'],
     rootSlot: 'theme-toggle',
     stability: 'stable'

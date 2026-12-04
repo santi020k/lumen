@@ -661,6 +661,12 @@
 
 ### Patch Changes
 
+- Fix the `ThemeToggle` hover border outside the Lumen docs site. The conic border read a glow color
+  and an angle registration that only the docs site defined, and its spin pointed at keyframes that
+  didn't exist, so other apps rendered no border and the border never turned anywhere. The stylesheet
+  now ships both, and the highlight defaults to `--accent`. Set `--ui-theme-toggle-glow-color` to any
+  CSS color to change it.
+
 - A loading `Button` stays focusable: it renders `aria-busy` and `aria-disabled` instead of the native
   `disabled` attribute and ignores activation, including form submission, until loading ends, so
   keyboard focus no longer drops to the page. An explicit `disabled` is still native. `asChild`

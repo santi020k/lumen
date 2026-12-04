@@ -12090,6 +12090,8 @@
 
   .ui-theme-toggle {
     --ui-theme-toggle-size: 2.75rem;
+    /* The highlight that sweeps the hover border. Set --ui-theme-toggle-glow-color to change it. */
+    --_ui-theme-toggle-glow: var(--ui-theme-toggle-glow-color, hsl(var(--accent)));
 
     position: relative;
     display: flex;
@@ -12134,11 +12136,11 @@
     border-radius: inherit;
     padding: 2px;
     background: conic-gradient(
-      from var(--border-angle, 0deg),
+      from var(--_ui-theme-toggle-border-angle, 0deg),
       hsl(var(--line) / 0.15) 0%,
       hsl(var(--line) / 0.15) 60%,
       hsl(var(--brand) / 0.6) 75%,
-      hsl(var(--glow) / 0.7) 83%,
+      color-mix(in srgb, var(--_ui-theme-toggle-glow) 70%, transparent) 83%,
       hsl(var(--brand) / 0.6) 91%,
       hsl(var(--line) / 0.15) 100%
     );
@@ -12165,11 +12167,28 @@
 
     .ui-theme-toggle:hover::before {
       opacity: 1;
-      animation: lumen-border-spin 3s linear infinite;
+      animation: ui-theme-toggle-border-spin 3s linear infinite;
     }
 
     .ui-theme-toggle:active {
       transform: scale(0.93);
+    }
+  }
+
+  /* An unregistered custom property can only flip between keyframes, so the border would never turn. */
+  @property --_ui-theme-toggle-border-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+  }
+
+  @keyframes ui-theme-toggle-border-spin {
+    from {
+      --_ui-theme-toggle-border-angle: 0deg;
+    }
+
+    to {
+      --_ui-theme-toggle-border-angle: 360deg;
     }
   }
 
