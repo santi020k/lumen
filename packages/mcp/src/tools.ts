@@ -1591,6 +1591,7 @@ export const diagnose = (
 const themeNativeLabels: Record<LumenThemeNativeSnapshot['platform'], string> = {
   compose: 'Compose',
   dioxus: 'Dioxus',
+  gpui: 'GPUI',
   harmonyos: 'ArkUI (pilot)',
   widgetkit: 'WidgetKit',
   wearos: 'Wear OS',
