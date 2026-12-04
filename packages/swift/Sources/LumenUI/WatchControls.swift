@@ -263,6 +263,7 @@ public struct LumenWatchValueStepper: View {
                 .contentShape(Rectangle())
         }
         .accessibilityLabel(Text("\(label.text) \(title.text)"))
+        .accessibilityValue(Text(verbatim: formatValue(model.resolved(value))))
     }
 }
 
