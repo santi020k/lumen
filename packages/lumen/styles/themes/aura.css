@@ -155,6 +155,9 @@
     --ui-shadow-lg: var(--_aura-base-shadow-lg);
     --ui-brand-fill: initial;
   }
+  :where([data-lumen-preset="aura"] :is([data-theme], [data-ui-theme-preview]):not([data-lumen-preset])) {
+    --ui-brand-fill: initial;
+  }
   /* END:generated-nested */
 }
 

@@ -70,7 +70,8 @@ type Oklab = readonly [number, number, number]
 const maxSeedLength = 64
 const defaultGradientAngle = 135
 // Five evenly spaced points per gradient segment, the same samples the named-theme generator checks.
-const gradientSamples = [0, 0.25, 0.5, 0.75, 1] as const
+// Every 5% of each segment: coarser samples miss contrast dips between two stops.
+const gradientSamples: readonly number[] = Array.from({ length: 21 }, (_, index) => index / 20)
 const channelPattern = /^(\d{1,3}(?:\.\d{1,4})?) (\d{1,3}(?:\.\d{1,4})?)% (\d{1,3}(?:\.\d{1,4})?)%$/u
 const paletteNamePattern = /^[a-z][a-z\d-]{0,47}$/u
 const white = '0 0% 100%'

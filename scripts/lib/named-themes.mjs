@@ -93,7 +93,8 @@ const rgbHex = rgb =>
     )
     .join('')
     .toUpperCase()}`
-const gradientSamples = [0, 0.25, 0.5, 0.75, 1]
+// Every 5% of each segment: coarser samples miss contrast dips between two stops.
+const gradientSamples = Array.from({ length: 21 }, (_, index) => index / 20)
 
 // A brand gradient is an angle and two or three stops per scheme. Two stops gain their Oklab midpoint, so
 // every adapter can interpolate in sRGB and still draw the Oklab path. The web omits `in oklab` for the same
@@ -469,6 +470,15 @@ const nestedReset = (name, style, foundation) => {
   if (style.brandGradient) values.push('    --ui-brand-fill: initial;')
 
   values.push('  }')
+
+  // A nested color scope that isn't a preset brings its own brand and label colors, but it would
+  // still inherit the gradient resolved on the theme element, so it falls back to its solid brand.
+  if (style.brandGradient)
+    values.push(
+      `  :where([data-lumen-preset="${name}"] :is([data-theme], [data-ui-theme-preview]):not([data-lumen-preset])) {`,
+      '    --ui-brand-fill: initial;',
+      '  }'
+    )
 
   return values
 }

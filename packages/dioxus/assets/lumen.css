@@ -1573,6 +1573,9 @@
     --ui-shadow-lg: var(--_aura-base-shadow-lg);
     --ui-brand-fill: initial;
   }
+  :where([data-lumen-preset="aura"] :is([data-theme], [data-ui-theme-preview]):not([data-lumen-preset])) {
+    --ui-brand-fill: initial;
+  }
   /* END:generated-nested */
 }
 
@@ -22264,7 +22267,8 @@ lumen-sidebar-trigger {
 
 .ui-switch:checked,
 .ui-switch[aria-checked="true"] {
-      border-color: hsl(var(--brand-solid));
+      /* The fill paints under the border, so a palette gradient reaches the edge without a solid ring. */
+      border-color: transparent;
     }
 
 .ui-switch:checked::before,

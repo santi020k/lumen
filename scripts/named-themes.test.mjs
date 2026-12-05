@@ -214,6 +214,17 @@ test('Aura pairs Geist, glow elevation and a three-stop violet-to-blue brand gra
   }
 })
 
+test('Aura drops its gradient in nested color scopes that bring their own brand colors', async () => {
+  const css = await readFile(new URL('../packages/lumen/styles/themes/aura.css', import.meta.url), 'utf8')
+
+  // A nested data-theme or theme preview redefines --on-brand, so the inherited gradient would
+  // sit under the wrong label color.
+  assert.match(
+    css,
+    /:where\(\[data-lumen-preset="aura"\] :is\(\[data-theme\], \[data-ui-theme-preview\]\):not\(\[data-lumen-preset\]\)\) \{\n\s+--ui-brand-fill: initial;\n\s+\}/u
+  )
+})
+
 test('brand gradients gain an Oklab midpoint and keep the on-brand label legible at every sample', () => {
   const resolveAura = mutate => {
     const changed = structuredClone(source)

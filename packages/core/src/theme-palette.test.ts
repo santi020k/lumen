@@ -307,7 +307,7 @@ const fromOklabTriple = ([lightness, a, b]: Triple): Triple => {
   ]
 }
 
-/** The lowest label contrast over five points of each segment, in Oklab and sRGB. */
+/** The lowest label contrast every 2% of each segment, in Oklab and sRGB: finer than the generator samples. */
 const lowestGradientRatio = (gradient: LumenPaletteGradient, label: string): number => {
   const stops = gradient.stops.map(rgbOf)
   const text = rgbOf(label)
@@ -316,7 +316,7 @@ const lowestGradientRatio = (gradient: LumenPaletteGradient, label: string): num
   for (const [index, start] of stops.slice(0, -1).entries()) {
     const end = stops[index + 1] ?? start
 
-    for (const amount of [0, 0.25, 0.5, 0.75, 1]) {
+    for (const amount of Array.from({ length: 51 }, (_, step) => step / 50)) {
       const inOklab = fromOklabTriple(interpolate(oklab(start), oklab(end), amount))
 
       lowest = Math.min(lowest, ratioOf(inOklab, text), ratioOf(interpolate(start, end, amount), text))
@@ -370,7 +370,11 @@ const gradientExtremes: LumenPaletteSeeds[] = [
   { brand: '#facc15', brandGradient: { to: '#1e3a8a' } },
   { brand: '#1e3a8a', brandGradient: { to: '#facc15' } },
   { brand: '#ff0000', brandGradient: { to: '#00ff00', via: '#0000ff', angle: 0 } },
-  { brand: '0 0% 50%', neutralTint: 1, brandGradient: { to: '180 100% 50%', angle: 360 } }
+  { brand: '0 0% 50%', neutralTint: 1, brandGradient: { to: '180 100% 50%', angle: 360 } },
+  // Saturated green-to-magenta pairs dip between the generator's former quarter samples.
+  { brand: '#0cac25', brandGradient: { to: '#ec2cdb' } },
+  { brand: '#0de579', brandGradient: { to: '#6ed3c1', via: '#e65318' } },
+  { brand: '#0cac25', contrast: 'AAA', brandGradient: { to: '#ec2cdb' } }
 ]
 
 describe('brand gradients', () => {

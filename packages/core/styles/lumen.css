@@ -20907,7 +20907,8 @@
       box-shadow: none;
     }
     .ui-switch:checked {
-      border-color: hsl(var(--brand-solid));
+      /* The fill paints under the border, so a palette gradient reaches the edge without a solid ring. */
+      border-color: transparent;
     }
     .ui-switch:checked::before {
       background: hsl(var(--on-brand));

@@ -200,6 +200,16 @@ test('aura layers its gradient over the solid brand and falls back to solid for 
   })
   await expect(button).toHaveCSS('background-image', /^linear-gradient\(/u)
 
+  // A nested color scope that isn't a preset brings its own label color, so it drops the gradient.
+  await form.evaluate(element => {
+    element.setAttribute('data-theme', 'lumen-light')
+  })
+  await expect(button).toHaveCSS('background-image', 'none')
+  await form.evaluate(element => {
+    element.removeAttribute('data-theme')
+  })
+  await expect(button).toHaveCSS('background-image', /^linear-gradient\(/u)
+
   // High contrast and forced colors replace every gradient with the solid fill.
   await page.emulateMedia({ contrast: 'more' })
   await expect(button).toHaveCSS('background-image', 'none')
