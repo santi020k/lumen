@@ -366,7 +366,8 @@ describe('@santi020k/lumen-react components', () => {
     expect(renderToStaticMarkup(createElement(Avatar, { alt: 'Ada Lovelace', fallback: 'AL' }))).toBe(
       '<span aria-label="Ada Lovelace" class="ui-avatar" role="img"><span>AL</span></span>'
     )
-    expect(renderToStaticMarkup(createElement(Avatar, { alt: 'Ada', src: 'a.png' }))).toBe(
+    // React's server renderer puts a `<link rel="preload">` hint ahead of an eager image.
+    expect(renderToStaticMarkup(createElement(Avatar, { alt: 'Ada', src: 'a.png' }))).toContain(
       '<span class="ui-avatar"><img alt="Ada" src="a.png"/></span>'
     )
     expect(renderToStaticMarkup(createElement(Avatar, { fallback: 'AL' }))).toBe(
