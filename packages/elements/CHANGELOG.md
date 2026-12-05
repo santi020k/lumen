@@ -31,6 +31,18 @@
 
 ### Minor Changes
 
+- `lumen-site-header` adds `collapse="sheet"` and `close-label`.
+
+- Add `lumen-search-dialog`, with a typed `search` property, `*-label` attributes and
+  `shortcut="false"`, and `lumen-search-dialog-trigger`. Both are also exported from
+  `@santi020k/lumen-elements/components/search-dialog`.
+
+- Add `lumen-dialog-form`. Dialog elements honor its dismissal lock, and `defineLumenDialogParts`
+  registers it.
+
+- Add `lumen-inline-edit` (`LumenInlineEditElement`) with `value`, `open()`, `cancel()` and
+  `ui:inline-edit-change`.
+
 - Localize Kanban requested, completed and failed announcements with shared locale defaults and
   safe message templates. Astro and Elements accept explicit application-owned move results; React
   useKanban exposes announcement state, live-region props and a result-reporting method. Accepted

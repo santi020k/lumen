@@ -40,6 +40,19 @@
 
 ### Minor Changes
 
+- `SiteHeader` adds `collapse="sheet"` and `closeLabel`. The sheet opens through the Popover API
+  before hydration.
+
+- Add `SearchDialog`, with a `search` provider prop, and `SearchDialogTrigger`, also exported from
+  `@santi020k/lumen-react/components/search-dialog`.
+
+- Add `DialogForm` with `submit`, `failureMessage`, `onSuccess` and a `({ errors, pending })` render
+  child. `Dialog`, `AlertDialog` and `DialogClose` refuse dismissal while it is pending, with no
+  `dismissOn*` props to wire.
+
+- Add `InlineEdit`, controlled or uncontrolled, with
+  `onValueChange(value, { name, previousValue, preventDefault })`.
+
 - `Grid` and `Stack` rendered with `as="ul"` or `as="ol"` drop the browser bullets, indent and
   margins. Add `role="list"` so Safari keeps announcing the list.
 

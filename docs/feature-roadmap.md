@@ -294,6 +294,24 @@ component.
   expandable records, and the form, captcha, changelog, and notification recipes now cover the
   original list. Native Timer, segmented Gauge, and detailed Kanban movement now have shared
   implementations; see [platform gap reductions](releases/v6.0.0.md#platform-gap-reductions).
+- **P2: Check adoption of the components promoted from recipes.** On 2026-12-04 a survey of the
+  local santi020k consumer projects found five that hand-build a site header with a modal mobile
+  menu, which `SiteHeader collapse="sheet"` now covers. `SearchDialog` (no consumer outside Lumen's
+  docs), `DialogForm` (one) and `InlineEdit` (none) were promoted on a maintainer
+  decision before reaching the three-consumer bar in the
+  [recipe-or-component rule](../CONTRIBUTING.md#recipe-or-component). Move those consumers to the
+  components and recount before 6.1.
+- **P3: Native mappings for the promoted components.** `SearchDialog`, `DialogForm` and `InlineEdit`
+  ship on the web adapters and Dioxus only. DialogForm maps to SwiftUI
+  `.interactiveDismissDisabled(pending)` with `@FocusState`, Compose
+  `DialogProperties(dismissOnBackPress = !pending, dismissOnClickOutside = !pending)`, and a React
+  Native modal that ignores `onRequestClose` while pending. SearchDialog would add provider-backed
+  results with cancellation and retry beside `LumenCommand`, through `.searchable` and the Material 3
+  `SearchBar`. InlineEdit is a text field with a read and edit state. `SiteHeader` stays web-only.
+- **P3: Move the docs site search to SearchDialog.** `GlobalDocsSearch` and `DocsSearch` still
+  build their own ⌘K search. SearchDialog first needs a listbox mode with `aria-activedescendant`,
+  an inline mode, grouped `/` quick commands, a minimum query length hint, a per-result meta line, a
+  clear button, an icon-only trigger, `{query}` in the empty and failure copy, and ⌘K to close.
 
 Web multi-sort parity, localized Kanban feedback, and installable changelog and notification
 recipes are covered by the [v6 web interaction additions](releases/v6.0.0.md#web-sorting-feedback-and-recipe-starters).

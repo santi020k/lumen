@@ -36,6 +36,22 @@
 
 ### Minor Changes
 
+- Add the core contracts for four components promoted from recipes:
+  - `LumenSiteHeaderCollapse` and `resolveLumenSiteHeaderCollapse`. `createLumenSiteHeaderController`
+    binds a `data-collapse="sheet"` header to its native popover: it syncs the open state, moves
+    focus to the close button and back to the toggle, and closes the sheet after a link is followed,
+    when focus leaves it, or when the header widens.
+  - `createLumenSearchDialogController`, `bindLumenSearchDialog`, the `ui:search-dialog-request`
+    event and the `LumenSearchProvider` and `LumenSearchResult` types for modal site search:
+    abortable requests, deduplicated http(s) result links, a live status with retry, and a Ctrl+K or
+    ⌘K shortcut.
+  - `createLumenDialogFormController`, the `ui:dialog-form-submit` event with `waitUntil`, and the
+    `data-dismiss-locked` lock (`isLumenDialogDismissLocked`, `setLumenDialogDismissLock`) that keeps a
+    dialog open while its form submits. `readLumenFormValidationErrors` and
+    `resolveLumenFormErrorFocusTarget` collect client errors and choose the control to focus.
+  - `createLumenInlineEditController`, its label helpers, and the cancelable `ui:inline-edit-change`
+    event, whose detail can `revert()` a saved value.
+
 - The `.ui-grid` and `.ui-stack` styles reset `ul` and `ol` hosts: no bullets, indent or margins.
   Keep `role="list"` on the list so Safari still announces it.
 

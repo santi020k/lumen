@@ -67,6 +67,17 @@
 
 ### Minor Changes
 
+- Promote four recipes to components and rebuild the recipes on them. The umbrella ships their
+  styles and registry entries.
+  - `responsive-navigation` now renders `SiteHeader collapse="sheet"`. Copies of the recipe change:
+    `presentation` becomes `collapse` (`dialog` is `sheet`, `disclosure` is `panel`), the default is
+    `sheet`, and the recipe's custom element is gone.
+  - `site-search-dialog` builds on `SearchDialog` and `SearchDialogTrigger` in Astro, React and
+    Elements. `setSiteSearchProvider` and `SiteSearchDialog` keep their signatures.
+  - `form-dialog` builds on `DialogForm`.
+  - `editable-ticket` builds on two `InlineEdit` fields and keeps its undo and mirrored listing. It
+    now depends on `@santi020k/lumen-core`.
+
 - Add the `hosted-payment-fields` recipe. `lumen add hosted-payment-fields` installs a dependency-free
   helper for every target that resolves the active Lumen theme into opaque colors, the `--ui-font`
   stack and the input radius, maps them to Stripe's Appearance API, and reports theme changes so
