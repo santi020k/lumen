@@ -214,6 +214,11 @@ describe('SiteHeader', () => {
 describe('SiteHeader collapse="sheet"', () => {
   // jsdom has no Popover API: this fake tracks open popovers and fires `toggle` like a browser.
   const openPopovers = new WeakSet<Element>()
+  // jsdom never matches :popover-open, so its UA rule `[popover]:not(:popover-open)` hides the panel
+  // and focus() skips everything inside it. The fake marks open popovers so this rule shows them.
+  const popoverStyle = document.createElement('style')
+
+  popoverStyle.textContent = '[popover][data-test-popover-open] { display: block; }'
 
   const parse = (markup: string): DocumentFragment => {
     const template = document.createElement('template')
@@ -241,6 +246,8 @@ describe('SiteHeader collapse="sheet"', () => {
   }
 
   beforeEach(() => {
+    document.head.append(popoverStyle)
+
     Object.defineProperty(HTMLElement.prototype, 'matches', {
       configurable: true,
       value: function matches(this: Element, selector: string): boolean {
@@ -257,6 +264,8 @@ describe('SiteHeader collapse="sheet"', () => {
 
         openPopovers.add(this)
 
+        this.setAttribute('data-test-popover-open', '')
+
         this.dispatchEvent(new Event('toggle'))
       }
     })
@@ -266,12 +275,16 @@ describe('SiteHeader collapse="sheet"', () => {
       value: function hidePopover(this: HTMLElement): void {
         if (!openPopovers.delete(this)) return
 
+        this.removeAttribute('data-test-popover-open')
+
         this.dispatchEvent(new Event('toggle'))
       }
     })
   })
 
   afterEach(() => {
+    popoverStyle.remove()
+
     Reflect.deleteProperty(HTMLElement.prototype, 'matches')
 
     Reflect.deleteProperty(HTMLElement.prototype, 'showPopover')

@@ -5,6 +5,7 @@ import { afterEach, expect, type Mock, test, vi } from 'vitest'
 
 import { LumenRating, type LumenRatingProps } from './rating-components.js'
 import { resolveLumenRating } from './rating-recipes.js'
+import { createLumenTheme } from './theme.js'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 const nativePlatform = vi.hoisted(() => ({ OS: 'web' }))
@@ -27,9 +28,13 @@ vi.mock('./primitives.js', () => ({
 vi.mock('./rating-star.js', () => ({
   LumenSolidStarGraphic: (props: Record<string, unknown>): ReactElement => createElement('Star', props)
 }))
-vi.mock('./theme-context.js', () => ({
-  useLumenTheme: () => ({ colors: { line: '#ddd', warning: '#f90' } })
-}))
+vi.mock('./theme-context.js', async () => {
+  const { createLumenTheme: create } = await import('./theme.js')
+  const theme = create('light')
+
+  return { useLumenTheme: () => theme }
+})
+const theme = createLumenTheme('light')
 const roots: Root[] = []
 afterEach(() => {
   act(() => {
@@ -104,7 +109,10 @@ test('stars up to the score are solid warning stars and the rest use the line co
   const root = render({ label: 'Score', value: 2, onValueChange: vi.fn() })
   const stars = root.container.queryAll(instance => instance.type === 'Star')
 
-  expect(stars.map(star => read(star, 'color'))).toEqual(['#f90', '#f90', '#ddd', '#ddd', '#ddd'])
+  const { line, warning } = theme.colors
+
+  expect(warning).not.toBe(line)
+  expect(stars.map(star => read(star, 'color'))).toEqual([warning, warning, line, line, line])
   expect(stars.every(star => read(star, 'size') === 24)).toBe(true)
   const group = root.container.queryAll(instance => read(instance, 'accessibilityRole') === 'radiogroup')[0]
   if (!group) throw new Error('Missing rating group')
@@ -114,6 +122,17 @@ test('stars up to the score are solid warning stars and the rest use the line co
     root.render(<LumenRating label="Score" value={2} onValueChange={vi.fn()} disabled />)
   })
   for (const choice of choices(root)) expect(read(choice, 'style')).toMatchObject({ opacity: 0.55 })
+})
+test('the label uses the label text style and sits an extra-small gap above the stars; host styles still apply', () => {
+  const root = render({ label: 'Score', value: 0, onValueChange: vi.fn(), style: { marginTop: 8 } })
+  const label = root.container.queryAll(
+    instance => instance.type === 'Text' && read(instance, 'children') === 'Score'
+  )[0]
+  if (!label) throw new Error('Missing rating label')
+  expect(read(label, 'variant')).toBe('label')
+  const frame = label.parent
+  if (!frame) throw new Error('Missing rating frame')
+  expect(read(frame, 'style')).toEqual([{ gap: theme.spacing.xs }, { marginTop: 8 }])
 })
 test('invalid inputs and extreme maxima bound choices and preserve zero selection', () => {
   const input = { label: 'Score', onValueChange: vi.fn(), value: Number.NaN, max: 0 }

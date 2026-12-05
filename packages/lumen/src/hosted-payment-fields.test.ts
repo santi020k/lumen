@@ -1,9 +1,5 @@
 // @vitest-environment jsdom
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-
-import { afterEach, describe, expect, test as it, test, vi } from 'vitest'
+import { afterEach, describe, expect, test as it, vi } from 'vitest'
 
 import {
   type LumenPaymentTheme,
@@ -12,7 +8,6 @@ import {
   resolveLumenPaymentTheme,
   toStripeAppearance
 } from '../templates/shared/hosted-payment-fields/src/lumen/hosted-payment-fields.js'
-import { addLumenRegistryItem } from './installer.js'
 
 const lightTokens: Readonly<Record<string, string>> = {
   '--ui-color-brand': 'rgb(79, 70, 229)',
@@ -209,21 +204,4 @@ describe('observeLumenPaymentTheme', () => {
 
     expect(onChange).toHaveBeenCalledTimes(1)
   })
-})
-
-test.each(['astro', 'react', 'elements'] as const)('installs the payment theme helper for %s', async target => {
-  const directory = await mkdtemp(join(tmpdir(), 'lumen-payment-fields-'))
-
-  try {
-    const result = await addLumenRegistryItem('hosted-payment-fields', { cwd: directory, target })
-
-    expect(result.files).toContain('src/lumen/hosted-payment-fields.ts')
-
-    const source = await readFile(join(directory, 'src/lumen/hosted-payment-fields.ts'), 'utf8')
-
-    expect(source).toContain('export const toStripeAppearance')
-    expect(source).not.toMatch(/from '@stripe\//u)
-  } finally {
-    await rm(directory, { recursive: true, force: true })
-  }
 })

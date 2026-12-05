@@ -16,7 +16,9 @@ vi.mock('react-native', () => ({
   Pressable: (props: Record<string, unknown>): ReactElement => createElement('Pressable', props),
   ScrollView: (props: Record<string, unknown>): ReactElement => createElement('ScrollView', props)
 }))
+// The chevron separators draw paths; the "…" overflow item draws the Lucide ellipsis circles.
 vi.mock('react-native-svg', () => ({
+  Circle: (props: Record<string, unknown>): ReactElement => createElement('Circle', props),
   Path: (props: Record<string, unknown>): ReactElement => createElement('Path', props),
   Svg: (props: Record<string, unknown>): ReactElement => createElement('Svg', props)
 }))
@@ -190,6 +192,8 @@ test('narrow trails collapse middle ancestors into a named overflow item that re
   // A compact 24pt box whose hit slop restores the 44pt touch width.
   expect(read(overflow, 'style')).toMatchObject({ minHeight: 44, paddingHorizontal: 4 })
   expect(read(overflow, 'hitSlop')).toEqual({ left: 10, right: 10 })
+  // The item draws the three-dot ellipsis glyph rather than a text "…".
+  expect(overflow.queryAll(node => node.type === 'Circle')).toHaveLength(3)
   fire(overflow, 'onPress')
   expect(buttonLabels(root)).toEqual(['Home', 'Library', 'Archive'])
   const library = root.container.queryAll(

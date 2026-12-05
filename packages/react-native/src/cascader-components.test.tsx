@@ -7,7 +7,20 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { LumenCascader, type LumenCascaderProps } from './cascader-components.js'
 import { createLumenTheme } from './theme.js'
 
+interface TimingConfig {
+  duration: number
+  toValue: number
+  useNativeDriver: boolean
+}
+
 const layout = vi.hoisted(() => ({ rtl: false }))
+// The trigger chevron turns through `Animated`; reduced motion, the default here, snaps it into place.
+const motion = vi.hoisted(() => {
+  const timings: TimingConfig[] = []
+  const values: { value: number }[] = []
+
+  return { reduced: true, timings, values }
+})
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 vi.mock('react-native', () => {
@@ -16,7 +29,44 @@ vi.mock('react-native', () => {
     (props: Record<string, unknown>): ReactElement =>
       createElement(name, props)
 
+  class Value {
+    value: number
+
+    constructor(initial: number) {
+      this.value = initial
+
+      motion.values.push(this)
+    }
+
+    setValue(next: number): void {
+      this.value = next
+    }
+
+    interpolate(config: { outputRange: readonly string[] }): { outputRange: readonly string[] } {
+      return { outputRange: config.outputRange }
+    }
+  }
+
   return {
+    AccessibilityInfo: {
+      addEventListener: () => ({ remove: () => undefined }),
+      isReduceMotionEnabled: () => Promise.resolve(motion.reduced)
+    },
+    Animated: {
+      timing: (value: Value, config: TimingConfig) => {
+        motion.timings.push(config)
+
+        return {
+          start: () => {
+            value.setValue(config.toValue)
+          },
+          stop: () => undefined
+        }
+      },
+      Value,
+      View: host('AnimatedView')
+    },
+    Easing: { bezier: () => (progress: number) => progress },
     FlatList: host('FlatList'),
     I18nManager: {
       get isRTL() {
@@ -57,7 +107,7 @@ vi.mock('./theme-context.js', async () => {
 const theme = createLumenTheme('light')
 const roots: Root[] = []
 // Lucide paths for the trigger, branch and back glyphs.
-const chevronsUpDownPath = 'm7 15 5 5 5-5'
+const chevronDownPath = 'm6 9 6 6 6-6'
 const chevronRightPath = 'm9 18 6-6-6-6'
 const chevronLeftPath = 'm15 18-6-6 6-6'
 
@@ -67,6 +117,9 @@ afterEach(() => {
   })
   roots.length = 0
   layout.rtl = false
+  motion.reduced = true
+  motion.timings.length = 0
+  motion.values.length = 0
 })
 const render = (element: ReactElement): Root => {
   const root = createRoot()
@@ -231,6 +284,8 @@ test('a field-styled trigger toggles the framed drill-down panel and announces t
   const root = render(<LumenCascader label="Place" nodes={nodes} selectedPath={[]} onSelectionChange={vi.fn()} />)
   const closed = button(root, 'Place: Select…')
 
+  // The visible field label uses the label text style above the trigger.
+  expect(read(textNode(root, 'Place'), 'variant')).toBe('label')
   expect(read(closed, 'accessibilityRole')).toBe('button')
   expect(read(closed, 'accessibilityState')).toEqual({ disabled: false, expanded: false })
   expect(style(closed)).toMatchObject({
@@ -241,13 +296,20 @@ test('a field-styled trigger toggles the framed drill-down panel and announces t
   })
   expect(read(firstText(closed), 'accessibilityLiveRegion')).toBe('polite')
   expect(style(firstText(closed)).color).toBe(theme.colors.inkMuted)
-  expect(paths(closed, chevronsUpDownPath)).toHaveLength(1)
+  // A chevron-down, like the web cascader and the tree select, rests at 0° while closed.
+  expect(paths(closed, chevronDownPath)).toHaveLength(1)
+  expect(all(closed, 'AnimatedView')).toHaveLength(1)
+  expect(motion.values.map(entry => entry.value)).toEqual([0])
 
   press(closed)
   const open = button(root, 'Place: Select…')
 
   expect(read(open, 'accessibilityState')).toEqual({ disabled: false, expanded: true })
   expect(style(open).borderColor).toBe(theme.colors.brand)
+  // It turns up while open; reduced motion snaps it instead of animating.
+  expect(paths(open, chevronDownPath)).toHaveLength(1)
+  expect(motion.values.map(entry => entry.value)).toEqual([180])
+  expect(motion.timings).toEqual([])
 
   expect(style(panelOf(root))).toMatchObject({
     backgroundColor: theme.colors.surface,

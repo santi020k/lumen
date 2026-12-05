@@ -491,10 +491,13 @@ describe('createLumenSearchDialogController', () => {
 
     field().focus()
     expect(press(field(), 'Escape').defaultPrevented).toBe(true)
+    expect(dialog().open).toBe(false)
 
+    // The controller sees the close in a mutation observer callback, then waits one more task so
+    // other close handlers can take focus first; only then does it return focus to the trigger.
+    await flush()
     await flush()
 
-    expect(dialog().open).toBe(false)
     expect(document.activeElement).toBe(trigger())
   })
 
