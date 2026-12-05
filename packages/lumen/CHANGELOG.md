@@ -956,6 +956,11 @@
 
 ### Patch Changes
 
+- Keep the `Sidebar` current-page badge readable in every theme. It put `on-brand` text on a `brand`
+  fill, but `on-brand` is made for `brand-solid`, so the count fell below 4.5:1 in Classic dark
+  (1.59:1) and in generated dark themes (3.38:1 at the default hue). The badge text now uses
+  `canvas`, which every theme keeps readable against `brand`.
+
 - Let long `PageHeader` and `SectionHeader` action labels wrap. Header action buttons kept
   `white-space: nowrap`, so at 320px with enlarged text a long label pushed the page 136px wider than
   the viewport. They now wrap like buttons in a wrapping `Stack` or a card footer.

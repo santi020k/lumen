@@ -866,7 +866,9 @@
   most hues. `brand` keeps its hue and saturation and moves its lightness only as far as an
   unrounded 4.5:1 needs: lighter for 121 dark hues (up to 72% from 60%, `264 88% 70%` at hue 264)
   and darker for 300 light hues (down to 24% from 53%). Every web `ThemeBuilder` and
-  `lumen create web` pick this up; the other tokens don't change.
+  `lumen create web` pick this up; the other tokens don't change. `on-brand` still pairs with
+  `brand-solid`, so white `on-brand` text no longer reads on a dark `brand` fill: the `Sidebar`
+  current-page badge now uses `canvas` text on its `brand` fill instead.
 
 - Keep a pressed chart datum under the pointer. A pointer press on an interactive chart scrolled the
   pressed point to the center of a horizontally scrolling plot, so on narrow screens the release
@@ -895,7 +897,8 @@
   shared foundation into their components' stylesheets. `Input`, `Textarea`, `Select`, `InputOTP` and
   `PromptComposer` each have their own stylesheet part, so a page with one field or a `Form`
   no longer loads the other fields' or the composer's styles. Selectors keep their specificity, so
-  rendering doesn't change.
+  rendering doesn't change. If your own CSS uses one of these keyframe names with only
+  `styles/foundation.css` loaded, also import the component stylesheet that now owns it.
 
 - Size `Anchor` index numbers and descriptions at 0.75rem, one step below their links, and round the
   `WorldMap` hover label with the theme's `--ui-radius`. Both rules read tokens that Lumen never

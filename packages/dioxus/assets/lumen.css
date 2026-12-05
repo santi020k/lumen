@@ -9669,8 +9669,9 @@ lumen-sidebar-trigger {
 
 .ui-sidebar-item:where(a)[aria-current="page"] :where(.ui-sidebar-item__badge, [data-slot="sidebar-item-badge"]),
   .ui-sidebar-item > [data-slot="sidebar-item-link"][aria-current="page"] :where([data-slot="sidebar-item-badge"]) {
+    /* on-brand pairs with brand-solid. Every theme keeps brand readable on canvas, so canvas reads on a brand fill. */
     background: hsl(var(--brand));
-    color: hsl(var(--on-brand));
+    color: hsl(var(--canvas));
   }
 
 .ui-sidebar-item:where(a)[aria-disabled="true"],
