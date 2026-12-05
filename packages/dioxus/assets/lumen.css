@@ -8871,6 +8871,31 @@ lumen-search-dialog-trigger {
       font-weight: 600;
     }
 
+    /* Table copies each column header into its body cells' data-label, shown here like a hand-written
+       label. The cell and column header roles already pair the value with its column, so the label is
+       generated content with empty alternative text and screen readers don't hear the name twice.
+       data-label="" turns a cell's label off. */
+    .ui-table-wrap--records tbody td:where([data-label]:not([data-label=""], .ui-table__cell--actions))::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 0.25rem;
+      color: hsl(var(--ink-soft));
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    /* Without alternative text for generated content, the label still shows and is read with the value. */
+    @supports (content: "" / "") {
+      .ui-table-wrap--records tbody td:where([data-label]:not([data-label=""], .ui-table__cell--actions))::before {
+        content: attr(data-label) / "";
+      }
+    }
+
+    /* A hand-written label wins over data-label. */
+    .ui-table-wrap--records tbody td:where([data-label]):has(> .ui-table__label)::before {
+      content: none;
+    }
+
     .ui-table-wrap--records .ui-table__cell--wide {
       flex-basis: 100%;
     }

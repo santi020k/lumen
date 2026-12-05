@@ -317,6 +317,17 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
       }))
   },
   {
+    name: 'record-table',
+    selector: '[data-ui-record-table]',
+    load: () =>
+      import('./features/record-table.js').then(m => ({
+        init: scope => {
+          m.initRecordTables(scope)
+        },
+        cleanup: m.cleanupRecordTables
+      }))
+  },
+  {
     name: 'calendar',
     selector: '[data-ui-calendar]',
     load: () =>

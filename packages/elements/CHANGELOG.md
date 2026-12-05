@@ -31,6 +31,14 @@
 
 ### Minor Changes
 
+- `Table layout="records"` now restores the semantics its stacked display drops. It adds
+  `table`, `rowgroup`, `row`, `columnheader`, `rowheader` and `cell` roles where none is written and
+  copies each column header into its body cells' `data-label`, which the records CSS shows as the
+  cell label with empty alternative text. Labels follow colspan and rowspan and stay current as rows
+  change. Hand-written roles, `data-label` values and `ui-table__label` children are kept, and
+  `data-label=""` hides a cell's label. `<lumen-table layout="records">` binds it on connect and when
+  `layout` changes.
+
 - Add `ui-table__cell--actions` for a table row's action buttons or menu trigger. The column hugs its
   content at the row end; in `layout="records"` the cell moves to the end of the record's first line
   and hides its label.

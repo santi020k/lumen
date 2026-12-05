@@ -28,6 +28,19 @@ const mockHosted = (overrides = {}) => {
     widgetkit: 'LumenWidgetUI'
   }
 
+  const toTool = name =>
+    name === 'lumen_validate'
+      ? {
+          inputSchema: {
+            properties: Object.fromEntries(
+              (overrides.validateProperties ?? ['code', 'framework']).map(key => [key, {}])
+            ),
+            type: 'object'
+          },
+          name
+        }
+      : { name }
+
   const request = async (url, options) => {
     if (!options?.body) return Response.json({ status: overrides.health ?? 'ok' })
 
@@ -55,8 +68,9 @@ const mockHosted = (overrides = {}) => {
             'lumen_list_components',
             'lumen_search',
             'lumen_search_icons',
-            'lumen_validate'
-          ].map(name => ({ name }))
+            'lumen_validate',
+            ...(overrides.scopedProjectTool ? ['lumen_get_project'] : [])
+          ].map(toTool)
         }
       })
 
@@ -82,10 +96,11 @@ const mockHosted = (overrides = {}) => {
             'lumen_get_tokens',
             'lumen_search_icons',
             'lumen_validate',
-            'lumen_get_rules'
+            'lumen_get_rules',
+            ...(overrides.extraTool ? [overrides.extraTool] : [])
           ]
             .filter(name => name !== overrides.missingTool)
-            .map(name => ({ name }))
+            .map(toTool)
         }
       })
 
@@ -300,6 +315,16 @@ test('requires ?target= to scope the hosted tools and reject unknown targets', a
   for (const [overrides, diagnostic] of [
     [{ ignoresTarget: true }, /\?target=react still registers lumen_get_native_component/u],
     [{ acceptsUnknownTarget: true }, /accepted an unknown target/u]
+  ]) {
+    await assert.rejects(verifyHostedMcp(snapshot, mockHosted(overrides).request), diagnostic)
+  }
+})
+
+test('rejects a hosted server that reads its own filesystem through the project tools', async () => {
+  for (const [overrides, diagnostic] of [
+    [{ extraTool: 'lumen_get_project' }, /Hosted catalog registers lumen_get_project/u],
+    [{ scopedProjectTool: true }, /Hosted \?target=react registers lumen_get_project/u],
+    [{ validateProperties: ['code', 'framework', 'projectPath'] }, /Hosted catalog lumen_validate accepts projectPath/u]
   ]) {
     await assert.rejects(verifyHostedMcp(snapshot, mockHosted(overrides).request), diagnostic)
   }

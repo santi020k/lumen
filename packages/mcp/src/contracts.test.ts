@@ -2,13 +2,14 @@ import { describe, expect, test as it } from 'vitest'
 
 import {
   componentOutputSchema,
+  componentsOutputSchema,
   dioxusComponentOutputSchema,
   nativeComponentOutputSchema,
   recipeOutputSchema,
   webComponentOutputSchema
 } from './contracts.js'
 import { loadLumenData } from './data.js'
-import { getComponent, getNativeComponent, getRecipe } from './tools.js'
+import { getComponent, getComponents, getNativeComponent, getRecipe } from './tools.js'
 
 describe('structured usage contracts', () => {
   const data = loadLumenData()
@@ -143,6 +144,58 @@ describe('structured usage contracts', () => {
     expect(
       nativeComponentOutputSchema.safeParse(withExamples([{ code: 'x', id: 'basic', label: 'Basic', extra: true }]))
         .success
+    ).toBe(false)
+  })
+
+  it('accepts React types and related parts and rejects malformed ones', () => {
+    const result = getComponent({ framework: 'react', name: 'Dialog' }, data).data
+    const parsed = webComponentOutputSchema.parse(result)
+    const { component } = result
+
+    if (!parsed.found || !component) throw new Error('Missing Dialog fixture')
+
+    const { framework } = parsed.component
+
+    expect(framework.types?.DialogOptions).toMatch(/^interface DialogOptions /)
+    const title = framework.parts?.find(part => part.name === 'DialogTitle')
+
+    expect(typeof title?.description).toBe('string')
+    expect(title?.styleImport).toContain('dialog-title.css')
+
+    const withFramework = (value: Record<string, unknown>) => ({
+      ...result,
+      component: { ...component, framework: { ...component.framework, ...value } }
+    })
+
+    expect(webComponentOutputSchema.safeParse(withFramework({ types: { DialogOptions: 1 } })).success).toBe(false)
+    expect(webComponentOutputSchema.safeParse(withFramework({ types: ['DialogOptions'] })).success).toBe(false)
+    expect(
+      webComponentOutputSchema.safeParse(
+        withFramework({ parts: [{ name: 'DialogTitle', props: [], propsExtends: null, extra: true }] })
+      ).success
+    ).toBe(false)
+    expect(
+      webComponentOutputSchema.safeParse(
+        withFramework({ parts: [{ description: 2, name: 'DialogTitle', props: [], propsExtends: null }] })
+      ).success
+    ).toBe(false)
+  })
+
+  it('validates batch related parts and types and rejects malformed ones', () => {
+    const result = getComponents({ framework: 'react', names: ['AlertDialog', 'Stat'] }, data).data
+    const parsed = componentsOutputSchema.parse(result)
+
+    expect(parsed.parts?.map(part => part.name)).toContain('DialogClose')
+    expect(Object.keys(parsed.types ?? {})).toContain('lumenStatTones')
+    expect(componentsOutputSchema.safeParse({ ...result, types: { DialogOptions: null } }).success).toBe(false)
+    expect(componentsOutputSchema.safeParse({ ...result, parts: [{ name: 'DialogClose' }] }).success).toBe(false)
+    expect(
+      componentsOutputSchema.safeParse({
+        ...result,
+        parts: [
+          { name: 'DialogClose', props: [{ name: 'size', optional: 'yes', type: 'ButtonSize' }], propsExtends: null }
+        ]
+      }).success
     ).toBe(false)
   })
 

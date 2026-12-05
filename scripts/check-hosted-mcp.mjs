@@ -55,8 +55,23 @@ export const verifyHostedMcp = async (snapshot, request = fetch) => {
 
   assert.equal(initialization.serverInfo?.version, snapshot.meta.serverVersion, 'Hosted server version is stale')
 
+  // lumen_get_project and lumen_validate's projectPath read the server's own filesystem, so only the
+  // local stdio server may register them.
+  const assertNoProjectTools = (list, label) => {
+    assert.ok(!list.some(tool => tool.name === 'lumen_get_project'), `${label} registers lumen_get_project`)
+
+    const validate = list.find(tool => tool.name === 'lumen_validate')
+
+    assert.ok(
+      !Object.hasOwn(validate?.inputSchema?.properties ?? {}, 'projectPath'),
+      `${label} lumen_validate accepts projectPath`
+    )
+  }
+
   const tools = await rpc('tools/list', {})
   const names = tools.tools.map(tool => tool.name)
+
+  assertNoProjectTools(tools.tools, 'Hosted catalog')
 
   for (const name of [
     'lumen_list_components',
@@ -83,7 +98,10 @@ export const verifyHostedMcp = async (snapshot, request = fetch) => {
   }
 
   // ?target=react registers only the tools a React project uses; an unknown target is a client error.
-  const scopedNames = (await rpc('tools/list', {}, `${endpoint}?target=react`)).tools.map(tool => tool.name)
+  const scopedTools = (await rpc('tools/list', {}, `${endpoint}?target=react`)).tools
+  const scopedNames = scopedTools.map(tool => tool.name)
+
+  assertNoProjectTools(scopedTools, 'Hosted ?target=react')
 
   for (const name of ['lumen_get_components', 'lumen_validate', 'lumen_get_migration']) {
     assert.ok(scopedNames.includes(name), `Hosted ?target=react is missing ${name}`)

@@ -36,6 +36,11 @@
       "types": "./dist/tools.d.ts",
       "import": "./dist/tools.js"
     },
+    "./project": {
+      "types": "./dist/project.d.ts",
+      "import": "./dist/project.js",
+      "default": "./dist/project.js"
+    },
     "./package.json": "./package.json"
   },
   "main": "./dist/index.js",

@@ -40,6 +40,13 @@
 
 ### Minor Changes
 
+- `Table layout="records"` now restores the semantics its stacked display drops. It adds
+  `table`, `rowgroup`, `row`, `columnheader`, `rowheader` and `cell` roles where none is written and
+  copies each column header into its body cells' `data-label`, which the records CSS shows as the
+  cell label with empty alternative text. Labels follow colspan and rowspan and stay current as rows
+  change. Hand-written roles, `data-label` values and `ui-table__label` children are kept, and
+  `data-label=""` hides a cell's label. React binds it when the table mounts.
+
 - Add `ui-table__cell--actions` for a table row's action buttons or menu trigger. The column hugs its
   content at the row end; in `layout="records"` the cell moves to the end of the record's first line
   and hides its label.
@@ -735,6 +742,9 @@
   that doesn't rely on CSS-generated attribute text.
 
 ### Patch Changes
+
+- `Avatar` without `src` now names itself from a non-empty `alt` with `role="img"` and
+  `aria-label`, as the Astro component does.
 
 - `Avatar` no longer renders an empty fallback element when only `children` are given, so initials
   passed as children are centered instead of pushed below an empty grid row.

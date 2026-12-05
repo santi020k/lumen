@@ -27,16 +27,22 @@ const connectToWorker = async (url: string) => {
   try {
     await client.connect(transport)
 
+    const { tools } = await client.listTools()
+
     return {
       instructions: client.getInstructions() ?? '',
-      names: (await client.listTools()).tools.map(tool => tool.name).sort()
+      names: tools.map(tool => tool.name).sort(),
+      validateArguments: Object.keys(tools.find(tool => tool.name === 'lumen_validate')?.inputSchema.properties ?? {})
     }
   } finally {
     await client.close()
   }
 }
 
-/** The tool names a stdio server started with `--target <targets>` registers, for parity checks. */
+/**
+ * The tool names a server for `--target <targets>` registers without a local project, for parity
+ * checks. The stdio bin adds lumen_get_project on top; hosted servers never do.
+ */
 const stdioToolNames = async (targets: string) => {
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
   const client = new Client({ name: 'lumen-worker-parity-test', version: '1.0.0' })
@@ -286,6 +292,15 @@ describe('Cloudflare Worker tool scope', () => {
 
       expect(names).toEqual(unscoped.names)
       expect(instructions).not.toContain('scoped to')
+    }
+  })
+
+  it('never registers the local project tools, which would read the Worker filesystem', async () => {
+    for (const url of ['https://lumen.example/mcp', 'https://lumen.example/mcp?target=react']) {
+      const { names, validateArguments } = await connectToWorker(url)
+
+      expect(names).not.toContain('lumen_get_project')
+      expect(validateArguments).toEqual(['code', 'framework'])
     }
   })
 

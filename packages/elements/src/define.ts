@@ -456,6 +456,7 @@ import {
   scalarObservedAttributeNames,
   validityMessageAttributes
 } from './observed-attributes.js'
+import { LumenTableBehaviorElement } from './table-behavior.js'
 
 export { LumenDialogElement } from './editorial-behaviors.js'
 export { LumenElement } from './element-base.js'
@@ -13888,6 +13889,7 @@ const behaviorElementClasses: Partial<Record<LumenComponentName, typeof LumenEle
   Sparkline: LumenSparklineBehaviorElement,
   SpeedDial: LumenSpeedDialBehaviorElement,
   Switch: LumenScalarFormControlElement,
+  Table: LumenTableBehaviorElement,
   Tabs: LumenTabsBehaviorElement,
   Textarea: LumenTextareaFormControlElement,
   ThemeBuilder: LumenThemeBuilderBehaviorElement,

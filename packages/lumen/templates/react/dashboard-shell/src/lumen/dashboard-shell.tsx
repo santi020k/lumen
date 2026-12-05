@@ -107,7 +107,7 @@ export const DashboardShell = ({
               <SearchField aria-label="Search" className="lumen-dashboard-shell__search" placeholder="Search" />
               {/* Connect this button to your account menu. */}
               <Button
-                aria-label="Account"
+                aria-label={`${account.initials}, account`}
                 className="lumen-dashboard-shell__account-button"
                 size="icon"
                 variant="ghost"

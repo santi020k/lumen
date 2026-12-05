@@ -130,6 +130,9 @@ shares the Lumen major version; no earlier version was published to crates.io.
   its hue and saturation and moves its lightness until it reaches 4.5:1 on `canvas`, `surface`,
   `surface-muted` and `brand-soft`, so hue 264 in the dark scheme gives `264 88% 70%` instead of
   `264 88% 60%`.
+
+- `Avatar` without `src` names itself from a non-empty `alt` with `role="img"` and `aria-label`,
+  matching `lumen-react`.
 - `Avatar` renders no empty fallback element when only children are given, matching
   `lumen-react`, so initials passed as children are centered.
 - Stacked `layout="records"` table rows wrap their cells instead of using a fixed grid: a long value

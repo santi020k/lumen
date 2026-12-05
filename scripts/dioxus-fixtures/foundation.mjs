@@ -7,6 +7,7 @@ export default ({ h, L }) => ({
   'avatar-children': h(L.Avatar, null, 'SL'),
   'avatar-fallback': h(L.Avatar, { fallback: 'SL' }),
   'avatar-image': h(L.Avatar, { alt: 'Santiago', src: 'https://example.com/a.png' }),
+  'avatar-named-fallback': h(L.Avatar, { alt: 'Santiago Lopez', fallback: 'SL' }),
   'badge-default': h(L.Badge, null, 'New'),
   'badge-success-class': h(L.Badge, { className: 'extra', variant: 'success' }, 'Paid'),
   'button-default': h(L.Button, null, 'Save'),

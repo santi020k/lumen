@@ -42,7 +42,9 @@ report unavailable checks without treating source inspection as rendered verific
 
 When the surface is a new page or a sibling app, compare it with the existing pages: root
 appearance attributes (`data-theme`, `data-lumen-preset`, `data-lumen-palette`, `data-ui-density`),
-control heights, variants and tones used for the same meaning, and spacing. Report defaults that
+control heights, variants and tones used for the same meaning, and spacing. `lumen_get_project` (or
+`lumen context`) lists the existing app's attributes, runtime setters and variants, and
+`lumen_validate` with `projectPath` flags values it never uses as `new-variant`. Report defaults that
 exist only in runtime code, and `aria-label` values that don't start with the element's visible text.
 
 For visualization, check that the encoding answers the product question, the selected chart exists

@@ -30,6 +30,7 @@ import { parseSpacingTokens } from '../../../scripts/lib/spacing-tokens.mjs'
 import { readCrateVersion } from '../../../scripts/sync-dioxus-version.mjs'
 
 import { createCatalogHash } from './catalog-hash.mjs'
+import { buildReactTypeResolver } from './react-types.mjs'
 import { buildSetup, buildThemes } from './themes-setup-data.mjs'
 
 const scriptDir = dirname(fileURLToPath(import.meta.url))
@@ -655,7 +656,138 @@ const toReactExample = example =>
     .replaceAll(/style="([^"]*)"/g, (_, value) => reactStyleValue(value))
 
 // React passes named content as props, never as slot attributes; keep every override free of slot="…".
+// Dialog and AlertDialog run useDialog themselves, so their examples pass open and onOpenChange and
+// compose the Dialog parts; spreading useDialog props onto them would bypass DialogClose.
 const reactExampleOverrides = {
+  AlertDialog: `import { useState } from 'react'
+import { AlertDialog, Button, DialogBody, DialogClose, DialogFooter, DialogHeader, DialogTitle } from '@santi020k/lumen-react'
+
+export function DeleteProjectDialog() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <>
+      <Button variant="destructive" onClick={() => setOpen(true)}>Delete project</Button>
+      <AlertDialog open={open} onOpenChange={setOpen} aria-labelledby="delete-title" aria-describedby="delete-description">
+        <DialogHeader>
+          <DialogTitle id="delete-title">Delete this project?</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <p id="delete-description">This removes the project and its history for everyone.</p>
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose variant="outline">Cancel</DialogClose>
+          <Button variant="destructive" onClick={() => setOpen(false)}>Delete</Button>
+        </DialogFooter>
+      </AlertDialog>
+    </>
+  )
+}`,
+  Dialog: `import { useState } from 'react'
+import { Button, Dialog, DialogBody, DialogClose, DialogFooter, DialogHeader, DialogTitle, Field, Input, Label } from '@santi020k/lumen-react'
+
+export function EditProfileDialog() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Edit profile</Button>
+      <Dialog open={open} onOpenChange={setOpen} aria-labelledby="profile-title">
+        <DialogHeader>
+          <DialogTitle id="profile-title">Edit profile</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <Field>
+            <Label htmlFor="profile-name">Display name</Label>
+            <Input id="profile-name" name="displayName" />
+          </Field>
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose variant="outline">Cancel</DialogClose>
+          <Button onClick={() => setOpen(false)}>Save</Button>
+        </DialogFooter>
+      </Dialog>
+    </>
+  )
+}`,
+  DialogForm: `import { useState } from 'react'
+import { Button, Dialog, DialogBody, DialogClose, DialogFooter, DialogForm, DialogHeader, DialogTitle, Field, FieldError, Input, Label } from '@santi020k/lumen-react'
+
+// Resolve with field errors to keep the dialog open and show them; resolve with nothing to close it.
+async function renameProject(values: FormData) {
+  const response = await fetch('/api/project', { body: values, method: 'POST' })
+
+  return response.ok ? undefined : [{ controlId: 'project-name', message: 'That name is taken.', name: 'name' }]
+}
+
+export function RenameProjectDialog() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Rename project</Button>
+      <Dialog open={open} onOpenChange={setOpen} aria-labelledby="rename-title">
+        <DialogForm failureMessage="The project was not renamed. Try again." submit={renameProject}>
+          {({ errors, pending }) => {
+            const error = errors.fields.find(item => item.name === 'name')?.message
+
+            return (
+              <>
+                <DialogHeader>
+                  <DialogTitle id="rename-title">Rename project</DialogTitle>
+                </DialogHeader>
+                <DialogBody>
+                  <Field invalid={Boolean(error)}>
+                    <Label htmlFor="project-name">Project name</Label>
+                    <Input aria-describedby="project-name-error" aria-invalid={Boolean(error)} id="project-name" name="name" required />
+                    <FieldError id="project-name-error" message={error} />
+                  </Field>
+                </DialogBody>
+                <DialogFooter>
+                  <DialogClose variant="outline">Cancel</DialogClose>
+                  <Button type="submit" loading={pending}>Rename</Button>
+                </DialogFooter>
+              </>
+            )
+          }}
+        </DialogForm>
+      </Dialog>
+    </>
+  )
+}`,
+  // Drawer and Sheet render a plain <dialog>; useDialog supplies its open state and props.
+  Drawer: `import { Button, Drawer, useDialog } from '@santi020k/lumen-react'
+
+export function FiltersDrawer() {
+  const drawer = useDialog()
+
+  return (
+    <>
+      <Button {...drawer.triggerProps} variant="outline">Open filters</Button>
+      <Drawer {...drawer.dialogProps} aria-labelledby="filters-title">
+        <h2 id="filters-title">Filters</h2>
+        <p>Adjust the records shown in this view.</p>
+        <Button {...drawer.closeProps} variant="secondary">Close</Button>
+      </Drawer>
+    </>
+  )
+}`,
+  Sheet: `import { Button, Sheet, useDialog } from '@santi020k/lumen-react'
+
+export function ProjectDetailsSheet() {
+  const sheet = useDialog()
+
+  return (
+    <>
+      <Button {...sheet.triggerProps} variant="outline">Open details</Button>
+      <Sheet {...sheet.dialogProps} aria-labelledby="details-title">
+        <h2 id="details-title">Project details</h2>
+        <p>Review supporting information without leaving the page.</p>
+        <Button {...sheet.closeProps} variant="secondary">Close</Button>
+      </Sheet>
+    </>
+  )
+}`,
   AppHeader:
     '<AppHeader sticky leading={<SidebarTrigger target="app-nav" />} status={<Badge variant="success">Live</Badge>} actions={<Button>Invite</Button>}><h1>Billing</h1></AppHeader>',
   ContextNavigation:
@@ -747,12 +879,11 @@ export function SettingsTabs() {
   VirtualList: "<VirtualList style={{ height: '16rem' }}><div>Row 1</div><div>Row 2</div></VirtualList>"
 }
 
+// Dialog and AlertDialog call useDialog internally, so their React behavior is built in.
 const reactHookByComponent = {
-  AlertDialog: 'useDialog',
   Calendar: 'useCalendar',
   ContextMenu: 'useContextMenu',
   DateRangePicker: 'useDateRangePicker',
-  Dialog: 'useDialog',
   Drawer: 'useDialog',
   DropdownMenu: 'useDropdownMenu',
   Field: 'useFormValidation',
@@ -771,7 +902,68 @@ const reactHookByComponent = {
   Tooltip: 'useTooltip'
 }
 
+// Elements parts wrap native markup: an <img> or initials for Avatar, a heading inside a title part,
+// native buttons for Dialog closes, and native tab and menu markup where no part elements exist.
 const elementsExampleOverrides = {
+  Avatar:
+    '<lumen-avatar><img src="/icon.svg" alt="Lumen"></lumen-avatar><lumen-avatar role="img" aria-label="Ana Ruiz"><span aria-hidden="true">AR</span></lumen-avatar>',
+  Card: `<lumen-card>
+  <lumen-card-header>
+    <lumen-card-title><h2>Starter</h2></lumen-card-title>
+    <lumen-card-description>For personal projects.</lumen-card-description>
+  </lumen-card-header>
+  <lumen-card-content><p>Three projects and community support.</p></lumen-card-content>
+  <lumen-card-footer><lumen-button>Choose Starter</lumen-button></lumen-card-footer>
+</lumen-card>`,
+  Dialog: `<button type="button" data-ui-dialog-trigger="profile-dialog">Edit profile</button>
+<lumen-dialog id="profile-dialog" aria-labelledby="profile-title">
+  <lumen-dialog-header><lumen-dialog-title><h2 id="profile-title">Edit profile</h2></lumen-dialog-title></lumen-dialog-header>
+  <lumen-dialog-body><p>Update how your name appears to teammates.</p></lumen-dialog-body>
+  <lumen-dialog-footer><lumen-dialog-close><button type="button">Close</button></lumen-dialog-close></lumen-dialog-footer>
+</lumen-dialog>`,
+  // The host wraps one native form, which receives the Form classes and the dialog layout.
+  DialogForm: `<lumen-button data-ui-dialog-trigger="rename-dialog">Rename project</lumen-button>
+<lumen-dialog id="rename-dialog">
+  <dialog aria-labelledby="rename-title">
+    <lumen-dialog-form failure-message="The project was not renamed. Try again.">
+      <form data-ui-form id="rename-form" method="dialog">
+        <lumen-dialog-header><lumen-dialog-title><h2 id="rename-title">Rename project</h2></lumen-dialog-title></lumen-dialog-header>
+        <lumen-dialog-body>
+          <lumen-error-summary hidden aria-labelledby="rename-errors-heading"><h2 id="rename-errors-heading">Check these fields</h2><ul></ul></lumen-error-summary>
+          <lumen-field>
+            <lumen-label id="project-name-label">Project name</lumen-label>
+            <lumen-input aria-labelledby="project-name-label" data-error-required="Enter a project name." id="project-name" name="name" required></lumen-input>
+            <lumen-field-error hidden></lumen-field-error>
+          </lumen-field>
+        </lumen-dialog-body>
+        <lumen-dialog-footer>
+          <lumen-dialog-close><button type="button">Cancel</button></lumen-dialog-close>
+          <lumen-button type="submit">Rename</lumen-button>
+        </lumen-dialog-footer>
+      </form>
+    </lumen-dialog-form>
+  </dialog>
+</lumen-dialog>
+<script>
+  // Call waitUntil before the listener returns. Resolve with field errors to keep the dialog open.
+  document.getElementById('rename-form')?.addEventListener('ui:dialog-form-submit', event => {
+    event.detail.waitUntil(
+      fetch('/api/project', { body: event.detail.values, method: 'POST' }).then(response =>
+        response.ok ? undefined : [{ controlId: 'project-name', message: 'That name is taken.', name: 'name' }]
+      )
+    )
+  })
+</script>`,
+  DropdownMenu:
+    '<lumen-dropdown-menu><lumen-button data-ui-trigger>More</lumen-button><div role="menu"><button role="menuitem">Rename</button><button role="menuitem">Duplicate</button></div></lumen-dropdown-menu>',
+  Tabs: `<lumen-tabs>
+  <div role="tablist" aria-label="Example">
+    <button role="tab" aria-selected="true" aria-controls="preview-panel" id="preview-tab">Preview</button>
+    <button role="tab" aria-selected="false" aria-controls="code-panel" id="code-tab">Code</button>
+  </div>
+  <section role="tabpanel" id="preview-panel" aria-labelledby="preview-tab">Preview content</section>
+  <section role="tabpanel" id="code-panel" aria-labelledby="code-tab" hidden>Code content</section>
+</lumen-tabs>`,
   ButtonLink: '<lumen-button-link variant="primary"><a href="/docs">Read the docs</a></lumen-button-link>',
   AmountField:
     '<lumen-amount-field name="amount" locale="es-CO" default-value="1234.50" aria-label="Amount COP"></lumen-amount-field>',
@@ -982,28 +1174,6 @@ const elementsExampleOverrides = {
     <lumen-button size="sm">Try again</lumen-button>
   </div>
 </lumen-error-state>`,
-  // The host wraps one native form, which receives the Form classes and the dialog layout.
-  DialogForm: `<lumen-dialog id="rename-dialog">
-  <dialog aria-labelledby="rename-title">
-    <lumen-dialog-form failure-message="The project was not renamed. Try again.">
-      <form data-ui-form id="rename-form" method="dialog">
-        <lumen-dialog-header><lumen-dialog-title><h2 id="rename-title">Rename project</h2></lumen-dialog-title></lumen-dialog-header>
-        <lumen-dialog-body>
-          <lumen-error-summary hidden aria-labelledby="rename-errors-heading"><h2 id="rename-errors-heading">Check these fields</h2><ul></ul></lumen-error-summary>
-          <lumen-field>
-            <lumen-label id="project-name-label">Project name</lumen-label>
-            <lumen-input aria-labelledby="project-name-label" data-error-required="Enter a project name." id="project-name" name="name" required></lumen-input>
-            <lumen-field-error hidden></lumen-field-error>
-          </lumen-field>
-        </lumen-dialog-body>
-        <lumen-dialog-footer>
-          <lumen-dialog-close><button type="button">Cancel</button></lumen-dialog-close>
-          <lumen-button type="submit">Rename</lumen-button>
-        </lumen-dialog-footer>
-      </form>
-    </lumen-dialog-form>
-  </dialog>
-</lumen-dialog>`,
   InlineEdit:
     '<lumen-inline-edit label="Project name" name="projectName" value="Atlas" required maxlength="80"></lumen-inline-edit>',
   // An authored <a href> keeps the trigger a working link before upgrade and without JavaScript.
@@ -1038,36 +1208,7 @@ const reactExampleForComponent = (name, hook, fallback) => {
 
   if (override) return override
 
-  if (!hook) return toReactExample(fallback)
-
-  if (name === 'AlertDialog') {
-    return hook.code
-      .replaceAll('ConfirmDialog', 'DestructiveActionDialog')
-      .replaceAll('useDialog()', 'useDialog({ alert: true })')
-      .replaceAll('<Dialog ', '<AlertDialog ')
-      .replaceAll('</Dialog>', '</AlertDialog>')
-      .replaceAll('Button, Dialog, Card', 'AlertDialog, Button, Card')
-  }
-
-  if (name === 'Drawer' || name === 'Sheet') {
-    const example = hook.code
-      .replaceAll('ConfirmDialog', `${name}Example`)
-      .replaceAll('<Dialog ', `<${name} `)
-      .replaceAll('</Dialog>', `</${name}>`)
-      .replaceAll('Button, Dialog, Card', `Button, Card, ${name}`)
-
-    return name === 'Drawer'
-      ? example
-          .replaceAll('Open dialog', 'Open filters')
-          .replaceAll('Confirm action', 'Filters')
-          .replaceAll('Are you sure you want to continue?', 'Adjust the records shown in this view.')
-      : example
-          .replaceAll('Open dialog', 'Open details')
-          .replaceAll('Confirm action', 'Project details')
-          .replaceAll('Are you sure you want to continue?', 'Review supporting information without leaving the page.')
-  }
-
-  return hook.code
+  return hook ? hook.code : toReactExample(fallback)
 }
 
 const toElementsExample = (example, elementComponents) => {
@@ -1151,6 +1292,31 @@ const frameworkBehavior = ({ framework, hook, name, reactSource, runtimeBypass, 
 
 const withFallback = (values, fallback) => (values.length > 0 ? values : [fallback])
 
+const propTypeTexts = contract => [contract.propsExtends, ...contract.props.map(prop => prop.type)]
+
+// The texts whose Lumen types a React contract names, in priority order: its props, its parts' props,
+// and its hook rows. Each is read in the module that declares it, so private aliases keep their meaning.
+const reactTypeSeeds = (name, react, resolver) => {
+  const file = resolver.fileOf(name)
+  const props = propTypeTexts(react).map(text => ({ file, text }))
+
+  const parts = (react.parts ?? []).flatMap(part => {
+    const partFile = resolver.fileOf(part.name) ?? file
+
+    return propTypeTexts(part).map(text => ({ file: partFile, text }))
+  })
+
+  const { behavior } = react
+  const hookFile = behavior?.mode === 'hook' && behavior.hook ? resolver.fileOf(behavior.hook) : undefined
+
+  const hookRows =
+    behavior?.mode === 'hook'
+      ? [...(behavior.options ?? []), ...(behavior.controller ?? [])].map(row => ({ file: hookFile, text: row.type }))
+      : []
+
+  return [props, parts, hookRows]
+}
+
 const buildFrameworkDetails = ({
   astroSource,
   doc,
@@ -1192,9 +1358,14 @@ const buildFrameworkDetails = ({
   const reactImportsList = withFallback(reactExampleNames, name)
   const geometryImport = worldMapImport(name)
 
-  const reactImports = hook
+  // A complete module example declares its own imports, such as useState from react.
+  const reactExampleImports = exampleImportStatements(reactExample)
+
+  const derivedReactImports = hook
     ? hookImportStatements(reactExample, hook.name)
     : `import { ${reactImportsList.join(', ')} } from '@santi020k/lumen-react'`
+
+  const reactImports = reactExampleImports.length > 0 ? reactExampleImports.join('\n') : derivedReactImports
 
   return {
     astro: {
@@ -2153,6 +2324,10 @@ const main = async () => {
 
     if (reactParts) frameworkDetails.react = { ...frameworkDetails.react, parts: reactParts }
 
+    const reactTypes = ctx.reactTypes.resolve(...reactTypeSeeds(name, frameworkDetails.react, ctx.reactTypes))
+
+    if (Object.keys(reactTypes).length > 0) frameworkDetails.react = { ...frameworkDetails.react, types: reactTypes }
+
     return {
       apiReference: doc.apiReference,
       astroSource,
@@ -2188,6 +2363,7 @@ const main = async () => {
     astroFiles,
     files,
     names,
+    reactTypes: await buildReactTypeResolver(repoRoot),
     ...ctxData
   }
 
@@ -2407,7 +2583,7 @@ const main = async () => {
       packageVersions,
       registryName: registry.name ?? 'lumen',
       registryVersion: registry.version ?? 1,
-      schemaVersion: 10,
+      schemaVersion: 11,
       serverVersion: packageJson.version
     },
     migrationV5,

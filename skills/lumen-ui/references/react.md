@@ -31,8 +31,12 @@ enhancement runtime. Available hooks include behavior for dialogs, popovers, dro
 selects, tooltips, toasts, calendars, forms, data views, editors, schedules, resizable panes, and
 other behavior-heavy primitives. `CodeTabs` owns its React state, copy controls, persistence, and
 cross-instance synchronization. Inspect the current package exports before selecting a hook.
+`Dialog` and `AlertDialog` run their own dialog controller: give them `open` and `onOpenChange` (or
+`defaultOpen`), compose `DialogHeader`, `DialogTitle`, `DialogBody`, `DialogFooter`, and close with
+`DialogClose`. Spread `useDialog` props only onto plain surfaces such as `Drawer` and `Sheet`.
 
-To check one component's props, parts, or hooks, read its generated declaration file,
+MCP contracts include each component's parts and the Lumen types its props use. When a type is still
+missing, read the component's generated declaration file,
 `node_modules/@santi020k/lumen-react/dist/types/<component>.d.ts`, such as `dist/types/dialog.d.ts`,
 instead of the package README, `dist/components.d.ts`, or compiled source.
 Each is about 1 KB and starts with the import and stylesheet lines; `dist/types/index.json` maps every

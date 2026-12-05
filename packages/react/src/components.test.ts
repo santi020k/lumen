@@ -362,6 +362,18 @@ describe('@santi020k/lumen-react components', () => {
     )
   })
 
+  it('names an avatar without an image from alt, as Astro does', () => {
+    expect(renderToStaticMarkup(createElement(Avatar, { alt: 'Ada Lovelace', fallback: 'AL' }))).toBe(
+      '<span aria-label="Ada Lovelace" class="ui-avatar" role="img"><span>AL</span></span>'
+    )
+    expect(renderToStaticMarkup(createElement(Avatar, { alt: 'Ada', src: 'a.png' }))).toBe(
+      '<span class="ui-avatar"><img alt="Ada" src="a.png"/></span>'
+    )
+    expect(renderToStaticMarkup(createElement(Avatar, { fallback: 'AL' }))).toBe(
+      '<span class="ui-avatar"><span>AL</span></span>'
+    )
+  })
+
   it('always emits badge variant modifier', () => {
     expect(propsOf(Badge({}) as ReactElement).className).toBe('ui-badge ui-badge--default')
     expect(propsOf(Badge({ variant: 'secondary' }) as ReactElement).className).toBe('ui-badge ui-badge--secondary')

@@ -5173,7 +5173,7 @@ const apiReferenceByComponent = {
       'layout',
       '"scroll" | "records"',
       '"scroll"',
-      'Opt into labeled records below 48rem. The stacked display drops native table semantics, so set role="table", "rowgroup", "row", "columnheader" and "cell" explicitly, and start each body cell with an aria-hidden span of class ui-table__label holding its column label. Add ui-table__cell--wide to a cell that should span the record, and ui-table__cell--actions to the cell holding row actions: it hugs the row end and moves to the end of the record\'s first line without a label.'
+      'Opt into labeled records below 48rem. The stacked display drops native table semantics, so Table restores them: it adds role="table", "rowgroup", "row", "columnheader", "rowheader" and "cell" where none is written, and copies each column header\'s text into body cells\' data-label, which the records CSS shows as the label (colspan and rowspan respected). React and Elements apply this on mount; Astro applies it through the UIPrimitives runtime. Hand-written roles, data-label values and ui-table__label spans are kept; data-label="" hides a cell\'s label. Dioxus Table still needs roles and label spans written by hand. Add ui-table__cell--wide to a cell that should span the record, and ui-table__cell--actions to the cell holding row actions: it hugs the row end and moves to the end of the record\'s first line without a label.'
     ),
     apiRow(
       'children',
@@ -7763,7 +7763,7 @@ export const componentDocs: ComponentDoc[] = (
       'Avatar',
       'Data display',
       'Represents a person, team, or entity.',
-      '<Avatar src="/icon.svg" alt="Lumen">LU</Avatar>'
+      '<Avatar src="/icon.svg" alt="Lumen" /><Avatar alt="Ana Ruiz" fallback="AR" />'
     ],
     [
       'Backdrop',
@@ -7829,7 +7829,7 @@ export const componentDocs: ComponentDoc[] = (
       'Card',
       'Layout',
       'Frames a focused item, metric, plan, or form.',
-      '<Card><h2>Starter</h2><p>For personal projects.</p></Card>'
+      '<Card><CardHeader><CardTitle as="h2">Starter</CardTitle><CardDescription>For personal projects.</CardDescription></CardHeader><CardContent><p>Three projects and community support.</p></CardContent><CardFooter><Button>Choose Starter</Button></CardFooter></Card>'
     ],
     [
       'CardContent',
@@ -7979,7 +7979,7 @@ export const componentDocs: ComponentDoc[] = (
       'Dialog',
       'Overlays',
       'Presents modal content for focused tasks.',
-      '<Button data-ui-dialog-trigger="profile-dialog">Edit profile</Button><Dialog id="profile-dialog"><p>Profile form</p><Button data-ui-dialog-close>Close</Button></Dialog>'
+      '<Button data-ui-dialog-trigger="profile-dialog">Edit profile</Button><Dialog id="profile-dialog" aria-labelledby="profile-title"><DialogHeader><DialogTitle id="profile-title">Edit profile</DialogTitle></DialogHeader><DialogBody><p>Update how your name appears to teammates.</p></DialogBody><DialogFooter><DialogClose variant="outline">Close</DialogClose></DialogFooter></Dialog>'
     ],
     [
       'DialogHeader',
@@ -8015,7 +8015,7 @@ export const componentDocs: ComponentDoc[] = (
       'DialogForm',
       'Overlays',
       'Runs a form inside a dialog: it blocks closing while a request is pending, shows errors, and closes on success.',
-      '<DialogForm failureMessage="The project was not renamed. Try again."><DialogBody><ErrorSummary heading="Check these fields" /></DialogBody><DialogFooter><DialogClose variant="outline">Cancel</DialogClose><Button type="submit">Rename</Button></DialogFooter></DialogForm>'
+      '<Button data-ui-dialog-trigger="rename-dialog">Rename project</Button><Dialog id="rename-dialog" aria-labelledby="rename-title"><DialogForm failureMessage="The project was not renamed. Try again."><DialogHeader><DialogTitle id="rename-title">Rename project</DialogTitle></DialogHeader><DialogBody><ErrorSummary heading="Check these fields" /><Field><Label for="project-name">Project name</Label><Input id="project-name" name="name" required /></Field></DialogBody><DialogFooter><DialogClose variant="outline">Cancel</DialogClose><Button type="submit">Rename</Button></DialogFooter></DialogForm></Dialog>'
     ],
     [
       'Direction',
@@ -8033,7 +8033,7 @@ export const componentDocs: ComponentDoc[] = (
       'DropdownMenu',
       'Overlays',
       'Shows compact actions from a trigger.',
-      '<DropdownMenu><Button data-ui-trigger>More</Button><div role="menu"><button role="menuitem">Rename</button></div></DropdownMenu>'
+      '<DropdownMenu><DropdownMenuTrigger>More</DropdownMenuTrigger><DropdownMenuContent><DropdownMenuItem>Rename</DropdownMenuItem><DropdownMenuItem>Duplicate</DropdownMenuItem></DropdownMenuContent></DropdownMenu>'
     ],
     [
       'Empty',
@@ -8075,7 +8075,7 @@ export const componentDocs: ComponentDoc[] = (
       'FieldError',
       'Forms',
       'Displays an error connected to a form control.',
-      '<FieldError id="email-error" message="Enter a valid email address." />'
+      '<Field><Label for="email">Email</Label><Input id="email" type="email" aria-invalid="true" aria-describedby="email-error" /><FieldError id="email-error" message="Enter a valid email address." /></Field>'
     ],
     [
       'FloatingBadge',
@@ -8087,7 +8087,7 @@ export const componentDocs: ComponentDoc[] = (
       'Form',
       'Forms',
       'Adds consistent validation and submission state to a native form.',
-      '<Form status="idle"><Button type="submit">Save changes</Button></Form>'
+      '<Form status="idle"><Field><Label for="workspace-name">Workspace name</Label><Input id="workspace-name" name="workspace" required /></Field><Button type="submit">Save changes</Button></Form>'
     ],
     [
       'FormattedDate',
@@ -8557,7 +8557,7 @@ export const componentDocs: ComponentDoc[] = (
       'Tabs',
       'Navigation',
       'Switches between related panels.',
-      '<Tabs><div role="tablist"><button role="tab" aria-selected="true">Preview</button></div><section role="tabpanel">Preview content</section></Tabs>'
+      '<Tabs initialValue="preview"><TabsList aria-label="Example"><TabsTrigger value="preview">Preview</TabsTrigger><TabsTrigger value="code">Code</TabsTrigger></TabsList><TabsPanel value="preview">Preview content</TabsPanel><TabsPanel value="code">Code content</TabsPanel></Tabs>'
     ],
     [
       'TagGroup',
@@ -9211,22 +9211,21 @@ export const reactHooksReference: ReactHookDoc[] = [
       hookApiRow('close', '() => void', '-', 'Imperatively close the dialog.'),
       hookApiRow('setOpen', 'Dispatch<SetStateAction<boolean>>', '-', 'State setter for controlled usage.')
     ],
-    code: `import { Button, Dialog, Card } from '@santi020k/lumen-react'
-import { useDialog } from '@santi020k/lumen-react'
+    code: `import { Button, Drawer, useDialog } from '@santi020k/lumen-react'
 
-export function ConfirmDialog() {
+// Spread the props onto a plain dialog surface such as Drawer or Sheet. Dialog and AlertDialog run
+// useDialog themselves: pass them open and onOpenChange, and close them with DialogClose.
+export function FiltersDrawer() {
   const dialog = useDialog()
 
   return (
     <>
-      <Button {...dialog.triggerProps}>Open dialog</Button>
-      <Dialog {...dialog.dialogProps}>
-        <Card>
-          <h2>Confirm action</h2>
-          <p>Are you sure you want to continue?</p>
-          <Button {...dialog.closeProps}>Close</Button>
-        </Card>
-      </Dialog>
+      <Button {...dialog.triggerProps}>Open filters</Button>
+      <Drawer {...dialog.dialogProps} aria-labelledby="filters-title">
+        <h2 id="filters-title">Filters</h2>
+        <p>Adjust the records shown in this view.</p>
+        <Button {...dialog.closeProps} variant="secondary">Close</Button>
+      </Drawer>
     </>
   )
 }`

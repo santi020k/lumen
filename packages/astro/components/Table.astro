@@ -12,6 +12,15 @@ interface Props extends HTMLAttributes<'div'> {
   class?: string | null
   className?: string
   glass?: boolean | 'subtle' | 'strong'
+  /**
+   * `"records"` stacks each row into a labelled card below 48rem. With the `UIPrimitives` runtime
+   * mounted, Table restores the table, row group, row, header and cell roles the stacked display
+   * drops, and labels each body cell with its column header's text. Roles, `data-label` attributes
+   * and `.ui-table__label` children you write yourself are kept; write them for pages without the
+   * runtime. Add `ui-table__cell--wide` to a cell that spans the record and `ui-table__cell--actions`
+   * to the cell that holds row actions.
+   * @default "scroll"
+   */
   layout?: 'records' | 'scroll'
   scrollCue?: boolean | string
   stickyFirstColumn?: boolean
@@ -66,7 +75,15 @@ const { classList, passthrough } = resolveLumenAstroProps(
   </div>
 ) :
 (
-  <div aria-label={ariaLabel} role={role} tabindex={tabindex} class:list={classList} data-slot="table" {...passthrough}>
+  <div
+    aria-label={ariaLabel}
+    role={role}
+    tabindex={tabindex}
+    class:list={classList}
+    data-slot="table"
+    data-ui-record-table={layout === 'records' || undefined}
+    {...passthrough}
+  >
     <slot />
   </div>
 )}
