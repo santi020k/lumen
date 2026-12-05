@@ -1230,6 +1230,89 @@ LumenSpeedDial(
 )
 ```
 
+## Utility controls and feedback
+
+Eight composables port Lumen's utility compositions. The host owns values, the theme, the locale,
+secrets, and every action.
+
+- `LumenAnimatedNumber` eases from `from` to `value` with `decimals` (0 to 20), half-up rounding,
+  locale `grouping`, a `prefix`, and a `suffix`. `Count` counts up over 300 ms; `Odometer` rolls each
+  ASCII digit on a reel over 1,000 ms, staggered 70 ms, and leaves digits past 24 as text. A later
+  value moves from the shown one. Figures are tabular and left to right, and assistive technology
+  reads only the final text. Under Remove animations it shows the final value at once.
+- `LumenThemeToggle` is a 44 dp round button that swaps a sun and a moon. It reports the next
+  `darkTheme` through `onDarkThemeChange` and exposes its on state; apply the theme in the host.
+- `LumenLanguageToggle` shows the next locale in `locales` (English and Español by default) and
+  selects it when pressed, wrapping. Blank and repeated locales are dropped, and an unknown `value`
+  reads as the first. `labelTemplate` fills `{current}` and `{next}` once as the spoken name. Each
+  filled-in label, and the visible one, is tagged with its locale, so TalkBack can read it in that
+  language.
+- `LumenToolbar` frames related controls in one group named by `label`. `LumenButton`,
+  `LumenIconButton`, and `LumenToggleButton` inside it take the compact 32 dp toolbar size and keep a
+  48 dp touch target; `LumenToggleGroup` and `LumenButtonGroup` drop their own frames, and
+  `LumenDivider` becomes a separator across the toolbar's axis. Horizontal toolbars wrap. Menus,
+  popovers, sheets, dialogs, and tooltips opened from a toolbar control keep their own look. A
+  vertical toolbar sizes itself from its children's intrinsic widths, so don't put lazy lists or
+  other `SubcomposeLayout`-based layouts directly in one.
+- `LumenSecretValue` masks a `value` named `label` with "•" × `maskLength` (at most 64) or a
+  non-blank `mask`, so the mask never reflects the secret's length. Show and Hide toggle the value;
+  with `copy`, a Copy button writes it to the clipboard marked sensitive. The revealed text isn't
+  selectable, so the Copy button is the only way to copy it. `autoHideAfterMillis` hides it again
+  after each reveal, and `hidesWhenInactive` hides it when the activity pauses. The `loadValue`
+  overload fetches the secret on reveal, shows a spinner and a Try again row when it throws
+  (including a host `withTimeout`), drops late results, and forgets the value on hide unless
+  `cacheOnHide`. A load keeps running while the activity is paused, since it may be a credential
+  prompt, and reveals only on resume. A new `label` resets everything; wrap the call in
+  `key(sourceId)` when a different secret keeps the same label. Lumen never logs the value or the
+  error, and the value is never saved to instance state.
+- `LumenChangeSummary` lists `LumenChangeSummaryItem` rows as a review before saving: a Changed or
+  Unchanged pill, then the before and after values, with the changed before value struck through.
+  Rows stack on phones and in unbounded width, such as a horizontal scroller, and use three columns
+  from 768 dp. Each row reads as one sentence, and repeated rows are kept.
+- `LumenToastViewport` renders a `LumenToastViewportState` queue. Call `show`, `update`, `dismiss`,
+  and `dismissAll` on the state from `rememberLumenToastViewportState()`, and place the viewport last
+  in a `Box` over the screen, like a snackbar host. Toasts close after `durationMillis` (5,000 ms, or
+  never when it's zero or less), stretched by Android's accessibility timeout preference. They pause
+  while touched, hovered, or focused, and resume with the time left. At most `maxCount` stay open,
+  newest nearest the edge. Showing an existing `id` again moves that toast to the newest place, while
+  `update` keeps an open toast where it is. Every show and update announces the title and description
+  again, even with the same text: destructive toasts assertively and others politely, unless
+  `announce` says otherwise. An update that turns a toast destructive turns its announcement
+  assertive too.
+- `LumenListBox` is an always-visible option list with single or `multiple` selection reported as a
+  `List<String>`. Single selection can't be cleared. Repeated values keep the first option,
+  consecutive `section`s share a header, and the list scrolls inside `maxHeight` (288 dp). TalkBack
+  reads each option's position within its section. With a hardware keyboard the list is one focus stop with arrow, Home, End, Space, Enter, and type-ahead
+  keys.
+
+```kotlin
+val toasts = rememberLumenToastViewportState()
+var plan by remember { mutableStateOf(listOf("team")) }
+var italic by remember { mutableStateOf(false) }
+
+LumenAnimatedNumber(value = 12840.0, prefix = "$", variant = LumenAnimatedNumberVariant.Odometer)
+
+LumenToolbar(label = "Formatting") {
+    LumenToggleButton("Italic", italic, { italic = it }, icon = LumenIconName.Italic, iconOnly = true)
+    LumenDivider()
+    LumenIconButton(LumenIconName.Undo2, "Undo", onClick = { undo() })
+}
+
+LumenSecretValue(label = "API key", loadValue = { repository.revealApiKey() }, autoHideAfterMillis = 30_000)
+
+LumenListBox(
+    label = "Plan",
+    options = listOf(LumenListBoxOption("Starter", "starter"), LumenListBoxOption("Team", "team")),
+    value = plan,
+    onValueChange = { plan = it }
+)
+
+Box(Modifier.fillMaxSize()) {
+    Screen(onSaved = { toasts.show("Changes saved", variant = LumenBannerVariant.Success) })
+    LumenToastViewport(toasts)
+}
+```
+
 ## Maintainer checks
 
 The version in `packages/compose/gradle.properties` is canonical. `pnpm sync:compose-version`

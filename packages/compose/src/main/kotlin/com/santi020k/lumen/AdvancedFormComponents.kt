@@ -156,35 +156,37 @@ fun LumenTimeField(
         var inputMode by remember { mutableStateOf(compactHeight) }
         val draft = LumenTimeSelection(state.hour, state.minute)
         val valid = isLumenTimeInBounds(draft, minTime, maxTime)
-        AlertDialog(
-            onDismissRequest = { visible = false },
-            title = {
-                LumenDialogScrim()
-                Text(label)
-            },
-            text = {
-                Column(
-                    modifier = Modifier.verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
-                ) {
-                    if (inputMode) TimeInput(state = state) else TimePicker(state = state)
-                    TextButton(onClick = { inputMode = !inputMode }) {
-                        Text(if (inputMode) dialLabel else inputLabel)
+        LumenOverlayScope {
+            AlertDialog(
+                onDismissRequest = { visible = false },
+                title = {
+                    LumenDialogScrim()
+                    Text(label)
+                },
+                text = {
+                    Column(
+                        modifier = Modifier.verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
+                    ) {
+                        if (inputMode) TimeInput(state = state) else TimePicker(state = state)
+                        TextButton(onClick = { inputMode = !inputMode }) {
+                            Text(if (inputMode) dialLabel else inputLabel)
+                        }
+                        if (!valid) Text(
+                            rangeErrorLabel,
+                            color = LocalLumenTheme.current.colors.ink,
+                            modifier = Modifier.semantics { error(rangeErrorLabel); liveRegion = LiveRegionMode.Polite }
+                        )
                     }
-                    if (!valid) Text(
-                        rangeErrorLabel,
-                        color = LocalLumenTheme.current.colors.ink,
-                        modifier = Modifier.semantics { error(rangeErrorLabel); liveRegion = LiveRegionMode.Polite }
-                    )
-                }
-            },
-            confirmButton = {
-                LumenButton(onClick = { onValueChange(draft); visible = false }, enabled = valid) { Text(confirmLabel) }
-            },
-            dismissButton = { TextButton(onClick = { visible = false }) { Text(dismissLabel) } },
-            containerColor = LocalLumenTheme.current.colors.surface,
-            tonalElevation = 0.dp
-        )
+                },
+                confirmButton = {
+                    LumenButton(onClick = { onValueChange(draft); visible = false }, enabled = valid) { Text(confirmLabel) }
+                },
+                dismissButton = { TextButton(onClick = { visible = false }) { Text(dismissLabel) } },
+                containerColor = LocalLumenTheme.current.colors.surface,
+                tonalElevation = 0.dp
+            )
+        }
     }
 }
 
@@ -248,51 +250,53 @@ fun <T : Any> LumenAutocomplete(
             messageIsError = errorMessage != null,
             leadingIcon = { LumenGlyph(LumenIconName.Search, LumenSearchIconSize, colors.inkMuted) }
         )
-        ExposedDropdownMenu(
-            expanded = expanded && editable,
-            onDismissRequest = { expanded = false },
-            modifier = Modifier.heightIn(max = LumenListMaxHeight),
-            shape = list.shape,
-            containerColor = list.fill,
-            tonalElevation = 0.dp,
-            shadowElevation = LumenElevation.Raised,
-            border = BorderStroke(list.lineWidth, list.line)
-        ) {
-            // The rows inset inside the anchor-wide frame, as the web list box padding.
-            Column(Modifier.fillMaxWidth().padding(horizontal = LumenListSurfacePadding)) {
-                when {
-                    loading -> Row(
-                        modifier = Modifier.fillMaxWidth().padding(LumenListOptionPadding),
-                        horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        LumenSpinner(modifier = Modifier.size(LumenListCheckSize), label = loadingLabel)
-                        Text(
-                            loadingLabel,
-                            modifier = Modifier.clearAndSetSemantics {},
-                            color = colors.inkMuted,
-                            style = lumenTextStyle(14.sp, lineHeight = 20.sp)
-                        )
-                    }
-                    resultsErrorMessage != null -> {
-                        LumenListStatus(resultsErrorMessage)
-                        if (onRetry != null) LumenListOption(label = retryLabel, onClick = onRetry)
-                    }
-                    options.isEmpty() -> LumenListStatus(emptyLabel)
-                    else -> options.forEach { option ->
-                        LumenListOption(
-                            label = option.label,
-                            description = option.description,
-                            selected = value == option.value,
-                            enabled = option.enabled,
-                            onClick = {
-                                if (editable && option.enabled && !loading) {
-                                    onQueryChange(option.label)
-                                    onValueChange(option.value)
-                                    expanded = false
+        LumenOverlayScope {
+            ExposedDropdownMenu(
+                expanded = expanded && editable,
+                onDismissRequest = { expanded = false },
+                modifier = Modifier.heightIn(max = LumenListMaxHeight),
+                shape = list.shape,
+                containerColor = list.fill,
+                tonalElevation = 0.dp,
+                shadowElevation = LumenElevation.Raised,
+                border = BorderStroke(list.lineWidth, list.line)
+            ) {
+                // The rows inset inside the anchor-wide frame, as the web list box padding.
+                Column(Modifier.fillMaxWidth().padding(horizontal = LumenListSurfacePadding)) {
+                    when {
+                        loading -> Row(
+                            modifier = Modifier.fillMaxWidth().padding(LumenListOptionPadding),
+                            horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            LumenSpinner(modifier = Modifier.size(LumenListCheckSize), label = loadingLabel)
+                            Text(
+                                loadingLabel,
+                                modifier = Modifier.clearAndSetSemantics {},
+                                color = colors.inkMuted,
+                                style = lumenTextStyle(14.sp, lineHeight = 20.sp)
+                            )
+                        }
+                        resultsErrorMessage != null -> {
+                            LumenListStatus(resultsErrorMessage)
+                            if (onRetry != null) LumenListOption(label = retryLabel, onClick = onRetry)
+                        }
+                        options.isEmpty() -> LumenListStatus(emptyLabel)
+                        else -> options.forEach { option ->
+                            LumenListOption(
+                                label = option.label,
+                                description = option.description,
+                                selected = value == option.value,
+                                enabled = option.enabled,
+                                onClick = {
+                                    if (editable && option.enabled && !loading) {
+                                        onQueryChange(option.label)
+                                        onValueChange(option.value)
+                                        expanded = false
+                                    }
                                 }
-                            }
-                        )
+                            )
+                        }
                     }
                 }
             }

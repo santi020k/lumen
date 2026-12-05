@@ -111,53 +111,57 @@ fun LumenMultiSelect(
         if (errorMessage != null) LumenFieldMessage(errorMessage, isError = true,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
     }
-    if (open && editable) AlertDialog(
-        onDismissRequest = { open = false },
-        title = {
-            LumenDialogScrim()
-            LumenText(label, variant = LumenTextVariant.Title)
-        },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-                LumenSearchField(query, onQueryChange, prompt = searchLabel, clearLabel = clearSearchLabel)
-                when {
-                    loading -> Row(
-                        modifier = Modifier.fillMaxWidth().padding(LumenListOptionPadding),
-                        horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        LumenSpinner(modifier = Modifier.size(LumenListCheckSize), label = loadingLabel)
-                        Text(
-                            loadingLabel,
-                            modifier = Modifier.clearAndSetSemantics {},
-                            color = LocalLumenTheme.current.colors.inkMuted,
-                            style = lumenTextStyle(14.sp, lineHeight = 20.sp)
-                        )
-                    }
-                    resultsErrorMessage != null -> {
-                        LumenListStatus(resultsErrorMessage)
-                        if (onRetry != null) {
-                            LumenButton(onClick = onRetry, intent = LumenButtonIntent.Secondary) { Text(retryLabel) }
+    if (open && editable) {
+        LumenOverlayScope {
+            AlertDialog(
+                onDismissRequest = { open = false },
+                title = {
+                    LumenDialogScrim()
+                    LumenText(label, variant = LumenTextVariant.Title)
+                },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
+                        LumenSearchField(query, onQueryChange, prompt = searchLabel, clearLabel = clearSearchLabel)
+                        when {
+                            loading -> Row(
+                                modifier = Modifier.fillMaxWidth().padding(LumenListOptionPadding),
+                                horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                LumenSpinner(modifier = Modifier.size(LumenListCheckSize), label = loadingLabel)
+                                Text(
+                                    loadingLabel,
+                                    modifier = Modifier.clearAndSetSemantics {},
+                                    color = LocalLumenTheme.current.colors.inkMuted,
+                                    style = lumenTextStyle(14.sp, lineHeight = 20.sp)
+                                )
+                            }
+                            resultsErrorMessage != null -> {
+                                LumenListStatus(resultsErrorMessage)
+                                if (onRetry != null) {
+                                    LumenButton(onClick = onRetry, intent = LumenButtonIntent.Secondary) { Text(retryLabel) }
+                                }
+                            }
+                            options.isEmpty() -> LumenListStatus(emptyLabel)
+                            else -> LazyColumn(Modifier.heightIn(max = LumenListMaxHeight)) {
+                                items(options, key = { it.value }) { option ->
+                                    LumenListOption(
+                                        label = option.label,
+                                        description = option.description,
+                                        selected = option.value in values,
+                                        enabled = option.enabled,
+                                        checkable = true,
+                                        onClick = { onValuesChange(toggleLumenMultiSelection(values, option.value)) }
+                                    )
+                                }
+                            }
                         }
                     }
-                    options.isEmpty() -> LumenListStatus(emptyLabel)
-                    else -> LazyColumn(Modifier.heightIn(max = LumenListMaxHeight)) {
-                        items(options, key = { it.value }) { option ->
-                            LumenListOption(
-                                label = option.label,
-                                description = option.description,
-                                selected = option.value in values,
-                                enabled = option.enabled,
-                                checkable = true,
-                                onClick = { onValuesChange(toggleLumenMultiSelection(values, option.value)) }
-                            )
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = { LumenButton(onClick = { open = false }) { Text(doneLabel) } },
-        containerColor = LocalLumenTheme.current.colors.surface,
-        tonalElevation = 0.dp
-    )
+                },
+                confirmButton = { LumenButton(onClick = { open = false }) { Text(doneLabel) } },
+                containerColor = LocalLumenTheme.current.colors.surface,
+                tonalElevation = 0.dp
+            )
+        }
+    }
 }

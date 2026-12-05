@@ -95,12 +95,12 @@ import java.util.Locale
 internal fun rememberLumenChangeAnnouncement(value: String): Boolean = remember { LumenAnnouncementGate(value) }.observe(value)
 
 /**
- * An off-screen polite live region for announcements that have no visible text of their own. It
- * takes no layout space and draws nothing, but stays in the accessibility tree so changes to
- * [text] are spoken.
+ * An off-screen live region, polite unless [mode] says otherwise, for announcements that have no
+ * visible text of their own. It takes no layout space and draws nothing, but stays in the
+ * accessibility tree so changes to [text] are spoken.
  */
 @Composable
-internal fun LumenHiddenAnnouncer(text: String) {
+internal fun LumenHiddenAnnouncer(text: String, mode: LiveRegionMode = LiveRegionMode.Polite) {
     Text(
         text,
         Modifier
@@ -109,7 +109,7 @@ internal fun LumenHiddenAnnouncer(text: String) {
                 layout(0, 0) { placeable.place(0, 0) }
             }
             .drawWithContent { }
-            .semantics { liveRegion = LiveRegionMode.Polite }
+            .semantics { liveRegion = mode }
     )
 }
 

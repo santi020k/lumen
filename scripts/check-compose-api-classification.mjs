@@ -120,6 +120,9 @@ const fileFacades = new Set([
   'WorkflowDataComponentsKt',
   'WorkflowFormComponentsKt',
   'WorkflowModelsKt',
+  'ToastViewportComponentsKt',
+  'UtilityComponentsKt',
+  'UtilityFormComponentsKt',
 
   'BulletChartComponentsKt',
   'ExpandedChartComponentsKt',

@@ -31,6 +31,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
@@ -272,6 +273,20 @@ private fun PlaygroundContent(
     enhancedDiscovery: Boolean,
     onToggleTheme: () -> Unit,
     initialCategory: String? = null
+) {
+    // Demos such as the theme toggle drive the playground's own appearance.
+    CompositionLocalProvider(LocalPlaygroundScheme provides PlaygroundSchemeControl(darkTheme, onToggleTheme)) {
+        PlaygroundContentBody(darkTheme, initialComponent, enhancedDiscovery, onToggleTheme, initialCategory)
+    }
+}
+
+@Composable
+private fun PlaygroundContentBody(
+    darkTheme: Boolean,
+    initialComponent: String,
+    enhancedDiscovery: Boolean,
+    onToggleTheme: () -> Unit,
+    initialCategory: String?
 ) {
     var email by rememberSaveable { mutableStateOf("hello@lumen.dev") }
     var notificationsEnabled by rememberSaveable { mutableStateOf(true) }

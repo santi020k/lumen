@@ -399,27 +399,29 @@ fun LumenDateField(
             selectableDates = selectableDates
         )
 
-        DatePickerDialog(
-            onDismissRequest = { dialogVisible = false },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        state.selectedDateMillis?.let(onValueChange)
-                        dialogVisible = false
-                    },
-                    enabled = state.selectedDateMillis != null
-                ) {
-                    Text(confirmLabel)
+        LumenOverlayScope {
+            DatePickerDialog(
+                onDismissRequest = { dialogVisible = false },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            state.selectedDateMillis?.let(onValueChange)
+                            dialogVisible = false
+                        },
+                        enabled = state.selectedDateMillis != null
+                    ) {
+                        Text(confirmLabel)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { dialogVisible = false }) {
+                        Text(dismissLabel)
+                    }
                 }
-            },
-            dismissButton = {
-                TextButton(onClick = { dialogVisible = false }) {
-                    Text(dismissLabel)
-                }
+            ) {
+                LumenDialogScrim()
+                DatePicker(state = state, title = { Text(label) })
             }
-        ) {
-            LumenDialogScrim()
-            DatePicker(state = state, title = { Text(label) })
         }
     }
 }
@@ -478,32 +480,34 @@ fun LumenDateRangeField(
             selectableDates = selectableDates
         )
 
-        DatePickerDialog(
-            onDismissRequest = { dialogVisible = false },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        onValueChange(
-                            LumenDateRangeSelection(
-                                startDateMillis = state.selectedStartDateMillis,
-                                endDateMillis = state.selectedEndDateMillis
+        LumenOverlayScope {
+            DatePickerDialog(
+                onDismissRequest = { dialogVisible = false },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            onValueChange(
+                                LumenDateRangeSelection(
+                                    startDateMillis = state.selectedStartDateMillis,
+                                    endDateMillis = state.selectedEndDateMillis
+                                )
                             )
-                        )
-                        dialogVisible = false
-                    },
-                    enabled = state.selectedStartDateMillis != null && state.selectedEndDateMillis != null
-                ) {
-                    Text(confirmLabel)
+                            dialogVisible = false
+                        },
+                        enabled = state.selectedStartDateMillis != null && state.selectedEndDateMillis != null
+                    ) {
+                        Text(confirmLabel)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { dialogVisible = false }) {
+                        Text(dismissLabel)
+                    }
                 }
-            },
-            dismissButton = {
-                TextButton(onClick = { dialogVisible = false }) {
-                    Text(dismissLabel)
-                }
+            ) {
+                LumenDialogScrim()
+                DateRangePicker(state = state, title = { Text(label) })
             }
-        ) {
-            LumenDialogScrim()
-            DateRangePicker(state = state, title = { Text(label) })
         }
     }
 }

@@ -466,29 +466,31 @@ private fun LumenSpeedDialPopup(
         }
     }
 
-    Popup(
-        popupPositionProvider = provider,
-        onDismissRequest = onDismiss,
-        properties = PopupProperties(focusable = true, dismissOnBackPress = true, dismissOnClickOutside = true, clippingEnabled = false)
-    ) {
-        LaunchedEffect(Unit) { if (actions.isNotEmpty()) firstFocus.requestFocus() }
-        Box(
-            Modifier
-                // A press in the transparent room around the actions also closes the dial.
-                .pointerInput(onDismiss) { detectTapGestures { onDismiss() } }
-                .semantics { paneTitle = label }
-                .padding(LumenSpeedDialPopupInset)
+    LumenOverlayScope {
+        Popup(
+            popupPositionProvider = provider,
+            onDismissRequest = onDismiss,
+            properties = PopupProperties(focusable = true, dismissOnBackPress = true, dismissOnClickOutside = true, clippingEnabled = false)
         ) {
-            LumenSpeedDialActionsLayout(direction, Modifier.semantics { isTraversalGroup = true }) {
-                actions.forEachIndexed { index, action ->
-                    key(action.value) {
-                        LumenSpeedDialActionPill(
-                            action = action,
-                            index = index,
-                            focusRequester = if (index == 0) firstFocus else null,
-                            reducedMotion = reducedMotion,
-                            onClick = { onAction(action.value) }
-                        )
+            LaunchedEffect(Unit) { if (actions.isNotEmpty()) firstFocus.requestFocus() }
+            Box(
+                Modifier
+                    // A press in the transparent room around the actions also closes the dial.
+                    .pointerInput(onDismiss) { detectTapGestures { onDismiss() } }
+                    .semantics { paneTitle = label }
+                    .padding(LumenSpeedDialPopupInset)
+            ) {
+                LumenSpeedDialActionsLayout(direction, Modifier.semantics { isTraversalGroup = true }) {
+                    actions.forEachIndexed { index, action ->
+                        key(action.value) {
+                            LumenSpeedDialActionPill(
+                                action = action,
+                                index = index,
+                                focusRequester = if (index == 0) firstFocus else null,
+                                reducedMotion = reducedMotion,
+                                onClick = { onAction(action.value) }
+                            )
+                        }
                     }
                 }
             }
