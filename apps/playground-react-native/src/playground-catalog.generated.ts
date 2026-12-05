@@ -45,7 +45,8 @@ export const componentCategories: readonly ComponentCategoryDefinition[] = [
       "Toggle group",
       "Popover",
       "Selection bar",
-      "Speed dial"
+      "Speed dial",
+      "Text link"
     ],
     value: 'actions'
   },
