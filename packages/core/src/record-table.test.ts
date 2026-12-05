@@ -149,13 +149,14 @@ describe('bindLumenRecordTable', () => {
         <th>  Due
           date <span aria-hidden="true">sort icon</span><span hidden>(hidden)</span></th>
         <th><span class="ui-sr-only">Status</span></th>
+        <th>Owner <svg viewBox="0 0 8 8"><title>sortable</title><desc>Arrow</desc><path d="M0 0h8" /></svg></th>
       </tr></thead>
-      <tbody><tr><td>Today</td><td>Active</td></tr></tbody>
+      <tbody><tr><td>Today</td><td>Active</td><td>Ana</td></tr></tbody>
     </table>`)
 
     bind(root)
 
-    expect(labels(root)).toEqual(['Due date', 'Status'])
+    expect(labels(root)).toEqual(['Due date', 'Status', 'Owner'])
   })
 
   it('keeps hand-written labels, authored data-label and roles, and skips actions cells and detail rows', () => {

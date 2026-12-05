@@ -176,9 +176,11 @@ const placeRows = (rows: readonly HTMLTableRowElement[]): PlacedCell[][] => {
 const isHiddenText = (element: Element): boolean =>
   element.hasAttribute('hidden') ||
   element.getAttribute('aria-hidden') === 'true' ||
+  element.localName === 'desc' ||
   element.localName === 'script' ||
   element.localName === 'style' ||
-  element.localName === 'template'
+  element.localName === 'template' ||
+  element.localName === 'title'
 
 /** A header's text without hidden parts, collapsed. Iterative, so deep header markup can't exhaust the stack. */
 const readHeaderText = (cell: HTMLTableCellElement, view: RecordTableView): string => {
