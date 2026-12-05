@@ -569,3 +569,16 @@ For a major release:
    `node scripts/sync-gpui-version.mjs`.
 3. Leave the Swift tag to the tooling: `version-packages` regenerates the release manifest, whose tag
    follows the umbrella version, and runs `sync:swift-version`.
+
+### Growing theme types in minor releases
+
+Adding a named theme, or a new value for a theme field such as elevation, control shape, density or
+font, is a minor change. Every public type that lists those values must allow it:
+
+- Rust enums carry `#[non_exhaustive]`, and lists of presets or fonts are slices rather than
+  fixed-length arrays.
+- The Swift, Compose and React Native package READMEs tell consumers that these enums and unions can
+  grow, and how to keep their switches compiling.
+
+A new public enum or union of theme values follows the same rule. Removing or renaming a value is
+still a major change.

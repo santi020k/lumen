@@ -122,6 +122,39 @@ final class WatchGalleryUITests: XCTestCase {
     }
 
     @MainActor
+    func testWatchToggleRowRespondsAcrossItsLabelAndSwitch() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--component", "Wearable toggle", "--controls-only"]
+        app.launch()
+        let toggle = app.switches["wearable-toggle"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        // Outside a List the native watch switch responds only on its track. Touch users, and
+        // VoiceOver activation that presses inside the focused frame, expect the whole row to respond.
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.staticTexts["Reminders off"].waitForExistence(timeout: 5))
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.8)).tap()
+        XCTAssertTrue(app.staticTexts["Reminders on"].waitForExistence(timeout: 5))
+        // The native track keeps working, and each touch flips the value exactly once.
+        let track = toggle.switches.firstMatch
+        XCTAssertTrue(track.exists)
+        track.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.staticTexts["Reminders off"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testDisabledWatchToggleRowIgnoresTouchesOnItsLabel() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--component", "Wearable toggle", "--controls-only", "--disabled"]
+        app.launch()
+        let toggle = app.switches["wearable-toggle"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        XCTAssertFalse(toggle.isEnabled)
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertFalse(app.staticTexts["Reminders off"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Reminders on"].exists)
+    }
+
+    @MainActor
     func testCaptureArgumentsOpenEveryFixtureWithoutInteractiveControls() {
         let app = XCUIApplication()
         for title in ["Action", "Progress", "Status", "Metric", "List row"] {

@@ -481,8 +481,9 @@ LumenWatchActionButton(
 
 `LumenWatchActionRow` is one native button with optional detail and decorative leading content.
 It accepts a native `ButtonRole`; keep navigation and secondary actions outside its label.
-`LumenWatchToggle` binds a Boolean value through the native watch toggle. Both allow multiline
-labels and Dynamic Type without a fixed row height. Their `enabled` flag also respects a disabled
+`LumenWatchToggle` binds a Boolean value through the native watch toggle. Its label area flips the
+value as well as the switch, so the whole row responds outside a `List`. Both allow multiline labels
+and Dynamic Type without a fixed row height. Their `enabled` flag also respects a disabled
 ancestor. Titles and details accept localized keys or `LumenTextContent` for runtime copy.
 
 `LumenWatchValueStepper` adjusts an application-owned integer through separate decrease and increase
@@ -491,7 +492,8 @@ Reversed minimum and maximum values are normalized, a nonpositive step becomes o
 saturates at the bounds without overflowing. An out-of-range binding is clamped for display; Lumen writes only after a user
 action. Equal bounds disable both buttons. Supply `formatValue` for units or localized numbers and
 `decrementLabel` / `incrementLabel` for localized action labels; each button combines its label with
-the control title for context and exposes the formatted current value to VoiceOver.
+the control title for context and exposes the formatted current value to VoiceOver. On watchOS 10
+and later, a button that changes the value also announces the new formatted value.
 
 ```swift
 #if os(watchOS)
@@ -712,6 +714,13 @@ let harbor = LumenNamedTheme.paper.overridingColors { palette, scheme in
 
 See [appearance presets](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md)
 for shared semantic roles and platform differences.
+
+### New themes and values in minor releases
+
+A minor release can add named themes, and new cases to `LumenThemePreset`, `LumenControlShape`,
+`LumenThemeElevation` and `LumenThemeDensity`. A `switch` that lists every case stops compiling
+until you handle the new one. Add a `default` case if the switch should keep compiling across minor
+upgrades.
 
 ### Retired Field, Clay, KinJar and the Studio preset
 

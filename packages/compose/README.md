@@ -499,6 +499,13 @@ Read the selected scheme and semantic colors from `LocalLumenTheme.current`.
 Use `LumenThemeScope(theme = null, preset = LumenThemePreset.Glass)` when a single
 picker switches between named themes and the existing presets.
 
+### New themes and values in minor releases
+
+A minor release can add named themes to `LumenNamedThemes`, and new entries to `LumenThemePreset`,
+`LumenControlShape`, `LumenThemeElevation` and `LumenThemeDensity`. A `when` that lists every entry
+stops compiling until you handle the new one. Add an `else` branch if it should keep compiling
+across minor upgrades.
+
 ### Retired Field, Clay, KinJar and the Studio preset
 
 Lumen 6 removes `LumenNamedThemes.Field`, the unreleased Clay and KinJar themes, and

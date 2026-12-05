@@ -662,6 +662,74 @@ test('ThemeToggle ships the glow, angle and spin its hover border references', a
   }
 })
 
+test('Anchor and WorldMap resolve every custom property they read without a fallback', async () => {
+  const foundation = await read('packages/core/styles/foundation.css')
+
+  for (const name of ['anchor', 'world-map']) {
+    const part = await read(`packages/core/styles/parts/${name}.css`)
+    const declared = declaredCustomProperties(foundation + part)
+
+    // --ui-text-xs and --ui-radius-md were never Lumen tokens, so the size and radius fell back to
+    // the property's initial value in every app that did not happen to define them.
+    assert.deepEqual(
+      varsWithoutFallback(part).filter(property => !declared.has(property)),
+      [],
+      name
+    )
+  }
+
+  for (const bundle of [
+    'packages/lumen/styles.css',
+    'packages/core/styles/lumen.css',
+    'packages/dioxus/assets/lumen.css'
+  ]) {
+    assert.doesNotMatch(await read(bundle), /var\(--ui-(?:text-xs|radius-md)\)/u, bundle)
+  }
+})
+
+const sourceFiles = async (dir, pattern) => {
+  const entries = await readdir(new URL(`../${dir}/`, import.meta.url), { withFileTypes: true })
+  const nested = await Promise.all(
+    entries.map(entry => {
+      const path = `${dir}/${entry.name}`
+
+      if (entry.isDirectory()) return entry.name === 'node_modules' ? [] : sourceFiles(path, pattern)
+
+      return pattern.test(entry.name) ? [path] : []
+    })
+  )
+
+  return nested.flat()
+}
+
+test('starter templates and docs read only --ui-* custom properties that something defines', async () => {
+  const stylesheets = [
+    'packages/lumen/styles.css',
+    ...(await sourceFiles('packages/lumen/styles', /\.css$/u)),
+    ...(await sourceFiles('apps/docs/src/styles', /\.css$/u))
+  ]
+  const declared = declaredCustomProperties((await Promise.all(stylesheets.map(read))).join('\n'))
+  const sources = [
+    ...(await sourceFiles('packages/lumen/templates', /\.(?:astro|css|mdx?|tsx?)$/u)),
+    ...(await sourceFiles('apps/docs/src', /\.(?:astro|css|mdx?|tsx?)$/u))
+  ]
+  const missing = []
+
+  // Copied template and example code taught --ui-radius-md and --ui-surface, which Lumen never defined.
+  for (const file of sources) {
+    const source = await read(file)
+    const own = declaredCustomProperties(source)
+
+    for (const name of varsWithoutFallback(source)) {
+      if (name.startsWith('--ui-') && !declared.has(name) && !own.has(name)) missing.push(`${file}: ${name}`)
+    }
+  }
+
+  assert(sources.length > 100)
+
+  assert.deepEqual(missing, [])
+})
+
 test('theme font faces point at packaged woff2 files in the umbrella and Core packages', async () => {
   for (const pkg of ['lumen', 'core']) {
     for (const theme of ['luminous', 'voltage', 'signal', 'classic', 'studio']) {
