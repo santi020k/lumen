@@ -61,7 +61,7 @@ import Testing
 }
 
 private var selectionInteractionThemes: [LumenTheme] {
-    [.light, .dark] + [LumenNamedTheme.paper, .luminous, .voltage, .signal, .classic, .studio, .santi020k]
+    [.light, .dark] + [LumenNamedTheme.paper, .luminous, .voltage, .signal, .classic, .studio, .aura, .santi020k]
         .flatMap { definition in
             [LumenTheme(definition, scheme: .light), LumenTheme(definition, scheme: .dark)]
         }

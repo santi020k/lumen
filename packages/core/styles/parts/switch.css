@@ -37,8 +37,10 @@
 
 @layer lumen.components {
   .ui-switch:checked {
-    border-color: hsl(var(--brand-solid));
-    background: hsl(var(--brand-solid));
+    border-color: transparent;
+    background-color: hsl(var(--brand-solid));
+    background-image: var(--_ui-brand-fill-off, var(--ui-brand-fill, none));
+    background-origin: border-box;
   }
 }
 
@@ -78,7 +80,8 @@
     ):not([data-lumen-preset]:not([data-lumen-preset="default"]))
   ) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
     .ui-switch:checked {
-      border-color: hsl(var(--brand-solid));
+      /* The fill paints under the border, so a palette gradient reaches the edge without a solid ring. */
+      border-color: transparent;
     }
   }
 }

@@ -176,6 +176,36 @@ export default ({ h, L }) => ({
   ),
   'form-error': h(L.Form, { status: 'error' }, 'Failed'),
   'form-submitting': h(L.Form, { status: 'submitting' }, 'Saving'),
+  'inline-edit-constraints': h(L.InlineEdit, {
+    label: 'Code',
+    maxLength: 8,
+    name: 'code',
+    pattern: '[A-Z]+',
+    placeholder: 'ABC',
+    required: true,
+    value: 'XYZ'
+  }),
+  'inline-edit-default': h(L.InlineEdit, { defaultValue: 'Quarterly report', id: 'title', label: 'Title' }),
+  'inline-edit-empty-heading': h(L.InlineEdit, {
+    className: 'extra',
+    'data-error-required': 'Write a summary.',
+    headingLevel: 9,
+    label: 'Summary',
+    labels: { cancel: 'Discard', edit: 'Change {label}', save: 'Keep', saved: ' ' },
+    placeholder: 'Add a summary'
+  }),
+  // React renders a textarea value as text and Dioxus as an attribute, so the multiline case
+  // stays empty.
+  'inline-edit-multiline': h(L.InlineEdit, {
+    headingLevel: 3,
+    label: 'Notes',
+    maxLength: 200,
+    multiline: true,
+    name: 'notes',
+    pattern: '[a-z]+',
+    placeholder: 'Add notes',
+    required: true
+  }),
   'input-group-class': h(
     L.InputGroup,
     { 'aria-label': 'Search the docs', className: 'extra', role: 'group' },

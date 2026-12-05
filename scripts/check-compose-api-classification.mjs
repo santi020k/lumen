@@ -116,6 +116,10 @@ const fileFacades = new Set([
   'TreeComponentsKt',
   'TreeGridComponentsKt',
   'TreeSelectComponentsKt',
+  'WorkflowActionComponentsKt',
+  'WorkflowDataComponentsKt',
+  'WorkflowFormComponentsKt',
+  'WorkflowModelsKt',
 
   'BulletChartComponentsKt',
   'ExpandedChartComponentsKt',

@@ -1,6 +1,12 @@
 'use client'
 
-import { isLumenSiteHeaderScrolled, resolveLumenOptionalText } from '@santi020k/lumen-core'
+import {
+  createLumenSiteHeaderController,
+  isLumenSiteHeaderScrolled,
+  type LumenSiteHeaderCollapse,
+  resolveLumenOptionalText,
+  resolveLumenSiteHeaderCollapse
+} from '@santi020k/lumen-core'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
 import {
   type ComponentPropsWithRef,
@@ -8,16 +14,26 @@ import {
   type RefObject,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore
 } from 'react'
+
+import { composeRefs } from './primitive-surface.js'
 
 export interface SiteHeaderProps extends ComponentPropsWithRef<'header'> {
   /** Theme toggle, repository link, or call to action. Collapses with the navigation. */
   actions?: ReactNode
   /** Logo lockup, usually a link to the home page. */
   brand?: ReactNode
+  /** Accessible name of the close button inside the open sheet. Used with `collapse="sheet"`. */
+  closeLabel?: string
+  /**
+   * How the navigation and actions collapse below 40rem: `panel` (default) opens them inline below
+   * the brand; `sheet` opens them in an off-canvas native popover from the inline-end edge.
+   */
+  collapse?: LumenSiteHeaderCollapse
   /** Accessible name of the collapsed-menu toggle. */
   menuLabel?: string
   /** Accessible name of the primary navigation landmark. */
@@ -142,11 +158,13 @@ const useCloseWhenWide = (
   }, [innerRef, open, setOpen, toggleRef])
 }
 
+type SiteHeaderModeProps = Omit<SiteHeaderProps, 'closeLabel' | 'collapse'>
+
 /**
- * Public website header. Children are the primary navigation links. The server render keeps the
- * navigation visible; after hydration it collapses behind a menu toggle on narrow widths.
+ * The default `panel` header. The server render keeps the navigation visible; after hydration it
+ * collapses behind a menu toggle on narrow widths.
  */
-export const SiteHeader = ({
+const PanelSiteHeader = ({
   actions,
   brand,
   children,
@@ -156,7 +174,7 @@ export const SiteHeader = ({
   navLabel = 'Main',
   sticky = true,
   ...props
-}: SiteHeaderProps) => {
+}: SiteHeaderModeProps) => {
   const generatedId = useId()
   const panelId = `${id ?? `ui-site-header-${generatedId.replaceAll(':', '')}`}-panel`
   const toggleRef = useRef<HTMLButtonElement>(null)
@@ -224,3 +242,114 @@ export const SiteHeader = ({
     </header>
   )
 }
+
+/**
+ * A `collapse="sheet"` header. Its markup is the no-script contract: the toggle and the close button
+ * open and hide the native popover panel before hydration. While mounted, the shared core controller
+ * owns `aria-expanded`, `data-state`, and `data-scrolled`, so a header that stops collapsing into a
+ * sheet remounts and leaves no listeners behind.
+ */
+const SheetSiteHeader = ({
+  actions,
+  brand,
+  children,
+  className,
+  closeLabel,
+  id,
+  menuLabel = 'Menu',
+  navLabel = 'Main',
+  ref,
+  sticky = true,
+  ...props
+}: SiteHeaderModeProps & { closeLabel: string }) => {
+  const generatedId = useId()
+  const panelId = `${id ?? `ui-site-header-${generatedId.replaceAll(':', '')}`}-panel`
+  const rootRef = useRef<HTMLElement | null>(null)
+
+  const setRootRef = useMemo(() => composeRefs(rootRef, ref), [ref])
+
+  useEffect(() => {
+    const root = rootRef.current
+
+    if (!root) return
+
+    const controller = createLumenSiteHeaderController(root)
+
+    return controller.destroy
+  }, [])
+
+  return (
+    <header
+      className={composeClassName(
+        'ui-site-header',
+        sticky && 'ui-site-header--sticky',
+        'ui-site-header--sheet',
+        className
+      )}
+      data-collapse="sheet"
+      data-slot="site-header"
+      data-sticky={sticky ? 'true' : 'false'}
+      data-ui-owner="react"
+      data-ui-site-header
+      id={id}
+      ref={setRootRef}
+      {...props}
+    >
+      <div className="ui-site-header__inner" data-slot="site-header-inner">
+        {hasSlotContent(brand) ? (
+          <div className="ui-site-header__brand" data-slot="site-header-brand">
+            {brand}
+          </div>
+        ) : null}
+        <button
+          aria-controls={panelId}
+          className="ui-site-header__toggle"
+          data-slot="site-header-toggle"
+          data-ui-site-header-toggle
+          popoverTarget={panelId}
+          type="button"
+        >
+          <span aria-hidden="true" className="ui-site-header__toggle-icon" />
+          <span className="ui-site-header__toggle-label">{resolveLumenOptionalText(menuLabel) ?? 'Menu'}</span>
+        </button>
+        <div className="ui-site-header__panel" data-slot="site-header-panel" id={panelId} popover="auto">
+          <button
+            className="ui-site-header__close"
+            data-slot="site-header-close"
+            popoverTarget={panelId}
+            popoverTargetAction="hide"
+            type="button"
+          >
+            <span aria-hidden="true" className="ui-site-header__toggle-icon" />
+            <span className="ui-site-header__toggle-label">{resolveLumenOptionalText(closeLabel) ?? 'Close menu'}</span>
+          </button>
+          <nav
+            aria-label={resolveLumenOptionalText(navLabel) ?? 'Main'}
+            className="ui-site-header__nav"
+            data-slot="site-header-nav"
+          >
+            {children}
+          </nav>
+          {hasSlotContent(actions) ? (
+            <div className="ui-site-header__actions" data-slot="site-header-actions">
+              {actions}
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </header>
+  )
+}
+
+/**
+ * Public website header. Children are the primary navigation links. With the default
+ * `collapse="panel"`, the server render keeps the navigation visible and after hydration it
+ * collapses behind a menu toggle on narrow widths. With `collapse="sheet"`, the toggle opens the
+ * navigation and actions as an off-canvas native popover below 40rem, before hydration too.
+ */
+export const SiteHeader = ({ closeLabel = 'Close menu', collapse, ...props }: SiteHeaderProps) =>
+  resolveLumenSiteHeaderCollapse(collapse) === 'sheet' ? (
+    <SheetSiteHeader {...props} closeLabel={closeLabel} />
+  ) : (
+    <PanelSiteHeader {...props} />
+  )

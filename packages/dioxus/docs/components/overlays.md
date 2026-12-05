@@ -2,11 +2,11 @@
 
 <!-- cspell:words usize -->
 
-Feedback states, page progress bars, toasts, dialogs, menus, and anchored panels. They render the
-same classes and attributes as `@santi020k/lumen-react`, so they share Lumen's stylesheet. Except
-`ToastProvider`, every component also takes `class` (appended after Lumen's classes) and any
-global or element attribute; the tables below list only the component's own props. Every example
-compiles as a test and appears on the Lumen documentation site.
+Feedback states, page progress bars, toasts, dialogs, site search, menus, and anchored panels. They
+render the same classes and attributes as `@santi020k/lumen-react`, so they share Lumen's
+stylesheet. Except `ToastProvider`, every component also takes `class` (appended after Lumen's
+classes) and any global or element attribute; the tables below list only the component's own props.
+Every example compiles as a test and appears on the Lumen documentation site.
 
 Dioxus Native has no top layer and no document listeners, so floating panels stay in the normal
 tree and Lumen's CSS places them with its absolute-positioning fallback. They close through a
@@ -445,7 +445,8 @@ renderer. Escape closes the dialog through a key handler on the dialog element
 to it. When it closes, focus returns only to a `DialogTrigger` that shares the `use_dialog()`
 controller (pass the same controller as `dialog` to both); with `open` or `default_open` alone,
 focus is not restored. Tab is not trapped inside the dialog. A `dialog` controller takes
-precedence over `open`.
+precedence over `open`. A pending `DialogForm` marks the dialog `data-dismiss-locked`, and Escape
+and outside clicks leave it open until the request settles.
 
 ## DialogHeader
 
@@ -588,7 +589,91 @@ rsx! {
 
 Renderer notes: identical on every renderer. It closes the nearest `Dialog`, `AlertDialog`,
 `Sheet`, or `Drawer` unless its `onclick` calls `prevent_default()`; outside a dialog it does
-nothing.
+nothing. Inside a `DialogForm` whose request is pending, it is disabled and the dialog stays open.
+
+## DialogForm
+
+The form of a `Dialog` or `AlertDialog`. Submitting runs an `async` request; while it is pending,
+Escape, outside clicks, and `DialogClose` leave the dialog open. Returned errors keep the dialog
+open with every value, and success closes it.
+
+| Prop              | Type                                                   | Default                            | Description                                                                         |
+| ----------------- | ------------------------------------------------------ | ---------------------------------- | ----------------------------------------------------------------------------------- |
+| `submit`          | `Option<Callback<DialogFormValues, DialogFormFuture>>` |                                    | Starts the request; without it, submitting closes the dialog                        |
+| `on_success`      | `Option<EventHandler<()>>`                             |                                    | Called after the request resolves without errors, once the dialog starts closing    |
+| `failure_message` | `String`                                               | `Something went wrong. Try again.` | Form error shown when the request fails; a blank message falls back to the default  |
+| `render`          | `Option<Callback<DialogFormState, Element>>`           |                                    | Renders the content from `errors`, `pending`, and `submit`; it wins over `children` |
+| `children`        | `Element`                                              |                                    | `DialogHeader`, `DialogBody`, and `DialogFooter` when `render` is not used          |
+
+`submit` returns a `DialogFormFuture`, `Box::pin(async move { ... })`, that resolves to a
+`DialogFormResult`: `Ok(FormErrors)` with field or form errors keeps the dialog open and shows
+them, an empty `FormErrors` closes it, and `Err(DialogFormFailure)` shows `failure_message`. Any
+`std::error::Error` converts into `DialogFormFailure`, so `?` works inside the request.
+`DialogFormValues::get(name)` reads a submitted text value and `entries()` lists every entry.
+
+```rust
+let dialog = use_dialog();
+let mut name = use_signal(|| "Lumen".to_string());
+
+rsx! {
+    DialogTrigger { dialog, "Rename project" }
+    Dialog { dialog, aria_labelledby: "rename-title",
+        DialogForm {
+            submit: move |values: DialogFormValues| -> DialogFormFuture {
+                let next = values.get("name").unwrap_or_default().trim().to_string();
+
+                Box::pin(async move {
+                    if next.is_empty() {
+                        return Ok(FormErrors::from(vec![
+                            FormFieldError::new("name", "Enter a project name.")
+                                .control_id("project-name"),
+                        ]));
+                    }
+
+                    // Send `next` to your API here; `?` turns its error into a failure.
+                    Ok(FormErrors::default())
+                })
+            },
+            render: move |state: DialogFormState| {
+                let message = state.errors.field("name").first().map(|error| error.message.clone());
+
+                rsx! {
+                    DialogHeader { DialogTitle { id: "rename-title", "Rename project" } }
+                    DialogBody {
+                        ErrorSummary { errors: state.errors.clone(), id: "rename-errors" }
+                        Field { control_id: "project-name", invalid: message.is_some(),
+                            Label { r#for: "project-name", "Name" }
+                            Input {
+                                id: "project-name",
+                                name: "name",
+                                value: name(),
+                                oninput: move |event: FormEvent| name.set(event.value()),
+                            }
+                            FieldError { message }
+                        }
+                    }
+                    DialogFooter {
+                        DialogClose { variant: ButtonVariant::Secondary, "Cancel" }
+                        Button { r#type: "submit", loading: state.pending, "Save" }
+                    }
+                }
+            },
+        }
+    }
+}
+```
+
+Renderer notes: the markup matches lumen-react's `DialogForm`: `<form class="ui-form ui-dialog-form"
+data-slot="dialog-form" data-status method="dialog" data-ui-dialog-form>`, with `aria-busy="true"`
+while pending, `data-ui-owner="dioxus"`, and `data-dismiss-locked` on the dialog while the request
+runs. lumen-react sets `novalidate` once hydrated and reads native validity first; lumen-dioxus
+can't read validity, so it leaves native validation to the browser on the web. Pass
+`novalidate: true` to validate only in Rust. On web and desktop, focus moves to the first error
+control inside the form (from `FormFieldError::control_id`) or to the form's `ErrorSummary`.
+Dioxus Native dispatches no submit or mounted events, so call `state.submit` from the submit
+button's `onclick` after `prevent_default()` there; it submits without values, so read them from
+your signals, and focus does not move. `render` runs during the form's render: keep hooks in
+components it renders.
 
 ## AlertDialog
 
@@ -706,6 +791,112 @@ rsx! {
 
 Renderer notes: as `Dialog`. While open, the drawer gets an inline `z-index: 50` so it sits above
 its dismiss layer. `DrawerProps` is an alias of `DialogSurfaceProps`.
+
+## SearchDialog
+
+A modal site search: a labeled search field, a live status, a retry button after a failure, and
+result links from an async provider. A `SearchDialogTrigger`, Ctrl+K or Command+K, or the
+controller's `open()` opens it.
+
+| Prop       | Type                                   | Default | Description                                                                          |
+| ---------- | -------------------------------------- | ------- | ------------------------------------------------------------------------------------ |
+| `id`       | `String`                               |         | Dialog id; a trigger's `target` names it, and the title and field ids derive from it |
+| `search`   | `Callback<String, SearchDialogFuture>` |         | Returns the results for a trimmed, non-empty query                                   |
+| `dialog`   | `Option<SearchDialogController>`       |         | A controller from `use_search_dialog()`, shared with its triggers                    |
+| `labels`   | `SearchDialogLabels`                   | English | Title, field, close, retry, and status text; blank values keep the English default   |
+| `shortcut` | `bool`                                 | `true`  | Opens the dialog with Ctrl+K or Command+K outside text fields                        |
+
+`search` returns a `SearchDialogFuture`, a boxed future of `Result<Vec<SearchResult>, String>`.
+Every change to the query starts a new request once IME composition ends, and the previous future
+is dropped, so a stale response never shows. An `Err` shows the failure status and a retry button.
+Results keep a trimmed title and an `http:`, `https:`, or relative link, and a later result that
+repeats a link is dropped; build one with `SearchResult::new(title, href)` and
+`.with_description(text)`. The status region announces loading, the result count, no results, or
+the failure; `{count}` in the `results` label becomes the number of results. ArrowDown and ArrowUp
+move between the field and the results, Enter in the field follows the first result, and following
+a result closes the dialog unless the click was modified. Closing ends the session; reopening runs
+the kept query again. `SearchDialogController` also has `is_open()`, `open()`, `close()`,
+`status()` (a `SearchDialogStatus`), and `refresh()`, which runs the open query again after the
+data behind `search` changes.
+
+```rust
+let site_search = use_search_dialog();
+
+rsx! {
+    SearchDialogTrigger { dialog: site_search, fallback_href: "/search", target: "site-search" }
+    SearchDialog {
+        dialog: site_search,
+        id: "site-search",
+        search: move |query: String| -> SearchDialogFuture {
+            Box::pin(async move {
+                let query = query.to_lowercase();
+                let pages = [("Getting started", "/docs/start"), ("Theming", "/docs/theming")];
+                let results: Vec<SearchResult> = pages
+                    .into_iter()
+                    .filter(|(title, _)| title.to_lowercase().contains(&query))
+                    .map(|(title, href)| SearchResult::new(title, href))
+                    .collect();
+
+                Ok(results)
+            })
+        },
+    }
+}
+```
+
+Renderer notes: the dialog shell is `Dialog`'s, so an open search dialog renders `<dialog open>`
+with a modal `DismissLayer`, focus moves to the search field when it opens, and focus returns to
+the trigger that opened it. lumen-react's `ui:search-dialog-request` event and
+`bindLumenSearchDialog` are replaced by the required `search` provider. Relative result links stay
+as written instead of resolving against the page URL, and protocol-relative (`//host`) links and
+links longer than 2,048 characters are dropped. The root carries `data-ui-owner="dioxus"`, and
+`data-ready` and `data-status` once mounted. On web and desktop the Ctrl+K and Command+K listener
+and Enter on the field run through `document::eval`: the shortcut is ignored in text fields and
+while another dialog is open, it focuses the field when the dialog is already open, and closing
+returns focus to what had it before. Dioxus Native has no script support, so the shortcut and
+Enter-to-follow are unavailable there, and arrow keys need mounted element handles; clicking a
+result works on every renderer.
+
+## SearchDialogTrigger
+
+A link to the search page that opens its `SearchDialog` once the dialog is mounted. Until then, and
+on a modified or middle click, it stays a plain link to `fallback_href`.
+
+| Prop            | Type                     | Default    | Description                                        |
+| --------------- | ------------------------ | ---------- | -------------------------------------------------- |
+| `dialog`        | `SearchDialogController` |            | The controller of the dialog it opens              |
+| `target`        | `String`                 |            | The `id` of that `SearchDialog`                    |
+| `fallback_href` | `String`                 |            | Search page for the plain link and modified clicks |
+| `label`         | `Option<String>`         | `"Search"` | Visible text when the trigger has no children      |
+| `children`      | `Element`                |            | Custom content in place of the label               |
+
+```rust
+let docs_search = use_search_dialog();
+
+rsx! {
+    SearchDialogTrigger {
+        dialog: docs_search,
+        fallback_href: "/search",
+        label: "Search docs",
+        target: "docs-search",
+    }
+    SearchDialog {
+        dialog: docs_search,
+        id: "docs-search",
+        labels: SearchDialogLabels {
+            title: Some("Search the docs".into()),
+            ..SearchDialogLabels::default()
+        },
+        search: move |_query: String| -> SearchDialogFuture { Box::pin(async { Ok(Vec::new()) }) },
+    }
+}
+```
+
+Renderer notes: identical markup to lumen-react before the dialog mounts. Once it mounts, the link
+gets `role="button"`, `aria-haspopup="dialog"`, `aria-controls`, and `data-ready`, and a plain
+click or Space opens the dialog. While the shortcut listener runs, it also gets
+`aria-keyshortcuts="Control+K Meta+K"`, `data-shortcut`, and the platform's hint (`⌘K` on Apple
+platforms, `Ctrl K` elsewhere); Lumen's CSS hides the hint otherwise, as on Dioxus Native.
 
 ## DropdownMenu
 

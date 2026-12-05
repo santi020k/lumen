@@ -13,6 +13,7 @@ import {
   type ViewProps
 } from 'react-native'
 
+import { LumenBrandGradientFill } from './brand-fill.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
 import type { LumenIconGraphic } from './icon-primitives.js'
 import type { LumenTextRef, LumenViewRef } from './native-ref-types.js'
@@ -271,6 +272,8 @@ export const LumenProgress = ({
 }: LumenProgressProps): ReactElement => {
   const theme = useLumenTheme()
   const progress = resolveLumenProgressValue(value, max)
+  // A custom color replaces the brand fill, so only the default fill takes the theme's gradient.
+  const gradient = color === undefined ? theme.appearance?.brandGradient : undefined
 
   return (
     <View
@@ -301,7 +304,11 @@ export const LumenProgress = ({
           height: '100%',
           width: `${progress.percentage}%`
         }}
-      />
+      >
+        {gradient && progress.percentage > 0 ? (
+          <LumenBrandGradientFill gradient={gradient} radius={theme.radii.full} />
+        ) : null}
+      </View>
     </View>
   )
 }

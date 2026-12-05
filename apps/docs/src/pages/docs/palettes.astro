@@ -11,6 +11,7 @@ import {
   Grid,
   Input,
   Label,
+  Progress,
   Select,
   Slider,
   Stack,
@@ -23,7 +24,7 @@ import { lumenPaletteStarters } from '@santi020k/lumen-core'
 import DocsActionLink from '../../components/DocsActionLink.astro'
 import DocsPageHero from '../../components/DocsPageHero.astro'
 import DocsLayout from '../../layouts/DocsLayout.astro'
-import { buildPaletteOutputs, starterHex } from '../../lib/palette-generator'
+import { buildPaletteOutputs, gradientDefaults, starterHex } from '../../lib/palette-generator'
 
 const initialStarter = lumenPaletteStarters.clay
 const initial = buildPaletteOutputs({ name: 'brand', seeds: initialStarter.seeds, nativeTarget: 'swiftui' })
@@ -36,6 +37,7 @@ const styleOptions = [
   { label: 'Luminous (soft, pill)', value: 'luminous' },
   { label: 'Voltage (compact)', value: 'voltage' },
   { label: 'Studio (dense)', value: 'studio' },
+  { label: 'Aura (gradient)', value: 'aura' },
   { label: 'Signal (graphic)', value: 'signal' },
   { label: 'Classic (Lumen 5)', value: 'classic' }
 ]
@@ -43,6 +45,9 @@ const styleOptions = [
 const usage = `import { createLumenPalette, exportLumenPaletteCss } from '@santi020k/lumen-core'
 
 const palette = createLumenPalette({ brand: '#0f766e', neutralHue: 40, neutralTint: 0.4 })
+
+// Optional: a brand gradient from the brand color to an end color, for primary buttons and progress bars.
+const gradient = createLumenPalette({ brand: '#0f766e', brandGradient: { to: '#1d4ed8', angle: 135 } })
 
 // Load after the Lumen stylesheet, then set data-lumen-palette="brand".
 const css = exportLumenPaletteCss('brand', palette)`
@@ -57,7 +62,7 @@ const markup = `<html data-theme="light" data-lumen-preset="luminous" data-lumen
 >
   <div class="palette-page">
     <DocsPageHero
-      description="Pick a brand color, tune the neutrals, and get light and dark palettes that meet contrast targets. Palettes change only colors, so they combine with any style preset: Paper, Luminous, Voltage, Studio, Signal or Classic."
+      description="Pick a brand color, tune the neutrals, and get light and dark palettes that meet contrast targets. Palettes change only colors, including an optional brand gradient, so they combine with any style preset: Paper, Luminous, Voltage, Studio, Aura, Signal or Classic."
       eyebrow="Palettes"
       stats={[
         { label: 'Schemes per palette', value: 2 },
@@ -143,6 +148,46 @@ const markup = `<html data-theme="light" data-lumen-preset="luminous" data-lumen
               />
             </Field>
 
+            <Stack aria-describedby="palette-gradient-hint" aria-labelledby="palette-gradient-label" gap="md" role="group">
+              <h3 id="palette-gradient-label">Brand gradient</h3>
+              <p class="palette-generator__hint" id="palette-gradient-hint">
+                Runs from the brand color to the end color on primary buttons, switches and progress bars. Lightness
+                shifts until the button label passes at every point. Needs brand-color action fills.
+              </p>
+
+              <Field>
+                <Label for="palette-gradient">Use a brand gradient</Label>
+                <Switch data-palette-seed id="palette-gradient" />
+              </Field>
+
+              <Field>
+                <Label for="palette-gradient-to">Gradient end color</Label>
+                <ColorPicker data-palette-seed id="palette-gradient-to" value={gradientDefaults.to} />
+              </Field>
+
+              <Field>
+                <Label for="palette-gradient-via-enabled">Set a middle color</Label>
+                <Switch data-palette-seed id="palette-gradient-via-enabled" />
+              </Field>
+
+              <Field>
+                <Label for="palette-gradient-via">Gradient middle color</Label>
+                <ColorPicker data-palette-seed id="palette-gradient-via" value={gradientDefaults.via} />
+              </Field>
+
+              <Field>
+                <Label for="palette-gradient-angle">Gradient angle in degrees</Label>
+                <Slider
+                  data-palette-seed
+                  id="palette-gradient-angle"
+                  max="360"
+                  min="0"
+                  step="1"
+                  value={String(gradientDefaults.angle)}
+                />
+              </Field>
+            </Stack>
+
             <Field>
               <Label for="palette-name">Palette name</Label>
               <Input aria-describedby="palette-status" autocomplete="off" id="palette-name" spellcheck="false" value="brand" />
@@ -182,6 +227,7 @@ const markup = `<html data-theme="light" data-lumen-preset="luminous" data-lumen
                 </Stack>
                 <CardTitle as="h3">Quarterly workspace review</CardTitle>
                 <p>Palettes recolor canvas, surfaces, ink, actions and status tones. The style preset keeps its type, shape and elevation.</p>
+                <Progress aria-label="Workspace setup progress" value={64} />
                 <Field>
                   <Label for="palette-preview-field">Workspace name</Label>
                   <Input id="palette-preview-field" value="Northwind" />
@@ -233,7 +279,9 @@ const markup = `<html data-theme="light" data-lumen-preset="luminous" data-lumen
       <p>
         <code>createLumenPalette</code> returns light and dark color tokens. <code>exportLumenPaletteCss</code> turns
         them into CSS that follows the nearest light or dark boundary, so one attribute covers both schemes.{' '}
-        <code>lumenPaletteToThemePack</code> feeds the Figma and native theme-pack exporters.
+        <code>lumenPaletteToThemePack</code> feeds the Figma and native theme-pack exporters. With{' '}
+        <code>brandGradient</code>, the palette also returns a <code>gradient</code> for each scheme and the CSS sets{' '}
+        <code>--ui-brand-fill</code>; theme packs keep the solid brand color.
       </p>
       <Textarea aria-label="Palette generation example" readonly rows={7} spellcheck="false" value={usage} />
       <Textarea aria-label="Palette markup example" readonly rows={1} spellcheck="false" value={markup} />
@@ -294,7 +342,8 @@ const markup = `<html data-theme="light" data-lumen-preset="luminous" data-lumen
     color-scheme: dark;
   }
 
-  .palette-generator__status {
+  .palette-generator__status,
+  .palette-generator__hint {
     color: hsl(var(--ink-soft));
     margin: 0;
   }

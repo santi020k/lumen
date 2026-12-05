@@ -275,7 +275,7 @@ describe('overlay close focus ring', () => {
       outlineStyle: 'solid',
       outlineWidth: 2
     })
-    expect(resolveLumenFocusRingStyle(theme, false)).toEqual({ outlineWidth: 0 })
+    expect(resolveLumenFocusRingStyle(theme, false)).toEqual({ outlineStyle: 'solid', outlineWidth: 0 })
 
     const root = await render(
       <LumenAlertDialog

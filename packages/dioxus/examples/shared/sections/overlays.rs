@@ -1,4 +1,4 @@
-//! Gallery section: feedback and overlays: `Callout`, `Empty`, `ErrorState`, `RouteProgress`, `ScrollProgress`, `Skeleton`, `StatusDot`, `Toast`, `ToastViewport`, `AlertDialog`, `ContextMenu`, `Dialog` and its parts, `Drawer`, `DropdownMenu`, `HoverCard`, `Popover`, `Sheet`, `Tooltip`, `Tour`, and `Popconfirm`.
+//! Gallery section: feedback and overlays: `Callout`, `Empty`, `ErrorState`, `RouteProgress`, `ScrollProgress`, `Skeleton`, `StatusDot`, `Toast`, `ToastViewport`, `AlertDialog`, `ContextMenu`, `Dialog` and its parts, `DialogForm`, `Drawer`, `DropdownMenu`, `HoverCard`, `Popover`, `SearchDialog`, `SearchDialogTrigger`, `Sheet`, `Tooltip`, `Tour`, and `Popconfirm`.
 
 use std::time::Duration;
 
@@ -9,6 +9,14 @@ const ROW: &str = "display: flex; flex-wrap: wrap; gap: 12px; align-items: cente
 const COLUMN: &str = "display: flex; flex-direction: column; gap: 12px;";
 const GRID: &str = "display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;";
 const FILTERS: [&str; 3] = ["All", "Published", "Drafts"];
+/// Title, link, and description of the pages the gallery's `SearchDialog` searches.
+const PAGES: [(&str, &str, &str); 5] = [
+    ("Getting started", "/docs/start", "Install Lumen and render a first component."),
+    ("Theming", "/docs/theming", "Presets, palettes, and dark mode."),
+    ("Dialogs", "/docs/dialogs", "Modal panels, sheets, and drawers."),
+    ("Search dialog", "/docs/search-dialog", "Site search with Ctrl+K or Command+K."),
+    ("Releases", "https://github.com/santi020k/lumen/releases", "Every published version."),
+];
 
 /// Every overlays component in its common states.
 #[component]
@@ -22,6 +30,8 @@ pub fn OverlaysSection() -> Element {
                 ToastDemo {}
             }
             Dialogs {}
+            InviteDialogForm {}
+            SiteSearch {}
             Menus {}
             AnchoredPanels {}
             TourDemo {}
@@ -357,6 +367,145 @@ fn Dialogs() -> Element {
                     }
                 }
             }
+        }
+    }
+}
+
+/// A `DialogForm` whose request waits, returns a field error, fails, or succeeds. The submit
+/// button calls `state.submit`, because Dioxus Native dispatches no submit events.
+#[component]
+fn InviteDialogForm() -> Element {
+    let invite = use_dialog();
+    let mut email = use_signal(String::new);
+    let mut invited = use_signal(|| None::<String>);
+
+    rsx! {
+        div { style: ROW,
+            DialogTrigger { dialog: invite, variant: ButtonVariant::Outline, "Invite teammate" }
+            if let Some(address) = invited() {
+                span { "Invited {address}" }
+            }
+        }
+
+        Dialog { dialog: invite, aria_labelledby: "gallery-invite-title",
+            DialogForm {
+                failure_message: "The invitation service is busy. Try again.",
+                submit: move |_: DialogFormValues| -> DialogFormFuture {
+                    let address = email.read().trim().to_string();
+
+                    Box::pin(async move {
+                        // Stands in for a server round trip.
+                        lumen_dioxus::time::sleep(Duration::from_millis(900)).await;
+
+                        if !address.contains('@') {
+                            return Ok(FormErrors::from(vec![
+                                FormFieldError::new("email", "Enter an email address.")
+                                    .control_id("gallery-invite-email"),
+                            ]));
+                        }
+
+                        if address.starts_with("taken@") {
+                            return Err(DialogFormFailure);
+                        }
+
+                        Ok(FormErrors::default())
+                    })
+                },
+                on_success: move |()| {
+                    invited.set(Some(email.read().trim().to_string()));
+                    email.set(String::new());
+                },
+                render: move |state: DialogFormState| {
+                    let message = state.errors.field("email").first().map(|error| error.message.clone());
+                    let submit = state.submit;
+
+                    rsx! {
+                        DialogHeader {
+                            DialogTitle { id: "gallery-invite-title", "Invite teammate" }
+                            p { "Send to taken@example.com to see a failed request." }
+                        }
+                        DialogBody {
+                            ErrorSummary { errors: state.errors.clone(), id: "gallery-invite-errors" }
+                            Field { control_id: "gallery-invite-email", invalid: message.is_some(),
+                                Label { r#for: "gallery-invite-email", "Email" }
+                                Input {
+                                    id: "gallery-invite-email",
+                                    name: "email",
+                                    value: email(),
+                                    oninput: move |event: FormEvent| email.set(event.value()),
+                                }
+                                FieldError { message }
+                            }
+                        }
+                        DialogFooter {
+                            DialogClose { variant: ButtonVariant::Secondary, "Cancel" }
+                            Button {
+                                loading: state.pending,
+                                r#type: "submit",
+                                onclick: move |event: MouseEvent| {
+                                    event.prevent_default();
+                                    submit.call(());
+                                },
+                                "Send invite"
+                            }
+                        }
+                    }
+                },
+            }
+        }
+    }
+}
+
+/// A `SearchDialog` over a short page list, opened by a `SearchDialogTrigger` or Ctrl+K. The
+/// switch makes the provider fail, to show the failure status and retry.
+#[component]
+fn SiteSearch() -> Element {
+    let site_search = use_search_dialog();
+    let mut offline = use_signal(|| false);
+    let status = site_search.status().as_str();
+
+    rsx! {
+        div { style: ROW,
+            SearchDialogTrigger {
+                dialog: site_search,
+                fallback_href: "/search",
+                label: "Search docs",
+                target: "gallery-search",
+            }
+            label { style: ROW,
+                Switch { checked: offline(), onchange: move |next| offline.set(next) }
+                "Simulate an outage"
+            }
+            span { "Search status: {status}" }
+        }
+        SearchDialog {
+            dialog: site_search,
+            id: "gallery-search",
+            search: move |query: String| -> SearchDialogFuture {
+                let failing = *offline.peek();
+
+                Box::pin(async move {
+                    lumen_dioxus::time::sleep(Duration::from_millis(250)).await;
+
+                    if failing {
+                        return Err("The search index is unavailable.".to_string());
+                    }
+
+                    let query = query.to_lowercase();
+                    let results: Vec<SearchResult> = PAGES
+                        .into_iter()
+                        .filter(|(title, _, description)| {
+                            title.to_lowercase().contains(&query)
+                                || description.to_lowercase().contains(&query)
+                        })
+                        .map(|(title, href, description)| {
+                            SearchResult::new(title, href).with_description(description)
+                        })
+                        .collect();
+
+                    Ok(results)
+                })
+            },
         }
     }
 }

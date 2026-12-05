@@ -5,6 +5,7 @@ on:
     branches: [main, "release/**"]
     paths:
       - .github/workflows/gpui-theme.yml
+      - .github/workflows/publish-gpui-ce.yml
       - .github/workflows/publish-gpui-theme.yml
       - .github/workflows/publish-gpui.yml
       - packages/gpui-theme/**
@@ -25,6 +26,7 @@ on:
     branches: [main]
     paths:
       - .github/workflows/gpui-theme.yml
+      - .github/workflows/publish-gpui-ce.yml
       - .github/workflows/publish-gpui-theme.yml
       - .github/workflows/publish-gpui.yml
       - packages/gpui-theme/**

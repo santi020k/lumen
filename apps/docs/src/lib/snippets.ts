@@ -952,6 +952,98 @@ export const Example = () => (
   </Stack>
 )
 `,
+  SearchDialog: `'use client'
+
+import { SearchDialog, SearchDialogTrigger } from '@santi020k/lumen-react'
+
+// Illustrative only: query your search index or API, and pass signal to fetch so stale requests stop.
+const pages = [
+  { description: 'Modal content for a focused task.', href: '/docs/components/dialog', title: 'Dialog' },
+  { description: 'Confirms a destructive action.', href: '/docs/components/alert-dialog', title: 'AlertDialog' },
+  { description: 'A palette of actions people can filter.', href: '/docs/components/command', title: 'Command' },
+  { description: 'Text entry that picks from a list.', href: '/docs/components/combobox', title: 'Combobox' },
+  { description: 'A native search input for forms.', href: '/docs/components/search-field', title: 'SearchField' },
+  { description: 'A side panel for secondary work.', href: '/docs/components/sheet', title: 'Sheet' }
+]
+
+// Defined outside the component, so the provider stays the same between renders.
+const searchComponents = (query: string) => {
+  const terms = query.toLowerCase()
+
+  return pages.filter(page => \`\${page.title} \${page.description}\`.toLowerCase().includes(terms))
+}
+
+export const Example = () => (
+  <>
+    <SearchDialogTrigger fallbackHref="/docs/components" label="Search components" target="component-search" />
+    <SearchDialog id="component-search" labels={{ title: 'Search components' }} search={searchComponents} />
+  </>
+)
+`,
+  SearchDialogTrigger: `'use client'
+
+import { Icon, SearchDialog, SearchDialogTrigger, Stack } from '@santi020k/lumen-react'
+
+// Illustrative only: query your own search index or API here.
+const guides = [
+  { href: '/guides/build-an-astro-starter', title: 'Build an Astro starter' },
+  { href: '/guides/build-an-editorial-article', title: 'Build an editorial article' },
+  { href: '/guides/ship-a-settings-screen', title: 'Ship a settings screen' }
+]
+
+const searchGuides = (query: string) =>
+  guides.filter(guide => guide.title.toLowerCase().includes(query.toLowerCase()))
+
+export const Example = () => (
+  <>
+    <Stack align="start" direction="horizontal" gap="related" wrap>
+      <SearchDialogTrigger fallbackHref="/guides" target="guide-search" />
+      <SearchDialogTrigger fallbackHref="/guides" target="guide-search">
+        <Icon decorative name="search" size="sm" />
+        Search guides
+      </SearchDialogTrigger>
+    </Stack>
+    <SearchDialog id="guide-search" labels={{ title: 'Search guides' }} search={searchGuides} />
+  </>
+)
+`,
+  SiteHeader: `import { ButtonLink, SiteHeader, Stack, ThemeToggle, Typography } from '@santi020k/lumen-react'
+
+// Below 40rem the default header opens its links below the brand; collapse="sheet" opens them in a sheet.
+export const Example = () => (
+  <Stack gap="related">
+    <SiteHeader
+      actions={
+        <>
+          <ThemeToggle />
+          <ButtonLink href="/start">Get started</ButtonLink>
+        </>
+      }
+      brand={<a href="/">Acme</a>}
+      navLabel="Example site"
+      sticky={false}
+    >
+      <a aria-current="page" href="/docs">Docs</a>
+      <a href="/components">Components</a>
+      <a href="/pricing">Pricing</a>
+    </SiteHeader>
+    <SiteHeader
+      actions={<ButtonLink href="/start">Get started</ButtonLink>}
+      brand={<a href="/">Acme</a>}
+      collapse="sheet"
+      navLabel="Sheet example site"
+      sticky={false}
+    >
+      <a href="/docs">Docs</a>
+      <a href="/components">Components</a>
+      <a href="/pricing">Pricing</a>
+    </SiteHeader>
+    <Typography>
+      <p>Below 40rem, the first header opens its links below the brand. The second opens them in a sheet.</p>
+    </Typography>
+  </Stack>
+)
+`,
   SecretValue: `import { SecretValue, Stack } from '@santi020k/lumen-react'
 
 // Illustrative only: request the value from your server when the user reveals it.
@@ -967,6 +1059,47 @@ export const Example = () => (
     <SecretValue label="Demo door PIN" mask="••••" value="0000" />
   </Stack>
 )
+`,
+  InlineEdit: `'use client'
+
+import { useState } from 'react'
+import { InlineEdit, Stack } from '@santi020k/lumen-react'
+
+// Illustrative only: send the change to your server and reject when the request fails.
+const saveProject = async (field: string, value: string): Promise<void> => {
+  const response = await fetch('/api/project', {
+    body: JSON.stringify({ [field]: value }),
+    headers: { 'Content-Type': 'application/json' },
+    method: 'PATCH'
+  })
+
+  if (!response.ok) throw new Error('Could not save the project.')
+}
+
+export function Example() {
+  const [projectName, setProjectName] = useState('Atlas')
+
+  return (
+    <Stack gap="group">
+      <InlineEdit
+        headingLevel={3}
+        label="Project name"
+        maxLength={80}
+        name="projectName"
+        onValueChange={(value, { name, previousValue }) => {
+          setProjectName(value)
+          saveProject(name, value).catch(() => {
+            // Show the previous value again when the request fails.
+            setProjectName(previousValue)
+          })
+        }}
+        required
+        value={projectName}
+      />
+      <InlineEdit label="Description" multiline name="description" placeholder="Add a short description" />
+    </Stack>
+  )
+}
 `,
   MessageActions: `'use client'
 
@@ -1089,6 +1222,77 @@ export const Example = () => (
   DialogBody: compoundDialogReactExample,
   DialogFooter: compoundDialogReactExample,
   DialogClose: compoundDialogReactExample,
+  DialogForm: `'use client'
+
+import { useState } from 'react'
+import {
+  Button,
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogFooter,
+  DialogForm,
+  DialogHeader,
+  DialogTitle,
+  ErrorSummary,
+  Field,
+  FieldError,
+  Input,
+  Label
+} from '@santi020k/lumen-react'
+
+const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
+
+// Illustrative only: a real app sends the values to its server.
+async function renameProject(values: FormData) {
+  await wait(800)
+
+  return values.get('name') === 'taken'
+    ? [{ controlId: 'project-name', message: 'That name is taken.', name: 'name' }]
+    : undefined
+}
+
+export function Example() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Rename project</Button>
+      <Dialog open={open} onOpenChange={setOpen} aria-labelledby="rename-title">
+        <DialogForm failureMessage="The project was not renamed. Try again." submit={renameProject}>
+          {({ errors, pending }) => {
+            const error = errors.fields.find(item => item.name === 'name')?.message
+
+            return (
+              <>
+                <DialogHeader><DialogTitle id="rename-title">Rename project</DialogTitle></DialogHeader>
+                <DialogBody>
+                  <ErrorSummary errors={errors} heading="Check these fields" id="rename-errors" />
+                  <Field invalid={Boolean(error)}>
+                    <Label htmlFor="project-name">Project name</Label>
+                    <Input
+                      aria-describedby="project-name-error"
+                      aria-invalid={Boolean(error)}
+                      id="project-name"
+                      name="name"
+                      required
+                    />
+                    <FieldError id="project-name-error" message={error} />
+                  </Field>
+                </DialogBody>
+                <DialogFooter>
+                  <DialogClose variant="outline">Cancel</DialogClose>
+                  <Button type="submit" loading={pending}>Rename</Button>
+                </DialogFooter>
+              </>
+            )
+          }}
+        </DialogForm>
+      </Dialog>
+    </>
+  )
+}
+`,
 
   VirtualList: `'use client'
 
@@ -1554,6 +1758,71 @@ const elementsOverrides: Record<string, string> = {
   </nav>
 </lumen-sidebar>
 `,
+  SearchDialog: `${elementsHeader}
+
+<lumen-search-dialog-trigger target="component-search"><a href="/docs/components">Search components</a></lumen-search-dialog-trigger>
+<lumen-search-dialog id="component-search" title-label="Search components"></lumen-search-dialog>
+
+<script type="module">
+  // Illustrative only: query your search index or API, and pass signal to fetch so stale requests stop.
+  const pages = [
+    { description: 'Modal content for a focused task.', href: '/docs/components/dialog', title: 'Dialog' },
+    { description: 'Confirms a destructive action.', href: '/docs/components/alert-dialog', title: 'AlertDialog' },
+    { description: 'A palette of actions people can filter.', href: '/docs/components/command', title: 'Command' },
+    { description: 'Text entry that picks from a list.', href: '/docs/components/combobox', title: 'Combobox' },
+    { description: 'A native search input for forms.', href: '/docs/components/search-field', title: 'SearchField' },
+    { description: 'A side panel for secondary work.', href: '/docs/components/sheet', title: 'Sheet' }
+  ]
+
+  document.getElementById('component-search').search = query => {
+    const terms = query.toLowerCase()
+
+    return pages.filter(page => \`\${page.title} \${page.description}\`.toLowerCase().includes(terms))
+  }
+</script>
+`,
+  SearchDialogTrigger: `${elementsHeader}
+
+<lumen-search-dialog-trigger href="/guides" target="guide-search"></lumen-search-dialog-trigger>
+<lumen-search-dialog-trigger target="guide-search"><a href="/guides">Search guides</a></lumen-search-dialog-trigger>
+<lumen-search-dialog id="guide-search" title-label="Search guides"></lumen-search-dialog>
+
+<script type="module">
+  // Illustrative only: query your own search index or API here.
+  const guides = [
+    { href: '/guides/build-an-astro-starter', title: 'Build an Astro starter' },
+    { href: '/guides/build-an-editorial-article', title: 'Build an editorial article' },
+    { href: '/guides/ship-a-settings-screen', title: 'Ship a settings screen' }
+  ]
+
+  document.getElementById('guide-search').search = query =>
+    guides.filter(guide => guide.title.toLowerCase().includes(query.toLowerCase()))
+</script>
+`,
+  SiteHeader: `${elementsHeader}
+
+<!-- Below 40rem the default header opens its links below the brand; collapse="sheet" opens them in a sheet. -->
+<lumen-site-header nav-label="Example site" sticky="false">
+  <div data-slot="site-header-brand"><a href="/">Acme</a></div>
+  <a aria-current="page" href="/docs">Docs</a>
+  <a href="/components">Components</a>
+  <a href="/pricing">Pricing</a>
+  <div data-slot="site-header-actions">
+    <lumen-theme-toggle></lumen-theme-toggle>
+    <lumen-button-link><a href="/start">Get started</a></lumen-button-link>
+  </div>
+</lumen-site-header>
+
+<lumen-site-header collapse="sheet" close-label="Close menu" nav-label="Sheet example site" sticky="false">
+  <div data-slot="site-header-brand"><a href="/">Acme</a></div>
+  <a href="/docs">Docs</a>
+  <a href="/components">Components</a>
+  <a href="/pricing">Pricing</a>
+  <div data-slot="site-header-actions">
+    <lumen-button-link><a href="/start">Get started</a></lumen-button-link>
+  </div>
+</lumen-site-header>
+`,
   SecretValue: `${elementsHeader}
 <lumen-secret-value id="demo-api-key" label="Sandbox API key" auto-hide-after="30000"></lumen-secret-value>
 <lumen-secret-value label="Demo door PIN" mask="••••">
@@ -1569,6 +1838,49 @@ const elementsOverrides: Record<string, string> = {
     }))
   })
 </script>`,
+  InlineEdit: `<script type="module">
+  import { defineLumenElements } from '@santi020k/lumen-elements/define'
+
+  defineLumenElements(['InlineEdit', 'Stack'])
+</script>
+
+<lumen-stack gap="group">
+  <lumen-inline-edit
+    heading-level="3"
+    label="Project name"
+    maxlength="80"
+    name="projectName"
+    required
+    value="Atlas"
+  ></lumen-inline-edit>
+  <lumen-inline-edit
+    label="Description"
+    multiline
+    name="description"
+    placeholder="Add a short description"
+  ></lumen-inline-edit>
+</lumen-stack>
+
+<script type="module">
+  // Illustrative only: send the change to your server and reject when the request fails.
+  const saveProject = async (field, value) => {
+    const response = await fetch('/api/project', {
+      body: JSON.stringify({ [field]: value }),
+      headers: { 'Content-Type': 'application/json' },
+      method: 'PATCH'
+    })
+
+    if (!response.ok) throw new Error('Could not save the project.')
+  }
+
+  document.addEventListener('ui:inline-edit-change', event => {
+    const { name, revert, value } = event.detail
+
+    // Show the previous value again when the request fails.
+    saveProject(name, value).catch(revert)
+  })
+</script>
+`,
   PromptSuggestions: `${elementsHeader}
 
 <lumen-stack gap="related">
@@ -1785,6 +2097,52 @@ if (chart instanceof LumenBulletChartElement) {
   DialogBody: compoundDialogElementsExample,
   DialogFooter: compoundDialogElementsExample,
   DialogClose: compoundDialogElementsExample,
+  DialogForm: `<script type="module">
+  import { defineLumenElements } from '@santi020k/lumen-elements/define'
+
+  defineLumenElements([
+    'Button', 'Dialog', 'DialogBody', 'DialogClose', 'DialogFooter', 'DialogForm', 'DialogHeader', 'DialogTitle',
+    'ErrorSummary', 'Field', 'FieldError', 'Input', 'Label'
+  ])
+</script>
+
+<lumen-button data-ui-dialog-trigger="rename-dialog">Rename project</lumen-button>
+<lumen-dialog id="rename-dialog">
+  <dialog aria-labelledby="rename-title">
+    <lumen-dialog-form failure-message="The project was not renamed. Try again.">
+      <form data-ui-form id="rename-form" method="dialog">
+        <lumen-dialog-header><lumen-dialog-title><h2 id="rename-title">Rename project</h2></lumen-dialog-title></lumen-dialog-header>
+        <lumen-dialog-body>
+          <lumen-error-summary hidden aria-labelledby="rename-errors-heading"><h2 id="rename-errors-heading">Check these fields</h2><ul></ul></lumen-error-summary>
+          <lumen-field>
+            <lumen-label id="project-name-label">Project name</lumen-label>
+            <lumen-input aria-labelledby="project-name-label" data-error-required="Enter a project name." id="project-name" name="name" required></lumen-input>
+            <lumen-field-error hidden></lumen-field-error>
+          </lumen-field>
+        </lumen-dialog-body>
+        <lumen-dialog-footer>
+          <lumen-dialog-close><button type="button">Cancel</button></lumen-dialog-close>
+          <lumen-button type="submit">Rename</lumen-button>
+        </lumen-dialog-footer>
+      </form>
+    </lumen-dialog-form>
+  </dialog>
+</lumen-dialog>
+
+<script type="module">
+  // Illustrative only: send the values to your server.
+  document.getElementById('rename-form')?.addEventListener('ui:dialog-form-submit', event => {
+    const name = event.detail.values.get('name')
+
+    // Call waitUntil before the listener returns, so the dialog stays open while the request runs.
+    event.detail.waitUntil(new Promise(resolve => {
+      setTimeout(() => resolve(name === 'taken'
+        ? [{ controlId: 'project-name', message: 'That name is taken.', name: 'name' }]
+        : undefined), 800)
+    }))
+  })
+</script>
+`,
 
   ChangeSummary: `<lumen-change-summary id="review" label="Review changes" summary="1 changed field"></lumen-change-summary>
 <script type="module">

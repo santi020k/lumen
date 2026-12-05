@@ -3,7 +3,7 @@ import Testing
 @testable import LumenUI
 
 @Test func buttonTonePreservesHierarchyAndThemeStatusOverrides() {
-    for definition in [LumenNamedTheme.paper, .luminous, .voltage, .signal, .studio, .santi020k] {
+    for definition in [LumenNamedTheme.paper, .luminous, .voltage, .signal, .studio, .aura, .santi020k] {
         for scheme in [LumenColorScheme.light, .dark] {
             let theme = LumenTheme(definition, scheme: scheme)
             for tone in [LumenButtonTone.danger, .success] {

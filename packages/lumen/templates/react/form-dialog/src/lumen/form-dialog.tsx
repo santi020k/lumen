@@ -1,21 +1,23 @@
-import { type LumenFormErrorInput, type LumenFormErrors, normalizeLumenFormErrors } from '@santi020k/lumen-core'
+import type { LumenFormErrorInput } from '@santi020k/lumen-core'
 import {
   AlertDialog,
   Button,
   Dialog,
   DialogBody,
+  DialogClose,
   DialogFooter,
+  DialogForm,
+  type DialogFormState,
   DialogHeader,
   DialogTitle,
-  ErrorSummary,
-  Form
+  ErrorSummary
 } from '@santi020k/lumen-react'
-import type { ReactNode, SyntheticEvent } from 'react'
-import { useId, useLayoutEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+import { useId } from 'react'
 
 export interface FormDialogRecipeProps {
   cancelLabel: string
-  children: (state: { errors: LumenFormErrors; pending: boolean }) => ReactNode
+  children: (state: DialogFormState) => ReactNode
   description?: ReactNode
   /** Shown when `submit` throws. The dialog stays open and keeps every entered value. */
   failureMessage: string
@@ -25,27 +27,16 @@ export interface FormDialogRecipeProps {
   submit: (values: FormData) => Promise<LumenFormErrorInput | undefined>
   summaryHeading: string
   title: ReactNode
-  /** `destructive` uses an alert dialog and a destructive submit button, and ignores outside presses. */
+  /** `destructive` uses an alert dialog, which ignores outside presses, and a destructive submit button. */
   variant?: 'default' | 'destructive'
   onOpenChange: (open: boolean) => void
   onSuccess?: () => void
 }
 
-const emptyErrors: LumenFormErrors = { fields: [], form: [] }
-
-type NativeControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-
-const isInvalidControl = (element: Element): element is NativeControl =>
-  (element instanceof HTMLInputElement ||
-    element instanceof HTMLTextAreaElement ||
-    element instanceof HTMLSelectElement) &&
-  element.willValidate &&
-  !element.validity.valid
-
 /**
- * A form inside a modal dialog. While a request is pending the dialog cannot be dismissed and its
- * actions are disabled; failures keep it open with entered values. Requests and idempotency stay in
- * `submit`.
+ * A titled form task inside a modal dialog, built on DialogForm. While a request is pending the
+ * dialog can't be dismissed and Cancel is disabled; errors and failures keep it open with every
+ * entered value. Requests and idempotency stay in `submit`.
  */
 export const FormDialogRecipe = ({
   cancelLabel,
@@ -64,136 +55,36 @@ export const FormDialogRecipe = ({
   const id = useId()
   const titleId = `${id}-title`
   const descriptionId = `${id}-description`
-  const formRef = useRef<HTMLFormElement>(null)
-  const activeRef = useRef(false)
-  const [errors, setErrors] = useState<LumenFormErrors>(emptyErrors)
-  const [pending, setPending] = useState(false)
-  const [focusErrors, setFocusErrors] = useState(false)
   const destructive = variant === 'destructive'
   const Surface = destructive ? AlertDialog : Dialog
-
-  // Focus moves after React renders the summary and re-enables the controls.
-  useLayoutEffect(() => {
-    const form = formRef.current
-
-    if (!form || !focusErrors) return
-
-    const targetId = errors.fields.find(item => item.controlId)?.controlId
-    const target = targetId ? form.ownerDocument.getElementById(targetId) : null
-
-    if (target instanceof HTMLElement && form.contains(target)) target.focus()
-    else form.querySelector<HTMLElement>('[data-ui-error-summary]')?.focus()
-
-    setFocusErrors(false)
-  }, [errors, focusErrors])
-
-  const handleSubmit = async (event: SyntheticEvent<HTMLFormElement>): Promise<void> => {
-    event.preventDefault()
-
-    if (activeRef.current) return
-
-    const form = event.currentTarget
-
-    if (!form.checkValidity()) {
-      const fields = Array.from(form.elements)
-        .filter(isInvalidControl)
-        .map(element => ({
-          controlId: element.id,
-          message: element.validationMessage,
-          name: element.name || element.id
-        }))
-
-      const next = normalizeLumenFormErrors(fields)
-
-      setErrors(next)
-
-      setFocusErrors(true)
-
-      return
-    }
-
-    // Capture values before pending UI disables the controls.
-    const values = new FormData(form)
-
-    activeRef.current = true
-
-    setPending(true)
-
-    try {
-      const next = normalizeLumenFormErrors(await submit(values))
-
-      setErrors(next)
-
-      if (next.fields.length || next.form.length) {
-        setFocusErrors(true)
-
-        return
-      }
-
-      onOpenChange(false)
-
-      onSuccess?.()
-    } catch {
-      setErrors({ fields: [], form: [failureMessage] })
-
-      setFocusErrors(true)
-    } finally {
-      activeRef.current = false
-
-      setPending(false)
-    }
-  }
 
   return (
     <Surface
       open={open}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
-      // A pending request must finish, or fail, before the dialog can close.
-      dismissOnEscape={!pending}
-      dismissOnOutsidePress={!pending && !destructive}
-      onOpenChange={next => {
-        if (!next && activeRef.current) return
-
-        if (!next) setErrors(emptyErrors)
-
-        onOpenChange(next)
-      }}
+      onOpenChange={onOpenChange}
     >
-      <Form
-        ref={formRef}
-        noValidate
-        status={pending ? 'submitting' : 'idle'}
-        onSubmit={event => {
-          handleSubmit(event).catch(reportError)
-        }}
-      >
-        <DialogHeader>
-          <DialogTitle id={titleId}>{title}</DialogTitle>
-          {description ? <p id={descriptionId}>{description}</p> : null}
-        </DialogHeader>
-        <DialogBody>
-          <ErrorSummary id={`${id}-errors`} heading={summaryHeading} errors={errors} />
-          {children({ errors, pending })}
-        </DialogBody>
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={pending}
-            onClick={() => {
-              setErrors(emptyErrors)
-
-              onOpenChange(false)
-            }}
-          >
-            {cancelLabel}
-          </Button>
-          <Button type="submit" variant={destructive ? 'destructive' : 'default'} loading={pending}>
-            {submitLabel}
-          </Button>
-        </DialogFooter>
-      </Form>
+      <DialogForm failureMessage={failureMessage} submit={submit} onSuccess={onSuccess}>
+        {state => (
+          <>
+            <DialogHeader>
+              <DialogTitle id={titleId}>{title}</DialogTitle>
+              {description ? <p id={descriptionId}>{description}</p> : null}
+            </DialogHeader>
+            <DialogBody>
+              <ErrorSummary id={`${id}-errors`} heading={summaryHeading} errors={state.errors} />
+              {children(state)}
+            </DialogBody>
+            <DialogFooter>
+              <DialogClose variant="outline">{cancelLabel}</DialogClose>
+              <Button type="submit" variant={destructive ? 'destructive' : 'default'} loading={state.pending}>
+                {submitLabel}
+              </Button>
+            </DialogFooter>
+          </>
+        )}
+      </DialogForm>
     </Surface>
   )
 }

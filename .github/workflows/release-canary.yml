@@ -8,6 +8,7 @@ on:
       - ".github/workflows/release.yml"
       - ".github/workflows/publish-compose.yml"
       - ".github/workflows/publish-dioxus.yml"
+      - ".github/workflows/publish-gpui-ce.yml"
       - ".github/workflows/publish-gpui-theme.yml"
       - ".github/workflows/publish-gpui.yml"
       - ".github/workflows/verify-native-release.yml"

@@ -71,8 +71,10 @@ Platform packages expose native generated values, so most application code shoul
 `@santi020k/lumen-react-native`, `LumenUI`, or the Compose module instead of parsing this file.
 
 The `$extensions["com.santi020k.lumen"].readingThemes` object contains Paper, Luminous, Voltage,
-Signal, Classic and Studio light and dark colors as opaque HSL channels, corner radii in
-logical pixels, and the editorial heading preference. See the [appearance guide](../../docs/appearance-presets.md#named-themes-on-mobile)
+Signal, Classic, Studio and Aura light and dark colors as opaque HSL channels, corner radii in
+logical pixels, and the editorial heading preference. A theme can also carry an optional
+`brandGradient`: an angle and two or three HSL stops per scheme. Aura's is a violet-to-blue
+gradient; `brandSolid` stays the solid fallback for adapters that can't draw it. See the [appearance guide](../../docs/appearance-presets.md#named-themes-on-mobile)
 to use the generated definitions on a phone or tablet.
 
 ## Resources

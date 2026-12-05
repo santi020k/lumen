@@ -11,7 +11,7 @@ import { toSlug } from '../../lib/routes'
 const componentGroups = [
   {
     title: 'Page structure and navigation',
-    description: 'Compose site and application chrome, section hierarchy, and previous/next navigation.',
+    description: 'Compose site and application chrome, site search, section hierarchy, and previous/next navigation.',
     names: [
       'AppHeader',
       'SiteHeader',
@@ -20,6 +20,8 @@ const componentGroups = [
       'SectionHeader',
       'SidebarItem',
       'SidebarTrigger',
+      'SearchDialog',
+      'SearchDialogTrigger',
       'PageNav',
       'HeadingAnchor'
     ]
@@ -32,8 +34,17 @@ const componentGroups = [
   {
     title: 'Forms, records, and collection actions',
     description:
-      'Show character limits, settings rows and selection actions; reorder items or request another page through application callbacks.',
-    names: ['CharacterCount', 'SettingsRow', 'SelectionBar', 'ReorderableList', 'SwipeCard', 'LoadMore', 'SecretValue']
+      'Show character limits, settings rows and selection actions; edit one value in place, reorder items or request another page through application callbacks.',
+    names: [
+      'CharacterCount',
+      'SettingsRow',
+      'InlineEdit',
+      'SelectionBar',
+      'ReorderableList',
+      'SwipeCard',
+      'LoadMore',
+      'SecretValue'
+    ]
   },
   {
     title: 'Status, numbers, and developer content',
@@ -93,9 +104,12 @@ const addedComponentCount = componentGroups.reduce((count, group) => count + gro
       </p>
       <p>
         <Link href="/docs/classic">Lumen Classic</Link> preserves the earlier warm/teal foundation
-        as an opt-in theme. Luminous, Voltage, Signal, and Studio add distinct product
+        as an opt-in theme. Luminous, Voltage, Signal, Studio, and Aura add distinct product
         directions. Studio replaces the color-only Lumen 5 preset with dense, quiet surfaces for
-        pro tools. Luminous is an optional theme; it does not replace the default. Use the{' '}
+        pro tools. Aura pairs Geist with glowing layers and a violet-to-blue gradient on filled
+        brand controls; any theme or <Link href="/docs/palettes">generated palette</Link> can opt
+        into the same <Link href="/docs/web#brand-gradient-fills">brand gradient fill</Link>. Luminous is an
+        optional theme; it does not replace the default. Use the{' '}
         <Link href="/docs/theme-playground">theme playground</Link> to compare appearances and{' '}
         <Link href="/docs/web/themes">theme guidance</Link> for imports and custom palettes.
       </p>

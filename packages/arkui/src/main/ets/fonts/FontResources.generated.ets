@@ -13,6 +13,8 @@ export function lumenFontResource(family: LumenFontFamily): Resource | undefined
       return $rawfile('lumen-fonts/BricolageGrotesque.ttf')
     case LumenFontFamily.Montserrat:
       return $rawfile('lumen-fonts/Montserrat.ttf')
+    case LumenFontFamily.Geist:
+      return $rawfile('lumen-fonts/Geist.ttf')
     default: return undefined
   }
 }

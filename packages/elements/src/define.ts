@@ -202,6 +202,10 @@ import {
   lumenDeviceFrameElementConfig
 } from './components/device-frame.js'
 import {
+  LumenDialogFormElement as GranularLumenDialogFormElement,
+  lumenDialogFormElementConfig
+} from './components/dialog-form.js'
+import {
   LumenCardContentElement as GranularLumenCardContentElement,
   LumenCardDescriptionElement as GranularLumenCardDescriptionElement,
   LumenCardFooterElement as GranularLumenCardFooterElement,
@@ -249,6 +253,10 @@ import {
   LumenImageComparisonElement as GranularLumenImageComparisonElement,
   lumenImageComparisonElementConfig
 } from './components/image-comparison.js'
+import {
+  LumenInlineEditElement as GranularLumenInlineEditElement,
+  lumenInlineEditElementConfig
+} from './components/inline-edit.js'
 import { LumenInputElement as GranularLumenInputElement, lumenInputElementConfig } from './components/input.js'
 import {
   LumenInstallCommandElement as GranularLumenInstallCommandElement,
@@ -284,6 +292,12 @@ import {
   lumenParallaxElementConfig,
   lumenViewProgressElementConfig
 } from './components/scroll-motion.js'
+import {
+  LumenSearchDialogElement as GranularLumenSearchDialogElement,
+  LumenSearchDialogTriggerElement as GranularLumenSearchDialogTriggerElement,
+  lumenSearchDialogElementConfig,
+  lumenSearchDialogTriggerElementConfig
+} from './components/search-dialog.js'
 import {
   LumenSecretValueElement as GranularLumenSecretValueElement,
   lumenSecretValueElementConfig
@@ -834,6 +848,7 @@ const elementConfigs = {
   DialogBody: lumenDialogBodyElementConfig,
   DialogFooter: lumenDialogFooterElementConfig,
   DialogClose: lumenDialogCloseElementConfig,
+  DialogForm: lumenDialogFormElementConfig,
   Dialog: lumenDialogElementConfig,
   Direction: lumenDirectionElementConfig,
   Drawer: {
@@ -1028,6 +1043,7 @@ const elementConfigs = {
     defaults: { fit: 'cover', radius: 'lg' },
     tagName: 'lumen-image'
   },
+  InlineEdit: lumenInlineEditElementConfig,
   Input: lumenInputElementConfig,
   InputGroup: { baseClassName: 'ui-input-group', tagName: 'lumen-input-group' },
   InputOTP: {
@@ -1250,6 +1266,8 @@ const elementConfigs = {
     defaults: { 'data-ui-schedule': '' },
     tagName: 'lumen-schedule'
   },
+  SearchDialog: lumenSearchDialogElementConfig,
+  SearchDialogTrigger: lumenSearchDialogTriggerElementConfig,
   SearchField: lumenSearchFieldElementConfig,
   SecretValue: lumenSecretValueElementConfig,
   SelectionBar: lumenSelectionBarElementConfig,
@@ -13895,8 +13913,11 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   DialogFooter: LumenDialogFooterElement,
   DialogTitle: LumenDialogTitleElement,
   DialogClose: LumenDialogCloseElement,
+  DialogForm: GranularLumenDialogFormElement,
   Anchor: LumenAnchorElement,
   ScrollProgress: LumenScrollProgressElement,
+  SearchDialog: GranularLumenSearchDialogElement,
+  SearchDialogTrigger: GranularLumenSearchDialogTriggerElement,
   SearchField: LumenSearchFieldElement,
   SecretValue: GranularLumenSecretValueElement,
   ReorderableList: GranularLumenReorderableListElement,
@@ -13930,6 +13951,7 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   MediaViewport: GranularLumenMediaViewportElement,
   MediaThumbnail: GranularLumenMediaThumbnailElement,
   MediaFilmstrip: GranularLumenMediaFilmstripElement,
+  InlineEdit: GranularLumenInlineEditElement,
   Input: GranularLumenInputElement,
   Label: GranularLumenLabelElement,
   Separator: GranularLumenSeparatorElement,
@@ -14295,16 +14317,20 @@ export const LumenSplitTextElement = elementClasses.SplitText
 export {
   GranularLumenAppHeaderElement as LumenAppHeaderElement,
   GranularLumenCharacterCountElement as LumenCharacterCountElement,
+  GranularLumenDialogFormElement as LumenDialogFormElement,
   GranularLumenFeatureGridElement as LumenFeatureGridElement,
   GranularLumenFormattedNumberElement as LumenFormattedNumberElement,
   GranularLumenHeadingAnchorElement as LumenHeadingAnchorElement,
   GranularLumenHeroElement as LumenHeroElement,
+  GranularLumenInlineEditElement as LumenInlineEditElement,
   GranularLumenInstallCommandElement as LumenInstallCommandElement,
   GranularLumenLoadMoreElement as LumenLoadMoreElement,
   GranularLumenPageHeaderElement as LumenPageHeaderElement,
   GranularLumenPageNavElement as LumenPageNavElement,
   GranularLumenReorderableListElement as LumenReorderableListElement,
   GranularLumenRouteProgressElement as LumenRouteProgressElement,
+  GranularLumenSearchDialogElement as LumenSearchDialogElement,
+  GranularLumenSearchDialogTriggerElement as LumenSearchDialogTriggerElement,
   GranularLumenSecretValueElement as LumenSecretValueElement,
   GranularLumenSectionHeaderElement as LumenSectionHeaderElement,
   GranularLumenSelectionBarElement as LumenSelectionBarElement,

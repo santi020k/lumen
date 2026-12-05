@@ -164,6 +164,14 @@
   }
 }
 
+@media (prefers-contrast: more), (forced-colors: active) {
+  @layer lumen.tokens.foundation {
+    :root {
+      --_ui-brand-fill-off: none;
+    }
+  }
+}
+
 @layer lumen.tokens.foundation {
   :root {
     --_ui-control-height: 2.5rem;

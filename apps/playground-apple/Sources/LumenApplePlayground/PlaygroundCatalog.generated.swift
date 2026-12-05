@@ -63,6 +63,8 @@ enum PlaygroundCatalog {
                 "Toggle button",
                 "Toggle group",
                 "Popover",
+                "Selection bar",
+                "Speed dial",
                 "Link"
             ]
         ),
@@ -100,6 +102,10 @@ enum PlaygroundCatalog {
                 "Checkbox group",
                 "Checkbox card",
                 "Radio card",
+                "Input group",
+                "Character count",
+                "Error summary",
+                "Filter bar",
                 "Shortcut recorder",
                 "Symbol picker"
             ]
@@ -120,7 +126,8 @@ enum PlaygroundCatalog {
                 "Stepper",
                 "Timeline",
                 "Timer",
-                "Status dot"
+                "Status dot",
+                "Floating badge"
             ]
         ),
         (
@@ -167,7 +174,11 @@ enum PlaygroundCatalog {
                 "Tree grid",
                 "Accordion",
                 "Descriptions",
-                "Tag group"
+                "Tag group",
+                "Attachment",
+                "Attachment list",
+                "Stat group",
+                "Steps"
             ]
         ),
         (

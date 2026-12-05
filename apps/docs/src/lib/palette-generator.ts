@@ -13,7 +13,7 @@ import {
   serializeLumenThemePack
 } from '@santi020k/lumen-core'
 
-export const paletteStyles = ['default', 'paper', 'luminous', 'voltage', 'studio', 'signal', 'classic'] as const
+export const paletteStyles = ['default', 'paper', 'luminous', 'voltage', 'studio', 'aura', 'signal', 'classic'] as const
 
 export type PaletteStyle = (typeof paletteStyles)[number]
 
@@ -75,6 +75,14 @@ export const buildPaletteOutputs = ({ name, seeds, nativeTarget }: PaletteGenera
 
 export const starterHex = (channels: string): string => hslTokenToHexColor(channels).toLowerCase()
 
+export const statusMessage = (findings: number, gradient: boolean): string => {
+  if (findings > 0) return `${findings} contrast findings. Pick a deeper brand color or lower the contrast target.`
+
+  return gradient
+    ? 'Every text and action pair, and the button label across the whole gradient, meets the contrast target in both schemes.'
+    : 'Every text and action pair meets the contrast target in both schemes.'
+}
+
 const input = (root: HTMLElement, id: string): HTMLInputElement | null => {
   const element = root.querySelector(`#${id}`)
 
@@ -93,9 +101,25 @@ const output = (root: HTMLElement, id: string): HTMLTextAreaElement | null => {
   return element instanceof HTMLTextAreaElement ? element : null
 }
 
+/** Default end and middle colors for the gradient controls, chosen to read well with the Clay starter. */
+export const gradientDefaults = { to: '#be185d', via: '#9333ea', angle: 135 } as const
+
+const readGradient = (root: HTMLElement): Record<string, unknown> | null => {
+  if (!(input(root, 'palette-gradient')?.checked ?? false)) return null
+
+  const withMiddle = input(root, 'palette-gradient-via-enabled')?.checked ?? false
+
+  return {
+    to: input(root, 'palette-gradient-to')?.value,
+    ...(withMiddle ? { via: input(root, 'palette-gradient-via')?.value } : {}),
+    angle: Number(input(root, 'palette-gradient-angle')?.value ?? String(gradientDefaults.angle))
+  }
+}
+
 const readSeeds = (root: HTMLElement): Record<string, unknown> => {
   const followBrand = input(root, 'palette-neutral-follow')?.checked ?? true
   const deriveAccent = input(root, 'palette-accent-derive')?.checked ?? true
+  const gradient = readGradient(root)
 
   return {
     brand: input(root, 'palette-brand')?.value,
@@ -103,7 +127,8 @@ const readSeeds = (root: HTMLElement): Record<string, unknown> => {
     ...(followBrand ? {} : { neutralHue: Number(input(root, 'palette-neutral-hue')?.value) }),
     neutralTint: Number(input(root, 'palette-neutral-tint')?.value ?? '30') / 100,
     actions: select(root, 'palette-actions')?.value,
-    contrast: select(root, 'palette-contrast')?.value
+    contrast: select(root, 'palette-contrast')?.value,
+    ...(gradient ? { brandGradient: gradient } : {})
   }
 }
 
@@ -125,8 +150,12 @@ const applyStarter = (root: HTMLElement, name: string): void => {
   const neutralHue = input(root, 'palette-neutral-hue')
   const neutralTint = input(root, 'palette-neutral-tint')
   const actions = select(root, 'palette-actions')
+  const gradient = input(root, 'palette-gradient')
 
   if (brand) brand.value = starterHex(seeds.brand)
+
+  // Starters carry no gradient, and the Studio starter's ink actions can't take one.
+  if (gradient) gradient.checked = false
 
   if (accentDerive) accentDerive.checked = !('accent' in seeds)
 
@@ -200,11 +229,7 @@ const render = (root: HTMLElement): void => {
 
   if (native) native.value = result.native
 
-  if (status)
-    status.textContent =
-      result.findings === 0
-        ? 'Every text and action pair meets the contrast target in both schemes.'
-        : `${result.findings} contrast findings. Pick a deeper brand color or lower the contrast target.`
+  if (status) status.textContent = statusMessage(result.findings, result.palette.gradient !== undefined)
 }
 
 export const initializePaletteGenerator = (): void => {

@@ -303,9 +303,20 @@ const recipeItems: DocsSearchItem[] = [
     description: 'Generate light and dark colors from a brand seed and apply them on top of any preset.',
     href: '/docs/palettes',
     keywords: normalizeKeywords(
-      'palette generator brand seed accent neutral monochrome ink createLumenPalette exportLumenPaletteCss data-lumen-palette starters field clay kinjar studio'
+      'palette generator brand seed accent neutral monochrome ink createLumenPalette exportLumenPaletteCss data-lumen-palette starters field clay kinjar studio gradient'
     ),
     title: 'Palette generator',
+    type: 'Recipe'
+  },
+  {
+    category: 'Themes',
+    description:
+      'Use the Aura theme for AI and developer tools, or layer a brand gradient over filled brand controls with --ui-brand-fill.',
+    href: '/docs/web#brand-gradient-fills',
+    keywords: normalizeKeywords(
+      'aura theme brand gradient fill ui-brand-fill glow elevation geist violet blue ai developer tools contrast forced colors solid fallback'
+    ),
+    title: 'Aura and brand gradient fills',
     type: 'Recipe'
   },
   {
@@ -482,7 +493,9 @@ const recipeItems: DocsSearchItem[] = [
     category: 'Foundations',
     description: 'Use bundled fonts, customize interface and code typography, and register native font families.',
     href: '/docs/fonts',
-    keywords: normalizeKeywords('fonts typography inter manrope montserrat bricolage grotesque woff2 mono font family'),
+    keywords: normalizeKeywords(
+      'fonts typography inter manrope montserrat bricolage grotesque geist aura woff2 mono font family'
+    ),
     title: 'Fonts and typography',
     type: 'Recipe'
   },

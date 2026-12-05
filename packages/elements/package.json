@@ -101,6 +101,7 @@
     "./styles/themes/luminous.css": "./styles/themes/luminous.css",
     "./styles/themes/voltage.css": "./styles/themes/voltage.css",
     "./styles/themes/studio.css": "./styles/themes/studio.css",
+    "./styles/themes/aura.css": "./styles/themes/aura.css",
     "./styles/themes/signal.css": "./styles/themes/signal.css",
     "./styles/themes/classic.css": "./styles/themes/classic.css",
     "./styles/themes/santi020k.css": "./styles/themes/santi020k.css",
@@ -117,6 +118,10 @@
     "./components/scroll-progress": {
       "types": "./dist/entries/scroll-progress.d.ts",
       "import": "./dist/entries/scroll-progress.js"
+    },
+    "./components/search-dialog": {
+      "types": "./dist/entries/search-dialog.d.ts",
+      "import": "./dist/entries/search-dialog.js"
     },
     "./components/search-field": {
       "types": "./dist/entries/search-field.d.ts",

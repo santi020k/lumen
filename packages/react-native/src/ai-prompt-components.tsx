@@ -11,6 +11,7 @@ import {
   resolveLumenAiHitSlop,
   resolveLumenPromptComposerState
 } from './ai-recipes.js'
+import { LumenBrandGradientFill } from './brand-fill.js'
 import { useLumenFieldFocus } from './field-context.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
 import type { LumenViewRef } from './native-ref-types.js'
@@ -44,6 +45,7 @@ const LumenComposerAction = ({
 }: LumenComposerActionProps): ReactElement => {
   const theme = useLumenTheme()
   const colors = resolveLumenActionAppearance(theme, { disabled, intent, loading: false, pressed: false })
+  const borderWidth = resolveLumenControlBorderWidth(theme)
 
   return (
     <Pressable
@@ -63,7 +65,7 @@ const LumenComposerAction = ({
             backgroundColor: appearance.backgroundColor,
             borderColor: appearance.borderColor,
             borderRadius: resolveLumenControlRadius(theme),
-            borderWidth: resolveLumenControlBorderWidth(theme),
+            borderWidth,
             height: lumenAiMetrics.composerControlSize,
             justifyContent: 'center',
             opacity: appearance.opacity,
@@ -73,6 +75,14 @@ const LumenComposerAction = ({
         ]
       }}
     >
+      {colors.brandGradient ? (
+        <LumenBrandGradientFill
+          borderWidth={borderWidth}
+          coverBorder={colors.borderColor === 'transparent'}
+          gradient={colors.brandGradient}
+          radius={resolveLumenControlRadius(theme)}
+        />
+      ) : null}
       {stop ? (
         <View
           aria-hidden

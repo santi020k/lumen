@@ -230,7 +230,8 @@ path becomes a form-level message. Use it directly in server handlers and Astro 
 ## Forms in dialogs
 
 `FormDialogRecipe` puts a form inside a modal `Dialog`, with the title, an error summary, your
-fields, and a footer with Cancel and Submit.
+fields, and a footer with Cancel and Submit. It's a thin layout over the `DialogForm` component,
+which owns the submit, pending, error, and close behavior.
 
 ```tsx
 ;<FormDialogRecipe
@@ -253,7 +254,7 @@ fields, and a footer with Cancel and Submit.
 ```
 
 - While a request is pending, Escape and outside presses don't close the dialog, Cancel is disabled,
-  and Submit shows its loading state. The `Form` sets `aria-busy`.
+  and Submit shows its loading state. The form sets `aria-busy`.
 - Field or form errors returned from `submit` keep the dialog open, show the summary, and move focus
   to the first invalid control. A thrown error shows `failureMessage` and keeps every value.
 - Success closes the dialog and calls `onSuccess`. Closing or cancelling clears the errors.
@@ -261,5 +262,18 @@ fields, and a footer with Cancel and Submit.
   presses. Name the action in the button ("Delete project", not "OK"), and describe the result in
   `description`.
 
-In Astro, compose the same parts directly: `Dialog`, `DialogHeader`, `DialogTitle`, `DialogBody`,
-`DialogFooter`, and a `Form` whose `status="submitting"` disables the actions while a request runs.
+In Astro and Web Components, compose the same parts directly: put a `DialogForm` inside `Dialog` or
+`AlertDialog`, with `DialogHeader`, `DialogBody`, and `DialogFooter` inside it. The runtime
+dispatches a cancelable `ui:dialog-form-submit` event after the form passes validation. Call
+`waitUntil` with your request while the event dispatches, and the same pending, error, and close
+rules apply. Without a listener the form submits natively.
+
+```ts
+import { lumenDialogFormSubmitEventName, readLumenDialogFormSubmitDetail } from '@santi020k/lumen-core'
+
+document.addEventListener(lumenDialogFormSubmitEventName, event => {
+  const detail = readLumenDialogFormSubmitDetail(event)
+
+  if (detail?.form.id === 'rename-form') detail.waitUntil(renameProject(detail.values.get('name')))
+})
+```

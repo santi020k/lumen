@@ -2743,6 +2743,34 @@ mod examples {
         }
     }
 
+    mod inputs_inline_edit {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut title = use_signal(|| "Atlas".to_string());
+
+            rsx! {
+                InlineEdit {
+                    label: "Project name",
+                    max_length: 80,
+                    name: "project_name",
+                    on_value_change: move |change: InlineEditChangeDetail| title.set(change.value),
+                    required: true,
+                    value: title(),
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the InlineEdit example rendered nothing");
+        }
+    }
+
     mod inputs_input_group {
         use dioxus::prelude::*;
         use lumen_dioxus::prelude::*;
@@ -4609,6 +4637,11 @@ mod examples {
                     a { href: "/docs", "Docs" }
                     a { href: "/components", "Components" }
                 }
+                SiteHeader { collapse: SiteHeaderCollapse::Sheet, nav_label: "Sheet example site", sticky: false,
+                    brand: rsx! { a { href: "/", "Lumen" } },
+                    a { href: "/docs", "Docs" }
+                    a { href: "/components", "Components" }
+                }
             }
         }
 
@@ -5215,6 +5248,71 @@ mod examples {
         }
     }
 
+    mod overlays_dialog_form {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let dialog = use_dialog();
+            let mut name = use_signal(|| "Lumen".to_string());
+
+            rsx! {
+                DialogTrigger { dialog, "Rename project" }
+                Dialog { dialog, aria_labelledby: "rename-title",
+                    DialogForm {
+                        submit: move |values: DialogFormValues| -> DialogFormFuture {
+                            let next = values.get("name").unwrap_or_default().trim().to_string();
+
+                            Box::pin(async move {
+                                if next.is_empty() {
+                                    return Ok(FormErrors::from(vec![
+                                        FormFieldError::new("name", "Enter a project name.")
+                                            .control_id("project-name"),
+                                    ]));
+                                }
+
+                                // Send `next` to your API here; `?` turns its error into a failure.
+                                Ok(FormErrors::default())
+                            })
+                        },
+                        render: move |state: DialogFormState| {
+                            let message = state.errors.field("name").first().map(|error| error.message.clone());
+
+                            rsx! {
+                                DialogHeader { DialogTitle { id: "rename-title", "Rename project" } }
+                                DialogBody {
+                                    ErrorSummary { errors: state.errors.clone(), id: "rename-errors" }
+                                    Field { control_id: "project-name", invalid: message.is_some(),
+                                        Label { r#for: "project-name", "Name" }
+                                        Input {
+                                            id: "project-name",
+                                            name: "name",
+                                            value: name(),
+                                            oninput: move |event: FormEvent| name.set(event.value()),
+                                        }
+                                        FieldError { message }
+                                    }
+                                }
+                                DialogFooter {
+                                    DialogClose { variant: ButtonVariant::Secondary, "Cancel" }
+                                    Button { r#type: "submit", loading: state.pending, "Save" }
+                                }
+                            }
+                        },
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DialogForm example rendered nothing");
+        }
+    }
+
     mod overlays_alert_dialog {
         use dioxus::prelude::*;
         use lumen_dioxus::prelude::*;
@@ -5318,6 +5416,79 @@ mod examples {
             let html = dioxus_ssr::render_element(rsx! { Example {} });
 
             assert!(!html.trim().is_empty(), "the Drawer example rendered nothing");
+        }
+    }
+
+    mod overlays_search_dialog {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let site_search = use_search_dialog();
+
+            rsx! {
+                SearchDialogTrigger { dialog: site_search, fallback_href: "/search", target: "site-search" }
+                SearchDialog {
+                    dialog: site_search,
+                    id: "site-search",
+                    search: move |query: String| -> SearchDialogFuture {
+                        Box::pin(async move {
+                            let query = query.to_lowercase();
+                            let pages = [("Getting started", "/docs/start"), ("Theming", "/docs/theming")];
+                            let results: Vec<SearchResult> = pages
+                                .into_iter()
+                                .filter(|(title, _)| title.to_lowercase().contains(&query))
+                                .map(|(title, href)| SearchResult::new(title, href))
+                                .collect();
+
+                            Ok(results)
+                        })
+                    },
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the SearchDialog example rendered nothing");
+        }
+    }
+
+    mod overlays_search_dialog_trigger {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let docs_search = use_search_dialog();
+
+            rsx! {
+                SearchDialogTrigger {
+                    dialog: docs_search,
+                    fallback_href: "/search",
+                    label: "Search docs",
+                    target: "docs-search",
+                }
+                SearchDialog {
+                    dialog: docs_search,
+                    id: "docs-search",
+                    labels: SearchDialogLabels {
+                        title: Some("Search the docs".into()),
+                        ..SearchDialogLabels::default()
+                    },
+                    search: move |_query: String| -> SearchDialogFuture { Box::pin(async { Ok(Vec::new()) }) },
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the SearchDialogTrigger example rendered nothing");
         }
     }
 

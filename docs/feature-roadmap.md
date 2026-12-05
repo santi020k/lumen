@@ -124,7 +124,7 @@ for captured browser/native evidence and its limits.
   evidence. Complete those captures on accessible hosts, and verify icon-only
   labels with platform assistive technology. Screenshot inspection is not screen-reader acceptance.
 - **P2: Broaden native visual themes.** The initial native tone matrix uses Lumen's light/dark
-  palette. Extend it to Paper, Voltage, Signal, Studio and consumer overrides before claiming visual
+  palette. Extend it to Paper, Voltage, Signal, Studio, Aura and consumer overrides before claiming visual
   acceptance across every native theme.
 
 - **P2: Distinguish editorial secondary headings.** The product templates now use domain table
@@ -189,10 +189,6 @@ Renderer-independent number localization is included in the
 - **P2: More GPUI widgets.** Port `MessageActions`, `PromptSuggestions`, and `SourceCitation` from
   the Dioxus AI set to both `lumen-gpui` and `lumen-gpui-ce`, keeping their shared
   `src/ai/state.rs` identical.
-- **P2: Publish `lumen-gpui-ce`.** The crate builds from the repository only (`publish = false`).
-  Give it release wiring like `lumen-gpui`'s (version sync, shared-major check, release manifest
-  entry, publish workflow) and a manual first upload, then add it to the
-  [GPUI release runbook](gpui-release.md).
 
 ### Consumer adoption tooling
 
@@ -295,6 +291,24 @@ component.
   expandable records, and the form, captcha, changelog, and notification recipes now cover the
   original list. Native Timer, segmented Gauge, and detailed Kanban movement now have shared
   implementations; see [platform gap reductions](releases/v6.0.0.md#platform-gap-reductions).
+- **P2: Check adoption of the components promoted from recipes.** On 2026-12-04 a survey of the
+  local santi020k consumer projects found five that hand-build a site header with a modal mobile
+  menu, which `SiteHeader collapse="sheet"` now covers. `SearchDialog` (no consumer outside Lumen's
+  docs), `DialogForm` (one) and `InlineEdit` (none) were promoted on a maintainer
+  decision before reaching the three-consumer bar in the
+  [recipe-or-component rule](../CONTRIBUTING.md#recipe-or-component). Move those consumers to the
+  components and recount before 6.1.
+- **P3: Native mappings for the promoted components.** `SearchDialog`, `DialogForm` and `InlineEdit`
+  ship on the web adapters and Dioxus only. DialogForm maps to SwiftUI
+  `.interactiveDismissDisabled(pending)` with `@FocusState`, Compose
+  `DialogProperties(dismissOnBackPress = !pending, dismissOnClickOutside = !pending)`, and a React
+  Native modal that ignores `onRequestClose` while pending. SearchDialog would add provider-backed
+  results with cancellation and retry beside `LumenCommand`, through `.searchable` and the Material 3
+  `SearchBar`. InlineEdit is a text field with a read and edit state. `SiteHeader` stays web-only.
+- **P3: Move the docs site search to SearchDialog.** `GlobalDocsSearch` and `DocsSearch` still
+  build their own ⌘K search. SearchDialog first needs a listbox mode with `aria-activedescendant`,
+  an inline mode, grouped `/` quick commands, a minimum query length hint, a per-result meta line, a
+  clear button, an icon-only trigger, `{query}` in the empty and failure copy, and ⌘K to close.
 
 Web multi-sort parity, localized Kanban feedback, and installable changelog and notification
 recipes are covered by the [v6 web interaction additions](releases/v6.0.0.md#web-sorting-feedback-and-recipe-starters).
@@ -308,16 +322,14 @@ recipes are covered by the [v6 web interaction additions](releases/v6.0.0.md#web
 - Keep full-browser interaction checks focused on behavior contracts; keep pixel regression on one
   deterministic browser and operating system.
 
-### Themes for 6.1
+### Themes
 
-The [gradient fills and Aura plan](gradient-fills-and-aura.md) holds the design, the registration
-checklist and the acceptance criteria.
+Brand gradient fills, the `glow` elevation and the Aura theme shipped in 6.0.0; the
+[design record](gradient-fills-and-aura.md) keeps the decisions.
 
-- **P2: Brand gradient fills.** Add an optional `brandGradient` to named themes and
-  `createLumenPalette`, drawn on large filled brand surfaces, with `brandSolid` as the fallback.
-  Existing themes must render unchanged.
-- **P2: Aura theme and `glow` elevation.** A gradient-led theme with brand-tinted elevation,
-  8/12/20px radii and a new display font, across web, Dioxus, SwiftUI, Compose and React Native.
+- **P3: Gradient follow-ups.** Carry `brandGradient` in theme packs, so
+  `lumenPaletteToThemePack` and its Figma and native exports keep the gradient; add Figma gradient
+  paint and glow effect styles and an Aura library mode; and give ArkUI named themes.
 - **P3: Mono theme.** A monospace, square, flat and compact theme for developer and AI tools. It
   needs a mono font in the catalog and its own plan.
 

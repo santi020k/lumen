@@ -675,6 +675,114 @@ behaviorTest(
   }
 )
 
+behaviorTest(
+  ['SiteHeader'],
+  'SiteHeader collapses its navigation inline or as a sheet until the header widens',
+  async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ height: 812, width: 375 })
+    await openPreview(page, 'site-header')
+
+    const preview = page.locator('.component-doc-preview')
+    const panelHeader = preview.locator('[data-ui-site-header]:not([data-collapse])')
+    const panelToggle = panelHeader.getByRole('button', { name: 'Menu', exact: true })
+    const panelNav = panelHeader.getByRole('navigation')
+
+    await expect(panelNav).toBeHidden()
+    await panelToggle.click()
+    await expect(panelToggle).toHaveAttribute('aria-expanded', 'true')
+    await expect(panelNav).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(panelToggle).toHaveAttribute('aria-expanded', 'false')
+    await expect(panelNav).toBeHidden()
+    await expect(panelToggle).toBeFocused()
+
+    const sheetHeader = preview.locator('[data-ui-site-header][data-collapse="sheet"]')
+    const sheet = sheetHeader.locator('[data-slot="site-header-panel"]')
+    const sheetToggle = sheetHeader.getByRole('button', { name: 'Menu', exact: true })
+    const close = sheet.getByRole('button', { name: 'Close menu', exact: true })
+    const isOpen = () => sheet.evaluate(element => element.matches(':popover-open'))
+
+    await expect(sheet).toBeHidden()
+    await sheetToggle.click()
+    await expect.poll(isOpen).toBe(true)
+    await expect(sheetToggle).toHaveAttribute('aria-expanded', 'true')
+    await expect(sheetHeader).toHaveAttribute('data-state', 'open')
+    await expect(close).toBeFocused()
+
+    await page.keyboard.press('Escape')
+    await expect.poll(isOpen).toBe(false)
+    await expect(sheetToggle).toHaveAttribute('aria-expanded', 'false')
+    await expect(sheetToggle).toBeFocused()
+
+    await sheetToggle.press('Enter')
+    await expect.poll(isOpen).toBe(true)
+    await close.click()
+    await expect.poll(isOpen).toBe(false)
+    await expect(sheetToggle).toBeFocused()
+
+    await sheetToggle.click()
+    await expect.poll(isOpen).toBe(true)
+    await page.setViewportSize({ height: 800, width: 1280 })
+    await expect.poll(isOpen).toBe(false)
+    await expect(sheetToggle).toBeHidden()
+    await expect(close).toBeHidden()
+    await expect(sheetHeader.getByRole('link', { name: 'Pricing', exact: true })).toBeVisible()
+  }
+)
+
+behaviorTest(
+  ['SearchDialog', 'SearchDialogTrigger'],
+  'SearchDialogTrigger opens a SearchDialog that searches, moves through results, and returns focus',
+  async ({ page }) => {
+    await openPreview(page, 'search-dialog')
+
+    const preview = page.locator('.component-doc-preview')
+    const trigger = preview.getByRole('button', { name: 'Search components', exact: true })
+    const dialog = preview.locator('dialog[data-ui-search-dialog]')
+    const field = dialog.getByRole('searchbox', { name: 'Search query', exact: true })
+    const status = dialog.getByRole('status')
+    const results = dialog.getByRole('link')
+
+    await expect(trigger).toHaveAttribute('href', '/docs/components')
+    await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog')
+    await expect(trigger).not.toHaveAttribute('aria-keyshortcuts')
+    await expect(dialog).toBeHidden()
+
+    await trigger.click()
+    await expect(dialog).toBeVisible()
+    await expect(field).toBeFocused()
+
+    await field.fill('dialog')
+    await expect(status).toHaveText('Results found: 2')
+    await expect(results).toHaveCount(2)
+    await expect(results.first()).toHaveAttribute('href', /\/docs\/components\/dialog$/)
+
+    await field.press('ArrowDown')
+    await expect(results.first()).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await expect(results.nth(1)).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await expect(results.first()).toBeFocused()
+
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(trigger).toBeFocused()
+
+    await trigger.press('Space')
+    await expect(dialog).toBeVisible()
+    await expect(status).toHaveText('Results found: 2')
+
+    await field.fill('missing')
+    await expect(status).toHaveText('No results found.')
+    await expect(results).toHaveCount(0)
+
+    await field.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(trigger).toBeFocused()
+  }
+)
+
 behaviorTest(['Popover'], 'Popover toggles and dismisses with Escape', async ({ page }) => {
   await openPreview(page, 'popover')
 
@@ -1370,6 +1478,81 @@ behaviorTest(
 )
 
 behaviorTest(
+  ['InlineEdit'],
+  'InlineEdit edits in place, cancels with Escape, keeps an invalid value open, and announces a save',
+  async ({ page }) => {
+    await openPreview(page, 'inline-edit')
+
+    const preview = page.locator('.component-doc-preview')
+    const root = preview.locator('[data-ui-inline-edit]').first()
+    const edit = root.getByRole('button', { name: 'Edit Project name', exact: true })
+    const field = root.getByRole('textbox', { name: 'Project name', exact: true })
+    const error = root.locator('[data-slot="inline-edit-error"]')
+    const status = root.getByRole('status')
+
+    await expect(root).toHaveAttribute('data-state', 'reading')
+    await expect(root.getByRole('heading', { level: 3, name: 'Atlas', exact: true })).toBeVisible()
+    await expect(field).toBeHidden()
+
+    // Edit opens the field with the saved value and moves focus into it.
+    await edit.click()
+    await expect(root).toHaveAttribute('data-state', 'editing')
+    await expect(field).toBeFocused()
+    await expect(field).toHaveValue('Atlas')
+
+    // Escape drops the draft and returns focus to Edit.
+    await field.fill('Draft name')
+    await page.keyboard.press('Escape')
+    await expect(root).toHaveAttribute('data-state', 'reading')
+    await expect(root.getByRole('heading', { level: 3, name: 'Atlas', exact: true })).toBeVisible()
+    await expect(edit).toBeFocused()
+
+    // Enter on Edit opens the editor again with the saved value.
+    await page.keyboard.press('Enter')
+    await expect(field).toBeFocused()
+    await expect(field).toHaveValue('Atlas')
+
+    // Spaces are trimmed, so the required field is empty and the editor stays open with the error.
+    await field.fill('   ')
+    await page.keyboard.press('Enter')
+    await expect(root).toHaveAttribute('data-state', 'editing')
+    await expect(field).toHaveValue('')
+    await expect(field).toHaveAttribute('aria-invalid', 'true')
+    await expect(field).toBeFocused()
+    await expect(error).toBeVisible()
+    await expect(error).toHaveText(/\S/u)
+
+    // Typing clears the error; Enter saves, shows the new value, and returns focus to Edit.
+    await field.fill('Atlas redesign')
+    await expect(field).not.toHaveAttribute('aria-invalid')
+    await expect(error).toBeHidden()
+    await page.keyboard.press('Enter')
+    await expect(root).toHaveAttribute('data-state', 'reading')
+    await expect(root.getByRole('heading', { level: 3, name: 'Atlas redesign', exact: true })).toBeVisible()
+    await expect(edit).toBeFocused()
+    await expect(status).toHaveText('Project name saved.')
+
+    // A multiline field keeps Enter for new lines and saves with Control or Command and Enter.
+    const description = preview.locator('[data-ui-inline-edit]').nth(1)
+    const descriptionField = description.getByRole('textbox', { name: 'Description', exact: true })
+
+    await expect(description.locator('[data-slot="inline-edit-value"]')).toHaveAttribute('data-empty', '')
+    await description.getByRole('button', { name: 'Edit Description', exact: true }).click()
+    await expect(descriptionField).toBeFocused()
+    await page.keyboard.type('Shared design files')
+    await page.keyboard.press('Enter')
+    await page.keyboard.type('Weekly review')
+    await expect(description).toHaveAttribute('data-state', 'editing')
+    await expect(descriptionField).toHaveValue('Shared design files\nWeekly review')
+    await page.keyboard.press('ControlOrMeta+Enter')
+    await expect(description).toHaveAttribute('data-state', 'reading')
+    await expect(description.locator('[data-slot="inline-edit-value"]')).not.toHaveAttribute('data-empty')
+    await expect(description.locator('[data-slot="inline-edit-value"]')).toContainText('Weekly review')
+    await expect(description.getByRole('status')).toHaveText('Description saved.')
+  }
+)
+
+behaviorTest(
   ['Reasoning'],
   'Reasoning opens while streaming, closes once, and keeps a choice the reader made',
   async ({ page }) => {
@@ -1737,6 +1920,60 @@ behaviorTest(
     await opener.click()
     await page.keyboard.press('Escape')
     await expect(dialog).not.toBeVisible()
+    await expect(opener).toBeFocused()
+  }
+)
+
+behaviorTest(
+  ['DialogForm'],
+  'DialogForm validates, keeps the dialog open while pending, shows returned errors, and closes on success',
+  async ({ page }) => {
+    await openPreview(page, 'dialog-form')
+    const preview = page.locator('.component-doc-preview')
+    const opener = preview.getByRole('button', { name: 'Rename project' })
+    const dialog = preview.locator('dialog')
+    const name = dialog.getByLabel('Project name', { exact: true })
+    const summary = dialog.locator('[data-ui-error-summary]')
+    const submit = dialog.getByRole('button', { name: 'Rename', exact: true })
+
+    await opener.click()
+    await expect(dialog).toBeVisible()
+    await submit.click()
+    await expect(name).toBeFocused()
+    await expect(summary.locator('a[href="#ex-dialog-form-name"]')).toBeVisible()
+
+    await name.fill('taken')
+    await submit.click()
+    // Read every pending signal in one page task while the example's 800 ms request runs.
+    await page.waitForFunction(() => {
+      const surface = document.querySelector('.component-doc-preview dialog')
+      const form = surface?.querySelector('[data-ui-dialog-form]')
+      const cancel = surface?.querySelector<HTMLButtonElement>('[data-slot="dialog-close"]')
+
+      return (
+        surface?.hasAttribute('data-dismiss-locked') === true &&
+        form?.getAttribute('data-status') === 'submitting' &&
+        form.getAttribute('aria-busy') === 'true' &&
+        cancel?.disabled === true
+      )
+    })
+    await page.keyboard.press('Escape')
+    await expect(summary.getByRole('link', { name: 'That name is taken.' })).toBeVisible()
+    await expect(dialog).toBeVisible()
+    await expect(dialog).not.toHaveAttribute('data-dismiss-locked')
+    await expect(name).toBeFocused()
+    await expect(name).toHaveValue('taken')
+
+    await name.fill('Lumen docs')
+    await submit.click()
+    await expect(dialog).toBeHidden()
+    await expect(opener).toBeFocused()
+
+    await opener.click()
+    await expect(dialog).toBeVisible()
+    await expect(summary).toBeHidden()
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
     await expect(opener).toBeFocused()
   }
 )

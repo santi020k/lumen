@@ -49,6 +49,10 @@
       "types": "./route-motion.ts",
       "import": "./route-motion.ts"
     },
+    "./search-dialog": {
+      "types": "./search-dialog.ts",
+      "import": "./search-dialog.ts"
+    },
     "./components/*": "./components/*.astro",
     "./runtime": "./runtime/UIPrimitives.astro",
     "./layers.css": "./styles/layers.css",
@@ -61,6 +65,7 @@
     "./styles/themes/luminous.css": "./styles/themes/luminous.css",
     "./styles/themes/voltage.css": "./styles/themes/voltage.css",
     "./styles/themes/studio.css": "./styles/themes/studio.css",
+    "./styles/themes/aura.css": "./styles/themes/aura.css",
     "./styles/themes/signal.css": "./styles/themes/signal.css",
     "./styles/themes/classic.css": "./styles/themes/classic.css",
     "./styles/themes/santi020k.css": "./styles/themes/santi020k.css",
@@ -76,6 +81,7 @@
     "index.ts",
     "forms.ts",
     "route-motion.ts",
+    "search-dialog.ts",
     "README.md",
     "LICENSE"
   ],

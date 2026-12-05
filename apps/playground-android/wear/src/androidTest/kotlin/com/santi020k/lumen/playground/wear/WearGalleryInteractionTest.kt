@@ -166,7 +166,7 @@ class WearGalleryInteractionTest {
     fun themeAndAppearanceChangesPreserveTheMountedToggleAcrossRecreation() {
         open("Toggle")
         row("Reminders").performScrollTo().assertIsOn().performTouchInput { click() }
-        for (name in listOf("Lumen", "Classic", "Studio", "Paper", "Luminous", "Voltage", "Signal")) {
+        for (name in listOf("Lumen", "Classic", "Studio", "Paper", "Luminous", "Voltage", "Signal", "Aura")) {
             row(name).performScrollTo().assertIsDisplayed().performClick()
             row("Reminders").assertIsOff()
         }

@@ -76,6 +76,24 @@
         "montserrat-latin.woff2": "39c5662a85bc47c0187579e4cd72405baea890fd12b01e9b4ed195bca485321f",
         "montserrat-latin-ext.woff2": "dec500c20c34b057456588e50c069da58137ffa3402e127b810e874cbe45e08c"
       }
+    },
+    "geist": {
+      "family": "Geist",
+      "weights": [100, 900],
+      "license": "OFL-1.1",
+      "copyright": "Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font)",
+      "source": "https://github.com/google/fonts/tree/main/ofl/geist",
+      "webSource": "@fontsource-variable/geist@5.3.0",
+      "variable": "Geist.ttf",
+      "web": {
+        "latin": "geist-latin.woff2",
+        "latin-ext": "geist-latin-ext.woff2"
+      },
+      "sha256": {
+        "Geist.ttf": "73894e0448cae90a92b6c2f8732b7bb9acb7b94c418bff559dad4a18e1de9659",
+        "geist-latin.woff2": "19f9c92546aa300c312235e3125af1b81394d8db9a4bc4a425cd5b641d2d54e1",
+        "geist-latin-ext.woff2": "824f485b5d26e2f2da3c2b236132ece1bc8e4e43373452950bb0e40548b4313f"
+      }
     }
   }
 }

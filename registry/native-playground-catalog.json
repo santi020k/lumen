@@ -31,7 +31,9 @@
         "command",
         "toggle-button",
         "toggle-group",
-        "popover"
+        "popover",
+        "selection-bar",
+        "speed-dial"
       ]
     },
     {
@@ -69,7 +71,11 @@
         "mentions",
         "checkbox-group",
         "checkbox-card",
-        "radio-card"
+        "radio-card",
+        "input-group",
+        "character-count",
+        "error-summary",
+        "filter-bar"
       ]
     },
     {
@@ -90,7 +96,8 @@
         "stepper",
         "timeline",
         "timer",
-        "status-dot"
+        "status-dot",
+        "floating-badge"
       ]
     },
     {
@@ -139,7 +146,11 @@
         "tree-grid",
         "accordion",
         "descriptions",
-        "tag-group"
+        "tag-group",
+        "attachment",
+        "attachment-list",
+        "stat-group",
+        "steps"
       ]
     },
     {

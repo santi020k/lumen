@@ -17,7 +17,7 @@ mod speed_dial;
 mod stepper;
 mod swipe_card;
 mod theme;
-mod util;
+pub(crate) mod util;
 mod web;
 
 pub use anchors::{
@@ -32,7 +32,7 @@ pub use chrome::{
     AppHeader, AppHeaderProps, ContextNavigation, ContextNavigationProps, NavigationVariant,
     Sidebar, SidebarCollapse, SidebarItem, SidebarItemProps, SidebarProps, SidebarTrigger,
     SidebarTriggerAction, SidebarTriggerProps, SiteFooter, SiteFooterProps, SiteHeader,
-    SiteHeaderProps,
+    SiteHeaderCollapse, SiteHeaderProps,
 };
 pub use command::{
     Command, CommandEmpty, CommandEmptyProps, CommandInput, CommandInputProps, CommandItem,

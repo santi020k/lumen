@@ -10,11 +10,12 @@ const brands = {
   luminous: { light: '186 94% 26%', dark: '178 76% 56%' },
   voltage: { light: '236 80% 54%', dark: '234 100% 76%' },
   studio: { light: '0 0% 9%', dark: '0 0% 95%' },
+  aura: { light: '245 67% 55%', dark: '241 87% 77%' },
   signal: { light: '12 88% 42%', dark: '16 100% 64%' },
   classic: { light: '192 72% 24%', dark: '189 66% 30%' }
 }
 
-for (const theme of ['paper', 'luminous', 'voltage', 'studio', 'signal', 'classic'] as const) {
+for (const theme of ['paper', 'luminous', 'voltage', 'studio', 'aura', 'signal', 'classic'] as const) {
   for (const scheme of ['light', 'dark'] as const) {
     for (const width of [390, 1440]) {
       test(`${theme} article and form in ${scheme} at ${width}px`, async ({ page }, testInfo) => {
@@ -70,7 +71,7 @@ for (const theme of ['paper', 'luminous', 'voltage', 'studio', 'signal', 'classi
   }
 }
 
-for (const theme of ['paper', 'luminous', 'voltage', 'studio', 'signal', 'classic'] as const) {
+for (const theme of ['paper', 'luminous', 'voltage', 'studio', 'aura', 'signal', 'classic'] as const) {
   test(`${theme} follows the nearest scheme and respects a nested default preset`, async ({ page }) => {
     await page.goto(`/internal/reading-themes/${theme}`)
     await page.evaluate(preset => {
@@ -96,7 +97,7 @@ for (const theme of ['paper', 'luminous', 'voltage', 'studio', 'signal', 'classi
   })
 }
 
-for (const theme of ['luminous', 'voltage', 'studio', 'signal'] as const) {
+for (const theme of ['luminous', 'voltage', 'studio', 'aura', 'signal'] as const) {
   test(`a preset nested inside ${theme} starts again from the foundation appearance`, async ({ page }) => {
     await page.goto(`/internal/reading-themes/${theme}`)
     await page.evaluate(preset => {
@@ -110,6 +111,7 @@ for (const theme of ['luminous', 'voltage', 'studio', 'signal'] as const) {
     const article = page.getByRole('article')
     await expect(article).toHaveCSS('--ui-font', '"Lumen Inter", "Inter", ui-sans-serif, system-ui, sans-serif')
     await expect(article).toHaveCSS('--ui-border-width', '1px')
+    await expect(article).toHaveCSS('--ui-brand-fill', '')
     const nestedShadow = await article.evaluate(element => getComputedStyle(element).getPropertyValue('--ui-shadow-sm'))
     await page.evaluate(() => {
       delete document.documentElement.dataset.lumenPreset
@@ -119,7 +121,7 @@ for (const theme of ['luminous', 'voltage', 'studio', 'signal'] as const) {
   })
 }
 
-for (const theme of ['luminous', 'voltage', 'studio', 'signal'] as const) {
+for (const theme of ['luminous', 'voltage', 'studio', 'aura', 'signal'] as const) {
   test(`${theme} gives phones readable fields, 44px targets and wider card content`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(`/internal/reading-themes/${theme}`)
@@ -132,7 +134,7 @@ for (const theme of ['luminous', 'voltage', 'studio', 'signal'] as const) {
 
     await page.setViewportSize({ width: 1280, height: 900 })
     // Voltage is compact on fine pointers, so its desktop cards already use the phone inset.
-    const desktopPadding = { luminous: '24px', voltage: '16px', studio: '12px', signal: '24px' }[theme]
+    const desktopPadding = { luminous: '24px', voltage: '16px', studio: '12px', aura: '24px', signal: '24px' }[theme]
     await expect(page.getByRole('article')).toHaveCSS('padding-left', desktopPadding)
   })
 }
@@ -158,6 +160,62 @@ test('studio uses 32px controls, 13px control text and flat cards on fine pointe
   })
   await expect(page.locator('html')).toHaveCSS('--ui-density-control-height', '2.75rem')
   await expect(button).toHaveCSS('min-height', '44px')
+})
+
+test('aura layers its gradient over the solid brand and falls back to solid for more contrast', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/internal/reading-themes/aura')
+  const button = page.getByRole('button', { name: 'Save article' })
+  const article = page.getByRole('article')
+  const heading = page.getByRole('heading', { name: 'The art of finding your way' })
+
+  // The solid brand stays underneath the gradient, so every fallback keeps the brand color.
+  await expect(button).toHaveCSS('background-color', 'rgb(76, 63, 217)')
+  await expect(button).toHaveCSS('background-image', /^linear-gradient\(/u)
+  await expect(button).toHaveCSS('color', 'rgb(255, 255, 255)')
+  await expect(button).toHaveCSS('border-top-left-radius', '8px')
+  await expect(heading).toHaveCSS('font-family', /^"Lumen Geist"/u)
+  await expect(heading).toHaveCSS('font-weight', '600')
+  // Glow elevation: raised cards get a brand-tinted hairline instead of a neutral contact shadow.
+  await expect(article).toHaveCSS('border-top-left-radius', '20px')
+  await expect(article).toHaveCSS('box-shadow', /^rgba\(76, 63, 217, 0\.1\) 0px 0px 0px 1px, /u)
+  await expect(page.locator('html')).toHaveCSS('--ui-shadow-lg', /0 24px 56px -16px hsl\(245 67% 55% \/ 0\.28\)/u)
+
+  // Dark mode uses light stops with a dark label.
+  await page.evaluate(() => {
+    document.documentElement.dataset.theme = 'lumen-dark'
+  })
+  await expect(button).toHaveCSS('background-color', 'rgb(147, 145, 247)')
+  await expect(button).toHaveCSS('color', 'rgb(19, 15, 46)')
+  await expect(button).toHaveCSS('background-image', /^linear-gradient\(/u)
+
+  // A preset nested inside Aura draws its own solid fill.
+  const form = page.locator('#reading-list')
+  await form.evaluate(element => {
+    element.setAttribute('data-lumen-preset', 'default')
+  })
+  await expect(button).toHaveCSS('background-image', 'none')
+  await form.evaluate(element => {
+    element.removeAttribute('data-lumen-preset')
+  })
+  await expect(button).toHaveCSS('background-image', /^linear-gradient\(/u)
+
+  // A nested color scope that isn't a preset brings its own label color, so it drops the gradient.
+  await form.evaluate(element => {
+    element.setAttribute('data-theme', 'lumen-light')
+  })
+  await expect(button).toHaveCSS('background-image', 'none')
+  await form.evaluate(element => {
+    element.removeAttribute('data-theme')
+  })
+  await expect(button).toHaveCSS('background-image', /^linear-gradient\(/u)
+
+  // High contrast and forced colors replace every gradient with the solid fill.
+  await page.emulateMedia({ contrast: 'more' })
+  await expect(button).toHaveCSS('background-image', 'none')
+  await expect(button).toHaveCSS('background-color', 'rgb(147, 145, 247)')
+  await page.emulateMedia({ contrast: null, forcedColors: 'active' })
+  await expect(button).toHaveCSS('background-image', 'none')
 })
 
 test('voltage keeps an explicit density on the same element and shields reduced motion in signal', async ({ page }) => {

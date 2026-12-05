@@ -1,3 +1,5 @@
+import { isLumenDialogDismissLocked } from '@santi020k/lumen-core'
+
 import { getScopeTarget } from '../relationships.js'
 import { queryScope } from '../scope.js'
 
@@ -27,6 +29,16 @@ export const initDialogControllers = (scope: ParentNode): void => {
 
     let pressStartedOutside = false
 
+    // A locked dialog (a DialogForm request is pending) refuses Escape before the browser turns it
+    // into a close request: after one canceled request, a repeated Escape may not be cancelable.
+    dialog.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !event.isComposing && isLumenDialogDismissLocked(dialog)) event.preventDefault()
+    })
+
+    dialog.addEventListener('cancel', event => {
+      if (isLumenDialogDismissLocked(dialog)) event.preventDefault()
+    })
+
     dialog.addEventListener('pointerdown', event => {
       pressStartedOutside = isBackdropPoint(dialog, event)
     })
@@ -37,7 +49,7 @@ export const initDialogControllers = (scope: ParentNode): void => {
 
       pressStartedOutside = false
 
-      if (dismiss && !dialog.hasAttribute('data-ui-alert-dialog')) {
+      if (dismiss && !dialog.hasAttribute('data-ui-alert-dialog') && !isLumenDialogDismissLocked(dialog)) {
         dialog.close()
       }
     })
@@ -103,7 +115,9 @@ export const initDialogControllers = (scope: ParentNode): void => {
     closeButton.addEventListener('click', event => {
       if (event.defaultPrevented || closeButton.matches(':disabled, [aria-disabled="true"]')) return
 
-      closeButton.closest<HTMLDialogElement>('dialog')?.close()
+      const dialog = closeButton.closest<HTMLDialogElement>('dialog')
+
+      if (!isLumenDialogDismissLocked(dialog)) dialog?.close()
     })
   }
 }

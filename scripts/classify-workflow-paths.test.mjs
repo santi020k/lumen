@@ -625,6 +625,7 @@ test('lumen-gpui-theme reference sources select the MCP snapshot checks', () => 
 test('crate publication workflows select the web release canary without native jobs', () => {
   for (const path of [
     '.github/workflows/publish-dioxus.yml',
+    '.github/workflows/publish-gpui-ce.yml',
     '.github/workflows/publish-gpui-theme.yml',
     '.github/workflows/publish-gpui.yml'
   ]) {

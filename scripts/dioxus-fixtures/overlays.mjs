@@ -1,5 +1,5 @@
 // Parity cases for the lumen-dioxus overlays group: feedback states, progress bars, toasts,
-// dialogs, menus, popovers, tooltips, tours, and confirmation popovers. Rendered by
+// dialogs, search dialogs, menus, popovers, tooltips, tours, and confirmation popovers. Rendered by
 // scripts/generate-dioxus-fixtures.mjs into packages/dioxus/tests/fixtures/overlays.json and checked
 // by packages/dioxus/tests/parity_overlays.rs. Open states are left out: lumen-dioxus renders a
 // dismiss layer and the `open` attribute in the tree instead of the top layer, so those states are
@@ -94,6 +94,30 @@ export default ({ h, L }) => {
     ),
     'dialog-alert-responsive': h(L.Dialog, { alert: true, layout: 'responsive' }, 'Alert'),
     'dialog-closed': h(L.Dialog, { 'aria-labelledby': 'profile-title' }, ...dialogParts),
+    'dialog-form-alert': h(
+      L.AlertDialog,
+      { 'aria-labelledby': 'delete-title' },
+      h(
+        L.DialogForm,
+        null,
+        h(L.DialogHeader, null, h(L.DialogTitle, { id: 'delete-title' }, 'Delete project?')),
+        h(
+          L.DialogFooter,
+          null,
+          h(L.DialogClose, { variant: 'secondary' }, 'Cancel'),
+          h(L.Button, { type: 'submit', variant: 'destructive' }, 'Delete')
+        )
+      )
+    ),
+    'dialog-form-closed': h(
+      L.Dialog,
+      { 'aria-labelledby': 'rename-title' },
+      h(L.DialogForm, { id: 'rename-form' }, ...dialogParts)
+    ),
+    'dialog-form-render': h(L.DialogForm, { className: 'extra' }, ({ errors, pending }) => [
+      h(L.ErrorSummary, { errors, id: 'rename-errors', key: 'summary' }),
+      h(L.Button, { key: 'submit', loading: pending, type: 'submit' }, 'Save')
+    ]),
     'dialog-fullscreen-glass': h(L.Dialog, { className: 'extra', glass: true, layout: 'fullscreen' }, 'Full'),
     'dialog-title-h3': h(L.DialogTitle, { as: 'h3', className: 'extra' }, 'Section'),
     'drawer-dialog': h(DrawerCase),
@@ -167,6 +191,36 @@ export default ({ h, L }) => {
       tone: 'success'
     }),
     'scroll-progress-default': h(L.ScrollProgress),
+    'search-dialog-default': h(L.SearchDialog, { id: 'site-search' }),
+    'search-dialog-labels': h(L.SearchDialog, {
+      'aria-describedby': 'search-hint',
+      className: 'docs-search',
+      id: 'docs-search',
+      labels: {
+        close: 'Done',
+        empty: ' ',
+        failure: 'Offline.',
+        field: 'Query',
+        loading: 'Loading…',
+        results: '{count} pages',
+        retry: 'Try again',
+        title: ' Find docs '
+      },
+      shortcut: false
+    }),
+    'search-dialog-trigger-children': h(
+      L.SearchDialogTrigger,
+      { fallbackHref: '/search', target: 'site-search' },
+      h('span', { className: 'extra' }, 'Find pages')
+    ),
+    'search-dialog-trigger-default': h(L.SearchDialogTrigger, { fallbackHref: '/search', target: 'site-search' }),
+    'search-dialog-trigger-label': h(L.SearchDialogTrigger, {
+      'aria-label': 'Search the docs',
+      className: 'nav-search',
+      fallbackHref: '/search?from=nav',
+      label: ' Find ',
+      target: 'site-search'
+    }),
     'sheet-dialog': h(SheetCase),
     'sheet-start-glass': h(StartSheetCase),
     'skeleton-circle-named': h(L.Skeleton, {

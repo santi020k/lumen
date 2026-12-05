@@ -351,7 +351,8 @@ private fun LumenTreeItemRow(
                 text = row.node.label,
                 color = text.color,
                 style = lumenTextStyle(14.sp, text.weight, 17.5.sp),
-                modifier = Modifier.weight(1f)
+                // The row's name already reads the label with its level.
+                modifier = Modifier.weight(1f).clearAndSetSemantics {}
             )
         }
     }

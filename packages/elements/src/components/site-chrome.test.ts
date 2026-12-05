@@ -2,7 +2,12 @@
 // cspell:words contentinfo
 import { afterEach, beforeAll, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
-import { defineLumenAppHeader, defineLumenSiteFooter, defineLumenSiteHeader } from './site-chrome.js'
+import {
+  defineLumenAppHeader,
+  defineLumenSiteFooter,
+  defineLumenSiteHeader,
+  LumenSiteHeaderElement
+} from './site-chrome.js'
 
 const mount = (html: string): HTMLElement => {
   document.body.innerHTML = html
@@ -171,6 +176,192 @@ describe('lumen-site-header', () => {
     toggle.click()
 
     expect(header.dataset.state).toBe('open')
+  })
+})
+
+describe('lumen-site-header collapse="sheet"', () => {
+  // jsdom has no Popover API: this fake tracks open popovers and fires `toggle` like a browser.
+  const openPopovers = new WeakSet<Element>()
+
+  const installPopover = (): void => {
+    Object.defineProperty(HTMLElement.prototype, 'matches', {
+      configurable: true,
+      value: function matches(this: Element, selector: string): boolean {
+        if (selector === ':popover-open') return openPopovers.has(this)
+
+        return Element.prototype.matches.call(this, selector)
+      }
+    })
+
+    Object.defineProperty(HTMLElement.prototype, 'showPopover', {
+      configurable: true,
+      value: function showPopover(this: HTMLElement): void {
+        if (openPopovers.has(this)) throw new DOMException('Already open', 'InvalidStateError')
+
+        openPopovers.add(this)
+
+        this.dispatchEvent(new Event('toggle'))
+      }
+    })
+
+    Object.defineProperty(HTMLElement.prototype, 'hidePopover', {
+      configurable: true,
+      value: function hidePopover(this: HTMLElement): void {
+        if (!openPopovers.delete(this)) return
+
+        this.dispatchEvent(new Event('toggle'))
+      }
+    })
+  }
+
+  const removePopover = (): void => {
+    Reflect.deleteProperty(HTMLElement.prototype, 'matches')
+
+    Reflect.deleteProperty(HTMLElement.prototype, 'showPopover')
+
+    Reflect.deleteProperty(HTMLElement.prototype, 'hidePopover')
+  }
+
+  const sheetMarkup = headerMarkup.replace(
+    '<lumen-site-header id="site">',
+    '<lumen-site-header id="site" collapse="sheet">'
+  )
+
+  beforeEach(() => {
+    installPopover()
+  })
+
+  afterEach(() => {
+    removePopover()
+  })
+
+  it('renders the panel as a native popover with a leading close button', () => {
+    const header = mount(sheetMarkup)
+    const toggle = queryButton(header, '[data-ui-site-header-toggle]')
+    const panel = query(header, '[data-slot="site-header-panel"]')
+    const close = queryButton(header, '[data-slot="site-header-close"]')
+
+    expect(header.classList.contains('ui-site-header--sheet')).toBe(true)
+    expect(header.dataset.collapse).toBe('sheet')
+    expect(header.hasAttribute('data-collapsible')).toBe(false)
+    expect(panel.getAttribute('popover')).toBe('auto')
+    expect(panel.firstElementChild).toBe(close)
+    expect(toggle.hidden).toBe(false)
+    expect(toggle.getAttribute('popovertarget')).toBe('site-panel')
+    expect(toggle.getAttribute('aria-controls')).toBe('site-panel')
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(close.type).toBe('button')
+    expect(close.getAttribute('popovertarget')).toBe('site-panel')
+    expect(close.getAttribute('popovertargetaction')).toBe('hide')
+    expect(close.textContent).toBe('Close menu')
+    expect(query(header, 'nav a').textContent).toBe('Docs')
+    expect(query(panel, 'button.ui-site-header__actions').textContent).toBe('Theme')
+  })
+
+  it('mirrors the popover, moves focus in and back, and closes after a link', () => {
+    const header = mount(sheetMarkup)
+    const toggle = queryButton(header, '[data-ui-site-header-toggle]')
+    const panel = query(header, '[data-slot="site-header-panel"]')
+    const close = queryButton(header, '[data-slot="site-header-close"]')
+
+    toggle.focus()
+    panel.showPopover()
+
+    expect(header.dataset.state).toBe('open')
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    expect(document.activeElement).toBe(close)
+
+    panel.hidePopover()
+
+    expect(header.dataset.state).toBe('closed')
+    expect(document.activeElement).toBe(toggle)
+
+    if (!(header instanceof LumenSiteHeaderElement)) throw new Error('Expected an upgraded site header')
+
+    // The element methods drive the shared controller.
+    header.open()
+
+    expect(header.dataset.state).toBe('open')
+
+    query(header, 'nav a').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+
+    expect(header.dataset.state).toBe('closed')
+  })
+
+  it('reflects close-label', () => {
+    const header = mount(sheetMarkup.replace('collapse="sheet"', 'collapse="sheet" close-label="Hide navigation"'))
+
+    expect(query(header, '[data-slot="site-header-close"]').textContent).toBe('Hide navigation')
+
+    header.setAttribute('close-label', '  ')
+
+    expect(query(header, '[data-slot="site-header-close"]').textContent).toBe('Close menu')
+  })
+
+  it('switches between the sheet and the inline panel when collapse changes', () => {
+    const header = mount(sheetMarkup)
+    const toggle = queryButton(header, '[data-ui-site-header-toggle]')
+    const panel = query(header, '[data-slot="site-header-panel"]')
+
+    header.removeAttribute('collapse')
+
+    expect(header.classList.contains('ui-site-header--sheet')).toBe(false)
+    expect(header.hasAttribute('data-collapse')).toBe(false)
+    expect(panel.hasAttribute('popover')).toBe(false)
+    expect(toggle.hasAttribute('popovertarget')).toBe(false)
+    expect(header.querySelector('[data-slot="site-header-close"]')).toBeNull()
+    expect(header.dataset.collapsible).toBe('true')
+
+    toggle.click()
+
+    expect(header.dataset.state).toBe('open')
+
+    header.setAttribute('collapse', 'sheet')
+
+    expect(header.hasAttribute('data-collapsible')).toBe(false)
+    expect(header.dataset.state).toBe('closed')
+    expect(panel.getAttribute('popover')).toBe('auto')
+    expect(toggle.getAttribute('popovertarget')).toBe('site-panel')
+    expect(panel.firstElementChild?.getAttribute('data-slot')).toBe('site-header-close')
+
+    // The disclosure click listener is gone; only the native popover target opens the sheet now.
+    toggle.click()
+
+    expect(header.dataset.state).toBe('closed')
+  })
+
+  it('restores the no-script sheet markup when removed and rebinds on reconnect', () => {
+    const header = mount(sheetMarkup)
+    const toggle = queryButton(header, '[data-ui-site-header-toggle]')
+    const panel = query(header, '[data-slot="site-header-panel"]')
+
+    header.remove()
+
+    expect(toggle.hidden).toBe(false)
+    expect(toggle.hasAttribute('aria-expanded')).toBe(false)
+    expect(header.hasAttribute('data-state')).toBe(false)
+    expect(panel.getAttribute('popover')).toBe('auto')
+
+    document.body.append(header)
+
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(header.querySelectorAll('[data-slot="site-header-close"]')).toHaveLength(1)
+
+    panel.showPopover()
+
+    expect(header.dataset.state).toBe('open')
+  })
+
+  it('keeps the navigation inline without popover support', () => {
+    removePopover()
+
+    const header = mount(sheetMarkup)
+    const toggle = queryButton(header, '[data-ui-site-header-toggle]')
+
+    expect(toggle.hidden).toBe(false)
+    expect(toggle.hasAttribute('aria-expanded')).toBe(false)
+    expect(header.hasAttribute('data-state')).toBe(false)
+    expect(header.hasAttribute('data-collapsible')).toBe(false)
   })
 })
 

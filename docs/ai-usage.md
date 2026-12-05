@@ -156,6 +156,62 @@ not build a second, mobile-only navigation drawer from `Sheet`, `Drawer`, or `Di
 </Sidebar>
 ```
 
+## Responsive site headers
+
+Use `SiteHeader` for a public website header. Do not build a mobile menu for it from `Dialog`,
+`Sheet`, or `Drawer`.
+
+- Pass the brand in the `brand` slot (`brand` prop in React), the links as children, and buttons or
+  calls to action in the `actions` slot. Mark the current page with `aria-current="page"`.
+- Below a 40rem header width the links and actions collapse behind a menu button. The default
+  `collapse="panel"` opens them below the brand; `collapse="sheet"` opens them in an off-canvas
+  native popover with a close button. Pass `menuLabel` and `closeLabel` only to localize the
+  default `Menu` and `Close menu` names.
+- The Lumen runtime (`UIPrimitives` in Astro) closes either mode after a link is followed and when
+  the header widens, and returns focus to the menu button. Routing stays in the application.
+
+```astro
+<SiteHeader collapse="sheet" navLabel="Main">
+  <a slot="brand" href="/">Acme</a>
+  <a href="/" aria-current="page">Home</a>
+  <a href="/pricing">Pricing</a>
+  <ButtonLink slot="actions" href="/signup">Get started</ButtonLink>
+</SiteHeader>
+```
+
+## Site search
+
+Use `SearchDialog` with a `SearchDialogTrigger` for site or documentation search opened from the
+header. Do not rebuild it from `Dialog`, `SearchField`, and hand-written result links. Use `Command`
+for app actions and `Combobox` for choosing a form value instead.
+
+- Give the `SearchDialog` an `id` and point each trigger's `target` at it. Give the trigger a
+  `fallbackHref` to a real search or browse page: without JavaScript, before the dialog is ready,
+  and on a modified click, the trigger is that link.
+- Supply results with a provider `(query, signal) => results`: the `search` prop in React, the
+  `search` property in Elements, or `bindLumenSearchDialog(id, provider)` from
+  `@santi020k/lumen-astro/search-dialog` in Astro, with `UIPrimitives` mounted. Each result is
+  `{ href, title, description? }`. Pass `signal` to `fetch`; a newer query, closing, or removal
+  aborts it. Throwing or rejecting shows a Retry search button. Keep the React provider stable.
+- Ctrl+K and Command+K open the dialog outside text fields. Set `shortcut={false}` (Elements:
+  `shortcut="false"`) when the app already uses that shortcut or the page has a second dialog.
+- Localize with `labels` (Elements: the `*-label` attributes) and keep `{count}` in the results
+  label. Indexing, ranking, and routing stay in the application. The `site-search-dialog` recipe
+  wraps both components for Astro, React, and Elements.
+
+```astro
+<SearchDialogTrigger fallbackHref="/search/" target="site-search" />
+<SearchDialog id="site-search" />
+
+<script>
+  import { bindLumenSearchDialog } from '@santi020k/lumen-astro/search-dialog'
+
+  import { searchPages } from '../lib/search'
+
+  bindLumenSearchDialog('site-search', (query, signal) => searchPages(query, signal))
+</script>
+```
+
 ## AI conversation surfaces
 
 Compose a conversation from `PromptSuggestions`, `PromptComposer`, `Reasoning`, `StreamMessage`,
@@ -654,14 +710,14 @@ use Lumen's existing web or Rust frontend adapters inside the system webview:
 
 For native GPU-rendered Rust desktop apps built with Zed's **GPUI** and `gpui-kit` /
 `gpui-component`, use `lumen-gpui-theme = "6.0"` (zero required runtime dependencies): typed tokens
-for all seven presets (`Default`, `Studio`, `Paper`, `Luminous`, `Voltage`, `Signal`, `Classic`) in
+for all eight presets (`Default`, `Studio`, `Paper`, `Luminous`, `Voltage`, `Signal`, `Classic`, `Aura`) in
 light and dark modes, 100+ `gpui-component` `ThemeConfigColors` tokens + harmonized Zed/GPUI
 syntax highlighting (`preset.theme_set_json()`), pure-Rust WCAG AA/AAA custom palettes
 (`create_palette`), optional bundled variable TrueType fonts (`fonts` feature), and optional Lucide
 SVG assets (`icons` feature). For `gpui-kit` 0.12 apps, the companion `lumen-gpui` crate adds
 one-line setup, live theme switching, a theme picker, and the AI workbench widgets. `gpui-kit`
 pins Zed's `gpui-pre`, so GPUI Community Edition (`gpui-ce` 0.3) apps use `lumen-gpui-ce` for the
-same widgets instead; it isn't on crates.io yet, so depend on it from the repository as its
+same widgets instead: add `lumen-gpui-ce = "6.0"` next to `gpui-ce`, as its
 [README](../packages/gpui-ce/README.md) shows. Call `lumen_get_setup(target: "gpui")` when Lumen
 MCP is connected.
 
@@ -673,13 +729,13 @@ The shared catalog includes:
 `Avatar`, `Badge`, `BarChart`, `Breadcrumb`, `Bubble`, `Button`, `ButtonGroup`, `Calendar`, `Card`,
 `Carousel`, `CharacterCount`, `Chart`, `Checkbox`, `CheckboxGroup`, `Collapsible`, `Code`, `Combobox`, `Command`,
 `Container`, `ColorPicker`,
-`ContextMenu`, `DataTable`, `DatePicker`, `DateRangePicker`, `Dialog`, `Direction`, `Drawer`,
+`ContextMenu`, `DataTable`, `DatePicker`, `DateRangePicker`, `Dialog`, `DialogForm`, `Direction`, `Drawer`,
 `DropdownMenu`, `Empty`, `ErrorState`, `ErrorSummary`, `Field`, `FieldError`, `Form`, `Grid`, `HoverCard`, `Icon`,
-`Graphic`, `Backdrop`, `Illustration`, `Input`, `InputGroup`, `InputOTP`, `Item`, `KanbanBoard`, `KanbanColumn`, `Kbd`, `Label`, `LineChart`, `ListBox`, `Marker`, `Menubar`,
+`Graphic`, `Backdrop`, `Illustration`, `InlineEdit`, `Input`, `InputGroup`, `InputOTP`, `Item`, `KanbanBoard`, `KanbanColumn`, `Kbd`, `Label`, `LineChart`, `ListBox`, `Marker`, `Menubar`,
 `Message`, `MessageScroller`, `NativeSelect`, `ContextNavigation`, `NavigationMenu`, `NumberField`, `Pagination`,
 `PasswordField`, `PieChart`, `Popover`, `Progress`, `CopyButton`, `RadioGroup`, `Resizable`, `RichTextEditor`,
-`ScrollArea`, `Schedule`, `SearchField`, `SecretValue`, `Select`, `Separator`, `Sheet`, `Sidebar`,
-`SidebarTrigger`, `Skeleton`,
+`ScrollArea`, `Schedule`, `SearchDialog`, `SearchDialogTrigger`, `SearchField`, `SecretValue`,
+`Select`, `Separator`, `Sheet`, `Sidebar`, `SidebarTrigger`, `Skeleton`,
 `Slider`, `Sparkline`, `Spinner`, `Stack`, `Switch`, `Table`, `Tabs`, `TagGroup`, `Textarea`, `ThemeBuilder`,
 `TimeField`, `Toast`, `Toggle`, `ToggleGroup`, `Tooltip`, `Tree`, `TreeGrid`, `Typography`, and
 `VirtualList`, and `VisuallyHidden`.
@@ -835,6 +891,17 @@ The shared catalog includes:
   `ui:invalid` or `ui:valid` on the form for submission state. Astro `UIPrimitives` and registered
   Web Components bind `data-ui-form` directly; React apps can use `useFormValidation` with `Field`
   to get the same control props, CustomEvents, and error slot updates.
+- Use `InlineEdit` to change one value where people read it, such as a project name or description
+  on a details page. Use a `Form` instead when several fields are saved together, need a review
+  step, or must work without JavaScript: without the runtime, InlineEdit shows only the value. Give
+  it a `label`, native constraints (`required`, `maxLength`, `pattern`), and `multiline` for longer
+  text. Lumen trims and validates the value, but saving it is up to the application. In Astro
+  (with `UIPrimitives`) and Elements, listen for the cancelable `ui:inline-edit-change` event and
+  send `event.detail.value` to the server. Call `event.preventDefault()` to keep the editor open, or
+  `event.detail.revert()` to show the previous value again when a later request fails. In React,
+  pass a controlled `value` with `onValueChange(value, details)`; call `details.preventDefault()`
+  to keep the editor open, and set `value` back to `details.previousValue` to revert. Do not
+  rebuild it from `ui-*` classes or a hidden `Input`.
 - Use `Toast` for transient feedback. Static `<Toast>` markup works without
   JavaScript. With Astro `UIPrimitives` or registered Web Components, create toasts with
   `window.LumenToast.create(detail)`, `LumenToast.create(detail)` from `@santi020k/lumen-elements`,
@@ -858,6 +925,7 @@ uses these CustomEvents:
 | `ui:virtual-list-range`          | `VirtualList` root `[data-ui-virtual-list]`              | `{ startIndex: number, endIndex: number }`                                                                                     | The virtual list calculates its visible range on init or scroll.                                          |
 | `ui:kanban-move-request`         | `KanbanBoard` root `[data-ui-kanban]`                    | `{ itemId: string, fromColumn: string, toColumn: string, beforeId?: string, input: 'keyboard' \| 'pointer' }`                  | A handle requests a controlled move; the event is cancellable and never moves data or DOM.                |
 | `ui:tag-remove`                  | `TagGroup` root `.ui-tag-group` or `[data-ui-tag-group]` | `{ value?: string }`                                                                                                           | A `[data-ui-tag-remove]` control removes its closest tag or list item.                                    |
+| `ui:search-dialog-request`       | `SearchDialog` dialog or `lumen-search-dialog` host      | `{ query: string, signal: AbortSignal, respondWith(results): void }`                                                           | A query runs without a `search` provider; `bindLumenSearchDialog` answers it.                             |
 | `ui:editor-command-request`      | `RichTextEditor` root `[data-ui-rich-text-editor]`       | `{ command: string, executed: boolean, value?: string }`                                                                       | Cancel before execution and set executed for external engine ownership.                                   |
 | `ui:editor-command`              | `RichTextEditor` root `[data-ui-rich-text-editor]`       | `{ command: string, executed: boolean, value?: string }`                                                                       | A toolbar control or keyboard shortcut runs an editor command.                                            |
 | `ui:editor-change`               | `RichTextEditor` root `[data-ui-rich-text-editor]`       | `{ html: string, text: string }`                                                                                               | Editable content changes or an editor command runs.                                                       |
@@ -868,6 +936,7 @@ uses these CustomEvents:
 | `ui:validate`                    | Form `[data-ui-form]`                                    | `{ control, form, value }`                                                                                                     | Before validation state is read, so custom code can call `control.setCustomValidity(message)`.            |
 | `ui:invalid`                     | Form `[data-ui-form]`                                    | `{ control?, controls?, form }`                                                                                                | Blur or submit validation finds invalid controls. Failed submits focus the first invalid control.         |
 | `ui:valid`                       | Form `[data-ui-form]`                                    | `{ control?, controls?, form }`                                                                                                | Blur or submit validation finds the checked control or form valid.                                        |
+| `ui:inline-edit-change`          | InlineEdit `[data-ui-inline-edit]`, `lumen-inline-edit`  | `{ name, previousValue, value, revert(): void }`                                                                               | A valid, changed value is saved. Cancelable: `preventDefault()` keeps the editor open.                    |
 | `ui:toast`                       | `document`                                               | `{ id?, title?, description?, variant?, duration?, placement?, action? }`                                                      | Creates a runtime toast in the matching notification viewport.                                            |
 | `ui:toast-update`                | `document`                                               | `{ id, title?, description?, variant?, duration? }`                                                                            | Updates a runtime toast.                                                                                  |
 | `ui:toast-dismiss`               | `document`                                               | `{ id? }`                                                                                                                      | Dismisses one runtime toast, or all runtime toasts when `id` is omitted.                                  |
@@ -941,7 +1010,8 @@ attributes, and accessible markup.
   [editorial recipe guide](editorial-recipes.md); React and Elements ports are not included.
 - For interactive Astro editorial pages, install `article-reading`, `site-search-dialog`, or
   `image-viewer`. See the [interactive editorial recipe guide](interactive-editorial-recipes.md)
-  for heading IDs, search provider registration, and optimized media slots.
+  for heading IDs, search provider registration, and optimized media slots. `site-search-dialog`
+  composes `SearchDialog` and `SearchDialogTrigger`; see [site search](#site-search).
 - Use the `page-header` and `section-header` recipes for dashboard identity, optional breadcrumbs,
   status/count badges and independent actions. Keep headings in document order, pass translated
   navigation/action labels and unique heading ids, and connect buttons to application-owned handlers.
@@ -1069,8 +1139,8 @@ The full adapter stylesheet also includes the font declarations. Set ordinary do
 `font-family: var(--ui-font)` so it follows the same typography as public Lumen components.
 
 Theme stylesheets register their own faces. To choose a bundled family independently of a theme,
-import one of `fonts/inter.css`, `fonts/manrope.css`, `fonts/bricolage-grotesque.css`, or
-`fonts/montserrat.css` from `@santi020k/lumen` or `@santi020k/lumen-core`. These imports only register
+import one of `fonts/inter.css`, `fonts/manrope.css`, `fonts/bricolage-grotesque.css`,
+`fonts/montserrat.css`, or `fonts/geist.css` from `@santi020k/lumen` or `@santi020k/lumen-core`. These imports only register
 faces; they do not select a theme or override application typography:
 
 ```css
@@ -1109,10 +1179,10 @@ are registered and an explicit family override is configured. See the font guide
 
 ## Appearance presets
 
-The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance. Set `data-lumen-preset="paper"`, `"luminous"`, `"voltage"`, `"signal"`, `"classic"` or `"studio"` for the optional web palettes; Luminous, Voltage, Signal, Classic and Studio self-host their open-licensed fonts. Classic keeps the Lumen 5 default look. Studio is the dense, quiet theme for pro tools such as editors, consoles and admin workspaces. See [appearance presets](appearance-presets.md) for exact framework APIs. For brand colors, generate a palette with `createLumenPalette` from `@santi020k/lumen-core`, export it with `exportLumenPaletteCss`, and apply it with `data-lumen-palette` on top of any preset. For the retired Field, Clay and KinJar themes or the Lumen 5 Studio colors, start from `lumenPaletteStarters`. Glass remains explicit per supporting surface; React Native and Compose retain solid fallbacks without adding blur dependencies. Customize semantic colors, typography and surface dimensions through public theme APIs.
+The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance. Set `data-lumen-preset="paper"`, `"luminous"`, `"voltage"`, `"signal"`, `"classic"`, `"studio"` or `"aura"` for the optional web palettes; Luminous, Voltage, Signal, Classic, Studio and Aura self-host their open-licensed fonts. Classic keeps the Lumen 5 default look. Studio is the dense, quiet theme for pro tools such as editors, consoles and admin workspaces. Pick Aura for AI products, developer tools and launch pages that want a bright, lit look: Geist, `glow` elevation and a violet-to-blue gradient on filled brand surfaces such as primary buttons, checked switches and progress bars. Don't pick Aura for dense data tools or reading views, and don't paint gradients on other elements by hand; any other theme keeps solid fills. To give a brand palette a gradient, pass `brandGradient: { to }` to `createLumenPalette`; it sets `--ui-brand-fill`, the one public gradient property. High contrast and forced colors fall back to the solid `--brand-solid` automatically. See [appearance presets](appearance-presets.md) for exact framework APIs. For brand colors, generate a palette with `createLumenPalette` from `@santi020k/lumen-core`, export it with `exportLumenPaletteCss`, and apply it with `data-lumen-palette` on top of any preset. For the retired Field, Clay and KinJar themes or the Lumen 5 Studio colors, start from `lumenPaletteStarters`. Glass remains explicit per supporting surface; React Native and Compose retain solid fallbacks without adding blur dependencies. Customize semantic colors, typography and surface dimensions through public theme APIs.
 
 For a native reading screen, scope Paper to the view through the adapter's public named theme.
-Luminous, Voltage, Signal, Classic, Studio and santi020k follow the same pattern. Use the React Native theme subpath for the selected
+Luminous, Voltage, Signal, Classic, Studio, Aura and santi020k follow the same pattern. Use the React Native theme subpath for the selected
 definition. Keep preferred scheme and persisted theme selection in the app.
 See the [mobile examples](appearance-presets.md#named-themes-on-mobile).
 
@@ -1183,8 +1253,17 @@ Follow [form recipes](form-recipes.md) for four common gaps:
   verify tokens on the server.
 - Use `lumen add schema-form --target react` for Standard Schema validation (Zod, Valibot,
   ArkType), and `normalizeLumenSchemaIssues` to map schema issues to `LumenFormErrors` elsewhere.
-- Use `lumen add form-dialog --target react` for a form inside a Dialog with pending,
-  destructive, and Cancel/Submit footer states.
+- Use `lumen add form-dialog --target react` for a ready-made form dialog with pending,
+  destructive, and Cancel/Submit footer states. It is built on `DialogForm`.
+
+Use `DialogForm` for a form inside `Dialog` or `AlertDialog` in Astro, React, or Elements. It
+blocks every way to close the dialog while a submission is pending, fills the `ErrorSummary`,
+focuses the first error, keeps values after a failure, and closes on success. In React, pass
+`submit` and render `ErrorSummary errors={errors}` and `<Button type="submit" loading={pending}>`
+from its children function. In Astro and Elements, call `event.detail.waitUntil(promise)` in a
+`ui:dialog-form-submit` listener. Don't rebuild the pending lock with `dismissOnEscape` or
+`dismissOnOutsidePress`. Custom adapters can use the core `createLumenDialogFormController` and
+`setLumenDialogDismissLock`.
 
 For photo and media editors, install the `media-workspace` recipe and follow
 [Studio media workspaces](studio-media-workspaces.md). Reuse public media controls; keep

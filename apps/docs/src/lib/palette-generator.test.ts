@@ -1,7 +1,15 @@
 import { lumenPaletteStarters } from '@santi020k/lumen-core'
 import { describe, expect, test as it } from 'vitest'
 
-import { buildPaletteOutputs, isNativeTarget, isPaletteStyle, paletteStyles, starterHex } from './palette-generator'
+import {
+  buildPaletteOutputs,
+  gradientDefaults,
+  isNativeTarget,
+  isPaletteStyle,
+  paletteStyles,
+  starterHex,
+  statusMessage
+} from './palette-generator'
 
 describe('palette generator page model', () => {
   it('builds CSS, a theme pack and native source from starter seeds', () => {
@@ -42,12 +50,71 @@ describe('palette generator page model', () => {
   })
 
   it('offers the style presets and native targets', () => {
-    expect(paletteStyles).toEqual(['default', 'paper', 'luminous', 'voltage', 'studio', 'signal', 'classic'])
+    expect(paletteStyles).toEqual(['default', 'paper', 'luminous', 'voltage', 'studio', 'aura', 'signal', 'classic'])
     expect(paletteStyles.every(isPaletteStyle)).toBe(true)
     // Studio returns as a product theme; the color-only Lumen 5 themes stay retired.
     expect(isPaletteStyle('studio')).toBe(true)
     for (const retired of ['field', 'clay', 'kinjar']) expect(isPaletteStyle(retired)).toBe(false)
     expect(['react-native', 'swiftui', 'compose'].every(isNativeTarget)).toBe(true)
     expect(isNativeTarget('flutter')).toBe(false)
+  })
+
+  it('exports the brand gradient as a palette fill and keeps it out of the theme pack', () => {
+    const result = buildPaletteOutputs({
+      name: 'brand',
+      seeds: { ...lumenPaletteStarters.clay.seeds, brandGradient: { ...gradientDefaults } },
+      nativeTarget: 'swiftui'
+    })
+
+    if (!result.ok) throw new Error(result.message)
+
+    expect(result.palette.gradient?.light.stops).toHaveLength(3)
+    expect(result.css).toContain('  --_palette-brand-fill: linear-gradient(135deg, hsl(')
+    expect(result.css).toContain('  --ui-brand-fill: var(--_palette-brand-fill);')
+    expect(result.pack).not.toContain('gradient')
+    expect(result.findings).toBe(0)
+  })
+
+  it('resets the brand fill when the palette has no gradient', () => {
+    const result = buildPaletteOutputs({
+      name: 'brand',
+      seeds: lumenPaletteStarters.clay.seeds,
+      nativeTarget: 'swiftui'
+    })
+
+    if (!result.ok) throw new Error(result.message)
+
+    expect(result.palette.gradient).toBeUndefined()
+    expect(result.css).toContain('  --ui-brand-fill: initial;')
+  })
+
+  it('reports a gradient on monochrome ink actions as a seed error', () => {
+    const result = buildPaletteOutputs({
+      name: 'brand',
+      seeds: { ...lumenPaletteStarters.studio.seeds, brandGradient: { to: gradientDefaults.to } },
+      nativeTarget: 'swiftui'
+    })
+
+    expect(result).toMatchObject({ ok: false, field: 'seeds' })
+
+    if (result.ok) throw new Error('Ink actions with a gradient must return a field error.')
+
+    expect(result.message).toMatch(/brandGradient needs actions/u)
+  })
+
+  it('reports an out-of-range gradient angle as a seed error', () => {
+    expect(
+      buildPaletteOutputs({
+        name: 'brand',
+        seeds: { brand: '#0f766e', brandGradient: { to: gradientDefaults.to, angle: 400 } },
+        nativeTarget: 'swiftui'
+      })
+    ).toMatchObject({ ok: false, field: 'seeds' })
+  })
+
+  it('mentions the gradient in the passing status', () => {
+    expect(statusMessage(0, true)).toMatch(/gradient/u)
+    expect(statusMessage(0, false)).not.toMatch(/gradient/u)
+    expect(statusMessage(2, true)).toMatch(/^2 contrast findings/u)
   })
 })

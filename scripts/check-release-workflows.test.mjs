@@ -71,6 +71,7 @@ const assertSelectsCanary = (input, canary) => {
 const releaseInputs = [
   '.github/workflows/publish-compose.yml',
   '.github/workflows/publish-dioxus.yml',
+  '.github/workflows/publish-gpui-ce.yml',
   '.github/workflows/publish-gpui-theme.yml',
   '.github/workflows/publish-gpui.yml',
   '.github/workflows/release.yml',
@@ -891,6 +892,94 @@ test('npm releases launch the lumen-gpui release after the GPUI theme release', 
     'git tag -a "$GPUI_CRATE_TAG"',
     'A tag pushed with GITHUB_TOKEN does not trigger another workflow run',
     'gh workflow run publish-gpui.yml --ref "$GPUI_CRATE_TAG"'
+  ])
+})
+
+test('lumen-gpui-ce publication waits for its theme dependency before crates.io credentials', async () => {
+  const gpuiCeWorkflow = await readWorkflow('publish-gpui-ce.yml')
+
+  assertOrderedCommands(gpuiCeWorkflow, 'lumen-gpui-ce publication', [
+    'fetch-depth: 0',
+    'LUMEN_GPUI_CE_VERSION="$(node scripts/sync-gpui-version.mjs --print --crate lumen-gpui-ce)"',
+    'if [[ "$GITHUB_REF" != "refs/tags/gpui-ce-v$LUMEN_GPUI_CE_VERSION" ]]; then',
+    'git merge-base --is-ancestor "$GITHUB_SHA" origin/main',
+    'name: Verify approved release candidate',
+    `refs/tags/v\${umbrella_version}^{commit}`,
+    '--require-current-approval --candidate-ref "$GITHUB_SHA"',
+    'node scripts/check-release-contract.mjs --require-approved',
+    'node scripts/sync-gpui-version.mjs --check',
+    'name: Wait for lumen-gpui-theme on crates.io',
+    'LUMEN_GPUI_THEME_VERSION="$(node scripts/sync-gpui-version.mjs --print)"',
+    `"https://crates.io/api/v1/crates/lumen-gpui-theme/\${LUMEN_GPUI_THEME_VERSION}"`,
+    'Publish lumen-gpui-theme first (docs/gpui-release.md)',
+    'cmp packages/gpui/src/ai/state.rs packages/gpui-ce/src/ai/state.rs',
+    'working-directory: packages/gpui-ce',
+    'cargo fmt --check',
+    'cargo clippy --all-targets --all-features --locked -- -D warnings',
+    'cargo clippy --lib --no-default-features --locked -- -D warnings',
+    'cargo test --all-features --locked',
+    'cargo package --locked',
+    'name: Authenticate with crates.io Trusted Publishing',
+    'rust-lang/crates-io-auth-action@',
+    'working-directory: packages/gpui-ce',
+    'cargo publish --locked --no-verify',
+    'name: Smoke-test the published crate',
+    `cargo add "lumen-gpui-ce@=\${LUMEN_GPUI_CE_VERSION}"`,
+    'cargo add gpui-ce@0.3 --rename gpui',
+    'cargo run --quiet'
+  ])
+
+  assert.match(gpuiCeWorkflow, /^ {6}- gpui-ce-v\*$/mu, 'the workflow must run from gpui-ce-v<version> tags')
+  assert.doesNotMatch(gpuiCeWorkflow, /^ {6}- gpui-v\*$/mu, 'lumen-gpui tags must not start this publication')
+  assert.match(gpuiCeWorkflow, /id-token: write/u, 'Trusted Publishing needs an OIDC token')
+
+  const verifyJob = gpuiCeWorkflow.slice(gpuiCeWorkflow.indexOf('  verify:'), gpuiCeWorkflow.indexOf('  publish:'))
+
+  assert.ok(verifyJob.includes('runs-on: macos-latest'), 'gpui-ce builds on a standard GitHub-hosted macOS runner')
+  assert.ok(verifyJob.includes('cargo test --all-features --locked'), 'the verify job must run the crate tests')
+  assert.ok(
+    verifyJob.includes('crates.io/api/v1/crates/lumen-gpui-theme/'),
+    'the verify job must wait for lumen-gpui-theme before cargo package resolves it'
+  )
+  assert.ok(!verifyJob.includes('id-token'), 'build scripts, tests, and the dependency wait must run without OIDC')
+  assert.ok(gpuiCeWorkflow.includes('crates.io answered HTTP'), 'unexpected registry answers must fail the publication')
+
+  const publishJob = gpuiCeWorkflow.slice(gpuiCeWorkflow.indexOf('  publish:'), gpuiCeWorkflow.indexOf('  smoke:'))
+  const smokeJob = gpuiCeWorkflow.slice(gpuiCeWorkflow.indexOf('  smoke:'))
+
+  assert.ok(
+    publishJob.includes(`"https://crates.io/api/v1/crates/lumen-gpui-ce/\${LUMEN_GPUI_CE_VERSION}"`),
+    'the token job must check the lumen-gpui-ce release, not another crate'
+  )
+  assert.ok(publishJob.includes('cargo publish --locked --no-verify'), 'the token job must not build dependencies')
+  assert.ok(!publishJob.includes('cargo run'), 'the smoke test must not run in the token job')
+  assert.ok(smokeJob.includes('runs-on: macos-latest'), 'the smoke test must build gpui-ce on macOS')
+  assert.ok(smokeJob.includes('cargo run --quiet'), 'the smoke test must run the published crate')
+  assert.ok(!smokeJob.includes('id-token'), 'the smoke test must run without an OIDC token')
+  assert.doesNotMatch(smokeJob, /open_window|application\(\)/u, 'the CI smoke test must not open a window')
+  assert.ok(!gpuiCeWorkflow.includes('gpui-kit'), 'lumen-gpui-ce publication must not build gpui-kit')
+
+  assert.ok(!gpuiCeWorkflow.includes('secrets.'), 'lumen-gpui-ce publication must not use long-lived registry secrets')
+
+  assert.ok(!gpuiCeWorkflow.includes('pnpm run'), 'lumen-gpui-ce publication must not invoke pnpm before installing it')
+})
+
+test('npm releases launch the lumen-gpui-ce release after the lumen-gpui release', () => {
+  assertOrderedCommands(npmWorkflow, 'lumen-gpui-ce release launch', [
+    'name: Create and launch lumen-gpui release',
+    'gh workflow run publish-gpui.yml --ref "$GPUI_CRATE_TAG"',
+    'name: Create and launch lumen-gpui-ce release',
+    `release_commit="$(git rev-list -n 1 "v\${VERSION}")"`,
+    'GPUI_CE_VERSION="$(node scripts/sync-gpui-version.mjs --print --crate lumen-gpui-ce)"',
+    `GPUI_CE_TAG="gpui-ce-v\${GPUI_CE_VERSION}"`,
+    `"https://crates.io/api/v1/crates/lumen-gpui-ce/\${GPUI_CE_VERSION}"`,
+    'is already on crates.io; keeping its immutable tag and crate.',
+    'crates.io answered HTTP',
+    'lumen-gpui-ce is not on crates.io yet; follow docs/gpui-release.md for the initial publication',
+    'git diff --quiet "$GPUI_CE_TAG" "$GITHUB_SHA" -- packages/gpui-ce',
+    'git tag -a "$GPUI_CE_TAG"',
+    'A tag pushed with GITHUB_TOKEN does not trigger another workflow run',
+    'gh workflow run publish-gpui-ce.yml --ref "$GPUI_CE_TAG"'
   ])
 })
 

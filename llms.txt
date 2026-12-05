@@ -55,9 +55,9 @@ import UIPrimitives from '@santi020k/lumen-astro/runtime'
 Install the optional @santi020k/lumen CLI separately as a development dependency. React and
 Elements import styles/foundation.css once plus styles/components/<component>.css. Full styles.css
 includes all appearances. For selective styles, import styles/themes/paper.css, styles/themes/luminous.css, styles/themes/voltage.css,
-styles/themes/signal.css, styles/themes/classic.css, styles/themes/studio.css, styles/themes/santi020k.css or styles/effects/glass.css from the web adapter when using
-that appearance. Studio (data-lumen-preset="studio") is the dense, quiet theme for pro tools such as editors, consoles and admin workspaces. For brand colors, generate a palette with createLumenPalette from @santi020k/lumen-core, emit it with exportLumenPaletteCss and
-apply it with data-lumen-palette on top of any data-lumen-preset; lumenPaletteStarters has field, clay, kinjar and studio starting points. Use only public selective JavaScript exports; catalog fallbacks may traverse more
+styles/themes/signal.css, styles/themes/classic.css, styles/themes/studio.css, styles/themes/aura.css, styles/themes/santi020k.css or styles/effects/glass.css from the web adapter when using
+that appearance. Studio (data-lumen-preset="studio") is the dense, quiet theme for pro tools such as editors, consoles and admin workspaces. Aura (data-lumen-preset="aura") is the bright theme for AI products, developer tools and launch pages: Geist, glow elevation and a violet-to-blue gradient on filled brand surfaces only. For brand colors, generate a palette with createLumenPalette from @santi020k/lumen-core, emit it with exportLumenPaletteCss and
+apply it with data-lumen-palette on top of any data-lumen-preset; lumenPaletteStarters has field, clay, kinjar and studio starting points. For a gradient brand, pass brandGradient: { to } to createLumenPalette; --ui-brand-fill is the only public gradient property, and other themes keep solid fills. Use only public selective JavaScript exports; catalog fallbacks may traverse more
 modules. Include styles and registration for conditional content, compound children and runtime markup.
 
 Rules for agents:
@@ -90,7 +90,7 @@ Rules for agents:
 ## Content flow
 
 - For content-led Astro pages, use lumen add editorial --target astro. The nine components include cover spreads, introductions, cards, replacement notices, contact panels, testimonial spotlights, linked timelines, site footers, and video dialogs; see docs/editorial-recipes.md. Other framework targets are not available for this family.
-- For Astro articles, site search, and image inspection, install article-reading, site-search-dialog, or image-viewer with --target astro; see docs/interactive-editorial-recipes.md.
+- For Astro articles, site search, and image inspection, install article-reading, site-search-dialog, or image-viewer with --target astro; see docs/interactive-editorial-recipes.md. The site-search-dialog recipe composes the public SearchDialog and SearchDialogTrigger components; use them directly for header search, with bindLumenSearchDialog from @santi020k/lumen-astro/search-dialog in Astro, the search prop in React, or the search property in Elements.
 
 - Reuse content-flow-header, content-flow-settings, content-flow-list and content-flow-actions recipes; lumen_get_recipe returns complete framework source.
 - Container gutters grow from group to section spacing. Override --ui-container-gutter at the product boundary instead of adding nested page padding.

@@ -67,6 +67,17 @@
 
 ### Minor Changes
 
+- Promote four recipes to components and rebuild the recipes on them. The umbrella ships their
+  styles and registry entries.
+  - `responsive-navigation` now renders `SiteHeader collapse="sheet"`. Copies of the recipe change:
+    `presentation` becomes `collapse` (`dialog` is `sheet`, `disclosure` is `panel`), the default is
+    `sheet`, and the recipe's custom element is gone.
+  - `site-search-dialog` builds on `SearchDialog` and `SearchDialogTrigger` in Astro, React and
+    Elements. `setSiteSearchProvider` and `SiteSearchDialog` keep their signatures.
+  - `form-dialog` builds on `DialogForm`.
+  - `editable-ticket` builds on two `InlineEdit` fields and keeps its undo and mirrored listing. It
+    now depends on `@santi020k/lumen-core`.
+
 - Add the `hosted-payment-fields` recipe. `lumen add hosted-payment-fields` installs a dependency-free
   helper for every target that resolves the active Lumen theme into opaque colors, the `--ui-font`
   stack and the input radius, maps them to Stripe's Appearance API, and reports theme changes so
@@ -658,6 +669,39 @@
   `styles/themes/studio.css` from the umbrella, Core, Astro, React or Elements package. Native apps use
   `LumenNamedTheme.studio` on SwiftUI, `LumenNamedThemes.Studio` on Compose and `studioTheme` from
   `@santi020k/lumen-react-native/themes/studio`.
+
+- Add brand gradient fills, a `glow` elevation mode and Aura, a product theme for AI products,
+  developer tools and launch pages. All three are opt-in; existing themes and palettes render as before.
+
+  - **Brand gradient fills:** a theme or palette sets `--ui-brand-fill`, unset by default, to a full
+    `<image>`, normally a three-stop `linear-gradient(…)`. Filled brand surfaces keep
+    `hsl(var(--brand-solid))` as their background color and layer the gradient on top: primary and
+    default Button, the default Badge, a checked Switch, the Progress bar, the Meter value,
+    ScrollProgress, RouteProgress, the SpeedDial trigger and selected Calendar and RangeCalendar days.
+    Fills don't change on hover. `prefers-contrast: more` and forced colors show the solid
+    fill, and the ScrollProgress and RouteProgress color hooks
+    replace the gradient when set.
+  - **Palettes:** `createLumenPalette` accepts `brandGradient: { to, via?, angle? }` and returns
+    `palette.gradient` with an angle and three stops per scheme; the 17 colors don't change.
+    `exportLumenPaletteCss` writes `--ui-brand-fill`, `auditLumenPalette` checks the label along the
+    gradient, and `brandGradient` with `actions: 'ink'` throws a `TypeError`. Theme packs use the solid
+    brand.
+  - **Glow elevation:** a brand-tinted 1px hairline and a neutral contact shadow, plus brand-tinted
+    ambient light on larger layers in light mode, or a lit top edge and a centered brand bloom in dark
+    mode. It follows `--brand-solid`, so a palette applied over the theme changes the glow color too.
+  - **Aura:** Geist headings at weight 600, 8/12/20px radii, rounded controls, 1px borders, comfortable
+    density, raised cards, glow elevation and a violet-to-blue gradient at 135°. Light mode uses a white
+    label and a coral accent; dark mode uses a light gradient with a dark label. Apply it with
+    `data-lumen-preset="aura"`. Full CSS includes it; selective installs import `styles/themes/aura.css`
+    from the umbrella, Core, Astro, React or Elements package. Native apps use `LumenNamedTheme.aura` on
+    SwiftUI, `LumenNamedThemes.Aura` on Compose and `auraTheme` from
+    `@santi020k/lumen-react-native/themes/aura`.
+  - **Geist:** the fifth bundled OFL theme font, after Inter, Manrope, Bricolage Grotesque and
+    Montserrat. Core and the umbrella package export `fonts/geist.css`.
+
+  SpeedDial's trigger icon now uses `on-brand` instead of white, so light fills in dark themes stay
+  legible. Primary buttons draw a transparent border over their fill, which looks the same on solid
+  fills.
 
 - Add `SwipeCard`, a card people swipe toward the start or end to choose one of two actions, such as
   skip or save. A cue fades in while dragging; the card commits past 35% of its width or on a quick

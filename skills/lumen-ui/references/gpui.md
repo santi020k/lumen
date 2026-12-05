@@ -11,18 +11,19 @@ lumen-gpui-theme = "6.0"
 
 Optional Cargo features:
 
-- `fonts`: bundles Lumen's four SIL OFL 1.1 variable TrueType faces (`Inter`, `Manrope`,
-  `Bricolage Grotesque`, `Montserrat`) via `lumen_gpui_theme::fonts::all_font_bytes()` for
+- `fonts`: bundles Lumen's five SIL OFL 1.1 variable TrueType faces (`Inter`, `Manrope`,
+  `Bricolage Grotesque`, `Montserrat`, `Geist`) via `lumen_gpui_theme::fonts::all_font_bytes()` for
   `cx.text_system().add_fonts(...)`.
 - `icons`: bundles the canonical Lucide interface SVG catalog (`icons::lucide::*`) and
   `icons::load_asset_path("icons/lumen/<name>.svg")` for GPUI's `AssetSource`.
 
 ## Apply a preset in `gpui-kit` / `gpui-component`
 
-Every preset (`Default`, `Studio`, `Paper`, `Luminous`, `Voltage`, `Signal`, `Classic`) embeds
-both `Light` and `Dark` modes with 100+ `ThemeConfigColors` keys (buttons, tables, lists, tabs,
-switches, sliders, scrollbars, charts, status bar) plus a harmonized Zed/GPUI `highlight` syntax
-theme:
+Every preset (`Default`, `Studio`, `Paper`, `Luminous`, `Voltage`, `Signal`, `Classic`, `Aura`)
+embeds both `Light` and `Dark` modes with 100+ `ThemeConfigColors` keys (buttons, tables, lists,
+tabs, switches, sliders, scrollbars, charts, status bar) plus a harmonized Zed/GPUI `highlight`
+syntax theme. `gpui-component` colors are flat, so Aura's buttons use its solid brand color instead
+of the web gradient:
 
 ```rust
 use std::rc::Rc;
@@ -67,14 +68,13 @@ pub fn apply_lumen_theme(preset: LumenPreset, scheme: LumenScheme, cx: &mut App)
 ## Widgets on `gpui-ce` (`lumen-gpui-ce`)
 
 `lumen-gpui-ce` gives `gpui-ce` 0.3 apps the same setup, live theme switching, theme picker, and AI
-workbench widgets as `lumen-gpui`, drawn with `gpui-ce`'s own elements. It needs Rust 1.95 or later
-and isn't on crates.io yet, so depend on it from the repository:
+workbench widgets as `lumen-gpui`, drawn with `gpui-ce`'s own elements. It needs Rust 1.95 or later:
 
 ```toml
 [dependencies]
 gpui = { package = "gpui-ce", version = "0.3" }
 gpui_platform = { package = "gpui_ce_platform", version = "0.3" }
-lumen-gpui-ce = { git = "https://github.com/santi020k/lumen" }
+lumen-gpui-ce = "6.0"
 ```
 
 - Call `lumen_gpui_ce::init_with(LumenGpuiOptions::new(preset), cx)` first in `run`, pass

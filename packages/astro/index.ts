@@ -2,6 +2,9 @@ export type {
   LumenDataTableSort,
   LumenDataTableSortChangeDetail,
   LumenMediaViewportLabels,
+  LumenSearchDialogLabelInput,
+  LumenSearchProvider,
+  LumenSearchResult,
   LumenTabsChangeDetail,
   LumenTabsChangeEvent
 } from '@santi020k/lumen-core'
@@ -77,6 +80,7 @@ export { default as Dialog } from './components/Dialog.astro'
 export { default as DialogBody } from './components/DialogBody.astro'
 export { default as DialogClose } from './components/DialogClose.astro'
 export { default as DialogFooter } from './components/DialogFooter.astro'
+export { default as DialogForm } from './components/DialogForm.astro'
 export { default as DialogHeader } from './components/DialogHeader.astro'
 export { default as DialogTitle } from './components/DialogTitle.astro'
 export { default as Direction } from './components/Direction.astro'
@@ -114,6 +118,7 @@ export { default as Icon } from './components/Icon.astro'
 export { default as Illustration } from './components/Illustration.astro'
 export { default as Image } from './components/Image.astro'
 export { default as ImageComparison } from './components/ImageComparison.astro'
+export { default as InlineEdit } from './components/InlineEdit.astro'
 export { default as Input } from './components/Input.astro'
 export { default as InputGroup } from './components/InputGroup.astro'
 export { default as InputOTP } from './components/InputOTP.astro'
@@ -179,6 +184,8 @@ export { default as Schedule } from './components/Schedule.astro'
 export { default as ScrollArea } from './components/ScrollArea.astro'
 export { default as ScrollProgress } from './components/ScrollProgress.astro'
 export { default as ScrollReveal } from './components/ScrollReveal.astro'
+export { default as SearchDialog } from './components/SearchDialog.astro'
+export { default as SearchDialogTrigger } from './components/SearchDialogTrigger.astro'
 export { default as SearchField } from './components/SearchField.astro'
 export { default as SecretValue } from './components/SecretValue.astro'
 export { default as SectionHeader } from './components/SectionHeader.astro'

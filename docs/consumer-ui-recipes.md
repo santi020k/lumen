@@ -706,15 +706,18 @@ retrying. The recipe performs a fresh load after a successful mutation. It suppo
 
 ## Responsive navigation
 
-Install `lumen add responsive-navigation --target astro`. Use the editable header with either
-`presentation="dialog"` or `presentation="disclosure"`. Supply an instance `id`, `home` link,
-`links` with optional `current`, and translated `labels.navigation`, `labels.open`, `labels.close`.
-The dialog composition uses the shared Lumen runtime. Its mobile links stay available until the
-recipe script loads. The disclosure uses the browser's native
-disclosure and Escape returns focus to its summary. Both close on link activation. When the 48rem
-breakpoint hides an open mobile control, focus moves to the visible home link. Edit the matching
-CSS and media query together when changing that breakpoint. Disconnecting the custom element
-removes its listeners during Astro navigation.
+Install `lumen add responsive-navigation --target astro`. The editable header wraps `SiteHeader`, so
+mount `UIPrimitives` once in the root layout. Supply an instance `id`, `home` link, `links` with
+optional `current`, and translated `labels.navigation`, `labels.open`, `labels.close`.
+
+`collapse="sheet"`, the recipe default, opens the links and actions in an off-canvas native popover
+from the inline-end edge below a 40rem header width. Focus moves to the close button inside the
+sheet; Escape, the close button, and a click on the backdrop close it and return focus to the menu
+button. `collapse="panel"` opens them below the brand instead, and Escape returns focus to the
+toggle. Both close on link activation and when the header widens past 40rem. The sheet toggle works
+through the Popover API without JavaScript, the panel keeps its links inline until the runtime
+loads, and browsers without the Popover API keep the sheet's links inline. The runtime releases
+its listeners during Astro navigation. Tune the sheet width with `--ui-site-header-sheet-width`.
 
 Compose this header into the marketing or docs shell below with the application's brand,
 search, language and theme controls. Desktop links retain ordinary browser keyboard navigation.

@@ -114,7 +114,7 @@ import '@santi020k/lumen-react/styles/components/button.css'
 import '@santi020k/lumen-react/styles/components/dialog.css'
 ```
 
-The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme.
+The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
 
 The full stylesheet remains available as a convenient alternative:
 
@@ -128,7 +128,7 @@ stylesheet and remains materially smaller than the complete catalog.
 
 The foundation self-hosts variable Inter with `font-display: swap`; the normal stylesheet import
 loads its font declarations automatically. Luminous uses bundled Manrope, Voltage and
-Studio use Inter, Signal uses Bricolage Grotesque, and Classic uses Montserrat. Browsers fetch the faces and
+Studio use Inter, Signal uses Bricolage Grotesque, Classic uses Montserrat, and Aura uses Geist. Browsers fetch the faces and
 Latin or Latin Extended subsets only when used. No font-service request or separate font setup is
 required for these appearances.
 
@@ -757,6 +757,83 @@ export function ProjectsShell() {
 children to replace the icon and name. Use `action="close"` for a close button inside the sidebar.
 Without `collapse`, `Sidebar` keeps its in-flow markup and needs no `id`.
 
+## Responsive site header
+
+`SiteHeader` collapses its navigation and actions behind a menu button below a 40rem header width.
+The default `collapse="panel"` opens them below the brand. `collapse="sheet"` opens them in an
+off-canvas native popover from the inline-end edge, with a close button named by `closeLabel`
+(default "Close menu"). The Popover API opens the sheet before hydration; React moves focus into it,
+closes it after a link is followed, when focus leaves it, and when the header widens, and returns
+focus to the menu button. Browsers without popover support keep the links inline.
+
+```tsx
+import '@santi020k/lumen-react/styles/components/site-header.css'
+
+import { SiteHeader } from '@santi020k/lumen-react'
+
+export function MarketingHeader() {
+  return (
+    <SiteHeader brand={<a href="/">Acme</a>} collapse="sheet" navLabel="Main">
+      <a aria-current="page" href="/">
+        Home
+      </a>
+      <a href="/pricing">Pricing</a>
+    </SiteHeader>
+  )
+}
+```
+
+Do not build a separate mobile menu from `Dialog`, `Sheet` or `Drawer` for a site header.
+
+## Site search dialog
+
+`SearchDialog` is a modal site search, and `SearchDialogTrigger` is the header control that opens
+it. Pass the provider as `search`: it receives the trimmed query and an `AbortSignal`, and returns
+`{ href, title, description? }` results, directly or as a promise. A newer query, closing the
+dialog, or unmounting it aborts the signal, and late responses are ignored. Keep the provider
+stable: define it outside the component or wrap it in `useCallback`, because a new function runs
+the open query again. Import both components from the package root or from
+`@santi020k/lumen-react/components/search-dialog`, which also exports the `LumenSearchProvider`
+and `LumenSearchResult` types.
+
+```tsx
+'use client'
+
+import '@santi020k/lumen-react/styles/components/search-dialog.css'
+import '@santi020k/lumen-react/styles/components/search-dialog-trigger.css'
+
+import {
+  type LumenSearchResult,
+  SearchDialog,
+  SearchDialogTrigger
+} from '@santi020k/lumen-react/components/search-dialog'
+
+const pages: LumenSearchResult[] = [
+  { description: 'Add Lumen to a React app.', href: '/guides/install/', title: 'Install' },
+  { href: '/guides/themes/', title: 'Themes' }
+]
+
+const searchPages = (query: string) => pages.filter(page => page.title.toLowerCase().includes(query.toLowerCase()))
+
+export function SiteSearch() {
+  return (
+    <>
+      <SearchDialogTrigger fallbackHref="/search/" target="site-search" />
+      <SearchDialog id="site-search" search={searchPages} />
+    </>
+  )
+}
+```
+
+Before hydration and without JavaScript, the trigger is a plain link to `fallbackHref`, and a
+modified click such as Ctrl+click still follows it. Once the dialog mounts, the trigger opens it and
+shows a Ctrl K or ⌘K hint, and Ctrl+K or Command+K opens it outside text fields; set
+`shortcut={false}` when the app already uses that shortcut. Set `search` inside a Client Component,
+as above, because a Server Component can't pass a function as a prop. Without `search`, the dialog
+dispatches the cancelable `ui:search-dialog-request` event, which `bindLumenSearchDialog` from
+`@santi020k/lumen-core` answers. Throwing or rejecting shows a Retry search button; `labels`
+localizes every string, and `labels.results` keeps its `{count}` placeholder.
+
 ## Disclosure indicators
 
 `Accordion` accepts `icon="chevron" | "plus" | "none"` (default `chevron`), and its items inherit it.
@@ -1264,6 +1341,50 @@ FileUpload keeps its native file input uncontrolled: `value` and `defaultValue` 
 Reset feedback follows the current native form owner, including replaced external forms.
 Accepted native form resets clear selected-file feedback; cancelled resets preserve it.
 
+### Dialog forms
+
+Put `DialogForm` inside `Dialog` or `AlertDialog` to run a form in the dialog. It renders the
+dialog's native form, so place `DialogHeader`, `DialogBody`, and `DialogFooter` inside it. Its
+children can be a function that receives `errors` and `pending`.
+
+```tsx
+;<Dialog open={open} onOpenChange={setOpen} aria-labelledby="rename-title">
+  <DialogForm failureMessage="The project was not renamed. Try again." submit={renameProject}>
+    {({ errors, pending }) => (
+      <>
+        <DialogHeader>
+          <DialogTitle id="rename-title">Rename project</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <ErrorSummary errors={errors} heading="Check these fields" />
+          <Field>
+            <Label htmlFor="project-name">Project name</Label>
+            <Input id="project-name" name="name" required />
+          </Field>
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose variant="outline">Cancel</DialogClose>
+          <Button type="submit" loading={pending}>
+            Rename
+          </Button>
+        </DialogFooter>
+      </>
+    )}
+  </DialogForm>
+</Dialog>
+```
+
+- Client validation runs first. Invalid fields fill the `ErrorSummary`, and focus moves to the
+  first one.
+- `submit` receives the `FormData`. Resolve with field or form errors to keep the dialog open and
+  focus the first error that has a `controlId`. Resolve with `undefined` to close the dialog, return
+  focus to the opener, and call `onSuccess`.
+- While `submit` is pending, Escape, outside presses, and `DialogClose` can't close the dialog. You
+  don't need `dismissOn*` props. The form sets `aria-busy`, and `DialogClose` disables itself.
+- A rejected `submit` shows `failureMessage` in the summary and keeps every value. Closing the
+  dialog clears the errors.
+- Without `submit`, a valid form submits natively with `method="dialog"`, the default.
+
 ### Rich description rows
 
 `DescriptionItem`, `DescriptionTerm`, and `DescriptionDetail` accept native props
@@ -1595,6 +1716,42 @@ const loadKey = async (): Promise<string> => {
 Loaded values are discarded on hide unless `cacheOnHide` is set, and in-flight loads are ignored
 after hiding or unmounting. Lumen never logs the value or the load error; `onLoadError` lets the
 application decide how to report failures. `labels` localizes every visible and announced string.
+
+## Inline editing
+
+`InlineEdit` shows one value as text with an Edit button. Edit swaps in a labelled Input, or a
+Textarea with `multiline`, plus Save and Cancel, and moves focus to the field. Save trims the text,
+checks native constraints such as `required`, `maxLength`, and `pattern` (single-line only), and
+shows the browser's message in a FieldError. A `data-error-required` attribute, or another
+`data-error-*` attribute, on the root replaces that message. A server render without hydration
+shows only the value, because Edit stays hidden until the component runs.
+
+```tsx
+const [name, setName] = useState('Ada Lovelace')
+
+const handleNameChange = (next: string, { previousValue }: InlineEditChangeDetails) => {
+  setName(next)
+
+  // Restore the previous value if the request fails.
+  saveDisplayName(next).catch(() => {
+    setName(previousValue)
+  })
+}
+
+;<InlineEdit label="Display name" name="displayName" onValueChange={handleNameChange} required value={name} />
+```
+
+Enter saves a single-line field; in `multiline`, Enter adds a line and Control or Command with Enter
+saves. Escape or Cancel restores the committed value, and Escape doesn't reach a surrounding dialog
+or popover. `onValueChange(value, details)` runs only when a valid save changed the value; call
+`details.preventDefault()` before it returns to keep the editor open with focus in the field. Pass
+`value` to control the committed value, or `defaultValue` to let the component hold it. After a
+saved change, focus returns to Edit and a polite status announces `labels.saved`. `headingLevel`
+renders the value as a heading, and `labels` localizes the buttons and the announcement.
+
+Persistence stays in the application: Lumen never awaits a request. Save optimistically, as above,
+or validate first and call `preventDefault()` to reject a value. The React component reports
+changes only through `onValueChange`; it doesn't dispatch the `ui:inline-edit-change` DOM event.
 
 ## Studio media workspace
 

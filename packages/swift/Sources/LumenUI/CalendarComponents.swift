@@ -139,6 +139,8 @@ struct LumenCalendarDayStyle: Equatable {
     /// The dot for days with events, beside today's dot when both apply.
     let eventMarker: Color?
     let opacity: Double
+    /// The brand gradient over a selected day's fill, in themes that have one.
+    var gradient: LumenResolvedBrandGradient? = nil
 
     static func resolve(theme: LumenTheme, selected: Bool, today: Bool, outside: Bool, selectable: Bool,
                         hasEvents: Bool, highlighted: Bool) -> Self {
@@ -156,7 +158,8 @@ struct LumenCalendarDayStyle: Equatable {
         return Self(fill: fill, foreground: foreground, weight: selected || today ? .semibold : .regular,
                     todayMarker: today ? (selected ? colors.onBrand : colors.brand) : nil,
                     eventMarker: hasEvents ? (selected ? colors.onBrand : colors.inkMuted) : nil,
-                    opacity: selectable ? 1 : LumenCalendarMetrics.disabledOpacity)
+                    opacity: selectable ? 1 : LumenCalendarMetrics.disabledOpacity,
+                    gradient: selected ? theme.brandGradient : nil)
     }
 }
 
@@ -197,7 +200,8 @@ private struct LumenCalendarDayBody: View {
             .foregroundStyle(style.foreground)
             .frame(width: cellSize, height: cellSize)
             .background {
-                RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous).fill(style.fill)
+                LumenBrandFill(shape: RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous),
+                               solid: style.fill, gradient: style.gradient)
             }
             .overlay(alignment: .bottom) {
                 HStack(spacing: LumenCalendarMetrics.markerSpacing) {

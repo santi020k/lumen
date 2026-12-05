@@ -182,7 +182,9 @@ const workflow = [
       <p>
         Choose your framework and Lumen release. The local build defaults to the Lumen 6.0.0 preview
         for Astro, React and Web Components, with selective styles and named appearances including
-        Classic, Paper, Luminous, Voltage, Signal, Studio and Glass. Starting mode selects Project, Light or Dark.
+        Classic, Paper, Luminous, Voltage, Signal, Studio, Aura and Glass. Starting mode selects Project, Light or Dark.
+        Figma variables can't hold a gradient, so Aura's brand stays its solid color inside Figma; the
+        exported code draws the gradient from the Aura stylesheet.
         Lumen 5.0.0 remains available with its existing appearances; Lumen 4.4.0 uses the full stylesheet
         and pairs Astro 4.4.0 with React and Elements 4.3.0. Copy the setup alongside the starter and
         review the <Link href="/docs/migrations/v5-to-v6">v6 migration guide</Link> for existing applications.

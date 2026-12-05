@@ -17,7 +17,7 @@ without installing a watch app. Use this native gallery to evaluate actual watch
 - Open Progress ring to inspect empty, partial, and complete values.
 - Explore semantic statuses, tabular metrics, and selectable session rows.
 - Try full-row actions, reminder toggles, and bounded five-minute adjustments in the three input examples.
-- Cycle Lumen, Classic, Studio, Paper, Luminous, Voltage, and Signal themes in either appearance.
+- Cycle Lumen, Classic, Studio, Paper, Luminous, Voltage, Signal, and Aura themes in either appearance.
   The current example stays mounted when the theme changes.
 - Use touch or the rotary input to scroll. Use the watch Back action or Back to overview to return
   to the directory.

@@ -28,9 +28,11 @@ export { LumenProvider, type LumenProviderProps, LumenThemeScope, type LumenThem
 export {
   createLumenTheme,
   type LumenAppearance,
+  type LumenBrandGradient,
   type LumenControlShape,
   type LumenSurfaceMaterial,
   type LumenTheme,
+  type LumenThemeBrandGradient,
   type LumenThemeDefinition,
   type LumenThemeDensity,
   type LumenThemeElevation,

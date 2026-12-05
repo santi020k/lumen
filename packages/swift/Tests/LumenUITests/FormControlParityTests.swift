@@ -113,6 +113,7 @@ import Testing
     #expect(LumenSegmentedLayout.widths(natural: [40, 60], available: 0, spacing: 4) == [0, 0])
 }
 
+@MainActor
 @Test func badgeVariantsKeepSoftDefaultAndAccessibleSolidColors() {
     for theme in [LumenTheme.light, LumenTheme.dark] {
         #expect(LumenBadgePalette.resolve(theme: theme, tone: .neutral) ==
@@ -128,6 +129,7 @@ import Testing
     _ = LumenEmptyState("No projects", icon: .inbox, illustration: .empty).body
 }
 
+@MainActor
 @Test func calendarMonthHeadingsUseTheRequestedLocale() throws {
     let day = try #require(LumenCalendarDay(key: "2026-07-31"))
     #expect(lumenCalendarMonthLabel(day, locale: Locale(identifier: "en_US")) == "July 2026")
@@ -136,6 +138,7 @@ import Testing
                       formatMonth: { "Custom \($0.month)" }).body
 }
 
+@MainActor
 @Test func mixedCheckboxActivationAlwaysSelects() {
     #expect(lumenCheckboxNextValue(isChecked: false, isIndeterminate: true))
     #expect(lumenCheckboxNextValue(isChecked: true, isIndeterminate: true))
@@ -144,6 +147,7 @@ import Testing
     _ = LumenCheckbox("Mixed selection", isChecked: .constant(false), isIndeterminate: true).body
 }
 
+@MainActor
 @Test func readOnlyAndDisabledTextBindingsRejectEditsButObserveHostChanges() {
     var value = "Original"
     let host = Binding(get: { value }, set: { value = $0 })

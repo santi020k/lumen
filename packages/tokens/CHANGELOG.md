@@ -176,6 +176,11 @@
   `LumenNamedTheme.studio` on SwiftUI, `LumenNamedThemes.Studio` on Compose and `studioTheme` from
   `@santi020k/lumen-react-native/themes/studio`.
 
+- Add the Aura reading theme, a `glow` elevation value and an optional `brandGradient` field to
+  `readingThemes`: an angle and two or three HSL stops per scheme. Aura pairs Geist, glow elevation and
+  a violet-to-blue gradient, with `brandSolid` as the solid fallback for adapters that can't draw it.
+  Existing themes are unchanged.
+
 ### Patch Changes
 
 - The `glass` appearance preset now uses the bundled Inter foundation font, like the default preset.

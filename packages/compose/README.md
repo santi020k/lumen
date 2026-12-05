@@ -253,8 +253,11 @@ you update:
 - `LumenSegmentedControl` now hugs its segments, as on the web and in SwiftUI, instead of filling
   the available width. Pass `Modifier.fillMaxWidth()` to keep a full-width track with equal segments.
 
-It also adds the Luminous, Voltage, Signal, Classic and Studio named themes, and an optional
-`tone` on `LumenButton` and `LumenIconButton`. The native visual parity work adds
+It also adds the Luminous, Voltage, Signal, Classic, Studio and Aura named themes,
+`LumenBrandGradient`, `LumenThemeElevation.Glow`, and an optional
+`tone` on `LumenButton` and `LumenIconButton`. Brand gradients follow the web: loading primary
+actions and disabled selected days keep them, and Android's contrast settings turn them back into
+the solid brand fill (see [appearance presets](#appearance-presets)). The native visual parity work adds
 `LumenButtonIntent.Outline`, `LumenBadgeVariant`, `LumenAlert` `icon`, `LumenCheckbox`
 `indeterminate`, `LumenTextField` `placeholder`, `description` and `readOnly`, `LumenCarousel`
 `peek`, chart `heading` and `description` on bar, pie, scatter, range and combo charts,
@@ -513,7 +516,9 @@ the Lumen 5 default look: warm paper neutrals, a deep teal brand, Montserrat and
 radius. `LumenNamedThemes.Studio` is a dense, quiet theme for pro tools: pure grays, ink primary
 actions, one blue for links, selection, focus and the first chart series, a violet accent for the
 second series, Inter, 4/6/8 dp radii and compact control padding. Its cards are flat with full-strength borders, while menus and other
-overlays keep the ring outline. These five themes apply their
+overlays keep the ring outline. `LumenNamedThemes.Aura` is an expressive product theme: Geist,
+8/12/20 dp radii, an indigo brand between violet and blue gradient stops, and glow elevation.
+These six themes apply their
 heading weight and tracking to display, headline and large title styles. When the scope inherits
 its typography, they also apply their bundled variable font; a `typography` passed to
 `LumenThemeScope` keeps its own font families. Variable fonts need Android 8.0 or later; earlier
@@ -533,6 +538,31 @@ the small token shadow and toasts on the large one, in the active scheme. Card b
 color 55% toward the surface, and alert, toast, banner, and badge tones use opaque fills mixed from
 the tone, surface, and line colors. Named themes with their own elevation keep their treatment.
 
+`LumenThemeElevation.Glow` pairs a brand-tinted hairline with depth. In the light scheme, the small
+level adds an ink contact shadow and the medium and large levels add brand-tinted ambient light
+below the surface. In the dark scheme, cards take the hairline and a 1 dp lit top edge, while
+overlays add a centered brand bloom over a deep black shadow. `elevationScale` scales every
+blurred layer, and zero removes the depth.
+
+A named theme's optional `brandGradient`, a `LumenBrandGradient(angle, light, dark)`, paints the
+large filled brand surfaces: an enabled or loading primary `LumenButton` or `LumenIconButton`
+without a `tone`, the solid neutral `LumenBadge`, the `LumenProgress` fill and selected
+`LumenCalendar` days. As on the web, a loading `LumenButton` dims its gradient as it dims a solid
+fill, and a disabled selected day fades with the rest of its cell. The angle follows CSS: 0 points
+up, 90 points right, and the line reaches both corners. It stays physical in right-to-left
+layouts, as on the web. Each scheme needs at least two stops. Disabled, toned and non-primary
+actions, themes with ink actions, and every other surface keep the solid `brandSolid` fill.
+Material controls, such as the `LumenToggle` track and the `LumenDateRangeField` picker, stay solid
+too. Only Aura sets a gradient; every other named theme leaves it `null`.
+
+When Android asks for more contrast, every gradient surface draws the solid `brandSolid` fill
+instead, as the web does under `prefers-contrast: more` and forced colors. A `LumenThemeScope`
+whose theme has a gradient follows High contrast text on every release and the system contrast
+level on Android 14 and later, where any level above standard counts. It updates when either
+setting changes, and labels keep `onBrand`. Call `brush(isDark)` to paint a custom surface with the
+active scheme's stops; that surface doesn't follow the contrast settings, so draw `brandSolid`
+there when your app detects increased contrast.
+
 To share a custom palette between screens, publish or pass a typed value owned by the app.
 This Harbor theme customizes the accent in both schemes.
 
@@ -542,6 +572,21 @@ val harbor = LumenNamedThemes.Paper.copy(
     dark = LumenNamedThemes.Paper.dark.copy(accent = LumenColors.Dark.brand)
 )
 LumenThemeScope(harbor) { Reader() }
+```
+
+`LumenNamedTheme` is a data class, so `copy` keeps every field you don't pass, `brandGradient`
+included. `LumenNamedThemes.Aura.copy(light = …, dark = …)` keeps Aura's violet-to-blue stops
+under your new `onBrand`, which they weren't checked against. When you recolor a gradient theme,
+pass `brandGradient = null` for solid fills, or a `LumenBrandGradient` whose stops keep the new
+`onBrand` at 4.5:1 or more along the whole gradient, as Lumen checks for its own themes.
+
+```kotlin
+// Aura's type, shape and glow with the default Lumen colors and solid brand fills.
+val auraDefaultColors = LumenNamedThemes.Aura.copy(
+    light = LumenColors.Light,
+    dark = LumenColors.Dark,
+    brandGradient = null
+)
 ```
 
 Read the selected scheme and semantic colors from `LocalLumenTheme.current`.
@@ -1104,6 +1149,86 @@ Without `onRemove`, tags are static content.
 `LumenDescriptions` pairs each term with its value in a framed grid and clamps columns to at least
 one. `LumenStatusDot` inherits `LocalContentColor` with `Current`, accepts semantic tones, and is
 decorative unless its trimmed label is nonempty. Its optional pulse stops under reduced motion.
+
+## Forms, files and bulk actions
+
+Eleven composables cover form feedback, files, grouped metrics, and quick actions. The host owns
+values, validation, files, the selection, and every action.
+
+- `LumenInputGroup` joins a single-line field with addons in one frame: `leadingText` and
+  `trailingText` draw muted segments such as `https://` or `.com`, a `leading` slot sits 12 dp from
+  the edge for an icon, and a `trailing` slot sits 4 dp from the edge for a button. `label` names
+  the field without drawing it, so pair the group with `LumenFieldGroup`. Addon text joins the
+  field's spoken hint and addon buttons keep their own names. `invalid` takes `invalidLabel` as the
+  spoken error. The frame is 48 dp tall, like the other Compose fields.
+- `LumenCharacterCount` sits under a field and takes the same `text`. It counts grapheme clusters
+  with `BreakIterator`, so an emoji sequence counts once, and never truncates. It turns warning at the
+  highest `announceAt` threshold below `max` and danger once over. It speaks politely only when
+  typing crosses a threshold or the limit, never on first render, deletions, or a changed `max`.
+  Localize `remainingLabel` and `overLabel`, which receive the count. Compose text fields expose no
+  IME composition through a `String`, so a composing keystroke can be announced.
+- `LumenErrorSummary` lists `formErrors` first, then `LumenFieldError` values, trimmed and without
+  blank entries, and renders nothing when none remain. A `focusable` error is a link that calls
+  `onSelectError`; move focus to the field there, for example with a `FocusRequester`. With
+  `focusOnAppear`, focus moves to the heading when errors go from none to some.
+- `LumenFilterBar` puts a disclosure summary, an optional `resultLabel` (announced politely when it
+  changes), the host's filter controls, and removable `LumenActiveFilter` pills with an optional
+  reset in one region named by `label`. Sections sit 8 dp apart. Controls wrap at a 192 dp basis
+  and the first grows twice as much. `pending` turns removal and reset off and reports
+  `pendingLabel` as the region's state. A repeated filter `id` keeps its first filter. Pass
+  `expanded` with `onExpandedChange`, or leave `expanded` null to let the bar keep its own state,
+  open at first.
+- `LumenSelectionBar` shows the formatted `count`, the host's `actions`, and a clear button, and
+  hides at zero. Count changes are announced at most every `announceDelayMillis` (750 ms), always
+  ending on the latest count, and dropping to zero announces `clearedLabel`. The host places it,
+  for example at the bottom of the screen with `Modifier.windowInsetsPadding(WindowInsets.navigationBars)`.
+- `LumenAttachment` is one file row: a 40 dp tile with `icon` or a custom `leading` slot, the name on
+  one line, optional `meta`, and `trailing` actions. Name and meta read as one element; with
+  `onClick` the row is a button. `busy` runs a brand sweep along the bottom edge, a static bar under
+  reduced motion, and reports `busyLabel` as the row's state. `LumenAttachmentList` frames rows with
+  hairlines between them, and rows inside drop their own frame.
+- `LumenFloatingBadge` overlays a danger count on its content's top-trailing corner, `max+` above
+  `max` (a `max` below 1 falls back to 99), hidden at zero unless `showZero`. It never changes the
+  anchor's size. It is decorative, so put the count in the anchor's name, unless you pass `label`.
+- `LumenStatGroup` lays `LumenStat` items in as many columns of at least `minimumWidth` (160 dp) as
+  fit, stretched to fill each row. With `dividers`, the stats share one frame split by hairlines.
+- `LumenSteps` numbers `LumenStepsItem` values from `start` (values beyond one million in either
+  direction fall back to 1) with title headings, body text, and an optional per-step `content`
+  slot. `LumenStepsLayout.Rail` joins the markers with a line. Markers are hidden from assistive
+  technology; each title heading announces its number instead, such as "3. Install".
+- `LumenSpeedDial` expands a 56 dp trigger into labeled `LumenSpeedDialAction` pills toward
+  `direction`, nearest first. `Left` and `Right` mirror in right-to-left layouts. The actions center
+  on the trigger, or line up with its edge when centering would leave the window, and stay 8 dp
+  inside it. A repeated action `value` keeps its first action. Choosing an action calls `onAction`
+  with its value and closes the dial; an outside press, Back, and Escape also close it. Keyboard
+  focus moves to the first action on open and back to the trigger on close.
+
+Every action keeps a 48 dp touch target, letting Compose extend smaller visuals such as the 28 dp
+filter pills. The busy sweep, speed dial stagger, and chevron and plus turns stop when Android's
+Remove animations setting is on.
+
+```kotlin
+var bio by remember { mutableStateOf("") }
+var selected by remember { mutableStateOf(setOf("report")) }
+
+LumenTextarea(bio, { bio = it }, label = "Bio")
+LumenCharacterCount(text = bio, max = 160)
+
+LumenErrorSummary(
+    errors = listOf(LumenFieldError("email", "Enter an email address")),
+    onSelectError = { emailFocus.requestFocus() }
+)
+
+LumenSelectionBar(count = selected.size, onClear = { selected = emptySet() }) {
+    LumenButton(onClick = { archive(selected) }, size = LumenControlSize.Sm) { LumenText("Archive") }
+}
+
+LumenSpeedDial(
+    actions = listOf(LumenSpeedDialAction("New note", LumenIconName.Pencil, "note")),
+    onAction = { value -> create(value) },
+    label = "Create"
+)
+```
 
 ## Maintainer checks
 

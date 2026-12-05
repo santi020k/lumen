@@ -12,6 +12,7 @@ import { LumenBadge, LumenButton } from './foundation-primitives.js'
 import { LumenCheckbox, LumenSegmentedControl } from './selection-components.js'
 import { createLumenTheme, type LumenTheme } from './theme.js'
 import { LumenThemeContext } from './theme-context.js'
+import { auraTheme } from './themes/aura.js'
 import { luminousTheme } from './themes/luminous.js'
 import { LumenSlider } from './value-components.js'
 
@@ -195,6 +196,43 @@ describe('switch', () => {
     expect(trackStyle).toMatchObject({ height: 22, justifyContent: 'flex-end', width: 40 })
     expect(styleOf(knob)).toMatchObject({ backgroundColor: light.colors.onBrand, height: 16, width: 16 })
     expect(Number(styleOf(knob).height)).toBeLessThan(Number(trackStyle.height))
+  })
+
+  it('runs a gradient theme under the checked web track and keeps unchecked and disabled tracks solid', () => {
+    platform.OS = 'web'
+
+    const aura = createLumenTheme('light', { definition: auraTheme })
+
+    // Gradient fills are the views that carry a CSS background image.
+    const fills = (instance: TestInstance): TestInstance[] =>
+      instance.queryAll(
+        candidate => candidate.type === 'View' && typeof styleOf(candidate).backgroundImage === 'string'
+      )
+
+    const gradients = (root: Root): TestInstance[] => fills(root.container)
+
+    const checked = render(<LumenToggle label="Updates" onValueChange={vi.fn()} value />, aura)
+    const [track] = views(checked, style => style.backgroundColor === aura.colors.brandSolid)
+
+    if (!track) throw new Error('Missing switch track')
+
+    expect(styleOf(track)).toMatchObject({ borderColor: 'transparent', borderRadius: aura.radii.full })
+    const [fill] = fills(track)
+
+    if (!fill) throw new Error('Missing switch gradient')
+
+    // The web renderer takes the standard CSS background image and the fill covers the track's border.
+    expect(styleOf(fill)).toMatchObject({
+      backgroundImage: `linear-gradient(135deg, ${auraTheme.brandGradient.light.join(', ')})`,
+      borderRadius: aura.radii.full,
+      position: 'absolute'
+    })
+    expect(styleOf(fill)).not.toHaveProperty('experimental_backgroundImage')
+    expect(fills(track)).toHaveLength(1)
+    expect(gradients(render(<LumenToggle label="Off" onValueChange={vi.fn()} value={false} />, aura))).toHaveLength(0)
+    expect(gradients(render(<LumenToggle disabled label="Locked" onValueChange={vi.fn()} value />, aura))).toHaveLength(
+      0
+    )
   })
 
   it('preserves web Switch identity and ref while exposing only the outer switch action', () => {

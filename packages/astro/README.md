@@ -126,7 +126,7 @@ error. Keep native fallbacks and provide a reload path for unavailable deploymen
 controller; `create` returns a stable ID immediately, and rendering follows asynchronously. Mount a
 `ToastViewport` and await initialization if an application needs the controller ready in advance.
 
-The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme.
+The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
 
 The full stylesheet remains available for legacy setup or application-generated markup:
 
@@ -141,7 +141,7 @@ assuming source stylesheet size equals transferred bytes.
 
 The foundation self-hosts variable Inter with `font-display: swap`; the normal stylesheet import
 loads its font declarations automatically. Luminous uses bundled Manrope, Voltage and
-Studio use Inter, Signal uses Bricolage Grotesque, and Classic uses Montserrat. Browsers fetch the faces and
+Studio use Inter, Signal uses Bricolage Grotesque, Classic uses Montserrat, and Aura uses Geist. Browsers fetch the faces and
 Latin or Latin Extended subsets only when used. No font-service request or separate font setup is
 required for these appearances.
 
@@ -1114,6 +1114,55 @@ when the trigger matches `:disabled` or `[aria-disabled="true"]`, matching close
 Register cancellation listeners before the runtime binds the trigger. Activating a trigger for an
 already open dialog preserves its mode and original focus-return target.
 
+### Dialog forms
+
+Put `DialogForm` inside `Dialog` or `AlertDialog` to run a form in the dialog. It renders the
+dialog's native form with `method="dialog"`, so place the header, body, and footer inside it.
+`UIPrimitives` adds the behavior below. Without JavaScript, the form still submits natively.
+
+```astro
+<Dialog id="rename-dialog" aria-labelledby="rename-title">
+  <DialogForm id="rename-form" failureMessage="The project was not renamed. Try again.">
+    <DialogHeader><DialogTitle id="rename-title">Rename project</DialogTitle></DialogHeader>
+    <DialogBody>
+      <ErrorSummary heading="Check these fields" id="rename-errors" />
+      <Field>
+        <Label for="project-name">Project name</Label>
+        <Input id="project-name" name="name" required />
+        <FieldError />
+      </Field>
+    </DialogBody>
+    <DialogFooter>
+      <DialogClose variant="outline">Cancel</DialogClose>
+      <Button type="submit">Rename</Button>
+    </DialogFooter>
+  </DialogForm>
+</Dialog>
+
+<script>
+  import { lumenDialogFormSubmitEventName, readLumenDialogFormSubmitDetail } from '@santi020k/lumen-core'
+
+  document.getElementById('rename-form')?.addEventListener(lumenDialogFormSubmitEventName, event => {
+    const detail = readLumenDialogFormSubmitDetail(event)
+
+    // Resolve with field or form errors, or undefined to close the dialog.
+    detail?.waitUntil(renameProject(detail.values))
+  })
+</script>
+```
+
+- On submit, invalid fields fill the `ErrorSummary`, and focus moves to the first one.
+- A valid submit dispatches the cancelable `ui:dialog-form-submit` event with `form`, `submitter`,
+  `values`, and `waitUntil(promise)`. Call `waitUntil` before the listener returns. If no listener
+  calls it, the form submits natively; `preventDefault()` cancels that.
+- While the promise is pending, Escape, outside presses, and `DialogClose` can't close the dialog.
+  The dialog has `data-dismiss-locked`, the form has `data-status="submitting"` and
+  `aria-busy="true"`, close controls are disabled, and submit buttons show loading.
+- Resolved errors fill the summary and focus the first error that has a `controlId`. A field error
+  also marks its control `aria-invalid` and shows in the field's `FieldError` until the field
+  validates again. A rejection shows `failureMessage` and keeps every value. Success closes the dialog and returns focus to the
+  opener. Closing the dialog clears the errors.
+
 ### Rich description rows
 
 Use `Descriptions` with `DescriptionItem`, `DescriptionTerm`, and `DescriptionDetail`
@@ -1138,6 +1187,72 @@ than nesting controls inside a linked Attachment. The application retains file v
 authorization, persistence, and object URL cleanup. See the
 [attachment composition recipe](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md#attachment-previews-and-file-lists)
 for adapter props, slots, child contracts, retry identity, and safe state events.
+
+## Inline editing
+
+`InlineEdit` shows one value as text with an Edit button. Edit swaps them for a labelled field with
+Save and Cancel in the same place. Save trims the text and checks the field's native constraints;
+an invalid value keeps the editor open with the message under the field. A valid change dispatches
+the cancelable, bubbling `ui:inline-edit-change` event with `{ name, previousValue, value, revert }`.
+Unless a listener calls `preventDefault()`, the new value shows, focus returns to Edit, and a polite
+status announces `{label} saved.` Escape or Cancel restores the saved value and returns focus to
+Edit. Persistence stays in your application.
+
+Include `UIPrimitives` (`@santi020k/lumen-astro/runtime`). The Edit button and the editor render
+`hidden` and appear only after runtime enhancement, so a page without JavaScript shows the value as
+plain text without a control that does nothing.
+
+```astro
+<InlineEdit
+  id="project-name"
+  label="Project name"
+  name="projectName"
+  value="Atlas"
+  required
+  maxLength={80}
+  data-error-required="Enter a project name."
+/>
+<script>
+  import type { LumenInlineEditChangeDetail } from '@santi020k/lumen-core'
+
+  const isProjectChange = (event: Event): event is CustomEvent<LumenInlineEditChangeDetail> => (
+    event instanceof CustomEvent && event.target instanceof HTMLElement && event.target.id === 'project-name'
+  )
+
+  // Reject failures so the previous value comes back.
+  const saveField = async (name: string, value: string): Promise<void> => {
+    const response = await fetch('/api/project', {
+      body: JSON.stringify({ [name]: value }),
+      headers: { 'Content-Type': 'application/json' },
+      method: 'PATCH'
+    })
+
+    if (!response.ok) throw new Error(`Saving ${name} failed with ${response.status}`)
+  }
+
+  document.addEventListener('ui:inline-edit-change', event => {
+    if (!isProjectChange(event)) return
+
+    const { name, revert, value } = event.detail
+
+    // The editor already closed with the new value; show the previous one again if the request fails.
+    saveField(name, value).catch(revert)
+  })
+</script>
+```
+
+Call `event.preventDefault()` in the listener to keep the editor open with focus in the field, for
+example for a value the page can reject right away. Call `event.detail.revert()` later, when the
+request that saves the value fails; it does nothing once a newer save replaced the value.
+
+`label` names the field, the Edit button, and the saved announcement. `name`, `required`,
+`maxLength`, `pattern`, and `placeholder` go to the native field, and the placeholder also shows,
+muted, while the value is empty. `multiline` edits with a `Textarea`, where Enter adds a line and
+Control or Command with Enter saves. `headingLevel` (1-6) renders the value as a heading, for
+example an editable page title. `labels` localizes `edit` (default `Edit {label}`), `save`,
+`cancel`, and `saved` (default `{label} saved.`), with `{label}` replaced by the label. A
+`data-error-*` attribute on the root, such as `data-error-required`, replaces the browser's
+validation message for that constraint.
 
 ## Secret values
 
@@ -1180,6 +1295,51 @@ Call `event.detail.respondWith()` synchronously with a string or a Promise; call
 use it only for values every viewer may read. Loaded values are discarded on hide unless
 `cacheOnHide` is set. `labels` localizes every visible and announced string. Lumen never logs the
 value, but a revealed value is readable by page scripts, including `ui:copy-success` listeners.
+
+## Site search dialog
+
+`SearchDialog` is a modal site search, and `SearchDialogTrigger` is the header control that opens
+it. The trigger renders a link to `fallbackHref`, so your search page still works without
+JavaScript and with a modified click such as Ctrl+click. Once `UIPrimitives` enhances the dialog,
+the link becomes a button with a Ctrl K or ⌘K hint, and Ctrl+K or Command+K opens the dialog
+outside text fields. Set `shortcut={false}` when the page already uses that shortcut.
+
+Supply results from a page script with `bindLumenSearchDialog` from
+`@santi020k/lumen-astro/search-dialog`. The provider receives the trimmed query and an
+`AbortSignal`, and returns `{ href, title, description? }` results, directly or as a promise. A
+newer query, closing the dialog, or removing it aborts the signal, and late responses are ignored.
+Pass the signal to `fetch` and validate the response before returning it. Only http and https links
+render, and duplicate links are dropped. A thrown error or rejected promise shows a Retry search
+button.
+
+```astro
+---
+import { SearchDialog, SearchDialogTrigger } from '@santi020k/lumen-astro'
+---
+
+<SearchDialogTrigger fallbackHref="/search/" target="site-search" />
+<SearchDialog id="site-search" labels={{ title: 'Search the guides' }} />
+
+<script>
+  import { bindLumenSearchDialog, type LumenSearchResult } from '@santi020k/lumen-astro/search-dialog'
+
+  const pages: LumenSearchResult[] = [
+    { description: 'Add Lumen to an Astro project.', href: '/guides/install/', title: 'Install' },
+    { href: '/guides/themes/', title: 'Themes' }
+  ]
+
+  bindLumenSearchDialog('site-search', query =>
+    pages.filter(page => page.title.toLowerCase().includes(query.toLowerCase()))
+  )
+</script>
+```
+
+The binding listens on `document`, so it also answers a dialog rendered after a client-side
+navigation. It returns a function that removes the listener; call it before binding a new provider
+for the same id. In the dialog, ArrowDown and ArrowUp move from the field to the results and between
+them, Enter in the field follows the first result, following a result closes the dialog, and Escape
+returns focus to the trigger. `labels` localizes the title, field, close, status, and retry text;
+keep `{count}` in `labels.results`. The `site-search-dialog` recipe wraps both components.
 
 ## Chart datum actions
 

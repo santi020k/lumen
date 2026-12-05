@@ -3,11 +3,12 @@
 //!
 //! Paths that wait on timers (copy feedback reset, announcements, the load guard) need an async
 //! runtime with timers and are covered by the unit tests of their pure logic instead.
-// cspell:words Deutsch Unsync
+// cspell:words Deque Deutsch Unsync
 
 mod support;
 
 use std::cell::RefCell;
+use std::collections::VecDeque;
 use std::future::Future;
 use std::pin::Pin;
 use std::rc::Rc;
@@ -561,6 +562,187 @@ fn site_header_menu_opens_and_closes_with_escape() {
     app.click(0);
     app.click(1);
     assert_eq!(state(&app), some(&["closed"]));
+}
+
+thread_local! {
+    /// Values the site header sheet scripts on this test thread were sent, in order.
+    static SHEET_SENT: RefCell<Vec<serde_json::Value>> = const { RefCell::new(Vec::new()) };
+    /// The site header sheet scripts that ran on this test thread.
+    static SHEET_SCRIPTS: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+}
+
+/// An evaluator for a script the test document cannot run, like Dioxus Native.
+struct Unsupported;
+
+impl Evaluator for Unsupported {
+    fn send(&self, _: serde_json::Value) -> Result<(), EvalError> {
+        Err(EvalError::Unsupported)
+    }
+
+    fn poll_recv(&mut self, _: &mut Context<'_>) -> Poll<Result<serde_json::Value, EvalError>> {
+        Poll::Ready(Err(EvalError::Unsupported))
+    }
+
+    fn poll_join(&mut self, _: &mut Context<'_>) -> Poll<Result<serde_json::Value, EvalError>> {
+        Poll::Ready(Err(EvalError::Unsupported))
+    }
+}
+
+/// The site header sheet script in a browser whose popover reports `states` in order. It records
+/// what it is sent.
+struct SheetEvaluator {
+    states: VecDeque<bool>,
+}
+
+impl Evaluator for SheetEvaluator {
+    fn send(&self, value: serde_json::Value) -> Result<(), EvalError> {
+        SHEET_SENT.with(|sent| sent.borrow_mut().push(value));
+        Ok(())
+    }
+
+    fn poll_recv(&mut self, _: &mut Context<'_>) -> Poll<Result<serde_json::Value, EvalError>> {
+        self.states.pop_front().map_or(Poll::Pending, |open| {
+            Poll::Ready(Ok(serde_json::Value::Bool(open)))
+        })
+    }
+
+    fn poll_join(&mut self, _: &mut Context<'_>) -> Poll<Result<serde_json::Value, EvalError>> {
+        Poll::Pending
+    }
+}
+
+/// A document that runs only the site header sheet script, which reports `states`.
+struct SheetDocument {
+    owner: Owner<UnsyncStorage>,
+    states: &'static [bool],
+}
+
+impl Document for SheetDocument {
+    fn eval(&self, script: String) -> Eval {
+        let evaluator: Box<dyn Evaluator> = if script.contains("site-header-close") {
+            SHEET_SCRIPTS.with(|scripts| scripts.borrow_mut().push(script));
+            Box::new(SheetEvaluator {
+                states: self.states.iter().copied().collect(),
+            })
+        } else {
+            Box::new(Unsupported)
+        };
+
+        Eval::new(self.owner.insert(evaluator))
+    }
+}
+
+fn provide_sheet_document(states: &'static [bool]) {
+    use_context_provider(|| {
+        Rc::new(SheetDocument {
+            owner: UnsyncStorage::owner(),
+            states,
+        }) as Rc<dyn Document>
+    });
+}
+
+fn clear_sheet_records() {
+    SHEET_SENT.with(|sent| sent.borrow_mut().clear());
+    SHEET_SCRIPTS.with(|scripts| scripts.borrow_mut().clear());
+}
+
+#[test]
+fn site_header_sheet_mirrors_the_popover_its_script_reports() {
+    fn closed() -> Element {
+        provide_sheet_document(&[false]);
+
+        rsx! {
+            SiteHeader { collapse: SiteHeaderCollapse::Sheet, id: "top",
+                a { href: "/", "Home" }
+            }
+        }
+    }
+
+    fn opened() -> Element {
+        provide_sheet_document(&[false, true]);
+
+        rsx! {
+            SiteHeader { collapse: SiteHeaderCollapse::Sheet, id: "top",
+                a { href: "/", "Home" }
+            }
+        }
+    }
+
+    clear_sheet_records();
+    let mut app = Harness::new(closed);
+    assert_eq!(app.attributes("header", "data-state"), some(&["closed"]));
+    // The toggle, then the close button, which has no expanded state.
+    assert_eq!(
+        app.attributes("button", "aria-expanded"),
+        vec![Some("false".to_string()), None]
+    );
+    // The browser opens the sheet through `popovertarget`, so a click changes nothing in Rust
+    // until the script reports the popover.
+    app.click(0);
+    assert_eq!(app.attributes("header", "data-state"), some(&["closed"]));
+    // The panel id travels through the eval channel, never inside the script.
+    assert_eq!(
+        SHEET_SENT.with(|sent| sent.borrow().clone()),
+        vec![serde_json::json!("top-panel")]
+    );
+    assert!(SHEET_SCRIPTS.with(|scripts| {
+        let scripts = scripts.borrow();
+        scripts.len() == 1 && !scripts[0].contains("top-panel")
+    }));
+
+    let app = Harness::new(opened);
+    assert_eq!(app.attributes("header", "data-state"), some(&["open"]));
+    assert_eq!(
+        app.attributes("button", "aria-expanded"),
+        vec![Some("true".to_string()), None]
+    );
+}
+
+#[test]
+fn site_header_sheet_stops_its_script_when_it_unmounts() {
+    fn app() -> Element {
+        provide_sheet_document(&[false]);
+        let mut shown = use_signal(|| true);
+
+        rsx! {
+            button { onclick: move |_| shown.set(false), "Remove header" }
+            if shown() {
+                SiteHeader { collapse: SiteHeaderCollapse::Sheet, id: "top",
+                    a { href: "/", "Home" }
+                }
+            }
+        }
+    }
+
+    clear_sheet_records();
+    let mut app = Harness::new(app);
+    assert_eq!(app.attributes("header", "data-state"), some(&["closed"]));
+    app.click(0);
+    assert!(app.attributes("header", "data-state").is_empty());
+    assert_eq!(
+        SHEET_SENT.with(|sent| sent.borrow().clone()),
+        vec![serde_json::json!("top-panel"), serde_json::json!("stop")]
+    );
+}
+
+#[test]
+fn site_header_panel_runs_no_sheet_script() {
+    fn app() -> Element {
+        provide_sheet_document(&[true]);
+
+        rsx! {
+            SiteHeader { id: "top",
+                a { href: "/", "Home" }
+            }
+        }
+    }
+
+    clear_sheet_records();
+    let mut app = Harness::new(app);
+    assert!(SHEET_SCRIPTS.with(|scripts| scripts.borrow().is_empty()));
+    assert_eq!(app.attributes("header", "data-state"), some(&["closed"]));
+    app.click(0);
+    assert_eq!(app.attributes("header", "data-state"), some(&["open"]));
 }
 
 #[test]

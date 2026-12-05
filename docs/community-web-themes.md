@@ -51,6 +51,15 @@ actions, one blue for links, selection and focus, flat bordered surfaces and 32p
 pointers; touch screens keep 44px targets. The full stylesheet includes it. With selective imports,
 load your adapter's `styles/themes/studio.css` once and set `data-lumen-preset="studio"`.
 
+### Aura for AI and developer products
+
+Select **Aura** for AI products, developer tools and launch pages. It pairs Geist headings, rounded
+controls and a `glow` elevation that lights raised layers with the brand color. Primary buttons,
+checked switches, progress bars and other filled brand surfaces use a violet-to-blue gradient; the
+rest of the interface stays solid. Increased contrast and forced colors show the solid brand color.
+The full stylesheet includes it. With selective imports, load your adapter's
+`styles/themes/aura.css` once and set `data-lumen-preset="aura"`.
+
 ## Try Harbor in your project
 
 Choose **Harbor** in the docs header to preview the example across the site. Use the adjacent light/dark toggle to see both palettes.
@@ -88,7 +97,7 @@ Use the same attributes in JSX around a Lumen React `Card`, or on an HTML sectio
 
 Copy Harbor, replace `example-harbor` throughout with an owner-prefixed ID such as `river-press`, and rename the file. The private variables at the top hold the light and dark palettes. The last rule maps them to Lumen roles only within your preset. For instance, changing `--river-press-action` recolors primary buttons and links together. Colors are HSL channels such as `181 78% 23%`, which components wrap in `hsl()`.
 
-Set colors in pairs. Try `ink` on `canvas` and `surface`, `on-brand` on `brand-solid`, and `on-danger` on `danger`. Check muted text on its actual background. Set the font and radius on the same boundary. Add spacing, shadows, glass or chart colors when the theme owns those decisions. Roles you omit can inherit from an outer theme. When a change belongs to one component, use its documented variables from the [styling contract](styling-contract.md).
+Set colors in pairs. Try `ink` on `canvas` and `surface`, `on-brand` on `brand-solid`, and `on-danger` on `danger`. Check muted text on its actual background. Set the font and radius on the same boundary. Add spacing, shadows, glass or chart colors when the theme owns those decisions. To paint filled brand surfaces with a gradient, set `--ui-brand-fill` for each scheme and check `on-brand` along the whole gradient; see [brand gradient fills](appearance-presets.md#brand-gradient-fills). Roles you omit can inherit from an outer theme. When a change belongs to one component, use its documented variables from the [styling contract](styling-contract.md).
 
 Starting from one brand color? `createLumenPalette` in `@santi020k/lumen-core` generates contrast-checked light and dark colors, and `exportLumenPaletteCss` emits CSS you apply with `data-lumen-palette` on top of any preset. See the [palette generator](https://lumen.santi020k.com/docs/palettes/).
 

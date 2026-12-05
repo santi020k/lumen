@@ -361,6 +361,7 @@ const figmaNodeIdByComponent = {
   DialogBody: '610:3093',
   DialogClose: '610:3121',
   DialogFooter: '610:3104',
+  DialogForm: undefined,
   DialogHeader: '610:3078',
   DialogTitle: '610:3087',
   Direction: '51:127',
@@ -393,6 +394,7 @@ const figmaNodeIdByComponent = {
   Illustration: '610:1696',
   Image: '261:7',
   ImageComparison: '610:930',
+  InlineEdit: undefined,
   Input: '14:21',
   InputGroup: '42:6',
   InputOTP: '40:76',
@@ -455,6 +457,8 @@ const figmaNodeIdByComponent = {
   ScrollArea: '44:17',
   ScrollProgress: '496:32',
   ScrollReveal: '285:44',
+  SearchDialog: undefined,
+  SearchDialogTrigger: undefined,
   SearchField: '40:18',
   SecretValue: undefined,
   SectionHeader: undefined,
@@ -555,7 +559,8 @@ export const componentCollections: ComponentCollection[] = [
       'InputOTP',
       'Mentions',
       'CharacterCount',
-      'SecretValue'
+      'SecretValue',
+      'InlineEdit'
     ]
   },
   {
@@ -589,6 +594,7 @@ export const componentCollections: ComponentCollection[] = [
       'DialogBody',
       'DialogFooter',
       'DialogClose',
+      'DialogForm',
       'AlertDialog',
       'Sheet',
       'Drawer',
@@ -601,8 +607,17 @@ export const componentCollections: ComponentCollection[] = [
   },
   {
     title: 'Menus and commands',
-    description: 'Use application menus, contextual actions, navigation, or searchable commands.',
-    names: ['DropdownMenu', 'ContextMenu', 'Menubar', 'NavigationMenu', 'ContextNavigation', 'Command']
+    description: 'Use application menus, contextual actions, navigation, searchable commands, or site search.',
+    names: [
+      'DropdownMenu',
+      'ContextMenu',
+      'Menubar',
+      'NavigationMenu',
+      'ContextNavigation',
+      'Command',
+      'SearchDialog',
+      'SearchDialogTrigger'
+    ]
   },
   {
     title: 'Status and messaging',
@@ -1008,6 +1023,13 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
     ],
     ['Space on a row checkbox', 'Select or clear that record when the table is selectable.']
   ),
+  DialogForm: keyboardRows(
+    [
+      'Enter in a text field',
+      'Submit the form. If a field is invalid, the dialog stays open and focus moves to the first error.'
+    ],
+    ['Escape', 'Close the dialog as usual and clear the errors. While a submission is pending, Escape does nothing.']
+  ),
   SwipeCard: keyboardRows(
     [
       'ArrowLeft, ArrowRight on the focused card',
@@ -1016,6 +1038,24 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
     ['Tab', 'Move to the visible action buttons below the card.'],
     ['Enter, Space on an action button', 'Choose that action, the same as swiping.']
   ),
+  SearchDialog: keyboardRows(
+    [
+      'Ctrl+K, Command+K',
+      'With shortcut on (the default), open the dialog unless focus is in a text field or another dialog is open. While it is open, move focus back to the search field.'
+    ],
+    ['Type in the search field', 'Search for the query. A newer query cancels the previous request.'],
+    [
+      'ArrowDown, ArrowUp',
+      'From the field, focus the first or last result. On a result, focus the next or previous one, wrapping at the ends.'
+    ],
+    ['Enter in the field', 'Follow the first result.'],
+    ['Enter on a result', 'Follow the link and close the dialog.'],
+    ['Escape', 'Close the dialog and return focus to the trigger, or to where it was before the shortcut.']
+  ),
+  SearchDialogTrigger: keyboardRows(
+    ['Enter, Space on the trigger', 'Open the search dialog. Before the dialog is ready, Enter follows the link.'],
+    ['Escape in the dialog', 'Close the dialog and return focus to the trigger.']
+  ),
   SidebarTrigger: keyboardRows(
     ['Enter, Space on the trigger', 'Open or close the collapsed sidebar below 48rem.'],
     ['Escape in the sidebar', 'Close the sidebar and return focus to the trigger.'],
@@ -1023,9 +1063,14 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
     ['Tab out of the sidebar', 'Close the sidebar once focus leaves it.']
   ),
   SiteHeader: keyboardRows(
-    ['Enter, Space on menu toggle', 'Open or close the collapsed navigation on narrow widths.'],
-    ['Escape in header', 'Close the open menu and return focus to the toggle.'],
-    ['Enter on a menu link', 'Follow the link and close the menu.']
+    [
+      'Enter, Space on menu toggle',
+      'Open or close the collapsed navigation on narrow widths. A sheet moves focus to its close button.'
+    ],
+    ['Escape in header', 'Close the open menu or sheet and return focus to the toggle.'],
+    ['Enter, Space on the sheet close button', 'Close the sheet and return focus to the toggle.'],
+    ['Enter on a menu link', 'Follow the link and close the menu.'],
+    ['Tab out of the sheet', 'Close the sheet once focus leaves it.']
   ),
   HeadingAnchor: keyboardRows(
     ['Tab', 'Reach the permalink, then the copy button; both stay visible while focused.'],
@@ -1124,6 +1169,16 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
   SecretValue: keyboardRows(
     ['Tab', 'Move between the Show or Hide toggle, the Copy action after reveal, and Try again after a failure.'],
     ['Enter / Space', 'Reveal or hide the value, copy it, or retry loading it.']
+  ),
+  InlineEdit: keyboardRows(
+    [
+      'Enter, Space on Edit',
+      'Open the editor and focus the field. A single-line field selects its text; a multiline field puts the caret at the end.'
+    ],
+    ['Tab', 'Move between the field, Save, and Cancel.'],
+    ['Enter in a single-line field', 'Save the value.'],
+    ['Control+Enter, Command+Enter in a multiline field', 'Save the value. Enter alone adds a new line.'],
+    ['Escape in the editor', 'Cancel, restore the saved value, and return focus to Edit.']
   ),
   MessageActions: keyboardRows(
     ['Tab', 'Move between Copy, Retry, and the two rating buttons.'],
@@ -1247,6 +1302,13 @@ export const runtimeEvents: RuntimeEventRow[] = [
     when: 'Fires when the Clipboard API is unavailable or rejects the write.'
   },
   {
+    detail:
+      'LumenSearchDialogRequestDetail: { query: string, signal: AbortSignal, respondWith(results: LumenSearchResults | Promise<LumenSearchResults>): void }',
+    name: 'ui:search-dialog-request',
+    target: 'SearchDialog dialog ([data-ui-search-dialog]) or lumen-search-dialog host',
+    when: 'Cancelable. Bubbles for each query when the dialog has no search provider; bindLumenSearchDialog answers it for you. Call respondWith synchronously; only the first response counts. A newer query, closing, or removing the dialog aborts signal. Without a response the dialog shows the failure status; preventDefault leaves it idle. React and Elements can pass a search provider instead.'
+  },
+  {
     detail: 'LumenSecretValueRequestDetail: { respondWith(value: Promise<string> | string): void }',
     name: 'ui:secret-value-request',
     target: 'SecretValue root ([data-ui-secret-value] or lumen-secret-value)',
@@ -1257,6 +1319,12 @@ export const runtimeEvents: RuntimeEventRow[] = [
     name: 'ui:secret-value-change',
     target: 'SecretValue root',
     when: 'Fires after the reveal state changes. The event never includes the value.'
+  },
+  {
+    detail: 'LumenInlineEditChangeDetail: { name: string, previousValue: string, value: string, revert(): void }',
+    name: 'ui:inline-edit-change',
+    target: 'InlineEdit root ([data-ui-inline-edit] or lumen-inline-edit)',
+    when: 'Cancelable. Bubbles when Save or Enter commits a valid value that differs from the saved one. Call preventDefault to keep the editor open. Otherwise the new value shows, focus returns to Edit, and the status announces it. Save detail.value in the application and call detail.revert() if that request fails. React uses onValueChange instead.'
   },
   {
     detail: 'LumenMessageRetryDetail: { messageId: string }',
@@ -1401,6 +1469,13 @@ export const runtimeEvents: RuntimeEventRow[] = [
   },
   {
     detail:
+      'LumenDialogFormSubmitDetail: { form: HTMLFormElement, submitter: HTMLElement | null, values: FormData, waitUntil(promise: PromiseLike<LumenFormErrorInput>): void }',
+    name: 'ui:dialog-form-submit',
+    target: 'DialogForm form ([data-ui-dialog-form])',
+    when: 'Cancelable. Bubbles after a valid submit. Call waitUntil synchronously: the promise resolves to field or form errors, or undefined to close the dialog, and a rejection shows failureMessage. Without waitUntil the form submits natively; preventDefault cancels that. React uses submit instead.'
+  },
+  {
+    detail:
       '{ id?: string, title?: string, description?: string, variant?: string, duration?: number, placement?: string, action?: { label: string } }',
     name: 'ui:toast',
     target: 'Document',
@@ -1452,6 +1527,8 @@ const runtimeEventsByComponent: Partial<Record<string, readonly RuntimeEventRow[
   CopyButton: runtimeEvents.filter(event => event.name.startsWith('ui:copy-')),
   Popconfirm: runtimeEvents.filter(event => event.name.startsWith('ui:popconfirm-')),
   SecretValue: runtimeEvents.filter(event => event.name.startsWith('ui:secret-value-')),
+  InlineEdit: runtimeEvents.filter(event => event.name === 'ui:inline-edit-change'),
+  SearchDialog: runtimeEvents.filter(event => event.name === 'ui:search-dialog-request'),
   MessageActions: runtimeEvents.filter(event => event.name.startsWith('ui:message-')),
   PromptSuggestions: runtimeEvents.filter(event => event.name === 'ui:prompt-suggestion'),
   ReorderableList: [
@@ -1495,6 +1572,7 @@ const runtimeEventsByComponent: Partial<Record<string, readonly RuntimeEventRow[
   DataTable: runtimeEvents.filter(
     event => event.name === 'ui:data-table-selection-change' || event.name === 'ui:data-table-expansion-change'
   ),
+  DialogForm: runtimeEvents.filter(event => event.name === 'ui:dialog-form-submit'),
   Field: runtimeEvents.filter(
     event => event.name === 'ui:validate' || event.name === 'ui:invalid' || event.name === 'ui:valid'
   ),
@@ -2591,6 +2669,62 @@ const apiReferenceByComponent = {
     ),
     apiRow('onClick', 'React mouse event handler', '-', 'Calling preventDefault cancels dismissal.', ['react'])
   ],
+  DialogForm: [
+    apiRow(
+      'children',
+      'DialogHeader, DialogBody, DialogFooter, or task content',
+      'required',
+      'Renders the native form of the enclosing Dialog or AlertDialog. With a DialogBody inside, the header and footer stay visible while the body scrolls.'
+    ),
+    apiRow(
+      'method',
+      '"dialog" | "post" | "get"',
+      '"dialog"',
+      'Used when the form submits natively, such as before JavaScript loads: "dialog" closes the dialog and "post" sends the form.'
+    ),
+    apiRow(
+      'failureMessage',
+      'string',
+      '"Something went wrong. Try again."',
+      'Shown in the ErrorSummary when a submission fails. Every value stays. Elements uses failure-message.'
+    ),
+    apiRow(
+      'submit',
+      '(values: FormData) => PromiseLike<LumenFormErrorInput>',
+      '-',
+      'Runs after client validation passes. Resolve with field or form errors to keep the dialog open, or undefined to close it. Without submit, a valid form submits natively.',
+      ['react']
+    ),
+    apiRow('onSuccess', '() => void', '-', 'Called when a submission resolves without errors.', ['react']),
+    apiRow(
+      'children({ errors, pending })',
+      '(state: { errors: LumenFormErrors; pending: boolean }) => ReactNode',
+      '-',
+      'Pass errors to ErrorSummary and pending to the submit Button loading prop. DialogClose disables itself while pending.',
+      ['react']
+    ),
+    apiRow(
+      'ui:dialog-form-submit',
+      'CustomEvent<LumenDialogFormSubmitDetail>',
+      '-',
+      'Fires after client validation passes. Call event.detail.waitUntil(promise) synchronously to run the pending flow.',
+      ['astro', 'elements']
+    ),
+    apiRow(
+      'form[data-ui-form]',
+      'native child',
+      'required',
+      'lumen-dialog-form adds the form classes, data-slot, and data-ui-dialog-form to this form and runs its behavior.',
+      ['elements']
+    ),
+    apiRow(
+      'UIPrimitives',
+      'Astro runtime',
+      'required',
+      'Adds validation, the pending lock, and error focus. Without it, the form submits natively.',
+      ['astro']
+    )
+  ],
   Direction: [apiRow('dir', '"ltr" | "rtl" | "auto"', '"ltr"', 'Sets text and layout direction for the subtree.')],
   Drawer: [...dialogTriggerApiRows('drawer')],
   DropdownMenu: [
@@ -3246,6 +3380,86 @@ const apiReferenceByComponent = {
       'string',
       '-',
       'Overrides browser validationMessage text for matching constraints.'
+    )
+  ],
+  InlineEdit: [
+    apiRow(
+      'label',
+      'string',
+      'required',
+      'Names the field, the Edit button ("Edit {label}"), and the saved announcement ("{label} saved.").'
+    ),
+    apiRow(
+      'value',
+      'string',
+      '""',
+      'The saved value. Read mode shows it as plain text, so it stays readable without JavaScript. Elements also reads and sets it through the value property.',
+      ['astro', 'elements']
+    ),
+    apiRow(
+      'value / defaultValue',
+      'string',
+      '""',
+      'Pass value with onValueChange to control the saved value, or defaultValue to start uncontrolled. To undo a failed save, set value back to the previous value.',
+      ['react']
+    ),
+    apiRow('name', 'string', '-', 'The field name, also sent as name with each change.'),
+    apiRow(
+      'required, maxLength, pattern',
+      'boolean, number, string',
+      '-',
+      'Native constraints, checked on Save after surrounding spaces are trimmed. An invalid value keeps the editor open and shows the message under the field. pattern applies to single-line fields only. Elements uses maxlength.'
+    ),
+    apiRow(
+      'placeholder',
+      'string',
+      '-',
+      'Hint in the empty field. Read mode shows it in a muted style while the value is empty.'
+    ),
+    apiRow(
+      'multiline',
+      'boolean',
+      'false',
+      'Edits with a Textarea. Enter adds a line; Control+Enter or Command+Enter saves.'
+    ),
+    apiRow(
+      'headingLevel',
+      '1 | 2 | 3 | 4 | 5 | 6',
+      '-',
+      'Renders the read-mode value as a heading of this level, for example an editable page title. Elements uses heading-level.'
+    ),
+    apiRow(
+      'labels',
+      'Partial<LumenInlineEditLabels>',
+      'Edit {label}, Save, Cancel, {label} saved.',
+      'Localizes the Edit, Save, and Cancel buttons and the saved announcement. {label} becomes the field label. Elements uses edit-label, save-label, cancel-label, and saved-label.'
+    ),
+    apiRow(
+      'onValueChange',
+      '(value: string, details: { name: string; previousValue: string; preventDefault(): void }) => void',
+      '-',
+      'Runs for a valid value that differs from the saved one. Call details.preventDefault() to keep the editor open. The application saves the value.',
+      ['react']
+    ),
+    apiRow(
+      'ui:inline-edit-change',
+      'CustomEvent<{ name: string; previousValue: string; value: string; revert(): void }>',
+      '-',
+      'Cancelable bubbling event for a valid, changed value. Call preventDefault() to keep the editor open, or detail.revert() to show the previous value again when a later request fails.',
+      ['astro', 'elements']
+    ),
+    apiRow(
+      'data-error-required, data-error-pattern',
+      'string',
+      'browser message',
+      'Set on the InlineEdit root to replace the browser message for that constraint. The other data-error-* names that Field reads work the same way.'
+    ),
+    apiRow(
+      'open(), cancel()',
+      'methods',
+      '-',
+      'Opens the editor, or cancels it and restores the saved value, from script.',
+      ['elements']
     )
   ],
   Input: [
@@ -4414,6 +4628,83 @@ const apiReferenceByComponent = {
     apiRow('value', 'string | number', '-', 'Selects the matching option value.')
   ],
   Separator: [apiRow('orientation', '"horizontal" | "vertical"', '"horizontal"', 'Sets the separator direction.')],
+  SearchDialog: [
+    apiRow(
+      'id',
+      'string',
+      'required',
+      'Names the dialog. SearchDialogTrigger target and bindLumenSearchDialog use it, and the title and field ids derive from it.'
+    ),
+    apiRow(
+      'search',
+      '(query: string, signal: AbortSignal) => LumenSearchResults | Promise<LumenSearchResults>',
+      '-',
+      'Returns the results for the trimmed query. Pass signal to fetch: a newer query, closing, or removing the dialog aborts it, and late responses are ignored. Throwing or rejecting shows the failure status with a Retry search button. Keep it stable in React, for example with useCallback. In Elements, set the search property.',
+      ['react', 'elements']
+    ),
+    apiRow(
+      'bindLumenSearchDialog(id, search)',
+      '(id: string, search: LumenSearchProvider, root?: EventTarget) => () => void',
+      '-',
+      'Answers the ui:search-dialog-request events of the dialog with that id and returns a function that removes the listener. Call it before binding another provider for the same id. Import it from @santi020k/lumen-astro/search-dialog or @santi020k/lumen-elements/components/search-dialog.',
+      ['astro', 'elements']
+    ),
+    apiRow(
+      'LumenSearchResult',
+      '{ href: string, title: string, description?: string }',
+      '-',
+      'One result link. Relative links resolve against the page. Only http and https links without credentials render, results without a title are skipped, and a later result with an href already listed is dropped.'
+    ),
+    apiRow(
+      'labels',
+      'Partial<LumenSearchDialogLabels>',
+      'English defaults',
+      'Localizes title, field, close, loading, results, empty, failure, and retry. Keep the {count} placeholder in results ("Results found: {count}"). A blank label keeps its default.',
+      ['astro', 'react']
+    ),
+    apiRow(
+      'title-label, field-label, close-label, loading-label, results-label, empty-label, failure-label, retry-label',
+      'string attributes',
+      'English defaults',
+      'Localize the same copy as labels in Astro and React.',
+      ['elements']
+    ),
+    apiRow(
+      'shortcut',
+      'boolean',
+      'true',
+      'Opens the dialog with Ctrl+K or Command+K and shows the hint on its triggers. Set it to false when the page already uses the shortcut or has another SearchDialog. In Elements, set shortcut="false".'
+    )
+  ],
+  SearchDialogTrigger: [
+    apiRow(
+      'target',
+      'string',
+      'required',
+      'The id of the SearchDialog to open. Several triggers can open the same dialog.'
+    ),
+    apiRow(
+      'fallbackHref',
+      'string',
+      'required',
+      'Search page the link opens without JavaScript, before the dialog is ready, and on a modified click such as Ctrl+click.',
+      ['astro', 'react']
+    ),
+    apiRow(
+      'href / <a href> child',
+      'string',
+      'required',
+      'Search page the link opens without JavaScript, before the dialog is ready, and on a modified click. Author an <a href> child so the link works before the element upgrades, or set href on the host.',
+      ['elements']
+    ),
+    apiRow('label', 'string', '"Search"', 'Visible text when the trigger has no content of its own.'),
+    apiRow(
+      'children / default slot',
+      'Astro slot | ReactNode | link content',
+      '-',
+      'Replaces the text, for example with an Icon and a label. The shortcut hint stays after it.'
+    )
+  ],
   SearchField: [apiRow('type', 'HTML input type', '"search"', 'Sets the native input type.')],
   RichTextEditor: [
     apiRow(
@@ -4598,8 +4889,20 @@ const apiReferenceByComponent = {
       '-',
       'Theme toggle, repository link, or call to action. Collapses with the navigation.'
     ),
+    apiRow(
+      'collapse',
+      '"panel" | "sheet"',
+      '"panel"',
+      'How the navigation and actions collapse below 40rem. panel opens them inline below the brand; sheet opens them in an off-canvas native popover from the inline-end edge, which the toggle opens even before script loads. Without popover support a sheet header keeps its navigation inline.'
+    ),
     apiRow('navLabel', 'string', '"Main"', 'Names the primary navigation landmark. Elements use nav-label.'),
     apiRow('menuLabel', 'string', '"Menu"', 'Names the menu toggle shown on narrow widths. Elements use menu-label.'),
+    apiRow(
+      'closeLabel',
+      'string',
+      '"Close menu"',
+      'Names the close button at the top of the open sheet. Used with collapse="sheet". Elements use close-label.'
+    ),
     apiRow(
       'sticky',
       'boolean',
@@ -4616,7 +4919,13 @@ const apiReferenceByComponent = {
       'data-state',
       '"open" | "closed"',
       '-',
-      'Set by the script on the root to reflect the collapsed menu. Without script the toggle stays hidden and the navigation wraps below the brand.'
+      'Set by the script on the root to reflect the collapsed menu or sheet. Without script a panel header keeps the toggle hidden and wraps the navigation below the brand, and a sheet header still opens from its toggle.'
+    ),
+    apiRow(
+      '--ui-site-header-sheet-width',
+      'CSS length',
+      '20rem',
+      'Widest the sheet grows; it always leaves 3rem of the page visible beside it.'
     )
   ],
   Slider: [apiRow('type', 'HTML input type', '"range"', 'Sets the native input type.')],
@@ -6577,6 +6886,11 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction:
       'Use PasswordField when people enter a secret. Embedding a server-rendered value with embedValue puts it in page source, and a revealed value is readable by page scripts, including ui:copy-success listeners.'
   },
+  InlineEdit: {
+    when: 'Use to change one value where people read it, such as a project name or description on a details page. Each save is its own change, and focus returns to Edit afterward.',
+    distinction:
+      'Use a Form with Input or Textarea when several fields are saved together, need a review step, or should work without JavaScript. InlineEdit checks the value and reports the change; the application saves it and shows the previous value again when the request fails.'
+  },
   Reasoning: {
     when: 'Use to show model reasoning above its answer. It opens while the status is streaming and closes once the answer is ready, unless the person already opened or closed it.',
     distinction:
@@ -6701,6 +7015,11 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     when: 'Use for a focused task or decision that temporarily interrupts the page. The default stays centered. In v6, opt into layout="responsive" for a centered desktop panel that becomes a bottom drawer at 40rem and below, or layout="fullscreen" for a viewport-filling task.',
     distinction:
       'Use AlertDialog for dangerous confirmations, Sheet or Drawer for edge-aligned supporting work, and Popover for lightweight contextual content.'
+  },
+  DialogForm: {
+    when: 'Use for a short form inside Dialog or AlertDialog, such as renaming or creating a record. It blocks every way to close the dialog while the request runs, fills the ErrorSummary, focuses the first error, and closes on success.',
+    distinction:
+      'Use Form for a form on the page. Use DialogBody with a footer submit button and the form attribute only when you need your own submission flow.'
   },
   Drawer: {
     when: 'Use for temporary controls or navigation that slide in from an edge, especially on compact screens.',
@@ -6848,6 +7167,16 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction:
       'Use Drawer for navigation or filters that slide in, and Dialog for a centered task that demands focus.'
   },
+  SearchDialog: {
+    when: 'Use for site or documentation search opened from the header, where people type a query and follow a result to another page. Your app supplies the results from its own index or API; the dialog handles request order, cancellation, status announcements, and the keyboard model.',
+    distinction:
+      'Use Command for actions inside an app, Combobox to choose a value in a form, and SearchField on a search page that lists results in place. SearchDialog results are always links. Pair it with a SearchDialogTrigger so the search page stays reachable without JavaScript.'
+  },
+  SearchDialogTrigger: {
+    when: 'Use in a SiteHeader or AppHeader to open a SearchDialog. It renders a link to your search page and becomes a button once the dialog is ready.',
+    distinction:
+      'A modified click, such as Ctrl+click, still follows the link. To open any other dialog, use a Button that targets a Dialog.'
+  },
   Sidebar: {
     when: 'Use for app navigation beside the main content. Set collapse="sheet" and an id so a SidebarTrigger opens it as an off-canvas sheet below 48rem.',
     distinction:
@@ -6868,9 +7197,9 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction: 'Pure layout with no script. Use Separator and plain text for a short page footer inside an app.'
   },
   SiteHeader: {
-    when: 'Use as the top header of a public website or documentation site, with a logo, primary links, and actions such as ThemeToggle.',
+    when: 'Use as the top header of a public website or documentation site, with a logo, primary links, and actions such as ThemeToggle. Set collapse="sheet" to open the narrow-screen menu as an off-canvas sheet instead of below the brand.',
     distinction:
-      'Use AppHeader for the top bar of an application shell and NavigationMenu for a standalone link group. Without script the navigation stays visible and wraps; with script it collapses behind a menu toggle on narrow widths.'
+      'Use AppHeader for the top bar of an application shell and NavigationMenu for a standalone link group. Do not build a separate mobile menu from Dialog, Sheet, or Drawer; collapse="sheet" keeps one copy of the links. Without script the default panel keeps the navigation visible and wrapping, and a sheet still opens from its toggle.'
   },
   HeadingAnchor: {
     when: 'Use on h2–h6 section headings in documentation and long articles so readers can link to or copy a section URL.',
@@ -7129,6 +7458,26 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
       text: 'Pass the trigger to AppHeader through its leading prop. A Sidebar with collapse="sheet" runs its own sheet behavior, so it needs no runtime mount.'
     }
   ],
+  SearchDialog: [
+    {
+      framework: 'React',
+      text: 'Pass the provider as search and keep it stable: define it outside the component or wrap it in useCallback, because a new function runs the open query again. React owns only the open state. Import from @santi020k/lumen-react or @santi020k/lumen-react/components/search-dialog.'
+    },
+    {
+      framework: 'Elements',
+      text: 'Author an empty <lumen-search-dialog id="site-search">; it renders its own dialog, field, status, Retry search button, and result list, and gives the inner dialog the host id plus "-dialog". Set element.search to the provider, or call bindLumenSearchDialog with the host id.'
+    }
+  ],
+  SearchDialogTrigger: [
+    {
+      framework: 'React',
+      text: 'The trigger is a plain link to fallbackHref until its SearchDialog mounts, and it may render before or after the dialog.'
+    },
+    {
+      framework: 'Elements',
+      text: 'Wrap an <a href> in <lumen-search-dialog-trigger target="site-search"> so the link works before the element upgrades, or set href and label on the host and let it create the link.'
+    }
+  ],
   AnimatedPortrait: [
     {
       framework: 'React',
@@ -7161,6 +7510,16 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
     {
       framework: 'React',
       text: 'Control open and onOpenChange with React state. Astro trigger attributes do not connect a React button to a dialog.'
+    }
+  ],
+  DialogForm: [
+    {
+      framework: 'React',
+      text: 'Pass submit instead of listening for ui:dialog-form-submit. The pending state locks the Dialog without dismissOn props. Render ErrorSummary with errors and pass loading={pending} to the submit Button.'
+    },
+    {
+      framework: 'Elements',
+      text: 'Put a native <form data-ui-form> inside lumen-dialog-form, inside the native dialog. Close controls and submit buttons update on their own while a submission is pending.'
     }
   ],
   PhoneInput: [
@@ -7293,6 +7652,16 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
     {
       framework: 'Elements',
       text: 'Pass series as a JSON attribute or through the public element property. The Elements pie chart expects an array containing its series; Astro and React accept one series object.'
+    }
+  ],
+  InlineEdit: [
+    {
+      framework: 'React',
+      text: 'Pass value with onValueChange to control the saved value, or defaultValue to start uncontrolled. onValueChange receives (value, { name, previousValue, preventDefault() }); call preventDefault() to keep the editor open, and set value back to previousValue when a later request fails.'
+    },
+    {
+      framework: 'Elements',
+      text: "Register it with defineLumenElements(['InlineEdit']). Read or set the saved value through the value property, call open() or cancel() from script, and listen for ui:inline-edit-change on the element."
     }
   ],
   MessageActions: [
@@ -7628,6 +7997,12 @@ export const componentDocs: ComponentDoc[] = (
       '<DialogClose variant="outline">Cancel</DialogClose>'
     ],
     [
+      'DialogForm',
+      'Overlays',
+      'Runs a form inside a dialog: it blocks closing while a request is pending, shows errors, and closes on success.',
+      '<DialogForm failureMessage="The project was not renamed. Try again."><DialogBody><ErrorSummary heading="Check these fields" /></DialogBody><DialogFooter><DialogClose variant="outline">Cancel</DialogClose><Button type="submit">Rename</Button></DialogFooter></DialogForm>'
+    ],
+    [
       'Direction',
       'Layout',
       'Controls directional layout and text flow.',
@@ -7783,6 +8158,12 @@ export const componentDocs: ComponentDoc[] = (
       'Feedback',
       'Shows a built-in semantic scene for empty, success, error, or offline states.',
       '<Illustration label="No projects yet" size="md" variant="empty" />'
+    ],
+    [
+      'InlineEdit',
+      'Forms',
+      'Edits one value in place: Edit swaps the text for a labelled field with Save and Cancel, checks native constraints, and returns focus to Edit.',
+      '<InlineEdit label="Project name" name="projectName" value="Atlas" required maxLength={80} />'
     ],
     [
       'Input',
@@ -8025,6 +8406,18 @@ export const componentDocs: ComponentDoc[] = (
       '<Schedule><header><h2>Launch week</h2></header><div data-ui-schedule-grid><article data-ui-schedule-event>Planning</article><article data-ui-schedule-event>Ship</article></div></Schedule>'
     ],
     [
+      'SearchDialog',
+      'Overlays',
+      'Opens a modal site search with live status, keyboard navigation between results, and a retry after a failed request.',
+      '<SearchDialogTrigger fallbackHref="/search/" target="site-search" /><SearchDialog id="site-search" />'
+    ],
+    [
+      'SearchDialogTrigger',
+      'Overlays',
+      'Links to a search page and, once enhanced, opens a SearchDialog with a Ctrl K or Command K hint.',
+      '<SiteHeader><a slot="brand" href="/">Acme</a><SearchDialogTrigger slot="actions" fallbackHref="/search/" target="site-search" /></SiteHeader><SearchDialog id="site-search" />'
+    ],
+    [
       'SearchField',
       'Forms',
       'Captures search queries with native search semantics.',
@@ -8093,8 +8486,8 @@ export const componentDocs: ComponentDoc[] = (
     [
       'SiteHeader',
       'Navigation',
-      'Builds a public website header whose navigation collapses behind a menu on narrow widths.',
-      '<SiteHeader><a slot="brand" href="/">Acme</a><a href="/docs" aria-current="page">Docs</a><a href="/pricing">Pricing</a><ThemeToggle slot="actions" /></SiteHeader>'
+      'Builds a public website header whose navigation collapses behind a menu, inline or as a sheet, on narrow widths.',
+      '<SiteHeader collapse="sheet"><a slot="brand" href="/">Acme</a><a href="/docs" aria-current="page">Docs</a><a href="/pricing">Pricing</a><ThemeToggle slot="actions" /></SiteHeader>'
     ],
     [
       'Skeleton',
