@@ -279,7 +279,13 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
             <Icon decorative name="circle-check" size="sm" />
             <span>
               Free, no account needed.{' '}
-              <Link href={figmaCommunityFiles.playgrounds} newTab>Also in Figma</Link>
+              <Link
+                aria-label="Also in Figma (opens in a new tab)"
+                href={figmaCommunityFiles.playgrounds}
+                newTab
+              >
+                Also in Figma
+              </Link>
             </span>
           </p>
         </ScrollReveal>
@@ -443,7 +449,6 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     flex-shrink: 0;
   }
 
-
   .home-hero h1 {
     max-width: 20ch;
     margin: 0;
@@ -518,8 +523,6 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     content: "";
     filter: blur(55px);
   }
-
-
 
   .home-proof {
     border-top: 1px solid hsl(var(--line) / .7);
@@ -623,7 +626,6 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     padding: 0;
   }
 
-
   .home-use-case__stage {
     position: relative;
     min-height: 17rem;
@@ -634,7 +636,6 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
       linear-gradient(145deg, hsl(var(--surface-muted)), hsl(var(--surface-strong)));
     padding: 1.5rem 3.25rem 2.25rem 1.25rem;
   }
-
 
   .home-use-case__stage::before {
     position: absolute;
@@ -739,7 +740,6 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     padding: 1.25rem 1.4rem 1.4rem;
   }
 
-
   .home-use-case__meta {
     display: flex;
     width: 100%;
@@ -766,7 +766,6 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     letter-spacing: -.02em;
     line-height: 1.15;
   }
-
 
   .home-use-case__body > :global(.ui-button-link) {
     margin-top: auto;
@@ -997,7 +996,6 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     box-shadow: 0 .5rem 1.5rem hsl(var(--ink) / .08);
     padding: .65rem .9rem;
   }
-
 
   .home-playgrounds__apps {
     display: flex;

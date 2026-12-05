@@ -1,5 +1,5 @@
 ---
-import { ButtonLink, Card, Meter, Stat, StatGroup } from '@santi020k/lumen-astro'
+import { ButtonLink, Card, Meter, SectionHeader, Stat, StatGroup } from '@santi020k/lumen-astro'
 
 import { aiBuildLedger, clientTotal, compactCount } from '../data/ai-build-ledger'
 
@@ -18,12 +18,17 @@ const shares = clients.map((client, index) => ({
 
 <div class="home-ledger" id="ai-ledger">
   <Card class="home-ledger__panel">
-    <div class="home-ledger__head">
-      <h3 id="ledger-title">The work behind the pieces</h3>
-      <ButtonLink href="/guides/measure-ai-ui-token-usage#build-ledger" showArrow variant="inline">
+    <SectionHeader class="home-ledger__head" headingLevel={3}>
+      <span id="ledger-title" slot="title">The work behind the pieces</span>
+      <ButtonLink
+        href="/guides/measure-ai-ui-token-usage#build-ledger"
+        showArrow
+        slot="actions"
+        variant="inline"
+      >
         See how we counted
       </ButtonLink>
-    </div>
+    </SectionHeader>
 
     <div class="home-ledger__body">
       <StatGroup aria-labelledby="ledger-title" class="home-ledger__stats">
@@ -49,9 +54,9 @@ const shares = clients.map((client, index) => ({
     </div>
 
     <p class="home-ledger__note">
-      Logs from one Mac, {formatDate(git.firstCommit)} to {formatDate(aiBuildLedger.measuredOn)}. A lower
-      bound: most tokens are cached input, and lines include generated sources. It measures our work,
-      not your cost.
+      Logs from one Mac, {formatDate(git.firstCommit)} to {formatDate(aiBuildLedger.measuredOn)}, so a
+      lower bound. Most tokens are cached input and lines include generated sources: it measures our
+      work, not your cost.
     </p>
   </Card>
 </div>
@@ -73,21 +78,13 @@ const shares = clients.map((client, index) => ({
     padding: clamp(1.25rem, 3vw, 2rem);
   }
 
-  .home-ledger__head {
-    display: flex;
-    flex-wrap: wrap;
+  .home-ledger :global(.home-ledger__head) {
     align-items: center;
     justify-content: space-between;
-    gap: .5rem 1.5rem;
   }
 
-  .home-ledger__head h3 {
-    margin: 0;
-    color: hsl(var(--ink));
+  .home-ledger :global(.home-ledger__head .ui-section-header__title) {
     font-family: var(--app-font-display), sans-serif;
-    font-size: clamp(1.1rem, 1.8vw, 1.3rem);
-    font-weight: 700;
-    letter-spacing: -.01em;
   }
 
   .home-ledger__body {
