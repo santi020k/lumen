@@ -9,6 +9,10 @@ export interface DocsSearchItem {
 
 const COMPONENT_SCORE_BOOST = 75
 
+// Outweighs the component boost plus its category and keyword matches, so a result whose title names
+// every word of a multi-word query ranks above components that match those words only elsewhere.
+const TITLE_COVERAGE_SCORE_BOOST = 100
+
 export const normalizeSearchText = (value: string): string =>
   value
     .toLowerCase()
@@ -75,6 +79,10 @@ const scoreSearchItem = (item: DocsSearchItem, query: string, tokens: readonly s
   if (title.startsWith(query)) score += 45
 
   if (title.includes(query)) score += 25
+
+  if (tokens.length > 1 && tokens.every(token => includesSearchToken(title, token))) {
+    score += TITLE_COVERAGE_SCORE_BOOST
+  }
 
   if (category.includes(query)) score += 12
 

@@ -12,6 +12,10 @@ const item = (title: string, type: DocsSearchItem['type'], keywords = title): Do
   type
 })
 
+// Mirrors DocsSearch.astro, which trims and normalizes what the reader typed before ranking.
+const searchDocs = (query: string): DocsSearchItem[] =>
+  getMatchedSearchItems(docsSearchIndex, normalizeSearchText(query.trim()))
+
 describe('docs search ranking', () => {
   it('matches short queries at word starts without matching inside unrelated words', () => {
     const results = getMatchedSearchItems(
@@ -56,7 +60,7 @@ describe('docs search ranking', () => {
     ['ai react', '/guides/build-ui-with-ai'],
     ['ai token usage', '/guides/measure-ai-ui-token-usage']
   ])('finds the practical guide for %s', (query, href) => {
-    expect(getMatchedSearchItems(docsSearchIndex, query).some(result => result.href === href)).toBe(true)
+    expect(searchDocs(query).some(result => result.href === href)).toBe(true)
   })
 
   it.each([
@@ -69,11 +73,11 @@ describe('docs search ranking', () => {
     ['whats new v6', '/docs/whats-new'],
     ['fonts typography', '/docs/fonts']
   ])('finds the upgrade guide for %s', (query, href) => {
-    expect(getMatchedSearchItems(docsSearchIndex, query).some(result => result.href === href)).toBe(true)
+    expect(searchDocs(query).some(result => result.href === href)).toBe(true)
   })
 
   it('puts components first for a broad task search in the docs index', () => {
-    const [firstResult] = getMatchedSearchItems(docsSearchIndex, 'filter')
+    const [firstResult] = searchDocs('filter')
 
     expect(firstResult?.type).toBe('Component')
   })
@@ -88,6 +92,23 @@ describe('docs search ranking', () => {
     )
 
     expect(results.map(result => result.title)).toEqual(['DataTable', 'Filtering records'])
+  })
+
+  it('ranks a title naming every word of a multi-word query above category-only component matches', () => {
+    const component = (title: string): DocsSearchItem => ({
+      ...item(title, 'Component', 'ai react native'),
+      category: 'React Native: AI'
+    })
+    const results = getMatchedSearchItems(
+      [
+        ...['Message', 'Reasoning', 'Source citation'].map(component),
+        item('Build accessible UI with AI in React', 'Recipe', 'guide tutorial')
+      ],
+      'ai react',
+      2
+    )
+
+    expect(results.map(result => result.title)).toEqual(['Build accessible UI with AI in React', 'Message'])
   })
 
   it('keeps an exact non-component match ahead of a related component', () => {
