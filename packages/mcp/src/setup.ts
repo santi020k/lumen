@@ -183,7 +183,8 @@ const appearanceNotes = (target: LumenSetupTarget): string[] =>
         'Light is the default. Dark mode is data-theme="dark" on <html>, or on a container to scope it. The CSS does not follow prefers-color-scheme: to match the system, set data-theme from matchMedia("(prefers-color-scheme: dark)") yourself.',
         `${themeSwitchNotes[target]} It sets data-theme and the dark class on <html> and saves the choice in localStorage under "lumen-theme".`,
         'Named presets add their stylesheet and data-lumen-preset="<id>" on <html> (pass theme for exact steps); they switch to dark with the same data-theme="dark", or data-lumen-scheme="dark".',
-        'Density: data-ui-density="compact", "comfortable" or "spacious" on <html> or any container sets control heights, padding and gaps, not text size. Unset keeps each component\'s default.'
+        'Density: data-ui-density="compact", "comfortable" or "spacious" on <html> or any container sets control heights, padding and gaps, not text size. Unset is the default: 40px controls with a fine pointer, 44px on touch screens and narrow viewports. The root "comfortable" is a step larger (44px everywhere), unlike Card\'s density="comfortable", which is the Card default; map an app setting named "comfortable" or "default" to unset unless it should enlarge controls.',
+        'Keep the project\'s density in markup that other pages, apps and sessions read, such as <html data-ui-density="compact"> in index.html or the root layout; a runtime setting starts from that value instead of holding the only copy.'
       ]
     : []
 

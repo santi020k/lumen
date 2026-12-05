@@ -218,6 +218,10 @@
 
 ### Patch Changes
 
+- `lumen_get_setup` explains that unset web density is the default and that the root
+  `data-ui-density="comfortable"` is a step larger, unlike Card's `density="comfortable"`, and says to
+  keep a project's density in markup other apps and sessions read.
+
 - `lumen_get_setup` called without components no longer offers the full `styles.css` as an equal
   choice. It says that `lumen_get_components` lists the stylesheets the requested components need,
   and keeps `styles.css` for prototypes, since it loads the CSS of every component and theme.

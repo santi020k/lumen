@@ -1011,6 +1011,12 @@ attributes, and accessible markup.
 - Use Card parts for header/body/actions and a nested Stack inside complex CardContent. Card
   handles missing or hidden parts and wraps footer actions. Choose `density="compact"`,
   `"comfortable"` (default) or `"spacious"` instead of scattering padding overrides.
+- Root density is separate from Card's `density` prop. Without `data-ui-density`, controls are
+  40px with a fine pointer and 44px on touch screens and narrow viewports; `data-ui-density="comfortable"` makes them 44px
+  everywhere, a step larger than unset. Map an app's "Comfortable" or "Default" setting to unset
+  unless it should enlarge controls. Keep the project's density in markup that other pages, apps
+  and sessions read, such as `<html data-ui-density="compact">` in `index.html` or the root layout,
+  instead of only in runtime state, so a second app can match it.
 - Keep text rhythm inside Prose or Typography. Verify long and translated text, enlarged text,
   validation states, optional sections and mobile wrapping before calling a composition finished.
 - For content-led Astro pages, install `editorial` with `lumen add editorial --target astro`.

@@ -201,6 +201,11 @@ describe('lumen_get_setup appearance', () => {
     expect(react).toContain('useThemeToggle')
     expect(react).toContain('data-lumen-preset')
     expect(react).toContain('data-ui-density="compact"')
+    // A second app matched Fieldnote only when the density lived in markup it could read, and an app's
+    // "Comfortable" setting is the unset default, not the larger root data-ui-density="comfortable".
+    expect(react).toContain('Unset is the default')
+    expect(react).toContain('map an app setting named "comfortable" or "default" to unset')
+    expect(react).toContain('<html data-ui-density="compact"> in index.html or the root layout')
     expect(setupFor({ target: 'astro' }).appearance.join('\n')).toContain('UIPrimitives')
     expect(setupFor({ target: 'elements' }).appearance.join('\n')).toContain('<lumen-theme-toggle>')
     expect(getSetup({ target: 'react' }).text).toContain('## Appearance')

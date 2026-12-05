@@ -92,6 +92,10 @@ individually. Keep foreground/background contrast valid in both light and dark m
   Web variables use rem. The inset role is a padding token, not a gap prop.
 - Use Card parts and nested Stack for body groups. Card owns part spacing, omits empty/hidden
   parts from layout and wraps footer actions. Choose compact, comfortable or spacious density.
+- Root `data-ui-density` is separate: unset is the default, and its "comfortable" is a step larger
+  (44px controls everywhere). Map an app's "Comfortable" or "Default" setting to unset. Keep the
+  project's density in markup other apps read, such as `<html data-ui-density>` in `index.html` or
+  the root layout, not only in runtime state.
 - Keep text rhythm inside Prose or Typography. Avoid another gap for the same text relationship.
 - Verify long translated labels, enlarged text, optional sections and error messages at phone and
   desktop widths in both themes. Keep page gutters in one outer Container.
