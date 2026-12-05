@@ -3,6 +3,7 @@ package com.santi020k.lumen
 import android.graphics.Rect as AndroidRect
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,8 +14,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
@@ -28,8 +32,12 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.test.platform.app.InstrumentationRegistry
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -96,10 +104,100 @@ class EverydayComponentsInteractionTest {
         rule.setContent { LumenTheme {
             LumenTagGroup("Filters", tags.value, onRemove = { value -> tags.value = tags.value.filter { it.value != value } })
         } }
-        rule.onNodeWithContentDescription("Remove Alpha").assertHeightIsAtLeast(48.dp).performClick()
+        rule.onNodeWithContentDescription("Remove Alpha").assertTouchWidthIsEqualTo(LumenMinTouchTarget).assertTouchHeightIsEqualTo(LumenMinTouchTarget).performClick()
         rule.onNodeWithContentDescription("Remove Alpha").assertDoesNotExist()
         rule.onNodeWithContentDescription("Remove Beta").assertIsFocused().performClick()
         rule.onNodeWithContentDescription("Filters").assertIsFocused()
+    }
+
+    @Test fun tagRemoveButtonKeepsTheWebFootprintWithAMinimumTouchTarget() {
+        val tags = mutableStateOf(listOf(LumenTag("a", "Alpha"), LumenTag("b", "Beta")))
+        var labelWidth = 0.dp
+        rule.setContent { LumenTheme {
+            val density = LocalDensity.current
+            Box(Modifier.padding(24.dp)) {
+                LumenTagGroup("Filters", tags.value, onRemove = { value -> tags.value = tags.value.filter { it.value != value } })
+            }
+            // The same label measured alone gives the expected pill width.
+            Text("Alpha", Modifier.onGloballyPositioned { labelWidth = with(density) { it.size.width.toDp() } },
+                style = lumenTextStyle(13.sp, LumenTypography.SemiboldWeight))
+        } }
+        val remove = rule.onNodeWithContentDescription("Remove Alpha")
+        remove.assertWidthIsEqualTo(LumenTagRemoveSize).assertHeightIsEqualTo(LumenTagRemoveSize)
+            .assertTouchWidthIsEqualTo(LumenMinTouchTarget).assertTouchHeightIsEqualTo(LumenMinTouchTarget)
+        val tag = rule.onNode(hasAnyChild(hasContentDescription("Remove Alpha")), useUnmergedTree = true)
+            .getUnclippedBoundsInRoot()
+        val expected = LumenTagInlinePadding * 2 + labelWidth + LumenTagGap + LumenTagRemoveSize
+        assertEquals(expected.value, (tag.right - tag.left).value, 1f)
+        assertEquals(LumenTagMinHeight.value, (tag.bottom - tag.top).value, 1f)
+        // A touch outside the 18dp circle but inside the minimum touch target still removes the tag.
+        // Injected touches put the device in touch mode; leave it as the focus tests expect.
+        try {
+            remove.performTouchInput { click(Offset(width + 12.dp.toPx(), height / 2f)) }
+            rule.runOnIdle { assertEquals(listOf("b"), tags.value.map { it.value }) }
+        } finally {
+            InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
+        }
+    }
+
+    @Test fun accordionAndPopoverBodiesGiveDefaultTextAndIconsTheSoftSlotStyle() {
+        val dark = mutableStateOf(false)
+        rule.setContent { LumenTheme(darkTheme = dark.value) { Column {
+            LumenAccordion(listOf(LumenAccordionItem("a", "Account")), setOf("a"), {}) {
+                Column {
+                    LumenText("ACCORDION BODY", Modifier.testTag("accordion-text"))
+                    LumenIcon(LumenIconName.Check, contentDescription = "Accordion icon", modifier = Modifier.testTag("accordion-icon"))
+                    LumenText("ACCORDION DANGER", Modifier.testTag("accordion-danger"), tone = LumenTextTone.Danger)
+                }
+            }
+            LumenPopover(true, {}, anchor = { anchorModifier ->
+                LumenButton(onClick = {}, modifier = anchorModifier) { LumenText("Details") }
+            }) {
+                LumenText("POPOVER BODY", Modifier.testTag("popover-text"))
+                LumenIcon(LumenIconName.Check, contentDescription = "Popover icon", modifier = Modifier.testTag("popover-icon"))
+                LumenButton(onClick = {}) { LumenText("Done", Modifier.testTag("popover-action")) }
+            }
+        } } }
+        for (isDark in listOf(false, true)) {
+            rule.runOnIdle { dark.value = isDark }
+            rule.waitForIdle()
+            val colors = LumenThemeValues.preset(LumenThemePreset.Default, isDark).colors
+            for (tag in listOf("accordion-text", "popover-text")) {
+                val style = renderedTextStyle(tag)
+                assertEquals(colors.inkSoft, style.color)
+                assertEquals(14.sp, style.fontSize)
+            }
+            assertEquals(colors.onBrand, renderedTextStyle("popover-action").color)
+            assertEquals(colors.danger, renderedTextStyle("accordion-danger").color)
+            assertRenderedColor("accordion-icon", colors.inkSoft)
+            assertRenderedColor("popover-icon", colors.inkSoft)
+        }
+    }
+
+    @Test fun descriptionsFrameAndDividersUseTheSoftenedSurfaceLine() {
+        val dark = mutableStateOf(false)
+        rule.setContent { LumenTheme(darkTheme = dark.value) {
+            Box(Modifier.background(LocalLumenTheme.current.colors.surface).padding(8.dp)) {
+                // Blank items keep text antialiasing out of the sampled pixels.
+                LumenDescriptions(List(4) { LumenDescriptionItem("", "") }, Modifier.width(240.dp).testTag("descriptions"), columns = 2)
+            }
+        } }
+        for (isDark in listOf(false, true)) {
+            rule.runOnIdle { dark.value = isDark }
+            rule.waitForIdle()
+            val colors = LumenThemeValues.preset(LumenThemePreset.Default, isDark).colors
+            val softened = lumenColorMix(colors.line, colors.surface, LumenColorMix.CardBorder)
+            assertTrue("The softened line must be distinguishable from the control line", colorDistance(softened, colors.line) > 0.05f)
+            val pixels = rule.onNodeWithTag("descriptions").captureToImage().toPixelMap()
+            var softenedPixels = 0
+            var controlLinePixels = 0
+            for (y in 0 until pixels.height) for (x in 0 until pixels.width) {
+                if (colorDistance(pixels[x, y], softened) < 0.02f) softenedPixels += 1
+                if (colorDistance(pixels[x, y], colors.line) < 0.02f) controlLinePixels += 1
+            }
+            assertTrue("Expected softened frame and divider pixels", softenedPixels > pixels.height)
+            assertEquals(0, controlLinePixels)
+        }
     }
 
     @Test fun removingTheFinalTagKeepsAVisibleAccessibleKeyboardFocusTarget() {
@@ -259,4 +357,22 @@ class EverydayComponentsInteractionTest {
             assertEquals(triggerBounds.bottom + gap, contentBounds.top - contentPadding, 2f)
         }
     }
+
+    private fun renderedTextStyle(tag: String): TextStyle {
+        val layouts = mutableListOf<TextLayoutResult>()
+        rule.onNodeWithTag(tag, useUnmergedTree = true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        return layouts.single().layoutInput.style
+    }
+
+    private fun assertRenderedColor(tag: String, expected: Color) {
+        val pixels = rule.onNodeWithTag(tag, useUnmergedTree = true).captureToImage().toPixelMap()
+        var found = false
+        for (y in 0 until pixels.height) for (x in 0 until pixels.width) {
+            if (colorDistance(pixels[x, y], expected) < 0.025f) found = true
+        }
+        assertTrue("Expected $expected in rendered $tag", found)
+    }
+
+    private fun colorDistance(first: Color, second: Color): Float =
+        maxOf(abs(first.red - second.red), abs(first.green - second.green), abs(first.blue - second.blue))
 }

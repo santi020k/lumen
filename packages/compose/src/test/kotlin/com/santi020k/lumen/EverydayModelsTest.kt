@@ -1,11 +1,15 @@
 package com.santi020k.lumen
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class EverydayModelsTest {
@@ -62,10 +66,25 @@ class EverydayModelsTest {
         assertEquals(IntOffset(100, 144), lumenPopoverPosition(anchor, window, panel, LumenPopoverPlacement.TopEnd, LayoutDirection.Rtl, 6, 8))
     }
 
+    @Test fun selectionCardMarksTakeTheBrandAccentWithAReadableCheckmark() {
+        for (colors in listOf(LumenColors.Light, LumenColors.Dark)) {
+            val marks = lumenSelectionCardMarkColors(colors)
+            assertEquals(colors.brand, marks.selected)
+            assertNotEquals(colors.brandSolid, marks.selected)
+            assertEquals(colors.line, marks.unselected)
+            assertTrue(contrast(marks.checkmark, marks.selected) >= 4.5f)
+        }
+    }
+
     @Test fun popoverClampsOversizedAndOffscreenAnchorsWithoutInvalidRanges() {
         assertEquals(IntOffset(8, 8), lumenPopoverPosition(IntRect(-40, -20, -5, 0), IntSize(100, 60), IntSize(150, 90),
             LumenPopoverPlacement.TopEnd, LayoutDirection.Ltr, 6, 8))
         assertEquals(IntOffset(272, 76), lumenPopoverPosition(IntRect(380, 40, 410, 70), IntSize(400, 300), IntSize(120, 100),
             LumenPopoverPlacement.BottomStart, LayoutDirection.Ltr, 6, 8))
+    }
+
+    private fun contrast(first: Color, second: Color): Float {
+        val (light, dark) = listOf(first.luminance(), second.luminance()).sortedDescending()
+        return (light + 0.05f) / (dark + 0.05f)
     }
 }

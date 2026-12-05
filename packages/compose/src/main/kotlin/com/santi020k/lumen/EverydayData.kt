@@ -3,7 +3,11 @@ package com.santi020k.lumen
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -12,16 +16,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -81,36 +81,52 @@ fun LumenTagGroup(label: String, tags: List<LumenTag>, modifier: Modifier = Modi
     }, propagateMinConstraints = true) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
             tags.forEachIndexed { index, tag -> key(tag.value) {
-                var labelHeight by remember { mutableIntStateOf(0) }
-                val radiusScale = LocalLumenTheme.current.appearance.radiusScale
-                val tagRadius = LumenSurfaceRadius.Sm.scoped(radiusScale)
-                Row(Modifier.heightIn(min = if (onRemove != null && tag.removable) LumenMinTouchTarget else 28.dp)
-                    .drawBehind {
-                        val height = maxOf(28.dp.toPx(), labelHeight.toFloat()).coerceAtMost(size.height)
-                        val inset = (size.height - height) / 2f
-                        val radius = CornerRadius(tagRadius.toPx())
-                        drawRoundRect(colors.brandSoft, Offset(0f, inset), Size(size.width, height), radius)
-                        drawRoundRect(colors.line, Offset(0.5.dp.toPx(), inset + 0.5.dp.toPx()),
-                            Size((size.width - 1.dp.toPx()).coerceAtLeast(0f), (height - 1.dp.toPx()).coerceAtLeast(0f)), radius, style = Stroke(1.dp.toPx()))
-                    }
+                val tagShape = lumenScopedShape(LumenSurfaceRadius.Sm)
+                // The web tag: a 28dp pill with 9dp inline padding and a 6dp gap before the remove circle.
+                Row(Modifier.heightIn(min = LumenTagMinHeight).background(colors.brandSoft, tagShape).border(1.dp, colors.line, tagShape)
                     .semantics { collectionItemInfo = CollectionItemInfo(index, 1, 0, 1) }
-                    .padding(start = 9.dp, end = if (onRemove != null && tag.removable) 0.dp else 9.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(tag.label, Modifier.padding(vertical = 4.dp).onSizeChanged { labelHeight = it.height },
+                    .padding(horizontal = LumenTagInlinePadding),
+                    horizontalArrangement = Arrangement.spacedBy(LumenTagGap), verticalAlignment = Alignment.CenterVertically) {
+                    Text(tag.label, Modifier.padding(vertical = 4.dp),
                         color = if (tag.disabled) colors.inkMuted else colors.ink, style = lumenTextStyle(13.sp, LumenTypography.SemiboldWeight))
                     if (onRemove != null && tag.removable) {
                         val requester = requesters[tag.value]
-                        LumenGhostIconButton(LumenIconName.X, removeLabel(tag.label), onClick = {
+                        LumenTagRemoveButton(removeLabel(tag.label), enabled = !tag.disabled, onClick = {
                             beforeRemoval = values
                             removed = tag.value
                             onRemove(tag.value)
-                        }, modifier = (if (requester == null) Modifier else Modifier.focusRequester(requester))
-                            .drawBehind { drawCircle(colors.ink.copy(alpha = 0.1f), radius = 9.dp.toPx()) },
-                            enabled = !tag.disabled, visualSize = 18.dp, iconSize = 12.dp)
+                        }, modifier = if (requester == null) Modifier else Modifier.focusRequester(requester))
                     }
                 }
             } }
         }
+    }
+}
+
+internal val LumenTagMinHeight = 28.dp
+internal val LumenTagInlinePadding = 9.dp
+internal val LumenTagGap = 6.dp
+internal val LumenTagRemoveSize = 18.dp
+
+/**
+ * The web's 18dp remove circle. It keeps no 48dp layout box: Compose hit testing extends a small
+ * pointer target to the platform minimum touch size, and its semantics report those touch bounds.
+ */
+@Composable
+private fun LumenTagRemoveButton(label: String, enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = LocalLumenTheme.current.colors
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val focused by interaction.collectIsFocusedAsState()
+    val active = pressed && enabled
+    Box(modifier.size(LumenTagRemoveSize)
+        .clickable(interactionSource = interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
+        .semantics { contentDescription = label }
+        .alpha(if (enabled) 1f else LumenGhostDisabledOpacity)
+        .background(colors.ink.copy(alpha = if (active) 0.16f else 0.1f), CircleShape)
+        .lumenFocusRing(focused && enabled, colors.brand, CircleShape),
+        contentAlignment = Alignment.Center) {
+        LumenGlyph(LumenIconName.X, 12.dp, if (active) colors.ink else colors.inkSoft)
     }
 }
 
@@ -120,7 +136,9 @@ fun LumenDescriptions(items: List<LumenDescriptionItem>, modifier: Modifier = Mo
     val colors = LocalLumenTheme.current.colors
     val count = columns.coerceIn(1, items.size.coerceAtLeast(1))
     val shape = RoundedCornerShape(8.dp * LocalLumenTheme.current.appearance.radiusScale)
-    Column(modifier.clip(shape).background(colors.line).border(1.dp, colors.line, shape)
+    // The frame and the 1dp gaps that draw the dividers share the web's softened surface line.
+    val line = lumenSurfaceLine()
+    Column(modifier.clip(shape).background(line).border(1.dp, line, shape)
         .semantics { label?.let { contentDescription = it }; isTraversalGroup = true },
         verticalArrangement = Arrangement.spacedBy(1.dp)) {
         items.chunked(count).forEach { row -> Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(1.dp)) {

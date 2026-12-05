@@ -30,23 +30,26 @@ internal fun EverydayParityExample(name: String) {
                 }
             }
             "Popover" -> {
-                var open by remember { mutableStateOf(false) }
+                // Start open so the demo and its catalog capture show the anchored panel deterministically.
+                var open by remember { mutableStateOf(true) }
                 LumenPopover(open, { open = false }, anchor = { anchorModifier ->
                     LumenButton(onClick = { open = !open }, modifier = anchorModifier) { LumenText("Workspace details") }
                 }, label = "Workspace details") {
                     Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
-                        LumenText("Atlas workspace")
+                        LumenText("Atlas workspace", variant = LumenTextVariant.Label)
                         LumenText("Three members can view this project. Changes are saved on this device.")
                         LumenButton(onClick = { open = false }, intent = LumenButtonIntent.Secondary) { LumenText("Done") }
                     }
                 }
-                LumenText("Opens next to its button. Tap outside or use Back to dismiss.")
+                LumenText("Opens next to its button. Tap outside, use Back, or choose Done to dismiss.")
             }
             "Toggle button" -> {
-                var pressed by remember { mutableStateOf(false) }
-                LumenToggleButton("Bold", pressed, { pressed = it })
-                LumenToggleButton("Unavailable", false, {}, disabled = true)
-                LumenText(if (pressed) "Bold enabled" else "Bold disabled")
+                var pinned by remember { mutableStateOf(false) }
+                var starred by remember { mutableStateOf(true) }
+                LumenToggleButton("Pin project", pinned, { pinned = it }, icon = LumenIconName.Pin)
+                LumenToggleButton("Starred", starred, { starred = it }, icon = LumenIconName.Star)
+                LumenToggleButton("Archived", false, {}, icon = LumenIconName.Archive, disabled = true)
+                LumenText("Pinned: ${if (pinned) "Yes" else "No"} · Starred: ${if (starred) "Yes" else "No"}")
             }
             "Toggle group" -> {
                 var pressed by remember { mutableStateOf(setOf("bold")) }
