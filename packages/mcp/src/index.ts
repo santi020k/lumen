@@ -10,7 +10,7 @@ import { resolveLumenScope } from './scope.js'
 import { createLumenServer } from './server.js'
 
 export { checkCompatibility, type LumenCompatibilityReport, type LumenVersionCheck } from './compatibility.js'
-export type { LumenData } from './data.js'
+export type { LumenComponentPartSnapshot, LumenData } from './data.js'
 export { loadLumenData } from './data.js'
 export {
   type IconNameStatus,

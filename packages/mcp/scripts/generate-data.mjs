@@ -680,6 +680,8 @@ export function CountrySelect() {
     '<SiteFooter brand={<a href="/">Acme</a>} legal={<p>© 2026 Acme</p>}><div data-slot="site-footer-group"><h2>Product</h2><ul><li><a href="/docs">Docs</a></li></ul></div></SiteFooter>',
   SiteHeader:
     '<SiteHeader collapse="sheet" brand={<a href="/">Acme</a>} actions={<ThemeToggle />}><a href="/docs" aria-current="page">Docs</a><a href="/pricing">Pricing</a></SiteHeader>',
+  SearchDialogTrigger:
+    '<><SiteHeader brand={<a href="/">Acme</a>} actions={<SearchDialogTrigger fallbackHref="/search/" target="site-search" />} /><SearchDialog id="site-search" /></>',
   AmountField: '<AmountField name="amount" locale="es-CO" defaultValue="1234.50" aria-label="Amount COP" />',
   AttachmentPreview:
     '<AttachmentPreview src="/logo.svg" contentType="image/svg+xml" alt="Lumen logo" caption="Logo attachment" actions={<Button type="button">Replace</Button>} />',
@@ -979,7 +981,41 @@ const elementsExampleOverrides = {
   <div data-slot="error-state-actions">
     <lumen-button size="sm">Try again</lumen-button>
   </div>
-</lumen-error-state>`
+</lumen-error-state>`,
+  // The host wraps one native form, which receives the Form classes and the dialog layout.
+  DialogForm: `<lumen-dialog id="rename-dialog">
+  <dialog aria-labelledby="rename-title">
+    <lumen-dialog-form failure-message="The project was not renamed. Try again.">
+      <form data-ui-form id="rename-form" method="dialog">
+        <lumen-dialog-header><lumen-dialog-title><h2 id="rename-title">Rename project</h2></lumen-dialog-title></lumen-dialog-header>
+        <lumen-dialog-body>
+          <lumen-error-summary hidden aria-labelledby="rename-errors-heading"><h2 id="rename-errors-heading">Check these fields</h2><ul></ul></lumen-error-summary>
+          <lumen-field>
+            <lumen-label id="project-name-label">Project name</lumen-label>
+            <lumen-input aria-labelledby="project-name-label" data-error-required="Enter a project name." id="project-name" name="name" required></lumen-input>
+            <lumen-field-error hidden></lumen-field-error>
+          </lumen-field>
+        </lumen-dialog-body>
+        <lumen-dialog-footer>
+          <lumen-dialog-close><button type="button">Cancel</button></lumen-dialog-close>
+          <lumen-button type="submit">Rename</lumen-button>
+        </lumen-dialog-footer>
+      </form>
+    </lumen-dialog-form>
+  </dialog>
+</lumen-dialog>`,
+  InlineEdit:
+    '<lumen-inline-edit label="Project name" name="projectName" value="Atlas" required maxlength="80"></lumen-inline-edit>',
+  // An authored <a href> keeps the trigger a working link before upgrade and without JavaScript.
+  SearchDialog: `<lumen-search-dialog-trigger target="site-search"><a href="/search/">Search</a></lumen-search-dialog-trigger>
+<lumen-search-dialog id="site-search"></lumen-search-dialog>`,
+  SearchDialogTrigger: `<lumen-site-header nav-label="Main" menu-label="Menu">
+  <div data-slot="site-header-brand"><a href="/">Acme</a></div>
+  <div data-slot="site-header-actions">
+    <lumen-search-dialog-trigger target="site-search"><a href="/search/">Search</a></lumen-search-dialog-trigger>
+  </div>
+</lumen-site-header>
+<lumen-search-dialog id="site-search"></lumen-search-dialog>`
 }
 
 // Multi-line imports stay whole, each collapsed to the one line lumen_get_component and lumen_get_setup print.
@@ -1258,7 +1294,10 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/elements/src/components/button.ts')),
     await readIfExists(p('packages/elements/src/components/button-link.ts')),
     await readIfExists(p('packages/elements/src/components/card.ts')),
+    await readIfExists(p('packages/elements/src/components/dialog-form.ts')),
+    await readIfExists(p('packages/elements/src/components/inline-edit.ts')),
     await readIfExists(p('packages/elements/src/components/input.ts')),
+    await readIfExists(p('packages/elements/src/components/search-dialog.ts')),
     await readIfExists(p('packages/elements/src/components/secret-value.ts')),
     await readIfExists(p('packages/elements/src/components/selection-card.ts')),
     await readIfExists(p('packages/elements/src/components/split-text.ts')),
@@ -1304,6 +1343,8 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/react/src/amount-field.tsx')),
     await readIfExists(p('packages/react/src/components.tsx')),
     await readIfExists(p('packages/react/src/form-primitives.tsx')),
+    await readIfExists(p('packages/react/src/inline-edit.tsx')),
+    await readIfExists(p('packages/react/src/search-dialog.tsx')),
     await readIfExists(p('packages/react/src/secret-value.tsx')),
     await readIfExists(p('packages/react/src/sidebar.tsx')),
     await readIfExists(p('packages/react/src/site-header.tsx')),

@@ -100,6 +100,37 @@ describe('lumen-mcp data snapshot', () => {
     )
   })
 
+  it('discovers granular Elements and React modules for form and search dialogs', () => {
+    const data = loadLumenData()
+    const dialogForm = resolveComponent('DialogForm', data)?.frameworkDetails.elements
+    const inlineEdit = resolveComponent('InlineEdit', data)?.frameworkDetails
+    const searchDialog = resolveComponent('SearchDialog', data)?.frameworkDetails
+    const trigger = resolveComponent('SearchDialogTrigger', data)?.frameworkDetails
+
+    expect(dialogForm?.source).toContain('lumenDialogFormElementConfig')
+    expect(dialogForm?.attributes).toContain('failure-message')
+    expect(dialogForm?.example).toMatch(
+      /<lumen-dialog-form failure-message="[^"]+">\s*<form data-ui-form[\s\S]*<\/form>\s*<\/lumen-dialog-form>/u
+    )
+    expect(inlineEdit?.react.source).toContain('InlineEditProps')
+    expect(inlineEdit?.elements.source).toContain('lumenInlineEditElementConfig')
+    expect(inlineEdit?.elements.example).toContain('maxlength="80"')
+    expect(searchDialog?.react.source).toContain('SearchDialogProps')
+    expect(searchDialog?.elements.source).toContain('lumenSearchDialogElementConfig')
+    expect(trigger?.react.props.map(prop => prop.name)).toEqual(expect.arrayContaining(['fallbackHref', 'target']))
+    expect(trigger?.react.example).toContain('actions={<SearchDialogTrigger fallbackHref="/search/"')
+    expect(trigger?.elements.attributes).toEqual(expect.arrayContaining(['href', 'label', 'target']))
+
+    // Elements take a hyphenated attribute or an authored <a href> child, never a React prop name.
+    for (const example of [dialogForm?.example, inlineEdit?.elements.example, searchDialog?.elements.example]) {
+      expect(example).not.toMatch(/\s(?:failureMessage|maxLength|fallbackHref)=/u)
+    }
+    expect(trigger?.elements.example).toContain(
+      '<lumen-search-dialog-trigger target="site-search"><a href="/search/">Search</a></lumen-search-dialog-trigger>'
+    )
+    expect(trigger?.elements.example).not.toContain('fallbackHref')
+  })
+
   it('discovers attachment previews from their dedicated React module', () => {
     const preview = resolveComponent('AttachmentPreview', loadLumenData())
 
@@ -989,15 +1020,20 @@ describe('getRecipe', () => {
     }
   })
 
-  it.each(['code-example', 'share'])('exposes %s setup and dependency metadata', name => {
+  // share reads the ShareLinks result events with helpers from @santi020k/lumen-core.
+  it.each([
+    { name: 'code-example', dependencies: ['@santi020k/lumen-astro'] },
+    { name: 'share', dependencies: ['@santi020k/lumen-astro', '@santi020k/lumen-core'] }
+  ])('exposes $name setup and dependency metadata', ({ name, dependencies }) => {
     const result = getRecipe({ name, framework: 'astro' })
 
     expect(result.data.recipe?.frameworks).toEqual(['astro'])
     expect(getRecipe({ name, framework: 'react' }).data.found).toBe(false)
     expect(getRecipe({ name, framework: 'elements' }).data.found).toBe(false)
-    expect(result.data.recipe?.dependencies).toEqual(['@santi020k/lumen-astro'])
+    expect(result.data.recipe?.dependencies).toEqual(dependencies)
     expect(result.data.recipe?.setup?.astro?.runtime).toBe('@santi020k/lumen-astro/runtime')
     expect(result.text).toContain('## Setup')
+    expect(result.text).toContain(`Dependencies: ${dependencies.join(', ')}`)
     expect(result.text).toContain('Install @santi020k/lumen-astro')
   })
 
