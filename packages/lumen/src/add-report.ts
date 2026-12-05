@@ -36,6 +36,7 @@ import {
   type LumenInstalledItem,
   type LumenRecipeFile
 } from './installer.js'
+import { getLumenRegistryItem } from './registry.js'
 import type { LumenRegistryEntry } from './registry-types.js'
 import { getComponentStylesheet } from './style-coverage.js'
 
@@ -83,7 +84,10 @@ export interface LumenAddReport {
    * `importBase`. Stylesheets an installed module already imports are left out.
    */
   cssImports: string[]
-  /** Packages the installed files import. Framework packages such as react are assumed present. */
+  /**
+   * Packages the installed files import, each an npm name or `name@version` spec. Framework
+   * packages such as react are assumed present.
+   */
   dependencies: string[]
   dryRun: boolean
   /** Project directory that relative `cssImports` and module specifiers resolve from. */
@@ -330,6 +334,80 @@ const packageName = (specifier: string): string | undefined => {
   return second < 0 ? specifier : specifier.slice(0, second)
 }
 
+// npm caps package names at 214 characters and semver caps versions at 256.
+const maxPackageNameLength = 214
+const maxVersionRangeLength = 256
+
+const isAsciiAlphanumeric = (character: string): boolean =>
+  (character >= 'a' && character <= 'z') ||
+  (character >= 'A' && character <= 'Z') ||
+  (character >= '0' && character <= '9')
+
+const containsOnly = (value: string, allowed: (character: string) => boolean): boolean => {
+  for (const character of value) {
+    if (!allowed(character)) return false
+  }
+
+  return true
+}
+
+// A scope or name: URL-safe ASCII that starts with a letter or digit, so it can't read as a CLI flag.
+const isPackageNamePart = (part: string): boolean =>
+  isAsciiAlphanumeric(part.charAt(0)) &&
+  containsOnly(part, character => isAsciiAlphanumeric(character) || '-._'.includes(character))
+
+// A version, dist-tag, or caret or tilde range. Shell operators, comparators, spaces, wildcards and
+// protocols such as file: or git+ssh: are refused.
+const isVersionRange = (version: string): boolean =>
+  version.length > 0 &&
+  version.length <= maxVersionRangeLength &&
+  containsOnly(version, character => isAsciiAlphanumeric(character) || '-._+^~'.includes(character))
+
+const isNpmPackageName = (name: string): boolean => {
+  if (name.length > maxPackageNameLength) return false
+
+  if (!name.startsWith('@')) return isPackageNamePart(name)
+
+  const slash = name.indexOf('/')
+
+  return slash > 0 && isPackageNamePart(name.slice(1, slash)) && isPackageNamePart(name.slice(slash + 1))
+}
+
+/**
+ * True for an npm package name with an optional version or range: `name`, `@scope/name`,
+ * `name@1.2.3` or `@scope/name@^1.2.3`. Only these reach the printed install command.
+ */
+export const isNpmDependencySpec = (spec: string): boolean => {
+  const versionAt = spec.indexOf('@', 1)
+
+  if (versionAt < 0) return isNpmPackageName(spec)
+
+  return isNpmPackageName(spec.slice(0, versionAt)) && isVersionRange(spec.slice(versionAt + 1))
+}
+
+// Import aliases such as #internal and malformed specifiers name no package to install.
+const installablePackageName = (specifier: string): string | undefined => {
+  const name = packageName(specifier)
+
+  return name !== undefined && isNpmPackageName(name) ? name : undefined
+}
+
+// A registry can declare any string, and declared packages are printed as a command to paste.
+const declaredDependencies = (item: LumenRegistryEntry, target: LumenAddTarget): readonly string[] => {
+  const dependencies = 'setup' in item ? (item.setup?.[target]?.dependencies ?? []) : []
+  const invalid = dependencies.find(dependency => !isNpmDependencySpec(dependency))
+
+  if (invalid !== undefined) {
+    throw new Error(
+      `Registry item ${JSON.stringify(item.name)} declares an invalid ${target} dependency: ` +
+        `${JSON.stringify(invalid)}. Use an npm package name with an optional version or range, ` +
+        'such as @scope/name@^1.2.3.'
+    )
+  }
+
+  return dependencies
+}
+
 // Elements markup uses custom element tags. Read each "<lumen-name" tag in one linear pass.
 const htmlComponentTags = (source: string): string[] => {
   const names: string[] = []
@@ -480,12 +558,10 @@ const resolveDependencies = (
 ): string[] => {
   const host = new Set(hostPackages[target])
 
-  const declared = installed.flatMap(({ result }) =>
-    'setup' in result.item ? (result.item.setup?.[target]?.dependencies ?? []) : []
-  )
+  const declared = installed.flatMap(({ result }) => declaredDependencies(result.item, target))
 
   const imported = files.flatMap(({ parsed }) =>
-    (parsed?.imports ?? []).map(entry => packageName(entry.specifier)).filter(name => name !== undefined)
+    (parsed?.imports ?? []).map(entry => installablePackageName(entry.specifier)).filter(name => name !== undefined)
   )
 
   return unique([`@santi020k/lumen-${target}`, ...declared, ...imported]).filter(name => !host.has(name))
@@ -612,6 +688,14 @@ export const addLumenRegistryItems = async (
   options: LumenAddOptions = {}
 ): Promise<LumenAddReport> => {
   const target = options.target ?? 'astro'
+
+  // Reject an invalid declared package before anything is written. Unknown names fail in the installer.
+  for (const name of names) {
+    const item = getLumenRegistryItem(name, options.registry)
+
+    if (item) declaredDependencies(item, target)
+  }
+
   const installed = await installLumenRegistryItems(names, options)
 
   return createLumenAddReport(installed, {

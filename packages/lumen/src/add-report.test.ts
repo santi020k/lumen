@@ -8,7 +8,7 @@ import { promisify } from 'node:util'
 
 import { afterEach, beforeEach, describe, expect, test as it, test } from 'vitest'
 
-import { addLumenRegistryItems, type LumenAddReport, reactCompanionStyles } from './add-report.js'
+import { addLumenRegistryItems, isNpmDependencySpec, type LumenAddReport, reactCompanionStyles } from './add-report.js'
 import type { LumenRegistry, LumenRegistryFile } from './registry-types.js'
 
 const execFileAsync = promisify(execFile)
@@ -26,6 +26,61 @@ const inlineRegistry = (items: { files: LumenRegistryFile[]; name: string }[]): 
   packages: ['@santi020k/lumen-react'],
   version: 1
 })
+
+// React recipes that declare packages, as a remote registry would.
+const setupRegistry = (items: { dependencies: readonly string[]; name: string; source?: string }[]): LumenRegistry => ({
+  description: 'Inline test registry',
+  items: items.map(({ dependencies, name, source }) => ({
+    files: [{ path: `src/lumen/${name}.ts`, source: source ?? `export const ${name} = 1\n` }],
+    name,
+    setup: { react: { dependencies, instructions: [`Render ${name} once.`] } },
+    type: 'recipe'
+  })),
+  name: 'inline',
+  packages: ['@santi020k/lumen-react'],
+  version: 1
+})
+
+// Shell operators, whitespace, comparators, protocols and flags that must never reach installCommand.
+const injectedDependencies = [
+  'react;touch hacked',
+  'react && touch hacked',
+  'react || touch hacked',
+  'react | sh',
+  'react`touch hacked`',
+  'react$(touch hacked)',
+  '$(touch hacked)',
+  'react\ntouch hacked',
+  'react\rtouch hacked',
+  'react\ttouch',
+  'react dom',
+  'react >out',
+  'react@>=18',
+  'react@<19',
+  'react@1 || 2',
+  'react@*',
+  'react@$VERSION',
+  "react@'1'",
+  'react@"1"',
+  'react@npm:evil@1',
+  'react@file:../evil',
+  'react@git+ssh://example.invalid/evil.git',
+  'https://example.invalid/evil.tgz',
+  '-g',
+  '--registry=https://example.invalid',
+  '@scope',
+  '@scope/',
+  '@/name',
+  '@scope/name/deep',
+  'react@',
+  'react@@1',
+  '.hidden',
+  '_private',
+  'react!',
+  'react(1)',
+  'react#fragment',
+  ''
+]
 
 beforeEach(async () => {
   cwd = await mkdtemp(join(tmpdir(), 'lumen-add-report-'))
@@ -322,6 +377,133 @@ describe('next steps', () => {
   })
 })
 
+describe('install command safety', () => {
+  it.each([
+    'react',
+    'react-dom',
+    'socket.io',
+    'JSONStream',
+    '@tauri-apps/api',
+    '@santi020k/lumen-react',
+    'zod@3.23.8',
+    'react@latest',
+    'react@1.x',
+    'date-fns@~4.1',
+    '@scope/name@^1.2.3',
+    '@scope/name@1.2.3-beta.1+build.5'
+  ])('accepts the dependency spec %j', spec => {
+    expect(isNpmDependencySpec(spec)).toBe(true)
+  })
+
+  it.each(injectedDependencies)('rejects the dependency spec %j', spec => {
+    expect(isNpmDependencySpec(spec)).toBe(false)
+  })
+
+  it('checks adversarial-length specs in linear time', () => {
+    const started = performance.now()
+
+    expect(isNpmDependencySpec('a'.repeat(215))).toBe(false)
+    expect(isNpmDependencySpec(`@${'a'.repeat(100)}/${'b'.repeat(112)}`)).toBe(true)
+    expect(isNpmDependencySpec(`react@${'1'.repeat(257)}`)).toBe(false)
+    expect(isNpmDependencySpec('a'.repeat(1_000_000))).toBe(false)
+    expect(isNpmDependencySpec('@'.repeat(1_000_000))).toBe(false)
+    expect(isNpmDependencySpec(`react@${'^'.repeat(1_000_000)}`)).toBe(false)
+    expect(isNpmDependencySpec(`@${'a/'.repeat(500_000)}`)).toBe(false)
+    expect(performance.now() - started).toBeLessThan(5000)
+  })
+
+  it.each(injectedDependencies)('fails closed before writing when a registry declares %j', async dependency => {
+    const registry = setupRegistry([{ dependencies: ['react', dependency], name: 'widget' }])
+
+    for (const dryRun of [true, false]) {
+      await expect(addLumenRegistryItems(['widget'], { cwd, dryRun, registry, target: 'react' })).rejects.toThrow(
+        `Registry item "widget" declares an invalid react dependency: ${JSON.stringify(dependency)}.`
+      )
+    }
+
+    expect(await listFiles(cwd)).toEqual([])
+  })
+
+  it('writes nothing for any item when a later item declares an invalid package', async () => {
+    const registry = setupRegistry([
+      { dependencies: ['@tauri-apps/api'], name: 'first' },
+      { dependencies: ['zod; touch hacked'], name: 'second' }
+    ])
+
+    await expect(
+      addLumenRegistryItems(['first', 'second'], { cwd, force: true, registry, target: 'react' })
+    ).rejects.toThrow('Registry item "second" declares an invalid react dependency')
+    expect(await listFiles(cwd)).toEqual([])
+  })
+
+  it('only checks the packages declared for the chosen target', async () => {
+    const registry: LumenRegistry = {
+      description: 'Inline test registry',
+      items: [
+        {
+          files: [{ path: 'src/lumen/widget.ts', source: 'export const widget = 1\n' }],
+          name: 'widget',
+          setup: {
+            astro: { dependencies: ['astro;touch hacked'], instructions: ['Astro setup.'] },
+            react: { dependencies: ['@tauri-apps/api'], instructions: ['React setup.'] }
+          },
+          type: 'recipe'
+        }
+      ],
+      name: 'inline',
+      packages: [],
+      version: 1
+    }
+
+    const report = await addLumenRegistryItems(['widget'], { cwd, dryRun: true, registry, target: 'react' })
+
+    expect(report.installCommand).toBe('npm install @santi020k/lumen-react @tauri-apps/api')
+    await expect(addLumenRegistryItems(['widget'], { cwd, dryRun: true, registry, target: 'astro' })).rejects.toThrow(
+      'declares an invalid astro dependency: "astro;touch hacked".'
+    )
+  })
+
+  it('prints valid declared packages with their versions in the install command', async () => {
+    const registry = setupRegistry([
+      {
+        dependencies: ['@tauri-apps/api', 'zod@3.23.8', '@scope/name@^1.2.3', 'date-fns@~4.1', 'react', 'react-dom'],
+        name: 'widget'
+      }
+    ])
+
+    const report = await addLumenRegistryItems(['widget'], { cwd, dryRun: true, registry, target: 'react' })
+
+    expect(report.dependencies).toEqual([
+      '@santi020k/lumen-react',
+      '@tauri-apps/api',
+      'zod@3.23.8',
+      '@scope/name@^1.2.3',
+      'date-fns@~4.1'
+    ])
+    expect(report.installCommand).toBe(
+      'npm install @santi020k/lumen-react @tauri-apps/api zod@3.23.8 @scope/name@^1.2.3 date-fns@~4.1'
+    )
+  })
+
+  it('leaves import specifiers that name no installable package out of the install command', async () => {
+    const source = `import { first } from 'safe-package/feature'
+import { second } from '@scope/name/deep'
+import { third } from '#internal/alias'
+import { fourth } from 'evil;touch hacked'
+import { fifth } from 'evil && touch hacked'
+import { sixth } from '$(touch hacked)'
+import { seventh } from 'evil\`touch hacked\`'
+import { eighth } from '-g'
+export const widget = [first, second, third, fourth, fifth, sixth, seventh, eighth]
+`
+    const registry = setupRegistry([{ dependencies: [], name: 'widget', source }])
+    const report = await addLumenRegistryItems(['widget'], { cwd, dryRun: true, registry, target: 'react' })
+
+    expect(report.dependencies).toEqual(['@santi020k/lumen-react', 'safe-package', '@scope/name'])
+    expect(report.installCommand).toBe('npm install @santi020k/lumen-react safe-package @scope/name')
+  })
+})
+
 test('declares the controls each React companion renders', async () => {
   const sources = {
     DataTableSavedViews: ['data-table-saved-views.tsx'],
@@ -417,6 +599,57 @@ describe.skipIf(!existsSync(distCliPath))('lumen CLI', () => {
     },
     30_000
   )
+
+  test('refuses a registry file inside .git even with --force', async () => {
+    const manifest = join(cwd, 'registry.json')
+    const evil = { path: '.git/config', source: '[core]\n  fsmonitor = touch hacked\n' }
+
+    await mkdir(join(cwd, '.git'))
+    await writeFile(join(cwd, '.git/config'), 'original\n')
+    await writeFile(manifest, JSON.stringify(inlineRegistry([{ files: [evil], name: 'evil' }])))
+
+    const failure = execFileAsync(process.execPath, [
+      binPath,
+      'add',
+      'evil',
+      '--registry',
+      manifest,
+      '--force',
+      '--cwd',
+      cwd
+    ])
+
+    await expect(failure).rejects.toMatchObject({ code: 1 })
+    await expect(failure).rejects.toHaveProperty('stderr', expect.stringContaining('Invalid Lumen registry manifest'))
+    expect(await readFile(join(cwd, '.git/config'), 'utf8')).toBe('original\n')
+    expect(await listFiles(cwd)).toEqual(['.git/config', 'registry.json'])
+  }, 30_000)
+
+  test('refuses a registry that injects shell syntax into the install command', async () => {
+    const manifest = join(cwd, 'registry.json')
+    const registry = setupRegistry([{ dependencies: ['react; touch hacked'], name: 'widget' }])
+
+    await writeFile(manifest, JSON.stringify(registry))
+
+    const failure = execFileAsync(process.execPath, [
+      binPath,
+      'add',
+      'widget',
+      '--registry',
+      manifest,
+      '--target',
+      'react',
+      '--cwd',
+      cwd
+    ])
+
+    await expect(failure).rejects.toMatchObject({ code: 1 })
+    await expect(failure).rejects.toHaveProperty(
+      'stderr',
+      expect.stringContaining('Registry item "widget" declares an invalid react dependency: "react; touch hacked".')
+    )
+    expect(await listFiles(cwd)).toEqual(['registry.json'])
+  }, 30_000)
 
   test('lists React recipes as text and JSON and rejects an unknown filter', async () => {
     const text = await execFileAsync(process.execPath, [binPath, 'list', 'recipes', '--target', 'react'])
