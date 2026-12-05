@@ -32,6 +32,7 @@ import {
   type DataTableViewSelectionResult
 } from './data-table-selection-model.js'
 import { assertViewState, isRecord } from './data-table-state.js'
+import { DataTableViewTableContext, type DataTableViewTableDefaults } from './data-table-view-context.js'
 
 export type { DataTableViewRange } from './data-table-range-model.js'
 export type { DataTableViewSelection, DataTableViewSelectionResult } from './data-table-selection-model.js'
@@ -360,6 +361,9 @@ const useViewModel = <T extends { id: string }>({
   return { state, update, visibleRows, count, pages, pageIndex, visible, matching, changeQuery }
 }
 
+/** The Table or DataTable a view renders keeps its header in view; an explicit prop still wins. */
+const viewTableDefaults: DataTableViewTableDefaults = { emptyRow: false, stickyHeader: true }
+
 const OptionalTableLayout = ({
   columns,
   layout,
@@ -386,7 +390,14 @@ export const DataTableView = <T extends { id: string }>(props: DataTableViewProp
 
   return (
     // biome-ignore lint/a11y/useSemanticElements: a labelled group around the whole table view, not a form fieldset.
-    <section role="group" className="ui-data-table-view" data-density={state.density} aria-label={label}>
+    <section
+      role="group"
+      className="ui-data-table-view"
+      data-density={state.density}
+      // Compact density reaches every Table and DataTable inside the view through the shared tokens.
+      data-ui-density={state.density === 'compact' ? 'compact' : undefined}
+      aria-label={label}
+    >
       <div className="ui-data-table-view__toolbar">
         {searchable && (
           <Field controlId={`${id}-search`}>
@@ -480,23 +491,25 @@ export const DataTableView = <T extends { id: string }>(props: DataTableViewProp
         actions={props.selection?.actions}
       />
       <OptionalTableLayout columns={columns} layout={layout} options={props.layout} disabled={disabled} />
-      {children({
-        layout: props.layout ? layout : undefined,
-        selection,
-        rows: visibleRows,
-        isColumnVisible: visible,
-        visibleColumnCount: columns.filter(column => visible(column.key)).length,
-        filteredCount: count,
-        state,
-        toggleSort: (key, multiple = false) => {
-          if (disabled || !columns.some(column => column.key === key && column.sortable)) return
+      <DataTableViewTableContext value={viewTableDefaults}>
+        {children({
+          layout: props.layout ? layout : undefined,
+          selection,
+          rows: visibleRows,
+          isColumnVisible: visible,
+          visibleColumnCount: columns.filter(column => visible(column.key)).length,
+          filteredCount: count,
+          state,
+          toggleSort: (key, multiple = false) => {
+            if (disabled || !columns.some(column => column.key === key && column.sortable)) return
 
-          const active = state.sorting.find(sort => sort.id === key)
-          const sorting = multiple ? state.sorting.filter(sort => sort.id !== key) : []
+            const active = state.sorting.find(sort => sort.id === key)
+            const sorting = multiple ? state.sorting.filter(sort => sort.id !== key) : []
 
-          changeQuery({ sorting: [...sorting, { id: key, desc: active ? !active.desc : false }] })
-        }
-      })}
+            changeQuery({ sorting: [...sorting, { id: key, desc: active ? !active.desc : false }] })
+          }
+        })}
+      </DataTableViewTableContext>
       {count === 0 && <p role="status">{text.empty}</p>}
       <div className="ui-data-table-view__pagination">
         <Field controlId={`${id}-size`}>

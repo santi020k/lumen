@@ -264,3 +264,110 @@ test('multi-sort stays aligned after selection insertion and moves expanded reco
   expect(bodyRows(table)).toEqual(['a', 'detail:Detail A', 'b', 'c'])
   expect(events).toHaveLength(2)
 })
+
+const placeholderMarkup = (body: string) => `<div data-ui-datatable data-ui-datatable-selectable="true">
+  <table role="table">
+    <thead role="rowgroup"><tr role="row">
+      <th role="columnheader" class="ui-table__cell--title" data-sortable data-ui-datatable-sort-key="name">Name</th>
+      <th role="columnheader" class="ui-table__cell--secondary">Email</th>
+    </tr></thead>
+    <tbody role="rowgroup">${body}</tbody>
+  </table>
+</div>`
+
+const skeletonRow = `<tr class="ui-table__skeleton-row">
+  <td class="ui-table__cell--title"><span class="ui-skeleton ui-skeleton--text"></span></td>
+  <td class="ui-table__cell--secondary"><span class="ui-skeleton ui-skeleton--text"></span></td>
+</tr>`
+
+const mountPlaceholders = async (body: string) => {
+  document.body.innerHTML = placeholderMarkup(body)
+  const { initDataTables } = await import('./runtime/features/data-table.js')
+
+  initDataTables(document)
+  const table = document.querySelector('table')
+
+  if (!table) throw new Error('Missing placeholder table')
+
+  return table
+}
+
+test('the inserted select-all header and checkbox cells keep explicit table roles', async () => {
+  const table = await mountExpandable(true)
+  const header = table.querySelector('thead th.ui-data-table__selection')
+
+  expect(header?.getAttribute('role')).toBe('columnheader')
+  expect(header?.getAttribute('scope')).toBe('col')
+  expect(
+    [...table.querySelectorAll('[data-ui-datatable-row] > td.ui-data-table__selection')].map(cell =>
+      cell.getAttribute('role')
+    )
+  ).toEqual(['cell', 'cell'])
+  expect(table.querySelector<HTMLInputElement>('[data-ui-datatable-select-all]')?.disabled).toBe(false)
+})
+
+test('loading placeholder rows gain a placeholder selection cell but never a checkbox', async () => {
+  const table = await mountPlaceholders(skeletonRow.repeat(2))
+  const rows = [...table.querySelectorAll<HTMLTableRowElement>('tbody tr')]
+  const selectAll = table.querySelector<HTMLInputElement>('[data-ui-datatable-select-all]')
+
+  expect(rows).toHaveLength(2)
+  for (const row of rows) {
+    expect(row.cells).toHaveLength(3)
+    expect(row.cells[0]?.className).toBe('ui-data-table__selection')
+    expect(row.cells[0]?.hasAttribute('role')).toBe(false)
+    expect(row.cells[0]?.querySelector('.ui-skeleton.ui-skeleton--text')).not.toBeNull()
+    expect(row.hasAttribute('data-ui-datatable-row')).toBe(false)
+    expect(row.hasAttribute('data-state')).toBe(false)
+  }
+  expect(table.querySelectorAll('[data-ui-datatable-row-select]')).toHaveLength(0)
+  expect(selectAll?.disabled).toBe(true)
+  expect(selectAll?.checked).toBe(false)
+
+  control(table).click()
+  expect([...table.querySelectorAll<HTMLTableRowElement>('tbody tr')].map(row => rows.indexOf(row))).toEqual([0, 1])
+  expect(table.querySelectorAll('tbody tr.ui-table__skeleton-row')).toHaveLength(2)
+})
+
+test('the empty-state cell spans the inserted checkbox column and nothing becomes selectable', async () => {
+  const table = await mountPlaceholders(
+    '<tr role="row"><td role="cell" class="ui-table__empty" colspan="2">No records</td></tr>'
+  )
+  const cell = table.querySelector<HTMLTableCellElement>('td.ui-table__empty')
+
+  expect(cell?.colSpan).toBe(3)
+  expect(table.querySelectorAll('tbody td')).toHaveLength(1)
+  expect(table.querySelector<HTMLInputElement>('[data-ui-datatable-select-all]')?.disabled).toBe(true)
+
+  const { initDataTables } = await import('./runtime/features/data-table.js')
+
+  initDataTables(document)
+  expect(cell?.colSpan).toBe(3)
+})
+
+test('sorting and selection keep record slot classes and the folded secondary values', async () => {
+  const table = await mountPlaceholders(`
+    <tr role="row" data-ui-datatable-row data-value="b" data-ui-datatable-row-label="Beta">
+      <td role="cell" class="ui-table__cell--title" data-sort-value="Beta"><div class="ui-table__value">Beta</div><span class="ui-table__meta ui-table__narrow"><span>beta@example.com</span></span></td>
+      <td role="cell" class="ui-table__cell--secondary">beta@example.com</td>
+    </tr>
+    <tr role="row" data-ui-datatable-row data-value="a" data-ui-datatable-row-label="Alpha">
+      <td role="cell" class="ui-table__cell--title" data-sort-value="Alpha"><div class="ui-table__value">Alpha</div><span class="ui-table__meta ui-table__narrow"><span>alpha@example.com</span></span></td>
+      <td role="cell" class="ui-table__cell--secondary">alpha@example.com</td>
+    </tr>`)
+
+  table.querySelector<HTMLInputElement>('[data-value="b"] [data-ui-datatable-row-select]')?.click()
+  control(table).click()
+  expect(bodyRows(table)).toEqual(['a', 'b'])
+  expect(
+    [...table.querySelectorAll<HTMLTableRowElement>('tbody tr')].map(row => [...row.cells].map(cell => cell.className))
+  ).toEqual([
+    ['ui-data-table__selection', 'ui-table__cell--title', 'ui-table__cell--secondary'],
+    ['ui-data-table__selection', 'ui-table__cell--title', 'ui-table__cell--secondary']
+  ])
+  expect(
+    [...table.querySelectorAll('tbody .ui-table__cell--title .ui-table__meta')].map(meta => meta.textContent)
+  ).toEqual(['alpha@example.com', 'beta@example.com'])
+  expect(table.querySelector('thead th.ui-table__cell--title')?.getAttribute('aria-sort')).toBe('ascending')
+  expect(table.querySelector('[data-value="b"]')?.getAttribute('data-state')).toBe('selected')
+})

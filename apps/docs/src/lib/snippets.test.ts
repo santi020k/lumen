@@ -62,6 +62,19 @@ describe('framework snippets', () => {
     expect(react).not.toContain('@santi020k/lumen-astro')
   })
 
+  it('translates table cell spans to numeric React props', () => {
+    const react =
+      buildSnippets(
+        'Table',
+        '<Table><table><tr><th colspan="3">Total</th><td rowspan="2">1</td></tr></table></Table>'
+      )[1]?.code ?? ''
+
+    expect(react).toContain('colSpan={3}')
+    expect(react).toContain('rowSpan={2}')
+    expect(react).not.toContain('colspan=')
+    expect(react).not.toContain('rowspan=')
+  })
+
   it('translates catalog components to registered custom element tags', () => {
     const elements = buildSnippets('Field', example)[2]?.code
 

@@ -218,20 +218,20 @@ const accountColumns: DataTableColumn[] = [
   {
     key: 'name',
     label: 'Account',
+    record: 'title',
     render: (cell, row) => (
-      <span className="lumen-template__record">
-        <strong>{text(cell)}</strong>
-        <small>
+      <>
+        {text(cell)}
+        <span className="ui-table__meta">
           {text(row.id)} · {text(row.plan)}
-        </small>
-      </span>
-    ),
-    wide: true
+        </span>
+      </>
+    )
   },
   { key: 'owner', label: 'Owner', render: cell => <Person name={text(cell)} /> },
   { key: 'health', label: 'Health', render: cell => <Badge variant={healthVariant(text(cell))}>{text(cell)}</Badge> },
-  { key: 'annualValue', label: 'Annual value' },
-  { key: 'actions', label: 'Actions', render: (_cell, row) => <RowActions name={text(row.name)} /> }
+  { key: 'annualValue', label: 'Annual value', numeric: true, record: 'trailing' },
+  { key: 'actions', label: 'Actions', record: 'actions', render: (_cell, row) => <RowActions name={text(row.name)} /> }
 ]
 
 export const AnalyticsDashboardTemplate = () => (
@@ -339,7 +339,6 @@ export const AnalyticsDashboardTemplate = () => (
         />
         <DataTable
           aria-label="Accounts to watch"
-          className="lumen-template__numeric-column"
           columns={accountColumns}
           getRowLabel={row => text(row.name)}
           layout="records"

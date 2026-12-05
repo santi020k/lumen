@@ -63,6 +63,44 @@
 
 ### Minor Changes
 
+- Tables stack by their own width. `layout="records"` turns rows into cards when the table itself is
+  narrower than 48rem (a container query, previously a 48rem viewport query), so a table in a
+  sidebar or a split view stacks too. A card's first line holds the title, a trailing value and row
+  actions; `ui-table__cell--meta` adds a muted line under it; other cells keep their labels, and
+  `ui-table__cell--wide` takes a full line. The new `layout="condensed"` keeps the grid and hides
+  `ui-table__cell--secondary` columns below 48rem. `ui-table__narrow` content shows only while a
+  records or condensed table is narrow, and `ui-table__meta` is a muted second line inside a cell.
+  `ui-table-wrap` and `ui-data-table` now set `container-type: inline-size` in those layouts, so a
+  table placed in a shrink-to-fit parent needs a definite width.
+
+- Table polish: column headers sit on a subtle tint at weight 600, `tfoot` totals read in ink under a
+  full divider, a focusable table region shows the focus ring, a plain `th[aria-sort]` shows its
+  direction, and `data-numeric="true"` end-aligns any table's header and cells with tabular figures.
+  `ui-table-wrap--sticky-header` keeps the header visible inside a frame capped at
+  `--ui-table-max-height` (32rem); phone-sized screens scroll the page instead. `ui-table__row-link` in
+  the title cell makes the whole row clickable while the row's other controls stay usable.
+  `ui-table__empty` and `ui-table__skeleton-row` style empty and loading rows, and rows dim under
+  `aria-busy="true"`. Avatars in a table default to 2rem.
+
+- Add `ui-avatar--sm` (2rem) and `ui-avatar--lg` (3rem); `--ui-avatar-size` sets any diameter and
+  initials scale with it. Add the `ui-badge--info` tone; a status dot in a badge takes the badge's
+  tone. Add `ui-progress--with-value` with `ui-progress__track` and `ui-progress__value` for a
+  progress bar with its value beside it.
+
+- Add `LumenDataTableColumn.record` (`'title' | 'meta' | 'trailing' | 'actions' | 'wide'`) and
+  `secondary`, validated by `parseLumenDataTableColumns`, plus `resolveLumenTableRecordSlots`,
+  `getLumenTableCellClasses`, `getLumenTableHeaderClasses` and `lumenDataTableDefaults` so every
+  adapter places columns the same way. Without an explicit title, the first non-secondary column
+  without a slot is the title, and a title cell never hides as secondary. `getLumenDataTableRecordRows` now skips loading and empty-state rows
+  (`isLumenDataTablePlaceholderRow`), so sorting, expansion and selection ignore them.
+
+- The scroll cue styles (`ui-scroll-cue`, `ui-table-scroll`) moved from the Astro runtime stylesheet
+  into the Table and Code component styles, so every adapter's Table can show the cue. The frame now
+  matches the table's radius and border.
+
+- The Studio and Voltage themes' tabular figures and 13px table text now reach `Table` as well as
+  `DataTable`; they targeted a class the Table wrapper never had.
+
 - Add `bindLumenRecordTable(root)`, which applies table roles and column labels to a
   `layout="records"` table wrapper, keeps them current with a MutationObserver, and returns a cleanup
   that removes only what it wrote.

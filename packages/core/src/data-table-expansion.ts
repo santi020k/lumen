@@ -24,9 +24,13 @@ export interface LumenDataTableExpansionController {
 const isDetailRow = (element: Element | null): element is HTMLTableRowElement =>
   element?.tagName === 'TR' && element.hasAttribute('data-ui-datatable-detail')
 
-/** Body record rows, excluding the detail rows that belong to them. */
+/** Loading skeleton rows and the empty-state row hold no record. */
+export const isLumenDataTablePlaceholderRow = (row: HTMLTableRowElement): boolean =>
+  row.classList.contains('ui-table__skeleton-row') || row.querySelector(':scope > .ui-table__empty') !== null
+
+/** Body record rows, excluding the detail rows that belong to them and placeholder rows. */
 export const getLumenDataTableRecordRows = (table: HTMLTableElement): HTMLTableRowElement[] =>
-  [...(table.tBodies[0]?.rows ?? [])].filter(row => !isDetailRow(row))
+  [...(table.tBodies[0]?.rows ?? [])].filter(row => !isDetailRow(row) && !isLumenDataTablePlaceholderRow(row))
 
 /** The record's row value: a nonempty `data-value`, then `id`, then its record position. */
 export const getLumenDataTableRowValue = (row: HTMLTableRowElement, index: number): string =>

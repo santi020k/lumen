@@ -7,6 +7,8 @@ use std::cmp::Ordering;
 
 use dioxus::prelude::*;
 
+use crate::data::table::{TableRecordSlot, resolve_table_record_slots};
+
 /// One cell value: the visible text and an optional sort value.
 ///
 /// Mirrors lumen-react's `DataTableCell`: plain values display as text, and a cell can carry a
@@ -184,8 +186,15 @@ pub struct DataTableColumn {
     pub sortable: bool,
     /// Numeric presentation independent of sorting; `None` follows numeric sort type.
     pub numeric: Option<bool>,
-    /// Gives the column extra room.
+    /// Gives the column extra room: an alias of `record: Some(TableRecordSlot::Wide)`, which
+    /// `record` overrides.
     pub wide: bool,
+    /// The column's place in a stacked record card. Without any `Title` column, the first column
+    /// without a slot becomes the title.
+    pub record: Option<TableRecordSlot>,
+    /// Hides the column while a `Records` or `Condensed` table is narrow; the title cell repeats
+    /// its value.
+    pub secondary: bool,
     /// Rich cell content; sorting still uses the cell value.
     pub render: Option<Callback<(DataTableCell, DataTableRow), Element>>,
 }
@@ -201,6 +210,8 @@ impl DataTableColumn {
             sortable: false,
             numeric: None,
             wide: false,
+            record: None,
+            secondary: false,
             render: None,
         }
     }
@@ -233,11 +244,32 @@ impl DataTableColumn {
         self
     }
 
-    /// Gives the column extra room.
+    /// Gives the column extra room, like `record(TableRecordSlot::Wide)`.
     #[must_use]
     pub fn wide(mut self) -> Self {
         self.wide = true;
         self
+    }
+
+    /// Places the column's cells in a stacked record card: the title line, its trailing end, row
+    /// actions, a muted meta line, or a full-width line.
+    #[must_use]
+    pub fn record(mut self, slot: TableRecordSlot) -> Self {
+        self.record = Some(slot);
+        self
+    }
+
+    /// Hides the column while the table is narrow and repeats its value under the title.
+    #[must_use]
+    pub fn secondary(mut self) -> Self {
+        self.secondary = true;
+        self
+    }
+
+    /// The column's own record slot: `record`, else `Wide` for a wide column.
+    pub fn record_slot(&self) -> Option<TableRecordSlot> {
+        self.record
+            .or_else(|| self.wide.then_some(TableRecordSlot::Wide))
     }
 
     /// Renders rich cell content.
@@ -312,6 +344,17 @@ impl DataTableSort {
     }
 }
 
+/// Each column's record slot after the default-title rule of
+/// [`resolve_table_record_slots`](crate::resolve_table_record_slots).
+pub fn data_table_record_slots(columns: &[DataTableColumn]) -> Vec<Option<TableRecordSlot>> {
+    let slots: Vec<(Option<TableRecordSlot>, bool)> = columns
+        .iter()
+        .map(|column| (column.record_slot(), column.secondary))
+        .collect();
+
+    resolve_table_record_slots(&slots)
+}
+
 /// Valid columns: non-empty, unique keys. Anything else yields no columns, like lumen-react.
 pub fn valid_data_table_columns(columns: &[DataTableColumn]) -> &[DataTableColumn] {
     let mut keys: Vec<&str> = Vec::with_capacity(columns.len());
@@ -350,9 +393,10 @@ pub fn valid_data_table_sorting(sorting: &[DataTableSort]) -> Vec<DataTableSort>
     criteria
 }
 
-/// Header activation replaces the criteria with one column (reversing it when it is already
-/// primary). Additive activation appends an ascending criterion or reverses an existing one
-/// without changing its priority.
+/// Header activation with multi-sort: a plain activation replaces the criteria with one column
+/// (reversing it when it is already primary). Additive activation appends an ascending criterion
+/// or reverses an existing one without changing its priority. Without multi-sort, use
+/// [`cycle_data_table_sorting`].
 pub fn next_data_table_sorting(
     current: &[DataTableSort],
     key: &str,
@@ -386,6 +430,19 @@ pub fn next_data_table_sorting(
         let mut next = current.to_vec();
         next.push(DataTableSort::ascending(key));
         next
+    }
+}
+
+/// Header activation without multi-sort, like Lumen's web runtime: the primary column cycles
+/// ascending, descending, then unsorted (the original order); any other column starts ascending
+/// and replaces the criteria.
+pub fn cycle_data_table_sorting(current: &[DataTableSort], key: &str) -> Vec<DataTableSort> {
+    match current.first() {
+        Some(primary) if primary.key == key => match primary.direction {
+            DataTableSortDirection::Ascending => vec![DataTableSort::descending(key)],
+            DataTableSortDirection::Descending => Vec::new(),
+        },
+        _ => vec![DataTableSort::ascending(key)],
     }
 }
 
@@ -1020,6 +1077,68 @@ mod tests {
                 DataTableSort::descending("name"),
                 DataTableSort::ascending("seats")
             ]
+        );
+    }
+
+    #[test]
+    fn single_sort_headers_cycle_ascending_descending_and_unsorted() {
+        let ascending = cycle_data_table_sorting(&[], "name");
+        assert_eq!(ascending, [DataTableSort::ascending("name")]);
+
+        let descending = cycle_data_table_sorting(&ascending, "name");
+        assert_eq!(descending, [DataTableSort::descending("name")]);
+
+        // The third activation restores the original order.
+        assert!(cycle_data_table_sorting(&descending, "name").is_empty());
+        assert_eq!(
+            cycle_data_table_sorting(&descending, "seats"),
+            [DataTableSort::ascending("seats")]
+        );
+
+        // Only the primary criterion cycles; a secondary one from controlled sorting starts over.
+        let both = [
+            DataTableSort::descending("name"),
+            DataTableSort::descending("seats"),
+        ];
+        assert_eq!(
+            cycle_data_table_sorting(&both, "seats"),
+            [DataTableSort::ascending("seats")]
+        );
+        assert!(cycle_data_table_sorting(&both, "name").is_empty());
+    }
+
+    #[test]
+    fn record_slots_alias_wide_and_default_the_title() {
+        let columns = vec![
+            DataTableColumn::new("name", "Name").wide(),
+            DataTableColumn::new("email", "Email").secondary(),
+            DataTableColumn::new("status", "Status").record(TableRecordSlot::Trailing),
+            DataTableColumn::new("notes", "Notes")
+                .wide()
+                .record(TableRecordSlot::Meta),
+        ];
+
+        assert_eq!(columns[0].record_slot(), Some(TableRecordSlot::Wide));
+        assert_eq!(columns[3].record_slot(), Some(TableRecordSlot::Meta));
+        assert!(columns[1].secondary);
+        // The only column without a slot is secondary, so no column becomes the default title.
+        assert_eq!(
+            data_table_record_slots(&columns),
+            [
+                Some(TableRecordSlot::Wide),
+                None,
+                Some(TableRecordSlot::Trailing),
+                Some(TableRecordSlot::Meta),
+            ]
+        );
+
+        let titled = vec![
+            DataTableColumn::new("name", "Name"),
+            DataTableColumn::new("team", "Team").record(TableRecordSlot::Title),
+        ];
+        assert_eq!(
+            data_table_record_slots(&titled),
+            [None, Some(TableRecordSlot::Title)]
         );
     }
 

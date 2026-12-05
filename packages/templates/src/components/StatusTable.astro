@@ -8,11 +8,15 @@ interface Props {
   columns: TemplateStatusColumns
   id?: string
   rows: readonly TemplateStatusRow[]
-  /** Right-align the value column with tabular figures for money, counts, and percentages. */
+  /**
+   * `end` treats the value column as a figure: end-aligned tabular numbers that sit on the
+   * record's title line when the table stacks. `start` keeps it as a labeled text column.
+   */
   valueAlign?: 'end' | 'start'
 }
 
 const { caption, columns, id, rows, valueAlign = 'end' } = Astro.props
+const numericValue = valueAlign === 'end'
 
 const statusVariant = (status: TemplateRowStatus) => {
   if (status === 'Active' || status === 'Completed' || status === 'Healthy') return 'success'
@@ -34,19 +38,19 @@ const initialsFor = (name: string): string =>
     <caption class="ui-sr-only">{caption}</caption>
     <thead>
       <tr>
-        <th scope="col">{columns.primary}</th>
+        <th class="ui-table__cell--title" scope="col">{columns.primary}</th>
         <th scope="col">{columns.owner}</th>
         <th scope="col">{columns.status}</th>
-        <th class:list={[valueAlign === 'end' && 'template-table__numeric']} scope="col">{columns.value}</th>
+        <th data-numeric={numericValue ? 'true' : undefined} scope="col">{columns.value}</th>
         <th scope="col"><span class="ui-sr-only">Actions</span></th>
       </tr>
     </thead>
     <tbody>
       {rows.map(row => (
         <tr>
-          <th class="ui-table__cell--wide" scope="row">
-            <span class="template-table__primary">{row.label}</span>
-            <small>{row.id} · {row.detail}</small>
+          <th class="ui-table__cell--title" scope="row">
+            {row.label}
+            <span class="ui-table__meta">{row.id} · {row.detail}</span>
           </th>
           <td>
             <span class="ui-table__label" aria-hidden="true">{columns.owner}</span>
@@ -59,10 +63,14 @@ const initialsFor = (name: string): string =>
             <span class="ui-table__label" aria-hidden="true">{columns.status}</span>
             <Badge variant={statusVariant(row.status)}>{row.status}</Badge>
           </td>
-          <td class:list={[valueAlign === 'end' && 'template-table__numeric']}>
-            <span class="ui-table__label" aria-hidden="true">{columns.value}</span>
-            {row.value}
-          </td>
+          {numericValue ?
+            <td class="ui-table__cell--trailing" data-numeric="true">{row.value}</td> :
+            (
+              <td>
+                <span class="ui-table__label" aria-hidden="true">{columns.value}</span>
+                {row.value}
+              </td>
+            )}
           <td class="ui-table__cell--actions">
             <Button aria-label={`Open actions for ${row.label}`} size="icon" variant="ghost">
               <Icon name="ellipsis" />

@@ -173,6 +173,8 @@ pub enum BadgeVariant {
     Warning,
     /// Error or destructive status.
     Destructive,
+    /// Neutral information in a soft brand tone.
+    Info,
 }
 
 impl BadgeVariant {
@@ -185,6 +187,7 @@ impl BadgeVariant {
             Self::Success => "success",
             Self::Warning => "warning",
             Self::Destructive => "destructive",
+            Self::Info => "info",
         }
     }
 }
@@ -195,6 +198,9 @@ pub struct BadgeProps {
     /// Tone.
     #[props(default)]
     pub variant: BadgeVariant,
+    /// Leads the label with a decorative status dot in the badge's tone.
+    #[props(default)]
+    pub dot: bool,
     /// Extra classes appended after the Lumen classes.
     #[props(into)]
     pub class: Option<String>,
@@ -220,6 +226,9 @@ pub fn Badge(props: BadgeProps) -> Element {
             class,
             "data-variant": props.variant.as_str(),
             ..props.attributes,
+            if props.dot {
+                span { aria_hidden: "true", class: "ui-status-dot" }
+            }
             {props.children}
         }
     }

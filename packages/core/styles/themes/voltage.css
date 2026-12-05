@@ -203,7 +203,7 @@
       letter-spacing: -0.04em;
     }
 
-    :where(.ui-table, .ui-data-table) :is(td, th) {
+    :where(.ui-table-wrap, .ui-data-table) :is(td, th) {
       font-variant-numeric: tabular-nums;
     }
 

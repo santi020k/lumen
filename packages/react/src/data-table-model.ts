@@ -30,28 +30,33 @@ export const validDataTableSorting = (value: unknown): DataTableSort[] => {
 }
 
 /**
- * Header activation replaces the criteria with one column. Additive activation appends a new
+ * Header activation, matching the core DataTable controller. Plain activation replaces the criteria
+ * with one column: without `multiSort` that column cycles ascending, descending, then unsorted; with
+ * `multiSort` it toggles between ascending and descending. Additive activation appends a new
  * ascending criterion or reverses an existing one without changing its priority.
  */
 export const nextDataTableSorting = (
   current: readonly DataTableSort[],
   key: string,
-  additive: boolean
+  additive: boolean,
+  multiSort = false
 ): DataTableSort[] => {
   const reverse = (sort: DataTableSort): DataTableSort => ({
     key: sort.key,
     direction: sort.direction === 'ascending' ? 'descending' : 'ascending'
   })
 
-  if (!additive) {
-    const primary = current[0]
-
-    return [primary?.key === key ? reverse(primary) : { key, direction: 'ascending' }]
+  if (additive) {
+    return current.some(sort => sort.key === key)
+      ? current.map(sort => (sort.key === key ? reverse(sort) : sort))
+      : [...current, { key, direction: 'ascending' }]
   }
 
-  return current.some(sort => sort.key === key)
-    ? current.map(sort => (sort.key === key ? reverse(sort) : sort))
-    : [...current, { key, direction: 'ascending' }]
+  const primary = current[0]
+
+  if (primary?.key !== key) return [{ key, direction: 'ascending' }]
+
+  return !multiSort && primary.direction === 'descending' ? [] : [reverse(primary)]
 }
 
 export const sameDataTableSort = (left: DataTableSort | undefined, right: DataTableSort | undefined): boolean =>

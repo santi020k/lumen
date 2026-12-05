@@ -42,7 +42,7 @@ focus treatment does not replace public Link or ButtonLink geometry.
 | NavigationMenu    | `--ui-navigation-menu-gap`, `--ui-navigation-menu-item-padding`                                                                              |
 | Sidebar           | `--ui-sidebar-gap`, `--ui-sidebar-padding`, `--ui-sidebar-width`                                                                             |
 | Stat              | `--ui-stat-gap`, `--ui-stat-padding`                                                                                                         |
-| Table             | `--ui-table-cell-padding`                                                                                                                    |
+| Table             | `--ui-table-cell-padding`, `--ui-table-max-height`                                                                                           |
 | ThemeToggle       | `--ui-theme-toggle-size`, `--ui-theme-toggle-icon-size`, `--ui-theme-toggle-glow-color`                                                      |
 
 `CopyButton` exposes stable `copy-idle`, `copy-copied`, and `copy-error` parts

@@ -255,6 +255,7 @@ export {
   getLumenDataTableDetailRow,
   getLumenDataTableRecordRows,
   getLumenDataTableRowValue,
+  isLumenDataTablePlaceholderRow,
   type LumenDataTableExpansionChangeDetail,
   type LumenDataTableExpansionController,
   lumenDataTableDetailSelector,
@@ -889,13 +890,19 @@ export {
   formatLumenDataTableCell,
   getLumenDataTableCellSortValue,
   getLumenDataTableColumnTitle,
+  getLumenTableCellClasses,
+  getLumenTableHeaderClasses,
   type LumenDataTableCell,
   type LumenDataTableColumn,
   type LumenDataTableRow,
+  type LumenTableRecordSlot,
+  lumenDataTableDefaults,
+  lumenTableRecordSlots,
   parseLumenDataTableColumns,
   parseLumenDataTableRows,
   resolveLumenDataTableRecordValue,
-  resolveLumenTableNumeric
+  resolveLumenTableNumeric,
+  resolveLumenTableRecordSlots
 } from './table.js'
 export {
   type LumenTabsChangeDetail,

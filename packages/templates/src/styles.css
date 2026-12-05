@@ -727,35 +727,31 @@
   padding-inline-end: 0;
 }
 
-.template-table .template-table__numeric {
-  font-variant-numeric: tabular-nums;
-  text-align: end;
-}
-
-.template-table th small {
-  display: block;
-  margin-top: 0.15rem;
-  color: hsl(var(--ink-muted));
-  font-size: 0.8125rem;
-  font-weight: 400;
-}
-
-.template-table__primary {
-  display: block;
-  color: hsl(var(--ink));
-  font-weight: 500;
-}
-
+/* Lumen sizes the avatar inside a table; the owner cell only pairs it with the name. */
 .template-table__owner {
   display: inline-flex;
   gap: 0.55rem;
   align-items: center;
 }
 
-.template-table__owner .ui-avatar {
-  width: 1.75rem;
-  height: 1.75rem;
-  font-size: 0.65rem;
+/* Below 48rem of table width the records layout stacks each row into a card. Rows carry the
+   card's inset, so cells add none of their own, and values wrap instead of overflowing the card. */
+@container ui-table (width < 48rem) {
+  .ui-card > .template-table.ui-table-wrap--records tbody tr {
+    padding-inline: var(--ui-card-padding);
+  }
+
+  .template-table.ui-table-wrap--records tbody :is(th, td) {
+    white-space: normal;
+  }
+
+  .ui-card > .template-table.ui-table-wrap--records tbody :is(th, td) {
+    padding-inline: 0;
+  }
+
+  .template-section--open > .template-table.ui-table-wrap--records tbody tr {
+    padding-inline: 0;
+  }
 }
 
 /* Analytics */
@@ -1201,23 +1197,6 @@
   .template-focus__stat {
     padding-block-start: var(--ui-space-xl);
     border-block-start: 1px solid hsl(var(--line));
-  }
-
-  .template-table.ui-table-wrap--records .template-table__numeric {
-    text-align: start;
-  }
-
-  .ui-card > .template-table.ui-table-wrap--records tbody tr {
-    padding-inline: var(--ui-card-padding);
-  }
-
-  /* Record rows carry the inset on phones, so cells add none of their own. */
-  .ui-card > .template-table.ui-table-wrap--records tbody :is(th, td) {
-    padding-inline: 0;
-  }
-
-  .template-section--open > .template-table.ui-table-wrap--records tbody tr {
-    padding-inline: 0;
   }
 }
 

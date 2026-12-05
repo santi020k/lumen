@@ -4,11 +4,13 @@ import { DataTable } from '@santi020k/lumen-astro'
 const columns: {
   header: string
   key: string
+  record?: 'actions' | 'meta' | 'title' | 'trailing' | 'wide'
+  secondary?: boolean
   sort?: 'number' | 'string'
   sortable?: boolean
 }[] = [
-  { header: 'Package', key: 'package', sortable: true },
-  { header: 'Target', key: 'target' },
+  { header: 'Package', key: 'package', record: 'title', sortable: true },
+  { header: 'Target', key: 'target', secondary: true },
   { header: 'Downloads', key: 'downloads', sort: 'number', sortable: true }
 ]
 
@@ -49,6 +51,7 @@ const rows = [
     detailsLabel="Package notes"
     expandLabel="Show notes"
     collapseLabel="Hide notes"
+    layout="condensed"
     name="packages"
     rows={rows}
     selectable

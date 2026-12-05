@@ -57,6 +57,8 @@ At phone width, look for these and fix them before handoff:
 - Words, email addresses, numbers, or percentages broken across lines, and labels squeezed into a
   column narrower than their content.
 - Table rows that separate a record's actions from the record or turn them into a labelled row.
+  Records and condensed tables respond to their own width (under 48rem), so also check a table in a
+  narrow column on a desktop viewport.
 - Initials, icons, and badges off center inside their frame.
 - Controls on a new page or app that are taller or shorter than the same controls on existing pages,
   and colors, variants, or spacing that no existing page uses for the same meaning.

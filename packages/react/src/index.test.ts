@@ -460,10 +460,12 @@ describe('@santi020k/lumen-react', () => {
       className: 'custom-alert',
       glass: true
     }) as ReactElement<AlertProps>
-    const table = Table({
-      className: 'custom-table',
-      glass: true
-    }) as ReactElement<TableProps>
+    const table = withHookDispatcher(() =>
+      Table({
+        className: 'custom-table',
+        glass: true
+      })
+    ) as ReactElement<TableProps>
 
     expect(alert.props.className).toBe('ui-alert ui-alert--glass custom-alert')
     expect(table.props.className).toBe('ui-table-wrap ui-table-wrap--glass custom-table')
@@ -1046,9 +1048,15 @@ describe('@santi020k/lumen-react', () => {
       })
     ) as ReactElement
     const tableProps = table.props as Record<string, unknown> & {
-      children: ReactElement<Record<string, unknown>>
+      children: (ReactElement<Record<string, unknown>> | false)[]
     }
-    const renderedTable = tableProps.children
+    // The first child is the loading status, which renders only while `loading` is set.
+    const [loadingStatus, renderedTable] = tableProps.children
+
+    if (!renderedTable) throw new Error('Expected DataTable to render its table.')
+
+    expect(loadingStatus).toBe(false)
+    expect(tableProps['aria-busy']).toBeUndefined()
     const tableChildren = renderedTable.props.children as ReactElement<Record<string, unknown>>[]
     const [thead, tbody] = tableChildren
 

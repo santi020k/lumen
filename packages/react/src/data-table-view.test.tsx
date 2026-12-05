@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client'
 
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
+import { DataTable } from './data-table.js'
 import {
   DataTableView,
   type DataTableViewColumn,
@@ -120,6 +121,28 @@ test('paginates immutable records, changes page size and resets filters to the f
   expect(ids()).toEqual(['1', '3', '5', '7', '9', '11', '13', '15', '17', '19'])
   expect(container.textContent).toContain('Page 1 of 2 · 15 records')
   expect(rows[0]?.id).toBe('0')
+})
+
+test('a DataTable inside the view leaves empty results to the view status and sticks its header', async () => {
+  await run(() => {
+    root.render(
+      <DataTableView rows={rows} columns={columns} getRowId={row => row.id} label="Loans">
+        {view => (
+          <DataTable
+            columns={[{ key: 'name', header: 'Client' }]}
+            rows={view.rows.map(row => ({ id: row.id, name: row.name }))}
+          />
+        )}
+      </DataTableView>
+    )
+  })
+  expect(get('.ui-data-table').classList.contains('ui-table-wrap--sticky-header')).toBe(true)
+  await changeSearch('missing')
+  expect(container.querySelector('.ui-table__empty')).toBeNull()
+  const emptyStatuses = [...container.querySelectorAll('[role="status"]')].filter(status =>
+    status.textContent?.includes('No matching records')
+  )
+  expect(emptyStatuses).toHaveLength(1)
 })
 
 test('searches underlying values and presents a usable empty result', async () => {

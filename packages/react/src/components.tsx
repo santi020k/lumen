@@ -77,6 +77,7 @@ import {
   type LumenStatTone,
   type LumenTabsChangeDetail,
   lumenCodeTokenClassNames,
+  lumenDataTableDefaults,
   lumenIllustrations,
   normalizeLumenAnimatedNumberVariant,
   normalizeLumenButtonLinkVariant,
@@ -92,7 +93,7 @@ import {
   splitLumenOdometer,
   tokenizeLumenCode
 } from '@santi020k/lumen-core'
-import { ChevronLeft, ChevronRight, Moon, Star, Sun } from '@santi020k/lumen-core/icon-data'
+import { ChevronLeft, ChevronRight, Moon, MoveHorizontal, Star, Sun } from '@santi020k/lumen-core/icon-data'
 import {
   createLumenRevealController,
   type LumenRevealAnimation,
@@ -157,6 +158,7 @@ import {
   type ReactChartDatumAction,
   readReactChartDatumActivation
 } from './chart-recipes.js'
+import { DataTableViewTableContext } from './data-table-view-context.js'
 import { Button, type ButtonChildProps, type ButtonProps, type LumenGlassProp } from './editorial-controls.js'
 import { useFloatingPanel } from './floating-panel.js'
 import { Checkbox, Field, FieldError } from './form-primitives.js'
@@ -185,7 +187,7 @@ import {
   useTabs,
   useTooltip
 } from './hooks.js'
-import { renderIconSvg } from './icon-svg.js'
+import { renderCatalogIconSvg, renderIconSvg } from './icon-svg.js'
 import { IconView } from './icon-view.js'
 import { resolveReactPhoneInputCountry, resolveReactPhoneInputValue } from './phone-recipes.js'
 import {
@@ -552,6 +554,8 @@ export interface AvatarProps extends ComponentPropsWithRef<'span'> {
   alt?: string
   /** Text shown when there is no image, usually initials. */
   fallback?: ReactNode
+  /** `md` is the default size; avatars inside tables shrink automatically when no size is set. */
+  size?: 'lg' | 'md' | 'sm'
   src?: string
 }
 
@@ -562,8 +566,13 @@ const hasAvatarFallback = (fallback: ReactNode): boolean =>
  * Without a fallback, text children such as initials render as the avatar's only, centered content.
  * Without `src`, a non-empty `alt` names the avatar as an image, as it does in Astro.
  */
-export const Avatar = ({ alt = '', children, className, fallback, src, ...props }: AvatarProps) => {
-  const classes = composeClassName('ui-avatar', className)
+export const Avatar = ({ alt = '', children, className, fallback, size = 'md', src, ...props }: AvatarProps) => {
+  const classes = composeClassName(
+    'ui-avatar',
+    size === 'sm' && 'ui-avatar--sm',
+    size === 'lg' && 'ui-avatar--lg',
+    className
+  )
   const fallbackContent = hasAvatarFallback(fallback) && <span>{fallback}</span>
 
   if (!src && alt)
@@ -6205,38 +6214,153 @@ const bindRecordTableRef = (node: HTMLDivElement | null) => (node ? bindLumenRec
 
 export interface TableProps extends ComponentPropsWithoutRef<'div'> {
   stickyFirstColumn?: boolean
+  /**
+   * Keeps the header row visible while rows scroll inside the table; cap the height with
+   * `--ui-table-max-height`. Tables inside a DataTableView default to `true`.
+   */
+  stickyHeader?: boolean
   glass?: LumenGlassProp
   /**
-   * `"records"` stacks each row into a labelled card below 48rem. Table restores the table, row
-   * group, row, header and cell roles the stacked display drops, and labels each body cell with its
-   * column header's text after it mounts. Roles, `data-label` attributes and `.ui-table__label`
-   * children you write yourself are kept. Add `ui-table__cell--wide` to a cell that spans the record
-   * and `ui-table__cell--actions` to the cell that holds row actions.
+   * While the table is narrower than 48rem, `records` stacks rows into labelled cards and
+   * `condensed` hides secondary columns. A records Table restores the table, row group, row, header
+   * and cell roles the stacked display drops, and labels each body cell with its column header's
+   * text after it mounts. Roles, `data-label` attributes and `.ui-table__label` children you write
+   * yourself are kept. Add `ui-table__cell--wide` to a cell that spans the record and
+   * `ui-table__cell--actions` to the cell that holds row actions.
    * @default "scroll"
    */
-  layout?: 'records' | 'scroll'
+  layout?: 'condensed' | 'records' | 'scroll'
+  /**
+   * With the `scroll` and `condensed` layouts, shows a hint while the table overflows horizontally
+   * and makes the wrapper a focusable, named region. A string replaces the default label.
+   */
+  scrollCue?: boolean | string
 }
+
+const hasHorizontalOverflow = (viewport: HTMLElement): boolean => {
+  const width = viewport.clientWidth
+
+  return width > 0 && viewport.scrollWidth > width + 1
+}
+
+/** Shows the cue only while the viewport overflows, measured like the Astro scroll-cue controller. */
+const useScrollCueVisibility = () => {
+  const viewportRef = useRef<HTMLDivElement>(null)
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    const viewport = viewportRef.current
+    const view = viewport?.ownerDocument.defaultView
+
+    if (!viewport || !view) return
+
+    let frame: number | undefined
+
+    const measure = () => {
+      frame = undefined
+
+      setVisible(viewport.isConnected && hasHorizontalOverflow(viewport))
+    }
+
+    const schedule = () => {
+      frame ??= view.requestAnimationFrame(measure)
+    }
+
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : undefined
+    const content = viewport.querySelector('table')
+
+    observer?.observe(viewport)
+
+    if (content) observer?.observe(content)
+
+    schedule()
+
+    return () => {
+      observer?.disconnect()
+
+      if (frame !== undefined) view.cancelAnimationFrame(frame)
+    }
+  }, [])
+
+  return { viewportRef, visible }
+}
+
+interface TableScrollFrameProps extends ComponentPropsWithoutRef<'div'> {
+  cueLabel: string
+}
+
+/** The scrolling viewport is a named region that takes keyboard focus, in the Astro attribute order. */
+const tableViewportProps = (label: string | undefined, labelledBy: string | undefined) => ({
+  'aria-label': label ?? (labelledBy ? undefined : 'Table'),
+  'aria-labelledby': labelledBy,
+  'data-scroll-cue-viewport': '',
+  role: 'region',
+  tabIndex: 0
+})
+
+/** The Astro Table scroll-cue markup: the cue sits before a keyboard-scrollable, named region. */
+const TableScrollFrame = ({
+  'aria-describedby': ariaDescribedBy,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
+  cueLabel,
+  ...props
+}: TableScrollFrameProps) => {
+  const messageId = useId()
+  const { viewportRef, visible } = useScrollCueVisibility()
+
+  return (
+    <div className="ui-table-scroll" data-ui-scroll-cue="">
+      <div className="ui-scroll-cue" data-scroll-cue-message="" data-slot="scroll-cue" hidden={!visible} id={messageId}>
+        {renderCatalogIconSvg(MoveHorizontal)}
+        <span>{cueLabel}</span>
+      </div>
+      <div
+        aria-describedby={[ariaDescribedBy, visible && messageId].filter(Boolean).join(' ') || undefined}
+        {...tableViewportProps(ariaLabel, ariaLabelledBy)}
+        {...props}
+        ref={viewportRef}
+      />
+    </div>
+  )
+}
+
 /** Styles the native `<table>` it wraps: `caption`, `thead`, `tbody` and `tfoot` children. */
 export const Table = ({
   className,
   glass = false,
   layout = 'scroll',
+  scrollCue = false,
   stickyFirstColumn = false,
+  stickyHeader,
   ...props
-}: TableProps) => (
-  <div
-    className={composeClassName(
-      'ui-table-wrap',
-      glassClass('ui-table-wrap', glass),
-      layout === 'records' && 'ui-table-wrap--records',
-      stickyFirstColumn && 'ui-table-wrap--sticky-column',
-      className
-    )}
-    data-slot="table"
-    ref={layout === 'records' ? bindRecordTableRef : undefined}
-    {...props}
-  />
-)
+}: TableProps) => {
+  const viewDefaults = use(DataTableViewTableContext)
+  const wrapClassName = composeClassName(
+    'ui-table-wrap',
+    glassClass('ui-table-wrap', glass),
+    layout === 'records' && 'ui-table-wrap--records',
+    layout === 'condensed' && 'ui-table-wrap--condensed',
+    stickyFirstColumn && 'ui-table-wrap--sticky-column',
+    (stickyHeader ?? viewDefaults?.stickyHeader) === true && 'ui-table-wrap--sticky-header',
+    className
+  )
+
+  if (scrollCue !== false && scrollCue !== '' && (layout === 'scroll' || layout === 'condensed')) {
+    const cueLabel = typeof scrollCue === 'string' ? scrollCue : lumenDataTableDefaults.scrollCueLabel
+
+    return <TableScrollFrame className={wrapClassName} cueLabel={cueLabel} data-slot="table" {...props} />
+  }
+
+  return (
+    <div
+      className={wrapClassName}
+      data-slot="table"
+      ref={layout === 'records' ? bindRecordTableRef : undefined}
+      {...props}
+    />
+  )
+}
 
 export interface TabsProps
   extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'id' | 'onChange'>,

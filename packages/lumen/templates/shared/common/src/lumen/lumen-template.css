@@ -188,7 +188,6 @@
 }
 
 .lumen-template__list-text small,
-.lumen-template__record small,
 .lumen-template__timeline time {
   color: hsl(var(--ink-muted));
   font-size: 0.8125rem;
@@ -199,35 +198,14 @@
 }
 
 /*
- * Record tables: the primary cell stacks a name and its reference; numbers align at the end.
- * DataTable has no column alignment option, so `__numeric-column` targets the column before row actions.
+ * Record tables use Lumen's cell contract: `ui-table__cell--title` with a `ui-table__meta` line,
+ * `data-numeric` figures and `ui-table__cell--actions`. Lumen also sizes avatars inside tables, so a
+ * person cell only pairs the avatar with the name.
  */
-.lumen-template__record {
-  display: grid;
-  gap: var(--ui-space-xs);
-}
-
-.lumen-template__record strong {
-  color: hsl(var(--ink));
-  font-weight: 500;
-}
-
 .lumen-template__person {
   display: inline-flex;
   gap: var(--ui-space-sm);
   align-items: center;
-}
-
-.lumen-template__person .ui-avatar {
-  width: 1.75rem;
-  height: 1.75rem;
-  font-size: 0.6875rem;
-}
-
-.lumen-template__numeric,
-.lumen-template__numeric-column :is(th, td):nth-last-child(2) {
-  font-variant-numeric: tabular-nums;
-  text-align: end;
 }
 
 /* Onboarding. */
@@ -373,11 +351,5 @@
   .lumen-template__focus-stat {
     padding-block-start: var(--ui-space-xl);
     border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
-  }
-
-  /* Records stack at this width, so their values read from the start edge. */
-  .lumen-template__numeric,
-  .lumen-template__numeric-column :is(th, td):nth-last-child(2) {
-    text-align: start;
   }
 }

@@ -1547,7 +1547,7 @@ mod examples {
         #[component]
         fn Example() -> Element {
             rsx! {
-                Table {
+                Table { scroll_cue: true,
                     table {
                         thead { tr { th { scope: "col", "Plan" } th { scope: "col", "Price" } } }
                         tbody { tr { td { "Pro" } td { "$24" } } }
@@ -1572,15 +1572,16 @@ mod examples {
         fn Example() -> Element {
             let columns = vec![
                 DataTableColumn::new("name", "Name").sortable_text(),
-                DataTableColumn::new("seats", "Seats").sortable(DataTableSortType::Number),
+                DataTableColumn::new("email", "Email").secondary(),
+                DataTableColumn::new("seats", "Seats").sortable(DataTableSortType::Number).record(TableRecordSlot::Trailing),
             ];
             let rows = vec![
-                DataTableRow::new("ada").cell("name", "Ada").cell("seats", 12),
-                DataTableRow::new("grace").cell("name", "Grace").cell("seats", DataTableCell::new("1,200").with_sort_value("1200")),
+                DataTableRow::new("ada").cell("name", "Ada").cell("email", "ada@example.com").cell("seats", 12),
+                DataTableRow::new("grace").cell("name", "Grace").cell("email", "grace@example.com").cell("seats", DataTableCell::new("1,200").with_sort_value("1200")),
             ];
 
             rsx! {
-                DataTable { aria_label: "Members", columns, rows, selectable: true, default_sort: DataTableSort::descending("seats") }
+                DataTable { aria_label: "Members", columns, layout: TableLayout::Records, rows, selectable: true, default_sort: DataTableSort::descending("seats") }
             }
         }
 
@@ -2168,7 +2169,7 @@ mod examples {
         #[component]
         fn Example() -> Element {
             rsx! {
-                Badge { variant: BadgeVariant::Success, "Paid" }
+                Badge { dot: true, variant: BadgeVariant::Success, "Paid" }
             }
         }
 
@@ -2209,7 +2210,7 @@ mod examples {
         #[component]
         fn Example() -> Element {
             rsx! {
-                Progress { value: 62.0, aria_label: "Upload progress" }
+                Progress { value: 62.0, show_value: true, aria_label: "Upload progress" }
             }
         }
 

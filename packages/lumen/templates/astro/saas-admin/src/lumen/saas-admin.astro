@@ -175,7 +175,7 @@ const initials = (name: string): string =>
         <table role="table">
           <thead role="rowgroup">
             <tr role="row">
-              <th role="columnheader" scope="col">Member</th>
+              <th class="ui-table__cell--title" role="columnheader" scope="col">Member</th>
               <th role="columnheader" scope="col">Manager</th>
               <th role="columnheader" scope="col">Status</th>
               <th role="columnheader" scope="col">Role</th>
@@ -185,12 +185,9 @@ const initials = (name: string): string =>
           <tbody role="rowgroup">
             {members.map(member => (
               <tr role="row">
-                <td class="ui-table__cell--wide" role="cell">
-                  <span class="ui-table__label" aria-hidden="true">Member</span>
-                  <span class="lumen-template__record">
-                    <strong>{member.name}</strong>
-                    <small>{member.id} · {member.team}</small>
-                  </span>
+                <td class="ui-table__cell--title" role="cell">
+                  {member.name}
+                  <span class="ui-table__meta">{member.id} · {member.team}</span>
                 </td>
                 <td role="cell">
                   <span class="ui-table__label" aria-hidden="true">Manager</span>
@@ -207,8 +204,7 @@ const initials = (name: string): string =>
                   <span class="ui-table__label" aria-hidden="true">Role</span>
                   {member.role}
                 </td>
-                <td role="cell">
-                  <span class="ui-table__label" aria-hidden="true">Actions</span>
+                <td class="ui-table__cell--actions" role="cell">
                   <Button aria-label={`Open actions for ${member.name}`} size="icon" variant="ghost">
                     <Icon decorative name="ellipsis" />
                   </Button>

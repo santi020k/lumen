@@ -144,20 +144,25 @@ const orderColumns: DataTableColumn[] = [
   {
     key: 'customer',
     label: 'Customer',
+    record: 'title',
     render: (cell, row) => (
-      <span className="lumen-template__record">
-        <strong>{text(cell)}</strong>
-        <small>
+      <>
+        {text(cell)}
+        <span className="ui-table__meta">
           {text(row.id)} · {text(row.items)}
-        </small>
-      </span>
-    ),
-    wide: true
+        </span>
+      </>
+    )
   },
   { key: 'assignee', label: 'Assignee', render: cell => <Person name={text(cell)} /> },
   { key: 'status', label: 'Status', render: cell => <Badge variant={statusVariant(text(cell))}>{text(cell)}</Badge> },
-  { key: 'total', label: 'Order total' },
-  { key: 'actions', label: 'Actions', render: (_cell, row) => <RowActions name={text(row.customer)} /> }
+  { key: 'total', label: 'Order total', numeric: true, record: 'trailing' },
+  {
+    key: 'actions',
+    label: 'Actions',
+    record: 'actions',
+    render: (_cell, row) => <RowActions name={text(row.customer)} />
+  }
 ]
 
 export const CommerceDashboardTemplate = () => (
@@ -266,7 +271,6 @@ export const CommerceDashboardTemplate = () => (
         />
         <DataTable
           aria-label="Recent orders"
-          className="lumen-template__numeric-column"
           columns={orderColumns}
           getRowLabel={row => text(row.customer)}
           layout="records"

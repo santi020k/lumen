@@ -695,23 +695,34 @@ Astro runtime's data event, validation, calendar grids, OTP segmentation, date r
 text command, context menu, schedule drag/drop, resizable pane sizing, theme export, ARIA,
 keyboard, Escape, dismissal, and toast controller semantics while keeping markup declarative and
 Declarative-Shadow-DOM friendly.
-`<lumen-data-table layout="records">` stacks labelled records on narrow screens. A
+`<lumen-data-table layout="records">` stacks labelled records while the table is narrower than
+48rem. A
 `[data-ui-datatable-expand]` button in a record row reveals the `[data-ui-datatable-detail]` row
 after it. The detail stays visible until registration and moves with its record during sorting.
 
 For text-only records, provide `columns` and `rows` as element properties or JSON attributes.
-Columns accept `key`, `header` (or `label`), `numeric`, `sortable`, and `sort: 'number' | 'string'`.
-Each row maps column keys to scalar values or `{ label, value, sortValue }` cells; `rowValue`,
-`value`, or `id` supplies its stable selection identity. Property values take precedence over
-attributes. Updating data preserves sorting and selection for retained identities. Invalid input
-produces an empty table. Omitting `columns` preserves authored table children, including rich
+Columns accept `key`, `header` (or `label`), `numeric`, `sortable`, `sort: 'number' | 'string'`,
+`record: 'title' | 'meta' | 'trailing' | 'actions' | 'wide'` and `secondary`. Without a
+`record: 'title'` column, the first non-secondary column without a `record` slot is the title. A `secondary`
+column is hidden while a `records` or `condensed` table is narrow; its non-empty values repeat under
+the title. Each row maps column keys to scalar values or `{ label, value, sortValue }` cells;
+`rowValue`, `value`, or `id` supplies its stable selection identity. Property values take precedence
+over attributes. Updating data preserves sorting and selection for retained identities. Invalid
+input produces an empty table. Omitting `columns` preserves authored table children, including rich
 links, badges, and expandable detail rows.
+
+`layout` accepts `scroll` (default), `records` or `condensed`, and `sticky-header` keeps the header
+row visible while the table scrolls within `--ui-table-max-height` (default 32rem). `loading` sets
+`aria-busy="true"` and a visually hidden `role="status"` with `loading-label` (default
+`Loading rows`). With no rows, a loading table renders `loading-rows` skeleton rows (default 3, at
+most 100); otherwise it renders one row with `empty-label` (default `No records`). Skeleton and
+empty rows are never selected, sorted or counted.
 
 ```html
 <lumen-data-table
   layout="records"
-  columns='[{"key":"name","header":"Project","sortable":true},{"key":"revenue","header":"Revenue","numeric":true}]'
-  rows='[{"id":"lumen","name":"Lumen","revenue":{"label":"$12,000","sortValue":12000}}]'
+  columns='[{"key":"name","header":"Project","sortable":true},{"key":"owner","header":"Owner","secondary":true},{"key":"revenue","header":"Revenue","numeric":true,"record":"trailing"}]'
+  rows='[{"id":"lumen","name":"Lumen","owner":"Design","revenue":{"label":"$12,000","sortValue":12000}}]'
 ></lumen-data-table>
 ```
 
@@ -777,7 +788,12 @@ See [Kanban feedback](https://github.com/santi020k/lumen/blob/main/docs/kanban.m
 <p id="invite">Join the Lumen workspace</p>
 <lumen-copy-button target="#invite" toast>Copy invite</lumen-copy-button>
 <lumen-progress aria-label="Upload progress" value="40"></lumen-progress>
+<lumen-progress aria-label="Files uploaded" value="3" max="5" show-value value-label="3 of 5"></lumen-progress>
 ```
+
+`show-value` on `lumen-progress` prints the rounded percentage after the bar, or `value-label`
+when set, which then also becomes `aria-valuetext`. `lumen-avatar` accepts `size="sm" | "lg"`.
+`lumen-badge` accepts `variant="info"`, and `dot` adds a decorative status dot before the label.
 
 ```html
 <script type="module">
@@ -1629,6 +1645,16 @@ Set `stickyFirstColumn` on `Table` in Astro/React or `sticky-first-column="true"
 Use `th scope="row"` for row identifiers and label the scroll region with `aria-label` or
 `aria-labelledby`, `role="region"`, and `tabindex="0"` (`tabIndex` in React). Astro's
 `scrollCue` option supplies the keyboard region and an overflow-only hint automatically.
+
+On `<lumen-table>`, `scroll-cue` (or `scroll-cue="Custom label"`) does the same for the `scroll` and
+`condensed` layouts. The element renders the hint, then moves its children, unchanged, into a
+generated scroll viewport with the table classes. The `role`, `tabindex`, `aria-label`,
+`aria-labelledby` and `aria-describedby` set on the host move to that viewport, which defaults to
+`role="region"`, `tabindex="0"` and the name `Table`. The hint appears only while the table
+overflows. Because the children move, give a `scroll-cue` table static children: a framework that
+keeps rendering into the host would look for them in the wrong place. Render the table inside the
+host once, or use the framework's own Table adapter. `<lumen-table>` also accepts
+`layout="condensed"` and `sticky-header`.
 
 The first column follows writing direction, including RTL. It returns to normal flow in
 containers narrower than 12rem, in records layouts, and when printing, so enlarged text and

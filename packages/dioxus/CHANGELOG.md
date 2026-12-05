@@ -11,6 +11,22 @@ shares the Lumen major version; no earlier version was published to crates.io.
 
 ### Added
 
+- Tables: `TableLayout::Condensed`, `TableProps.sticky_header` and `TableProps.scroll_cue`
+  (`TableScrollCue`, from `bool`, `&str` or `String`), which wraps the table in a keyboard scroll
+  region with a hint shown while it overflows; renderers that don't report element sizes keep the hint
+  hidden. Records and condensed tables respond to the table's width (48rem), not the viewport.
+  `TableRecordSlot`, `resolve_table_record_slots`, `table_cell_class` and `table_header_class` place
+  columns in stacked record cards.
+- `DataTable` takes `layout`, `sticky_header`, `loading`, `loading_label`, `loading_rows` (default 3,
+  at most 100) and `empty`. `DataTableColumn` gains `.record(slot)` and `.secondary()`; a narrow
+  table repeats secondary values under the title. Placeholder and empty rows are never selected,
+  sorted or counted. A sortable header cycles ascending, descending, then the original order
+  (`cycle_data_table_sorting`); with `multi_sort` it toggles between ascending and descending.
+  `DataTableView` gives its tables a sticky header by default and sets `data-ui-density="compact"`
+  for compact density.
+- `AvatarSize` and `AvatarProps.size`, `BadgeVariant::Info` and `BadgeProps.dot`, and
+  `ProgressProps.show_value` and `value_label`.
+
 - `SiteHeader` takes `collapse: SiteHeaderCollapse::Sheet` to open its navigation and actions below
   40rem in an off-canvas native popover sheet, with a close button named by `close_label`. On web and
   desktop a script mirrors `data-state` and `aria-expanded`, manages focus, and closes the sheet

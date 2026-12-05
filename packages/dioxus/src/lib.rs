@@ -71,8 +71,8 @@ use dioxus::prelude::*;
 pub use button::{Button, ButtonProps, ButtonSize, ButtonTone, ButtonVariant};
 pub use class::{Glass, Orientation};
 pub use feedback::{
-    Avatar, AvatarProps, Progress, ProgressProps, ProgressState, Separator, SeparatorProps,
-    Spinner, SpinnerProps, normalize_progress,
+    Avatar, AvatarProps, AvatarSize, Progress, ProgressProps, ProgressState, Separator,
+    SeparatorProps, Spinner, SpinnerProps, normalize_progress,
 };
 pub use form::{
     Checkbox, CheckboxProps, ControlSize, Field, FieldError, FieldErrorProps, FieldProps, Input,
@@ -119,11 +119,11 @@ pub fn LumenStyles() -> Element {
 pub mod prelude {
     pub use crate::icons::{self, Icon, IconData, IconSize};
     pub use crate::{
-        Alert, AlertVariant, Avatar, Badge, BadgeVariant, Button, ButtonSize, ButtonTone,
-        ButtonVariant, Card, CardContent, CardDensity, CardDescription, CardFooter, CardHeader,
-        CardTitle, CardVariant, Checkbox, ControlSize, Field, FieldError, Glass, Input, Label,
-        LumenStyles, Orientation, Progress, Separator, Spinner, Switch, Tabs, TabsList, TabsPanel,
-        TabsTrigger, Textarea,
+        Alert, AlertVariant, Avatar, AvatarSize, Badge, BadgeVariant, Button, ButtonSize,
+        ButtonTone, ButtonVariant, Card, CardContent, CardDensity, CardDescription, CardFooter,
+        CardHeader, CardTitle, CardVariant, Checkbox, ControlSize, Field, FieldError, Glass, Input,
+        Label, LumenStyles, Orientation, Progress, Separator, Spinner, Switch, Tabs, TabsList,
+        TabsPanel, TabsTrigger, Textarea,
     };
     pub use crate::{LumenPreset, LumenScheme, LumenTheme};
 

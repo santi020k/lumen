@@ -72,14 +72,19 @@ export {
 export { Input, type InputProps } from './input.js'
 export { Label, type LabelProps } from './label.js'
 
-type BadgeVariant = 'default' | 'destructive' | 'outline' | 'secondary' | 'success' | 'warning'
+type BadgeVariant = 'default' | 'destructive' | 'info' | 'outline' | 'secondary' | 'success' | 'warning'
 
 export interface BadgeProps extends ComponentPropsWithRef<'span'> {
+  /** Leads the label with a decorative status dot in the badge's tone. */
+  dot?: boolean
   variant?: BadgeVariant
 }
 
-export const Badge = ({ className, variant = 'default', ...props }: BadgeProps) => (
-  <span className={composeClassName('ui-badge', `ui-badge--${variant}`, className)} data-variant={variant} {...props} />
+export const Badge = ({ children, className, dot = false, variant = 'default', ...props }: BadgeProps) => (
+  <span className={composeClassName('ui-badge', `ui-badge--${variant}`, className)} data-variant={variant} {...props}>
+    {dot && <span aria-hidden="true" className="ui-status-dot" />}
+    {children}
+  </span>
 )
 
 export interface ContainerProps extends ComponentPropsWithRef<'div'> {
@@ -137,22 +142,46 @@ type Orientation = 'horizontal' | 'vertical'
 
 export interface ProgressProps extends ComponentPropsWithoutRef<'div'> {
   max?: number
+  /** Shows the value beside the bar; the root keeps its progressbar role and values. */
+  showValue?: boolean
   value?: number
+  /** With `showValue`, the visible value and `aria-valuetext`. Defaults to the rounded percentage. */
+  valueLabel?: string
 }
 
-export const Progress = ({ className, max = 100, value = 0, ...props }: ProgressProps) => {
+export const Progress = ({
+  className,
+  max = 100,
+  showValue = false,
+  value = 0,
+  valueLabel,
+  ...props
+}: ProgressProps) => {
   const { max: safeMax, percentage, value: safeValue } = normalizeLumenProgress(max, value)
+  // An empty label falls back to the percentage, as in Elements, instead of an empty aria-valuetext.
+  const label = valueLabel === '' ? undefined : valueLabel
+  const bar = <span className="ui-progress__bar" data-slot="progress-indicator" style={{ width: `${percentage}%` }} />
 
   return (
     <div
       aria-valuemax={safeMax}
       aria-valuemin={0}
       aria-valuenow={safeValue}
-      className={composeClassName('ui-progress', className)}
+      aria-valuetext={showValue ? label : undefined}
+      className={composeClassName('ui-progress', showValue && 'ui-progress--with-value', className)}
       role="progressbar"
       {...props}
     >
-      <span className="ui-progress__bar" data-slot="progress-indicator" style={{ width: `${percentage}%` }} />
+      {showValue ? (
+        <>
+          <span className="ui-progress__track">{bar}</span>
+          <span aria-hidden="true" className="ui-progress__value">
+            {label ?? `${Math.round(percentage)}%`}
+          </span>
+        </>
+      ) : (
+        bar
+      )}
     </div>
   )
 }

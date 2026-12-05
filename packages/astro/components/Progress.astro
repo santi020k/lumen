@@ -10,28 +10,55 @@ interface Props extends HTMLAttributes<'div'> {
   class?: string | null
   className?: string
   max?: number
+  /** Shows the value beside the bar; the root keeps its progressbar role and values. */
+  showValue?: boolean
   value?: number
+  /** With `showValue`, the visible value and `aria-valuetext`. Defaults to the rounded percentage. */
+  valueLabel?: string
 }
 
-const { class: classProp = '', className = '', max = 100, value = 0, ...rest } = Astro.props
+const {
+  class: classProp = '',
+  className = '',
+  max = 100,
+  showValue = false,
+  value = 0,
+  valueLabel,
+  ...rest
+} = Astro.props
 const { max: safeMax, percentage, value: safeValue } = normalizeLumenProgress(max, value)
+// An empty label falls back to the percentage, as in Elements, instead of an empty aria-valuetext.
+const label = valueLabel === '' ? undefined : valueLabel
+const barStyle = `width: ${percentage}%`
 
-const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-progress'], classProp, className)
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-progress', showValue && 'ui-progress--with-value'],
+  classProp,
+  className
+)
 ---
 
 <div
   aria-valuemax={safeMax}
   aria-valuemin="0"
   aria-valuenow={safeValue}
+  aria-valuetext={showValue ? label : undefined}
   class:list={classList}
   data-ui-progress
   role="progressbar"
   {...passthrough}
 >
-  <span
-    class="ui-progress__bar"
-    data-slot="progress-indicator"
-    style={`width: ${percentage}%`}
-  >
-  </span>
+  {showValue ?
+  (
+    <Fragment>
+      <span class="ui-progress__track">
+        <span class="ui-progress__bar" data-slot="progress-indicator" style={barStyle}></span>
+      </span>
+      <span class="ui-progress__value" aria-hidden="true">{label ?? `${Math.round(percentage)}%`}</span>
+    </Fragment>
+  ) :
+  (
+    <span class="ui-progress__bar" data-slot="progress-indicator" style={barStyle}></span>
+  )}
 </div>

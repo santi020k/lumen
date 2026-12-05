@@ -3,8 +3,8 @@
 @layer lumen.components {
   .ui-avatar {
     display: inline-grid;
-    width: 2.5rem;
-    height: 2.5rem;
+    width: var(--ui-avatar-size, 2.5rem);
+    height: var(--ui-avatar-size, 2.5rem);
     flex-shrink: 0;
     place-items: center;
     overflow: hidden;
@@ -12,9 +12,21 @@
     border-radius: 999px;
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink));
-    font-size: 0.875rem;
+    font-size: max(0.75rem, calc(var(--ui-avatar-size, 2.5rem) * 0.35));
     font-weight: 700;
     vertical-align: middle;
+  }
+}
+
+@layer lumen.components {
+  .ui-avatar--sm {
+    --ui-avatar-size: 2rem;
+  }
+}
+
+@layer lumen.components {
+  .ui-avatar--lg {
+    --ui-avatar-size: 3rem;
   }
 }
 

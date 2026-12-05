@@ -9,8 +9,13 @@ import {
 } from './data-table-model.js'
 
 describe('DataTable sorting model', () => {
-  it('plain activation replaces criteria and reverses the primary column', () => {
-    expect(nextDataTableSorting([], 'name', false)).toEqual([{ key: 'name', direction: 'ascending' }])
+  it('single sorting cycles ascending, descending, then unsorted', () => {
+    const ascending = nextDataTableSorting([], 'name', false)
+    const descending = nextDataTableSorting(ascending, 'name', false)
+
+    expect(ascending).toEqual([{ key: 'name', direction: 'ascending' }])
+    expect(descending).toEqual([{ key: 'name', direction: 'descending' }])
+    expect(nextDataTableSorting(descending, 'name', false)).toEqual([])
     expect(
       nextDataTableSorting(
         [
@@ -21,10 +26,38 @@ describe('DataTable sorting model', () => {
         false
       )
     ).toEqual([{ key: 'name', direction: 'descending' }])
-    expect(nextDataTableSorting([{ key: 'name', direction: 'descending' }], 'name', false)).toEqual([
+    expect(
+      nextDataTableSorting(
+        [
+          { key: 'name', direction: 'descending' },
+          { key: 'total', direction: 'descending' }
+        ],
+        'name',
+        false
+      )
+    ).toEqual([])
+    expect(nextDataTableSorting([{ key: 'total', direction: 'descending' }], 'name', false)).toEqual([
       { key: 'name', direction: 'ascending' }
     ])
-    expect(nextDataTableSorting([{ key: 'total', direction: 'descending' }], 'name', false)).toEqual([
+  })
+
+  it('plain multi-sort activation replaces criteria and toggles the primary column without clearing it', () => {
+    expect(nextDataTableSorting([], 'name', false, true)).toEqual([{ key: 'name', direction: 'ascending' }])
+    expect(
+      nextDataTableSorting(
+        [
+          { key: 'name', direction: 'ascending' },
+          { key: 'total', direction: 'descending' }
+        ],
+        'name',
+        false,
+        true
+      )
+    ).toEqual([{ key: 'name', direction: 'descending' }])
+    expect(nextDataTableSorting([{ key: 'name', direction: 'descending' }], 'name', false, true)).toEqual([
+      { key: 'name', direction: 'ascending' }
+    ])
+    expect(nextDataTableSorting([{ key: 'total', direction: 'descending' }], 'name', false, true)).toEqual([
       { key: 'name', direction: 'ascending' }
     ])
   })

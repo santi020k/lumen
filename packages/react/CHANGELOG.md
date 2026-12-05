@@ -67,6 +67,26 @@
 
 ### Minor Changes
 
+- `Table` takes `layout="condensed"`, `stickyHeader` and `scrollCue` (`true` or a label), which
+  adds the keyboard scroll region and an overflow-only hint for the `scroll` and `condensed` layouts.
+  Records and condensed tables respond to the table's width (48rem), not the viewport.
+
+- `DataTable` takes `layout`, `stickyHeader`, `loading`, `loadingLabel`, `loadingRows` (default 3,
+  at most 100) and `empty` (default "No records"; `null` renders no row). Columns take `record`
+  (`'title' | 'meta' | 'trailing' | 'actions' | 'wide'`; `wide: true` stays an alias) and
+  `secondary`, and a narrow table repeats secondary values under the title. Placeholder and empty
+  rows are never selected, sorted or counted. A sortable header now cycles ascending, descending,
+  then the original order, matching Astro and Elements; with `multiSort` it still toggles between
+  ascending and descending.
+
+- `DataTableView` gives the `Table` or `DataTable` it renders a sticky header by default (36rem
+  cap), sets `data-ui-density="compact"` on its root for compact density, which also tightens its
+  own search, filter and pagination controls, and reports empty results through its own status
+  instead of an inner empty row.
+
+- `Avatar` takes `size` (`'sm' | 'md' | 'lg'`). `Badge` takes `variant="info"` and `dot`.
+  `Progress` takes `showValue` and `valueLabel`; `valueLabel` also sets `aria-valuetext`.
+
 - `Table layout="records"` now restores the semantics its stacked display drops. It adds
   `table`, `rowgroup`, `row`, `columnheader`, `rowheader` and `cell` roles where none is written and
   copies each column header into its body cells' `data-label`, which the records CSS shows as the

@@ -1799,7 +1799,19 @@ const apiReferenceByComponent = {
   Avatar: [
     apiRow('src', 'string', '-', 'Shows an image when present.'),
     apiRow('alt', 'string', '""', 'Accessible text for the image.'),
-    apiRow('fallback', 'string', '-', 'Fallback text shown when no image source is provided.')
+    apiRow('fallback', 'string', '-', 'Fallback text shown when no image source is provided.'),
+    apiRow(
+      'size',
+      '"sm" | "md" | "lg"',
+      '"md"',
+      'Sets the diameter: 2rem, 2.5rem or 3rem. Initials scale with it. Inside a table an avatar without a size drops to 2rem to sit beside a name.'
+    ),
+    apiRow(
+      '--ui-avatar-size',
+      'CSS length',
+      '2.5rem',
+      'Sets a custom diameter on the avatar or a container; initials scale with it. Table sets it to 2rem for avatars in its rows.'
+    )
   ],
   Backdrop: [
     apiRow('variant', '"aurora" | "dots" | "grid" | "rays"', '"aurora"', 'Selects the ambient background pattern.'),
@@ -1886,9 +1898,15 @@ const apiReferenceByComponent = {
   Badge: [
     apiRow(
       'variant',
-      '"default" | "secondary" | "outline" | "destructive" | "success" | "warning"',
+      '"default" | "secondary" | "outline" | "destructive" | "success" | "warning" | "info"',
       '"default"',
-      'Controls the badge tone.'
+      'Controls the badge tone. info is a soft brand tone for neutral states such as Scheduled or Sent.'
+    ),
+    apiRow(
+      'dot',
+      'boolean',
+      'false',
+      "Leads the label with a decorative status dot in the badge's tone. The dot is hidden from assistive technology, so the label carries the meaning."
     )
   ],
   BarChart: [
@@ -2446,9 +2464,60 @@ const apiReferenceByComponent = {
   DataTable: [
     apiRow(
       'layout',
-      '"records" | "scroll"',
+      '"scroll" | "records" | "condensed"',
       '"scroll"',
-      'Opt-in responsive record labels; rich authored Table children remain available.'
+      "records stacks rows into labeled cards, and condensed keeps a table but hides secondary columns, while the table is narrower than 48rem. Generated cells take their card position from each column's record option. Authored Table children keep the same contract."
+    ),
+    apiRow(
+      'column.record',
+      '"title" | "trailing" | "actions" | "meta" | "wide"',
+      'first column is the title',
+      'Places the column in a stacked card, as the Table ui-table__cell--* classes do. Without a title column, the first non-secondary column with no record of its own is the title, and a title column is never hidden. React also accepts wide: true as an alias of record: "wide"; record wins.'
+    ),
+    apiRow(
+      'column.secondary',
+      'boolean',
+      'false',
+      'Hides the column while a records or condensed table is narrow, and repeats its non-empty values on a muted line under the title.'
+    ),
+    apiRow(
+      'column.numeric',
+      'boolean',
+      'true for sort: "number"',
+      'End-aligns the column with tabular figures, independent of sorting. Set false to keep a number-sorted column start-aligned.'
+    ),
+    apiRow(
+      'stickyHeader / sticky-header',
+      'boolean',
+      'false; true in a React or Dioxus DataTableView',
+      'Keeps the header row visible while rows scroll inside the table, up to --ui-table-max-height (32rem). On viewports 40rem wide or narrower, or 48rem for a records table, the page scrolls instead. A records table that stacks inside a narrow container on a wider screen keeps the cap, because a container cannot query its own width.'
+    ),
+    apiRow(
+      'loading, loadingLabel, loadingRows',
+      'boolean, string, number',
+      'false, "Loading rows", 3',
+      "Sets aria-busy and announces loadingLabel through a visually hidden status. With no rows yet, loadingRows placeholder rows hold the table's shape; rows already shown stay and dim. Elements uses loading, loading-label and loading-rows attributes."
+    ),
+    apiRow(
+      'emptyLabel, empty slot',
+      'string; slotted content',
+      '"No records"',
+      'With no rows and no loading, one centered row spanning every column shows emptyLabel, or the empty slot when you supply one. Select-all is disabled while there are no rows.',
+      ['astro']
+    ),
+    apiRow(
+      'empty',
+      'ReactNode',
+      '"No records"',
+      'Content of the single row shown when there are no rows and the table is not loading.',
+      ['react']
+    ),
+    apiRow(
+      'empty-label',
+      'string attribute',
+      '"No records"',
+      'Text of the single row shown when a data-driven table has no rows and is not loading.',
+      ['elements']
     ),
     apiRow(
       'sortMode',
@@ -4315,10 +4384,22 @@ const apiReferenceByComponent = {
     apiRow('value', 'number', '0', 'Sets the current progress value, clamped between 0 and max.'),
     apiRow('max', 'number', '100', 'Sets the upper bound for progress.'),
     apiRow(
-      'ui:progress-change',
-      'CustomEvent<{ value: number, max?: number }>',
+      'showValue / show-value',
+      'boolean',
+      'false',
+      'Shows the value beside the bar, as the rounded percentage unless valueLabel replaces it. The root keeps role="progressbar" and its ARIA values; the visible text is hidden from assistive technology.'
+    ),
+    apiRow(
+      'valueLabel / value-label',
+      'string',
       '-',
-      'Updates Astro progress after hydration while keeping the indicator and ARIA values synchronized.'
+      'With showValue, the visible value and aria-valuetext, such as "24 of 48". Without showValue it has no effect.'
+    ),
+    apiRow(
+      'ui:progress-change',
+      'CustomEvent<{ value: number, max?: number, valueLabel?: string }>',
+      '-',
+      'Updates Astro progress after hydration while keeping the indicator and ARIA values synchronized. On a showValue bar, valueLabel replaces the visible text and aria-valuetext; without it the rounded percentage shows.'
     )
   ],
   Prose: [
@@ -5164,22 +5245,82 @@ const apiReferenceByComponent = {
   ],
   Table: [
     apiRow(
-      'stickyFirstColumn',
-      'boolean',
-      'false',
-      'Keeps row identifiers visible during horizontal scrolling. Uses logical positioning for RTL and releases the column in very narrow containers, record layouts, and print.'
+      'layout',
+      '"scroll" | "records" | "condensed"',
+      '"scroll"',
+      'scroll keeps every column and scrolls sideways. records stacks rows into cards, and condensed keeps a table but hides secondary columns, both while the table itself is narrower than 48rem, whatever the viewport. Both read the table\'s width through a container query, so a table in a shrink-to-fit parent, such as inline-grid or width: max-content, needs a definite width. The stacked records display drops native table semantics, so a records Table restores them: it adds role="table", "rowgroup", "row", "columnheader", "rowheader" and "cell" where none is written, and copies each column header\'s text into body cells\' data-label, which the records CSS shows as the label (colspan and rowspan respected). React and Elements apply this on mount; Astro applies it through the UIPrimitives runtime. Hand-written roles, data-label values and ui-table__label spans are kept; data-label="" hides a cell\'s label. Dioxus Table still needs roles and label spans written by hand.'
     ),
     apiRow(
-      'layout',
-      '"scroll" | "records"',
-      '"scroll"',
-      'Opt into labeled records below 48rem. The stacked display drops native table semantics, so Table restores them: it adds role="table", "rowgroup", "row", "columnheader", "rowheader" and "cell" where none is written, and copies each column header\'s text into body cells\' data-label, which the records CSS shows as the label (colspan and rowspan respected). React and Elements apply this on mount; Astro applies it through the UIPrimitives runtime. Hand-written roles, data-label values and ui-table__label spans are kept; data-label="" hides a cell\'s label. Dioxus Table still needs roles and label spans written by hand. Add ui-table__cell--wide to a cell that should span the record, and ui-table__cell--actions to the cell holding row actions: it hugs the row end and moves to the end of the record\'s first line without a label.'
+      'stickyHeader / sticky-header',
+      'boolean',
+      'false; true in a React or Dioxus DataTableView',
+      'Keeps the header row visible while rows scroll inside the table. The table scrolls vertically once it reaches --ui-table-max-height. On viewports 40rem wide or narrower (48rem for a records table), and in print, the cap is dropped and the page scrolls instead. A records table that stacks inside a narrow container on a wider screen keeps the cap, because a container cannot query its own width.'
+    ),
+    apiRow(
+      '--ui-table-max-height',
+      'CSS length',
+      '32rem',
+      'Caps the height of a stickyHeader table. Set it with style or a class on the Table.'
+    ),
+    apiRow(
+      'stickyFirstColumn / sticky-first-column',
+      'boolean',
+      'false',
+      'Keeps row identifiers visible during horizontal scrolling. Uses logical positioning for RTL and releases the column in very narrow containers, records layouts, and print. With stickyHeader, the corner header cell stays above both.'
+    ),
+    apiRow(
+      'scrollCue / scroll-cue',
+      'boolean | string',
+      'false',
+      'With the scroll and condensed layouts, shows "Scroll horizontally to compare" above the table while it overflows sideways, and makes the wrapper a focusable region named "Table" unless you name it. A string replaces the hint.'
+    ),
+    apiRow(
+      'ui-table__cell--title, --trailing, --actions, --meta, --wide',
+      'class on th or td',
+      '-',
+      'Places a column in a stacked records card. title names the record on the first line; without one, a row header is the title. trailing ends that line with an emphasized value, actions holds row controls at its end, meta becomes a muted full-width line under it, and wide takes a full line with its label. Title, trailing, actions and meta cells show no label. In a wide table, title cells read in ink and actions hug the row end.'
+    ),
+    apiRow(
+      'ui-table__cell--secondary, ui-table__narrow',
+      'class on th and td; class in a cell',
+      '-',
+      'Mark every cell of a column secondary to hide it while a records or condensed table is narrow. Repeat its value in the title cell inside <span class="ui-table__meta ui-table__narrow">, which only shows while narrow, so the value stays readable.'
+    ),
+    apiRow(
+      'ui-table__meta',
+      'class on an element in a cell',
+      '-',
+      'A muted second line, such as an email address under a name. Child spans read as one list with a dot between them.'
+    ),
+    apiRow(
+      'ui-table__row-link',
+      'class on the a in the title cell',
+      '-',
+      'Makes the whole row open the link, while buttons, inputs and other links in the row stay clickable. Use one row link per row and give it the record name as its text. With stickyFirstColumn the pinned cell contains the link, so only the title cell opens it.'
+    ),
+    apiRow(
+      'data-numeric="true"',
+      'th and td attribute',
+      '-',
+      "End-aligns a numeric column's header and cells with tabular figures. Set it on the th and every td of the column."
+    ),
+    apiRow(
+      'aria-sort',
+      '"ascending" | "descending" on a th',
+      '-',
+      'Shows an arrow beside the header text of the column you sorted. The application sorts the rows; DataTable sorts for you.'
+    ),
+    apiRow(
+      'ui-table__empty, ui-table__skeleton-row, aria-busy',
+      'classes and wrapper attribute',
+      '-',
+      'Loading and empty rows for an authored table: aria-busy="true" on the wrapper dims rows already shown, rows of class ui-table__skeleton-row in a tbody with aria-hidden="true" hold a text Skeleton per cell, and one cell of class ui-table__empty with a colspan of the column count holds the empty message. DataTable renders both from loading and empty props.'
     ),
     apiRow(
       'children',
       'caption, thead, tbody, and tfoot',
       'required',
-      'Provides semantic native table structure inside the styled wrapper.'
+      'Native table structure inside the styled wrapper. The caption reads as a muted note under the rows, and tfoot rows read as totals under a full divider. Header cells sit on a subtle tint.'
     )
   ],
   Tabs: [
@@ -6984,9 +7125,9 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction: 'Use Combobox when the value must come from a managed option list with richer keyboard behavior.'
   },
   Badge: {
-    when: 'Use as an inline label for status, category, plan, or other compact metadata.',
+    when: 'Use as an inline label for status, category, plan, or other compact metadata. Add dot to lead a status label with a dot in the same tone.',
     distinction:
-      'Use FloatingBadge for an overlaid notification count, Pill for a label with an attached count, or Marker for dot-led operational status.'
+      'Use FloatingBadge for an overlaid notification count, Pill for a label with an attached count, or Marker for dot-led status text without a badge surface.'
   },
   BarChart: {
     when: 'Use to compare categories, rankings, or discrete periods from already-aggregated values.',
@@ -7023,8 +7164,9 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
       'Use NavigationMenu alone for one flat group of links, Tabs for switching content without navigation, or Sidebar for deeper long-form navigation.'
   },
   DataTable: {
-    when: 'Use for dense records that need interactive behaviors such as sorting, filtering, or selection.',
-    distinction: 'Use Table for static semantic rows and columns, and TreeGrid for expandable hierarchical rows.'
+    when: 'Use for records generated from columns and rows that need sorting, row selection, expandable details, or loading and empty states.',
+    distinction:
+      'DataTable does not filter or search. Pair it with FilterBar and filter the rows in your application, or use React DataTableView for search, filters and pagination. Use Table for authored rows and columns, and TreeGrid for hierarchical rows.'
   },
   Dialog: {
     when: 'Use for a focused task or decision that temporarily interrupts the page. The default stays centered. In v6, opt into layout="responsive" for a centered desktop panel that becomes a bottom drawer at 40rem and below, or layout="fullscreen" for a viewport-filling task.',
@@ -7314,6 +7456,11 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction:
       'Use Checkbox for form submission or agreement, and Toggle for a persistent tool state such as bold or pin.'
   },
+  Table: {
+    when: 'Use for rows and columns people read, compare or scan, such as invoices, members or plan limits. A table responds to its own width: with layout="records" it stacks into cards, and with layout="condensed" it hides secondary columns, while it is narrower than 48rem. The example above is narrower than that at most window sizes; open it full screen to see the table.',
+    distinction:
+      'Use DataTable to generate rows with sorting, selection, and loading or empty states, Descriptions for the facts of one record, and TreeGrid for hierarchical rows.'
+  },
   Toast: {
     when: 'Use for brief, non-blocking feedback after an action or background event.',
     distinction:
@@ -7382,7 +7529,7 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
   DataTable: [
     {
       framework: 'React',
-      text: 'The React example demonstrates data rendering and sortable columns. The selection-count listener in the Astro demo is tied to Astro runtime events and is omitted from the React example.'
+      text: 'The React example renders the same columns, condensed layout, selection, and row notes, with renderDetails supplying each note. The selection-count listener in the Astro demo is tied to Astro runtime events and is omitted from the React example.'
     }
   ],
   ErrorState: [

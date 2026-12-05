@@ -14,6 +14,7 @@ export const cssFamilyAliases = {
   'dialog-footer': 'dialog',
   'input-otp-field': 'input-otp',
   'select-field': 'select',
+  'table-scroll': 'table',
   'table-wrap': 'table',
   ...motionVariantAliases('motion-duration', ['fast', 'standard', 'slow', 'entrance', 'scene']),
   ...Object.fromEntries(['sm', 'md', 'lg'].map(size => [`reveal-distance-${size}`, 'reveal-motion'])),

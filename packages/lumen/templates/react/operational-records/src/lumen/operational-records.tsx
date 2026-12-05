@@ -31,7 +31,10 @@ export interface OperationalRecordsRecipeProps {
 const recordText = (cell: DataTableCell): string =>
   typeof cell === 'object' && cell !== null ? String(cell.label ?? cell.value ?? '') : String(cell ?? '')
 
-/** Manual sorting delegates requests and row order to the host. Stable IDs are required. */
+/**
+ * Manual sorting delegates requests and row order to the host. Stable IDs are required. The first
+ * column titles each stacked record unless a column sets `record`; the actions menu joins its title line.
+ */
 export const OperationalRecordsRecipe = ({
   columns,
   rows,
@@ -79,6 +82,7 @@ export const OperationalRecordsRecipe = ({
           {
             key: 'actions',
             header: actionsLabel,
+            record: 'actions',
             render: (_cell, row) => (
               <DropdownMenu>
                 <DropdownMenuTrigger aria-label={`${actionsLabel}: ${recordText(row.name ?? row.id)}`}>

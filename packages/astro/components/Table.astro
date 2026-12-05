@@ -4,7 +4,7 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/table.css'
 
-import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+import { lumenDataTableDefaults, resolveLumenAstroProps } from '@santi020k/lumen-core'
 
 import ScrollCue from '../internal/ScrollCue.astro'
 
@@ -13,17 +13,21 @@ interface Props extends HTMLAttributes<'div'> {
   className?: string
   glass?: boolean | 'subtle' | 'strong'
   /**
-   * `"records"` stacks each row into a labelled card below 48rem. With the `UIPrimitives` runtime
-   * mounted, Table restores the table, row group, row, header and cell roles the stacked display
-   * drops, and labels each body cell with its column header's text. Roles, `data-label` attributes
-   * and `.ui-table__label` children you write yourself are kept; write them for pages without the
-   * runtime. Add `ui-table__cell--wide` to a cell that spans the record and `ui-table__cell--actions`
-   * to the cell that holds row actions.
+   * `"records"` stacks each row into a labelled card while the table is narrower than 48rem, and
+   * `"condensed"` hides `ui-table__cell--secondary` columns then. With the `UIPrimitives` runtime
+   * mounted, a records Table restores the table, row group, row, header and cell roles the stacked
+   * display drops, and labels each body cell with its column header's text. Roles, `data-label`
+   * attributes and `.ui-table__label` children you write yourself are kept; write them for pages
+   * without the runtime. Add `ui-table__cell--wide` to a cell that spans the record and
+   * `ui-table__cell--actions` to the cell that holds row actions.
    * @default "scroll"
    */
-  layout?: 'records' | 'scroll'
+  layout?: 'condensed' | 'records' | 'scroll'
+  /** Available with the `scroll` and `condensed` layouts. */
   scrollCue?: boolean | string
   stickyFirstColumn?: boolean
+  /** Keeps the header visible while rows scroll; cap the height with `--ui-table-max-height`. */
+  stickyHeader?: boolean
 }
 
 const {
@@ -36,18 +40,21 @@ const {
   layout = 'scroll',
   scrollCue = false,
   stickyFirstColumn = false,
+  stickyHeader = false,
   ...rest
 } = Astro.props
 
-const showCue = Boolean(scrollCue) && layout === 'scroll'
-const cueLabel = typeof scrollCue === 'string' ? scrollCue : 'Scroll horizontally to compare'
+const showCue = Boolean(scrollCue) && (layout === 'scroll' || layout === 'condensed')
+const cueLabel = typeof scrollCue === 'string' ? scrollCue : lumenDataTableDefaults.scrollCueLabel
 
 const { classList, passthrough } = resolveLumenAstroProps(
   rest,
   [
     'ui-table-wrap',
     stickyFirstColumn && 'ui-table-wrap--sticky-column',
+    stickyHeader && 'ui-table-wrap--sticky-header',
     layout === 'records' && 'ui-table-wrap--records',
+    layout === 'condensed' && 'ui-table-wrap--condensed',
     glass && 'ui-table-wrap--glass',
     glass === 'subtle' && 'ui-glass-subtle',
     glass === 'strong' && 'ui-glass-strong'

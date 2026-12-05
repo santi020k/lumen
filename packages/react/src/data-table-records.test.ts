@@ -221,20 +221,22 @@ test.each([null, 1, 'row', [], { name: { label: [] } }, { id: {} }, { value: fal
         if (!isValidElement(view)) throw new Error('Expected table element')
         root.render(view)
       })
-      expect(container.querySelectorAll('tbody tr')).toHaveLength(0)
+      expect(container.querySelectorAll('[data-ui-datatable-row]')).toHaveLength(0)
+      expect(container.querySelectorAll('.ui-table__empty')).toHaveLength(1)
       expect(container.querySelectorAll('[data-ui-datatable-detail]')).toHaveLength(0)
     }
   }
 )
 
-test.each([null, 1, 'rows', {}])('fails closed on a malformed decoded table collection: %j', rows =>
-  run(() => {
+test.each([null, 1, 'rows', {}])('fails closed on a malformed decoded table collection: %j', async rows => {
+  await run(() => {
     const view: unknown = Reflect.apply(createElement, undefined, [DataTable, { columns, rows }])
     if (!isValidElement(view)) throw new Error('Expected table element')
     root.render(view)
-    expect(container.querySelectorAll('tbody tr')).toHaveLength(0)
   })
-)
+  expect(container.querySelectorAll('[data-ui-datatable-row]')).toHaveLength(0)
+  expect(container.querySelectorAll('.ui-table__empty')).toHaveLength(1)
+})
 
 test('fails closed before client sorting a sparse row collection', async () => {
   const sparseRows: unknown[] = [rows[0]]
@@ -251,7 +253,8 @@ test('fails closed before client sorting a sparse row collection', async () => {
     if (!isValidElement(view)) throw new Error('Expected table element')
     root.render(view)
   })
-  expect(container.querySelectorAll('tbody tr')).toHaveLength(0)
+  expect(container.querySelectorAll('[data-ui-datatable-row]')).toHaveLength(0)
+  expect(container.querySelectorAll('.ui-table__empty')).toHaveLength(1)
 })
 
 test.each(
@@ -270,7 +273,8 @@ test.each(
   ].map(records => ({ records }))
 )('rejects empty or duplicate resolved record identities: %j', async ({ records }) => {
   await render({ rows: records, expandedRowIds: ['same'], defaultSort: { key: 'name', direction: 'ascending' } })
-  expect(container.querySelectorAll('tbody tr')).toHaveLength(0)
+  expect(container.querySelectorAll('[data-ui-datatable-row]')).toHaveLength(0)
+  expect(container.querySelectorAll('.ui-table__empty')).toHaveLength(1)
   expect(container.querySelectorAll('[data-ui-datatable-detail]')).toHaveLength(0)
 })
 

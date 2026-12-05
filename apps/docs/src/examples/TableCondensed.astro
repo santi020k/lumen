@@ -1,0 +1,59 @@
+---
+import { Badge, Table } from '@santi020k/lumen-astro'
+---
+
+<Table aria-label="Recent deployments" layout="condensed" scrollCue>
+  <table>
+    <thead>
+      <tr>
+        <th class="ui-table__cell--title" scope="col">Service</th>
+        <th class="ui-table__cell--secondary" scope="col">Environment</th>
+        <th class="ui-table__cell--secondary" scope="col">Region</th>
+        <th scope="col">Status</th>
+        <th data-numeric="true" scope="col">Duration</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th class="ui-table__cell--title" scope="row">
+          checkout-api
+          <span class="ui-table__meta ui-table__narrow"><span>Production</span><span>eu-west-1</span></span>
+        </th>
+        <td class="ui-table__cell--secondary">Production</td>
+        <td class="ui-table__cell--secondary">eu-west-1</td>
+        <td><Badge dot variant="success">Live</Badge></td>
+        <td data-numeric="true">2m 14s</td>
+      </tr>
+      <tr>
+        <th class="ui-table__cell--title" scope="row">
+          search-indexer
+          <span class="ui-table__meta ui-table__narrow"><span>Staging</span><span>us-east-1</span></span>
+        </th>
+        <td class="ui-table__cell--secondary">Staging</td>
+        <td class="ui-table__cell--secondary">us-east-1</td>
+        <td><Badge dot variant="info">Building</Badge></td>
+        <td data-numeric="true">4m 02s</td>
+      </tr>
+      <tr>
+        <th class="ui-table__cell--title" scope="row">
+          billing-worker
+          <span class="ui-table__meta ui-table__narrow"><span>Production</span><span>us-east-1</span></span>
+        </th>
+        <td class="ui-table__cell--secondary">Production</td>
+        <td class="ui-table__cell--secondary">us-east-1</td>
+        <td><Badge dot variant="destructive">Failed</Badge></td>
+        <td data-numeric="true">0m 48s</td>
+      </tr>
+      <tr>
+        <th class="ui-table__cell--title" scope="row">
+          docs-site
+          <span class="ui-table__meta ui-table__narrow"><span>Preview</span><span>eu-west-1</span></span>
+        </th>
+        <td class="ui-table__cell--secondary">Preview</td>
+        <td class="ui-table__cell--secondary">eu-west-1</td>
+        <td><Badge dot variant="success">Live</Badge></td>
+        <td data-numeric="true">1m 31s</td>
+      </tr>
+    </tbody>
+  </table>
+</Table>

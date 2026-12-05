@@ -587,7 +587,7 @@ test('every generated part is loaded by a component stylesheet', async () => {
   }
 
   // Known gaps that predate this check; remove an entry when its component loads the part.
-  const knownUnloaded = new Set(['chart-motion', 'range-calendar', 'range-input', 'table-scroll'])
+  const knownUnloaded = new Set(['chart-motion', 'range-calendar', 'range-input'])
 
   assert.deepEqual(
     parts.filter(part => !imported.has(part) && !knownUnloaded.has(part)),
@@ -1368,7 +1368,60 @@ test('generated theme wrappers expose exactly the declared public theme imports'
   }
 })
 
-test('stacked table records keep whole words and give row actions the first line', async () => {
+test('stacked table records keep whole words and give the title line to title, trailing and actions', async () => {
+  const css = await read('packages/core/styles/parts/table.css')
+  const rules = styleRules(css)
+  const body = selector => {
+    const rule = rules.find(candidate => candidate.selectors.includes(selector))
+    assert.ok(rule, `missing ${selector}`)
+
+    return rule.body
+  }
+
+  // Records respond to the table's own width, so a table in a sidebar stacks too.
+  assert.match(css, /@container ui-table \(width < 48rem\)/u)
+  // A container can't query its own width, so only the records height cap follows the viewport.
+  const viewportRules = [...css.matchAll(/@media \(max-width: 48rem\) \{([^{}]*)\{/gu)].map(match => match[1].trim())
+  assert.deepEqual(viewportRules, ['.ui-table-wrap--records.ui-table-wrap--sticky-header'])
+  assert.match(body('.ui-table-wrap--records'), /container: ui-table \/ inline-size;/u)
+
+  // A wrapping row lets a value too long to share a line, such as an email address, take its own line.
+  assert.match(body('.ui-table-wrap--records :is(tbody, tfoot) tr'), /display: flex;[\s\S]*flex-wrap: wrap;/u)
+
+  // overflow-wrap: anywhere shrinks a cell's minimum width to one character and split "100%" across lines.
+  const cell = body('.ui-table-wrap--records :is(tbody, tfoot) :is(td, th)')
+  assert.match(cell, /overflow-wrap: break-word;/u)
+  assert.doesNotMatch(cell, /overflow-wrap: anywhere/u)
+
+  // A zero-height break ends the title line, so no other value joins title, trailing value and actions.
+  assert.match(body('.ui-table-wrap--records :is(tbody, tfoot) tr::after'), /flex-basis: 100%;[\s\S]*order: -2;/u)
+  assert.match(body('.ui-table-wrap--records tbody .ui-table__cell--title'), /order: -5;/u)
+  assert.match(body('.ui-table-wrap--records tbody .ui-table__cell--trailing'), /order: -4;/u)
+  assert.match(body('.ui-table-wrap--records tbody .ui-table__cell--actions'), /order: -3;/u)
+
+  // A stacked totals row keeps one divider and puts its figures at the end of one line.
+  assert.match(body('.ui-table-wrap--records tfoot tr > :is(th, td)'), /border-top: 0;/u)
+  assert.match(body('.ui-table-wrap--records tfoot tr > th'), /flex: 1 1 auto;/u)
+  assert.match(body('.ui-table-wrap--records tfoot tr > td:empty'), /display: none;/u)
+  assert.match(body('.ui-table-wrap--records tbody .ui-table__cell--meta'), /flex-basis: 100%;[\s\S]*order: -1;/u)
+  assert.match(body('.ui-table-wrap--records .ui-table__cell--wide'), /flex-basis: 100%;/u)
+  assert.match(
+    body(
+      ':is(.ui-table-wrap--records, .ui-table-wrap--condensed) .ui-table__cell--secondary:not(.ui-table__cell--title)'
+    ),
+    /display: none;/u
+  )
+  assert.match(body(':is(.ui-table-wrap, .ui-data-table) .ui-table__cell--actions'), /text-align: end;/u)
+  assert.match(body('.ui-table__narrow'), /display: none;/u)
+
+  // Table's generated column labels skip title-line and meta cells, like hand-written labels.
+  assert.match(
+    css,
+    /\.ui-table-wrap--records\s+tbody\s+:is\(\.ui-table__cell--title, \.ui-table__cell--trailing, \.ui-table__cell--meta\)::before \{\s*content: none;/u
+  )
+})
+
+test('table headers, sticky headers and states share the table part', async () => {
   const rules = styleRules(await read('packages/core/styles/parts/table.css'))
   const body = selector => {
     const rule = rules.find(candidate => candidate.selectors.includes(selector))
@@ -1377,28 +1430,17 @@ test('stacked table records keep whole words and give row actions the first line
     return rule.body
   }
 
-  // A wrapping row lets a value too long to share a line, such as an email address, take its own line.
-  assert.match(body('.ui-table-wrap--records tbody tr'), /display: flex;[\s\S]*flex-wrap: wrap;/u)
-
-  // overflow-wrap: anywhere shrinks a cell's minimum width to one character and split "100%" across lines.
-  for (const cell of ['.ui-table-wrap--records tbody td', '.ui-table-wrap--records tbody th']) {
-    assert.match(body(cell), /overflow-wrap: break-word;/u)
-    assert.doesNotMatch(body(cell), /overflow-wrap: anywhere/u)
-  }
-
-  assert.match(body('.ui-table-wrap--records .ui-table__cell--wide'), /flex-basis: 100%;/u)
-  assert.match(
-    body('.ui-table-wrap--records tbody .ui-table__cell--actions'),
-    /order: -1;[\s\S]*margin-inline-start: auto;/u
-  )
-  assert.match(body('.ui-table-wrap--records .ui-table__cell--actions .ui-table__label'), /display: none;/u)
-  assert.match(
-    body(
-      '.ui-table-wrap--records tbody tr:has(> .ui-table__cell--actions) > :first-child:not(.ui-table__cell--actions)'
-    ),
-    /flex: 1 1 calc\(100% - 3\.75rem\);[\s\S]*order: -2;/u
-  )
-  assert.match(body(':is(.ui-table-wrap, .ui-data-table) .ui-table__cell--actions'), /text-align: end;/u)
+  // The header tint is opaque so a stuck header covers the rows scrolling under it.
+  assert.match(body('.ui-table-wrap :where(thead) th'), /background: var\(--_ui-table-head-fill\);/u)
+  assert.match(body('.ui-table-wrap--sticky-header'), /max-height: var\(--ui-table-max-height, 32rem\);/u)
+  assert.match(body('.ui-table-wrap--sticky-header :where(thead) th'), /position: sticky;[\s\S]*top: 0;/u)
+  assert.match(body(':is(.ui-table-wrap, .ui-data-table) .ui-table__empty'), /text-align: center;/u)
+  assert.match(body('.ui-table__row-link::after'), /position: absolute;[\s\S]*inset: 0;/u)
+  assert.match(body('.ui-table-scroll'), /border-radius: var\(--ui-radius-lg\);/u)
+  // One divider above totals: a row header in the last body row drops its line too.
+  assert.match(body('.ui-table-wrap tbody:is(:last-child, :has(+ tfoot)) > tr:last-child > th'), /border-bottom: 0;/u)
+  // A meta value wraps with its separator instead of splitting at a hyphen.
+  assert.match(body('.ui-table__meta > span'), /display: inline-block;/u)
 })
 
 test('Code reads its documented header and copy background variables', async () => {

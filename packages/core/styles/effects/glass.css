@@ -216,6 +216,17 @@
     border-color: hsl(var(--glass-border));
   }
 
+  .ui-table-wrap--glass,
+  .ui-data-table--glass {
+    --_ui-table-head-fill: hsl(var(--surface-muted) / 0.4);
+  }
+
+  /* A stuck glass header blurs the rows passing under it. */
+  .ui-table-wrap--glass.ui-table-wrap--sticky-header thead th,
+  .ui-data-table--glass.ui-table-wrap--sticky-header thead th {
+    backdrop-filter: blur(10px);
+  }
+
   .ui-agenda--glass :where(li, [data-ui-agenda-item]),
   .ui-schedule--glass :where(li, [data-ui-schedule-event], [data-ui-schedule-slot]),
   .ui-tree-grid--glass :where([role="row"]),

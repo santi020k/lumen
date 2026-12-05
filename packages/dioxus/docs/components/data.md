@@ -300,15 +300,22 @@ Styles a native `table` for records and comparisons. Add `"data-numeric": "true"
 native `th` and `td` children for end-aligned tabular figures, independent of sorting. Alignment
 follows the writing direction; the narrow records layout retains start alignment.
 
-| Prop                  | Type          | Default  | Description                                                  |
-| --------------------- | ------------- | -------- | ------------------------------------------------------------ |
-| `layout`              | `TableLayout` | `Scroll` | `Records` stacks rows into labelled records on narrow widths |
-| `sticky_first_column` | `bool`        | `false`  | Keeps the first column visible while scrolling               |
-| `glass`               | `Glass`       | `Off`    | Glass intensity                                              |
+| Prop                  | Type             | Default  | Description                                                                          |
+| --------------------- | ---------------- | -------- | ------------------------------------------------------------------------------------ |
+| `layout`              | `TableLayout`    | `Scroll` | `Records` stacks rows into cards and `Condensed` hides secondary columns below 48rem |
+| `sticky_header`       | `Option<bool>`   | `None`   | Keeps the header row visible; `None` follows a surrounding `DataTableView`           |
+| `sticky_first_column` | `bool`           | `false`  | Keeps the first column visible while scrolling                                       |
+| `scroll_cue`          | `TableScrollCue` | `Off`    | `true` or a label shows a hint while a `Scroll` or `Condensed` table overflows       |
+| `glass`               | `Glass`          | `Off`    | Glass intensity                                                                      |
+
+The narrow width is the table's own width, not the viewport's. Cap a sticky header's scroll
+height with the `--ui-table-max-height` custom property (default `32rem`) in `style`. With
+`scroll_cue`, the frame becomes a focusable `region` named `Table` unless you pass `aria_label`
+or `aria_labelledby`.
 
 ```rust
 rsx! {
-    Table {
+    Table { scroll_cue: true,
         table {
             thead { tr { th { scope: "col", "Plan" } th { scope: "col", "Price" } } }
             tbody { tr { td { "Pro" } td { "$24" } } }
@@ -317,53 +324,77 @@ rsx! {
 }
 ```
 
-Renderer notes: identical on every renderer. In records layout give each `td` a
-`span { class: "ui-table__label", aria_hidden: "true" }` with its column name.
+Mark cells for the stacked record cards with `TableRecordSlot::cell_class()`: `Title` for the
+card heading, `Trailing` for a value at its end, `Actions` for row actions, `Meta` for a muted
+line under the title, and `Wide` for a full-width line. Add `ui-table__cell--secondary` to the
+`th` and `td` of a column that hides while narrow, and repeat its value in the title cell as
+`span { class: "ui-table__meta ui-table__narrow", "…" }`.
+
+Renderer notes: in records layout give each `td` a `span { class: "ui-table__label",
+aria_hidden: "true" }` with its column name. The scroll cue measures the frame through
+`onresize`; renderers that do not report element sizes keep it hidden.
 
 ## DataTable
 
 Dense tabular data with sortable headers (optionally multi-sort), row selection, expandable
-record details, and a records layout. Cells carry display text and an optional sort value. In a
-number column, cells that do not parse as numbers sort after every number in both directions.
+record details, loading and empty rows, and records or condensed layouts. Cells carry display
+text and an optional sort value. In a number column, cells that do not parse as numbers sort
+after every number in both directions. Without multi-sort, a header cycles ascending,
+descending, then the original order.
 
-| Prop                                            | Type                              | Default  | Description                                              |
-| ----------------------------------------------- | --------------------------------- | -------- | -------------------------------------------------------- |
-| `columns`                                       | `Vec<DataTableColumn>`            | `[]`     | Unique keys; invalid columns render the children instead |
-| `rows`                                          | `Vec<DataTableRow>`               | `[]`     | Records with unique ids                                  |
-| `sorting` / `default_sorting`                   | `Vec<DataTableSort>`              | `[]`     | Criteria in priority order                               |
-| `default_sort`                                  | `Option<DataTableSort>`           | `None`   | Single initial criterion                                 |
-| `on_sorting_change` / `on_sort_change`          | `EventHandler`                    |          | Criteria, or the primary criterion                       |
-| `sort_mode`                                     | `DataTableSortMode`               | `Client` | `Manual` leaves sorting to the application               |
-| `multi_sort`                                    | `bool`                            | `false`  | Shift+click or Shift+Enter adds a criterion              |
-| `selectable`                                    | `bool`                            | `false`  | Leading checkbox column                                  |
-| `selected_row_ids` / `default_selected_row_ids` | `Vec<String>`                     | `[]`     | Selection                                                |
-| `render_details`                                | `Callback<DataTableRow, Element>` |          | Expandable details row                                   |
-| `layout`                                        | `TableLayout`                     | `Scroll` | `Records` for narrow widths                              |
+| Prop                                            | Type                              | Default        | Description                                              |
+| ----------------------------------------------- | --------------------------------- | -------------- | -------------------------------------------------------- |
+| `columns`                                       | `Vec<DataTableColumn>`            | `[]`           | Unique keys; invalid columns render the children instead |
+| `rows`                                          | `Vec<DataTableRow>`               | `[]`           | Records with unique ids                                  |
+| `sorting` / `default_sorting`                   | `Vec<DataTableSort>`              | `[]`           | Criteria in priority order                               |
+| `default_sort`                                  | `Option<DataTableSort>`           | `None`         | Single initial criterion                                 |
+| `on_sorting_change` / `on_sort_change`          | `EventHandler`                    |                | Criteria, or the primary criterion                       |
+| `sort_mode`                                     | `DataTableSortMode`               | `Client`       | `Manual` leaves sorting to the application               |
+| `multi_sort`                                    | `bool`                            | `false`        | Shift+click or Shift+Enter adds a criterion              |
+| `selectable`                                    | `bool`                            | `false`        | Leading checkbox column                                  |
+| `selected_row_ids` / `default_selected_row_ids` | `Vec<String>`                     | `[]`           | Selection                                                |
+| `render_details`                                | `Callback<DataTableRow, Element>` |                | Expandable details row                                   |
+| `layout`                                        | `TableLayout`                     | `Scroll`       | `Records` or `Condensed` below 48rem of table width      |
+| `sticky_header`                                 | `Option<bool>`                    | `None`         | Sticky header row; `true` inside a `DataTableView`       |
+| `loading`                                       | `bool`                            | `false`        | Busy state; placeholder rows while there are no rows     |
+| `loading_label`                                 | `Option<String>`                  | `Loading rows` | Announced status while loading                           |
+| `loading_rows`                                  | `usize`                           | `3`            | Placeholder rows, up to 100                              |
+| `empty`                                         | `Option<Element>`                 | `No records`   | Content of the row shown without rows                    |
 
 `DataTableColumn::new("amount", "Amount").numeric(true)` enables numeric presentation without
 sorting. By default the presentation follows `DataTableSortType::Number`; `.numeric(false)`
 opts out without changing numeric comparison. Numeric markers render on each header and cell,
 including when selection or expandable details are enabled.
 
+`.record(TableRecordSlot::Trailing)` places a column in the stacked record card (`Title`,
+`Trailing`, `Actions`, `Meta`, or `Wide`); without a `Title` column, the first non-secondary
+column without a slot becomes the title, and a title column is never hidden. `.wide()` stays an alias of `.record(TableRecordSlot::Wide)`. A
+`.secondary()` column hides while a records or condensed table is narrow, and the title cell
+repeats its non-empty value on a muted line. Placeholder and empty rows are never selectable,
+sortable, or counted.
+
 `DataTableSortControls` offers the same sort as a select and a direction button for toolbars.
 
 ```rust
 let columns = vec![
     DataTableColumn::new("name", "Name").sortable_text(),
-    DataTableColumn::new("seats", "Seats").sortable(DataTableSortType::Number),
+    DataTableColumn::new("email", "Email").secondary(),
+    DataTableColumn::new("seats", "Seats").sortable(DataTableSortType::Number).record(TableRecordSlot::Trailing),
 ];
 let rows = vec![
-    DataTableRow::new("ada").cell("name", "Ada").cell("seats", 12),
-    DataTableRow::new("grace").cell("name", "Grace").cell("seats", DataTableCell::new("1,200").with_sort_value("1200")),
+    DataTableRow::new("ada").cell("name", "Ada").cell("email", "ada@example.com").cell("seats", 12),
+    DataTableRow::new("grace").cell("name", "Grace").cell("email", "grace@example.com").cell("seats", DataTableCell::new("1,200").with_sort_value("1200")),
 ];
 
 rsx! {
-    DataTable { aria_label: "Members", columns, rows, selectable: true, default_sort: DataTableSort::descending("seats") }
+    DataTable { aria_label: "Members", columns, layout: TableLayout::Records, rows, selectable: true, default_sort: DataTableSort::descending("seats") }
 }
 ```
 
 `DataTableView` adds search, exact-match filters, column visibility, density, sorting, and
-pagination around a table you render from its `render` callback, in client or server mode:
+pagination around a table you render from its `render` callback, in client or server mode. A
+`Table` or `DataTable` it renders keeps its header row visible unless it sets
+`sticky_header: false`, and compact density reaches it through `data-ui-density="compact"`:
 
 ```rust
 let rows = vec![DataTableRow::new("ada").cell("name", "Ada")];

@@ -62,6 +62,18 @@
 
 ### Minor Changes
 
+- `Table` takes `layout="condensed"` and `stickyHeader`, and `scrollCue` also works with
+  `condensed`. Records and condensed tables respond to the table's width (48rem), not the viewport.
+  `DataTable` takes `layout`, `stickyHeader`, `loading`, `loadingLabel`, `loadingRows`, `emptyLabel`
+  and an `empty` slot; columns take `record` (`'title' | 'meta' | 'trailing' | 'actions' | 'wide'`)
+  and `secondary`, and a narrow table repeats secondary values under the title. Every DataTable
+  header, including the inserted select-all header, has `role="columnheader"`; select-all is disabled
+  when there are no records.
+
+- `Avatar` takes `size` (`'sm' | 'md' | 'lg'`). `Badge` takes `variant="info"` and `dot`.
+  `Progress` takes `showValue` and `valueLabel`, and `ui:progress-change` accepts an optional
+  `valueLabel` that updates the visible value and `aria-valuetext`.
+
 - `Table layout="records"` now restores the semantics its stacked display drops. It adds
   `table`, `rowgroup`, `row`, `columnheader`, `rowheader` and `cell` roles where none is written and
   copies each column header into its body cells' `data-label`, which the records CSS shows as the

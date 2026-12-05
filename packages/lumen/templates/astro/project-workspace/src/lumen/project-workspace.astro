@@ -230,22 +230,19 @@ const initials = (name: string): string =>
         <table role="table">
           <thead role="rowgroup">
             <tr role="row">
-              <th role="columnheader" scope="col">Project</th>
+              <th class="ui-table__cell--title" role="columnheader" scope="col">Project</th>
               <th role="columnheader" scope="col">Lead</th>
               <th role="columnheader" scope="col">Status</th>
-              <th class="lumen-template__numeric" role="columnheader" scope="col">Progress</th>
+              <th data-numeric="true" role="columnheader" scope="col">Progress</th>
               <th role="columnheader" scope="col">Actions</th>
             </tr>
           </thead>
           <tbody role="rowgroup">
             {projects.map(project => (
               <tr role="row">
-                <td class="ui-table__cell--wide" role="cell">
-                  <span class="ui-table__label" aria-hidden="true">Project</span>
-                  <span class="lumen-template__record">
-                    <strong>{project.name}</strong>
-                    <small>{project.id} · {project.detail}</small>
-                  </span>
+                <td class="ui-table__cell--title" role="cell">
+                  {project.name}
+                  <span class="ui-table__meta">{project.id} · {project.detail}</span>
                 </td>
                 <td role="cell">
                   <span class="ui-table__label" aria-hidden="true">Lead</span>
@@ -258,12 +255,10 @@ const initials = (name: string): string =>
                   <span class="ui-table__label" aria-hidden="true">Status</span>
                   <Badge variant={statusVariant(project.status)}>{project.status}</Badge>
                 </td>
-                <td class="lumen-template__numeric" role="cell">
-                  <span class="ui-table__label" aria-hidden="true">Progress</span>
+                <td class="ui-table__cell--trailing" data-numeric="true" role="cell">
                   {project.progress}
                 </td>
-                <td role="cell">
-                  <span class="ui-table__label" aria-hidden="true">Actions</span>
+                <td class="ui-table__cell--actions" role="cell">
                   <Button aria-label={`Open actions for ${project.name}`} size="icon" variant="ghost">
                     <Icon decorative name="ellipsis" />
                   </Button>
