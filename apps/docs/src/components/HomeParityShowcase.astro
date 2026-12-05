@@ -11,11 +11,10 @@ import {
   FieldError,
   Input,
   Label,
-  SectionHeader,
-  Table
+  SectionHeader
 } from '@santi020k/lumen-astro'
 
-import { type ParityPlatformId, parityAstroSnippet, parityNames, paritySnippets } from '../data/parity-showcase'
+import { parityAstroSnippet, paritySnippets } from '../data/parity-showcase'
 
 const codeItems = [
   { code: parityAstroSnippet, label: 'Astro', language: 'astro', value: 'astro' },
@@ -25,11 +24,6 @@ const codeItems = [
     language: snippet.language,
     value: snippet.id
   }))
-]
-
-const platformColumns: readonly { id: ParityPlatformId; label: string }[] = [
-  { id: 'astro', label: 'Astro' },
-  ...paritySnippets.map(snippet => ({ id: snippet.id, label: snippet.label }))
 ]
 
 const targets = [
@@ -110,37 +104,10 @@ const targets = [
     </div>
   </div>
 
-  <Table
-    aria-labelledby="parity-names-caption"
-    class="parity__names"
-    scrollCue="Scroll to compare platforms"
-    stickyFirstColumn
-  >
-    <table>
-      <caption id="parity-names-caption">The same pieces, named the same way on every platform</caption>
-      <thead>
-        <tr>
-          <th scope="col">Piece</th>
-          {platformColumns.map(column => <th scope="col">{column.label}</th>)}
-        </tr>
-      </thead>
-      <tbody>
-        {parityNames.map(row => (
-          <tr>
-            <th scope="row">{row.piece}</th>
-            {platformColumns.map(column => (
-              <td><code>{row.names[column.id]}</code></td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </Table>
-
   <div class="parity__footer">
     <p>
-      Each platform renders its own native controls and accessibility. The contract, the token names,
-      and the component names stay the same.
+      Each platform renders its own native controls and accessibility. The contract and the token
+      names stay the same, and component names follow each platform's conventions.
     </p>
     <ButtonLink href="/docs/parity" showArrow variant="inline">Compare platform coverage</ButtonLink>
   </div>
@@ -282,18 +249,6 @@ const targets = [
 
   .parity__code :global(.ui-code-tabs pre) {
     max-height: 34rem;
-  }
-
-  .parity__names caption {
-    margin-bottom: .75rem;
-    color: hsl(var(--ink-soft));
-    font-size: .85rem;
-    text-align: start;
-  }
-
-  .parity__names code {
-    color: hsl(var(--ink));
-    font-size: .8rem;
   }
 
   .parity__footer {

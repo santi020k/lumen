@@ -20,6 +20,7 @@ import {
 import DocsGuideContent from '../../components/DocsGuideContent.astro'
 import DocsPageHero from '../../components/DocsPageHero.astro'
 import { type ParityAdapterId, parityContractAliases, parityMatrix } from '../../data/parity-matrix'
+import { type ParityPlatformId, parityNames, paritySnippets } from '../../data/parity-showcase'
 import DocsLayout from '../../layouts/DocsLayout.astro'
 
 const { adapters, contractGroups, platformExtras, summary, webOnly } = parityMatrix
@@ -42,8 +43,14 @@ const pilotSummary = listFormat.format(
   pilotAdapters.map(adapter => `${adapter.label} (${coverageByAdapter.get(adapter.id)?.contracts ?? 0} contracts)`)
 )
 
+const exampleColumns: readonly { id: ParityPlatformId; label: string }[] = [
+  { id: 'astro', label: 'Astro' },
+  ...paritySnippets.map(snippet => ({ id: snippet.id, label: snippet.label }))
+]
+
 const pageNavigation = [
   { id: 'parity-summary', label: 'Summary' },
+  { id: 'parity-example', label: 'One screen on every platform' },
   { id: 'parity-matrix', label: 'Contract matrix' },
   { id: 'parity-web-only', label: 'Web components without a native contract' },
   { id: 'parity-platform-extras', label: 'Platform-specific components' },
@@ -123,6 +130,36 @@ const pageNavigation = [
                     <Badge variant="outline">Pilot</Badge> :
                     <Badge variant="secondary">Supported</Badge>}
                 </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Table>
+    </section>
+
+    <section aria-labelledby="parity-example">
+      <h2 id="parity-example">One screen on every platform</h2>
+      <p>
+        The release checklist on the <Link href="/">home page</Link> uses these pieces. Each platform renders its own
+        native control under the same contract, and names follow its conventions, such as a <code>Lumen</code> prefix
+        in React Native, SwiftUI, and Compose, or a <code>lumen-</code> tag in Elements.
+      </p>
+      <Table aria-labelledby="parity-example" scrollCue stickyFirstColumn>
+        <table class="parity-grid parity-grid--web">
+          <caption>
+            <VisuallyHidden>Each piece of the release checklist and the name every platform gives it</VisuallyHidden>
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Piece</th>
+              {exampleColumns.map(column => <th scope="col">{column.label}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {parityNames.map(row => (
+              <tr>
+                <th scope="row">{row.piece}</th>
+                {exampleColumns.map(column => <td><code>{row.names[column.id]}</code></td>)}
               </tr>
             ))}
           </tbody>

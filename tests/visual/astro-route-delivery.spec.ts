@@ -2,14 +2,14 @@ import { expect, test } from '@playwright/test'
 
 for (const width of [390, 1440]) {
   for (const theme of ['santi020k-light', 'santi020k-dark']) {
-    test(`home delivery comparison stays readable (${width}, ${theme})`, async ({ page }) => {
+    test(`Astro route delivery comparison stays readable (${width}, ${theme})`, async ({ page }) => {
       await page.setViewportSize({ width, height: 1000 })
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.addInitScript(value => {
         localStorage.setItem('lumen-theme', value)
       }, theme)
-      await page.goto('/')
-      const section = page.locator('.home-delivery')
+      await page.goto('/docs/frameworks/astro')
+      const section = page.locator('.route-delivery')
       await section.scrollIntoViewIfNeeded()
       const table = section.getByRole('table')
       await expect(table.getByRole('columnheader')).toHaveCount(4)
