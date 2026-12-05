@@ -164,7 +164,16 @@ fn main() {
     println!("{html}");
 }`
 
-export const dioxusThemePresets = ['Default', 'Classic', 'Paper', 'Luminous', 'Voltage', 'Signal', 'Studio'] as const
+export const dioxusThemePresets = [
+  'Default',
+  'Classic',
+  'Paper',
+  'Luminous',
+  'Voltage',
+  'Signal',
+  'Studio',
+  'Aura'
+] as const
 
 export const dioxusThemeExample = `use dioxus::prelude::*;
 use lumen_dioxus::prelude::*;
@@ -222,6 +231,11 @@ export const dioxusRendererNotes: DioxusRendererNote[] = [
   {
     description: 'Glass surfaces need backdrop-filter, which Dioxus Native draws only with its Skia renderer.',
     title: 'Glass'
+  },
+  {
+    description:
+      'Dioxus Native’s style engine does not parse the in oklab color space of the Aura brand gradient, so primary buttons and other brand fills show the solid brand color there. The glow elevation is made of box shadows, which Dioxus Native draws.',
+    title: 'Brand gradients'
   },
   {
     description:
