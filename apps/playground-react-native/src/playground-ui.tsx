@@ -10,7 +10,7 @@ import {
   useLumenTheme
 } from '@santi020k/lumen-react-native'
 import type { ComponentRef, ReactElement, ReactNode, Ref } from 'react'
-import { type AccessibilityRole, Pressable, StyleSheet, View } from 'react-native'
+import { type AccessibilityRole, StyleSheet, View } from 'react-native'
 
 import playgroundMark from '../assets/favicon.png'
 import { headingTextStyle } from './playground-ui.internal'
@@ -30,6 +30,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8
   },
+  groupedRow: {
+    borderRadius: 0
+  },
   groupedRowTrailing: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -47,16 +50,6 @@ const styles = StyleSheet.create({
   },
   screenHeader: {
     gap: 8
-  },
-  sectionTitle: {
-    alignItems: 'flex-end',
-    flexDirection: 'row',
-    gap: 12,
-    justifyContent: 'space-between'
-  },
-  sectionTitleCopy: {
-    flex: 1,
-    gap: 2
   },
   stat: {
     flexBasis: 140,
@@ -111,33 +104,6 @@ export const ScreenHeader = ({ description, size = 'title', title }: ScreenHeade
   )
 }
 
-interface SectionTitleProps {
-  action?: ReactNode
-  subtitle?: string
-  title: string
-}
-
-/** An open section header that sits above its content instead of inside a card. */
-export const SectionTitle = ({ action, subtitle, title }: SectionTitleProps): ReactElement => {
-  const theme = useLumenTheme()
-
-  return (
-    <View style={styles.sectionTitle}>
-      <View style={styles.sectionTitleCopy}>
-        <LumenText accessibilityRole="header" style={headingTextStyle(theme, 18)} variant="title">
-          {title}
-        </LumenText>
-        {subtitle ? (
-          <LumenText tone="muted" variant="caption">
-            {subtitle}
-          </LumenText>
-        ) : null}
-      </View>
-      {action}
-    </View>
-  )
-}
-
 export interface StatGroupItem {
   label: string
   value: string
@@ -175,7 +141,20 @@ export interface GroupedRowProps {
   affordance?: 'chevron' | 'external' | 'none'
 }
 
-const GroupedRowContent = ({ affordance = 'none', icon, subtitle, title, trailing }: GroupedRowProps): ReactElement => {
+/**
+ * One row of a grouped list. A pressable row is one Lumen list-row action named by its title, with the
+ * subtitle as its hint; its fill stays square so it reaches the group's edges.
+ */
+const GroupedRow = ({
+  accessibilityRole = 'button',
+  affordance = 'none',
+  focusRef,
+  icon,
+  onPress,
+  subtitle,
+  title,
+  trailing
+}: GroupedRowProps): ReactElement => {
   const theme = useLumenTheme()
 
   const affordanceIcon =
@@ -190,7 +169,11 @@ const GroupedRowContent = ({ affordance = 'none', icon, subtitle, title, trailin
 
   return (
     <LumenListRow
+      ref={focusRef}
+      {...(onPress && { accessibilityHint: subtitle, accessibilityLabel: title, accessibilityRole })}
       leading={icon ? <IconTile name={icon} /> : undefined}
+      onPress={onPress}
+      style={styles.groupedRow}
       trailing={
         trailing || affordanceIcon ? (
           <View style={styles.groupedRowTrailing}>
@@ -207,27 +190,6 @@ const GroupedRowContent = ({ affordance = 'none', icon, subtitle, title, trailin
         </LumenText>
       ) : null}
     </LumenListRow>
-  )
-}
-
-/** One row of a grouped list. Pressable rows expose a single accessible action. */
-const GroupedRow = (props: GroupedRowProps): ReactElement => {
-  const theme = useLumenTheme()
-  const { accessibilityRole = 'button', focusRef, onPress, subtitle, title } = props
-
-  if (!onPress) return <GroupedRowContent {...props} />
-
-  return (
-    <Pressable
-      ref={focusRef}
-      accessibilityHint={subtitle}
-      accessibilityLabel={title}
-      accessibilityRole={accessibilityRole}
-      onPress={onPress}
-      style={({ pressed }) => ({ backgroundColor: pressed ? theme.colors.surfaceMuted : 'transparent' })}
-    >
-      <GroupedRowContent {...props} />
-    </Pressable>
   )
 }
 

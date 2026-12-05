@@ -8,13 +8,10 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -47,12 +44,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
@@ -216,6 +215,37 @@ internal val LumenSegmentedOptionRadius: Dp = 6.dp
 internal fun lumenSegmentedSelectedShadow(colors: LumenColorPalette): LumenShadowToken =
     LumenShadowToken(color = colors.ink, opacity = 0.12f, offsetX = 0.dp, offsetY = 1.dp, blur = 2.dp, spread = 0.dp)
 
+/**
+ * Segment widths in px for a track with [available] px between its insets. A [fill] track shares
+ * the width equally. Otherwise segments keep their natural widths, as the web's inline-flex track;
+ * when those overflow, every segment wider than a common cap narrows to it, so the track fits.
+ */
+internal fun lumenSegmentedWidths(natural: List<Int>, available: Int, spacing: Int, fill: Boolean): List<Int> {
+    if (natural.isEmpty()) return emptyList()
+    val room = (available.toLong() - spacing.toLong() * (natural.size - 1)).coerceAtLeast(0L)
+    if (fill) {
+        val share = room / natural.size
+        val remainder = room - share * natural.size
+        return List(natural.size) { index -> (share + if (index < remainder) 1 else 0).toInt() }
+    }
+    if (natural.sumOf { it.toLong() } <= room) return natural
+    var remaining = room
+    var open = natural.size
+    for (width in natural.sorted()) {
+        if (width.toLong() * open > remaining) break
+        remaining -= width
+        open -= 1
+    }
+    val cap = if (open > 0) remaining / open else 0L
+    return natural.map { minOf(it.toLong(), cap).toInt() }
+}
+
+/**
+ * A labeled choice of mutually exclusive options on a track. The track hugs its segments, as the
+ * web's inline segmented control; give it `Modifier.fillMaxWidth()` or another fixed width and the
+ * segments share that width equally. Segments that would overflow the available width narrow and
+ * truncate their labels.
+ */
 @Composable
 fun LumenSegmentedControl(
     label: String,
@@ -235,98 +265,158 @@ fun LumenSegmentedControl(
     // The track draws inside a 48 dp hit row; each option's hit slot spans the full row height.
     val hitInset = LumenSpacing.Xs
 
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
-    ) {
-        if (showLabel) {
-            Text(
-                text = label,
-                color = colors.ink,
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
-            )
-        }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = LumenMinTouchTarget)
-                .height(IntrinsicSize.Min)
-                .drawBehind {
-                    val inset = hitInset.toPx()
-                    val stroke = borderWidth.toPx()
-                    val radius = trackRadius.toPx()
-                    val trackSize = Size(size.width, (size.height - inset * 2).coerceAtLeast(0f))
-                    drawRoundRect(colors.surfaceStrong, Offset(0f, inset), trackSize, CornerRadius(radius))
-                    drawRoundRect(
-                        color = colors.line,
-                        topLeft = Offset(stroke / 2, inset + stroke / 2),
-                        size = Size(trackSize.width - stroke, (trackSize.height - stroke).coerceAtLeast(0f)),
-                        cornerRadius = CornerRadius((radius - stroke / 2).coerceAtLeast(0f)),
-                        style = Stroke(stroke)
-                    )
+    Layout(
+        modifier = modifier,
+        content = {
+            if (showLabel) {
+                Text(
+                    text = label,
+                    color = colors.ink,
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
+                )
+            }
+            Layout(
+                modifier = Modifier
+                    .drawBehind {
+                        val inset = hitInset.toPx()
+                        val stroke = borderWidth.toPx()
+                        val radius = trackRadius.toPx()
+                        val trackSize = Size(size.width, (size.height - inset * 2).coerceAtLeast(0f))
+                        drawRoundRect(colors.surfaceStrong, Offset(0f, inset), trackSize, CornerRadius(radius))
+                        drawRoundRect(
+                            color = colors.line,
+                            topLeft = Offset(stroke / 2, inset + stroke / 2),
+                            size = Size(trackSize.width - stroke, (trackSize.height - stroke).coerceAtLeast(0f)),
+                            cornerRadius = CornerRadius((radius - stroke / 2).coerceAtLeast(0f)),
+                            style = Stroke(stroke)
+                        )
+                    }
+                    .selectableGroup()
+                    .semantics { contentDescription = label },
+                content = {
+                    options.forEach { option ->
+                        LumenSegment(option, value == option.value, hitInset + borderWidth, optionShape, selectedShadow) {
+                            onValueChange(option.value)
+                        }
+                    }
                 }
-                .padding(horizontal = borderWidth + LumenSegmentedTrackPadding)
-                .selectableGroup()
-                .semantics { contentDescription = label },
-            horizontalArrangement = Arrangement.spacedBy(LumenSegmentedTrackPadding),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            options.forEach { option ->
-                val selected = value == option.value
-                val interaction = remember { MutableInteractionSource() }
-                val focused by interaction.collectIsFocusedAsState()
-                val fill by animateColorAsState(
-                    if (selected) colors.surface else Color.Transparent,
-                    lumenTween(),
-                    label = "segment fill"
-                )
-                val textColor by animateColorAsState(
-                    if (selected) colors.ink else colors.inkSoft,
-                    lumenTween(),
-                    label = "segment text"
-                )
+            ) { segments, constraints ->
+                val inset = (borderWidth + LumenSegmentedTrackPadding).roundToPx()
+                val spacing = LumenSegmentedTrackPadding.roundToPx()
+                // A fixed width, such as fillMaxWidth, shares it; any other width hugs the segments.
+                val fill = constraints.hasFixedWidth
+                val available = if (constraints.hasBoundedWidth) constraints.maxWidth - inset * 2 else Int.MAX_VALUE
+                val natural = if (fill) segments.map { 0 } else segments.map { it.maxIntrinsicWidth(Constraints.Infinity) }
+                val widths = lumenSegmentedWidths(natural, available.coerceAtLeast(0), spacing, fill)
+                val contentHeight = segments.zip(widths).maxOfOrNull { (segment, width) -> segment.minIntrinsicHeight(width) } ?: 0
+                val height = maxOf(LumenMinTouchTarget.roundToPx(), contentHeight)
+                    .coerceIn(constraints.minHeight, constraints.maxHeight)
+                val placeables = segments.zip(widths) { segment, width -> segment.measure(Constraints.fixed(width, height)) }
+                val contentWidth = widths.sum() + spacing * (widths.size - 1).coerceAtLeast(0) + inset * 2
+                val width = if (fill) constraints.maxWidth else contentWidth.coerceIn(constraints.minWidth, constraints.maxWidth)
 
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .selectable(
-                            selected = selected,
-                            interactionSource = interaction,
-                            indication = null,
-                            enabled = option.enabled,
-                            role = Role.RadioButton,
-                            onClick = { onValueChange(option.value) }
-                        )
-                        .padding(vertical = hitInset + borderWidth + LumenSegmentedTrackPadding)
-                        .alpha(if (option.enabled) 1f else LumenGhostDisabledOpacity),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .then(
-                                if (selected && theme.appearance.elevationScale > 0f) {
-                                    Modifier.dropShadow(optionShape, selectedShadow.toShadow())
-                                } else {
-                                    Modifier
-                                }
-                            )
-                            .background(fill, optionShape)
-                            .lumenFocusRing(focused, colors.brand, optionShape)
-                            .padding(horizontal = 14.dp, vertical = 6.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = option.label,
-                            color = textColor,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            style = lumenTextStyle(14.sp, LumenTypography.MediumWeight, 21.sp)
-                        )
+                layout(width, height) {
+                    var x = inset
+                    placeables.forEach { placeable ->
+                        placeable.placeRelative(x, 0)
+                        x += placeable.width + spacing
                     }
                 }
             }
+        }
+    ) { parts, constraints ->
+        val fill = constraints.hasFixedWidth
+        val labelPlaceable = if (parts.size > 1) parts.first().measure(Constraints(maxWidth = constraints.maxWidth)) else null
+        val gap = if (labelPlaceable == null) 0 else LumenSpacing.Sm.roundToPx()
+        val labelHeight = (labelPlaceable?.height ?: 0) + gap
+        val trackMaxHeight = if (constraints.hasBoundedHeight) {
+            (constraints.maxHeight - labelHeight).coerceAtLeast(0)
+        } else {
+            Constraints.Infinity
+        }
+        // The track takes a fixed width on to its segments; otherwise it measures loose and hugs them.
+        val track = parts.last().measure(
+            if (fill) {
+                Constraints.fixedWidth(constraints.maxWidth).copy(maxHeight = trackMaxHeight)
+            } else {
+                Constraints(maxWidth = constraints.maxWidth, maxHeight = trackMaxHeight)
+            }
+        )
+        val width = if (fill) {
+            constraints.maxWidth
+        } else {
+            maxOf(labelPlaceable?.width ?: 0, track.width).coerceIn(constraints.minWidth, constraints.maxWidth)
+        }
+        val height = (labelHeight + track.height).coerceIn(constraints.minHeight, constraints.maxHeight)
+
+        layout(width, height) {
+            labelPlaceable?.placeRelative(0, 0)
+            track.placeRelative(0, labelHeight)
+        }
+    }
+}
+
+/** One segment: a full-height radio hit slot around the inset pill that lifts when selected. */
+@Composable
+private fun LumenSegment(
+    option: LumenSelectionOption,
+    selected: Boolean,
+    trackInset: Dp,
+    shape: RoundedCornerShape,
+    selectedShadow: LumenShadowToken,
+    onSelect: () -> Unit
+) {
+    val theme = LocalLumenTheme.current
+    val colors = theme.colors
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val fill by animateColorAsState(
+        if (selected) colors.surface else Color.Transparent,
+        lumenTween(),
+        label = "segment fill"
+    )
+    val textColor by animateColorAsState(
+        if (selected) colors.ink else colors.inkSoft,
+        lumenTween(),
+        label = "segment text"
+    )
+
+    Box(
+        modifier = Modifier
+            .selectable(
+                selected = selected,
+                interactionSource = interaction,
+                indication = null,
+                enabled = option.enabled,
+                role = Role.RadioButton,
+                onClick = onSelect
+            )
+            .padding(vertical = trackInset + LumenSegmentedTrackPadding)
+            .alpha(if (option.enabled) 1f else LumenGhostDisabledOpacity),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .then(
+                    if (selected && theme.appearance.elevationScale > 0f) {
+                        Modifier.dropShadow(shape, selectedShadow.toShadow())
+                    } else {
+                        Modifier
+                    }
+                )
+                .background(fill, shape)
+                .lumenFocusRing(focused, colors.brand, shape)
+                .padding(horizontal = 14.dp, vertical = 6.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = option.label,
+                color = textColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = lumenTextStyle(14.sp, LumenTypography.MediumWeight, 21.sp)
+            )
         }
     }
 }

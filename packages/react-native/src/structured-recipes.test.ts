@@ -6,11 +6,15 @@ import {
   resolveLumenBannerColors,
   resolveLumenBannerTone,
   resolveLumenErrorStateLiveRegion,
+  resolveLumenListRowBackground,
   resolveLumenMetricColor,
   resolveLumenMetricSurface,
+  resolveLumenSectionTitleStyle,
   resolveLumenStatusBarIconName
 } from './structured-recipes.js'
-import { lumenDarkTheme, lumenLightTheme } from './theme.js'
+import { createLumenTheme, lumenDarkTheme, lumenLightTheme } from './theme.js'
+import { paperTheme } from './themes/paper.js'
+import { signalTheme } from './themes/signal.js'
 
 describe('Lumen React Native structured component recipes', () => {
   it('maps metric tones to semantic colors', () => {
@@ -73,5 +77,52 @@ describe('Lumen React Native structured component recipes', () => {
     ['polite', 'polite']
   ])('maps the %s announcement to a native live region', (value, expected) => {
     expect(resolveLumenErrorStateLiveRegion(value)).toBe(expected)
+  })
+})
+
+describe('list row fills', () => {
+  const { colors } = lumenLightTheme
+
+  it('keeps resting rows transparent and fills selected rows with brand-soft, even while pressed', () => {
+    expect(resolveLumenListRowBackground(colors, { active: false, selected: false })).toBe('transparent')
+    expect(resolveLumenListRowBackground(colors, { active: false, selected: true })).toBe(colors.brandSoft)
+    expect(resolveLumenListRowBackground(colors, { active: true, selected: true })).toBe(colors.brandSoft)
+  })
+
+  it('fills pressed and hovered rows with surface-muted, like web list options and the other adapters', () => {
+    expect(resolveLumenListRowBackground(colors, { active: true, selected: false })).toBe(colors.surfaceMuted)
+    expect(resolveLumenListRowBackground(lumenDarkTheme.colors, { active: true, selected: false })).toBe(
+      lumenDarkTheme.colors.surfaceMuted
+    )
+  })
+})
+
+describe('section title typography', () => {
+  it('uses an 18pt bold title with -0.01em tracking in the theme family by default', () => {
+    expect(resolveLumenSectionTitleStyle(lumenLightTheme, 'ios')).toEqual({
+      color: lumenLightTheme.colors.ink,
+      fontFamily: 'Inter',
+      fontSize: 18,
+      fontWeight: String(lumenLightTheme.fontWeights.bold),
+      letterSpacing: -0.18,
+      lineHeight: 22.5
+    })
+  })
+
+  it("follows Paper's serif headings on every platform", () => {
+    const paper = createLumenTheme('light', { definition: paperTheme })
+
+    expect(resolveLumenSectionTitleStyle(paper, 'ios').fontFamily).toBe('Georgia')
+    expect(resolveLumenSectionTitleStyle(paper, 'android').fontFamily).toBe('serif')
+    expect(resolveLumenSectionTitleStyle(paper, 'web').fontFamily).toBe('serif')
+  })
+
+  it("applies a theme's heading weight, tracking and family", () => {
+    const signal = createLumenTheme('light', { definition: signalTheme })
+    const style = resolveLumenSectionTitleStyle(signal, 'ios')
+
+    expect(style.fontWeight).toBe('800')
+    expect(style.letterSpacing).toBeCloseTo(-0.035 * 18)
+    expect(style.fontFamily).toBe('Bricolage Grotesque')
   })
 })

@@ -1,9 +1,11 @@
 import { act, createElement, type ReactElement } from 'react'
 
 import { createRoot, type TestInstance } from 'test-renderer'
-import { expect, test, vi } from 'vitest'
+import { afterEach, expect, test, vi } from 'vitest'
 
 import { LumenQRCode } from './qrcode-components.js'
+
+const platform = vi.hoisted(() => ({ OS: 'ios' }))
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
@@ -18,7 +20,7 @@ vi.mock('react-native', () => {
     Pressable: host('Pressable'),
     TextInput: host('TextInput'),
     ActivityIndicator: host('ActivityIndicator'),
-    Platform: { OS: 'ios' }
+    Platform: platform
   }
 })
 vi.mock('react-native-svg', () => {
@@ -91,4 +93,49 @@ test('exposes accessible content, updates controlled value and announces localiz
     await Promise.resolve()
     root.unmount()
   })
+})
+
+afterEach(() => {
+  platform.OS = 'ios'
+})
+
+const renderDrawingProps = async (): Promise<Record<string, unknown>> => {
+  const root = createRoot()
+
+  await act(async () => {
+    await Promise.resolve()
+    root.render(<LumenQRCode value="HELLO" label="Example QR" />)
+  })
+
+  const drawing = root.container.queryAll(instance => instance.type === 'Svg')[0]
+  const props: Record<string, unknown> = drawing ? drawing.props : {}
+
+  await act(async () => {
+    await Promise.resolve()
+    root.unmount()
+  })
+
+  if (!drawing) throw new Error('Missing QR drawing')
+
+  return props
+}
+
+test('hides the web drawing with aria-hidden alone, so no native-only attribute reaches the DOM', async () => {
+  platform.OS = 'web'
+
+  const props = await renderDrawingProps()
+
+  expect(props['aria-hidden']).toBe(true)
+
+  for (const nativeOnly of ['accessible', 'accessibilityElementsHidden', 'importantForAccessibility']) {
+    expect(props).not.toHaveProperty(nativeOnly)
+  }
+})
+
+test('hides the native drawing and its descendants behind the labeled image view', async () => {
+  const props = await renderDrawingProps()
+
+  expect(props).toMatchObject({ accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' })
+  expect(props).not.toHaveProperty('accessible')
+  expect(props).not.toHaveProperty('aria-hidden')
 })

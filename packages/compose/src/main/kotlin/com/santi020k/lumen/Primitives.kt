@@ -11,6 +11,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -18,7 +22,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -49,6 +52,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -90,8 +94,29 @@ fun LumenText(
     variant: LumenTextVariant = LumenTextVariant.Body,
     tone: LumenTextTone = LumenTextTone.Default
 ) {
+    Text(text = text, modifier = modifier, color = lumenTextToneColor(tone), style = lumenTextVariantStyle(variant))
+}
+
+/**
+ * Text with inline spans in the same [variant] and [tone] as the string overload. Use it for an
+ * inline [androidx.compose.ui.text.LinkAnnotation] link: span styles, including a link's
+ * [androidx.compose.ui.text.TextLinkStyles], draw over the variant style and tone color.
+ */
+@Composable
+fun LumenText(
+    text: AnnotatedString,
+    modifier: Modifier = Modifier,
+    variant: LumenTextVariant = LumenTextVariant.Body,
+    tone: LumenTextTone = LumenTextTone.Default
+) {
+    Text(text = text, modifier = modifier, color = lumenTextToneColor(tone), style = lumenTextVariantStyle(variant))
+}
+
+/** A [LumenText] tone's color; the default tone inherits a control's content color inside one. */
+@Composable
+internal fun lumenTextToneColor(tone: LumenTextTone): Color {
     val theme = LocalLumenTheme.current
-    val color = when (tone) {
+    return when (tone) {
         LumenTextTone.Danger -> lumenStatusTextColor(theme.colors.danger)
         LumenTextTone.Default -> if (LocalLumenControlInheritsContentColor.current) LocalContentColor.current else theme.colors.ink
         LumenTextTone.Muted -> theme.colors.inkMuted
@@ -99,23 +124,24 @@ fun LumenText(
         LumenTextTone.Success -> lumenStatusTextColor(theme.colors.success)
         LumenTextTone.Warning -> lumenStatusTextColor(theme.colors.warning)
     }
-    val style = when (variant) {
-        // A body label inside a button reads as the button label: semibold, without body tracking.
-        LumenTextVariant.Body -> if (LocalLumenButtonLabel.current || LocalLumenSlotBodyText.current) LocalTextStyle.current
-            else MaterialTheme.typography.bodyLarge
-        LumenTextVariant.Caption -> MaterialTheme.typography.bodySmall
-        LumenTextVariant.Label -> MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
-        LumenTextVariant.Title -> MaterialTheme.typography.headlineSmall.let { headline ->
-            headline.copy(
-                fontFamily = if (LocalLumenNamedTheme.current?.serifHeadings == true &&
-                    headline.fontFamily == defaultHeadlineFamily) FontFamily.Serif else headline.fontFamily,
-                fontWeight = LocalLumenNamedTheme.current?.typography?.let { FontWeight(it.headingWeight) }
-                    ?: FontWeight.Bold
-            )
-        }
-    }
+}
 
-    Text(text = text, modifier = modifier, color = color, style = style)
+/** A [LumenText] variant's style; body text takes a button label's or content slot's style inside one. */
+@Composable
+internal fun lumenTextVariantStyle(variant: LumenTextVariant): TextStyle = when (variant) {
+    // A body label inside a button reads as the button label: semibold, without body tracking.
+    LumenTextVariant.Body -> if (LocalLumenButtonLabel.current || LocalLumenSlotBodyText.current) LocalTextStyle.current
+        else MaterialTheme.typography.bodyLarge
+    LumenTextVariant.Caption -> MaterialTheme.typography.bodySmall
+    LumenTextVariant.Label -> MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
+    LumenTextVariant.Title -> MaterialTheme.typography.headlineSmall.let { headline ->
+        headline.copy(
+            fontFamily = if (LocalLumenNamedTheme.current?.serifHeadings == true &&
+                headline.fontFamily == defaultHeadlineFamily) FontFamily.Serif else headline.fontFamily,
+            fontWeight = LocalLumenNamedTheme.current?.typography?.let { FontWeight(it.headingWeight) }
+                ?: FontWeight.Bold
+        )
+    }
 }
 
 enum class LumenSurfacePadding(val value: Dp) {
@@ -783,11 +809,40 @@ fun LumenBadge(
     }
 }
 
-@Composable
-fun LumenDivider(modifier: Modifier = Modifier) {
-    val colors = LocalLumenTheme.current.colors
+enum class LumenDividerOrientation {
+    Horizontal,
+    Vertical
+}
 
-    HorizontalDivider(modifier = modifier, color = colors.line)
+/** The web separator's shortest vertical rule, 1.5rem. */
+internal val LumenDividerVerticalMinHeight: Dp = 24.dp
+
+/** A divider's thickness: the named theme's structural border width, else a 1 dp hairline. */
+internal fun lumenDividerThickness(theme: LumenNamedTheme?): Dp = lumenStructuralBorderWidth(theme, 1.dp)
+
+/**
+ * A line-colored rule, as the web separator, in the named theme's border width. A horizontal
+ * divider spans the available width. A vertical divider spans the available height, at least 24 dp,
+ * so give it a bounded row, for example one sized with `Modifier.height(IntrinsicSize.Min)`.
+ * Dividers are decorative and hidden from accessibility services.
+ */
+@Composable
+fun LumenDivider(
+    modifier: Modifier = Modifier,
+    orientation: LumenDividerOrientation = LumenDividerOrientation.Horizontal
+) {
+    val colors = LocalLumenTheme.current.colors
+    val thickness = lumenDividerThickness(LocalLumenNamedTheme.current)
+    val size = when (orientation) {
+        LumenDividerOrientation.Horizontal -> Modifier.fillMaxWidth().height(thickness)
+        LumenDividerOrientation.Vertical -> Modifier
+            .heightIn(min = LumenDividerVerticalMinHeight)
+            .fillMaxHeight()
+            .width(thickness)
+    }
+
+    // A spacer has no semantics, so assistive technology skips the rule.
+    Spacer(modifier = modifier.then(size).background(colors.line))
 }
 
 /**

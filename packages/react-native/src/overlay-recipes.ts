@@ -79,13 +79,18 @@ const focusRingOffset = 2
 /**
  * The Lumen focus ring for overlay chrome controls (styles.css `:focus-visible`: a 2px brand outline
  * offset 2px). Without visible focus the outline width is zero, which also removes the browser's default
- * outline on react-native-web, so a programmatic or pointer focus never draws a foreign ring.
+ * outline on react-native-web, so a programmatic or pointer focus never draws a foreign ring. Rows inside a
+ * clipped list pass a negative offset to draw the ring inside their edge, as web list options do.
  */
-export const resolveLumenFocusRingStyle = (theme: LumenTheme, visible: boolean): LumenFocusRingStyle =>
+export const resolveLumenFocusRingStyle = (
+  theme: LumenTheme,
+  visible: boolean,
+  offset: number = focusRingOffset
+): LumenFocusRingStyle =>
   visible
     ? {
         outlineColor: theme.colors.brand,
-        outlineOffset: focusRingOffset,
+        outlineOffset: offset,
         outlineStyle: 'solid',
         outlineWidth: lumenControlMetrics.focusRingWidth
       }

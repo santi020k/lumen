@@ -4,6 +4,10 @@ package com.santi020k.lumen
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -27,6 +31,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -37,10 +43,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -366,18 +374,41 @@ fun LumenErrorState(
 /** The list row's vertical inset, as the web item's 0.65rem. */
 internal val LumenListRowVerticalPadding: Dp = 10.dp
 
+/**
+ * A compact transparent row, as the web item: content and slots center on one line. A [selected]
+ * row fills brand soft and announces itself as selected, as the web's selected list and tree rows.
+ * An [onClick] makes the whole row one button with a muted pressed fill and a brand focus ring;
+ * without it the row stays passive and its children keep their own semantics.
+ */
 @Composable
 fun LumenListRow(
     modifier: Modifier = Modifier,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
+    selected: Boolean = false,
+    onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
-    // A compact transparent row, as the web item: content and slots center on one line.
+    val colors = LocalLumenTheme.current.colors
+    val shape = lumenScopedShape(LumenSurfaceRadius.Md)
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val focused by interaction.collectIsFocusedAsState()
+    val action = if (onClick == null) {
+        Modifier
+    } else {
+        Modifier.clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
+    }
+
     Row(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = LumenMinTouchTarget)
+            .then(action)
+            // Only a selected row announces selection, so passive rows don't read "not selected".
+            .semantics { if (selected) this.selected = true }
+            .background(lumenQuietFill(colors, selected, pressed && onClick != null), shape)
+            .lumenFocusRing(focused && onClick != null, colors.brand, shape)
             .padding(horizontal = LumenSpacing.Md, vertical = LumenListRowVerticalPadding),
         horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md),
         verticalAlignment = Alignment.CenterVertically

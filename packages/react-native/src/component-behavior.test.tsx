@@ -4250,18 +4250,23 @@ describe('v6 selection visuals', () => {
       </LumenProvider>
     )
 
-    expect(readProp(findByAccessibilityRole(root, 'radiogroup'), 'style')).toMatchObject({
-      backgroundColor: theme.colors.surfaceStrong,
-      borderColor: theme.colors.line,
-      gap: 3,
-      padding: 3
-    })
+    expect(readProp(findByAccessibilityRole(root, 'radiogroup'), 'style')).toEqual([
+      expect.objectContaining({
+        backgroundColor: theme.colors.surfaceStrong,
+        borderColor: theme.colors.line,
+        gap: 3,
+        padding: 3
+      }),
+      // The track hugs its segments, like the inline-flex web control.
+      { alignSelf: 'flex-start', maxWidth: '100%' }
+    ])
     const [list, board] = root.container.queryAll(instance => readProp(instance, 'accessibilityRole') === 'radio')
 
     if (!list || !board) throw new Error('Expected two segments.')
 
     expect(pressableStyle(list)).toEqual([
       expect.objectContaining({ backgroundColor: theme.colors.surface, paddingHorizontal: 14, paddingVertical: 6 }),
+      { flexBasis: 'auto', flexGrow: 0, flexShrink: 1 },
       expect.objectContaining({ boxShadow: [expect.objectContaining({ offsetY: 1, blurRadius: 2 })] })
     ])
     expect(pressableStyle(board)).toEqual(expect.arrayContaining([expect.objectContaining({ opacity: 0.5 })]))

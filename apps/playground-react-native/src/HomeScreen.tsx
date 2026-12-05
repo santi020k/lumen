@@ -6,20 +6,23 @@ import {
   LumenFieldGroup,
   LumenIcon,
   type LumenIconName,
+  LumenLink,
   LumenProgress,
+  LumenSectionHeader,
+  LumenSettingsGroup,
+  LumenSettingsRow,
   LumenSurface,
   LumenText,
   LumenTextField,
   useLumenTheme
 } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { ScrollView, StyleSheet, View } from 'react-native'
 
 import { type ComponentCategory, componentCategories, componentNames, type ExamplePattern } from './playground-model'
 import { type PlaygroundColorScheme, type ThemePreset, themePresetOptions } from './playground-theme'
-import { AppBar, GroupedList, ScreenHeader, SectionTitle } from './playground-ui'
+import { AppBar, IconTile, ScreenHeader } from './playground-ui'
 import { useWideLayout } from './playground-ui.internal'
-import { openExternalURL } from './playground-web'
 import { ThemeSwatchPicker } from './ThemeSwatchPicker'
 
 const playgroundPackageName = '@santi020k/lumen-react-native'
@@ -89,8 +92,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center'
   },
   footerLink: {
-    justifyContent: 'center',
-    minHeight: 44,
     paddingHorizontal: 4
   },
   hero: {
@@ -219,12 +220,11 @@ export const HomeScreen = ({
   scheme,
   themePreset
 }: HomeScreenProps): ReactElement => {
-  const theme = useLumenTheme()
   const wide = useWideLayout()
 
   const categories = (
     <View style={styles.section}>
-      <SectionTitle title="Browse by category" />
+      <LumenSectionHeader title="Browse by category" />
       <View style={styles.categoryGrid}>
         {componentCategories.map(category => (
           <CategoryTile
@@ -242,19 +242,22 @@ export const HomeScreen = ({
 
   const productExamples = (
     <View style={styles.section}>
-      <SectionTitle title="Product examples" />
-      <GroupedList
-        rows={examples.map(example => ({
-          affordance: 'chevron',
-          icon: example.icon,
-          key: example.value,
-          onPress: () => {
-            onOpenExample(example.value)
-          },
-          subtitle: example.description,
-          title: example.label
-        }))}
-      />
+      <LumenSectionHeader title="Product examples" />
+      <LumenSettingsGroup>
+        {examples.map(example => (
+          <LumenSettingsRow
+            accessibilityHint={example.description}
+            accessibilityLabel={example.label}
+            description={example.description}
+            graphic={<IconTile name={example.icon} />}
+            key={example.value}
+            onPress={() => {
+              onOpenExample(example.value)
+            }}
+            title={example.label}
+          />
+        ))}
+      </LumenSettingsGroup>
     </View>
   )
 
@@ -302,8 +305,8 @@ export const HomeScreen = ({
         </View>
 
         <View style={styles.section}>
-          <SectionTitle
-            action={
+          <LumenSectionHeader
+            actions={
               <LumenButton intent="quiet" onPress={onOpenSettings} size="sm">
                 Appearance
               </LumenButton>
@@ -330,18 +333,9 @@ export const HomeScreen = ({
           <LumenText tone="muted" variant="caption">
             Built with {playgroundPackageName} by
           </LumenText>
-          <Pressable
-            accessibilityHint="Opens santi020k.com"
-            accessibilityRole="link"
-            onPress={() => {
-              openExternalURL('https://santi020k.com')
-            }}
-            style={styles.footerLink}
-          >
-            <LumenText style={{ color: theme.colors.brand }} variant="caption">
-              santi020k
-            </LumenText>
-          </Pressable>
+          <LumenLink accessibilityHint="Opens santi020k.com" href="https://santi020k.com" style={styles.footerLink}>
+            <LumenText variant="caption">santi020k</LumenText>
+          </LumenLink>
         </View>
       </ScrollView>
     </LumenSurface>
