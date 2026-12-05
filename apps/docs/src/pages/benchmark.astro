@@ -447,6 +447,11 @@ const runLabel = (run: string): string => `Run ${run.replace(/^r/u, '')}`
               the server connected; the failed attempts aren’t counted.
             </li>
             <li>
+              The sessions could read this machine’s global Git settings, so in run 3 the shadcn/ui
+              settings page in Fieldnote and Grow prefills the Git user name. Later runs hide those
+              settings.
+            </li>
+            <li>
               Lumen’s maintainer wrote and ran this benchmark. The other setups follow each library’s
               published agent instructions.
             </li>
