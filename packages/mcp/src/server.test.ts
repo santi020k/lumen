@@ -198,6 +198,7 @@ describe('Lumen MCP protocol server', () => {
         'lumen_get_components',
         'lumen_list_native_components',
         'lumen_get_native_component',
+        'lumen_get_native_components',
         'lumen_get_recipe',
         'lumen_get_setup',
         'lumen_search',
@@ -244,6 +245,22 @@ describe('Lumen MCP protocol server', () => {
       expect(resultStructuredContent(result)).toMatchObject({
         found: true
       })
+    })
+  })
+
+  it('returns a native component batch that satisfies its output schema', async () => {
+    await withClient(async client => {
+      const result = await client.callTool({
+        arguments: { names: ['Button', 'Settings row', 'NotAComponent'], platform: 'compose' },
+        name: 'lumen_get_native_components'
+      })
+      const structured = resultStructuredContent(result)
+
+      expect(result.isError).toBe(false)
+      expect(structured).toMatchObject({ deferred: [], platform: 'compose' })
+      expect(structured.missing).toEqual([expect.objectContaining({ name: 'NotAComponent' })])
+      expect(structured.packages).toEqual([expect.objectContaining({ packageName: 'com.santi020k:lumen-compose' })])
+      expect(resultText(result)).toContain('import com.santi020k.lumen.LumenSettingsRow')
     })
   })
 
@@ -507,7 +524,10 @@ describe('Lumen MCP protocol server', () => {
   it('serves the ArkUI pilot catalog for harmonyos over MCP', async () => {
     await withClient(async client => {
       const [list, button, wearableAction, diagnostics] = await Promise.all([
-        client.callTool({ arguments: { platform: 'harmonyos' }, name: 'lumen_list_native_components' }),
+        client.callTool({
+          arguments: { detail: 'descriptions', platform: 'harmonyos' },
+          name: 'lumen_list_native_components'
+        }),
         client.callTool({
           arguments: { detail: 'source', name: 'Button', platform: 'harmonyos' },
           name: 'lumen_get_native_component'
@@ -746,6 +766,27 @@ describe('Lumen MCP protocol server', () => {
 describe('a server scoped to one kind of project', () => {
   const toolNames = async (client: Client) => (await client.listTools()).tools.map(tool => tool.name).sort()
 
+  const toolArguments = async (client: Client, name: string): Promise<Record<string, unknown>> => {
+    const tool = (await client.listTools()).tools.find(entry => entry.name === name)
+
+    if (!tool) throw new Error(`Missing ${name}`)
+
+    return { ...tool.inputSchema.properties }
+  }
+
+  /** The values a tool argument accepts, or undefined when the tool leaves the argument out. */
+  const argumentValues = async (client: Client, name: string, argument: string): Promise<unknown> => {
+    const property = (await toolArguments(client, name))[argument]
+
+    return typeof property === 'object' && property !== null && 'enum' in property ? property.enum : undefined
+  }
+
+  const resourceUris = async (client: Client): Promise<string[]> =>
+    (await client.listResources()).resources.map(resource => resource.uri)
+
+  const countWithPrefix = (uris: readonly string[], prefix: string): number =>
+    uris.filter(uri => uri.startsWith(prefix)).length
+
   it('registers only the tools a React project uses and defaults to react', async () => {
     await withClient(
       async client => {
@@ -783,6 +824,132 @@ describe('a server scoped to one kind of project', () => {
     )
   })
 
+  it('lists only the React target in a React project and rejects other targets', async () => {
+    await withClient(
+      async client => {
+        for (const [tool, argument] of [
+          ['lumen_get_component', 'framework'],
+          ['lumen_get_components', 'framework'],
+          ['lumen_get_recipe', 'framework'],
+          ['lumen_get_setup', 'target'],
+          ['lumen_list_components', 'framework'],
+          ['lumen_search', 'framework'],
+          ['lumen_search_icons', 'framework'],
+          ['lumen_validate', 'framework']
+        ] as const) {
+          expect(await argumentValues(client, tool, argument)).toEqual(['react'])
+        }
+
+        expect(await toolArguments(client, 'lumen_search')).not.toHaveProperty('platform')
+        expect(await argumentValues(client, 'lumen_search', 'kind')).toEqual(['component', 'recipe', 'rule', 'token'])
+
+        const { tools } = await client.listTools()
+        const descriptions = JSON.stringify(tools.map(tool => [tool.description, tool.inputSchema]))
+
+        expect(descriptions).not.toContain('dioxus')
+        expect(descriptions).not.toContain('harmonyos')
+        expect(descriptions).toContain('Defaults to react in this project.')
+        expect(tools.find(tool => tool.name === 'lumen_validate')?.description).toContain('check a React snippet')
+
+        const [astro, nativeSearch] = await Promise.all([
+          client.callTool({ arguments: { framework: 'astro', names: ['Button'] }, name: 'lumen_get_components' }),
+          client.callTool({ arguments: { platform: 'swiftui', query: 'button' }, name: 'lumen_search' })
+        ])
+
+        expect(astro.isError).toBe(true)
+        expect(nativeSearch.isError).toBe(true)
+      },
+      { scope: parseScopeTargets('react', false) }
+    )
+  })
+
+  it('lists only the resources a React project uses and still reads any resource', async () => {
+    await withClient(
+      async client => {
+        const data = loadLumenData()
+        const uris = await resourceUris(client)
+        const recipes = data.recipes.filter(recipe => !recipe.frameworks || recipe.frameworks.includes('react'))
+
+        expect(countWithPrefix(uris, 'lumen://native-components/')).toBe(0)
+        expect(countWithPrefix(uris, 'lumen://components/')).toBe(
+          data.components.filter(component => component.frameworks.react).length
+        )
+        expect(countWithPrefix(uris, 'lumen://recipes/')).toBe(recipes.length)
+        expect(recipes.length).toBeLessThan(data.recipes.length)
+
+        const native = await client.readResource({ uri: 'lumen://native-components/button' })
+
+        expect(JSON.stringify(native.contents[0])).toContain('LumenButton')
+      },
+      { scope: parseScopeTargets('react', false) }
+    )
+  })
+
+  it('lists only SwiftUI resources and leaves web arguments out of a SwiftUI project', async () => {
+    await withClient(
+      async client => {
+        const data = loadLumenData()
+        const uris = await resourceUris(client)
+
+        expect(countWithPrefix(uris, 'lumen://components/')).toBe(0)
+        expect(countWithPrefix(uris, 'lumen://recipes/')).toBe(0)
+        expect(countWithPrefix(uris, 'lumen://native-components/')).toBe(
+          data.nativeComponents.filter(component => component.implementations.swiftui).length
+        )
+        expect(JSON.stringify(await client.readResource({ uri: 'lumen://components/button' }))).toContain('Button')
+
+        expect(await toolArguments(client, 'lumen_search')).not.toHaveProperty('framework')
+        expect(await toolArguments(client, 'lumen_search')).not.toHaveProperty('kind')
+        expect(await argumentValues(client, 'lumen_search', 'platform')).toEqual(['swiftui'])
+        expect(await argumentValues(client, 'lumen_get_native_components', 'platform')).toEqual(['swiftui'])
+        expect(await argumentValues(client, 'lumen_list_native_components', 'platform')).toEqual(['swiftui'])
+
+        const batch = await client.callTool({
+          arguments: { names: ['Button', 'Toggle'] },
+          name: 'lumen_get_native_components'
+        })
+
+        expect(batch.isError).toBe(false)
+        expect(resultStructuredContent(batch)).toMatchObject({ imports: ['import LumenUI'], platform: 'swiftui' })
+
+        const list = await client.callTool({ arguments: {}, name: 'lumen_list_native_components' })
+
+        expect(resultStructuredContent(list)).toMatchObject({ detail: 'names' })
+        expect(resultText(list)).toContain('for swiftui')
+      },
+      { scope: { migration: false, source: 'detected', targets: ['swiftui'] } }
+    )
+  })
+
+  it('defaults native tools to the one platform beside a web framework', async () => {
+    await withClient(
+      async client => {
+        const button = await client.callTool({ arguments: { name: 'button' }, name: 'lumen_get_native_component' })
+
+        expect(button.isError).toBe(false)
+        expect(resultStructuredContent(button)).toMatchObject({ component: { platform: 'swiftui' } })
+        expect(await argumentValues(client, 'lumen_search', 'framework')).toEqual(['react'])
+        expect(await argumentValues(client, 'lumen_search', 'platform')).toEqual(['swiftui'])
+        expect(await argumentValues(client, 'lumen_get_setup', 'target')).toEqual(['react', 'swiftui'])
+      },
+      { scope: parseScopeTargets('react,swiftui', false) }
+    )
+  })
+
+  it('describes the lumen-dioxus crate only where the scope uses it', async () => {
+    await withClient(
+      async client => {
+        const { tools } = await client.listTools()
+
+        expect(tools.find(tool => tool.name === 'lumen_get_component')?.description).toContain('lumen-dioxus')
+        expect(tools.find(tool => tool.name === 'lumen_search')?.description).not.toContain('recipes')
+        expect(await argumentValues(client, 'lumen_search', 'kind')).toEqual(['component', 'rule', 'token'])
+        expect(await argumentValues(client, 'lumen_get_components', 'framework')).toEqual(['dioxus'])
+      },
+      { scope: parseScopeTargets('dioxus', false) }
+    )
+  })
+
   it('registers native tools for a SwiftUI project and defaults the platform', async () => {
     await withClient(
       async client => {
@@ -802,10 +969,30 @@ describe('a server scoped to one kind of project', () => {
     )
   })
 
-  it('keeps every tool without a scope', async () => {
+  it('keeps every tool, target and resource without a scope', async () => {
     await withClient(async client => {
-      expect(await toolNames(client)).toHaveLength(18)
+      const data = loadLumenData()
+      const uris = await resourceUris(client)
+
+      expect(await toolNames(client)).toHaveLength(19)
       expect(client.getInstructions()).not.toContain('scoped to')
+      expect(await argumentValues(client, 'lumen_search', 'framework')).toEqual([
+        'astro',
+        'react',
+        'elements',
+        'dioxus'
+      ])
+      expect(await argumentValues(client, 'lumen_search', 'platform')).toEqual([
+        'react-native',
+        'swiftui',
+        'compose',
+        'harmonyos'
+      ])
+      expect(await argumentValues(client, 'lumen_search_icons', 'framework')).toHaveLength(10)
+      expect(await argumentValues(client, 'lumen_get_setup', 'target')).toHaveLength(11)
+      expect(countWithPrefix(uris, 'lumen://components/')).toBe(data.components.length)
+      expect(countWithPrefix(uris, 'lumen://native-components/')).toBe(data.nativeComponents.length)
+      expect(countWithPrefix(uris, 'lumen://recipes/')).toBe(data.recipes.length)
     })
   })
 })

@@ -3,7 +3,7 @@ import * as fs from 'node:fs'
 
 import { describe, expect, test as it } from 'vitest'
 
-import { componentsOutputSchema, webComponentOutputSchema } from './contracts.js'
+import { componentsOutputSchema, nativeComponentsOutputSchema, webComponentOutputSchema } from './contracts.js'
 import { type LumenData, loadLumenData } from './data.js'
 import {
   diagnose,
@@ -13,6 +13,7 @@ import {
   getComponents,
   getMeta,
   getNativeComponent,
+  getNativeComponents,
   getRecipe,
   getRules,
   getTokens,
@@ -40,6 +41,14 @@ const listedEntries = (result: ReturnType<typeof listComponents>) =>
 const listedNames = (result: ReturnType<typeof listComponents>): string[] =>
   result.data.detail === 'descriptions'
     ? listedEntries(result).map(entry => entry.name)
+    : result.data.categories.flatMap(group => group.names)
+
+const nativeEntries = (result: ReturnType<typeof listNativeComponents>) =>
+  result.data.detail === 'descriptions' ? result.data.categories.flatMap(group => group.components) : []
+
+const nativeNames = (result: ReturnType<typeof listNativeComponents>): string[] =>
+  result.data.detail === 'descriptions'
+    ? nativeEntries(result).map(entry => entry.name)
     : result.data.categories.flatMap(group => group.names)
 
 describe('lumen-mcp data snapshot', () => {
@@ -515,11 +524,17 @@ describe('native component tools', () => {
   })
 
   it('lists exactly the ArkUI pilot components for harmonyos', () => {
-    const result = listNativeComponents({ platform: 'harmonyos' })
+    const result = listNativeComponents({ detail: 'descriptions', platform: 'harmonyos' })
+    const ids = nativeEntries(result).map(component => component.id)
+    const pilot = new Set(
+      loadLumenData()
+        .nativeComponents.filter(component => component.implementations.harmonyos)
+        .map(component => component.id)
+    )
 
     expect(result.data.count).toBe(120)
-    expect(new Set(result.data.components.map(component => component.id)).size).toBe(120)
-    expect(result.data.components.map(component => component.id)).toEqual(
+    expect(new Set(ids).size).toBe(120)
+    expect(ids).toEqual(
       expect.arrayContaining([
         'theme',
         'icon',
@@ -532,7 +547,7 @@ describe('native component tools', () => {
         'source-citation'
       ])
     )
-    expect(result.data.components.every(component => component.platforms.includes('harmonyos'))).toBe(true)
+    expect(ids.every(id => pilot.has(id))).toBe(true)
   })
 
   it.each([
@@ -646,6 +661,221 @@ describe('native component tools', () => {
       })
     )
     expect(result.data.results.every(item => item.kind !== 'component')).toBe(true)
+  })
+})
+
+describe('listNativeComponents', () => {
+  it.each(['react-native', 'swiftui', 'compose', 'harmonyos'] as const)(
+    'lists %s component names by category by default in a few KB',
+    platform => {
+      const result = listNativeComponents({ platform })
+      const names = nativeNames(result)
+
+      expect(result.data.detail).toBe('names')
+      expect(names).toContain('Button')
+      expect(result.data.count).toBe(names.length)
+      expect(nativeEntries(result)).toEqual([])
+      expect(result.text).toContain('pass a query or detail "descriptions"')
+      // Every per-platform descriptions listing was 41,000 to 53,000 characters.
+      expect(JSON.stringify(result.data).length).toBeLessThan(5_000)
+    }
+  )
+
+  it('groups each component under its own category', () => {
+    const result = listNativeComponents({ platform: 'compose' })
+    const categories = result.data.categories.map(group => group.category)
+    const byName = new Map(loadLumenData().nativeComponents.map(component => [component.name, component.category]))
+
+    expect(new Set(categories).size).toBe(categories.length)
+
+    for (const group of result.data.categories) {
+      const names = 'names' in group ? group.names : group.components.map(entry => entry.name)
+
+      expect(names.every(name => byName.get(name) === group.category)).toBe(true)
+    }
+  })
+
+  it('describes matches when a query narrows the list or on request', () => {
+    expect(listNativeComponents({ query: 'button' }).data.detail).toBe('descriptions')
+    expect(listNativeComponents({ detail: 'names', query: 'button' }).data.detail).toBe('names')
+
+    const result = listNativeComponents({ detail: 'descriptions', platform: 'swiftui' })
+    const button = nativeEntries(result).find(entry => entry.id === 'button')
+
+    expect(button?.name).toBe('Button')
+    expect(button?.tier).toMatch(/\S/)
+    expect(button?.accessibility).not.toBe('')
+    expect(button?.summary).not.toBe('')
+    expect(nativeEntries(result).every(entry => !('category' in entry) && !('platforms' in entry))).toBe(true)
+    expect(nativeNames(result)).toEqual(nativeNames(listNativeComponents({ platform: 'swiftui' })))
+    // Claude Code saves a tool result over 50,000 characters to a file instead of reading it.
+    expect(JSON.stringify(result.data).length).toBeLessThan(50_000)
+  })
+
+  it('lists platforms only for components missing from some platform when no platform is given', () => {
+    const entries = nativeEntries(listNativeComponents({ detail: 'descriptions' }))
+
+    expect(entries.find(entry => entry.id === 'symbol-picker')?.platforms).toEqual(['swiftui'])
+    expect(entries.find(entry => entry.id === 'button')).not.toHaveProperty('platforms')
+    expect(entries.find(entry => entry.id === 'wearable-action')?.platforms).toEqual(['compose', 'swiftui'])
+  })
+
+  it('returns a clear empty result', () => {
+    const result = listNativeComponents({ query: 'definitely-not-a-component' })
+
+    expect(result.data).toEqual({ categories: [], count: 0, detail: 'descriptions' })
+    expect(result.text).toBe('No native components matched the given filters.')
+  })
+})
+
+describe('getNativeComponents', () => {
+  const singleContract = (name: string, platform: 'compose' | 'harmonyos' | 'react-native' | 'swiftui') => {
+    const component = getNativeComponent({ name, platform }).data.component
+
+    if (!component || !('example' in component.implementation)) throw new Error(`Missing ${name} usage`)
+
+    return { ...component, implementation: component.implementation }
+  }
+
+  it('returns each contract for one platform and lists its package once', () => {
+    const result = getNativeComponents({ names: ['Button', 'Settings row', 'Toggle'], platform: 'swiftui' })
+    const parsed = nativeComponentsOutputSchema.parse(result.data)
+    const catalogFields = ['category', 'id', 'install', 'platform', 'platforms', 'setup', 'tier', 'packageName']
+
+    expect(result.isError).toBeUndefined()
+    expect(parsed.components.map(component => component.name)).toEqual(['Button', 'Settings row', 'Toggle'])
+    expect(parsed.packages).toEqual([expect.objectContaining({ maturity: 'Supported', packageName: 'LumenUI' })])
+    expect(parsed.packages[0]?.install).toContain('Swift Package Manager')
+    expect(parsed.imports).toEqual(['import LumenUI'])
+    expect(parsed.deferred).toEqual([])
+    expect(parsed.missing).toEqual([])
+
+    for (const component of parsed.components) {
+      expect(catalogFields.filter(field => field in component)).toEqual([])
+    }
+
+    expect(result.text.match(/## Package LumenUI/g)).toHaveLength(1)
+    expect(result.text.match(/^Install: /gm)).toHaveLength(1)
+  })
+
+  it('mirrors the single-component contract for each entry', () => {
+    const names = ['Button', 'Text field', 'Checkbox', 'Toggle']
+    const result = getNativeComponents({ names, platform: 'harmonyos' })
+    const shared = new Map((result.data.sharedApi ?? []).map(row => [row.name, row]))
+
+    for (const entry of result.data.components) {
+      const single = singleContract(entry.name, 'harmonyos')
+      const rows = [...(entry.api ?? []), ...(entry.sharedApiNames ?? []).flatMap(name => shared.get(name) ?? [])]
+
+      expect(entry).toMatchObject({
+        accessibility: single.accessibility,
+        contract: single.contract,
+        guidance: single.guidance,
+        summary: single.summary,
+        symbol: single.implementation.symbol
+      })
+      expect(rows.map(row => row.name).sort()).toEqual((single.implementation.api ?? []).map(row => row.name).sort())
+      expect(entry.example).toBe(single.implementation.example)
+    }
+  })
+
+  it('lists an API row that several components repeat once', () => {
+    const result = getNativeComponents({ names: ['Button', 'Text field', 'Checkbox', 'Toggle'], platform: 'harmonyos' })
+    const shared = result.data.sharedApi ?? []
+    const sharedNames = new Set(shared.map(row => row.name))
+
+    expect(sharedNames.has('isDisabled')).toBe(true)
+    expect(sharedNames.size).toBe(shared.length)
+    expect(result.text.match(/## Shared API/g)).toHaveLength(1)
+
+    for (const component of result.data.components) {
+      expect((component.api ?? []).filter(row => sharedNames.has(row.name))).toEqual([])
+      expect((component.sharedApiNames ?? []).every(name => sharedNames.has(name))).toBe(true)
+    }
+  })
+
+  it('merges named imports and names the package of each entry only when packages differ', () => {
+    const reactNative = getNativeComponents({ names: ['Button', 'Card'], platform: 'react-native' })
+
+    expect(reactNative.data.imports).toEqual(["import { LumenButton, LumenCard } from '@santi020k/lumen-react-native'"])
+
+    const swiftUI = getNativeComponents({ names: ['Button', 'widget-text'], platform: 'swiftui' })
+
+    expect(swiftUI.data.packages.map(entry => entry.packageName)).toEqual(['LumenUI', 'LumenWidgetUI'])
+    expect(swiftUI.data.imports).toEqual(['import LumenUI', 'import LumenWidgetUI'])
+    expect(swiftUI.data.components.map(component => component.packageName)).toEqual(['LumenUI', 'LumenWidgetUI'])
+    expect(swiftUI.data.components[1]?.supportedPlatforms).toEqual(['iOS', 'macOS', 'watchOS'])
+  })
+
+  it('keeps several named examples and a single example compact', () => {
+    const [button, stat] = getNativeComponents({ names: ['Button', 'Stat'], platform: 'compose' }).data.components
+    const buttonExamples = resolveNativeComponent('Button')?.implementations.compose?.examples ?? []
+
+    expect(buttonExamples.length).toBeGreaterThan(1)
+    expect(button?.examples).toEqual(buttonExamples)
+    expect(button).not.toHaveProperty('example')
+    expect(stat?.example).toBe(resolveNativeComponent('Stat')?.implementations.compose?.example)
+    expect(stat).not.toHaveProperty('examples')
+  })
+
+  it('leaves API rows and examples out at summary detail', () => {
+    const result = getNativeComponents({ detail: 'summary', names: ['Button', 'Card'], platform: 'compose' })
+
+    for (const component of result.data.components) {
+      expect(['api', 'example', 'examples', 'sharedApiNames'].filter(field => field in component)).toEqual([])
+    }
+
+    expect(result.data.packages).toHaveLength(1)
+  })
+
+  it('reports unknown and unavailable names and is an error only when nothing resolves', () => {
+    const partial = getNativeComponents({
+      names: ['Button', 'button', 'LumenButton', 'NotAComponent', 'Symbol picker'],
+      platform: 'react-native'
+    })
+
+    expect(partial.isError).toBeUndefined()
+    expect(partial.data.components.map(component => component.name)).toEqual(['Button'])
+    expect(partial.data.missing.map(entry => entry.name)).toEqual(['NotAComponent', 'Symbol picker'])
+    expect(partial.data.missing[1]?.message).toContain('Available platforms: swiftui')
+    expect(partial.text).toContain('## Not found')
+
+    const none = getNativeComponents({ names: ['NotAComponent'], platform: 'swiftui' })
+
+    expect(none.isError).toBe(true)
+    expect(none.data.components).toEqual([])
+    expect(none.data.packages).toEqual([])
+  })
+
+  it(`defers components past ${maxBatchCharacters} characters to a later call`, () => {
+    const largest = loadLumenData()
+      .nativeComponents.filter(component => component.implementations.harmonyos)
+      .sort(
+        (a, b) =>
+          JSON.stringify(b.implementations.harmonyos).length - JSON.stringify(a.implementations.harmonyos).length
+      )
+      .slice(0, maxBatchComponents)
+      .map(component => component.name)
+    const first = getNativeComponents({ names: largest, platform: 'harmonyos' })
+    const { components, deferred } = first.data
+
+    expect(deferred.length).toBeGreaterThan(0)
+    expect(components.length + deferred.length + first.data.missing.length).toBe(maxBatchComponents)
+    expect(JSON.stringify(first.data).length).toBeLessThanOrEqual(maxBatchCharacters + 2_000)
+    expect(first.text).toContain(`Call lumen_get_native_components again with: ${deferred.join(', ')}.`)
+
+    const second = getNativeComponents({ names: deferred.slice(0, 3), platform: 'harmonyos' })
+
+    expect(second.data.components.map(component => component.name)).toEqual(deferred.slice(0, 3))
+  })
+
+  it(`reads at most ${maxBatchComponents} names`, () => {
+    const names = loadLumenData()
+      .nativeComponents.slice(0, maxBatchComponents + 5)
+      .map(component => component.name)
+    const result = getNativeComponents({ detail: 'summary', names, platform: 'swiftui' })
+
+    expect(result.data.components.length + result.data.missing.length).toBe(maxBatchComponents)
   })
 })
 

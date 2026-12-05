@@ -288,6 +288,48 @@ export const nativeComponentOutputSchema = z.union([
   missingSchema
 ])
 
+/** A native component in a batch: its contract for the selected platform; packages and imports sit in the result. */
+const nativeBatchComponentSchema = z.strictObject({
+  accessibility: textSchema,
+  api: z.array(apiRowSchema).optional(),
+  contract: textSchema,
+  example: textSchema.optional(),
+  examples: z.array(nativeExampleSchema).optional(),
+  /** Only when it differs from symbol. */
+  exportName: textSchema.optional(),
+  guidance: textSchema,
+  name: textSchema,
+  /** Present only when the result lists more than one package. */
+  packageName: textSchema.optional(),
+  /** Names of the result's sharedApi rows this component also takes. */
+  sharedApiNames: stringsSchema.optional(),
+  summary: textSchema,
+  supportedPlatforms: stringsSchema.optional(),
+  symbol: textSchema
+})
+
+/**
+ * `lumen_get_native_components`: several native contracts for one platform, each package's install
+ * and setup once, merged imports, API rows several components repeat once, and the names left for a
+ * second call.
+ */
+export const nativeComponentsOutputSchema = z.strictObject({
+  components: z.array(nativeBatchComponentSchema),
+  deferred: stringsSchema,
+  imports: stringsSchema,
+  missing: z.array(z.strictObject({ message: textSchema, name: textSchema })),
+  packages: z.array(
+    z.strictObject({
+      install: textSchema,
+      maturity: z.enum(['Experimental', 'Pilot', 'Supported']),
+      packageName: textSchema,
+      setup: textSchema
+    })
+  ),
+  platform: platformNameSchema,
+  sharedApi: z.array(apiRowSchema).optional()
+})
+
 const recipeSetupSchema = z.strictObject({
   dependencies: stringsSchema.optional(),
   runtime: textSchema.optional(),

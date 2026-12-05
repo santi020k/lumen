@@ -191,8 +191,10 @@ describe('platform contracts and metadata', () => {
 
   it('lists known OS restrictions without inventing them for common native components', () => {
     const widgets = listNativeComponents({ platform: 'swiftui', query: 'widget' })
+    const entries =
+      widgets.data.detail === 'descriptions' ? widgets.data.categories.flatMap(group => group.components) : []
 
-    expect(widgets.data.components.find(component => component.id === 'widget-text')?.supportedPlatforms).toEqual([
+    expect(entries.find(component => component.id === 'widget-text')?.supportedPlatforms).toEqual([
       'iOS',
       'macOS',
       'watchOS'
