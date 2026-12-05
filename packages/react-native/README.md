@@ -1391,3 +1391,58 @@ tree, so form, application, local Lumen theme, and inherited content contexts re
 another provider or context bridge. Outside press, Escape, and Android Back request dismissal.
 Provide `initialFocusRef` for the first panel control; otherwise focus enters a named panel header.
 Focus returns to the trigger on close. Reduced motion disables its entrance animation.
+
+## Workflow components
+
+`LumenInputGroup`, `LumenCharacterCount`, `LumenErrorSummary`, `LumenFilterBar`, `LumenSelectionBar`,
+`LumenAttachment`, `LumenAttachmentList`, `LumenFloatingBadge`, `LumenStatGroup`, `LumenSteps`, and
+`LumenSpeedDial` follow the web components of the same names. Counting, plural copy, error
+normalization, and step numbering come from the `@santi020k/lumen-core` `character-count`,
+`selection-bar`, `forms`, and `content-lists` entry points, so every platform agrees.
+
+```tsx
+const [bio, setBio] = useState('')
+
+<LumenFieldGroup label="Website">
+  <LumenInputGroup label="Website" leadingText="https://" trailingText=".app" value={site} onValueChange={setSite} />
+</LumenFieldGroup>
+<LumenTextarea label="Bio" value={bio} onChangeText={setBio} />
+<LumenCharacterCount text={bio} max={160} />
+<LumenErrorSummary errors={result.errors} onSelectError={error => fieldRefs[error.name]?.current?.focus()} />
+<LumenSelectionBar count={selected.length} actions={<LumenButton size="sm">Archive</LumenButton>} onClear={clear} />
+```
+
+- `LumenInputGroup` is a controlled field (`value`, `onValueChange`) named by `label`, which it doesn't
+  draw; pair it with `LumenFieldGroup` for a visible label. `leadingText` and `trailingText` draw muted
+  addons and are read after the field name; `leading` takes an icon and `trailing` an action that keeps its
+  own name. `invalid`, `readOnly`, and `disabled` follow the text field chrome.
+- `LumenCharacterCount` counts grapheme clusters of the `text` you pass and never truncates. It turns
+  warning at the first `announceAt` threshold below `max` and danger past it. Typing across a threshold,
+  or into or out of the over-limit state, is announced politely; the first render, deletions, and a new
+  `max` stay silent. React Native has no IME composition events, so composed text counts as it arrives.
+- `LumenErrorSummary` accepts the web `errors` shapes, trims them, drops blanks, and lists form-level
+  messages first. Field errors become buttons only with `onSelectError`, which receives the error so the
+  host can focus its field. Whenever errors appear, including a first render with errors after a submit,
+  accessibility focus moves to its heading (`focusOnAppear`).
+- `LumenFilterBar` takes `filters` (`{ id, label, value }`), `onRemoveFilter`, `onReset`, a localized
+  `resultLabel` that is announced when it changes, `pending`, and `open` / `defaultOpen` (true) /
+  `onOpenChange` for its disclosure. Its children are the filter controls. A filter that repeats an
+  earlier `id` is left out.
+- `LumenSelectionBar` hides at a `count` of 0. Count changes are announced at most once per
+  `announceDelay` (750 ms) with the latest count, and returning to 0 announces `clearedLabel`. Place it
+  yourself, for example pinned above the bottom safe area of the screen.
+- `LumenAttachment` reads its `name` and `meta` as one element, a button with `onPress`; `trailing`
+  actions stay separate. `busy` marks it busy and sweeps a bar along its bottom edge, which holds still
+  under reduced motion. Inside `LumenAttachmentList` rows share one frame and dividers.
+- `LumenFloatingBadge` wraps an anchor and shows `count` (capped at `max`, 99, as `99+`; hidden at 0 unless
+  `showZero`). It is decorative unless you pass `label`, so put the count in the anchor's name.
+- `LumenStatGroup` lays `LumenStat` children in equal columns of at least `minimumWidth` (160); with
+  `dividers`, those stats drop their cards and share one frame with interior lines.
+- `LumenSteps` renders `steps` (`{ id?, title, body? }`) as an ordered list from `start`, with hidden
+  markers, an optional `rail`, and `renderBody` for custom content. Each title is a heading that announces
+  its displayed number, such as "4. Install".
+- `LumenSpeedDial` opens `actions` (`{ label, value?, icon? }`) in a `direction` (`up`, `down`, `left`,
+  `right`; left and right mirror in right-to-left layouts) and calls `onAction(value)` after closing. An
+  action that repeats an earlier value is left out.
+  Outside press, Back, Escape, and the accessibility escape close it; focus moves to the first action and
+  back to the trigger. Every animation is off under reduced motion.

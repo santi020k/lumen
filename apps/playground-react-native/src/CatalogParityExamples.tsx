@@ -45,6 +45,19 @@ import { TransferParityExample } from './TransferParityExample'
 import { TreeGridParityExample } from './TreeGridParityExample'
 import { TreeParityExample } from './TreeParityExample'
 import { TreeSelectParityExample } from './TreeSelectParityExample'
+import {
+  AttachmentListParityExample,
+  AttachmentParityExample,
+  CharacterCountParityExample,
+  ErrorSummaryParityExample,
+  FilterBarParityExample,
+  FloatingBadgeParityExample,
+  InputGroupParityExample,
+  SelectionBarParityExample,
+  SpeedDialParityExample,
+  StatGroupParityExample,
+  StepsParityExample
+} from './WorkflowParityExamples'
 
 /** Parity fixtures, each with the open header the Components catalog renders above its preview. */
 export const catalogParityExamples = [
@@ -306,5 +319,71 @@ export const catalogParityExamples = [
     description: 'Compact source chips that open safe web links.',
     name: 'Source citation',
     slug: 'source-citation'
+  },
+  {
+    Component: InputGroupParityExample,
+    description: 'A text field joined with prefix and suffix text, an icon, or a button.',
+    name: 'Input group',
+    slug: 'input-group'
+  },
+  {
+    Component: CharacterCountParityExample,
+    description: 'Characters left under a field, with quiet threshold announcements.',
+    name: 'Character count',
+    slug: 'character-count'
+  },
+  {
+    Component: ErrorSummaryParityExample,
+    description: 'Form problems after a failed submit, each one moving focus to its field.',
+    name: 'Error summary',
+    slug: 'error-summary'
+  },
+  {
+    Component: FilterBarParityExample,
+    description: 'Collapsible filter controls with removable active filters and a result count.',
+    name: 'Filter bar',
+    slug: 'filter-bar'
+  },
+  {
+    Component: SelectionBarParityExample,
+    description: 'Bulk actions for a multiple selection, with a throttled count announcement.',
+    name: 'Selection bar',
+    slug: 'selection-bar'
+  },
+  {
+    Component: AttachmentParityExample,
+    description: 'File rows with meta, actions, and upload progress.',
+    name: 'Attachment',
+    slug: 'attachment'
+  },
+  {
+    Component: AttachmentListParityExample,
+    description: 'Attachments in one framed, named list.',
+    name: 'Attachment list',
+    slug: 'attachment-list'
+  },
+  {
+    Component: FloatingBadgeParityExample,
+    description: 'A count pill over the corner of an icon button or avatar.',
+    name: 'Floating badge',
+    slug: 'floating-badge'
+  },
+  {
+    Component: StatGroupParityExample,
+    description: 'Stats in adaptive columns, as cards or one divided frame.',
+    name: 'Stat group',
+    slug: 'stat-group'
+  },
+  {
+    Component: StepsParityExample,
+    description: 'Numbered instructions as a list or joined by a rail.',
+    name: 'Steps',
+    slug: 'steps'
+  },
+  {
+    Component: SpeedDialParityExample,
+    description: 'A floating action button that expands labeled actions.',
+    name: 'Speed dial',
+    slug: 'speed-dial'
   }
 ] as const
