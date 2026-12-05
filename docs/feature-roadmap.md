@@ -312,9 +312,6 @@ recipes are covered by the [v6 web interaction additions](releases/v6.0.0.md#web
 The [gradient fills and Aura plan](gradient-fills-and-aura.md) holds the design, the registration
 checklist and the acceptance criteria.
 
-- **P1, before 6.0.0 ships: keep 6.1 additive.** The GPUI appearance enums are now
-  `#[non_exhaustive]`, and GPUI's preset and font lists are slices. Still to do: say in the contract
-  and native READMEs that theme enums can gain cases in minor releases.
 - **P2: Brand gradient fills.** Add an optional `brandGradient` to named themes and
   `createLumenPalette`, drawn on large filled brand surfaces, with `brandSolid` as the fallback.
   Existing themes must render unchanged.

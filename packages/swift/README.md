@@ -713,6 +713,13 @@ let harbor = LumenNamedTheme.paper.overridingColors { palette, scheme in
 See [appearance presets](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md)
 for shared semantic roles and platform differences.
 
+### New themes and values in minor releases
+
+A minor release can add named themes, and new cases to `LumenThemePreset`, `LumenControlShape`,
+`LumenThemeElevation` and `LumenThemeDensity`. A `switch` that lists every case stops compiling
+until you handle the new one. Add a `default` case if the switch should keep compiling across minor
+upgrades.
+
 ### Retired Field, Clay, KinJar and the Studio preset
 
 Lumen 6 removes `LumenNamedTheme.field`, `.clay` and `.kinjar` and the `LumenThemePreset.studio`
