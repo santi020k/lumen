@@ -66,7 +66,7 @@ const formatCurrency = (value: number): string => `$${value.toLocaleString('en-U
             <output id="submit-result" aria-live="polite">No submission yet.</output>
           </Form>
         </section>
-        <section aria-labelledby="table-heading" style="max-width: 40rem">
+        <section aria-labelledby="table-heading" style="max-width: 60rem">
           <h2 id="table-heading">Elements stacked records</h2>
           <lumen-data-table columns={JSON.stringify(columns)} rows={JSON.stringify(rows)} layout="records" aria-label="Project revenue" />
         </section>
