@@ -1106,7 +1106,9 @@
   - Accordion and Collapsible indicators stay neutral on hover and when open. The
     `--ui-disclosure-*` properties still override them.
   - Resizable handles are a hairline with a 0.75rem hit area, plus a grip on hover, focus, and drag.
-  - InputGroup text addons are muted segments separated from the field by a hairline.
+  - InputGroup text addons are muted segments separated from the field by a hairline. PhoneInput's
+    country picker isn't an addon: it keeps the field background, its own divider and hover fill, and
+    meets the number field without overlapping it.
 
 - Keep the `ErrorSummary` title bold when a CSS reset, such as Tailwind's preflight, makes headings
   inherit normal weight. The title now sets an explicit weight, so it no longer reads lighter than the

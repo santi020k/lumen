@@ -4798,8 +4798,9 @@
       0 0 0 4px hsl(var(--brand) / 0.18);
   }
 
-  /* Text addons are muted segments split from the field by a hairline. */
-  .ui-input-group > :where(span, strong):not(.ui-icon) {
+  /* Text addons are muted segments split from the field by a hairline. PhoneInput's country picker is a
+     control with its own divider and hover fill, not a text addon. */
+  .ui-input-group > :where(span, strong):not(.ui-icon, .ui-phone-input__picker) {
     display: flex;
     align-self: stretch;
     align-items: center;
@@ -4809,12 +4810,12 @@
     white-space: nowrap;
   }
 
-  .ui-input-group > :where(span, strong):not(.ui-icon):first-child {
+  .ui-input-group > :where(span, strong):not(.ui-icon, .ui-phone-input__picker):first-child {
     margin-inline-end: -0.5rem;
     border-inline-end: var(--ui-border-width, 1px) solid hsl(var(--line));
   }
 
-  .ui-input-group > :where(span, strong):not(.ui-icon):last-child {
+  .ui-input-group > :where(span, strong):not(.ui-icon, .ui-phone-input__picker):last-child {
     margin-inline-start: -0.5rem;
     border-inline-start: var(--ui-border-width, 1px) solid hsl(var(--line));
   }
