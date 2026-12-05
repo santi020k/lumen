@@ -316,8 +316,16 @@ pnpm run eval:ai-efficiency --model <model-id> --effort <reasoning-effort> \\
             package, but it fetched 31 component contracts one at a time, so total tokens stayed
             near 7.7 million. A fourth round added a call that returns many contracts at once and a
             small type file per React component. That agent used 6.3 million tokens with a peak
-            context of 134K, the lowest of the Lumen runs, and wrote the least code of any run. With
-            one run per approach, these are directions to investigate, not a saving to quote.
+            context of 134K and wrote the least code of any run.
+          </p>
+          <p>
+            A fifth round loaded only what the project needed: the MCP server registered the 11 tools
+            a React project uses instead of all 18, and the skill became a short router to one
+            reference per project kind. Type files gained the core types they import, and the React
+            examples that sent the last agent into the package were corrected. That agent used 3.3
+            million tokens in 35 model requests, against 73 for the fourth round and 25 for the
+            vanilla run, which used 1.7 million. With one run per approach, these are directions to
+            investigate, not a saving to quote.
           </p>
           <p>
             <Link href="https://github.com/santi020k/lumen/tree/main/examples/ai-benchmark" newTab>The pilot folder</Link>{' '}

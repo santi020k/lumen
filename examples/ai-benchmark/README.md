@@ -34,6 +34,7 @@ configuration are fixed: agents may not edit `package.json`, `tsconfig.json`, `v
 | `lumen-mcp-v2` | Same as `lumen-docs`                                            | The skill and MCP server after the first fixes listed below                     |
 | `lumen-mcp-v3` | Same as `lumen-docs`                                            | The skill and MCP server after closing the gaps v2 read source for              |
 | `lumen-mcp-v4` | Same as `lumen-docs`                                            | The skill, MCP server and Lumen CLI with the batch call, type files and recipes |
+| `lumen-mcp-v5` | Same as `lumen-docs`                                            | The skill as a router, an MCP server scoped to the project, and the Lumen CLI   |
 
 ## Controls
 
@@ -50,9 +51,12 @@ configuration are fixed: agents may not edit `package.json`, `tsconfig.json`, `v
   folder. v3 ran a day later with tarballs, the skill and the MCP server from release `6e92b4a59`,
   which also carries other release changes made since v2, such as the theme font on component roots.
   v4 ran the same day with tarballs, the skill and the MCP server from release `b74a45d14`, plus the
-  `@santi020k/lumen` CLI as a devDependency. All four are recorded in [results.json](results.json).
-- v4 is the only approach whose prompt differs from v3: it adds one sentence saying the Lumen CLI is
-  installed and may be run with `pnpm exec lumen`, and its Bash allowance adds that command.
+  `@santi020k/lumen` CLI as a devDependency. v5 ran the same day with tarballs, the skill and the
+  MCP server from release `90e999f87`, and the CLI as in v4. All five are recorded in
+  [results.json](results.json).
+- v4 and v5 are the only approaches whose prompt differs from v3: they add one sentence saying the
+  Lumen CLI is installed and may be run with `pnpm exec lumen`, and their Bash allowance adds that
+  command.
 - The skill approaches use `--setting-sources project` so the agent can load `.claude/skills`. That
   also exposes Claude Code's built-in skills and slash commands, which add a little listing
   context the other approaches don't have.
@@ -80,27 +84,28 @@ reports that as the document body, so the check accepts it.
 
 ## Results
 
-| Measure                            | vanilla   | lumen-docs | lumen-mcp | lumen-mcp-v2 | lumen-mcp-v3 | lumen-mcp-v4 |
-| ---------------------------------- | --------- | ---------- | --------- | ------------ | ------------ | ------------ |
-| Total tokens                       | 1,724,304 | 20,850,058 | 7,954,285 | 7,183,863    | 7,729,211    | 6,299,787    |
-| Cache reads                        | 1,536,179 | 20,504,304 | 7,674,151 | 6,960,856    | 7,480,612    | 6,114,414    |
-| Uncached input and cache writes    | 99,136    | 261,919    | 219,836   | 165,681      | 187,262      | 134,080      |
-| Output tokens                      | 88,989    | 83,835     | 60,298    | 57,326       | 61,337       | 51,293       |
-| Agent turns                        | 49        | 154        | 89        | 94           | 101          | 87           |
-| Peak context per request           | 104,236   | 266,833    | 219,720   | 165,537      | 187,126      | 133,936      |
-| Tool calls                         | 48        | 153        | 87        | 92           | 99           | 85           |
-| Wall time (minutes)                | 12.8      | 14.2       | 9.0       | 8.5          | 8.9          | 8.3          |
-| Behavior checks passed             | 18/18     | 18/18      | 18/18     | 18/18        | 18/18        | 18/18        |
-| axe violations (nodes)             | 0         | 0          | 4         | 0            | 0            | 0            |
-| Source lines (TS + CSS)            | 3,953     | 1,872      | 1,631     | 1,666        | 1,643        | 1,443        |
-| Hand-written CSS lines             | 1,767     | 446        | 269       | 360          | 346          | 360          |
-| JS gzip, as built                  | 80.3 KB   | 249.6 KB   | 251.5 KB  | 91.4 KB      | 94.3 KB      | 90.6 KB      |
-| JS gzip, rebuilt with the icon fix | —         | 90.8 KB    | 256.0 KB  | —            | —            | —            |
-| Distinct text colors               | 11        | 7          | 8         | 8            | 8            | 7            |
-| Distinct backgrounds               | 24        | 9          | 10        | 12           | 12           | 10           |
-| Distinct font sizes                | 14        | 9          | 8         | 11           | 10           | 8            |
+| Measure                            | vanilla   | lumen-docs | lumen-mcp | lumen-mcp-v2 | lumen-mcp-v3 | lumen-mcp-v4 | lumen-mcp-v5 |
+| ---------------------------------- | --------- | ---------- | --------- | ------------ | ------------ | ------------ | ------------ |
+| Total tokens                       | 1,724,304 | 20,850,058 | 7,954,285 | 7,183,863    | 7,729,211    | 6,299,787    | 3,323,087    |
+| Cache reads                        | 1,536,179 | 20,504,304 | 7,674,151 | 6,960,856    | 7,480,612    | 6,114,414    | 3,132,554    |
+| Uncached input and cache writes    | 99,136    | 261,919    | 219,836   | 165,681      | 187,262      | 134,080      | 141,382      |
+| Output tokens                      | 88,989    | 83,835     | 60,298    | 57,326       | 61,337       | 51,293       | 49,151       |
+| Agent turns                        | 49        | 154        | 89        | 94           | 101          | 87           | 57           |
+| Model requests                     | 25        | 118        | 59        | 73           | 69           | 73           | 35           |
+| Peak context per request           | 104,236   | 266,833    | 219,720   | 165,537      | 187,126      | 133,936      | 141,314      |
+| Tool calls                         | 48        | 153        | 87        | 92           | 99           | 85           | 55           |
+| Wall time (minutes)                | 12.8      | 14.2       | 9.0       | 8.5          | 8.9          | 8.3          | 7.4          |
+| Behavior checks passed             | 18/18     | 18/18      | 18/18     | 18/18        | 18/18        | 18/18        | 18/18        |
+| axe violations (nodes)             | 0         | 0          | 4         | 0            | 0            | 0            | 0            |
+| Source lines (TS + CSS)            | 3,953     | 1,872      | 1,631     | 1,666        | 1,643        | 1,443        | 1,451        |
+| Hand-written CSS lines             | 1,767     | 446        | 269       | 360          | 346          | 360          | 278          |
+| JS gzip, as built                  | 80.3 KB   | 249.6 KB   | 251.5 KB  | 91.4 KB      | 94.3 KB      | 90.6 KB      | 93.2 KB      |
+| JS gzip, rebuilt with the icon fix | —         | 90.8 KB    | 256.0 KB  | —            | —            | —            | —            |
+| Distinct text colors               | 11        | 7          | 8         | 8            | 8            | 7            | 8            |
+| Distinct backgrounds               | 24        | 9          | 10        | 12           | 12           | 10           | 11           |
+| Distinct font sizes                | 14        | 9          | 8         | 11           | 10           | 8            | 8            |
 
-All six apps build. The four axe nodes in `lumen-mcp` are its dark-mode page heading and
+All seven apps build. The four axe nodes in `lumen-mcp` are its dark-mode page heading and
 description. That app never painted a page background, so axe measured its light text against the
 default white canvas. On screen the canvas was dark only because the browser follows the root
 `color-scheme`.
@@ -238,6 +243,56 @@ returns in 8,017. No agent has run against this change yet.
 The next steps are type files that include the core types they use, and at least three runs per
 approach before comparing totals.
 
+## Changes made for v5
+
+Release `90e999f87` loads only what the project needs and fixes what v4 looked up in the package.
+The `@santi020k/lumen-mcp` and `@santi020k/lumen-react` changelogs have the details:
+
+- The local MCP server reads the project's manifests and registers only the tools that project uses.
+  Here it registered 11 of its 18 tools, so the tool definitions sent with every request fell from
+  13,127 to 9,791 characters. `--target` or `LUMEN_MCP_TARGET` overrides the detection, and `all`
+  keeps every tool.
+- The `lumen-ui` skill is a router: a table sends each project kind to one reference file. The text
+  loaded with the skill fell from 11,425 to 5,239 characters.
+- `lumen_get_components` returns only what the selected framework needs and stops at about 40,000
+  characters, as described in the v4 section.
+- React type files include the `@santi020k/lumen-core` types they use.
+- React examples pass header and footer content as props instead of Astro `slot` attributes.
+  `ThemeToggle` shows `useThemeToggle` and its option defaults, `Select` shows a labelled field, and
+  the `Table` guidance gives the stacked records markup.
+
+The prompt is the same as v4's.
+
+**v5 used 3.32 million tokens, against 6.30 million for v4 and 1.72 million for vanilla.** It made
+35 model requests, against 73 for v4 and 25 for vanilla. Requests got fewer, not smaller: they
+averaged about 95K tokens, against 86K for v4 and 69K for vanilla, and peak context was 141K against
+134K and 104K. With one run each, that is a direction to confirm, not a measured saving.
+
+The agent made 18 tool calls before its first write, against 49 for v4. It made 19 read, search and
+shell calls returning 50K characters, against 59 and 95K. Its 12 MCP calls returned 120K characters,
+against 9 and 32K: both batch calls, 42K and 24K characters, came back whole, where v4's oversized
+batch went to a file the agent queried with `jq`. The app passed all 18 checks with no axe
+violations, in 1,451 source lines.
+
+The agent still went into the package, or back to the server, for these:
+
+- Type files for components it already had contracts for, such as `Dialog`, `Tabs` and
+  `ThemeToggle`, and for their parts: 27K characters across four `cat` commands.
+- Icon export names. It searched for 11 names, and the search listed only the first 8. Icon search
+  now lists up to 40 names and skips fuzzy matches when every name in the list resolves
+  (`cf767d5db`, after this run).
+- `lumen_get_setup`, called without a component list, pointed at the full stylesheet. `lumen doctor`
+  flagged that after the first build, and the agent listed `styles/components` to switch to
+  per-component imports.
+- `lumen_list_components` returned the whole React catalog, 25K characters, before the agent chose
+  names for the batch call.
+- The `RadioCard` props, from its type file.
+- `Dialog` at source detail, 7.9K characters, to confirm that a controlled `Dialog` mounted open
+  calls `showModal`.
+
+The next steps are at least three runs per approach before comparing totals, setup that names the
+per-component stylesheets when no component list is given, and a shorter catalog listing.
+
 ## Limitations
 
 - One run per approach. Agent runs vary; repeat each approach at least three times before treating
@@ -263,12 +318,12 @@ usage.
 2. For the MCP approaches, copy the repository's `skills/` folder to `<approach>/.claude/skills`,
    build `packages/mcp`, and save
    [harness/mcp-lumen.example.json](harness/mcp-lumen.example.json) as `$BENCH_DIR/mcp-lumen.json`
-   (and `mcp-lumen-v2.json` or `mcp-lumen-v3.json` for those rounds) with the server path filled in.
+   (and `mcp-lumen-v2.json` through `mcp-lumen-v5.json` for those rounds) with the server path filled in.
 3. `git init` and commit each copy, so protected-file changes are detectable.
 4. Run each approach: `BENCH_DIR=… harness/run-arm.sh <approach>`.
 5. Measure: `BENCH_DIR=… node harness/metrics.mjs <approach>`, then
    `node harness/verify.mjs $BENCH_DIR/<approach> $BENCH_DIR/verify-<approach>`, then
-   `BENCH_DIR=… node harness/summarize.mjs vanilla lumen lumen-mcp lumen-mcp-v2 lumen-mcp-v3`.
+   `BENCH_DIR=… node harness/summarize.mjs vanilla lumen lumen-mcp lumen-mcp-v2 lumen-mcp-v3 lumen-mcp-v4 lumen-mcp-v5`.
    `harness/result-sizes.mjs <transcript>` lists the largest tool results in a run.
 
 ## Files

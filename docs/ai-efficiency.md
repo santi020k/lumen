@@ -177,7 +177,8 @@ Lumen; it is not evidence that Lumen saves a consumer's tokens.
 [`examples/ai-benchmark`](../examples/ai-benchmark/README.md) records one app-sized build per approach:
 isolated headless Claude Code agents with the same spec, model, effort, tools and preinstalled
 scaffold. One wrote every component itself, one used `@santi020k/lumen-react` with its README and
-types, and four used the `lumen-ui` skill and local MCP server: before the fixes those runs
-prompted, and after each of three rounds. The fourth round also had the Lumen CLI. It extends the question to a multi-screen application, where reuse could outweigh
-discovery. With one run per approach it is a pilot, not a result under this protocol; run three or
+types, and five used the `lumen-ui` skill and local MCP server: before the fixes those runs
+prompted, and after each of four rounds. The last two rounds also had the Lumen CLI, and in the
+last one the MCP server registered only the tools the project uses. It extends the question to a
+multi-screen application, where reuse could outweigh discovery. With one run per approach it is a pilot, not a result under this protocol; run three or
 more per approach before publishing a claim.

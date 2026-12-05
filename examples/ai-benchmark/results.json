@@ -4,7 +4,8 @@
   "measuredOn": {
     "lumen-mcp-v3": "2026-12-05",
     "lumen-mcp-v4": "2026-12-05",
-    "others": "2026-12-04"
+    "others": "2026-12-04",
+    "lumen-mcp-v5": "2026-12-05"
   },
   "client": "Claude Code 2.1.326 (headless --print, stream-json)",
   "model": "claude-opus-5-5",
@@ -45,6 +46,13 @@
       "reactSha256": "6a355b43683ed267e835d276c72f06d0f504693064188f73482d26eaee4629ad",
       "cliSha256": "ad1bb179d18c8b350bbe8252c65e3898ecee7f5af7959b529f8b5f15036203e9",
       "mcpDataSha256": "b29f726a85e964711ed0da750f25c53ebb3bc079b35075bf41b13530298a28ef"
+    },
+    "v5": {
+      "note": "Local 6.0.0 candidates packed from release/v6.0.0 at 90e999f87: the stdio MCP server scopes its tools to the project (11 of 18 here), the lumen-ui skill is a router to one reference per project kind, React type files include the lumen-core types they use, and React examples for AppHeader, Select and ThemeToggle were corrected; the CLI is installed as a devDependency",
+      "coreSha256": "bf6ee89fc6ab93e6b79cd19e3b2e65b38ec23317627069b7eed32a6481bb2dff",
+      "reactSha256": "c07df51676665466abee8c6c0c6bac05f912d9f070f9d49b7dc9c593ec7edf6f",
+      "cliSha256": "ad1bb179d18c8b350bbe8252c65e3898ecee7f5af7959b529f8b5f15036203e9",
+      "mcpDataSha256": "31da62e49d957ef98bad90e6df661294e82e3ee25387799ccf0280a6fecebfaa"
     }
   },
   "measurement": {
@@ -644,6 +652,103 @@
         "radii": 6,
         "shadows": 5,
         "spacing": 19,
+        "buttons": 6,
+        "fields": 1
+      }
+    },
+    {
+      "id": "lumen-mcp-v5",
+      "prompt": "prompts/lumen-mcp-v5.txt",
+      "lumen": "v5",
+      "guidance": "lumen-ui skill router, project-scoped local Lumen MCP server and the Lumen CLI",
+      "status": "success",
+      "usage": {
+        "input": 70,
+        "cacheCreate": 141312,
+        "cacheRead": 3132554,
+        "output": 49151,
+        "thinking": 12022,
+        "total": 3323087,
+        "uncachedInput": 141382
+      },
+      "numTurns": 57,
+      "modelRequests": 35,
+      "peakContextTokens": 141314,
+      "toolCalls": 55,
+      "tools": {
+        "Skill": 1,
+        "Bash": 17,
+        "Read": 2,
+        "mcp__lumen__lumen_check_compatibility": 1,
+        "mcp__lumen__lumen_get_setup": 1,
+        "mcp__lumen__lumen_list_components": 1,
+        "mcp__lumen__lumen_get_components": 2,
+        "mcp__lumen__lumen_search_icons": 1,
+        "mcp__lumen__lumen_get_component": 2,
+        "mcp__lumen__lumen_get_tokens": 1,
+        "Write": 9,
+        "Edit": 14,
+        "mcp__lumen__lumen_validate": 3
+      },
+      "filesReadFromNodeModules": 0,
+      "durationMs": 443192,
+      "cliCostEstimateUsd": 2.74,
+      "protectedFilesChanged": [],
+      "build": "pass",
+      "checks": {
+        "nav-Dashboard-1440": true,
+        "nav-Projects-1440": true,
+        "nav-Settings-1440": true,
+        "theme-toggle": true,
+        "dialog-focus-trap": true,
+        "dialog-escape-closes": true,
+        "dialog-focus-restored": true,
+        "dialog-validation": true,
+        "create-project": true,
+        "search-empty-clear": true,
+        "row-actions-menu": true,
+        "settings-tabs-keyboard": true,
+        "notification-switches": true,
+        "nav-Dashboard-390": true,
+        "nav-Projects-390": true,
+        "nav-Settings-390": true,
+        "mobile-drawer-trap": true,
+        "mobile-drawer-restore": true
+      },
+      "checksPassed": 18,
+      "checksTotal": 18,
+      "axe": {
+        "1440-Dashboard-light": [],
+        "1440-Projects-light": [],
+        "1440-Settings-light": [],
+        "1440-Dashboard-dark": [],
+        "1440-Projects-dark": [],
+        "390-Dashboard-light": [],
+        "390-Projects-light": [],
+        "390-Settings-light": []
+      },
+      "axeViolationNodes": 0,
+      "maxOverflowPx": 0,
+      "runtimeErrors": 0,
+      "code": {
+        "files": 9,
+        "tsLines": 1173,
+        "cssLines": 278,
+        "totalLines": 1451
+      },
+      "bundleGzipBytes": {
+        "jsGzipBytes": 93152,
+        "cssGzipBytes": 23560
+      },
+      "bundleGzipBytesAfterIconFix": null,
+      "consistency": {
+        "colors": 8,
+        "backgrounds": 11,
+        "fontSizes": 8,
+        "fontWeights": 7,
+        "radii": 5,
+        "shadows": 5,
+        "spacing": 17,
         "buttons": 6,
         "fields": 1
       }

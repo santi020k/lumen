@@ -96,6 +96,17 @@ const arms: readonly PilotArm[] = [
     sourceLines: 1_443,
     totalTokens: 6_299_787,
     turns: 87
+  },
+  {
+    checksPassed: 18,
+    cssLines: 278,
+    distinctBackgrounds: 11,
+    id: 'lumen-mcp-v5',
+    label: 'Lumen, skill router, project-scoped MCP and CLI',
+    peakContextTokens: 141_314,
+    sourceLines: 1_451,
+    totalTokens: 3_323_087,
+    turns: 57
   }
 ]
 

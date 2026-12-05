@@ -8,7 +8,7 @@ echo '{"mcpServers":{}}' > $B/mcp-empty.json
 MCP=$B/mcp-empty.json; SOURCES=""; EXTRA_TOOLS=""; EXTRA_ALLOWED=(); SKILL_FLAG=(--disable-slash-commands)
 if [ "$ARM" = "lumen" ]; then
   APPROACH='Use the installed Lumen UI library, @santi020k/lumen-react, for every UI element it provides; write your own CSS only for page layout. Its documentation is the package README and type declarations in node_modules/@santi020k/lumen-react. Do not use any other UI library or CSS framework.'
-elif [ "$ARM" = "lumen-mcp" ] || [ "$ARM" = "lumen-mcp-v2" ] || [ "$ARM" = "lumen-mcp-v3" ] || [ "$ARM" = "lumen-mcp-v4" ]; then
+elif [ "$ARM" = "lumen-mcp" ] || [ "$ARM" = "lumen-mcp-v2" ] || [ "$ARM" = "lumen-mcp-v3" ] || [ "$ARM" = "lumen-mcp-v4" ] || [ "$ARM" = "lumen-mcp-v5" ]; then
   APPROACH='Use the installed Lumen UI library, @santi020k/lumen-react, for every UI element it provides; write your own CSS only for page layout. Use the lumen-ui skill and the Lumen MCP tools for setup and component guidance. Do not use any other UI library or CSS framework.'
   MCP=$B/mcp-lumen.json; SOURCES="project"; EXTRA_TOOLS=",Skill"; EXTRA_ALLOWED=("Skill" "mcp__lumen__*"); SKILL_FLAG=()
   # v2 runs the improved MCP server and skill from the task worktree.
@@ -16,8 +16,10 @@ elif [ "$ARM" = "lumen-mcp" ] || [ "$ARM" = "lumen-mcp-v2" ] || [ "$ARM" = "lume
   # v3 runs the MCP server and skill from release 6e92b4a59 (contract gaps closed).
   [ "$ARM" = "lumen-mcp-v3" ] && MCP=$B/mcp-lumen-v3.json
   # v4 adds the batch MCP call, per-component type files and the Lumen CLI, installed as a devDependency, for recipes.
-  if [ "$ARM" = "lumen-mcp-v4" ]; then
-    MCP=$B/mcp-lumen-v4.json; EXTRA_ALLOWED+=("Bash(pnpm exec lumen:*)")
+  # v5 keeps the v4 prompt; its MCP server scopes its tools to the project, the skill is a router,
+  # and each React type file inlines the lumen-core types it uses.
+  if [ "$ARM" = "lumen-mcp-v4" ] || [ "$ARM" = "lumen-mcp-v5" ]; then
+    MCP=$B/mcp-lumen-${ARM#lumen-mcp-}.json; EXTRA_ALLOWED+=("Bash(pnpm exec lumen:*)")
     APPROACH="$APPROACH The Lumen CLI is installed; you may run pnpm exec lumen."
   fi
 elif [ "$ARM" = "lumen-docs-v2" ]; then
