@@ -141,8 +141,10 @@
 
 @layer lumen.components {
   .ui-button--default {
-    background: hsl(var(--brand-solid));
-    border-color: hsl(var(--brand-solid));
+    background-color: hsl(var(--brand-solid));
+    background-image: var(--_ui-brand-fill-off, var(--ui-brand-fill, none));
+    background-origin: border-box;
+    border-color: transparent;
     color: hsl(var(--on-brand));
     box-shadow: var(--ui-button-edge), var(--ui-shadow-sm);
   }
@@ -150,8 +152,10 @@
 
 @layer lumen.components {
   .ui-button--primary {
-    background: hsl(var(--brand-solid));
-    border-color: hsl(var(--brand-solid));
+    background-color: hsl(var(--brand-solid));
+    background-image: var(--_ui-brand-fill-off, var(--ui-brand-fill, none));
+    background-origin: border-box;
+    border-color: transparent;
     color: hsl(var(--on-brand));
     box-shadow: var(--ui-button-edge), var(--ui-shadow-sm);
   }
@@ -159,14 +163,14 @@
 
 @layer lumen.components {
   .ui-button--default:hover {
-    background: hsl(var(--brand-solid));
+    background-color: hsl(var(--brand-solid));
     box-shadow: var(--ui-button-edge), var(--ui-shadow-md);
   }
 }
 
 @layer lumen.components {
   .ui-button--primary:hover {
-    background: hsl(var(--brand-solid));
+    background-color: hsl(var(--brand-solid));
     box-shadow: var(--ui-button-edge), var(--ui-shadow-md);
   }
 }
@@ -779,7 +783,7 @@
         .ui-button--disabled,
         .ui-button--loading
       ):hover:not(:active) {
-      background: hsl(var(--brand-solid));
+      background-color: hsl(var(--brand-solid));
       border-color: transparent;
       box-shadow: var(--ui-button-edge), var(--ui-shadow-md);
     }

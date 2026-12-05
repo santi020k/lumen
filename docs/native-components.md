@@ -226,7 +226,7 @@ The in-app input tier adds `LumenWearActionRow`, `LumenWearToggle`, and `LumenWe
 
 The HarmonyOS adapter in [`packages/arkui`](../packages/arkui/README.md) is an unpublished pilot with
 source implementations for all 120 incoming phone/tablet components, including the complete shared
-icon catalog and bundled Inter, Manrope, Bricolage Grotesque, and Montserrat fonts. This includes
+icon catalog and bundled Inter, Manrope, Bricolage Grotesque, Montserrat, and Geist fonts. This includes
 `LumenAccordion`, `LumenPopover`, `LumenToggleButton`, `LumenToggleGroup`, `LumenCheckboxGroup`,
 `LumenCheckboxCard`, `LumenRadioCardGroup`, `LumenTagGroup`, `LumenDescriptions`, `LumenStatusDot`,
 and `LumenTimer`. Wearable components remain outside its scope.
@@ -337,6 +337,7 @@ They use Lumen tokens and accessibility rules without promising artificial API p
 | `LumenScreen`                     | React Native | iOS, Android         | Safe-area, keyboard-aware screen with readable width and pinned slots  |
 | `LumenAdaptiveModal`              | React Native | iOS, Android         | Bottom sheet on compact windows and centered dialog from 768 points    |
 | `LumenEntrance`                   | React Native | iOS, Android         | Fade and rise entrance with staggering that honors reduced motion      |
+| `LumenLink`                       | React Native | iOS, Android         | Theme-colored text link that opens only safe http or https URLs        |
 | `LumenLink`                       | SwiftUI      | iOS, macOS, visionOS | Token-aware URL action using native SwiftUI link opening               |
 | `lumenTabBarMinimizeBehavior`     | SwiftUI      | iOS                  | Native iPhone tab minimization with an iOS 16-compatible fallback      |
 | `LumenTabAccessory`               | SwiftUI      | iOS                  | Expanded and compact content for native tab-bar accessory placement    |

@@ -49,7 +49,7 @@ primary destinations are Home, Examples, Components, and Settings:
   previews. Each section retains its filters and demo state when switching sections. Wearable
   previews use public app components and the shared theme; they do not emulate watchOS input or
   accessibility. Launch with `--destination components --section wearables` to open them directly.
-- Settings offers Lumen, Classic, Glass, Paper, Luminous, Voltage, Signal, Studio and santi020k
+- Settings offers Lumen, Classic, Glass, Paper, Luminous, Voltage, Signal, Studio, Aura and santi020k
   with System, Light and Dark
   appearance. Open **Harbor note** for a light preview of a custom theme, type a note and switch the app appearance
   from the sheet. The draft persists while the playground is running. The settings also cover
@@ -198,7 +198,17 @@ with Xcode 27 and Swift 6.4. It checks spoken names, roles, values, disabled sta
 double-tap activation, and adjustable gestures for the action row, toggle, and value stepper.
 The tests retain speech and accessibility-tree attachments and restore the initial VoiceOver
 setting. Older SDKs and operating systems explicitly skip this suite; a skip is not VoiceOver
-verification. Use a dedicated simulator or test watch:
+verification.
+
+On the watchOS 27 simulator, guest VoiceOver resolves a double tap as its Activate command but
+presses the gesture's location instead of the focused element. The activation tests therefore
+double-tap the focused control and assert exactly one state change; a double tap that bypassed
+VoiceOver would change it twice. VoiceOver there also speaks nothing after a switch changes, even
+when the press lands on the native track, so the toggle test rereads the focused toggle to check its
+new state. `testVoiceOverRoutesOffTargetDoubleTapToTheFocusedAction` first double-taps outside a
+focused native `NavigationLink`. When that link does not open, the test skips and routing an
+off-target double tap to the focused control stays unverified on that runtime; check it on a
+physical watch. Use a dedicated simulator or test watch:
 
 ```bash
 xcodebuild -project apps/playground-apple/LumenApplePlayground.xcodeproj \

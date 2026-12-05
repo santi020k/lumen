@@ -1,7 +1,8 @@
 import { type ReactElement, useMemo } from 'react'
-import { View, type ViewProps } from 'react-native'
+import { Platform, View, type ViewProps } from 'react-native'
 import { Path, Rect, Svg } from 'react-native-svg'
 
+import { resolveLumenHiddenSvgProps } from './hidden-svg.js'
 import { LumenText } from './primitives.js'
 import { encodeLumenQRCode, type LumenQRCodeCorrection, lumenQRCodePath } from './qrcode-recipes.js'
 import { useLumenTheme } from './theme-context.js'
@@ -38,7 +39,13 @@ export const LumenQRCode = ({
     <View {...props} style={[{ alignItems: 'flex-start', gap: theme.spacing.xs }, style]}>
       {result.status === 'ready' && validSize ? (
         <View accessible accessibilityRole="image" accessibilityLabel={label} accessibilityValue={{ text: value }}>
-          <Svg width={size} height={size} viewBox={`0 0 ${result.dimension} ${result.dimension}`} accessible={false}>
+          {/* The labeled image view names the code; the drawing itself stays hidden on every platform. */}
+          <Svg
+            width={size}
+            height={size}
+            viewBox={`0 0 ${result.dimension} ${result.dimension}`}
+            {...resolveLumenHiddenSvgProps(Platform.OS)}
+          >
             <Rect width={result.dimension} height={result.dimension} fill="#ffffff" />
             <Path d={path} fill="#000000" />
           </Svg>

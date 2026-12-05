@@ -11,6 +11,7 @@ const appearanceOptions = {
   voltage: 'Voltage',
   signal: 'Signal',
   studio: 'Studio',
+  aura: 'Aura',
   glass: 'Glass'
 } as const
 
@@ -118,7 +119,7 @@ export const supportsAppearance = (version: LumenVersion, value: unknown): value
   if (version === '6.0.0') return !['field', 'clay', 'kinjar'].includes(value)
 
   // Appearances introduced in Lumen 6.
-  if (['lumen', 'classic', 'luminous', 'voltage', 'signal'].includes(value)) return false
+  if (['lumen', 'classic', 'luminous', 'voltage', 'signal', 'aura'].includes(value)) return false
 
   return version === '5.0.0' || (value !== 'paper' && value !== 'field')
 }

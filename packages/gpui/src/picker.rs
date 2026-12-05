@@ -15,7 +15,7 @@ use crate::theme::{LumenThemeSelection, current_theme, set_preset, toggle_scheme
 
 type ChangeHandler = Rc<dyn Fn(&LumenThemeSelection, &mut Window, &mut App)>;
 
-/// Buttons for the seven Lumen presets and a light or dark toggle. A choice applies to every
+/// Buttons for every Lumen preset and a light or dark toggle. A choice applies to every
 /// window at once.
 ///
 /// ```no_run
@@ -113,8 +113,8 @@ impl RenderOnce for LumenThemePicker {
         let on_change = self.on_change;
 
         let presets: Vec<Button> = LumenPreset::ALL
-            .into_iter()
-            .map(|preset| {
+            .iter()
+            .map(|&preset| {
                 let selected = active == Some(preset);
                 let on_change = on_change.clone();
                 let button = Button::new(preset.slug())

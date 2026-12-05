@@ -17,7 +17,7 @@ without installing a watch app. Use this native gallery to evaluate actual watch
 - Open Progress ring to inspect empty, partial, and complete values.
 - Explore semantic statuses, tabular metrics, and selectable session rows.
 - Try full-row actions, reminder toggles, and bounded five-minute adjustments in the three input examples.
-- Cycle Lumen, Classic, Studio, Paper, Luminous, Voltage, and Signal themes in either appearance.
+- Cycle Lumen, Classic, Studio, Paper, Luminous, Voltage, Signal, and Aura themes in either appearance.
   The current example stays mounted when the theme changes.
 - Use touch or the rotary input to scroll. Use the watch Back action or Back to overview to return
   to the directory.
@@ -25,9 +25,10 @@ without installing a watch app. Use this native gallery to evaluate actual watch
 The scrolling layout keeps its side insets on compact round displays, uses native font scaling,
 and provides labeled actions of at least 48 dp. A TalkBack 16.0 pass on an API 37 Wear OS emulator
 (454 px round) confirmed spoken names, roles and states, reading order, single activation, disabled
-and loading behavior, and bounded one-step value adjustment. In that build, toggling a switch or
-changing an action row's label is not spoken until focus returns to the control. Physical-watch
-TalkBack acceptance is still not established, and phone previews do not provide that evidence.
+and loading behavior, and bounded one-step value adjustment. Toggling a switch speaks its new state
+when the toggle supplies `onLabel` and `offLabel`, as both examples here do. A change to an action
+row's label is still not spoken until focus returns to the row. Physical-watch TalkBack acceptance is
+still not established, and phone previews do not provide that evidence.
 
 ## Local setup and captures
 

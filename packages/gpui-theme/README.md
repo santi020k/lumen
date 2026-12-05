@@ -30,10 +30,10 @@ lumen-gpui-theme = "6.0"
 
 Optional Cargo features:
 
-| Feature | Default | What it adds                                                                                                                                     |
-| ------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `fonts` | No      | Bundles Lumen's four OFL variable TrueType fonts (`Inter`, `Manrope`, `Bricolage Grotesque`, `Montserrat`) for `cx.text_system().add_fonts(...)` |
-| `icons` | No      | Bundles the canonical Lucide interface SVG catalog (`icons::lucide::*`) and `icons::load_asset_path` for GPUI's `AssetSource`                    |
+| Feature | Default | What it adds                                                                                                                                              |
+| ------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fonts` | No      | Bundles Lumen's five OFL variable TrueType fonts (`Inter`, `Manrope`, `Bricolage Grotesque`, `Montserrat`, `Geist`) for `cx.text_system().add_fonts(...)` |
+| `icons` | No      | Bundles the canonical Lucide interface SVG catalog (`icons::lucide::*`) and `icons::load_asset_path` for GPUI's `AssetSource`                             |
 
 ```toml
 [dependencies]
@@ -55,6 +55,13 @@ sliders, scrollbars, charts, status bar) plus a harmonized Zed/GPUI `highlight` 
 | `LumenPreset::Voltage`  | `themes/lumen-voltage.json`  | Inter               | High-contrast compact technical preset                               |
 | `LumenPreset::Signal`   | `themes/lumen-signal.json`   | Bricolage Grotesque | Expressive preset with offset shadows                                |
 | `LumenPreset::Classic`  | `themes/lumen-classic.json`  | Montserrat          | Lumen 5 visual continuity                                            |
+| `LumenPreset::Aura`     | `themes/lumen-aura.json`     | Geist               | Bright AI and developer-tool look with glow elevation                |
+
+On the web, Aura paints filled brand surfaces with a violet-to-blue gradient. `gpui-component`
+colors are flat, so `button.primary.background` and the other primary fills use the solid
+`brand_solid` color the gradient is layered over. `LumenElevation::Glow` describes Aura's
+brand-tinted shadows; the `ThemeSet` JSON keeps `"shadow": true`, so `gpui-component` draws its
+standard shadows.
 
 ## Usage with `gpui-kit` / `gpui-component`
 
@@ -130,13 +137,18 @@ fn panel() -> impl IntoElement {
 [`gpui-ce`](https://gpui-ce.github.io) is a community-maintained fork of Zed's GPUI. Because this
 crate has no GPUI dependency, its tokens, fonts, and icons work there unchanged:
 
-| GPUI flavor                                     | Tokens (`rgb`/`rgba`/`hsla`) | Fonts and icons | `ThemeSet` JSON                      |
-| ----------------------------------------------- | ---------------------------- | --------------- | ------------------------------------ |
-| `gpui-kit` / `gpui-component` 0.12 (`gpui-pre`) | Yes                          | Yes             | Yes                                  |
-| Zed `gpui`                                      | Yes                          | Yes             | Only through `gpui-component`        |
-| `gpui-ce` 0.3                                   | Yes                          | Yes             | No: `gpui-component` pins `gpui-pre` |
+| GPUI flavor                                     | Tokens (`rgb`/`rgba`/`hsla`) | Fonts and icons | `ThemeSet` JSON                      | Lumen widgets           |
+| ----------------------------------------------- | ---------------------------- | --------------- | ------------------------------------ | ----------------------- |
+| `gpui-kit` / `gpui-component` 0.12 (`gpui-pre`) | Yes                          | Yes             | Yes                                  | `lumen-gpui`            |
+| Zed `gpui`                                      | Yes                          | Yes             | Only through `gpui-component`        | Only through `gpui-kit` |
+| `gpui-ce` 0.3                                   | Yes                          | Yes             | No: `gpui-component` pins `gpui-pre` | `lumen-gpui-ce`         |
 
-On `gpui-ce`, style plain elements with the typed tokens:
+For widgets on `gpui-ce`, use
+[`lumen-gpui-ce`](https://github.com/santi020k/lumen/blob/main/packages/gpui-ce/README.md). It
+builds on this crate and draws the same setup, theme picker, and AI workbench widgets as
+`lumen-gpui` with `gpui-ce`'s own elements.
+
+To style plain `gpui-ce` elements yourself, use the typed tokens:
 
 ```toml
 [dependencies]

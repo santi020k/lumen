@@ -43,6 +43,7 @@ struct Index {
     {value:LumenFontFamily.Manrope,label:'Manrope'},
     {value:LumenFontFamily.BricolageGrotesque,label:'Bricolage Grotesque'},
     {value:LumenFontFamily.Montserrat,label:'Montserrat'},
+    {value:LumenFontFamily.Geist,label:'Geist'},
     {value:'system',label:'System'}
   ]
   @State colorScheme: LumenColorSchemePreference = LumenColorSchemePreference.System

@@ -3,6 +3,8 @@ import { describe, expect, test as it } from 'vitest'
 import {
   mixLumenColors,
   resolveLumenActionAppearance,
+  resolveLumenActionBrandGradient,
+  resolveLumenBadgeBrandGradient,
   resolveLumenBadgeColors,
   resolveLumenButtonColors,
   resolveLumenButtonOpacity,
@@ -12,6 +14,8 @@ import {
   resolveLumenDisabledButtonColors,
   resolveLumenFieldChrome,
   resolveLumenFontFamilyStyle,
+  resolveLumenGradientImage,
+  resolveLumenHeadingFontFamilyStyle,
   resolveLumenIconButtonSize,
   resolveLumenIconSize,
   resolveLumenOverlayShadowStyle,
@@ -22,7 +26,9 @@ import {
   withLumenAlpha
 } from './recipes.js'
 import { createLumenTheme, lumenDarkTheme, lumenLightTheme } from './theme.js'
+import { auraTheme } from './themes/aura.js'
 import { luminousTheme } from './themes/luminous.js'
+import { paperTheme } from './themes/paper.js'
 import { signalTheme } from './themes/signal.js'
 import { studioTheme } from './themes/studio.js'
 import { voltageTheme } from './themes/voltage.js'
@@ -533,5 +539,144 @@ describe('Lumen React Native primitive recipes', () => {
 
     expect(appearance?.fontFamily).toBe('Inter')
     expect(resolveLumenFontFamilyStyle(systemFontTheme, 'web')).toEqual({})
+  })
+})
+
+describe('Lumen React Native brand gradients', () => {
+  const aura = createLumenTheme('light', { definition: auraTheme })
+  const auraDark = createLumenTheme('dark', { definition: auraTheme })
+  const gradient = { angle: 135, stops: auraTheme.brandGradient.light }
+  const primary = { disabled: false, intent: 'primary', loading: false, pressed: false } as const
+
+  it('fills only primary actions without a disabled palette, a tone or an ink fill', () => {
+    expect(resolveLumenActionBrandGradient(aura, primary)).toEqual(gradient)
+    expect(resolveLumenActionBrandGradient(auraDark, primary)).toEqual({
+      angle: 135,
+      stops: auraTheme.brandGradient.dark
+    })
+
+    for (const intent of ['secondary', 'outline', 'quiet', 'danger', 'success'] as const) {
+      expect(resolveLumenActionBrandGradient(aura, { ...primary, intent })).toBeUndefined()
+    }
+
+    expect(resolveLumenActionBrandGradient(aura, { ...primary, disabled: true })).toBeUndefined()
+    // Loading keeps the gradient, as the web loading button does, even when it is also disabled.
+    expect(resolveLumenActionBrandGradient(aura, { ...primary, loading: true })).toEqual(gradient)
+    expect(resolveLumenActionBrandGradient(aura, { ...primary, disabled: true, loading: true })).toEqual(gradient)
+    expect(resolveLumenActionBrandGradient(aura, { ...primary, intent: 'secondary', loading: true })).toBeUndefined()
+    expect(resolveLumenActionBrandGradient(aura, { ...primary, loading: true, tone: 'danger' })).toBeUndefined()
+    expect(resolveLumenActionBrandGradient(aura, { ...primary, tone: 'danger' })).toBeUndefined()
+    expect(resolveLumenActionBrandGradient(aura, { ...primary, tone: 'success' })).toBeUndefined()
+    expect(
+      resolveLumenActionBrandGradient(
+        createLumenTheme('light', { definition: { ...auraTheme, inkActions: true } }),
+        primary
+      )
+    ).toBeUndefined()
+    expect(resolveLumenActionBrandGradient(lumenLightTheme, primary)).toBeUndefined()
+  })
+
+  it('runs the gradient under a transparent border and keeps it while pressed', () => {
+    const resting = resolveLumenActionAppearance(aura, primary)
+
+    expect(resting).toMatchObject({
+      backgroundColor: aura.colors.brandSolid,
+      borderColor: 'transparent',
+      brandGradient: gradient,
+      color: aura.colors.onBrand,
+      opacity: 1,
+      shadow: resolveLumenShadowStyle(aura, 'sm')
+    })
+    expect(resolveLumenActionAppearance(aura, { ...primary, pressed: true })).toMatchObject({
+      backgroundColor: aura.colors.brandSolid,
+      borderColor: 'transparent',
+      brandGradient: gradient
+    })
+  })
+
+  it('keeps the gradient under the loading fade', () => {
+    const loading = resolveLumenActionAppearance(aura, { ...primary, disabled: true, loading: true })
+
+    expect(loading).toMatchObject({
+      backgroundColor: aura.colors.brandSolid,
+      borderColor: 'transparent',
+      brandGradient: gradient,
+      color: aura.colors.onBrand,
+      opacity: 0.8
+    })
+  })
+
+  it('keeps disabled, tone and secondary actions on their solid palettes', () => {
+    const disabled = resolveLumenActionAppearance(aura, { ...primary, disabled: true })
+    const danger = resolveLumenActionAppearance(aura, { ...primary, tone: 'danger' })
+    const secondary = resolveLumenActionAppearance(aura, { ...primary, intent: 'secondary' })
+
+    expect(disabled).toMatchObject({ backgroundColor: aura.colors.surfaceMuted, borderColor: aura.colors.line })
+    expect(danger).toMatchObject({ backgroundColor: aura.colors.danger, borderColor: aura.colors.danger })
+
+    for (const appearance of [disabled, danger, secondary]) {
+      expect(appearance).not.toHaveProperty('brandGradient')
+    }
+
+    expect(resolveLumenActionAppearance(lumenLightTheme, primary)).not.toHaveProperty('brandGradient')
+  })
+
+  it('keeps an offset outline visible over a gradient fill', () => {
+    const outlined = createLumenTheme('light', {
+      definition: { ...signalTheme, brandGradient: auraTheme.brandGradient }
+    })
+    const appearance = resolveLumenActionAppearance(outlined, primary)
+
+    expect(appearance.borderColor).toBe(outlined.colors.line)
+    expect(appearance.brandGradient).toEqual(gradient)
+  })
+
+  it('fills only solid neutral badges', () => {
+    expect(resolveLumenBadgeBrandGradient(aura, 'neutral', 'solid')).toEqual(gradient)
+    expect(resolveLumenBadgeBrandGradient(aura, 'neutral')).toBeUndefined()
+    expect(resolveLumenBadgeBrandGradient(aura, 'neutral', 'outline')).toBeUndefined()
+
+    for (const tone of ['accent', 'danger', 'success', 'warning'] as const) {
+      expect(resolveLumenBadgeBrandGradient(aura, tone, 'solid')).toBeUndefined()
+    }
+
+    expect(resolveLumenBadgeBrandGradient(lumenLightTheme, 'neutral', 'solid')).toBeUndefined()
+  })
+
+  it('writes a CSS linear gradient with evenly spaced stops', () => {
+    expect(resolveLumenGradientImage(gradient)).toBe(
+      `linear-gradient(135deg, ${auraTheme.brandGradient.light.join(', ')})`
+    )
+    expect(resolveLumenGradientImage({ angle: -90, stops: ['#111111', '#222222'] })).toBe(
+      'linear-gradient(-90deg, #111111, #222222)'
+    )
+    expect(resolveLumenGradientImage({ angle: 22.5, stops: ['#111111', '#111111'] })).toBe(
+      'linear-gradient(22.5deg, #111111, #111111)'
+    )
+  })
+
+  it('leaves the solid fill when the gradient cannot draw', () => {
+    expect(resolveLumenGradientImage({ angle: 135, stops: ['#111111'] })).toBeUndefined()
+    expect(resolveLumenGradientImage({ angle: 135, stops: [] })).toBeUndefined()
+    expect(resolveLumenGradientImage({ angle: Number.NaN, stops: ['#111111', '#222222'] })).toBeUndefined()
+    expect(
+      resolveLumenGradientImage({ angle: Number.POSITIVE_INFINITY, stops: ['#111111', '#222222'] })
+    ).toBeUndefined()
+  })
+})
+
+describe('heading font family', () => {
+  it("uses Paper's serif headings and every other theme's own family", () => {
+    const paper = createLumenTheme('light', { definition: paperTheme })
+
+    expect(resolveLumenHeadingFontFamilyStyle(paper, 'ios')).toEqual({ fontFamily: 'Georgia' })
+    expect(resolveLumenHeadingFontFamilyStyle(paper, 'android')).toEqual({ fontFamily: 'serif' })
+    expect(resolveLumenHeadingFontFamilyStyle(paper, 'web')).toEqual({ fontFamily: 'serif' })
+    expect(resolveLumenHeadingFontFamilyStyle(lumenLightTheme, 'ios')).toEqual(
+      resolveLumenFontFamilyStyle(lumenLightTheme, 'ios')
+    )
+    expect(resolveLumenHeadingFontFamilyStyle(lumenLightTheme, 'web')).toEqual(
+      resolveLumenFontFamilyStyle(lumenLightTheme, 'web')
+    )
   })
 })

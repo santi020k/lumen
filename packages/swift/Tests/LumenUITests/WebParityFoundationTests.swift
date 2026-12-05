@@ -100,7 +100,7 @@ private func srgb(_ red: Double, _ green: Double, _ blue: Double) -> Color {
         == rgb(lumenColorMix(LumenTheme(.paper, scheme: .light).colors.line, 0.55,
                              LumenTheme(.paper, scheme: .light).colors.surface)))
     // Themes with their own elevation keep the full line.
-    for definition in [LumenNamedTheme.luminous, .voltage, .signal, .studio] {
+    for definition in [LumenNamedTheme.luminous, .voltage, .signal, .studio, .aura] {
         let theme = LumenTheme(definition, scheme: .light)
         #expect(theme.cardBorder(increasedContrast: false) == theme.colors.line)
     }

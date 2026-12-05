@@ -155,7 +155,8 @@ available for TalkBack and selection.
 (transparent with a line border). `LumenAlert` leads with a status icon in the tone color (`icon`,
 `null` hides it), and inline tone alerts drop their border for a slightly stronger tint, as on the
 web. `LumenListRow` is a compact transparent row whose leading and trailing slots center
-vertically. Illustration strokes no longer scale with the artwork (3 dp at every size, as the web's
+vertically; see [Rows, dividers and inline text](#rows-dividers-and-inline-text) for selection and
+row actions. Illustration strokes no longer scale with the artwork (3 dp at every size, as the web's
 non-scaling stroke), and the aurora backdrop draws soft radial glows that fade to transparent.
 `LumenCarousel` shows the next slide peeking in at the end edge (`peek`, 40 dp by default; pass
 `0.dp` for a single full-width slide) with outline chevron buttons.
@@ -165,6 +166,49 @@ label below. `LumenAgenda` and `LumenSchedule` sit in one framed panel; agenda r
 hairlines, and schedule events are brand-soft blocks with a brand tone bar. Kanban columns are
 quiet muted lanes with framed cards, and each reachable move is a quiet icon button named by
 `formatMove`.
+
+### Rows, dividers and inline text
+
+A `selected` `LumenListRow` fills brand soft and announces itself as selected, as the web's selected
+list and tree rows; unselected rows don't announce a selection state. Pass `onClick` to make the
+whole row one button, labeled by its content, with a muted pressed fill and a brand focus ring.
+Without `onClick` the row stays passive, so keep independent controls, such as a trailing button,
+in passive rows. Use both in a list beside its detail so the open record stays highlighted:
+
+```kotlin
+LumenListRow(
+    selected = record.id == openId,
+    onClick = { openId = record.id },
+    trailing = { LumenIcon(LumenIconName.ChevronRight, contentDescription = null) }
+) { LumenText(record.name) }
+```
+
+`LumenDivider` takes `orientation = LumenDividerOrientation.Vertical` for a rule between inline
+items. A vertical divider fills the available height, at least 24 dp, so put it in a bounded row
+such as `Row(Modifier.height(IntrinsicSize.Min))`. Both orientations use the named theme's border
+width and stay hidden from TalkBack.
+
+`LumenText` also accepts an `AnnotatedString` in the same `variant` and `tone`, so an inline
+`LinkAnnotation` link reads in the surrounding caption or body style:
+
+```kotlin
+LumenText(
+    buildAnnotatedString {
+        append("Built with Lumen by ")
+        withLink(LinkAnnotation.Url("https://santi020k.com", linkStyles)) { append("santi020k") }
+    },
+    variant = LumenTextVariant.Caption,
+    tone = LumenTextTone.Muted
+)
+```
+
+`LumenDisclosure` takes `variant = LumenDisclosureVariant.Unframed` inside a card or another panel:
+it drops the surface, border and radius and uses the web flush accordion's 4 dp inset, so the card
+keeps the only frame.
+
+`LumenSegmentedControl` hugs its segments, as the web's inline segmented control. Give it
+`Modifier.fillMaxWidth()`, or any other fixed width, and the segments share that width equally.
+Segments that would overflow a narrow container shrink to a common width and truncate their labels.
 
 ## Custom control content
 
@@ -206,14 +250,22 @@ you update:
 - `LumenNamedThemes.Field`, `LumenThemePreset.Studio` and `LumenPresetColors.StudioLight` /
   `StudioDark` are removed. See [Retired Field, Clay, KinJar and the Studio preset](#retired-field-clay-kinjar-and-the-studio-preset)
   for generated replacements and the new `LumenNamedThemes.Studio`.
+- `LumenSegmentedControl` now hugs its segments, as on the web and in SwiftUI, instead of filling
+  the available width. Pass `Modifier.fillMaxWidth()` to keep a full-width track with equal segments.
 
-It also adds the Luminous, Voltage, Signal, Classic and Studio named themes, and an optional
-`tone` on `LumenButton` and `LumenIconButton`. The native visual parity work adds
+It also adds the Luminous, Voltage, Signal, Classic, Studio and Aura named themes,
+`LumenBrandGradient`, `LumenThemeElevation.Glow`, and an optional
+`tone` on `LumenButton` and `LumenIconButton`. Brand gradients follow the web: loading primary
+actions and disabled selected days keep them, and Android's contrast settings turn them back into
+the solid brand fill (see [appearance presets](#appearance-presets)). The native visual parity work adds
 `LumenButtonIntent.Outline`, `LumenBadgeVariant`, `LumenAlert` `icon`, `LumenCheckbox`
 `indeterminate`, `LumenTextField` `placeholder`, `description` and `readOnly`, `LumenCarousel`
 `peek`, chart `heading` and `description` on bar, pie, scatter, range and combo charts,
 `LumenTreeGrid` `nameColumnLabel`, `LumenBreadcrumb` `overflowLabel`, `LumenKanbanBoard`
-`formatCount` and `LumenKanbanCard` `tag`. Every addition is optional, so existing calls keep compiling.
+`formatCount` and `LumenKanbanCard` `tag`. It also adds `LumenListRow` `selected` and `onClick`,
+`LumenSettingsRow` `onClick` with an optional `control`, `LumenDivider` `orientation`,
+`LumenDisclosure` `variant` and a `LumenText` overload for an `AnnotatedString`. Every addition is
+optional, so existing calls keep compiling.
 Compose and Wear share the 6.0.0 release coordinate. To return to the previous release, restore the
 4.1.1 dependency pin and the previous icon names.
 
@@ -464,7 +516,9 @@ the Lumen 5 default look: warm paper neutrals, a deep teal brand, Montserrat and
 radius. `LumenNamedThemes.Studio` is a dense, quiet theme for pro tools: pure grays, ink primary
 actions, one blue for links, selection, focus and the first chart series, a violet accent for the
 second series, Inter, 4/6/8 dp radii and compact control padding. Its cards are flat with full-strength borders, while menus and other
-overlays keep the ring outline. These five themes apply their
+overlays keep the ring outline. `LumenNamedThemes.Aura` is an expressive product theme: Geist,
+8/12/20 dp radii, an indigo brand between violet and blue gradient stops, and glow elevation.
+These six themes apply their
 heading weight and tracking to display, headline and large title styles. When the scope inherits
 its typography, they also apply their bundled variable font; a `typography` passed to
 `LumenThemeScope` keeps its own font families. Variable fonts need Android 8.0 or later; earlier
@@ -484,6 +538,31 @@ the small token shadow and toasts on the large one, in the active scheme. Card b
 color 55% toward the surface, and alert, toast, banner, and badge tones use opaque fills mixed from
 the tone, surface, and line colors. Named themes with their own elevation keep their treatment.
 
+`LumenThemeElevation.Glow` pairs a brand-tinted hairline with depth. In the light scheme, the small
+level adds an ink contact shadow and the medium and large levels add brand-tinted ambient light
+below the surface. In the dark scheme, cards take the hairline and a 1 dp lit top edge, while
+overlays add a centered brand bloom over a deep black shadow. `elevationScale` scales every
+blurred layer, and zero removes the depth.
+
+A named theme's optional `brandGradient`, a `LumenBrandGradient(angle, light, dark)`, paints the
+large filled brand surfaces: an enabled or loading primary `LumenButton` or `LumenIconButton`
+without a `tone`, the solid neutral `LumenBadge`, the `LumenProgress` fill and selected
+`LumenCalendar` days. As on the web, a loading `LumenButton` dims its gradient as it dims a solid
+fill, and a disabled selected day fades with the rest of its cell. The angle follows CSS: 0 points
+up, 90 points right, and the line reaches both corners. It stays physical in right-to-left
+layouts, as on the web. Each scheme needs at least two stops. Disabled, toned and non-primary
+actions, themes with ink actions, and every other surface keep the solid `brandSolid` fill.
+Material controls, such as the `LumenToggle` track and the `LumenDateRangeField` picker, stay solid
+too. Only Aura sets a gradient; every other named theme leaves it `null`.
+
+When Android asks for more contrast, every gradient surface draws the solid `brandSolid` fill
+instead, as the web does under `prefers-contrast: more` and forced colors. A `LumenThemeScope`
+whose theme has a gradient follows High contrast text on every release and the system contrast
+level on Android 14 and later, where any level above standard counts. It updates when either
+setting changes, and labels keep `onBrand`. Call `brush(isDark)` to paint a custom surface with the
+active scheme's stops; that surface doesn't follow the contrast settings, so draw `brandSolid`
+there when your app detects increased contrast.
+
 To share a custom palette between screens, publish or pass a typed value owned by the app.
 This Harbor theme customizes the accent in both schemes.
 
@@ -495,9 +574,31 @@ val harbor = LumenNamedThemes.Paper.copy(
 LumenThemeScope(harbor) { Reader() }
 ```
 
+`LumenNamedTheme` is a data class, so `copy` keeps every field you don't pass, `brandGradient`
+included. `LumenNamedThemes.Aura.copy(light = …, dark = …)` keeps Aura's violet-to-blue stops
+under your new `onBrand`, which they weren't checked against. When you recolor a gradient theme,
+pass `brandGradient = null` for solid fills, or a `LumenBrandGradient` whose stops keep the new
+`onBrand` at 4.5:1 or more along the whole gradient, as Lumen checks for its own themes.
+
+```kotlin
+// Aura's type, shape and glow with the default Lumen colors and solid brand fills.
+val auraDefaultColors = LumenNamedThemes.Aura.copy(
+    light = LumenColors.Light,
+    dark = LumenColors.Dark,
+    brandGradient = null
+)
+```
+
 Read the selected scheme and semantic colors from `LocalLumenTheme.current`.
 Use `LumenThemeScope(theme = null, preset = LumenThemePreset.Glass)` when a single
 picker switches between named themes and the existing presets.
+
+### New themes and values in minor releases
+
+A minor release can add named themes to `LumenNamedThemes`, and new entries to `LumenThemePreset`,
+`LumenControlShape`, `LumenThemeElevation` and `LumenThemeDensity`. A `when` that lists every entry
+stops compiling until you handle the new one. Add an `else` branch if it should keep compiling
+across minor upgrades.
 
 ### Retired Field, Clay, KinJar and the Studio preset
 
@@ -761,6 +862,8 @@ Applications own confirmation, undo and mutations. Use stable record keys in laz
 The adaptive list/detail scaffold follows window size and separating hinges. At font scales of
 2 or larger it shows one pane, preserving usable text width. Keep selection and drafts in
 application-owned saved state, and use the detail slot’s `detailOnly` value for system Back handling.
+A hidden detail pane isn't composed, so `emptyDetail` can hold an empty state on single-pane
+phones. A hidden list pane stays composed, keeping its scroll position, and draws nothing.
 
 Multi-select edits apply immediately, including when the dialog is dismissed. Search results,
 selection, loading and retry are controlled by the host. Missing selected options use their raw
@@ -1195,9 +1298,16 @@ LumenStat("Revenue", "$12,400", trend = LumenStatTrend(
 ))
 LumenSettingsGroup(rows = listOf(
     { LumenSettingsRow("Notifications") { LumenText("Enabled") } },
-    { LumenSettingsRow("Language") { LumenText("English") } }
+    { LumenSettingsRow("Language", onClick = ::openLanguage) { LumenText("English") } },
+    { LumenSettingsRow("Storage", description = "Local data", onClick = ::openStorage) }
 ))
 ```
+
+Pass `onClick` to make a `LumenSettingsRow` one navigation button, as the React Native `onPress`
+and SwiftUI `action` rows do. It adds a trailing chevron that mirrors in right-to-left layouts, a
+muted pressed fill and a brand focus ring; the fill reaches 12 dp past the content on each side
+without moving it. The `control` slot is optional: leave it out for a navigation-only row, or show
+the current value rather than another control.
 
 `LumenAlertDialog` and `LumenSheet` show an optional x button when `closeLabel` is supplied;
 provide the localized accessible name. Non-dismissible sheets omit the button. Existing dismissal

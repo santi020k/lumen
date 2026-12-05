@@ -32,7 +32,7 @@ the other packages adapt or expose shared pieces.
   committing: a large `packages/dioxus/target` exceeds `pawl check`'s directory scan limit.
 - `packages/gpui-theme` holds the stable, zero-dependency `lumen-gpui-theme` Rust crate for Zed's
   GPUI and `gpui-component`: typed tokens, complete `gpui-component` `ThemeSet` JSONs (100+ color
-  keys + Zed-compatible syntax highlighting) for all seven presets, pure-Rust runtime custom
+  keys + Zed-compatible syntax highlighting) for all eight presets, pure-Rust runtime custom
   palettes (`create_palette`), optional bundled OFL variable fonts (`fonts` feature), and optional
   Lucide SVG icon assets (`icons` feature). Run `pnpm run generate:platform-fonts` after changing
   fonts, `pnpm run generate:gpui-theme` after changing `tokens/lumen.tokens.json` or
@@ -41,9 +41,17 @@ the other packages adapt or expose shared pieces.
   [docs/gpui-release.md](docs/gpui-release.md). Build or test it with `CARGO_TARGET_DIR` outside
   the repository.
 - `packages/gpui` holds the `lumen-gpui` Rust crate on `gpui-kit` 0.12: `init`, live preset and
-  palette switching, `LumenAssets`, `LumenThemePicker`, and the AI workbench widgets. It is not on
-  crates.io yet (`publish = false`). Its tests run in `gpui-kit`'s headless test windows; build
-  and test it with `CARGO_TARGET_DIR` outside the repository.
+  palette switching, `LumenAssets`, `LumenThemePicker`, and the AI workbench widgets. Run
+  `pnpm run sync:gpui-version` after changing `packages/gpui/Cargo.toml`; releases follow
+  [docs/gpui-release.md](docs/gpui-release.md). Its tests run in `gpui-kit`'s headless test
+  windows; build and test it with `CARGO_TARGET_DIR` outside the repository.
+- `packages/gpui-ce` holds the `lumen-gpui-ce` Rust crate: the `lumen-gpui` setup, theme picker,
+  and AI workbench widgets for GPUI Community Edition (`gpui-ce` 0.3), drawn without
+  `gpui-component`. Keep `src/ai/state.rs` identical to `packages/gpui/src/ai/state.rs`; CI and
+  the publish workflow compare them. Run `pnpm run sync:gpui-version` after changing its
+  `Cargo.toml`; releases follow [docs/gpui-release.md](docs/gpui-release.md). Its tests run in
+  `gpui-ce`'s headless test windows; build and test it with `CARGO_TARGET_DIR` outside the
+  repository.
 - `packages/lumen` is the umbrella package and public package map.
 - `apps/docs` is the Astro documentation and demo site.
 
@@ -61,7 +69,7 @@ and visual guidance.
   details belong in the matching framework package.
 - Treat `tokens/lumen.tokens.json` as the canonical native foundation source. Run
   `pnpm run generate:platform-tokens` after changing it and commit the generated adapter sources.
-- Paper, Luminous, Voltage, Signal, Classic and Studio share colors and radii in the canonical token
+- Paper, Luminous, Voltage, Signal, Classic, Studio and Aura share colors and radii in the canonical token
   document’s `readingThemes` extension.
   Regenerate platform tokens before component CSS when changing these themes.
 - Add a style preset only when it changes typography, shape, elevation or density. Color-only looks are
@@ -162,7 +170,7 @@ any broader instruction to validate during development, at handoff, or after loc
 - Standalone component CSS lives in `packages/astro/styles/lumen.css`. The docs app can layer its
   own theme tokens in `apps/docs/src/styles/global.css`.
 - Canonical shared CSS lives in `packages/lumen/styles.css` and the Paper, Luminous, Voltage, Signal,
-  Classic and Studio stylesheets it imports from `packages/lumen/styles/themes/`; `registry/web-css.json` declares
+  Classic, Studio and Aura stylesheets it imports from `packages/lumen/styles/themes/`; `registry/web-css.json` declares
   component style dependencies, including dynamically inserted markup. Run
   `pnpm run generate:component-css` after changing either source. Do not edit generated core or
   adapter component styles. Astro imports them automatically; React and Elements import the shared

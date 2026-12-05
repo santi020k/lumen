@@ -5,7 +5,7 @@
   "publication": "unverified",
   "swiftApiBaseline": "v5.4.0",
   "policy": "Publication requires explicit approval of the exact reviewed draft revision. No approval is implied by local integration or validation.",
-  "versionStrategy": "Every published package, including the npm companions, the Compose and Wear artifacts, the Swift package and the lumen-dioxus crate, releases at 6.0.0 and shares the Lumen major. The npm packages use the Changesets release plan.",
+  "versionStrategy": "Every published package, including the npm companions, the Compose and Wear artifacts, the Swift package and the lumen-dioxus crate, releases at 6.0.0 and shares the Lumen major. The npm packages use the Changesets release plan. Minor releases can add named themes and new values to theme enums and unions: the Rust theme enums are non-exhaustive, the GPUI preset and font lists are slices, and the Swift, Compose and React Native READMEs tell consumers to keep a default branch.",
   "changes": [
     {
       "id": "components-and-themes",
@@ -34,6 +34,28 @@
       "packages": ["@santi020k/lumen", "@santi020k/lumen-core", "@santi020k/lumen-react-native"],
       "evidence": ["packages/lumen/styles/themes/classic.css", "docs/lumen-classic.md"],
       "docs": ["docs/lumen-classic.md", "docs/migrating-v5-to-v6.md"]
+    },
+    {
+      "id": "aura-theme-and-brand-gradients",
+      "kind": "adoption",
+      "area": "themes",
+      "currentContract": "Lumen 5 brand fills are always solid colors, and named themes have no glow elevation mode.",
+      "replacement": "Lumen 6 adds brand gradient fills, a glow elevation mode next to soft, ring and offset, and the Aura product theme. A theme or palette sets --ui-brand-fill, unset by default, and filled brand surfaces layer it over --brand-solid; prefers-contrast: more and forced colors show the solid fill. createLumenPalette accepts brandGradient and returns palette.gradient without changing the 17 colors. Aura applies through data-lumen-preset=\"aura\", styles/themes/aura.css, SwiftUI LumenNamedTheme.aura, Compose LumenNamedThemes.Aura, React Native auraTheme and Dioxus and GPUI LumenPreset::Aura, with Geist as the fifth bundled theme font.",
+      "migration": "No migration is needed: existing themes and palettes render as before. SpeedDial's trigger icon now uses on-brand instead of white, and primary buttons draw a transparent border over their fill.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-react",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react-native",
+        "@santi020k/lumen-tokens",
+        "com.santi020k:lumen-compose",
+        "LumenUI",
+        "lumen-dioxus"
+      ],
+      "evidence": ["packages/lumen/styles/themes/aura.css", "tokens/lumen.tokens.json"],
+      "docs": ["docs/appearance-presets.md", "docs/gradient-fills-and-aura.md", "docs/releases/v6.0.0.md"]
     },
     {
       "id": "connected-workflows",

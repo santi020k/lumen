@@ -1,8 +1,8 @@
 //! Bundled variable TrueType fonts generated from `fonts/lumen.fonts.json`.
 //!
-//! Enable the optional `fonts` feature in `Cargo.toml` to embed Lumen's four SIL Open Font License
-//! variable typefaces (`Inter`, `Manrope`, `Bricolage Grotesque`, and `Montserrat`) and register
-//! them directly with GPUI's `cx.text_system().add_fonts(...)`.
+//! Enable the optional `fonts` feature in `Cargo.toml` to embed Lumen's five SIL Open Font License
+//! variable typefaces (`Inter`, `Manrope`, `Bricolage Grotesque`, `Montserrat`, and `Geist`) and
+//! register them directly with GPUI's `cx.text_system().add_fonts(...)`.
 
 use std::borrow::Cow;
 
@@ -60,8 +60,18 @@ pub const MONTSERRAT: LumenFontFace = LumenFontFace {
     bytes: include_bytes!("../fonts/Montserrat.ttf"),
 };
 
-/// All four canonical variable TrueType font faces bundled by Lumen.
-pub const ALL: [LumenFontFace; 4] = [INTER, MANROPE, BRICOLAGE_GROTESQUE, MONTSERRAT];
+/// Geist variable font (used by `Aura`).
+pub const GEIST: LumenFontFace = LumenFontFace {
+    id: "geist",
+    family: "Geist",
+    file_name: "Geist.ttf",
+    bytes: include_bytes!("../fonts/Geist.ttf"),
+};
+
+/// Every variable TrueType font face bundled by Lumen.
+///
+/// This is a slice, so a minor release can add fonts without changing its type.
+pub const ALL: &[LumenFontFace] = &[INTER, MANROPE, BRICOLAGE_GROTESQUE, MONTSERRAT, GEIST];
 
 /// Returns the primary variable UI font face for a Lumen preset.
 pub const fn font_for_preset(preset: LumenPreset) -> LumenFontFace {
@@ -69,15 +79,16 @@ pub const fn font_for_preset(preset: LumenPreset) -> LumenFontFace {
         LumenPreset::Luminous => MANROPE,
         LumenPreset::Signal => BRICOLAGE_GROTESQUE,
         LumenPreset::Classic => MONTSERRAT,
+        LumenPreset::Aura => GEIST,
         LumenPreset::Default | LumenPreset::Studio | LumenPreset::Paper | LumenPreset::Voltage => {
             INTER
         }
     }
 }
 
-/// Returns all four bundled variable fonts ready to pass to `cx.text_system().add_fonts(...)`.
+/// Returns every bundled variable font, ready to pass to `cx.text_system().add_fonts(...)`.
 pub fn all_font_bytes() -> Vec<Cow<'static, [u8]>> {
-    ALL.into_iter().map(LumenFontFace::as_cow).collect()
+    ALL.iter().copied().map(LumenFontFace::as_cow).collect()
 }
 
 /// Returns the single primary variable font for `preset` ready for `cx.text_system().add_fonts(...)`.

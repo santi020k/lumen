@@ -95,7 +95,7 @@ const Heading = featured ? 'h2' : 'h3'
 
   /* The cover leans in a little on hover, inside its own frame. */
   .blog-card :global(.blog-card__cover .blog-cover__image) {
-    transition: transform var(--ui-duration-slow, 320ms) var(--ui-ease-out, ease-out);
+    transition: transform var(--ui-duration-slow, 320ms) var(--ui-ease);
   }
 
   .blog-card:hover :global(.blog-card__cover .blog-cover__image),
@@ -180,7 +180,7 @@ const Heading = featured ? 'h2' : 'h3'
   }
 
   .blog-card__go :global(svg) {
-    transition: transform var(--ui-duration-fast, 160ms) var(--ui-ease-out, ease-out);
+    transition: transform var(--ui-duration-fast, 160ms) var(--ui-ease);
   }
 
   .blog-card:hover .blog-card__go :global(svg) {

@@ -251,9 +251,51 @@ compact and inverted: 12pt medium canvas copy on ink, at most 256pt wide.
 
 The selected `LumenNavigationBar` destination sits on a brand-soft pill with a brand icon and an
 ink label; other destinations stay muted, and the bar draws a surface-line hairline along its top.
-`LumenSectionHeader` titles sections in 18pt bold with a muted count pill, `LumenSettingsRow` uses a
-15pt semibold label over a 13pt muted description, and `LumenSkeleton` pulses its strong-surface
-fill between full and 55% opacity, holding still when reduce motion is on.
+`LumenSectionHeader` titles sections at 18pt in the theme's heading face, weight and tracking (bold
+by default, serif in Paper) with a muted count pill, `LumenSettingsRow` uses a 15pt semibold label
+over a 13pt muted description, and `LumenSkeleton` pulses its strong-surface fill between full and
+55% opacity, holding still when reduce motion is on.
+
+## Rows, links and segmented controls
+
+`LumenListRow` stays a transparent container by default, so controls inside it keep their own
+semantics. Pass `onPress` to make the leading graphic and content one button named by that content;
+a press anywhere else on the row runs the same action, while controls in `trailing` keep their own
+presses and semantics. The row takes a light ink fill while pressed or hovered and the Lumen focus
+ring on web. Accessibility props, `ref` and key handlers reach the button, and `style` stays on the
+row. `selected` fills the row with brand-soft, like web selected rows, and reports the selected
+state (`aria-current` on web, where a button cannot be `aria-selected`).
+
+Inside `LumenSettingsGroup`, each `LumenSettingsRow` after the first draws its hairline inset to its
+text, past the leading graphic; other children keep a full-width hairline. Grouped rows pad
+themselves, so a pressed fill reaches the group's edges; put vertical spacing in the row content
+rather than on the row. `control` is optional, and `onPress` turns a row into a navigation button
+with a trailing chevron that flips in right-to-left layouts. Give a navigation row a value, not
+another control.
+
+`LumenLink` is a React Native text link in the theme link color (brand, 600 weight) with the link
+role, a 44-point touch target and the Lumen focus ring on web. It opens an absolute `http` or
+`https` `href` through `Linking`; relative paths, credentials and other schemes never open, and a
+link with neither a safe `href` nor `onPress` renders disabled. `onPress` replaces opening the URL,
+for in-app navigation or an in-app browser. Web links stay underlined; native links underline while
+pressed. Plain text takes body metrics, and nested `LumenText` keeps its own size in the link color.
+
+`LumenSegmentedControl` hugs its segments like the inline-flex web control. Give it
+`alignSelf: 'stretch'` or a width to fill that space; segments then share it equally and a label
+that no longer fits truncates. `LumenButton` reports `loading` as busy through both
+`accessibilityState` and `aria-busy`, which react-native-web reads.
+
+```tsx
+<LumenListRow leading={<LumenIcon decorative name="folder" />} onPress={openProject} selected={isOpen}>
+  <LumenText variant="label">Lumen UI</LumenText>
+</LumenListRow>
+<LumenSettingsGroup>
+  <LumenSettingsRow title="Notifications" control={notificationControl} />
+  <LumenSettingsRow title="Language" control={<LumenText tone="muted">English</LumenText>} onPress={openLanguage} />
+</LumenSettingsGroup>
+<LumenLink href="https://lumen.santi020k.com/privacy">Privacy policy</LumenLink>
+<LumenSegmentedControl label="Density" options={densities} value={density} onValueChange={setDensity} style={{ alignSelf: 'stretch' }} />
+```
 
 `LumenAgenda` and `LumenSchedule` render in one framed surface panel with ghost chevron navigation.
 Agenda rows lead with the event title, end with a muted tabular time and divide with hairlines.
@@ -289,7 +331,8 @@ SettingsRow, SearchField, DateField, DateRangeField, Checkbox, RadioGroup, Segme
 Illustration, and Disclosure implementations.
 The structured tier also includes EmptyState, ErrorState, ListRow, Banner, Stat, SectionHeader, StatusBar, and a
 controlled NavigationBar for common product layouts without giving up native composition. `LumenRefreshControl` adds a
-React Native-specific pull-to-refresh indicator using the active semantic theme.
+React Native-specific pull-to-refresh indicator using the active semantic theme, and `LumenLink` a themed text link that
+opens only safe web URLs.
 Navigation destination labels wrap within their available width at accessibility text sizes
 (font scale 2 or greater), preserving their complete spoken names and native text scaling.
 `useLumenNavigationBarVisibility` and `LumenCollapsibleNavigationBar` add an optional scroll-
@@ -618,6 +661,24 @@ scope. Themes resolve from Lumen foundations for the selected scheme. Applicatio
 to `createLumenTheme` take precedence over the definition. A complete `theme` on the provider takes
 precedence over its other settings.
 
+Recoloring the brand fill drops the definition's brand gradient, as the web palette reset does. When
+`colors` replaces `brandSolid` or `onBrand` with a different value, the resolved theme has no
+`appearance.brandGradient`, so actions fill with your solid color. Pass `appearance.brandGradient` to
+draw your own gradient instead. If you spread a resolved theme and replace its colors yourself, drop
+or replace its `appearance.brandGradient` too:
+
+```tsx
+import { createLumenTheme } from '@santi020k/lumen-react-native'
+import { auraTheme } from '@santi020k/lumen-react-native/themes/aura'
+
+const solid = createLumenTheme('light', { definition: auraTheme, colors: { brandSolid: '#0A7F5A' } })
+const custom = createLumenTheme('light', {
+  definition: auraTheme,
+  colors: { brandSolid: '#0A7F5A' },
+  appearance: { brandGradient: { angle: 135, stops: ['#0A7F5A', '#08664A', '#0B5E8C'] } }
+})
+```
+
 ### Default typography
 
 The default and Glass presets and `santi020kTheme` use bundled Inter on iOS, as on the web.
@@ -643,11 +704,11 @@ a deep teal brand, a 10pt base radius and Montserrat with 700 headings. Classic 
 rounded controls, token depth and comfortable density. Register its bundled Montserrat font as
 described below, or set `typography: null` to keep system fonts.
 
-### Luminous, Voltage, Signal and Studio
+### Luminous, Voltage, Signal, Studio and Aura
 
-Import `luminousTheme`, `voltageTheme`, `signalTheme` and `studioTheme` from `/themes/luminous`,
-`/themes/voltage`, `/themes/signal` and `/themes/studio`. Each one also carries typography, control
-shape, depth, outline width and density:
+Import `luminousTheme`, `voltageTheme`, `signalTheme`, `studioTheme` and `auraTheme` from
+`/themes/luminous`, `/themes/voltage`, `/themes/signal`, `/themes/studio` and `/themes/aura`. Each one
+also carries typography, control shape, depth, outline width and density:
 
 | Theme    | Font                              | Actions                        | Depth                       | Density     |
 | -------- | --------------------------------- | ------------------------------ | --------------------------- | ----------- |
@@ -655,12 +716,55 @@ shape, depth, outline width and density:
 | Voltage  | Inter, 600 headings               | Rounded                        | Hairline rings              | Compact     |
 | Signal   | Bricolage Grotesque, 800 headings | Outlined with an offset shadow | Hard offset, 1.5pt outlines | Comfortable |
 | Studio   | Inter, 600 headings               | Rounded, ink fill              | Hairline rings, flat cards  | Compact     |
+| Aura     | Geist, 600 headings               | Rounded, brand gradient fill   | Brand-tinted glow           | Comfortable |
 
 Studio is a dense, quiet theme for pro tools. It uses pure grays and sets `brandSolid` to the ink
 color, so primary actions fill with ink. One blue, shared by `brand` and `chartBrand`, marks links,
 selection, focus and the first chart series, and a violet `accent` keeps the second series distinct.
 Radii are 4, 6 and 8pt. Its `flatCards` flag keeps cards at full-strength borders without a shadow,
 while menus, dialogs and sheets keep a ring and shadow.
+
+Aura is a bright product theme with violet-tinted neutrals, Geist type and 8, 12 and 20pt radii. Its
+primary fills run from violet to blue, and its `'glow'` elevation lifts surfaces with a brand-tinted
+hairline and bloom instead of a gray drop shadow. In the light scheme the small level is a brand hairline
+over a faint ink shadow, and the medium and large levels add wider brand-tinted drops. In the dark
+scheme the small level adds a faint inner top highlight, and the medium and large levels add a brand
+bloom over a black drop. Menus, dialogs and sheets use the large level.
+
+#### Brand gradient fills
+
+A definition's `brandGradient` holds an `angle` in CSS degrees (0 points up, 90 points right) and
+`light` and `dark` stop lists. `createLumenTheme` resolves it for the scheme to
+`appearance.brandGradient`, typed `LumenBrandGradient` (`{ angle, stops }`). Aura's middle stop is
+its `brandSolid`, and its `onBrand` label keeps 4.5:1 contrast across the gradient in both schemes.
+
+These surfaces draw the gradient:
+
+- primary `LumenButton` and `LumenIconButton` actions and the AI composer's send action;
+- the solid neutral `LumenBadge`;
+- the `LumenProgress` bar when it uses the theme color;
+- the selected `LumenCalendar` day;
+- the `LumenSwitch` track while on, on the web renderer.
+
+Disabled and tone actions, other variants and native iOS and Android switches keep their solid
+colors. Pressed and loading actions keep the gradient under their usual press and loading fades, and
+an unavailable selected calendar day keeps it under the day's fade, as on the web. A definition with
+`brandGradient: null`, or with fewer than two stops, keeps solid fills everywhere:
+
+```tsx
+import type { LumenThemeDefinition } from '@santi020k/lumen-react-native'
+import { auraTheme } from '@santi020k/lumen-react-native/themes/aura'
+
+const solidAura = { ...auraTheme, brandGradient: null } satisfies LumenThemeDefinition
+```
+
+Lumen draws the gradient as a CSS `linear-gradient` background on a layer behind the control's
+content, over its solid `brandSolid` background, so it needs no SVG renderer. React Native 0.86 and 0.87
+read it from `experimental_backgroundImage`, 0.88 and later from `backgroundImage`, and the web renderer
+from the CSS `background-image`. These styles need the New Architecture, which every supported React
+Native version uses. The solid color shows wherever the gradient doesn't draw and whenever the person
+asks for more contrast: iOS Increase Contrast, Android High contrast text, or `prefers-contrast: more`
+and forced colors on the web renderer. The gradient is hidden from assistive technology.
 
 `LumenText`, `LumenButton`, `LumenIconButton`, `LumenTextField`, `LumenBadge` and `LumenCard` apply
 these treatments. Heading tracking is stored in em and multiplied by the rendered size. Depth uses the
@@ -728,6 +832,14 @@ app target and list them under `UIAppFonts` in `Info.plist`. Their family names 
 `family`. The React Native CLI has no asset linking for dependency packages.
 
 Start with `createLumenTheme(scheme, { preset: 'glass' })` or `<LumenProvider preset="glass">`. Theme options support custom numeric scales and semantic colors. See [appearance presets](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md) for the opaque material fallback.
+
+### New themes and values in minor releases
+
+A minor release can add theme modules under `@santi020k/lumen-react-native/themes/*`, and new
+members to the `LumenControlShape`, `LumenThemeElevation`, `LumenThemeDensity` and
+`LumenThemeFontId` unions. A check that covers every member, such as a `switch` that assigns the
+remaining value to `never`, stops type-checking until you handle the new one. Give it a fallback
+branch if it should keep compiling across minor upgrades.
 
 ### Retired Field, Clay, KinJar and the Studio preset
 
@@ -1239,8 +1351,8 @@ light warning is slightly darkened to meet AA text contrast on Classic surfaces.
 Existing calls keep their controls and layout. Add a localized `trend` to `LumenStat`,
 `closeLabel` to `LumenSheet`, `LumenAdaptiveModal` or `LumenAlertDialog`, a `now` marker to
 `LumenSchedule`, and `meta` text to `LumenKanbanCard` when those details are available.
-`LumenSettingsGroup` frames adjacent rows with hairline separators. Menu actions accept
-`separatorBefore`; the first action never receives a leading separator.
+`LumenSettingsGroup` frames adjacent rows with hairline separators inset to their text. Menu actions
+accept `separatorBefore`; the first action never receives a leading separator.
 
 Other optional details match the web treatments:
 

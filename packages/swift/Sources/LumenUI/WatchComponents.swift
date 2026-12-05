@@ -111,6 +111,11 @@ func lumenWatchTextColor(_ theme: LumenTheme, tone: LumenWatchTone) -> Color {
     }
 }
 
+/// The catalog icon beside a watch status: the caption size, scaled with Dynamic Type.
+enum LumenWatchStatusMetrics {
+    static let iconSize: CGFloat = 14
+}
+
 #if os(watchOS)
 public struct LumenWatchActionButton<Label: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -246,7 +251,7 @@ public struct LumenWatchStatus: View {
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.lumenTheme) private var theme
 
-    private let systemName: String?
+    private let icon: LumenIconSource?
     private let title: LocalizedStringKey
     private let tone: LumenWatchTone
 
@@ -256,7 +261,18 @@ public struct LumenWatchStatus: View {
         tone: LumenWatchTone = .neutral
     ) {
         self.title = title
-        self.systemName = systemName
+        icon = systemName.map(LumenIconSource.system)
+        self.tone = tone
+    }
+
+    /// A status led by a decorative icon from the shared Lumen catalog.
+    public init(
+        _ title: LocalizedStringKey,
+        icon: LumenIconName,
+        tone: LumenWatchTone = .neutral
+    ) {
+        self.title = title
+        self.icon = .catalog(icon)
         self.tone = tone
     }
 
@@ -264,9 +280,17 @@ public struct LumenWatchStatus: View {
         let surface = theme.toneSurface(tone.role)
         let shape = RoundedRectangle(cornerRadius: theme.surfaceRadius(.sm), style: .continuous)
         Group {
-            if let systemName {
+            switch icon {
+            case let .system(systemName)?:
                 Label(title, systemImage: systemName)
-            } else {
+            case let .catalog(name)?:
+                // Catalog icons follow the caption text size, as the SF Symbol label does.
+                Label {
+                    Text(title)
+                } icon: {
+                    LumenGlyph(name, size: LumenWatchStatusMetrics.iconSize, relativeTo: .caption2)
+                }
+            case nil:
                 Text(title)
             }
         }

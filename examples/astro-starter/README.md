@@ -2,7 +2,7 @@
 
 Five free, editable Astro templates built from public [Lumen UI 6](https://lumen.santi020k.com)
 components: a landing page, a storefront, a dashboard, a portfolio, and a blog. Every page works
-in eleven theme families, light and dark. Use it for personal or commercial projects under the
+in twelve theme families, light and dark. Use it for personal or commercial projects under the
 included MIT license.
 
 [Live demo](https://lumen.santi020k.com/starters/astro) ·
@@ -118,15 +118,17 @@ Drafts stay out of the blog, its pages, and the feed. The feed lives at `/rss.xm
 
 ## Themes
 
-Choose Lumen, Lumen Classic, Santi020k, Santi020k Mono, Paper, Luminous, Voltage, Studio, Signal,
-Glass, or Harbor from the header or the landing page's theme gallery. The adjacent control switches
+Choose Lumen, Lumen Classic, Santi020k, Santi020k Mono, Paper, Luminous, Voltage, Studio, Aura,
+Signal, Glass, or Harbor from the header or the landing page's theme gallery. The adjacent control switches
 between light and dark. A first visit follows the system color scheme, and choices persist across
 pages when browser storage is available.
 
 Lumen is the Lumen 6 default. Lumen Classic keeps the Lumen 5 look. Classic, Luminous, Voltage,
-Studio, and Signal load their open-licensed fonts only when selected, or when the landing page's
-theme gallery scrolls into view. Studio is the dense, quiet theme for pro tools, with 32px controls
-on desktop and 44px touch targets on phones. Harbor is an MIT-licensed community example in
+Studio, Aura, and Signal load their open-licensed fonts only when selected, or when the landing
+page's theme gallery scrolls into view. Studio is the dense, quiet theme for pro tools, with 32px
+controls on desktop and 44px touch targets on phones. Aura pairs Geist with glowing cards and
+menus and a violet-to-blue gradient on primary buttons, badges, switches and progress bars. When a
+visitor asks for more contrast, those fills fall back to the solid brand color. Harbor is an MIT-licensed community example in
 `src/styles/harbor.css`; copy it to build your own family.
 
 `src/scripts/themes.ts` is the single list of families. `src/layouts/StarterLayout.astro` renders

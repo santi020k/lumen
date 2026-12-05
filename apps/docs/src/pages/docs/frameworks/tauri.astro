@@ -79,24 +79,26 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
         </p>
       </div>
       <Table>
-        <thead>
-          <tr>
-            <th>Frontend</th>
-            <th>Lumen adapter</th>
-            <th>Install</th>
-            <th>Best for</th>
-          </tr>
-        </thead>
-        <tbody>
-          {tauriStackOptions.map(option => (
+        <table>
+          <thead>
             <tr>
-              <td>{option.frontend}</td>
-              <td><code>{option.adapter}</code></td>
-              <td><code>{option.install}</code></td>
-              <td>{option.bestFor}</td>
+              <th>Frontend</th>
+              <th>Lumen adapter</th>
+              <th>Install</th>
+              <th>Best for</th>
             </tr>
-          ))}
-        </tbody>
+          </thead>
+          <tbody>
+            {tauriStackOptions.map(option => (
+              <tr>
+                <td>{option.frontend}</td>
+                <td><code>{option.adapter}</code></td>
+                <td><code>{option.install}</code></td>
+                <td>{option.bestFor}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </Table>
     </section>
 
@@ -165,24 +167,26 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
         </p>
       </div>
       <Table>
-        <thead>
-          <tr>
-            <th>Approach</th>
-            <th>Renderer</th>
-            <th>Strengths</th>
-            <th>Trade-offs</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rustDesktopComparison.map(row => (
+        <table>
+          <thead>
             <tr>
-              <td>{row.approach}</td>
-              <td>{row.renderer}</td>
-              <td>{row.strengths}</td>
-              <td>{row.tradeoffs}</td>
+              <th>Approach</th>
+              <th>Renderer</th>
+              <th>Strengths</th>
+              <th>Trade-offs</th>
             </tr>
-          ))}
-        </tbody>
+          </thead>
+          <tbody>
+            {rustDesktopComparison.map(row => (
+              <tr>
+                <td>{row.approach}</td>
+                <td>{row.renderer}</td>
+                <td>{row.strengths}</td>
+                <td>{row.tradeoffs}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </Table>
     </section>
   </div>

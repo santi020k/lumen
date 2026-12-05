@@ -23,14 +23,17 @@ type NumberTokens<T> = { [Name in keyof T]: number }
 /** Action geometry: `pill` fully rounds buttons; `rounded` keeps the radius scale. */
 export type LumenControlShape = 'pill' | 'rounded'
 
-/** Surface depth: diffuse `soft` shadows, hairline `ring` outlines or hard `offset` shadows. */
-export type LumenThemeElevation = 'offset' | 'ring' | 'soft'
+/**
+ * Surface depth: diffuse `soft` shadows, hairline `ring` outlines, hard `offset` shadows or `glow`,
+ * which lights raised layers with a brand hairline and brand-tinted light.
+ */
+export type LumenThemeElevation = 'glow' | 'offset' | 'ring' | 'soft'
 
 /** Control rhythm. `compact` tightens vertical padding without shrinking touch targets. */
 export type LumenThemeDensity = 'comfortable' | 'compact'
 
 /** A font bundled with `@santi020k/lumen-react-native/fonts`. */
-export type LumenThemeFontId = 'bricolage-grotesque' | 'inter' | 'manrope' | 'montserrat'
+export type LumenThemeFontId = 'bricolage-grotesque' | 'geist' | 'inter' | 'manrope' | 'montserrat'
 
 /**
  * Named-theme typography. `family` is the `fontFamily` the app registers, for example with
@@ -54,8 +57,30 @@ export interface LumenThemeTypography {
   headingTracking?: number
 }
 
+/**
+ * A named theme's brand gradient for large filled brand surfaces. The angle follows CSS
+ * `linear-gradient`: 0 points up, 90 right and 135 runs from the top-left to the bottom-right corner.
+ * Each scheme lists its stops in order; `brandSolid` stays the solid fill wherever no gradient is drawn.
+ */
+export interface LumenThemeBrandGradient {
+  readonly angle: number
+  readonly light: readonly string[]
+  readonly dark: readonly string[]
+}
+
+/** A brand gradient resolved for one scheme. */
+export interface LumenBrandGradient {
+  readonly angle: number
+  readonly stops: readonly string[]
+}
+
 export interface LumenAppearance {
   borderWidth: number
+  /**
+   * The resolved brand gradient. Primary buttons and icon buttons, solid neutral badges, progress
+   * fills, selected calendar days and the web switch track draw it over their `brandSolid` fill.
+   */
+  brandGradient?: LumenBrandGradient
   material: LumenSurfaceMaterial
   onSuccess?: string
   statusText?: string
@@ -119,6 +144,11 @@ export interface LumenThemeDefinition {
   elevation?: LumenThemeElevation
   borderWidth?: number
   density?: LumenThemeDensity
+  /**
+   * Fills primary actions and other large brand surfaces with a gradient. Needs at least two stops in
+   * a scheme; set to `null` to keep the solid `brandSolid` fill.
+   */
+  brandGradient?: LumenThemeBrandGradient | null
 }
 
 export interface LumenThemeOptions {
@@ -173,9 +203,20 @@ const definitionTypographyAppearance = (
   }
 }
 
+// A gradient needs two stops and a finite angle; anything else keeps the solid brand fill.
+const definitionGradientAppearance = (
+  gradient: LumenThemeBrandGradient | null | undefined,
+  scheme: LumenColorScheme
+): Partial<LumenAppearance> => {
+  if (!gradient || !Number.isFinite(gradient.angle) || gradient[scheme].length < 2) return {}
+
+  return { brandGradient: { angle: gradient.angle, stops: gradient[scheme] } }
+}
+
 const definitionAppearance = (
   definition: LumenThemeDefinition | undefined,
-  scheme: LumenColorScheme
+  scheme: LumenColorScheme,
+  { recolored }: { recolored: boolean }
 ): Partial<LumenAppearance> => {
   if (!definition) return {}
 
@@ -184,9 +225,20 @@ const definitionAppearance = (
     serifHeadings: definition.serifHeadings ?? false,
     ...definitionStatusAppearance(definition, scheme),
     ...definitionStructureAppearance(definition),
-    ...definitionTypographyAppearance(definition.typography)
+    ...definitionTypographyAppearance(definition.typography),
+    ...(recolored ? {} : definitionGradientAppearance(definition.brandGradient, scheme))
   }
 }
+
+const sameColor = (left: string, right: string): boolean => left.toLowerCase() === right.toLowerCase()
+
+/**
+ * Whether application color overrides replace the brand fill or its label. The definition's gradient
+ * was fitted to its own `brandSolid` and `onBrand`, so a new pair drops it, like the web palette reset.
+ */
+const recolorsBrandFill = (base: LumenColorPalette, overrides: Partial<LumenColorPalette> | undefined): boolean =>
+  (overrides?.brandSolid !== undefined && !sameColor(overrides.brandSolid, base.brandSolid)) ||
+  (overrides?.onBrand !== undefined && !sameColor(overrides.onBrand, base.onBrand))
 
 // Every foundation preset (default and Glass) uses Inter, as on the web; a definition brings its own typography.
 const defaultFontAppearance = (options: LumenThemeOptions): Pick<LumenAppearance, 'fontFamily'> => {
@@ -201,7 +253,9 @@ export const createLumenTheme = (scheme: LumenColorScheme, options: LumenThemeOp
   const spacing = preset.spacingScale
   const elevation = preset.elevationScale
   const definition = options.definition
-  const colors = { ...lumenColorTokens[scheme], ...preset.colors[scheme], ...definition?.[scheme], ...options.colors }
+  const baseColors = { ...lumenColorTokens[scheme], ...preset.colors[scheme], ...definition?.[scheme] }
+  const colors = { ...baseColors, ...options.colors }
+  const recolored = recolorsBrandFill(baseColors, options.colors)
   const chartBrand = definition?.chartBrand?.[scheme]
 
   const chartColors = chartBrand
@@ -221,7 +275,8 @@ export const createLumenTheme = (scheme: LumenColorScheme, options: LumenThemeOp
       borderWidth: preset.borderWidth,
       material: preset.material,
       ...defaultFontAppearance(options),
-      ...definitionAppearance(definition, scheme),
+      ...definitionAppearance(definition, scheme, { recolored }),
+      // An explicit `appearance.brandGradient` survives a recolor.
       ...options.appearance
     },
     chartColors: { ...lumenChartColorTokens[scheme], ...chartColors, ...options.chartColors },

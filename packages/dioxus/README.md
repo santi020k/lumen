@@ -140,8 +140,13 @@ rsx! {
 }
 ```
 
-Presets: `Default`, `Classic` (the Lumen 5 look), `Paper`, `Luminous`, `Voltage`, `Signal`, and
-`Studio` (dense and quiet, for pro tools). Glass surfaces are opt-in per component with `glass`.
+Presets: `Default`, `Classic` (the Lumen 5 look), `Paper`, `Luminous`, `Voltage`, `Signal`,
+`Studio` (dense and quiet, for pro tools), and `Aura` (a violet-to-blue gradient on filled brand
+surfaces, brand-tinted glow elevation, and Geist type, for AI products and developer tools). Glass
+surfaces are opt-in per component with `glass`.
+
+Aura's gradient is a plain `linear-gradient` layered over the solid brand color, so Dioxus Native
+draws it too. A renderer that can't draw the gradient shows that solid color instead.
 
 Lumen 6 retires the `Field`, `Clay`, and `KinJar` presets, and `LumenPreset::Studio` replaces the
 color-only Lumen 5 `Studio` preset. To recreate a retired preset, generate CSS with
@@ -315,6 +320,9 @@ with Dioxus Native 0.7, has these limits:
 - **Rendering.** Placeholders do not show, text truncation clips without an ellipsis, glass
   (`glass`) needs `backdrop-filter`, which Blitz draws only with its Skia renderer, and tab list
   borders, checkbox marks, and switch thumbs need the newer Blitz on the Dioxus 0.8 line.
+- **Brand gradients.** Aura's gradient is a plain three-stop `linear-gradient`, and its glow
+  elevation is made of box shadows; Blitz draws both. A renderer that can't draw the gradient shows
+  the solid brand color underneath.
 
 Each component's reference lists its renderer notes.
 

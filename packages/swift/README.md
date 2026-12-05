@@ -433,7 +433,7 @@ namespaced Font Awesome Free brands used by web, React Native, and Compose. Use
 `LumenIcon(name: .search)`, `LumenIcon(name: .brandGithub)`, or
 `LumenIconButton(name: .settings, ...)` for cross-platform product interfaces. `LumenEmptyState`,
 `LumenBanner`, `LumenStat`, `LumenGauge`, `LumenStatusBar`, `LumenSettingsRow`, `LumenMenuItem`,
-and `LumenNavigationItem` (with `selectedIcon:`) also take `icon: LumenIconName`, and
+`LumenWatchStatus`, and `LumenNavigationItem` (with `selectedIcon:`) also take `icon: LumenIconName`, and
 `Image(lumenIcon: .house)` returns a template image for native `tabItem`, `Menu`, `Label`, and
 toolbar content. Banner and status bar tones default to the same catalog icons as Compose and React
 Native. The existing `systemName` initializers remain available for platform-specific controls
@@ -481,8 +481,9 @@ LumenWatchActionButton(
 
 `LumenWatchActionRow` is one native button with optional detail and decorative leading content.
 It accepts a native `ButtonRole`; keep navigation and secondary actions outside its label.
-`LumenWatchToggle` binds a Boolean value through the native watch toggle. Both allow multiline
-labels and Dynamic Type without a fixed row height. Their `enabled` flag also respects a disabled
+`LumenWatchToggle` binds a Boolean value through the native watch toggle. Its label area flips the
+value as well as the switch, so the whole row responds outside a `List`. Both allow multiline labels
+and Dynamic Type without a fixed row height. Their `enabled` flag also respects a disabled
 ancestor. Titles and details accept localized keys or `LumenTextContent` for runtime copy.
 
 `LumenWatchValueStepper` adjusts an application-owned integer through separate decrease and increase
@@ -491,7 +492,8 @@ Reversed minimum and maximum values are normalized, a nonpositive step becomes o
 saturates at the bounds without overflowing. An out-of-range binding is clamped for display; Lumen writes only after a user
 action. Equal bounds disable both buttons. Supply `formatValue` for units or localized numbers and
 `decrementLabel` / `incrementLabel` for localized action labels; each button combines its label with
-the control title for context and exposes the formatted current value to VoiceOver.
+the control title for context and exposes the formatted current value to VoiceOver. On watchOS 10
+and later, a button that changes the value also announces the new formatted value.
 
 ```swift
 #if os(watchOS)
@@ -575,6 +577,19 @@ application-owned layout change. Supply localized `loadingAccessibilityValue` wh
 Use `.lumenControlDensity(.regular)` or `.lumenControlDensity(.compact)` on a view hierarchy only
 when a project intentionally needs to override the platform default.
 
+`LumenToggle` respects `.labelsHidden()` where SwiftUI exposes `labelsVisibility` (iOS 18, macOS 15,
+visionOS 2). Inside a `LumenSettingsRow` the row title is the visible label, so the switch draws only
+its track on every supported system; its own label still names it for VoiceOver. Apply
+`.labelsVisibility(.visible)` to keep that label beside the track. Pass `action:` to make a settings
+row one navigation button with a trailing catalog chevron; its control slot then shows a passive
+value, such as the current choice.
+
+`LumenListRow(isSelected:action:)` adds the brand-soft selected fill and the selected trait, and an
+`action` makes the leading and content area a button with pressed, hover and focus feedback across
+the row. A tap elsewhere on the row runs the same action, while controls in `trailing` keep their
+own taps and VoiceOver elements. `LumenSectionHeader` exposes its title and count as one heading for
+the VoiceOver headings rotor; the description and actions follow as separate elements.
+
 ```swift
 LumenSettingsRow(
     "Automatic updates",
@@ -583,6 +598,18 @@ LumenSettingsRow(
 ) {
     LumenToggle("Automatic updates", isOn: $automaticUpdates)
         .labelsHidden()
+}
+
+LumenSettingsRow("Language", icon: .languages, action: showLanguages) {
+    Text("English")
+}
+
+LumenListRow(isSelected: selection == project.id, action: { selection = project.id }) {
+    LumenIcon(name: .folder)
+} content: {
+    Text(project.name)
+} trailing: {
+    LumenIcon(name: .chevronRight, size: .sm)
 }
 
 LumenEmptyState(
@@ -646,8 +673,8 @@ Swift, and Xcode baselines, and use the
 ## Appearance presets
 
 Use `.lumenThemeScope(.paper)`, `.lumenThemeScope(.luminous)`, `.lumenThemeScope(.voltage)`,
-`.lumenThemeScope(.signal)`, `.lumenThemeScope(.classic)`, `.lumenThemeScope(.studio)`, or
-`.lumenThemeScope(.santi020k)` on a view.
+`.lumenThemeScope(.signal)`, `.lumenThemeScope(.classic)`, `.lumenThemeScope(.studio)`,
+`.lumenThemeScope(.aura)`, or `.lumenThemeScope(.santi020k)` on a view.
 At the root the view follows the system. A nested scope follows the nearest Lumen theme. Pass
 `scheme: .light` or `.dark` to pin that subtree, including its controls. A `.lumenSheet` presented
 inside the scope takes its appearance from that scope. Apply the scope outside the presentation
@@ -678,7 +705,7 @@ struct ReadingNotes: View {
 Paper uses a scalable serif title and tighter corners. The santi020k theme gives primary
 buttons an ink fill and uses violet for links and charts. Its status labels in light mode use readable ink while icons and borders carry their status colors.
 
-Luminous, Voltage, Signal, and Studio also bundle a font family and component treatments. Luminous
+Luminous, Voltage, Signal, Studio, and Aura also bundle a font family and component treatments. Luminous
 uses Manrope, pill buttons, and soft brand-tinted card shadows. Voltage uses Inter, hairline ink
 rings, and compact button chrome that keeps the full hit target. Signal uses Bricolage Grotesque,
 1.5 pt outlines, and solid offset shadows on cards and outlined actions. Classic keeps the Lumen 5 default look: warm paper neutrals, a deep teal brand, Montserrat,
@@ -687,7 +714,10 @@ theme for pro tools such as editors, consoles and admin workspaces. It uses Inte
 primary actions, and one blue for links, selection, focus and the first chart series. A violet
 accent leads the second chart series. Its corners are 4, 6 and 8 pt, its controls use the compact
 chrome that keeps the full hit target, and its cards are flat, with full line borders and no
-shadow. LumenUI registers the bundled
+shadow. Aura is a bright theme for AI products, developer tools and launch pages. It uses Geist,
+corners of 8, 12 and 20 pt, rounded controls, and a violet-to-blue brand gradient on primary
+actions. Its glow elevation lights raised layers with the brand color. Dark Aura uses light
+gradient stops under a dark label. LumenUI registers the bundled
 variable fonts for the process on first use and falls back to the system font when registration
 fails. Text keeps Dynamic Type scaling. The fonts are licensed under the SIL Open Font License; see
 [FONT_NOTICES.md](Sources/LumenUI/Resources/FONT_NOTICES.md).
@@ -712,6 +742,57 @@ let harbor = LumenNamedTheme.paper.overridingColors { palette, scheme in
 
 See [appearance presets](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md)
 for shared semantic roles and platform differences.
+
+### Brand gradients and glow
+
+A named theme can paint its large filled brand surfaces with a `LumenBrandGradient`: an angle and
+two or three color stops for each scheme. Primary buttons and icon buttons, the solid brand badge, a
+checked switch, the progress bar and a selected calendar day take it. Disabled actions, status
+tones, and outline, secondary and quiet actions keep their solid colors. Labels keep `onBrand`, and
+shadows stay solid. The angle works as in CSS: 0 runs to the top, 90 to the right, and 135 from the
+top-left corner to the bottom-right corner. To paint your own view with a gradient you created, use
+`stops(for:)` or `linearGradient(for:size:)`, and pass the view's size so the angle matches the web
+at any aspect ratio.
+
+`brandSolid` stays the solid fallback, so make it the middle stop and check that `onBrand` stays
+readable along the whole gradient. When the system asks for increased contrast, every brand fill
+draws `brandSolid` instead, as the web does for `prefers-contrast: more`. A gradient can't combine
+with `inkActions`.
+
+`overridingColors` keeps the gradient while both schemes keep their `brandSolid`, so this accent
+change keeps Aura's gradient:
+
+```swift
+let launch = LumenNamedTheme.aura.overridingColors { palette, scheme in
+    palette.overriding(accent: scheme == .dark ? .mint : .teal)
+}
+```
+
+A new solid brand drops the gradient, so filled actions follow the new brand. Set a matching
+gradient, or remove one, with `overridingBrandGradient(_:)`:
+
+```swift
+// oceanLight and oceanDark are your app's three stops, checked against `onBrand`.
+let ocean = LumenBrandGradient(angle: 135, light: oceanLight, dark: oceanDark)
+let theme = LumenNamedTheme.aura
+    .overridingColors { palette, scheme in
+        let solid = ocean.stops(for: scheme)[1]
+        return palette.overriding(brand: solid, brandSolid: solid)
+    }
+    .overridingBrandGradient(ocean)
+```
+
+Pass `elevation: .glow` for brand-tinted light. In light schemes raised layers get a faint brand
+hairline and a neutral contact shadow, and menus, popovers and hovered actions add brand ambient
+light. Dark schemes add a lit top edge and a centered brand bloom. Cards use the smallest step,
+which has no bloom. Focus rings stay a separate solid outline.
+
+### New themes and values in minor releases
+
+A minor release can add named themes, and new cases to `LumenThemePreset`, `LumenControlShape`,
+`LumenThemeElevation` and `LumenThemeDensity`. A `switch` that lists every case stops compiling
+until you handle the new one. Add a `default` case if the switch should keep compiling across minor
+upgrades.
 
 ### Retired Field, Clay, KinJar and the Studio preset
 

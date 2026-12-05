@@ -1189,8 +1189,9 @@ const buildGpuiTarget = async (p, releaseManifest) => {
     installNotes: [
       'Zero required runtime dependencies. Enable optional `fonts` for bundled OFL variable TrueType faces and `icons` for Lucide SVG assets.',
       'Pair with `gpui-kit` / `gpui-component` for desktop widgets, or use `LumenColor::to_u32_rgb()` / `to_hsla()` directly in raw GPUI.',
-      'On GPUI Community Edition (`gpui-ce`), use the tokens, fonts, and icons directly: `gpui-component` pins `gpui-pre`, so the ThemeSet JSON does not apply.',
-      'For gpui-kit apps, the companion `lumen-gpui` crate (Git dependency until it publishes) adds one-line init, live theme switching, LumenThemePicker, and the AI workbench widgets.'
+      'On GPUI Community Edition (`gpui-ce`), `gpui-component` pins `gpui-pre`, so the ThemeSet JSON and `lumen-gpui` do not apply; plain elements can still use the tokens, fonts, and icons directly.',
+      'For gpui-kit apps, the companion `lumen-gpui` crate on crates.io adds one-line init, live theme switching, LumenThemePicker, and the AI workbench widgets.',
+      'For gpui-ce 0.3 apps, the companion `lumen-gpui-ce` crate adds the same init, live theme switching, LumenThemePicker, and AI workbench widgets without gpui-component. It needs Rust 1.95 or later: depend on it with `lumen-gpui-ce = "6.0"` next to `gpui = { package = "gpui-ce", version = "0.3" }`.'
     ],
     installSnippets: [{ code: toml.code, language: 'toml' }],
     label: 'GPUI (lumen-gpui-theme)',

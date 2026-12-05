@@ -5,10 +5,18 @@ import { afterEach, expect, test, vi } from 'vitest'
 
 import { LumenCalendar, type LumenCalendarProps } from './calendar-components.js'
 import { createLumenTheme } from './theme.js'
+import { auraTheme } from './themes/aura.js'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 const direction = vi.hoisted(() => ({ isRTL: false }))
+// Renders with the default theme unless a test switches to Aura's brand gradient.
+const calendarTheme = vi.hoisted(() => ({ aura: false }))
 vi.mock('react-native', () => ({
+  AccessibilityInfo: {
+    addEventListener: () => ({ remove: () => undefined }),
+    isDarkerSystemColorsEnabled: () => Promise.resolve(false),
+    isHighTextContrastEnabled: () => Promise.resolve(false)
+  },
   I18nManager: direction,
   Platform: { OS: 'ios' },
   View: (props: Record<string, unknown>): ReactElement => createElement('View', props),
@@ -31,9 +39,11 @@ vi.mock('./primitives.js', () => ({
 }))
 vi.mock('./theme-context.js', async () => {
   const { createLumenTheme: create } = await import('./theme.js')
+  const { auraTheme: aura } = await import('./themes/aura.js')
   const theme = create('light')
+  const gradientTheme = create('light', { definition: aura })
 
-  return { useLumenTheme: () => theme }
+  return { useLumenTheme: () => (calendarTheme.aura ? gradientTheme : theme) }
 })
 const roots: Root[] = []
 afterEach(() => {
@@ -43,6 +53,7 @@ afterEach(() => {
     })
   })
   roots.length = 0
+  calendarTheme.aura = false
 })
 const render = (props: LumenCalendarProps): Root => {
   const root = createRoot()
@@ -309,4 +320,39 @@ test('narrow phone frames give up side padding so all seven 44pt columns fit wit
         styleOf(instance).justifyContent === 'space-between'
     )
   ).toHaveLength(1)
+})
+
+test('a gradient theme fills the selected day and fades it with the cell when the day is unavailable', () => {
+  calendarTheme.aura = true
+
+  const aura = createLumenTheme('light', { definition: auraTheme })
+  const image = `linear-gradient(135deg, ${auraTheme.brandGradient.light.join(', ')})`
+
+  const selectedFace = (root: Root): { face: TestInstance; fills: TestInstance[] } => {
+    const views = find(root, '2026-03-08').queryAll(instance => instance.type === 'View')
+    const [face] = views
+
+    if (!face) throw new Error('Missing the selected day face')
+
+    return { face, fills: views.filter(view => styleOf(view).backgroundImage === image) }
+  }
+
+  const available = selectedFace(render(props()))
+
+  expect(styleOf(available.face)).toMatchObject({ backgroundColor: aura.colors.brandSolid, opacity: 1 })
+  expect(available.fills).toHaveLength(1)
+
+  // Like the web `td[aria-disabled]`, an unavailable selection keeps its gradient and only fades.
+  const unavailable = selectedFace(render({ ...props(), disabled: true }))
+
+  expect(styleOf(unavailable.face)).toMatchObject({ backgroundColor: aura.colors.brandSolid, opacity: 0.42 })
+  expect(unavailable.fills).toHaveLength(1)
+
+  const [fill] = unavailable.fills
+
+  if (!fill) throw new Error('Missing the unavailable selection gradient')
+
+  // The fill sits inside the faded face, so the face's opacity fades the gradient with it.
+  expect(styleOf(fill)).toMatchObject({ borderRadius: aura.radii.sm, position: 'absolute' })
+  expect(unavailable.face.queryAll(instance => instance === fill)).toHaveLength(1)
 })

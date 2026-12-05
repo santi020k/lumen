@@ -59,11 +59,16 @@ pub enum LumenPreset {
     Signal,
     /// Lumen 5 visual continuity with Montserrat typography.
     Classic,
+    /// Bright, expressive preset for AI products and developer tools, with Geist typography and
+    /// glow elevation. Its web brand gradient falls back to the solid `brand_solid` color here.
+    Aura,
 }
 
 impl LumenPreset {
     /// Every built-in Lumen preset in canonical order.
-    pub const ALL: [Self; 7] = [
+    ///
+    /// This is a slice, so a minor release can add presets without changing its type.
+    pub const ALL: &[Self] = &[
         Self::Default,
         Self::Studio,
         Self::Paper,
@@ -71,6 +76,7 @@ impl LumenPreset {
         Self::Voltage,
         Self::Signal,
         Self::Classic,
+        Self::Aura,
     ];
 
     /// Lowercase preset identifier matching `data-lumen-preset` and theme filenames.
@@ -83,6 +89,7 @@ impl LumenPreset {
             Self::Voltage => "voltage",
             Self::Signal => "signal",
             Self::Classic => "classic",
+            Self::Aura => "aura",
         }
     }
 
@@ -96,6 +103,7 @@ impl LumenPreset {
             Self::Voltage => "Voltage",
             Self::Signal => "Signal",
             Self::Classic => "Classic",
+            Self::Aura => "Aura",
         }
     }
 
@@ -109,6 +117,7 @@ impl LumenPreset {
             "voltage" => Some(Self::Voltage),
             "signal" => Some(Self::Signal),
             "classic" => Some(Self::Classic),
+            "aura" => Some(Self::Aura),
             _ => None,
         }
     }
@@ -163,6 +172,9 @@ pub enum LumenElevation {
     Ring,
     /// Crisp hard offset shadow.
     Offset,
+    /// Brand-tinted hairline and soft brand bloom on raised layers. `gpui-component` keeps its
+    /// standard shadows; the tint is metadata for apps that draw their own elevation.
+    Glow,
 }
 
 /// Layout density profile.

@@ -86,6 +86,7 @@ enum PlaygroundThemePreset: String, CaseIterable, Identifiable {
     case voltage
     case signal
     case studio
+    case aura
     case santi020k
 
     var id: String { rawValue }
@@ -100,6 +101,7 @@ enum PlaygroundThemePreset: String, CaseIterable, Identifiable {
         case .voltage: "Voltage"
         case .signal: "Signal"
         case .studio: "Studio"
+        case .aura: "Aura"
         case .santi020k: "santi020k"
         }
     }
@@ -115,6 +117,7 @@ enum PlaygroundThemePreset: String, CaseIterable, Identifiable {
         case .voltage: "Inter, hairline ink rings, and compact button chrome."
         case .signal: "Bricolage Grotesque, 1.5 pt outlines, and offset shadows."
         case .studio: "Inter, dense pro-tool grays, ink actions, blue selection, and flat cards."
+        case .aura: "Geist, violet-to-blue gradient actions, and glow elevation."
         case .santi020k: "Ink actions with violet links and charts."
         }
     }
@@ -129,6 +132,7 @@ enum PlaygroundThemePreset: String, CaseIterable, Identifiable {
         case .voltage: LumenTheme(.voltage, scheme: scheme)
         case .signal: LumenTheme(.signal, scheme: scheme)
         case .studio: LumenTheme(.studio, scheme: scheme)
+        case .aura: LumenTheme(.aura, scheme: scheme)
         case .santi020k: LumenTheme(.santi020k, scheme: scheme)
         }
     }
@@ -878,46 +882,6 @@ struct PlaygroundPageHeading: View {
                 .frame(maxWidth: 640, alignment: .leading)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-/// Lumen's section header with VoiceOver heading semantics. `LumenSectionHeader` does not mark its
-/// title as a heading, so the title and description read as one heading element and the optional
-/// quiet action stays a separate button beside them.
-struct PlaygroundSectionHeader: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    private let action: (() -> Void)?
-    private let actionTitle: LocalizedStringKey?
-    private let description: LocalizedStringKey?
-    private let title: LocalizedStringKey
-
-    init(
-        _ title: LocalizedStringKey,
-        description: LocalizedStringKey? = nil,
-        actionTitle: LocalizedStringKey? = nil,
-        action: (() -> Void)? = nil
-    ) {
-        self.title = title
-        self.description = description
-        self.actionTitle = actionTitle
-        self.action = action
-    }
-
-    var body: some View {
-        // The same stacking LumenSectionHeader applies to its actions at accessibility text sizes.
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: LumenSpacing.md))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: LumenSpacing.lg))
-
-        layout {
-            LumenSectionHeader(title, subtitle: description)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(.isHeader)
-            if let actionTitle, let action {
-                LumenButton(actionTitle, intent: .quiet, size: .sm, action: action)
-            }
-        }
     }
 }
 

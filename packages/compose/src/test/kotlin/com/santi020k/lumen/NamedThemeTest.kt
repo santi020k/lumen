@@ -4,6 +4,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Typography
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontListFontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -11,6 +12,7 @@ import androidx.compose.ui.text.font.ResourceFont
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
@@ -59,6 +61,7 @@ class NamedThemeTest {
             assertNull(theme.elevation)
             assertNull(theme.borderWidth)
             assertNull(theme.density)
+            assertNull(theme.brandGradient)
         }
         assertEquals(RoundedCornerShape(LumenSurfaceRadius.Sm.value), lumenActionShape(null))
         assertEquals(1.dp, lumenStructuralBorderWidth(LumenNamedThemes.Paper, 1.dp))
@@ -99,6 +102,9 @@ class NamedThemeTest {
         assertEquals(800, signal.typography?.headingWeight)
         assertEquals(LumenThemeElevation.Offset, signal.elevation)
         assertEquals(1.5.dp, lumenStructuralBorderWidth(signal, 1.dp))
+        assertEquals(1.5.dp, lumenDividerThickness(signal))
+        assertEquals(1.dp, lumenDividerThickness(LumenNamedThemes.Paper))
+        assertEquals(1.dp, lumenDividerThickness(null))
 
         val classic = LumenNamedThemes.Classic
         assertEquals("Montserrat", classic.typography?.family)
@@ -159,6 +165,68 @@ class NamedThemeTest {
             lumenButtonMetrics(LumenControlSize.Md, studio.density)
         )
         assertEquals(LumenSpacing.Xs, lumenButtonVerticalPadding(studio.density))
+    }
+
+    @Test
+    fun auraCarriesGeistGlowRoundedRadiiAndAGradientAroundItsSolidBrand() {
+        val aura = LumenNamedThemes.Aura
+        assertEquals("Geist", aura.typography?.family)
+        assertEquals(R.font.lumen_geist, aura.typography?.fontResource)
+        assertEquals(600, aura.typography?.headingWeight)
+        assertEquals(-0.03f, aura.typography?.headingTracking)
+        assertEquals(LumenThemeRadii(8f, 12f, 20f), aura.radii)
+        assertEquals(LumenControlShape.Rounded, aura.controlShape)
+        assertEquals(RoundedCornerShape(8.dp), lumenActionShape(aura))
+        assertEquals(LumenThemeElevation.Glow, aura.elevation)
+        assertEquals(1.dp, lumenStructuralBorderWidth(aura, 2.dp))
+        assertEquals(LumenThemeDensity.Comfortable, aura.density)
+        assertEquals(LumenButtonMetrics.resolve(LumenControlSize.Md), lumenButtonMetrics(LumenControlSize.Md, aura.density))
+        assertFalse(aura.inkActions)
+        assertFalse(aura.flatCards)
+
+        val gradient = requireNotNull(aura.brandGradient)
+        assertEquals(135f, gradient.angle)
+        for (dark in listOf(false, true)) {
+            val colors = aura.values(dark).colors
+            val stops = gradient.colors(dark)
+            assertEquals(3, stops.size)
+            // The solid brand is the middle stop, so a solid fallback looks like the gradient's average.
+            assertEquals(colors.brandSolid, stops[1])
+            assertEquals(
+                colors.brandSolid,
+                lumenIntentButtonPalette(colors, LumenButtonIntent.Primary, aura.inkActions).background
+            )
+            // The label stays readable on every stop: white on the light stops, dark indigo on the dark ones.
+            for (stop in stops) assertTrue(contrast(stop, colors.onBrand) >= 4.5f)
+        }
+        assertEquals(Color.White, aura.light.onBrand)
+        assertTrue(aura.dark.onBrand.luminance() < aura.dark.brandSolid.luminance())
+    }
+
+    @Test
+    fun onlyAuraPaintsABrandGradientOrOwnsTheButtonTouchSlot() {
+        val solid = listOf(
+            LumenNamedThemes.Paper,
+            LumenNamedThemes.Santi020k,
+            LumenNamedThemes.Luminous,
+            LumenNamedThemes.Voltage,
+            LumenNamedThemes.Signal,
+            LumenNamedThemes.Classic,
+            LumenNamedThemes.Studio
+        )
+        for (theme in solid) {
+            assertNull(theme.brandGradient)
+            assertNotEquals(LumenThemeElevation.Glow, theme.elevation)
+            assertFalse(lumenButtonOwnsTouchSlot(theme))
+            assertNull(lumenButtonBrandGradient(theme, LumenButtonIntent.Primary, null, enabled = true, loading = false))
+            assertNull(lumenBadgeBrandGradient(theme, LumenBadgeTone.Neutral, LumenBadgeVariant.Solid))
+            assertNull(lumenCalendarDayBrandGradient(theme, selected = true))
+        }
+        assertFalse(lumenButtonOwnsTouchSlot(null))
+        assertTrue(lumenButtonOwnsTouchSlot(LumenNamedThemes.Aura))
+        // Glow alone needs the visible-button slot too, so its hairline hugs the button.
+        assertTrue(lumenButtonOwnsTouchSlot(LumenNamedThemes.Aura.copy(brandGradient = null)))
+        assertTrue(lumenButtonOwnsTouchSlot(LumenNamedThemes.Paper.copy(brandGradient = LumenNamedThemes.Aura.brandGradient)))
     }
 
     @Test
@@ -253,5 +321,11 @@ class NamedThemeTest {
     @Test
     fun offsetCardShadowMatchesTheWebSmallOffset() {
         assertEquals(2.dp, LumenOffsetShadowDistance)
+    }
+
+    /** The WCAG contrast ratio between two opaque colors. */
+    private fun contrast(first: Color, second: Color): Float {
+        val (light, dark) = listOf(first.luminance(), second.luminance()).sortedDescending()
+        return (light + 0.05f) / (dark + 0.05f)
     }
 }

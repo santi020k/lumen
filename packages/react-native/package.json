@@ -83,6 +83,10 @@
     "./themes/studio": {
       "types": "./dist/themes/studio.d.ts",
       "import": "./dist/themes/studio.js"
+    },
+    "./themes/aura": {
+      "types": "./dist/themes/aura.d.ts",
+      "import": "./dist/themes/aura.js"
     }
   },
   "main": "./dist/index.js",

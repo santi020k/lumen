@@ -47,17 +47,21 @@ enum LumenSwitchMetrics {
 /// Switch colors from the web `.ui-switch`. A checked switch fills its track with brand-solid and
 /// carries an on-brand knob, so the knob stays visible in dark mode where brand-solid is near white.
 /// An unchecked switch rests on surface-strong: the default theme draws its edge in muted ink with a
-/// flat knob, while named themes keep the line edge and the raised knob.
+/// flat knob, while named themes keep the line edge and the raised knob. A theme's brand gradient
+/// fills the checked track edge to edge.
 struct LumenSwitchPalette: Equatable {
     let track: Color
     let border: Color
     let knob: Color
     let knobShadow: LumenResolvedShadow?
+    var gradient: LumenResolvedBrandGradient? = nil
 
     static func resolve(theme: LumenTheme, isOn: Bool) -> Self {
         let colors = theme.colors
         if isOn {
-            return Self(track: colors.brandSolid, border: colors.brandSolid, knob: colors.onBrand, knobShadow: nil)
+            let gradient = theme.brandGradient
+            return Self(track: colors.brandSolid, border: gradient == nil ? colors.brandSolid : .clear,
+                        knob: colors.onBrand, knobShadow: nil, gradient: gradient)
         }
         let defaultTreatment = theme.usesDefaultActionTreatment
         return Self(track: colors.surfaceStrong,
@@ -76,14 +80,41 @@ struct LumenSwitchToggleStyle: ToggleStyle {
     }
 }
 
+/// Whether a switch draws its label beside the track. `labelsHidden()` hides it, and a settings row
+/// hides it by default because the row title is the visible label; an explicit
+/// `labelsVisibility(.visible)` keeps it. A hidden label still names the switch for assistive
+/// technologies.
+enum LumenSwitchLabelVisibility {
+    static func showsLabel(_ visibility: Visibility, inSettingsRow: Bool) -> Bool {
+        switch visibility {
+        case .hidden: false
+        case .visible: true
+        default: !inSettingsRow
+        }
+    }
+}
+
 private struct LumenSwitchToggleBody: View {
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.lumenSettingsRowControl) private var inSettingsRow
     let configuration: ToggleStyleConfiguration
 
     var body: some View {
+        // `labelsHidden()` sets `labelsVisibility`; earlier systems cannot read it, so only the
+        // settings-row default applies there.
+        if #available(iOS 18, macOS 15, visionOS 2, *) {
+            LumenLabelsVisibilityReader { visibility in
+                switchButton(showsLabel: LumenSwitchLabelVisibility.showsLabel(visibility, inSettingsRow: inSettingsRow))
+            }
+        } else {
+            switchButton(showsLabel: LumenSwitchLabelVisibility.showsLabel(.automatic, inSettingsRow: inSettingsRow))
+        }
+    }
+
+    private func switchButton(showsLabel: Bool) -> some View {
         Button { configuration.isOn.toggle() } label: {
             LumenSwitchRowLayout(spacing: LumenSwitchMetrics.labelSpacing) {
-                configuration.label
+                if showsLabel { configuration.label }
                 LumenSwitchTrack(isOn: configuration.isOn)
             }
             .frame(minHeight: LumenQuietControlMetrics.hitTarget)
@@ -96,6 +127,14 @@ private struct LumenSwitchToggleBody: View {
                 .toggleStyle(.switch)
         }
     }
+}
+
+@available(iOS 18, macOS 15, visionOS 2, *)
+private struct LumenLabelsVisibilityReader<Content: View>: View {
+    @Environment(\.labelsVisibility) private var visibility
+    @ViewBuilder let content: (Visibility) -> Content
+
+    var body: some View { content(visibility) }
 }
 
 /// The row press keeps the switch's own look; the track animates the change instead.
@@ -115,7 +154,7 @@ struct LumenSwitchTrack: View {
     var body: some View {
         let palette = LumenSwitchPalette.resolve(theme: theme, isOn: isOn)
         ZStack(alignment: isOn ? .trailing : .leading) {
-            Capsule().fill(palette.track)
+            LumenBrandFill(shape: Capsule(), solid: palette.track, gradient: palette.gradient)
             Capsule().strokeBorder(palette.border, lineWidth: theme.controlBorderWidth)
             Circle()
                 .fill(palette.knob)
@@ -130,7 +169,7 @@ struct LumenSwitchTrack: View {
 }
 
 /// A label at the leading edge and the switch track at the trailing edge, filling the offered width.
-/// A label hidden with `labelsHidden()` measures nothing, so the row shrinks to the track alone.
+/// A hidden or empty label leaves the track alone.
 struct LumenSwitchRowLayout: Layout {
     let spacing: CGFloat
 
@@ -165,10 +204,19 @@ struct LumenSwitchRowLayout: Layout {
 private struct LumenSettingsGroupKey: EnvironmentKey {
     static let defaultValue = false
 }
+private struct LumenSettingsRowControlKey: EnvironmentKey {
+    static let defaultValue = false
+}
 private extension EnvironmentValues {
     var lumenSettingsGrouped: Bool {
         get { self[LumenSettingsGroupKey.self] }
         set { self[LumenSettingsGroupKey.self] = newValue }
+    }
+
+    /// True inside a settings row's control slot, where the row title labels the control.
+    var lumenSettingsRowControl: Bool {
+        get { self[LumenSettingsRowControlKey.self] }
+        set { self[LumenSettingsRowControlKey.self] = newValue }
     }
 }
 
@@ -191,18 +239,23 @@ public struct LumenSettingsRow<Control: View>: View {
     @Environment(\.lumenSettingsGrouped) private var grouped
     @Environment(\.colorSchemeContrast) private var contrast
 
+    private let action: (() -> Void)?
     private let control: Control
     private let description: LocalizedStringKey?
     private let icon: LumenIconSource?
     private let title: LocalizedStringKey
 
+    /// A settings row with a trailing control. With `action`, the whole row becomes one navigation
+    /// button with a trailing chevron, and `control` shows a passive value such as the current choice.
     public init(
         _ title: LocalizedStringKey,
         description: LocalizedStringKey? = nil,
         systemName: String? = nil,
+        action: (() -> Void)? = nil,
         @ViewBuilder control: () -> Control
     ) {
-        self.init(title, description: description, source: systemName.map(LumenIconSource.system), control: control)
+        self.init(title, description: description, source: systemName.map(LumenIconSource.system), action: action,
+                  control: control)
     }
 
     /// A settings row led by a decorative icon from the shared Lumen catalog.
@@ -210,26 +263,39 @@ public struct LumenSettingsRow<Control: View>: View {
         _ title: LocalizedStringKey,
         description: LocalizedStringKey? = nil,
         icon: LumenIconName,
+        action: (() -> Void)? = nil,
         @ViewBuilder control: () -> Control
     ) {
-        self.init(title, description: description, source: .catalog(icon), control: control)
+        self.init(title, description: description, source: .catalog(icon), action: action, control: control)
     }
 
     private init(
         _ title: LocalizedStringKey,
         description: LocalizedStringKey?,
         source: LumenIconSource?,
+        action: (() -> Void)?,
         control: () -> Control
     ) {
         self.title = title
         self.description = description
         self.icon = source
+        self.action = action
         self.control = control()
+    }
+
+    public var body: some View {
+        if let action {
+            Button(action: action) { row(navigates: true) }
+                .buttonStyle(LumenSettingsRowButtonStyle())
+        } else {
+            row(navigates: false)
+                .accessibilityElement(children: .contain)
+        }
     }
 
     // `.ui-settings-row`: a 15-point semibold ink label over a 13-point muted description, with
     // 0.75rem block padding inside a 3.5rem minimum height.
-    public var body: some View {
+    private func row(navigates: Bool) -> some View {
         HStack(alignment: .center, spacing: LumenSpacing.lg) {
             if let icon {
                 LumenIcon(icon, size: .sm, color: theme.colors.inkSoft)
@@ -251,14 +317,73 @@ public struct LumenSettingsRow<Control: View>: View {
 
             control
                 .fixedSize(horizontal: true, vertical: false)
+                .environment(\.lumenSettingsRowControl, true)
+
+            if navigates {
+                LumenGlyph(LumenSettingsRowMetrics.navigationIcon, size: LumenSettingsRowMetrics.navigationIconSize,
+                           relativeTo: .subheadline, color: theme.colors.inkMuted, mirrorsInRightToLeft: true)
+            }
         }
         .padding(.vertical, LumenSpacing.md)
-        .frame(minHeight: 56)
+        .frame(minHeight: LumenSettingsRowMetrics.minHeight)
         .padding(.horizontal, grouped ? LumenSpacing.lg : 0)
+        .contentShape(Rectangle())
         .overlay(alignment: .bottom) {
             if grouped { LumenHairline(color: theme.cardBorder(increasedContrast: contrast == .increased)) }
         }
-        .accessibilityElement(children: .contain)
+    }
+}
+
+public extension LumenSettingsRow where Control == EmptyView {
+    /// A navigation row: the whole row is one button with a trailing chevron.
+    init(
+        _ title: LocalizedStringKey,
+        description: LocalizedStringKey? = nil,
+        systemName: String? = nil,
+        action: @escaping () -> Void
+    ) {
+        self.init(title, description: description, systemName: systemName, action: action) { EmptyView() }
+    }
+
+    /// A navigation row led by a decorative icon from the shared Lumen catalog.
+    init(
+        _ title: LocalizedStringKey,
+        description: LocalizedStringKey? = nil,
+        icon: LumenIconName,
+        action: @escaping () -> Void
+    ) {
+        self.init(title, description: description, icon: icon, action: action) { EmptyView() }
+    }
+}
+
+/// Settings row geometry and the navigation indicator shared with Compose and React Native.
+enum LumenSettingsRowMetrics {
+    /// `3.5rem`.
+    static let minHeight: CGFloat = 56
+    /// The trailing indicator of a row that navigates; it mirrors in right-to-left layouts.
+    static let navigationIcon = LumenIconName.chevronRight
+    static let navigationIconSize: CGFloat = 16
+}
+
+/// A navigation row press: a muted fill across the row while pressed or hovered, as quiet list rows use.
+private struct LumenSettingsRowButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        LumenSettingsRowButtonBody(configuration: configuration)
+    }
+}
+
+private struct LumenSettingsRowButtonBody: View {
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.lumenTheme) private var theme
+    @State private var hovering = false
+    let configuration: ButtonStyleConfiguration
+
+    var body: some View {
+        let highlighted = isEnabled && (configuration.isPressed || hovering)
+        configuration.label
+            .background(LumenRowFill.resolve(theme: theme, selected: false, highlighted: highlighted))
+            .opacity(isEnabled ? 1 : LumenControlMetrics.disabledOpacity)
+            .lumenHover($hovering)
     }
 }
 

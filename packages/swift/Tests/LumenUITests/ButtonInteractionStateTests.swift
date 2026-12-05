@@ -3,7 +3,7 @@ import Testing
 @testable import LumenUI
 
 private var buttonInteractionThemes: [LumenTheme] {
-    [LumenTheme.light, .dark] + [LumenNamedTheme.paper, .luminous, .voltage, .signal, .classic, .studio, .santi020k]
+    [LumenTheme.light, .dark] + [LumenNamedTheme.paper, .luminous, .voltage, .signal, .classic, .studio, .aura, .santi020k]
         .flatMap { [LumenTheme($0, scheme: .light), LumenTheme($0, scheme: .dark)] }
 }
 

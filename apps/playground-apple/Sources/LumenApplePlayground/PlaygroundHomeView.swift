@@ -101,9 +101,9 @@ struct PlaygroundHomeView: View {
 
     private var themeShowcase: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.md) {
-            PlaygroundSectionHeader(
+            LumenSectionHeader(
                 "Try a theme",
-                description: "See the same components in a different light."
+                subtitle: "See the same components in a different light."
             )
             PlaygroundThemeSwatchStrip(selection: $themePreset, scheme: theme.scheme)
             LumenText(.verbatim(themePreset.summary), variant: .caption, tone: .soft)
@@ -114,12 +114,12 @@ struct PlaygroundHomeView: View {
 
     private var categorySection: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.md) {
-            PlaygroundSectionHeader(
+            LumenSectionHeader(
                 "Browse by category",
-                description: "\(PlaygroundCatalog.componentNames.count) components in \(PlaygroundComponentCategory.allCases.count - 1) groups.",
-                actionTitle: "View all",
-                action: { openCategory(.all) }
-            )
+                subtitle: "\(PlaygroundCatalog.componentNames.count) components in \(PlaygroundComponentCategory.allCases.count - 1) groups."
+            ) {
+                LumenButton("View all", intent: .quiet, size: .sm) { openCategory(.all) }
+            }
             LazyVGrid(columns: categoryColumns, alignment: .leading, spacing: LumenSpacing.md) {
                 ForEach(PlaygroundComponentCategory.allCases.filter { $0 != .all }) { category in
                     categoryTile(category)
@@ -150,9 +150,9 @@ struct PlaygroundHomeView: View {
 
     private var examplesSection: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.md) {
-            PlaygroundSectionHeader(
+            LumenSectionHeader(
                 "Product examples",
-                description: "See how the pieces work together."
+                subtitle: "See how the pieces work together."
             )
             LumenCard(padding: .none, radius: .lg) {
                 VStack(spacing: 0) {
@@ -169,25 +169,20 @@ struct PlaygroundHomeView: View {
     }
 
     private func exampleRow(_ pattern: PlaygroundExamplePattern) -> some View {
-        Button {
-            openExample(pattern)
-        } label: {
-            LumenListRow {
-                LumenSurface(tone: .muted, padding: .sm, radius: .sm) {
-                    LumenIcon(name: pattern.icon, size: .sm, color: theme.colors.ink)
-                        .frame(width: 20, height: 20)
-                }
-            } content: {
-                VStack(alignment: .leading, spacing: 2) {
-                    LumenText(LocalizedStringKey(pattern.title), variant: .label)
-                    LumenText(pattern.summary, variant: .caption, tone: .muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            } trailing: {
-                LumenIcon(name: .chevronRight, size: .sm, color: theme.colors.inkMuted)
+        LumenListRow(action: { openExample(pattern) }) {
+            LumenSurface(tone: .muted, padding: .sm, radius: .sm) {
+                LumenIcon(name: pattern.icon, size: .sm, color: theme.colors.ink)
+                    .frame(width: 20, height: 20)
             }
+        } content: {
+            VStack(alignment: .leading, spacing: 2) {
+                LumenText(LocalizedStringKey(pattern.title), variant: .label)
+                LumenText(pattern.summary, variant: .caption, tone: .muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } trailing: {
+            LumenIcon(name: .chevronRight, size: .sm, color: theme.colors.inkMuted)
         }
-        .playgroundInteractionStyle(cornerRadius: LumenRadius.sm * theme.appearance.radiusScale)
         .accessibilityHint("Opens this example")
     }
 }

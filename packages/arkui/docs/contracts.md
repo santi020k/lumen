@@ -26,10 +26,10 @@ consumer compiles those examples against the packaged HAR.
 ## Fonts and artwork
 
 `LumenTheme` defaults to bundled Inter and registers its resource before applying the family.
-Manrope, Bricolage Grotesque, and Montserrat are also bundled; `LumenFontFamily.System` restores
-the native font. Custom family names must be registered by the host. Registration failures fall
-back to the system font and call `onFontRegistrationError`. Platform dialogs and API 12 Hyperlink
-text retain system typography. All Lumen text continues to follow system font scaling.
+Manrope, Bricolage Grotesque, Montserrat, and Geist are also bundled; `LumenFontFamily.System`
+restores the native font. Custom family names must be registered by the host. Registration
+failures fall back to the system font and call `onFontRegistrationError`. Platform dialogs and API
+12 Hyperlink text retain system typography. All Lumen text continues to follow system font scaling.
 
 The complete 2,723-icon catalog shares the canonical vector source. Graphic, Backdrop and
 Illustration use native vector artwork; decorative content stays outside the accessibility tree.

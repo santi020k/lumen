@@ -52,6 +52,11 @@ shares the Lumen major version; no earlier version was published to crates.io.
 - `LumenPreset::Studio`, a dense and quiet preset for pro tools: pure grays with ink actions and one
   blue for selection, links, focus, and the first chart series; 4, 6, and 8px radii with flat
   bordered surfaces; and 32px controls with 13px control text on fine pointers.
+- `LumenPreset::Aura`, a bright preset for AI products and developer tools: a violet-to-blue
+  gradient on primary buttons, checked switches, progress bars, and other large brand fills;
+  brand-tinted glow elevation; Geist type; and 8, 12, and 20px radii. The gradient is a plain
+  three-stop `linear-gradient` layered over the solid brand color, so Dioxus Native draws it too, and
+  any renderer that can't shows the solid fill.
 - The complete Lucide icon catalog as constants in `icons::lucide`, runtime name resolution with
   `icons::icon`, and Font Awesome Free brand icons behind the `brand-icons` feature.
 - An `icon-names` default feature for runtime icon names; turn it off to link only the icon
@@ -104,6 +109,9 @@ shares the Lumen major version; no earlier version was published to crates.io.
 
 ### Fixed
 
+- Size `Anchor` index numbers and descriptions at 0.75rem and round the `WorldMap` hover label
+  with the theme's `--ui-radius`. Both rules read `--ui-text-xs` and `--ui-radius-md`, which Lumen
+  never defined, so the meta text took the link size and the label had square corners.
 - Cancel stale `ReorderableList` interactions when item identities change, preserving newly added
   entries instead of emitting an outdated list when an item is dropped.
 - Cancel pending and active reorder interactions when the grabbed item becomes disabled, and ignore

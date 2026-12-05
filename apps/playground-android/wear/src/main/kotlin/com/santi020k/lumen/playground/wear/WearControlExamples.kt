@@ -35,8 +35,23 @@ internal fun WearActionRowExample() {
 @Composable
 internal fun WearToggleExample() {
     var reminders by rememberSaveable { mutableStateOf(true) }
-    LumenWearToggle("Reminders", reminders, { reminders = it }, detail = "Before each session")
-    LumenWearToggle("Sync reminders", false, {}, detail = "Connect your phone", enabled = false)
+    LumenWearToggle(
+        "Reminders",
+        reminders,
+        { reminders = it },
+        detail = "Before each session",
+        onLabel = "On",
+        offLabel = "Off"
+    )
+    LumenWearToggle(
+        "Sync reminders",
+        false,
+        {},
+        detail = "Connect your phone",
+        enabled = false,
+        onLabel = "On",
+        offLabel = "Off"
+    )
 }
 
 @Composable

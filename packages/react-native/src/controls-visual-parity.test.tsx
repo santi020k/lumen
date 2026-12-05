@@ -12,6 +12,7 @@ import { LumenBadge, LumenButton } from './foundation-primitives.js'
 import { LumenCheckbox, LumenSegmentedControl } from './selection-components.js'
 import { createLumenTheme, type LumenTheme } from './theme.js'
 import { LumenThemeContext } from './theme-context.js'
+import { auraTheme } from './themes/aura.js'
 import { luminousTheme } from './themes/luminous.js'
 import { LumenSlider } from './value-components.js'
 
@@ -195,6 +196,43 @@ describe('switch', () => {
     expect(trackStyle).toMatchObject({ height: 22, justifyContent: 'flex-end', width: 40 })
     expect(styleOf(knob)).toMatchObject({ backgroundColor: light.colors.onBrand, height: 16, width: 16 })
     expect(Number(styleOf(knob).height)).toBeLessThan(Number(trackStyle.height))
+  })
+
+  it('runs a gradient theme under the checked web track and keeps unchecked and disabled tracks solid', () => {
+    platform.OS = 'web'
+
+    const aura = createLumenTheme('light', { definition: auraTheme })
+
+    // Gradient fills are the views that carry a CSS background image.
+    const fills = (instance: TestInstance): TestInstance[] =>
+      instance.queryAll(
+        candidate => candidate.type === 'View' && typeof styleOf(candidate).backgroundImage === 'string'
+      )
+
+    const gradients = (root: Root): TestInstance[] => fills(root.container)
+
+    const checked = render(<LumenToggle label="Updates" onValueChange={vi.fn()} value />, aura)
+    const [track] = views(checked, style => style.backgroundColor === aura.colors.brandSolid)
+
+    if (!track) throw new Error('Missing switch track')
+
+    expect(styleOf(track)).toMatchObject({ borderColor: 'transparent', borderRadius: aura.radii.full })
+    const [fill] = fills(track)
+
+    if (!fill) throw new Error('Missing switch gradient')
+
+    // The web renderer takes the standard CSS background image and the fill covers the track's border.
+    expect(styleOf(fill)).toMatchObject({
+      backgroundImage: `linear-gradient(135deg, ${auraTheme.brandGradient.light.join(', ')})`,
+      borderRadius: aura.radii.full,
+      position: 'absolute'
+    })
+    expect(styleOf(fill)).not.toHaveProperty('experimental_backgroundImage')
+    expect(fills(track)).toHaveLength(1)
+    expect(gradients(render(<LumenToggle label="Off" onValueChange={vi.fn()} value={false} />, aura))).toHaveLength(0)
+    expect(gradients(render(<LumenToggle disabled label="Locked" onValueChange={vi.fn()} value />, aura))).toHaveLength(
+      0
+    )
   })
 
   it('preserves web Switch identity and ref while exposing only the outer switch action', () => {
@@ -421,26 +459,61 @@ describe('checkbox', () => {
 })
 
 describe('segmented control', () => {
-  it('sizes segments from their labels before sharing the track, so long labels are not truncated', () => {
+  const densityOptions = [
+    { label: 'Compact', value: 'compact' },
+    { label: 'Comfortable', value: 'comfortable' }
+  ] as const
+
+  const trackOf = (root: Root): TestInstance => {
+    const track = root.container.queryAll(
+      instance => instance.type === 'View' && read(instance, 'accessibilityRole') === 'radiogroup'
+    )[0]
+
+    if (!track) throw new Error('Missing segmented track')
+
+    return track
+  }
+
+  it('hugs its labels by default, like the inline-flex web control, so segments keep their label widths', () => {
     const root = render(
       <LumenSegmentedControl
         label="Control density"
         onValueChange={vi.fn()}
-        options={[
-          { label: 'Compact', value: 'compact' },
-          { label: 'Comfortable', value: 'comfortable' }
-        ]}
+        options={densityOptions}
         value="comfortable"
       />
     )
 
+    expect(styleOf(trackOf(root))).toMatchObject({ alignSelf: 'flex-start' })
+
     for (const label of ['Compact', 'Comfortable']) {
       const style = styleOf(labelled(root, label))
 
-      expect(style).toMatchObject({ flexBasis: 'auto', flexGrow: 1, flexShrink: 1 })
+      expect(style).toMatchObject({ flexBasis: 'auto', flexGrow: 0, flexShrink: 1 })
       expect(style).not.toHaveProperty('flex')
     }
   })
+
+  it.each([{ alignSelf: 'stretch' }, { width: '100%' }] as const)(
+    'fills the width it is given (%o) and shares it equally between segments',
+    fill => {
+      const root = render(
+        <LumenSegmentedControl
+          label="Control density"
+          onValueChange={vi.fn()}
+          options={densityOptions}
+          style={[{ marginTop: 4 }, fill]}
+          value="comfortable"
+        />
+      )
+
+      expect(styleOf(trackOf(root))).toMatchObject({ alignSelf: 'stretch' })
+
+      for (const label of ['Compact', 'Comfortable']) {
+        expect(styleOf(labelled(root, label))).toMatchObject({ flexBasis: 0, flexGrow: 1, flexShrink: 1 })
+      }
+    }
+  )
 })
 
 describe('image comparison', () => {

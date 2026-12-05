@@ -1,5 +1,6 @@
 import { createLumenTheme, type LumenTheme, type LumenThemeDefinition } from '@santi020k/lumen-react-native'
 import { type LumenFontAsset, lumenThemeFonts } from '@santi020k/lumen-react-native/fonts'
+import { auraTheme } from '@santi020k/lumen-react-native/themes/aura'
 import { classicTheme } from '@santi020k/lumen-react-native/themes/classic'
 import { luminousTheme } from '@santi020k/lumen-react-native/themes/luminous'
 import { paperTheme } from '@santi020k/lumen-react-native/themes/paper'
@@ -30,6 +31,7 @@ export const themePresetOptions = [
     label: 'Studio',
     value: 'studio'
   },
+  { description: 'Geist, violet-to-blue gradient actions and glow elevation.', label: 'Aura', value: 'aura' },
   { description: 'Ink buttons and violet accents.', label: 'santi020k', value: 'santi020k' }
 ] as const
 
@@ -44,6 +46,7 @@ export const getThemePresetOption = (preset: ThemePreset): ThemePresetOption =>
 type NamedThemePreset = Exclude<ThemePreset, 'glass' | 'lumen'>
 
 const namedThemes = {
+  aura: auraTheme,
   classic: classicTheme,
   luminous: luminousTheme,
   paper: paperTheme,

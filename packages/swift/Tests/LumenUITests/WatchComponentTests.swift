@@ -99,3 +99,16 @@ private func watchRelativeLuminance(_ color: Color) throws -> Double {
     return linear(channels[0]) * 0.2126 + linear(channels[1]) * 0.7152 + linear(channels[2]) * 0.0722
 }
 
+
+@Test func watchStatusCatalogIconsMatchTheCaptionSize() {
+    #expect(LumenWatchStatusMetrics.iconSize == 14)
+}
+
+#if os(watchOS)
+@Test @MainActor func watchStatusAcceptsCatalogAndSystemIcons() {
+    _ = LumenWatchStatus("Phone connected", icon: .check, tone: .success).body
+    _ = LumenWatchStatus("Phone unavailable", icon: .unplug, tone: .warning).body
+    _ = LumenWatchStatus("Phone connected", systemName: "checkmark", tone: .success).body
+    _ = LumenWatchStatus("Ready").body
+}
+#endif

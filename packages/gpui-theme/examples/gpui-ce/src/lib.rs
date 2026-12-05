@@ -5,7 +5,7 @@
 //! Lucide SVGs work with any GPUI flavor. This example shows the three integration points:
 //!
 //! 1. [`LumenAssets`] serves the Lucide catalog through `gpui::AssetSource`.
-//! 2. [`register_fonts`] adds the four bundled variable fonts to the text system.
+//! 2. [`register_fonts`] adds the five bundled variable fonts to the text system.
 //! 3. [`color`] converts a [`LumenColor`] token to a `gpui::Rgba`.
 
 use std::borrow::Cow;
@@ -38,7 +38,7 @@ impl AssetSource for LumenAssets {
     }
 }
 
-/// Registers Inter, Manrope, Bricolage Grotesque, and Montserrat with the app's text system.
+/// Registers Inter, Manrope, Bricolage Grotesque, Montserrat, and Geist with the app's text system.
 ///
 /// # Errors
 ///
@@ -153,8 +153,8 @@ impl Render for LumenCeExample {
         let radius = control_radius(spec);
         let scheme_icon = if self.scheme.is_dark() { "sun" } else { "moon" };
         let presets: Vec<AnyElement> = LumenPreset::ALL
-            .into_iter()
-            .map(|preset| self.preset_button(preset, cx))
+            .iter()
+            .map(|&preset| self.preset_button(preset, cx))
             .collect();
         let (status_label, status_tone) = if self.approved {
             ("Approved", palette.success)

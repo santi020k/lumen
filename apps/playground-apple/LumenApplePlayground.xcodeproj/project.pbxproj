@@ -17,6 +17,7 @@
 		1B22A1A2171CF7C9199DC60B /* TimerParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 745DF5A01F58670EC40213D5 /* TimerParityExample.swift */; };
 		1CD3097C0DDE5216F954C852 /* RichTextParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DBEBDBF0FB5D511CFAD7DB /* RichTextParityExample.swift */; };
 		1FD33D9C49CD77D173073503 /* AgendaParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E7A36358D6E501DB29AA9C1 /* AgendaParityExample.swift */; };
+		200E63EC21A5A97F9FF9D1CC /* WatchControlsVoiceOverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FC2318471D1BF7EE60C2CE2 /* WatchControlsVoiceOverTests.swift */; };
 		2152E330D2F38DC10E5E5616 /* ScheduleParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EF89347B50B6EABEC242B28 /* ScheduleParityExample.swift */; };
 		226AAB82E082BFACE85E0D71 /* TreeParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDC5BEEFE1A80AB3992E8138 /* TreeParityExample.swift */; };
 		2554BDCFE0E381C7AADAA3F7 /* TimelineParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AFA861238EAAF380F337102 /* TimelineParityExample.swift */; };
@@ -181,6 +182,7 @@
 		7AFA861238EAAF380F337102 /* TimelineParityExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineParityExample.swift; sourceTree = "<group>"; };
 		7B5F44834DDC6CFA03FE0F30 /* BreadcrumbParityExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreadcrumbParityExample.swift; sourceTree = "<group>"; };
 		7DE2955684DB72950680BA1F /* LumenApplePlayground.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = LumenApplePlayground.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7FC2318471D1BF7EE60C2CE2 /* WatchControlsVoiceOverTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchControlsVoiceOverTests.swift; sourceTree = "<group>"; };
 		86F9CA8AF2936CE6EF5B7FEC /* StepperParityExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepperParityExample.swift; sourceTree = "<group>"; };
 		8DE1DE0CCAD4938ADB65C836 /* EverydayParityInteractionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EverydayParityInteractionTests.swift; sourceTree = "<group>"; };
 		8E7A36358D6E501DB29AA9C1 /* AgendaParityExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaParityExample.swift; sourceTree = "<group>"; };
@@ -276,6 +278,7 @@
 		7561CCC11CEA7805BB7D16F6 /* WatchUITests */ = {
 			isa = PBXGroup;
 			children = (
+				7FC2318471D1BF7EE60C2CE2 /* WatchControlsVoiceOverTests.swift */,
 				6132A263A51DD8288D679792 /* WatchGalleryUITests.swift */,
 			);
 			path = WatchUITests;
@@ -706,6 +709,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				200E63EC21A5A97F9FF9D1CC /* WatchControlsVoiceOverTests.swift in Sources */,
 				17CE949482D36DCB0EEAF2F1 /* WatchGalleryUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -921,7 +925,7 @@
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 4;
 				TEST_TARGET_NAME = LumenWatchPlayground;
-				WATCHOS_DEPLOYMENT_TARGET = 9.0;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 			};
 			name = Debug;
 		};
@@ -941,7 +945,7 @@
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 4;
 				TEST_TARGET_NAME = LumenWatchPlayground;
-				WATCHOS_DEPLOYMENT_TARGET = 9.0;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 			};
 			name = Release;
 		};

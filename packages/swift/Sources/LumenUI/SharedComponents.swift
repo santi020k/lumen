@@ -235,8 +235,8 @@ public struct LumenProgress: View {
         GeometryReader { geometry in
             ZStack(alignment: .leading) {
                 Capsule().fill(theme.colors.surfaceStrong)
-                Capsule()
-                    .fill(theme.colors.brandSolid)
+                // The gradient spans the filled bar, as `.ui-progress__bar` sizes its background.
+                LumenBrandFill(shape: Capsule(), solid: theme.colors.brandSolid, gradient: theme.brandGradient)
                     .frame(width: geometry.size.width * progress.fraction)
             }
         }

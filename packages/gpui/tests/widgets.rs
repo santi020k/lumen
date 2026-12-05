@@ -80,7 +80,7 @@ fn init_installs_the_preset_and_survives_mode_changes(cx: &mut TestAppContext) {
 fn every_preset_installs_in_both_schemes(cx: &mut TestAppContext) {
     init(cx, LumenPreset::Default, LumenScheme::Light);
 
-    for preset in LumenPreset::ALL {
+    for &preset in LumenPreset::ALL {
         for scheme in LumenScheme::ALL {
             cx.update(|cx| apply_preset(preset, scheme, cx))
                 .expect("every embedded preset installs");

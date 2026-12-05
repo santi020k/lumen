@@ -1,11 +1,25 @@
 package com.santi020k.lumen
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertHasNoClickAction
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -66,6 +80,34 @@ class NativeParityAdditionsInteractionTest {
         rule.onNodeWithText("Enable notifications").performClick()
         rule.runOnIdle { assertEquals(true, changed) }
         rule.onNodeWithText("English").assertExists()
+    }
+
+    @Test fun navigationSettingsRowsAreOneButtonAndKeepTheirContentInLine() {
+        var opens = 0
+        rule.setContent { LumenTheme(darkTheme = false) {
+            Column(Modifier.width(320.dp)) {
+                LumenSettingsGroup(listOf(
+                    { LumenSettingsRow("Language", Modifier.testTag("language"), onClick = { opens++ }) { LumenText("English") } },
+                    { LumenSettingsRow("Storage", Modifier.testTag("storage"), "Local demo data", onClick = { opens++ }) },
+                    { LumenSettingsRow("Version", Modifier.testTag("version")) }
+                ))
+            }
+        } }
+        // The row is one button named by its title and value; the chevron adds nothing to announce.
+        rule.onNodeWithTag("language")
+            .assertHasClickAction()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+            .assertTextEquals("Language", "English")
+        rule.onNodeWithTag("storage").assertHasClickAction().assertTextEquals("Storage", "Local demo data")
+        // A row without an action or a control stays passive.
+        rule.onNodeWithTag("version").assertHasNoClickAction()
+        // The pressed fill reaches past the content without shifting it out of line with passive rows.
+        val navigationTitle = rule.onNodeWithText("Storage", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val passiveTitle = rule.onNodeWithText("Version", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertEquals(passiveTitle.left, navigationTitle.left)
+        rule.onNodeWithTag("language").performClick()
+        rule.onNodeWithTag("storage").performClick()
+        rule.runOnIdle { assertEquals(2, opens) }
     }
 
     @Test fun scheduleExposesTheSuppliedTimeLabelOnlyOnItsDay() {

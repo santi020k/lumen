@@ -20,7 +20,7 @@ private func selectionContrast(_ foreground: Color, _ background: Color) throws 
 }
 
 @Test func completedStepChecksRemainReadableInEveryTheme() throws {
-    let named: [LumenNamedTheme] = [.paper, .luminous, .voltage, .signal, .classic, .studio, .santi020k]
+    let named: [LumenNamedTheme] = [.paper, .luminous, .voltage, .signal, .classic, .studio, .aura, .santi020k]
     for scheme in [LumenColorScheme.light, .dark] {
         let themes = [scheme == .light ? LumenTheme.light : .dark]
             + named.map { LumenTheme($0, scheme: scheme) }
@@ -34,7 +34,7 @@ private func selectionContrast(_ foreground: Color, _ background: Color) throws 
 }
 
 @Test func selectedMediaChecksRemainReadableInEveryTheme() throws {
-    let named: [LumenNamedTheme] = [.paper, .luminous, .voltage, .signal, .classic, .studio, .santi020k]
+    let named: [LumenNamedTheme] = [.paper, .luminous, .voltage, .signal, .classic, .studio, .aura, .santi020k]
     for scheme in [LumenColorScheme.light, .dark] {
         let themes = [scheme == .light ? LumenTheme.light : .dark]
             + named.map { LumenTheme($0, scheme: scheme) }

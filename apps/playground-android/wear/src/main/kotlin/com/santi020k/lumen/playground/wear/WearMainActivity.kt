@@ -81,7 +81,8 @@ private val wearThemes = listOf(
     WearThemeOption("Paper", LumenNamedThemes.Paper),
     WearThemeOption("Luminous", LumenNamedThemes.Luminous),
     WearThemeOption("Voltage", LumenNamedThemes.Voltage),
-    WearThemeOption("Signal", LumenNamedThemes.Signal)
+    WearThemeOption("Signal", LumenNamedThemes.Signal),
+    WearThemeOption("Aura", LumenNamedThemes.Aura)
 )
 
 private val wearComponents = listOf(

@@ -347,6 +347,29 @@
   `LumenNamedTheme.studio` on SwiftUI, `LumenNamedThemes.Studio` on Compose and `studioTheme` from
   `@santi020k/lumen-react-native/themes/studio`.
 
+- Add Aura, a bright product theme with violet-tinted neutrals, Geist type, violet-to-blue gradient
+  actions and glow elevation. Import `auraTheme` from `@santi020k/lumen-react-native/themes/aura` and
+  register its font with `lumenThemeFontSources(auraTheme)` from `/fonts`, which now bundles Geist under
+  the SIL Open Font License.
+
+  - **Brand gradients:** `LumenThemeDefinition` adds an optional `brandGradient` (`LumenThemeBrandGradient`)
+    with an `angle` in CSS degrees and `light` and `dark` stops. `createLumenTheme` resolves it for the
+    scheme to `appearance.brandGradient` (`LumenBrandGradient`). Primary `LumenButton` and
+    `LumenIconButton` actions, the composer's send action, solid neutral badges, `LumenProgress`, selected
+    calendar days and the web switch track draw it as a CSS `linear-gradient` background over their solid
+    `brandSolid` fill: `experimental_backgroundImage` on React Native 0.86 and 0.87, and `backgroundImage`
+    from 0.88 and on the web. The `/foundations` entry stays free of SVG. Set `brandGradient: null` to keep
+    solid fills. iOS Increase Contrast, Android High contrast text, and `prefers-contrast: more` or forced
+    colors on the web renderer also show the solid fill. Loading actions and unavailable selected calendar
+    days keep the gradient under their fades; disabled actions stay solid.
+  - **Recoloring:** `createLumenTheme` drops a definition's `brandGradient` when `colors` replaces
+    `brandSolid` or `onBrand` with a different value. A gradient passed in `appearance.brandGradient` stays.
+  - **Glow elevation:** `LumenThemeElevation` adds `'glow'`, a brand-tinted hairline and bloom. The dark
+    scheme adds a faint inner top highlight. Menus, dialogs and sheets use its large level.
+  - **Types:** `LumenThemeFontId` adds `'geist'`. The root and `/foundations` entry points export
+    `LumenThemeBrandGradient` and `LumenBrandGradient`. A `switch` that covers every `LumenThemeElevation`
+    or `LumenThemeFontId` member needs a branch for the new values.
+
 ### Patch Changes
 
 - Tune the default Lumen status and chart colors to the brand palette. Danger, success, and warning
