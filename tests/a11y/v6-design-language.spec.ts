@@ -1,6 +1,15 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Locator, test } from '@playwright/test'
 
 import { openPreview } from './open-preview.js'
+
+// Reduced motion shortens every transition to 1ms instead of removing it, and the initial
+// transition-property is all, so a scope change still animates colors for a frame. Read computed
+// values only after the element and its pseudo-elements settle.
+const settleTransitions = async (locator: Locator): Promise<void> => {
+  await locator.evaluate(async element => {
+    await Promise.allSettled(element.getAnimations({ subtree: true }).map(animation => animation.finished))
+  })
+}
 
 test('reduced motion keeps primary actions and interactive cards stationary', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -134,7 +143,15 @@ test('nested santi020k light success foreground stops at an inner theme boundary
   await expect(button).toHaveCSS('color', 'rgb(255, 255, 255)')
 })
 
-for (const scheme of ['light', 'dark']) {
+// v6 filled buttons layer a 1px tactile edge over the default theme's small shadow; dark mode swaps the
+// ambient layer for an inset top highlight. Exact values prove which scheme and preset a button resolved.
+const tactileEdge = 'rgba(255, 255, 255, 0.14) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.16) 0px -1px 0px 0px inset'
+const defaultButtonMaterial = {
+  dark: `${tactileEdge}, rgba(0, 0, 0, 0.32) 0px 1px 2px 0px, rgba(255, 255, 255, 0.04) 0px 1px 0px 0px inset`,
+  light: `${tactileEdge}, rgba(26, 26, 35, 0.05) 0px 1px 2px 0px, rgba(26, 26, 35, 0.06) 0px 1px 3px -1px`
+}
+
+for (const scheme of ['light', 'dark'] as const) {
   test(`default controls retain their identity across nested theme boundaries in ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await openPreview(page, 'button')
@@ -144,7 +161,8 @@ for (const scheme of ['light', 'dark']) {
       element.setAttribute('data-theme', value)
       element.setAttribute('data-lumen-preset', 'default')
     }, scheme)
-    await expect(action).toHaveCSS('box-shadow', 'none')
+    await expect(action).toHaveCSS('box-shadow', defaultButtonMaterial[scheme])
+    await settleTransitions(action)
     const defaultFill = await action.evaluate(element => getComputedStyle(element).backgroundColor)
     const radius = await action.evaluate(element => {
       const style = getComputedStyle(element)
@@ -156,13 +174,13 @@ for (const scheme of ['light', 'dark']) {
     await preview.evaluate(element => {
       element.setAttribute('data-lumen-preset', 'signal')
     })
-    await expect(action).not.toHaveCSS('box-shadow', 'none')
+    await expect(action).not.toHaveCSS('box-shadow', defaultButtonMaterial[scheme])
     await expect(action).not.toHaveCSS('background-color', defaultFill)
 
     await preview.evaluate(element => {
       element.removeAttribute('data-lumen-preset')
     })
-    await expect(action).toHaveCSS('box-shadow', 'none')
+    await expect(action).toHaveCSS('box-shadow', defaultButtonMaterial[scheme])
     await expect(action).toHaveCSS('background-color', defaultFill)
   })
 }
@@ -194,6 +212,7 @@ test('checkbox marks follow semantic ink across inherited default and named them
     }, appearance)
 
     for (const checkbox of [checked, mixed]) {
+      await settleTransitions(checkbox)
       const colors = await checkbox.evaluate(element => {
         const probe = document.createElement('span')
         probe.style.color = 'hsl(var(--on-brand))'
@@ -218,7 +237,7 @@ test('checkbox marks follow semantic ink across inherited default and named them
   }
 })
 
-test('preset-only default controls inherit the dark scheme and remain flat', async ({ page }) => {
+test('preset-only default controls inherit the dark scheme and keep the default material', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openPreview(page, 'button')
   const preview = page.locator('.component-doc-preview')
@@ -228,5 +247,8 @@ test('preset-only default controls inherit the dark scheme and remain flat', asy
     element.removeAttribute('data-theme')
     element.setAttribute('data-lumen-preset', 'default')
   })
-  await expect(preview.getByRole('button', { name: 'Default', exact: true })).toHaveCSS('box-shadow', 'none')
+  await expect(preview.getByRole('button', { name: 'Default', exact: true })).toHaveCSS(
+    'box-shadow',
+    defaultButtonMaterial.dark
+  )
 })

@@ -48,8 +48,11 @@ for (const slug of templateSlugs) {
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
 
     const accessibility = await page.locator('main').evaluate(main => {
+      // Hidden inputs, such as a Calendar's form value, carry data and are not exposed as controls.
       const controls = [
-        ...main.querySelectorAll<HTMLElement>('button, input, select, textarea, [role="button"], [role="radio"]')
+        ...main.querySelectorAll<HTMLElement>(
+          'button, input:not([type="hidden"]), select, textarea, [role="button"], [role="radio"]'
+        )
       ]
       const labelledByFor = (control: HTMLElement) =>
         control

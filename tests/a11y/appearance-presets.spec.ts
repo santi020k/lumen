@@ -72,15 +72,15 @@ test('appearance presets keep preview, dimensions and exports in sync', async ({
   await builder.locator('[data-ui-theme-radius-scale]').fill('2')
   await builder.locator('[data-ui-theme-spacing-scale]').fill('1.5')
   await builder.locator('[data-ui-theme-border-width]').fill('0')
-  // Glass scales the 12px default radius by 1.4; doubling it exports 2.1rem.
+  // Glass scales the 10px (0.625rem) v6 default radius by 1.4; doubling it exports 1.75rem.
   await expect(output).toHaveValue(/--ui-space-lg: 1.5rem;/)
   await expect(output).toHaveValue(/--ui-border-width: 0px;/)
   const exportedRadius = Number(/--ui-radius: ([\d.]+)rem;/u.exec(await output.inputValue())?.[1])
-  expect(exportedRadius).toBeCloseTo(2.1, 4)
+  expect(exportedRadius).toBeCloseTo(1.75, 4)
   const previewRadius = await preview.evaluate(element =>
     Number.parseFloat(getComputedStyle(element).getPropertyValue('--ui-radius'))
   )
-  expect(previewRadius).toBeCloseTo(2.1, 4)
+  expect(previewRadius).toBeCloseTo(1.75, 4)
   await builder.locator('[data-ui-theme-scheme="dark"]').click()
   await expect(output).toHaveValue(/--canvas: 240 12% 7%;/)
   // Toggles in the preview follow its dark tokens, not the light page around it.

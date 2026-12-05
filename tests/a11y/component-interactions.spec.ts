@@ -325,19 +325,27 @@ behaviorTest(['RichTextEditor'], 'RichTextEditor applies a toolbar command to se
   const editor = preview.locator('[contenteditable="true"]')
   const bold = preview.getByRole('button', { name: 'Bold' })
 
-  await editor.focus()
-  await page.keyboard.press('ControlOrMeta+A')
+  const draft = editor.locator('p').first()
+
+  // Select plain text: with Select All the selection starts in the already-bold heading, and macOS
+  // editing toggles bold from the start of the selection, so the command would remove bold instead.
+  await draft.selectText()
   await bold.click()
 
-  await expect(editor.locator('b, strong')).not.toHaveCount(0)
+  await expect(draft.locator('b, strong')).not.toHaveCount(0)
+  await expect(bold).toHaveAttribute('aria-pressed', 'true')
 })
 
 behaviorTest(['Schedule'], 'Schedule moves an event between slots', async ({ page }) => {
   await openPreview(page, 'schedule')
 
+  const schedule = page.locator('.component-doc-preview [data-ui-schedule]')
   const planning = page.locator('#schedule-planning')
   const friday = page.locator('[data-ui-schedule-slot="friday"]')
 
+  // The v6 week stacks its five slots in the preview column. Keep the source and the target on screen
+  // together: scrolling the page between press and release cancels a native drag before it starts.
+  await schedule.scrollIntoViewIfNeeded()
   await planning.dragTo(friday)
 
   await expect(friday.locator('#schedule-planning')).toHaveCount(1)
@@ -723,7 +731,12 @@ behaviorTest(
 
     await sheetToggle.click()
     await expect.poll(isOpen).toBe(true)
-    await page.setViewportSize({ height: 800, width: 1280 })
+    // The header collapses below 40rem of its own width. At 1280px the docs preview column still holds
+    // it under 40rem, so widen until the header itself is wide enough to show its links inline.
+    await page.setViewportSize({ height: 800, width: 1600 })
+    await expect
+      .poll(() => sheetHeader.evaluate(element => element.getBoundingClientRect().width))
+      .toBeGreaterThanOrEqual(640)
     await expect.poll(isOpen).toBe(false)
     await expect(sheetToggle).toBeHidden()
     await expect(close).toBeHidden()
@@ -946,9 +959,10 @@ behaviorTest(['Command'], 'Command filters actions from its search input', async
 
   await expect(items).toHaveCount(3)
   await input.fill('theme')
-  await expect(preview.getByText('Toggle theme', { exact: true })).toBeVisible()
-  await expect(preview.getByText('Open documentation', { exact: true })).toBeHidden()
-  await expect(preview.getByText('Create component', { exact: true })).toBeHidden()
+  // Each v6 item pairs its label with an icon and a shortcut hint, so match the label inside the item.
+  await expect(items.filter({ hasText: 'Toggle theme' })).toBeVisible()
+  await expect(items.filter({ hasText: 'Open documentation' })).toBeHidden()
+  await expect(items.filter({ hasText: 'Create component' })).toBeHidden()
 })
 
 behaviorTest(['Select'], 'Select commits a keyboard option to its native form control', async ({ page }) => {
@@ -1383,12 +1397,17 @@ behaviorTest(['ScrollReveal'], 'ScrollReveal becomes visible when reduced motion
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openPreview(page, 'scroll-reveal')
 
-  const reveal = page.locator('.component-doc-preview [data-ui-scroll-reveal]')
+  const reveals = page.locator('.component-doc-preview [data-ui-scroll-reveal]')
 
-  await expect(reveal).not.toHaveAttribute('data-ui-scroll-reveal-bound')
-  await expect(reveal).toHaveClass(/is-revealed/)
-  await expect(reveal).toBeVisible()
-  await expect(reveal).toHaveCSS('opacity', '1')
+  // The v6 preview shows the slide-up, rule and curtain variants; every one must reveal at once.
+  await expect(reveals).not.toHaveCount(0)
+
+  for (const reveal of await reveals.all()) {
+    await expect(reveal).not.toHaveAttribute('data-ui-scroll-reveal-bound')
+    await expect(reveal).toHaveClass(/is-revealed/)
+    await expect(reveal).toBeVisible()
+    await expect(reveal).toHaveCSS('opacity', '1')
+  }
 })
 
 behaviorTest(['Toolbar'], 'Toolbar provides roving keyboard focus to its controls', async ({ page }) => {
@@ -2006,6 +2025,9 @@ behaviorTest(
 
 test('PhoneInput keeps external editable and readonly form submission and reset complete', async ({ page }) => {
   await page.goto('/internal/interaction-regressions')
+  // Binding formats the number in place; typing before that lands after the bound value.
+  await expect(page.locator('#external-phone').locator('..')).toHaveAttribute('data-ui-phone-bound', 'true')
+  await expect(page.locator('#readonly-external-phone').locator('..')).toHaveAttribute('data-ui-phone-bound', 'true')
   const country = page.locator('#external-phone').locator('..').locator('select')
   const readonlyCountry = page.locator('#readonly-external-phone').locator('..').locator('select')
   await expect(country).toHaveAttribute('form', 'phone-owner')
