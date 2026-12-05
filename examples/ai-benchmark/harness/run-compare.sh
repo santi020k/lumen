@@ -72,7 +72,7 @@ print -r -- "$PROMPT" > $B/prompt-$ARM-$PHASE.txt
 START=$(date +%s)
 MCP_TIMEOUT=60000 claude --print --no-session-persistence --strict-mcp-config --mcp-config $MCP \
   --setting-sources "$SOURCES" "${SKILL_FLAG[@]}" "${ADD_DIR[@]}" \
-  --model claude-opus-5-5 --effort high --max-budget-usd 40 \
+  --model ${BENCH_MODEL:-claude-opus-5-5} --effort ${BENCH_EFFORT:-high} --max-budget-usd 40 \
   --tools "Read,Write,Edit,Glob,Grep,Bash$EXTRA_TOOLS" --permission-mode acceptEdits \
   --allowedTools "${EXTRA_ALLOWED[@]}" "Read" "Write" "Edit" "Glob" "Grep" "Bash(pnpm run build)" "Bash(pnpm run typecheck)" "Bash(pnpm run build:*)" "Bash(pnpm run typecheck:*)" "Bash(ls:*)" \
   --output-format stream-json --verbose "$PROMPT" > $B/agent-$ARM-$PHASE.jsonl 2> $B/agent-$ARM-$PHASE.err

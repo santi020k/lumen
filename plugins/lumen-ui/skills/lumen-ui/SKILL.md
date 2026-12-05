@@ -94,9 +94,13 @@ The local MCP server registers only the tools and default framework for the proj
   root layout): `data-theme`, `data-lumen-preset`, `data-lumen-palette`, and `data-ui-density`. A
   user preference may change them at runtime, but the defaults stay in source for the next page,
   session, or app to read.
+- On web, an app's "Comfortable", "Default", or "Normal" density option means no `data-ui-density`
+  attribute (40px controls on desktop). `data-ui-density="comfortable"` is a step larger (44px);
+  use it only when the app asks for larger controls.
 - Before adding a page or a sibling app, call `lumen_get_project` on the existing app (or run
-  `lumen context`), then read the closest existing page. Copy its root attributes, including values
-  it sets only at runtime, palette, page base, and layout spacing variables.
+  `lumen context`), then read the root document, the global stylesheet, and the closest existing
+  page. Copy its root attributes, including values it sets only at runtime, palette, page base, and
+  layout spacing variables.
 - Give the same meaning the same component, variant, tone, and size the app already uses. Don't
   add a new badge variant, colored metric values, or another control size on a later page.
 

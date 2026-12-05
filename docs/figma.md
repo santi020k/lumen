@@ -39,7 +39,7 @@ Open a Community listing to get your own copy, or use the working file to inspec
 
 | Community resource                                                                                  | What you can do                                                                                                                  | Working file                                                              |
 | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| [Lumen UI Library v5](https://www.figma.com/community/file/1662337342676541513/lumen-ui-library-v5) | Explore reusable components, variables and [theme specimens](https://www.figma.com/design/luQW2pTQ3jGGxSFPAAsfa9?node-id=600-3). | [Library source](https://www.figma.com/design/luQW2pTQ3jGGxSFPAAsfa9)     |
+| [Lumen UI Library v6](https://www.figma.com/community/file/1662337342676541513/lumen-ui-library-v6) | Explore reusable components, variables and [theme specimens](https://www.figma.com/design/luQW2pTQ3jGGxSFPAAsfa9?node-id=600-3). | [Library source](https://www.figma.com/design/luQW2pTQ3jGGxSFPAAsfa9)     |
 | [Lumen Templates](https://www.figma.com/community/file/1700607667944072280)                         | Adapt one of six desktop and mobile layouts from the [template gallery](https://lumen.santi020k.com/templates).                  | [Templates source](https://www.figma.com/design/DX5clPFAvKTjrSe4wyfMe3)   |
 | [Lumen Playgrounds](https://www.figma.com/community/file/1700608473577262170)                       | Compare web and native screens with the [running playgrounds](playgrounds.md).                                                   | [Playgrounds source](https://www.figma.com/design/G0NjJ4eAci1013PaLmseXI) |
 
@@ -59,27 +59,29 @@ LineChart has a `Dash` axis.
 Catalog presence does not imply that every runtime interaction is reproduced in Figma. Motion,
 timers, route loading and platform actions use documented static states.
 
-The December 2 v6 team-library update was published, including chart palettes, surface borders, separate
-Alert/Toast treatments and the latest radius, Badge and native-control alignment. Templates and
-Playgrounds accepted all-page library updates and show no pending updates. All three covers and
-twelve gallery images were exported on December 2, 2026. Community publication is separate: the
-v5 listing above remains the last recorded public release. The December 3 theme reconciliation
-is a newer working-file update: Studio now matches the product theme, Santi020k Mono is available,
-and retired theme specimens are separated into a legacy migration reference.
+The December 2 v6 team-library update added chart palettes, surface borders, separate Alert/Toast
+treatments and the latest radius, Badge and native-control alignment. The December 3 theme
+reconciliation made Studio match the product theme, added Santi020k Mono, and separated retired
+theme specimens into a legacy migration reference.
 
-The December 5 working-file update brings the library to the Lumen 6 release design: an Aura
-appearance, multi-layer elevation styles, the Aura brand gradient on filled brand surfaces, theme
-values re-resolved from the release CSS, and the component changes from the v6 catalog audit.
-Publishing the December 3 and December 5 updates and accepting them in the companion files remain
-pending.
+The December 5 update brings the library to the Lumen 6 release design: an Aura appearance,
+multi-layer elevation styles, the Aura brand gradient on filled brand surfaces, theme values
+re-resolved from the release CSS, and the component changes from the v6 catalog audit. On
+December 5, 2026 the team library was published with the December 3 and December 5 changes, and
+Templates and Playgrounds accepted all updates on all pages.
+
+The three Community listings were updated in place the same day, with v6 covers and four new
+gallery images each. The library listing is now titled Lumen UI Library v6. Its earlier
+`lumen-ui-library-v5` address redirects to the same listing, so likes, users and existing links
+carry over. The Templates and Playgrounds addresses are unchanged.
 
 The working library theme sheet supports eleven appearances, including Aura and Glass as an
 optional effect. The native Playgrounds working file previews ten playground themes: Lumen,
 Classic, Glass, Paper, Luminous, Voltage, Signal, Studio, Aura and santi020k. On December 5 the
 legacy Field mode became Aura, with Geist type, its palette, and gradient-filled primary actions and
-progress bars; the unused Legacy / Field palette variables remain for migration references. This
-update has not been published. This describes the preview controls, not the full native adapter
-theme API.
+progress bars; the unused Legacy / Field palette variables remain for migration references. The
+Playgrounds Community listing includes this update. This describes the preview controls, not the
+full native adapter theme API.
 Home and Settings, plus all six Examples and Components (Catalog) screens across React Native,
 SwiftUI and Compose, are rebuilt editable source previews, not device captures. Figma Light/Dark
 preview modes do not execute the app's System/Light/Dark preference, accessibility settings or
