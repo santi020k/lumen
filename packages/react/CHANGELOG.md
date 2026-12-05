@@ -80,7 +80,8 @@
   a focusable region named "Table" unless authored props say otherwise. A sortable header now
   cycles ascending, descending, then the original order, matching Astro and Elements; with
   `multiSort` it still toggles between ascending and descending. The loading `role="status"` is
-  always rendered and filled only while loading, so screen readers announce it.
+  always rendered and filled only while loading, so screen readers announce loading that starts
+  after the table renders.
 
 - `DataTableView` gives the `Table` or `DataTable` it renders a sticky header by default (36rem
   cap), sets `data-ui-density="compact"` on its root for compact density, which also tightens its

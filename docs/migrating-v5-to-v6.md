@@ -678,9 +678,12 @@ Table and DataTable behave differently in ways your pages and tests may notice:
   to opt out. That DataTable renders no empty row, because the view's status reports empty results;
   pass `empty` to show one anyway.
 - A sticky-header wrapper is a focusable region named "Table". Name it with `aria-label` or
-  `aria-labelledby`, and update tests that count regions or tab stops. Every DataTable also keeps a
-  `role="status"` region mounted for loading and empty announcements, and the Astro `ToastViewport`
-  is a region named "Notifications".
+  `aria-labelledby`, and update tests that count regions or tab stops. The Astro `ToastViewport`
+  is also a region, named "Notifications".
+- Every DataTable renders a visually hidden `role="status"` element before its table, empty until
+  `loading` fills it, and a `DataTableView` adds statuses of its own. Scope `getByRole('status')`
+  and similar queries to the element you mean. With `scroll-cue`, `<lumen-table>` keeps
+  `data-slot="table"` on its generated viewport only, so update selectors that match the host.
 - With columns and no rows, every DataTable adapter renders one "No records" row, or placeholder
   rows while `loading`. Change it with `empty` (React and Dioxus), the `empty` slot or `emptyLabel`
   (Astro) or `empty-label` (Elements); `empty={null}` in React renders no row.

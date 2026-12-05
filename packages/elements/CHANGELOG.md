@@ -60,8 +60,9 @@
 
 - `<lumen-table>` accepts `layout="condensed"`, `sticky-header` and `scroll-cue` (or
   `scroll-cue="Custom label"`), which moves the children into a generated keyboard scroll region and
-  shows a hint only while the table overflows. Records and condensed tables respond to the table's
-  width (48rem), not the viewport.
+  shows a hint only while the table overflows; only the generated viewport carries
+  `data-slot="table"`. Records and condensed tables respond to the table's width (48rem), not the
+  viewport.
 
 - `<lumen-data-table>` accepts `layout`, `sticky-header`, `loading`, `loading-label`, `loading-rows`
   (default 3, at most 100) and `empty-label` (default "No records"). JSON columns take `record`
@@ -69,7 +70,7 @@
   secondary values under the title. Placeholder and empty rows are never selected, sorted or counted.
   `sticky-header` makes either host a focusable region named "Table" unless authored attributes
   say otherwise. The loading `role="status"` stays mounted and only its text changes, so screen
-  readers announce it. With `scroll-cue`, only the generated viewport carries `data-slot="table"`.
+  readers announce loading that starts after the table renders.
 
 - `lumen-avatar` accepts `size="sm" | "lg"`, `lumen-badge` accepts `variant="info"` and `dot`, and
   `lumen-progress` accepts `show-value` and `value-label`, which also sets `aria-valuetext`.

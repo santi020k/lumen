@@ -324,7 +324,13 @@ recipes are covered by the [v6 web interaction additions](releases/v6.0.0.md#web
   instructions.
 - Bound the output size of the MCP project and integration-diagnostics scanners.
 - Let `<lumen-table scroll-cue>` keep framework-rendered children in place instead of moving them
-  into the generated viewport.
+  into the generated viewport. `<lumen-data-table>` also prepends its status `<span>` to authored
+  children, which a hydrating framework may remove.
+- Announce a DataTable that is already loading on its first render, and a `DataTableView` empty
+  result: mount the `role="status"` region empty and fill its text afterwards (React, Elements and
+  Dioxus).
+- Re-measure the Dioxus table scroll cue when rows owned by a child component change without `Table`
+  re-rendering, as the React cue does with its `MutationObserver`.
 
 ### Web delivery
 
