@@ -52,6 +52,23 @@ describe('Command runtime', () => {
     expect(visibleOptions(root)).toEqual(['Settings'])
   })
 
+  it('lets listeners that sync after the filter see a query typed before the feature bound', () => {
+    const root = render()
+    const input = root.querySelector('input')
+
+    if (!input) throw new Error('Expected a command input')
+
+    const synced: string[][] = []
+
+    root.addEventListener('input', () => {
+      synced.push(visibleOptions(root))
+    })
+    input.value = 'set'
+    initCommand(document)
+
+    expect(synced).toEqual([['Settings']])
+  })
+
   it('leaves every option visible when it binds without a query', () => {
     const root = render()
 

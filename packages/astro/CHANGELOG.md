@@ -681,7 +681,9 @@
 ### Patch Changes
 
 - Filter a `Command` list by a query typed before its runtime feature loaded. The feature binds
-  lazily, and it only listened for later input, so early typing left every item visible.
+  lazily, and it only listened for later input, so early typing left every item visible. On binding
+  it now replays that input, so listeners that sync after the filter, such as a result count or an
+  active option, see the filtered list.
 
 - Keep a `HoverCard` open while focus moves inside it after it is adopted into another document,
   such as an iframe. Controls created by that document come from its own realm, so the focus check
