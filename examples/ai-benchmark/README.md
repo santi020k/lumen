@@ -228,8 +228,15 @@ The agent still went into the package for these, in order:
 - Table `records` layout and density selectors in the component CSS.
 - `AppHeader` part classes in its stylesheet.
 
-The next steps are batch results that fit in one tool result, type files that include the core types
-they use, and at least three runs per approach before comparing totals.
+After v4, `lumen_get_components` returns only what the selected framework needs. Entries leave out
+catalog fields and the imports and styles the result already merges. A hook such as `useDialog`, and
+attribute rows that several components repeat, are listed once, and a prop's reference row folds
+into the prop. A result stops at about 40,000 characters and names the rest in `deferred`. The same
+22 React names now return 16 contracts in 41,868 characters and 6 deferred names, which a second call
+returns in 8,017. No agent has run against this change yet.
+
+The next steps are type files that include the core types they use, and at least three runs per
+approach before comparing totals.
 
 ## Limitations
 
