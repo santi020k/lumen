@@ -149,9 +149,21 @@ pub fn MotionSection() -> Element {
                     Graphic { size: GraphicSize::Sm, tone: GraphicTone::Neutral, variant: GraphicVariant::Grid,
                         Icon { name: "layers" }
                     }
-                    AnimatedLogo { animation: AnimatedLogoAnimation::Sequence, aria_label: "Lumen", role: "img",
-                        svg { "aria-hidden": "true", view_box: "0 0 24 24", width: "32", height: "32",
-                            circle { cx: "12", cy: "12", r: "9", fill: "none", stroke: "currentColor", stroke_width: "2" }
+                    AnimatedLogo { animation: AnimatedLogoAnimation::Sequence, aria_label: "Lumen UI", role: "img",
+                        svg { "aria-hidden": "true", view_box: "0 0 64 64", width: "32", height: "32",
+                            rect { "data-ui-logo-pop": "", width: "64", height: "64", rx: "14", fill: "#0f172a" }
+                            path {
+                                "data-ui-logo-draw": "",
+                                "pathLength": "100",
+                                style: "--ui-logo-delay: 300ms;",
+                                d: "M15 16V47H24 M33 28V40C33 46 36.5 49 42 49S51 46 51 40V28",
+                                fill: "none",
+                                stroke: "#f8fafc",
+                                stroke_width: "6.5",
+                                stroke_linecap: "round",
+                                stroke_linejoin: "round",
+                            }
+                            circle { "data-ui-logo-pop": "", style: "--ui-logo-delay: 700ms;", cx: "51", cy: "16", r: "4", fill: "#f59e0b" }
                         }
                     }
                 }

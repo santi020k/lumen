@@ -886,9 +886,8 @@ struct PlaygroundPageHeading: View {
 }
 
 /// The installed application icon, reused as the in-app mark instead of redrawing it.
-/// Unbundled `swift run` builds have no icon and fall back to a neutral tile.
+/// Unbundled `swift run` builds have no icon and draw the canonical path-based mark instead.
 struct PlaygroundAppMark: View {
-    @Environment(\.lumenTheme) private var theme
     let size: CGFloat
 
     var body: some View {
@@ -899,10 +898,7 @@ struct PlaygroundAppMark: View {
                     .interpolation(.high)
                     .aspectRatio(contentMode: .fill)
             } else {
-                LumenSurface(tone: .strong, padding: .none, radius: .none) {
-                    LumenIcon(name: .sparkles, size: .sm)
-                        .frame(width: size, height: size)
-                }
+                PlaygroundMonogram()
             }
         }
         .frame(width: size, height: size)
@@ -921,6 +917,47 @@ struct PlaygroundAppMark: View {
               let image = UIImage(named: name) else { return nil }
         return Image(uiImage: image)
         #endif
+    }
+}
+
+/// The canonical Lumen mark from `apps/docs/public/icon.svg`, drawn on its 64-unit canvas: the
+/// stroked `lu` monogram and warm point of light on the dark tile. The caller clips the tile.
+private struct PlaygroundMonogram: View {
+    private static let tile = Color(red: 15 / 255, green: 23 / 255, blue: 42 / 255)
+    private static let ink = Color(red: 248 / 255, green: 250 / 255, blue: 252 / 255)
+    private static let light = Color(red: 245 / 255, green: 158 / 255, blue: 11 / 255)
+
+    var body: some View {
+        Canvas { context, canvasSize in
+            context.fill(Path(CGRect(origin: .zero, size: canvasSize)), with: .color(Self.tile))
+            context.scaleBy(x: canvasSize.width / 64, y: canvasSize.height / 64)
+
+            // M15 16V47H24 M33 28V40C33 46 36.5 49 42 49S51 46 51 40V28
+            var monogram = Path()
+            monogram.move(to: CGPoint(x: 15, y: 16))
+            monogram.addLine(to: CGPoint(x: 15, y: 47))
+            monogram.addLine(to: CGPoint(x: 24, y: 47))
+            monogram.move(to: CGPoint(x: 33, y: 28))
+            monogram.addLine(to: CGPoint(x: 33, y: 40))
+            monogram.addCurve(
+                to: CGPoint(x: 42, y: 49),
+                control1: CGPoint(x: 33, y: 46),
+                control2: CGPoint(x: 36.5, y: 49)
+            )
+            monogram.addCurve(
+                to: CGPoint(x: 51, y: 40),
+                control1: CGPoint(x: 47.5, y: 49),
+                control2: CGPoint(x: 51, y: 46)
+            )
+            monogram.addLine(to: CGPoint(x: 51, y: 28))
+
+            context.stroke(
+                monogram,
+                with: .color(Self.ink),
+                style: StrokeStyle(lineWidth: 6.5, lineCap: .round, lineJoin: .round)
+            )
+            context.fill(Path(ellipseIn: CGRect(x: 47, y: 12, width: 8, height: 8)), with: .color(Self.light))
+        }
     }
 }
 
