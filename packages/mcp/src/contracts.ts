@@ -187,6 +187,19 @@ export const webComponentOutputSchema = z.union([webComponentFoundSchema, missin
 export const dioxusComponentOutputSchema = z.union([dioxusComponentFoundSchema, missingSchema])
 
 export const componentOutputSchema = z.union([webComponentFoundSchema, dioxusComponentFoundSchema, missingSchema])
+
+/** `lumen_get_components`: several contracts, one merged import block, and recipes that compose them. */
+export const componentsOutputSchema = z.strictObject({
+  components: z.array(z.union([webComponentSchema, dioxusComponentSchema])),
+  framework: componentFrameworkNameSchema,
+  imports: stringsSchema,
+  missing: z.array(z.strictObject({ message: textSchema, name: textSchema })),
+  recipes: z.array(
+    z.strictObject({ description: textSchema, install: textSchema, matches: stringsSchema, name: textSchema })
+  ),
+  styleNote: textSchema.optional(),
+  styles: stringsSchema
+})
 export const nativeComponentOutputSchema = z.union([
   z.strictObject({ component: nativeComponentSchema, found: z.literal(true) }),
   missingSchema

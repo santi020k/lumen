@@ -427,8 +427,10 @@ Use this sequence:
    to the main adapters, use `widgetkit`, `wearos`, or `harmonyos` for those dedicated setups.
 4. Search for the use case with `lumen_search`, passing the target `framework` (including
    `dioxus`) when known, or the native `platform` for native components.
-5. Inspect the selected framework with `lumen_get_component` and `detail: "usage"`, or use
-   `lumen_get_native_component` for native targets and check its `supportedPlatforms`.
+5. Inspect every selected web component in one `lumen_get_components` call with the target
+   `framework` and `detail: "usage"`; it returns one merged import block and recipes that already
+   compose the set. Use `lumen_get_native_component` for native targets and check its
+   `supportedPlatforms`.
 6. Follow its framework behavior setup and hook/controller contract.
 7. Read related web composition guidance with `lumen_get_recipe`. Editable recipe starters target
    Astro, React, or Elements; compose native and Rust interfaces from their verified contracts.
