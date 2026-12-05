@@ -1,0 +1,172 @@
+/* Page layout only; all visuals come from Ant Design components and tokens. */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.app-root {
+  --gap: 24px;
+  --pad: 24px;
+  min-height: 100vh;
+}
+
+.app-root[data-density='compact'] {
+  --gap: 12px;
+  --pad: 12px;
+}
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: 8px;
+  top: -64px;
+  z-index: 2000;
+  padding: 8px 12px;
+  background: #fff;
+  color: #000;
+  border: 2px solid #000;
+}
+
+.skip-link:focus {
+  top: 8px;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 64px;
+  line-height: normal;
+  padding-inline: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.app-header nav {
+  flex: 1;
+  min-width: 0;
+}
+
+.app-header .spacer {
+  flex: 1;
+}
+
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: var(--pad);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.page h1 {
+  margin: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.toolbar .grow {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.toolbar .fixed {
+  flex: 0 1 200px;
+  min-width: 0;
+}
+
+.overbudget-list {
+  margin: 4px 0 0;
+  padding-inline-start: 20px;
+}
+
+.activity-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.activity-row .body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.progress-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+.progress-row .head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cell-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pref-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.pref-row .text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.settings-form {
+  max-width: 480px;
+}
+
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: var(--gap);
+}
+
+:focus-visible {
+  outline: 3px solid #1677ff;
+  outline-offset: 2px;
+}
+
+.dark-mode :focus-visible {
+  outline-color: #91caff;
+}
+
+@media (min-width: 768px) {
+  .team-narrow-only {
+    display: none;
+  }
+}
