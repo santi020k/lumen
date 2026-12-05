@@ -765,6 +765,13 @@
 
 ### Patch Changes
 
+- Give every component root the theme font. 78 component roots, including `Stat`, `StatGroup`,
+  `DataTable`, `Breadcrumb`, `Toolbar`, the charts and the AI components, set no font, so in an app
+  that styled no `body` they rendered in the browser's default font next to components that did. The
+  foundation stylesheet now sets `var(--ui-font)` on them at zero specificity. Parts still inherit
+  from their root, `Code` keeps its mono font, and layout wrappers such as `Container`, `Stack` and
+  `Grid` still inherit, so your own content inside them keeps its font.
+
 - Size `Anchor` index numbers and descriptions at 0.75rem, one step below their links, and round the
   `WorldMap` hover label with the theme's `--ui-radius`. Both rules read tokens that Lumen never
   defined (`--ui-text-xs` and `--ui-radius-md`), so in apps that didn't define them either, the
