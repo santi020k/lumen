@@ -37,6 +37,9 @@
   - The Studio appearance preset is gone: `createThemePreset('studio')` and the ThemeBuilder option, plus
     `LumenThemePreset.studio` and `LumenThemePreset.Studio` on native. `data-lumen-preset="studio"` now selects
     the new Studio product theme, which has its own changeset.
+  - `lumen.tokens.json` drops `readingThemes.field` and `themePresets.studio` from its
+    `com.santi020k.lumen` extension. Figma and token tools that read them should use a generated
+    palette or the new `readingThemes.studio` entry.
 
   **Migration.**
   - Field or Clay: keep the default style and apply a palette generated from the matching starter.
@@ -118,10 +121,11 @@
 
 - Reorder the default categorical chart series so neighboring series stay distinct.
 
-  - The series now run indigo, green, gold, teal, rose, purple, orange, slate (previously indigo, green,
-    purple, orange, rose, teal, gold, slate). Charts with two to four series no longer put two cool
-    violets next to each other, and the first three colors stay apart under common color vision
-    deficiencies.
+  - The series now run indigo, green, gold, teal, rose, purple, orange, slate (Lumen 5.4 ran deep teal,
+    green, purple, orange, rose, teal, gold, slate). `series-1` changes from deep teal `#0E6077` to
+    indigo `#4A2CDD` in light mode, so single-series charts change color too. Charts with two to four
+    series no longer put two cool violets next to each other, and the first three colors stay apart
+    under common color vision deficiencies.
   - Light, dark and santi020k mono themes use the new order. Lumen Classic keeps its Lumen 5 palette.
   - WaterfallChart decreases default to `series-5` (rose) instead of `series-3`, so they keep a warm
     decrease color against green increases. A `tone` set on a step still wins.

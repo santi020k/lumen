@@ -5,7 +5,7 @@
   "publication": "unverified",
   "swiftApiBaseline": "v5.4.0",
   "policy": "Publication requires explicit approval of the exact reviewed draft revision. No approval is implied by local integration or validation.",
-  "versionStrategy": "Every published package, including the npm companions, the Compose and Wear artifacts, the Swift package and the lumen-dioxus crate, releases at 6.0.0 and shares the Lumen major. The npm packages use the Changesets release plan. Minor releases can add named themes and new values to theme enums and unions: the Rust theme enums are non-exhaustive, the GPUI preset and font lists are slices, and the Swift, Compose and React Native READMEs tell consumers to keep a default branch.",
+  "versionStrategy": "Every published package, including the npm companions, the Compose and Wear artifacts, the Swift package, the lumen-dioxus crate and the lumen-gpui-theme, lumen-gpui and lumen-gpui-ce crates, releases at 6.0.0 and shares the Lumen major. The npm packages use the Changesets release plan. Minor releases can add named themes and new values to theme enums and unions: the Rust theme enums are non-exhaustive, the GPUI preset and font lists are slices, and the Swift, Compose and React Native READMEs tell consumers to keep a default branch.",
   "changes": [
     {
       "id": "components-and-themes",
@@ -13,7 +13,7 @@
       "area": "components and themes",
       "currentContract": "Lumen 5.4 ships the published component catalog, interaction behavior, and theme set.",
       "replacement": "Lumen 6 consolidates the unreleased 5.5 and 5.6 components, interaction fixes, optional themes, and visual polish.",
-      "migration": "Review component changelogs and custom theme overrides; application-owned data remains unchanged.",
+      "migration": "Review component changelogs and custom theme overrides; Lumen 6 doesn't migrate application data, but React and Elements theme toggles save the visitor's theme under a new key (see theme-toggle-storage-and-event).",
       "packages": [
         "@santi020k/lumen",
         "@santi020k/lumen-astro",
@@ -124,9 +124,9 @@
       "id": "removed-icon-aliases",
       "kind": "breaking",
       "area": "removed compatibility surfaces",
-      "currentContract": "Web packages re-export 48 renamed Lucide static icons and resolve Lucide runtime string aliases; native adapters accept 48 alias icon names and the brand x alias.",
-      "replacement": "Web and native consumers use the current canonical Lucide icon names and the x-twitter brand icon.",
-      "migration": "Rename icon imports and icon name strings to their canonical names. lumen doctor reports removed-icon-export and removed-icon-name with the replacement for each usage. See docs/migrating-v5-to-v6.md for the full rename table.",
+      "currentContract": "Web packages re-export 48 renamed Lucide static icons and resolve Lucide runtime string aliases; native adapters accept 48 alias icon names and the brand x alias. React Native also publishes each of those 48 icons and the brand x icon as an @santi020k/lumen-react-native/icons/<name> subpath module.",
+      "replacement": "Web and native consumers use the current canonical Lucide icon names and the x-twitter brand icon. React Native imports icons/<current-name>, such as icons/trash and icons/brand-x-twitter.",
+      "migration": "Rename icon imports and icon name strings to their canonical names. lumen doctor reports removed-icon-export and removed-icon-name with the replacement for each usage. lumen doctor doesn't check React Native icon subpath imports, React Native LumenIcon name values, or SwiftUI and Compose icon members; rename those by hand. See docs/migrating-v5-to-v6.md for the full rename table.",
       "packages": [
         "@santi020k/lumen",
         "@santi020k/lumen-core",
@@ -193,8 +193,8 @@
       "id": "removed-core-aliases",
       "kind": "breaking",
       "area": "removed compatibility surfaces",
-      "currentContract": "@santi020k/lumen-core exports the lumenColors, lumenDarkColors, lumenChart, lumenDarkChart, lumenDateLocales, LumenDateLocale, and resolveLumenDateLocale aliases and the public exportThemeFigmaVariables helper.",
-      "replacement": "Consumers import the canonical token, chart, and date-locale exports that the aliases forwarded to.",
+      "currentContract": "@santi020k/lumen-core exports the lumenColors, lumenDarkColors and lumenChart aliases, resolveLumenDateLocale, and the public exportThemeFigmaVariables helper. @santi020k/lumen-core/tokens also exports lumenDarkChart, @santi020k/lumen-core/figma exports exportThemeFigmaVariables, and @santi020k/lumen re-exports lumenColors, lumenDarkColors and lumenChart.",
+      "replacement": "Consumers import the canonical token, chart, and locale exports that the aliases forwarded to: lumenCssColorTokens, lumenChartCssColorTokens and resolveLumenLocale. Figma output uses exportLumenThemePackFigma, or exportThemeBuilderValue(tokens, scheme, 'figma') for single-mode theme builder output.",
       "migration": "Replace each removed alias import with its canonical export. lumen doctor reports removed-core-export with the replacement for each usage.",
       "packages": ["@santi020k/lumen", "@santi020k/lumen-core"],
       "evidence": ["packages/core/package.json", "docs/releases/v6.0.0.md"],
@@ -233,9 +233,9 @@
       "id": "retired-color-themes",
       "kind": "breaking",
       "area": "themes",
-      "currentContract": "Earlier releases and v6 previews expose Field, Clay and KinJar named themes and the color-only Studio preset through web stylesheets and preset values, with matching native theme contracts. Removed subpaths are styles/themes/{field,clay,kinjar}.css in the umbrella, core, Astro, React and Elements packages, and themes/{field,clay,kinjar} in React Native. styles/themes/studio.css stays and now carries the Studio product theme.",
-      "replacement": "Lumen 6 removes Field, Clay and KinJar and the color-only Studio preset: createThemePreset('studio'), the ThemeBuilder Studio option and native LumenThemePreset.studio and .Studio. Studio returns as a dense pro-tool product theme through data-lumen-preset=\"studio\", styles/themes/studio.css, SwiftUI LumenNamedTheme.studio, Compose LumenNamedThemes.Studio, React Native studioTheme and Dioxus LumenPreset::Studio. createLumenPalette generates light and dark semantic colors, exportLumenPaletteCss applies them through data-lumen-palette, and lumenPaletteStarters offers field, clay, kinjar and studio seeds. Santi020k Mono remains supported.",
-      "migration": "Apply the field or clay starter palette over the default style and kinjar over Luminous. For Studio, switch to the Studio product theme and review its density, type and radii, or, for a look closer to Lumen 5, apply the studio starter palette with ThemeBuilder elevation flat and radiusScale 0.6. Generated colors approximate the retired themes; review shape, typography, elevation and chart colors separately. For native consumers, wrap the palette with lumenPaletteToThemePack and exportLumenThemePackNative, or use the Studio named theme. Replace removed named theme members and Studio preset values. lumen create no longer accepts --theme field or --theme studio.",
+      "currentContract": "Lumen 5.4 exposes the Field named theme and the color-only Studio preset through web stylesheets and preset values, with matching native theme contracts, including the SwiftUI and Compose LumenPresetColors Studio palettes. Unreleased v6 previews also added Clay and KinJar. Removed subpaths are styles/themes/field.css in the umbrella, core, Astro, React and Elements packages and themes/field in React Native, plus the preview-only clay and kinjar subpaths. styles/themes/studio.css stays and now carries the Studio product theme.",
+      "replacement": "Lumen 6 removes Field, the preview-only Clay and KinJar themes, and the color-only Studio preset: createThemePreset('studio'), the ThemeBuilder Studio option, native LumenThemePreset.studio and .Studio, and the SwiftUI LumenPresetColors.studioLight and .studioDark and Compose LumenPresetColors.StudioLight and StudioDark palettes. Studio returns as a dense pro-tool product theme through data-lumen-preset=\"studio\", styles/themes/studio.css, SwiftUI LumenNamedTheme.studio, Compose LumenNamedThemes.Studio, React Native studioTheme and Dioxus LumenPreset::Studio. createLumenPalette generates light and dark semantic colors, exportLumenPaletteCss applies them through data-lumen-palette, and lumenPaletteStarters offers field, clay, kinjar and studio seeds. Santi020k Mono remains supported.",
+      "migration": "Apply the field or clay starter palette over the default style and kinjar over Luminous. For Studio, switch to the Studio product theme and review its density, type and radii, or, for a look closer to Lumen 5, apply the studio starter palette with ThemeBuilder elevation flat and radiusScale 0.6. Generated colors approximate the retired themes; review shape, typography, elevation and chart colors separately. For native consumers, wrap the palette with lumenPaletteToThemePack and exportLumenThemePackNative, or use the Studio named theme. Replace removed named theme members, Studio preset values and LumenPresetColors Studio palettes.",
       "packages": [
         "@santi020k/lumen",
         "@santi020k/lumen-core",
@@ -260,7 +260,7 @@
       "id": "retired-legacy-migrations",
       "kind": "breaking",
       "area": "removed compatibility surfaces",
-      "currentContract": "The CLI provides lumen migrate v2, v3, and v4 with their migrateLumenV2* exports, and lumen doctor runs the Lumen 1.x and 2.x rules removed-surface-glass, removed-datatable-event, and removed-root-export for UIPrimitives.",
+      "currentContract": "The CLI provides lumen migrate v2, v3, and v4 with their migrateLumenV2* functions and LumenV2* types, and lumen doctor runs the Lumen 1.x and 2.x rules removed-surface-glass, removed-datatable-event, and removed-root-export for UIPrimitives.",
       "replacement": "The CLI keeps lumen migrate v5; earlier migrations and Lumen 1.x and 2.x doctor rules remain available from Lumen 5.",
       "migration": "Run npx @santi020k/lumen@5 migrate v2, v3, and v4 in order before upgrading projects older than Lumen 5, then upgrade to Lumen 6.",
       "packages": ["@santi020k/lumen", "@santi020k/lumen-mcp"],
@@ -486,9 +486,128 @@
         "func View.lumenAlertDialog(isPresented:title:description:confirmLabel:cancelLabel:confirmRole:confirmDisabled:confirmLoading:onConfirm:) has been removed",
         "func View.lumenTheme(_:enforceColorScheme:) has been removed"
       ]
+    },
+    {
+      "id": "react-select-empty-value",
+      "kind": "breaking",
+      "area": "component behavior",
+      "currentContract": "A Lumen 5 React Select without a selected value or a placeholder lets the native select fall back to its first enabled option, so the form submits that option's value and a required control passes.",
+      "replacement": "A React Select without a selected value keeps an empty value behind a disabled placeholder option, so the field adds no FormData entry and a required control blocks submission until the user chooses an option.",
+      "migration": "Set defaultValue, or value with onValueChange, when the first option is the intended default. Test form submission and reset, including an unselected required control.",
+      "packages": ["@santi020k/lumen-react"],
+      "evidence": ["packages/react/src/components.tsx", "packages/react/src/select-form-contract.test.ts"],
+      "docs": ["docs/migrating-v5-to-v6.md"]
+    },
+    {
+      "id": "react-data-table-selection",
+      "kind": "breaking",
+      "area": "component behavior",
+      "currentContract": "Lumen 5 React DataTable marks selectable tables for the shared DOM runtime: applications listen for ui:data-table-selection-change and seed selection through row aria-selected or data-state attributes, and the runtime sets aria-selected on selected rows.",
+      "replacement": "React DataTable selectable renders and manages its checkbox column through selectedRowIds, defaultSelectedRowIds and onSelectedRowIdsChange, with string ids. In Astro, React and Elements, selected rows expose data-state=\"selected\" instead of aria-selected. Astro and Elements still read an authored aria-selected=\"true\" as the initial selection, remove it, and keep ui:data-table-selection-change.",
+      "migration": "Move React selection listeners to onSelectedRowIdsChange and seeded attributes to selectedRowIds or defaultSelectedRowIds, and give rows stable id or rowValue values. Update selectors and UI tests that read row aria-selected to use data-state or the row checkbox's checked state.",
+      "packages": ["@santi020k/lumen-astro", "@santi020k/lumen-elements", "@santi020k/lumen-react"],
+      "evidence": ["packages/react/src/data-table.tsx", "packages/astro/runtime/features/data-table.ts"],
+      "docs": ["docs/migrating-v5-to-v6.md"]
+    },
+    {
+      "id": "react-popconfirm-trigger",
+      "kind": "breaking",
+      "area": "component behavior",
+      "currentContract": "Lumen 5 React Popconfirm renders static markup: its children sit in a span trigger, the panel opens only through another runtime, the Cancel and Confirm buttons have no React callbacks, and onCancel is the root div's native cancel event handler.",
+      "replacement": "React Popconfirm is interactive, with open, defaultOpen, onOpenChange, disabled, onConfirm and onCancel. Text children, including interpolated text, become the label of a Lumen button. A single button, link with href or component child becomes the trigger through Button asChild: it receives ui-button ui-button--default ui-button--default-size and its content is wrapped in .ui-button__content. Any other single element is placed inside a Lumen button. Several element children, or text mixed with elements, throw a TypeError.",
+      "migration": "Pass text or one trigger element, and wrap other content in one element. Custom trigger components must forward their ref and DOM event and ARIA props; don't pass a link that must keep its own styling. Run the confirmed operation in onConfirm and handle the Cancel button in onCancel; Escape, outside presses and other dismissals call neither.",
+      "packages": ["@santi020k/lumen-react"],
+      "evidence": [
+        "packages/react/src/components.tsx",
+        "packages/react/src/editorial-controls.tsx",
+        "packages/react/src/popconfirm.test.tsx"
+      ],
+      "docs": ["docs/migrating-v5-to-v6.md"]
+    },
+    {
+      "id": "chart-series-order-and-stat-accent",
+      "kind": "breaking",
+      "area": "charts and stats",
+      "currentContract": "Lumen 5.4 default categorical chart series run deep teal, green, purple, orange, rose, teal, gold and slate, WaterfallChart decreases default to series-3, and Stat variant=\"accent\" colors its value with the brand.",
+      "replacement": "Lumen 6 default series run indigo, green, gold, teal, rose, purple, orange and slate on the web and in the native token adapters, so series-1 changes from deep teal to indigo; Lumen Classic keeps the Lumen 5 palette. WaterfallChart decreases default to series-5 (rose), and Stat variant=\"accent\" no longer recolors its value.",
+      "migration": "Review charts that pin a tone by index: use series-6 for purple, series-7 for orange, series-4 for teal and series-3 for gold. Add tone=\"brand\" to a Stat whose value should carry brand emphasis, and compare chart legends and summaries with the meanings your product assigns to colors.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react",
+        "@santi020k/lumen-react-native",
+        "@santi020k/lumen-tokens",
+        "com.santi020k:lumen-compose",
+        "LumenUI",
+        "lumen-dioxus"
+      ],
+      "evidence": ["tokens/lumen.tokens.json", "packages/lumen/styles.css"],
+      "docs": ["docs/migrating-v5-to-v6.md"]
+    },
+    {
+      "id": "tree-collapsed-branches",
+      "kind": "breaking",
+      "area": "component behavior",
+      "currentContract": "Lumen 5 Tree styles show the role=\"group\" children of a treeitem whatever its aria-expanded value.",
+      "replacement": "A treeitem with aria-expanded=\"false\" hides the role=\"group\" that follows it or nests inside it. The Astro runtime toggles branches on click and from the keyboard; React, Elements and Dioxus trees render the aria-expanded value the application sets.",
+      "migration": "Update aria-expanded from your own handlers in React, Elements and Dioxus trees, or collapsed children stay hidden. Render open branches with aria-expanded=\"true\".",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react",
+        "lumen-dioxus"
+      ],
+      "evidence": ["packages/lumen/styles.css", "packages/astro/runtime/features/tree.ts"],
+      "docs": ["docs/migrating-v5-to-v6.md"]
+    },
+    {
+      "id": "button-native-disabled-class",
+      "kind": "breaking",
+      "area": "component behavior",
+      "currentContract": "Lumen 5 Astro and React Buttons add the ui-button--disabled class to a disabled native button.",
+      "replacement": "A Button that renders a native button no longer carries ui-button--disabled. Its disabled look comes from :disabled, so setting button.disabled from a script restyles it. React Button asChild and lumen-button keep the class.",
+      "migration": "Match :disabled instead of .ui-button--disabled in custom CSS, tests and scripts that target a native Lumen button.",
+      "packages": ["@santi020k/lumen-astro", "@santi020k/lumen-react"],
+      "evidence": ["packages/astro/components/Button.astro", "packages/react/src/editorial-controls.tsx"],
+      "docs": ["docs/migrating-v5-to-v6.md"]
+    },
+    {
+      "id": "theme-toggle-storage-and-event",
+      "kind": "breaking",
+      "area": "theme toggle",
+      "currentContract": "Lumen 5 React useThemeToggle(defaultTheme) and the Elements lumen-theme-toggle save the visitor's choice in localStorage under theme and dispatch theme-change on window with the theme name as its detail. The React hook also writes its theme, including the default, to the document root on mount.",
+      "replacement": "React useThemeToggle(options) and lumen-theme-toggle share the Astro ThemeToggle contract. They read and save the choice under lumen-theme or the storageKey you set (Elements: storage-key), dispatch ui:theme-change, which bubbles from the toggle to window with { previousTheme, storageKey, theme }, and on load only restore a saved choice. The options also take lightTheme, darkTheme and defaultTheme (Elements: light-theme and dark-theme), and the hook returns isDark.",
+      "migration": "Lumen 6 toggles ignore a choice saved under theme. To keep visitors' saved choices, call useThemeToggle({ storageKey: 'theme' }) or set storage-key=\"theme\", and read the same key in any inline script that restores the theme before paint. Replace useThemeToggle('dark') with useThemeToggle({ defaultTheme: 'dark' }), and rename theme-change listeners to ui:theme-change, reading event.detail.theme.",
+      "packages": ["@santi020k/lumen-core", "@santi020k/lumen-elements", "@santi020k/lumen-react"],
+      "evidence": [
+        "packages/core/src/theme-toggle.ts",
+        "packages/react/src/hooks.tsx",
+        "packages/elements/src/define.ts"
+      ],
+      "docs": ["docs/migrating-v5-to-v6.md"]
+    },
+    {
+      "id": "mcp-list-output-and-tool-scope",
+      "kind": "breaking",
+      "area": "ai tooling",
+      "currentContract": "Lumen 5 lumen_list_components and lumen_list_native_components return flat entry lists with descriptions, the stdio MCP server registers every tool, and the release manifest carries an always-empty migration.deprecatedExports field.",
+      "replacement": "Both list tools return names grouped by category in categories[].names by default. A query or detail: \"descriptions\" returns categories[].components with one-line descriptions, and collections and recipe membership move to lumen_get_component. The stdio server registers only the tools the project in its working directory uses, detected from its manifests, and defaults framework or platform to that project; lumen_get_migration stays while an installed Lumen package is older than 6. The release manifest drops migration.deprecatedExports.",
+      "migration": "Read categories[].names, or pass detail: \"descriptions\" and read categories[].components. Pass --target all or set LUMEN_MCP_TARGET=all to keep every tool, or name targets such as --target react,swiftui; hosted servers read ?target=. Read migration.removedExports instead of migration.deprecatedExports.",
+      "packages": ["@santi020k/lumen", "@santi020k/lumen-mcp"],
+      "evidence": ["packages/mcp/src/scope.ts", "packages/mcp/src/tools.ts", "scripts/generate-release-manifest.mjs"],
+      "docs": ["docs/migrating-v5-to-v6.md", "packages/mcp/README.md"]
     }
   ],
   "removedExports": [
+    "@santi020k/lumen#LumenV2MigrationFinding",
+    "@santi020k/lumen#LumenV2MigrationKind",
+    "@santi020k/lumen#LumenV2MigrationOptions",
+    "@santi020k/lumen#LumenV2MigrationReport",
+    "@santi020k/lumen#LumenV2SourceMigration",
     "@santi020k/lumen#formatLumenV2Migration",
     "@santi020k/lumen#lumenChart",
     "@santi020k/lumen#lumenColors",
@@ -496,13 +615,10 @@
     "@santi020k/lumen#migrateLumenV2",
     "@santi020k/lumen#migrateLumenV2Source",
     "@santi020k/lumen#migrateLumenVersionSource",
-    "@santi020k/lumen-core#LumenDateLocale",
     "@santi020k/lumen-core#exportThemeFigmaVariables",
     "@santi020k/lumen-core#lumenChart",
     "@santi020k/lumen-core#lumenColors",
-    "@santi020k/lumen-core#lumenDarkChart",
     "@santi020k/lumen-core#lumenDarkColors",
-    "@santi020k/lumen-core#lumenDateLocales",
     "@santi020k/lumen-core#resolveLumenDateLocale",
     "@santi020k/lumen-core#resolveLumenGlass",
     "@santi020k/lumen-core/figma#exportThemeFigmaVariables",

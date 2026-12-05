@@ -4562,6 +4562,7 @@
         "IconNameStatus",
         "IconSearchReport",
         "LumenCompatibilityReport",
+        "LumenComponentPartSnapshot",
         "LumenData",
         "LumenMcpHttpOptions",
         "LumenMcpHttpServer",
@@ -4627,7 +4628,7 @@
       ],
       "experimental": [],
       "deprecated": [],
-      "unclassified": ["LumenComponentPartSnapshot"]
+      "unclassified": []
     },
     "react": {
       "entrypoint": "packages/react/src/index.ts",

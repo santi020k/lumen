@@ -3,9 +3,11 @@
 Lumen 6 brings a new default design and removes compatibility aliases and tooling kept from earlier
 majors.
 Most component APIs and semantic token names remain familiar, but selection, form submission and
-confirmation behavior need review alongside the removals below. Application data is unchanged.
-Start by updating packages together, running `lumen doctor`, replacing removed surfaces, and
-reviewing the new default appearance, or opt into Lumen Classic to keep the Lumen 5 look.
+confirmation behavior need review alongside the removals below. Lumen 6 doesn't migrate application
+data, but React and Elements theme toggles now save the visitor's theme under a new key; see
+[Theme toggle](#theme-toggle). Start by updating packages together, running `lumen doctor`,
+replacing removed surfaces, and reviewing the new default appearance, or opt into Lumen Classic to
+keep the Lumen 5 look.
 
 The [release notes](releases/v6.0.0.md), [versioned contract](../registry/lumen-6-contract.json)
 and package changelogs describe the upgrade. Lumen 6 has no `lumen migrate v6` source rewrite.
@@ -13,30 +15,30 @@ and package changelogs describe the upgrade. Lumen 6 has no `lumen migrate v6` s
 adds v6 behavior review signals with replacement examples, verification steps and links to this guide.
 Neither command proves your callbacks, form behavior, chart semantics or native UI tests correct.
 
-This guide describes the v6 release candidate. Package and store publication are separate from
-source preparation; confirm the versions you need are available before running the install commands.
+This guide covers Lumen 6.0.0.
 
 ## At a glance
 
-| Area               | What changes                                                                                                | Action                                                                                                    |
-| ------------------ | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Default appearance | Cool neutral surfaces, graphite primary actions, violet accents, bundled Inter and 6/10/12px corners        | Review visual baselines, or opt into [Classic](#keep-the-lumen-5-look-with-classic)                       |
-| Card               | `variant="glass"` alias removed                                                                             | Use `glass`, `glass="subtle"` or `glass="strong"`                                                         |
-| PhoneInput         | `countries` removed                                                                                         | Pass `countryOptions`                                                                                     |
-| React Select       | An unselected control no longer submits the first option and fails `required` validation                    | Set an explicit initial selection when needed; see [React Select](#react-select)                          |
-| React DataTable    | Selection uses React props; selected table rows no longer expose `aria-selected`                            | Move DOM listeners and seeded attributes to [selection state](#react-datatable-selection)                 |
-| React Popconfirm   | Interactive, with a stricter single-trigger contract                                                        | Review [React Popconfirm](#react-popconfirm)                                                              |
-| Core exports       | Color, date-locale and Figma aliases removed                                                                | Use the [replacements](#core-exports)                                                                     |
-| Legacy web hooks   | `resolveLumenGlass`, `migrateLumenVersionSource`, `data-ui-theme-hue`, `.ui-toggle--pressed`, Tour `hidden` | Use the [replacements](#legacy-web-hooks)                                                                 |
-| Web icons          | 48 renamed Lucide static exports and every old Lucide alias name removed                                    | Use the [current names](#icons)                                                                           |
-| Native icons       | 48 legacy icon names and `brand:x` removed from SwiftUI, Compose and React Native                           | Use the [current names](#icon-names)                                                                      |
-| Compose            | Remaining 4.1 binary signatures and forwarding overloads removed                                            | Recompile; name the few [positional trailing arguments](#compose-binaries)                                |
-| SwiftUI            | Initializer overloads that only omitted a defaulted parameter collapsed                                     | Ordinary calls are unchanged; see [SwiftUI initializers](#swiftui-initializers)                           |
-| Native Cascader    | The panel opens from a select-style trigger and closes after a leaf is chosen                               | Remove host workarounds that kept space for an always-open panel                                          |
-| Charts and stats   | Default series order changes; `Stat variant="accent"` no longer colors the value                            | Review [chart tones and stat values](#chart-tones-and-stat-values)                                        |
-| Native visuals     | Default depth, opaque tones, field focus, segmented tabs, framed tables and quiet tree rows                 | Review native snapshots; see [native components](#native-components)                                      |
-| Themes             | Field, Clay and KinJar removed; Studio becomes a denser product theme                                       | Apply a generated [palette](#retired-field-clay-and-kinjar-themes-and-the-studio-preset) or review Studio |
-| CLI and MCP        | `lumen migrate v2`, `v3` and `v4`, and MCP migration target `4.0.0`, removed                                | Use the Lumen 5 CLI for projects still on 4.x or older; see [retired tooling](#retired-tooling)           |
+| Area               | What changes                                                                                                                                                                       | Action                                                                                                                        |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Default appearance | Cool neutral surfaces, graphite primary actions, violet accents and bundled Inter; corner sizes are unchanged                                                                      | Review visual baselines, or opt into [Classic](#keep-the-lumen-5-look-with-classic)                                           |
+| Card               | `variant="glass"` alias removed                                                                                                                                                    | Use `glass`, `glass="subtle"` or `glass="strong"`                                                                             |
+| PhoneInput         | `countries` removed                                                                                                                                                                | Pass `countryOptions`                                                                                                         |
+| React Select       | An unselected control no longer submits the first option and fails `required` validation                                                                                           | Set an explicit initial selection when needed; see [React Select](#react-select)                                              |
+| React DataTable    | Selection uses React props; selected table rows no longer expose `aria-selected`                                                                                                   | Move DOM listeners and seeded attributes to [selection state](#react-datatable-selection)                                     |
+| React Popconfirm   | Interactive, with a stricter single-trigger contract                                                                                                                               | Review [React Popconfirm](#react-popconfirm)                                                                                  |
+| Theme toggle       | React and Elements toggles save under `lumen-theme` and dispatch `ui:theme-change`; `useThemeToggle` takes an options object                                                       | Keep saved choices with the `theme` storage key and rename listeners; see [Theme toggle](#theme-toggle)                       |
+| Core exports       | Color, date-locale and Figma aliases removed                                                                                                                                       | Use the [replacements](#core-exports)                                                                                         |
+| Legacy web hooks   | `resolveLumenGlass`, `migrateLumenVersionSource`, `data-ui-theme-hue`, `.ui-toggle--pressed`, Tour `hidden`                                                                        | Use the [replacements](#legacy-web-hooks)                                                                                     |
+| Web icons          | 48 renamed Lucide static exports and every old Lucide alias name removed                                                                                                           | Use the [current names](#icons)                                                                                               |
+| Native icons       | 48 legacy icon names and `brand:x` removed from SwiftUI, Compose and React Native, including 49 React Native `icons/<name>` subpaths                                               | Use the [current names](#icon-names)                                                                                          |
+| Compose            | Remaining 4.1 binary signatures and forwarding overloads removed                                                                                                                   | Recompile; name the few [positional trailing arguments](#compose-binaries)                                                    |
+| SwiftUI            | Initializer overloads that only omitted a defaulted parameter collapsed                                                                                                            | Ordinary calls are unchanged; see [SwiftUI initializers](#swiftui-initializers)                                               |
+| Native Cascader    | The panel opens from a select-style trigger and closes after a leaf is chosen                                                                                                      | Remove host workarounds that kept space for an always-open panel                                                              |
+| Charts and stats   | Default series order and the first series color change; `Stat variant="accent"` no longer colors the value                                                                         | Review [chart tones and stat values](#chart-tones-and-stat-values)                                                            |
+| Native visuals     | Default depth, opaque tones, field focus, segmented tabs, framed tables and quiet tree rows                                                                                        | Review native snapshots; see [native components](#native-components)                                                          |
+| Themes             | Field and the color-only Studio preset removed; Studio becomes a denser product theme                                                                                              | Apply a generated [palette](#retired-field-clay-and-kinjar-themes-and-the-studio-preset) or review Studio                     |
+| CLI and MCP        | `lumen migrate v2`, `v3` and `v4`, and MCP migration target `4.0.0`, removed; MCP list tools return grouped names, and the stdio server registers only the tools your project uses | Use the Lumen 5 CLI for projects still on 4.x or older; see [retired tooling](#retired-tooling) and [MCP server](#mcp-server) |
 
 ## 1. Update packages together
 
@@ -63,20 +65,24 @@ pnpm exec lumen audit-consumer . --version 6.0.0
 
 The doctor can report these removed surfaces in statically recognizable source:
 
-| Finding                      | Severity | What it finds                                                                                             | Fix                                                                           |
-| ---------------------------- | -------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `removed-icon-export`        | Error    | Static icon imports that no longer exist; the finding names the replacement                               | [Static icon exports](#static-icon-exports)                                   |
-| `removed-icon-name`          | Advisory | String icon names that no longer resolve, including `brand:x`                                             | [Icon names](#icon-names)                                                     |
-| `removed-core-export`        | Error    | Imports of removed core aliases                                                                           | [Core exports](#core-exports)                                                 |
-| `removed-card-glass-variant` | Advisory | A Lumen Card that still passes `variant="glass"`                                                          | [Card glass](#card-glass)                                                     |
-| `removed-phone-countries`    | Advisory | A Lumen PhoneInput that still passes `countries`                                                          | [PhoneInput countries](#phoneinput-countries)                                 |
-| `removed-theme-import`       | Error    | Static imports of retired web theme styles or React Native theme subpaths                                 | [Retired themes](#retired-field-clay-and-kinjar-themes-and-the-studio-preset) |
-| `removed-theme-preset`       | Advisory | Literal retired `data-lumen-preset` values, legacy Studio preset helpers or React Native provider presets | [Retired themes](#retired-field-clay-and-kinjar-themes-and-the-studio-preset) |
+| Finding                      | Severity | What it finds                                                                                                                                         | Fix                                                                           |
+| ---------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `removed-icon-export`        | Error    | Static icon imports from `@santi020k/lumen-core/icon-data` and `@santi020k/lumen-react/icons` that no longer exist; the finding names the replacement | [Static icon exports](#static-icon-exports)                                   |
+| `removed-icon-name`          | Advisory | String icon names on Astro and React components and `lumen-*` elements that no longer resolve, including `brand:x`                                    | [Icon names](#icon-names)                                                     |
+| `removed-core-export`        | Error    | Imports of removed core aliases                                                                                                                       | [Core exports](#core-exports)                                                 |
+| `removed-card-glass-variant` | Advisory | A Lumen Card that still passes `variant="glass"`                                                                                                      | [Card glass](#card-glass)                                                     |
+| `removed-phone-countries`    | Advisory | A Lumen PhoneInput that still passes `countries`                                                                                                      | [PhoneInput countries](#phoneinput-countries)                                 |
+| `removed-theme-import`       | Error    | Static imports of retired web theme styles or React Native theme subpaths                                                                             | [Retired themes](#retired-field-clay-and-kinjar-themes-and-the-studio-preset) |
+| `removed-theme-preset`       | Advisory | Literal retired `data-lumen-preset` values, legacy Studio preset helpers or React Native provider presets                                             | [Retired themes](#retired-field-clay-and-kinjar-themes-and-the-studio-preset) |
 
 The doctor reads source text. It can't follow dynamic values, spreads or names built at runtime, so
-review those by hand. The Lumen 1.x and 2.x checks `deprecated-surface-glass`,
-`deprecated-datatable-event`, `removed-surface-glass`, `removed-datatable-event` and
-`removed-root-export` no longer run; remove them from any CI allowlist.
+review those by hand. It also doesn't check React Native, SwiftUI or Compose icons: rename
+`@santi020k/lumen-react-native/icons/<name>` imports, React Native `LumenIcon name=` values and
+native `LumenIconName` members by hand from the [icon names](#icon-names) table.
+
+The Lumen 1.x and 2.x checks `deprecated-surface-glass`, `deprecated-datatable-event`,
+`removed-surface-glass`, `removed-datatable-event` and `removed-root-export` no longer run; remove
+them from any CI allowlist.
 
 The v6 consumer audit includes these removal findings alongside the existing package, patch and CSS
 checks. It groups imported React Select, DataTable and Popconfirm components by the behavior to
@@ -182,8 +188,16 @@ still read an initially authored `aria-selected="true"`, then remove it during e
 
 React Popconfirm is now interactive, and its trigger contract is stricter:
 
-- Pass exactly one trigger element or a text label. A fragment with a single child also works.
-  Custom trigger components must forward their ref and DOM event and ARIA props.
+- Text children become the trigger label, including interpolated text such as `Delete {name}`.
+  Lumen renders them in its own button.
+- A single `<button>`, `<a href>` or component child becomes the trigger through `<Button asChild>`.
+  It receives the Button classes (`ui-button ui-button--default ui-button--default-size`), and its
+  content is wrapped in `.ui-button__content`. Pass a plain `<button>` or a Lumen `Button` and expect
+  these classes; don't pass a link that must keep its own styling. Custom trigger components must
+  forward their ref and DOM event and ARIA props. Any other single element, such as a `<span>`, is
+  placed inside a Lumen button.
+- Several element children, or text mixed with elements, are an error; wrap them in one element.
+  Fragments are unwrapped first.
 - `onCancel` handles the Cancel button. It no longer receives a native `cancel` event from the root.
 - Run the confirmed operation in `onConfirm`. Escape, outside presses and other dismissals don't
   call either callback.
@@ -191,9 +205,45 @@ React Popconfirm is now interactive, and its trigger contract is stricter:
 React HoverCard now accepts `PopoverTrigger` and `PopoverPanel` children with controlled or
 uncontrolled visibility. Existing static children keep working.
 
+### React SidebarProps
+
+`SidebarProps` is now a union type, so `interface AppSidebarProps extends SidebarProps` fails with
+TS2312; declare `type AppSidebarProps = SidebarProps & { … }` instead.
+
+### Theme toggle
+
+React `useThemeToggle` and the Elements `lumen-theme-toggle` now share the Astro `ThemeToggle`
+contract. In Lumen 5 they saved the visitor's choice in `localStorage` under `theme` and dispatched
+`theme-change` on `window` with the theme name as its `detail`. In Lumen 6 they:
+
+- read and save the choice under `lumen-theme`, unless you set another storage key;
+- dispatch `ui:theme-change`, which bubbles from the toggle to `window` with
+  `{ previousTheme, storageKey, theme }` as its `detail`;
+- on load, only restore a saved choice; they never write a default theme to the root.
+
+Lumen 6 toggles ignore a choice saved under `theme`. To keep visitors' saved choices, keep the old
+key:
+
+```tsx
+const { isDark, toggleTheme } = useThemeToggle({ storageKey: 'theme' })
+```
+
+```html
+<lumen-theme-toggle storage-key="theme"></lumen-theme-toggle>
+```
+
+`useThemeToggle(defaultTheme)` is now `useThemeToggle(options)`: replace `useThemeToggle('dark')`
+with `useThemeToggle({ defaultTheme: 'dark' })`. The options also take `lightTheme`, `darkTheme` and
+`storageKey` (Elements: `light-theme`, `dark-theme` and `storage-key`), and the hook returns `isDark`
+next to `theme`, `setTheme` and `toggleTheme`. Rename `theme-change` listeners to `ui:theme-change`
+and read `event.detail.theme`. If an inline script restores the theme before the page paints, read
+the same key there. The Astro `ThemeToggle` already used `lumen-theme` and `ui:theme-change`.
+
 ### Core exports
 
-These aliases are removed from `@santi020k/lumen-core`. Each replacement has the same value, except
+These aliases are removed from `@santi020k/lumen-core` and its `tokens` and `figma` subpaths, and
+the color aliases from the `@santi020k/lumen` re-exports. `lumenDarkChart` was only exported from
+`@santi020k/lumen-core/tokens`. Each replacement has the same value, except
 `exportThemeFigmaVariables`, whose replacement has a different signature (see its row).
 
 | Removed                     | Replacement                                                                                                                                                                                                                  |
@@ -202,8 +252,6 @@ These aliases are removed from `@santi020k/lumen-core`. Each replacement has the
 | `lumenDarkColors`           | `lumenCssColorTokens.dark`                                                                                                                                                                                                   |
 | `lumenChart`                | `lumenChartCssColorTokens.light`                                                                                                                                                                                             |
 | `lumenDarkChart`            | `lumenChartCssColorTokens.dark`                                                                                                                                                                                              |
-| `lumenDateLocales`          | `lumenLocales`                                                                                                                                                                                                               |
-| `LumenDateLocale`           | `LumenLocale`                                                                                                                                                                                                                |
 | `resolveLumenDateLocale`    | `resolveLumenLocale`                                                                                                                                                                                                         |
 | `exportThemeFigmaVariables` | `exportLumenThemePackFigma(pack)` from `@santi020k/lumen-core`, which takes a `LumenThemePack` and returns light and dark modes; for single-mode theme builder output use `exportThemeBuilderValue(tokens, scheme, 'figma')` |
 
@@ -296,8 +344,10 @@ let `removed-icon-name` report it.
 
 The native catalogs drop the same 48 names plus the brand `x` alias. Swift `LumenIconName` cases,
 Compose `LumenIconName` values, React Native icon names, and React Native static graphics
-(`Lumen<Name>IconGraphic`, using the Compose name) all move to the current name. Review exhaustive
-Swift `switch` statements over `LumenIconName`.
+(`Lumen<Name>IconGraphic`, using the Compose name) all move to the current name. The 49 matching
+`@santi020k/lumen-react-native/icons/<name>` subpath modules are removed too; import the current
+kebab-case name, such as `icons/trash` instead of `icons/trash-2` and `icons/brand-x-twitter`
+instead of `icons/brand-x`. Review exhaustive Swift `switch` statements over `LumenIconName`.
 
 <details>
 <summary>Native icon name renames</summary>
@@ -408,10 +458,11 @@ does not change host timeline, privacy, or background-update policy.
 
 ### Retired Field, Clay and KinJar themes and the Studio preset
 
-Lumen 6 removes the Field, Clay and KinJar named themes and the color-only Lumen 5 Studio preset.
-Generate a palette with `createLumenPalette` from `@santi020k/lumen-core` instead, load the CSS from
-`exportLumenPaletteCss` after the Lumen stylesheet, and apply it with `data-lumen-palette` on top of
-a style preset. `lumenPaletteStarters` provides `field`, `clay`, `kinjar` and `studio` starting points
+Lumen 6 removes the Field named theme and the color-only Lumen 5 Studio preset. Clay and KinJar
+appeared only in unreleased v6 previews, so their entries below matter only for code written
+against a preview. Generate a palette with `createLumenPalette` from `@santi020k/lumen-core`
+instead, load the CSS from `exportLumenPaletteCss` after the Lumen stylesheet, and apply it with
+`data-lumen-palette` on top of a style preset. `lumenPaletteStarters` provides `field`, `clay`, `kinjar` and `studio` starting points
 based on the retired themes. They preserve the hues and character, but do not reproduce identical
 token values. See [custom palettes](appearance-presets.md#custom-palettes).
 
@@ -434,15 +485,15 @@ targets and 16px field text. Switch to it and review screens that used the Lumen
 changes shape, density and type as well as color. For a look closer to Lumen 5, apply the `studio`
 starter palette with ThemeBuilder's `elevation: 'flat'` and `radiusScale: 0.6` instead.
 
-| Removed                                                                                                                                                                | Replacement                                                                                                                                                               |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `styles/themes/field.css`, `styles/themes/clay.css`, and the `field` and `clay` values of `data-lumen-preset`                                                          | Keep the default style and apply the corresponding `lumenPaletteStarters` palette                                                                                         |
-| `styles/themes/kinjar.css` and `data-lumen-preset="kinjar"`                                                                                                            | Apply the `kinjar` starter palette over `data-lumen-preset="luminous"`                                                                                                    |
-| `styles/themes/studio.css` and `data-lumen-preset="studio"` from the Lumen 5 color-only preset                                                                         | Now apply the Studio product theme. Review its density, Inter and 4/6/8px radii, or use the `studio` starter palette with flat elevation and a 0.6 radius scale           |
-| `createThemePreset('studio')` and ThemeBuilder's Studio option                                                                                                         | Use the Studio product theme, or the `studio` starter palette with ThemeBuilder's `elevation: 'flat'` and `radiusScale: 0.6`                                              |
-| React Native `themes/field`, `themes/clay`, `themes/kinjar`; SwiftUI `LumenNamedTheme.field`, `.clay`, `.kinjar`; Compose `LumenNamedThemes.Field`, `.Clay`, `.Kinjar` | Wrap the corresponding palette with `lumenPaletteToThemePack` and pass it to `exportLumenThemePackNative`                                                                 |
-| React Native `preset="studio"`, SwiftUI `LumenThemePreset.studio` and Compose `LumenThemePreset.Studio`                                                                | Use the Studio named theme (`studioTheme` from `themes/studio`, `LumenNamedTheme.studio`, `LumenNamedThemes.Studio`), or export the `studio` starter palette the same way |
-| `lumen create --theme studio` and `--theme field`                                                                                                                      | Use `default`, `glass`, `paper`, `santi020k` or `custom`. To use Studio, set `data-lumen-preset="studio"` in the created project                                          |
+| Removed                                                                                                                                                                | Replacement                                                                                                                                                                                                             |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `styles/themes/field.css`, `styles/themes/clay.css`, and the `field` and `clay` values of `data-lumen-preset`                                                          | Keep the default style and apply the corresponding `lumenPaletteStarters` palette                                                                                                                                       |
+| `styles/themes/kinjar.css` and `data-lumen-preset="kinjar"`                                                                                                            | Apply the `kinjar` starter palette over `data-lumen-preset="luminous"`                                                                                                                                                  |
+| `styles/themes/studio.css` and `data-lumen-preset="studio"` from the Lumen 5 color-only preset                                                                         | Now apply the Studio product theme. Review its density, Inter and 4/6/8px radii, or use the `studio` starter palette with flat elevation and a 0.6 radius scale                                                         |
+| `createThemePreset('studio')` and ThemeBuilder's Studio option                                                                                                         | Use the Studio product theme, or the `studio` starter palette with ThemeBuilder's `elevation: 'flat'` and `radiusScale: 0.6`                                                                                            |
+| React Native `themes/field`, `themes/clay`, `themes/kinjar`; SwiftUI `LumenNamedTheme.field`, `.clay`, `.kinjar`; Compose `LumenNamedThemes.Field`, `.Clay`, `.Kinjar` | Wrap the corresponding palette with `lumenPaletteToThemePack` and pass it to `exportLumenThemePackNative`                                                                                                               |
+| React Native `preset="studio"`, SwiftUI `LumenThemePreset.studio` and Compose `LumenThemePreset.Studio`                                                                | Use the Studio named theme (`studioTheme` from `themes/studio`, `LumenNamedTheme.studio`, `LumenNamedThemes.Studio`), or export the `studio` starter palette the same way                                               |
+| SwiftUI `LumenPresetColors.studioLight` and `.studioDark`; Compose `LumenPresetColors.StudioLight` and `StudioDark`                                                    | Apply the Studio named theme (`.lumenThemeScope(.studio)`, `LumenNamedThemes.Studio`), or export the `studio` starter palette with `exportLumenThemePackNative`, which writes light and dark `LumenColorPalette` values |
 
 Palettes change semantic colors, leaving typography, shape, elevation and chart tokens to the chosen
 style. Review those properties when replacing a retired theme. Santi020k Mono remains available as
@@ -456,9 +507,24 @@ style. Review those properties when replacing a retired theme. Santi020k Mono re
 | `lumen migrate v2`, `lumen migrate v3`, `migrateLumenV2*` and `LumenV2*` exports                                                                  | Run `npx @santi020k/lumen@5 migrate v2`, then `v3`, before upgrading Lumen 1.x or 2.x projects         |
 | Doctor ids `deprecated-surface-glass`, `deprecated-datatable-event`, `removed-surface-glass`, `removed-datatable-event` and `removed-root-export` | None. These Lumen 1.x and 2.x checks are gone; remove them from doctor configuration and CI allowlists |
 | MCP `lumen_get_migration` with `targetVersion: "4.0.0"`                                                                                           | Request `"5.0.0"` or `"6.0.0"`. The default is `"6.0.0"`                                               |
+| The flat `components` list from MCP `lumen_list_components` and the flat list from `lumen_list_native_components`                                 | Read `categories[].names`, or pass `detail: "descriptions"` and read `categories[].components`         |
+| `migration.deprecatedExports` in the release manifest                                                                                             | None; it was always empty. Read `migration.removedExports`                                             |
 
 The Lumen 6 CLI doesn't read `.lumen/migrations-v4.json`. Keep the file while you still run the
 Lumen 5 CLI's v4 migration for that project.
+
+### MCP server
+
+`@santi020k/lumen-mcp` 6.0.0 changes what agents and scripts get by default:
+
+- `lumen_list_components` and `lumen_list_native_components` return names grouped by category in
+  `categories[].names`. A query or `detail: "descriptions"` returns `categories[].components` with
+  one-line descriptions. Collections and recipe membership moved to `lumen_get_component`.
+- The stdio server registers only the tools the project in its working directory uses, detected
+  from its manifests, and defaults `framework` or `platform` to that project. `lumen_get_migration`
+  stays while an installed Lumen package is older than 6. Pass `--target all` or set
+  `LUMEN_MCP_TARGET=all` to keep every tool, or name targets such as `--target react,swiftui`.
+  Hosted servers read the same choice from `?target=`.
 
 ## 4. Review the new default appearance
 
@@ -468,19 +534,20 @@ import is needed. The default foundation now uses:
 - cool near-white surfaces in light mode and graphite surfaces in dark mode;
 - flat ink fills for primary actions, with violet for links, focus, selection and chart emphasis;
 - Inter, self-hosted from the shared font catalog on the web and bundled for native adapters;
-- 6px, 10px and 12px corner sizes, flatter default cards and opaque tonal grouping for muted cards.
-- Badges and TagGroup tags use 6px rounded rectangles instead of pills; named themes retain their
-  own radius scales. Review custom corner overrides and layouts that matched the earlier shapes.
+- the same 6px, 10px and 12px corner scale as Lumen 5, with flatter default cards and opaque tonal
+  grouping for muted cards.
+- TagGroup tags use 6px rounded rectangles instead of pills; Badge keeps its pill shape, and named
+  themes retain their own radius scales. Review layouts that matched the earlier tag shape.
 
 Token names do not change, and custom theme overrides remain authoritative. Named themes such as
 Classic, Paper, Luminous, Voltage, Signal, Studio, santi020k and Santi020k Mono keep their own palettes.
-Field, Clay and KinJar are removed, and Studio is now a denser product theme; see
+Field is removed, and Studio is now a denser product theme; see
 [retired themes](#retired-field-clay-and-kinjar-themes-and-the-studio-preset).
 
 Review these areas before accepting new visual baselines:
 
 1. Product colors placed beside Lumen surfaces, such as logos, illustrations and charts.
-2. Custom `--brand`, `--ui-font` or radius overrides that assumed the Lumen 5 values.
+2. Custom `--brand` or `--ui-font` overrides that assumed the Lumen 5 values.
 3. Success and danger buttons inside nested custom themes; check the actual foreground/background
    contrast in both schemes.
 4. Default web fields now match buttons at 40px, growing to 44px on coarse pointers and viewports
@@ -506,9 +573,11 @@ Review these areas before accepting new visual baselines:
 
 ### Chart tones and stat values
 
-The default categorical series now run indigo, green, gold, teal, rose, purple, orange and slate.
-The default light/dark and santi020k mono charts use the new order; Classic retains its Lumen 5
-palette. If a color conveys a fixed meaning in your product, review hardcoded series indices:
+The default categorical series now run indigo, green, gold, teal, rose, purple, orange and slate,
+where Lumen 5 ran deep teal, green, purple, orange, rose, teal, gold and slate. The first series
+changes from deep teal to indigo, so single-series charts change color too. The default light/dark
+and santi020k mono charts use the new order; Classic retains its Lumen 5 palette. If a color conveys
+a fixed meaning in your product, review hardcoded series indices:
 
 | Previous tone       | v6 tone for the same color |
 | ------------------- | -------------------------- |
@@ -652,10 +721,17 @@ None of these is required for the upgrade. Browse the
 - Submit and reset forms containing React Select, including an unselected required control.
 - Exercise React DataTable selection, callbacks and sorting, and update tests that read row
   `aria-selected`. Confirm chart series and stat tones still communicate the intended meaning.
+- Choose a theme with each React or Elements theme toggle, reload, and confirm the choice returns,
+  including one saved before the upgrade. Check that `ui:theme-change` listeners still run.
 - Remove `lumen migrate v2`, `v3` and `v4` calls and MCP migration target `4.0.0` from scripts, CI
   and agent prompts.
+- Update agent prompts and scripts that read the flat MCP component lists or
+  `migration.deprecatedExports`, and confirm the MCP tools they call are registered for your project,
+  or pass `--target all`.
 
 ## Roll back
 
 Pin the previously working Lumen 5 versions and revert the source replacements in one change.
-Lumen 6 does not migrate application data, so rolling back affects only code and appearance.
+Lumen 6 does not migrate application data, so rolling back affects code and appearance, plus one
+stored value: unless you kept the `theme` storage key, theme choices made on Lumen 6 are saved under
+`lumen-theme`, which Lumen 5 React and Elements toggles don't read.

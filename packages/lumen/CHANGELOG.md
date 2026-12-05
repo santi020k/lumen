@@ -65,6 +65,36 @@
 
   See `docs/migrating-v5-to-v6.md#legacy-web-hooks`.
 
+- The Astro `ThemeToggle`, React `useThemeToggle` and Elements `lumen-theme-toggle` now share one theme
+  contract, so a page can mix them and a visitor's choice carries over between them.
+
+  - The choice is saved under `lumen-theme`, or under the `storageKey` (Elements: `storage-key`) you set.
+  - Picking a theme dispatches `ui:theme-change`, which bubbles from the toggle to `window` with
+    `{ previousTheme, storageKey, theme }`.
+  - Toggles switch between `lightTheme` and `darkTheme` (Elements: `light-theme`, `dark-theme`). `dark`
+    and any theme ending in `-dark` count as dark, as in Lumen's CSS, so `paper-dark` switches to the
+    light theme.
+  - On load a toggle only puts a saved choice back on the page; it never writes a default. Every toggle
+    follows changes to the root's `data-theme` or `dark` class, whoever makes them.
+
+  Core exports the shared pieces: `lumenThemeStorageKey`, `lumenThemeChangeEventName`,
+  `resolveLumenThemeToggleOptions`, `isLumenDarkTheme`, `readLumenRootTheme`, `resolveLumenNextTheme`,
+  `readLumenStoredTheme`, `applyLumenRootTheme`, `restoreLumenStoredTheme`, `commitLumenTheme` and
+  `observeLumenRootTheme`.
+
+  **Breaking for React and Elements.**
+
+  - `useThemeToggle` takes an options object, `{ lightTheme, darkTheme, storageKey, defaultTheme }`,
+    instead of a `defaultTheme` string. It also returns `isDark` for `aria-pressed`.
+  - React and Elements no longer save under `theme` or dispatch `theme-change` on `window`. Listen for
+    `ui:theme-change` instead. To keep choices visitors saved with an earlier version, set the storage
+    key to `theme`.
+  - `lumen-theme-toggle` now paints its transition from the page background instead of fixed santi020k
+    colors.
+
+- `release-manifest.json` drops `migration.deprecatedExports`, which was always empty. Its
+  `schemaVersion` stays 1; read removed APIs from `registry/lumen-6-contract.json` instead.
+
 ### Minor Changes
 
 - Add `lumen context [path]`, which prints a project's Lumen setup: packages, root appearance
@@ -258,10 +288,11 @@
 
 - Reorder the default categorical chart series so neighboring series stay distinct.
 
-  - The series now run indigo, green, gold, teal, rose, purple, orange, slate (previously indigo, green,
-    purple, orange, rose, teal, gold, slate). Charts with two to four series no longer put two cool
-    violets next to each other, and the first three colors stay apart under common color vision
-    deficiencies.
+  - The series now run indigo, green, gold, teal, rose, purple, orange, slate (Lumen 5.4 ran deep teal,
+    green, purple, orange, rose, teal, gold, slate). `series-1` changes from deep teal `#0E6077` to
+    indigo `#4A2CDD` in light mode, so single-series charts change color too. Charts with two to four
+    series no longer put two cool violets next to each other, and the first three colors stay apart
+    under common color vision deficiencies.
   - Light, dark and santi020k mono themes use the new order. Lumen Classic keeps its Lumen 5 palette.
   - WaterfallChart decreases default to `series-5` (rose) instead of `series-3`, so they keep a warm
     decrease color against green increases. A `tone` set on a step still wins.
@@ -962,6 +993,15 @@
 
 ### Patch Changes
 
+- Code headers and copy buttons read `--ui-code-header-bg` and `--ui-code-copy-bg` again, so the
+  documented overrides apply. Both default to `transparent`, which keeps the Lumen 6 look.
+
+- Harden `lumen add` against untrusted registries. Registry file paths can no longer enter a `.git` or
+  `node_modules` directory, including case, trailing-dot, 8.3 short-name and HFS+ variants, so
+  `--force` can't rewrite Git config or hooks. Declared `setup` dependencies must be npm package names
+  with an optional version or range: shell syntax or whitespace fails the add before anything is
+  written, and import specifiers that name no package stay out of the printed install command.
+
 - Keep the `Sidebar` current-page badge readable in every theme. It put `on-brand` text on a `brand`
   fill, but `on-brand` is made for `brand-solid`, so the count fell below 4.5:1 in Classic dark
   (1.59:1) and in generated dark themes (3.38:1 at the default hue). The badge text now uses
@@ -1477,33 +1517,6 @@
     - Terminal's copy action is compact.
     - Note is a hairline panel with a clipped accent bar.
     - HeadingAnchor headings keep a type scale under CSS resets.
-
-- The Astro `ThemeToggle`, React `useThemeToggle` and Elements `lumen-theme-toggle` now share one theme
-  contract, so a page can mix them and a visitor's choice carries over between them.
-
-  - The choice is saved under `lumen-theme`, or under the `storageKey` (Elements: `storage-key`) you set.
-  - Picking a theme dispatches `ui:theme-change`, which bubbles from the toggle to `window` with
-    `{ previousTheme, storageKey, theme }`.
-  - Toggles switch between `lightTheme` and `darkTheme` (Elements: `light-theme`, `dark-theme`). `dark`
-    and any theme ending in `-dark` count as dark, as in Lumen's CSS, so `paper-dark` switches to the
-    light theme.
-  - On load a toggle only puts a saved choice back on the page; it never writes a default. Every toggle
-    follows changes to the root's `data-theme` or `dark` class, whoever makes them.
-
-  Core exports the shared pieces: `lumenThemeStorageKey`, `lumenThemeChangeEventName`,
-  `resolveLumenThemeToggleOptions`, `isLumenDarkTheme`, `readLumenRootTheme`, `resolveLumenNextTheme`,
-  `readLumenStoredTheme`, `applyLumenRootTheme`, `restoreLumenStoredTheme`, `commitLumenTheme` and
-  `observeLumenRootTheme`.
-
-  **Breaking for React and Elements.**
-
-  - `useThemeToggle` takes an options object, `{ lightTheme, darkTheme, storageKey, defaultTheme }`,
-    instead of a `defaultTheme` string. It also returns `isDark` for `aria-pressed`.
-  - React and Elements no longer save under `theme` or dispatch `theme-change` on `window`. Listen for
-    `ui:theme-change` instead. To keep choices visitors saved with an earlier version, set the storage
-    key to `theme`.
-  - `lumen-theme-toggle` now paints its transition from the page background instead of fixed santi020k
-    colors.
 
 - Polish toast dismissal, option highlights, chart chrome, and shell highlighting.
 
