@@ -428,7 +428,8 @@ jobs:
     needs: [classify, preflight]
     if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Release pull requests build, type-check, test and lint the whole workspace, often from a cold cache.
+    timeout-minutes: ${{ needs.classify.outputs.release-pr == 'true' && 45 || 20 }}
     strategy:
       matrix:
         node-version: '${{ fromJSON(needs.classify.outputs.compatibility != ''true'' && ''["22.x"]'' || ''["22.x","24.x"]'') }}'

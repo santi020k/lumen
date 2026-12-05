@@ -373,9 +373,16 @@ test('release pull requests run source checks and social-image regressions', asy
     `pnpm exec turbo run "\${tasks[@]}" "\${scope[@]}"`
   ])
 
-  const nodeMatrix = buildJob.split('    env:')[0]
+  // Only the matrix decides Node coverage; the job timeout may still scale with release pull requests.
+  const nodeMatrix = buildJob.split('    strategy:\n')[1]?.split('    env:')[0]
 
+  assert.ok(nodeMatrix, 'CI must keep the build job Node matrix')
   assert.ok(!nodeMatrix.includes('release-pr'), 'release source checks must retain Node compatibility coverage')
+  assert.match(
+    buildJob.split('    strategy:\n')[0],
+    /timeout-minutes: \$\{\{ needs\.classify\.outputs\.release-pr == 'true' && 45 \|\| 20 \}\}/u,
+    'release pull requests need time for the full build, type-check, test and lint run'
+  )
 
   for (const job of ['browser-contracts', 'react-native-captures', 'mcp-node-20']) {
     const definition = ciWorkflow.split(`  ${job}:\n`)[1]?.split('    steps:')[0]
