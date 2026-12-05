@@ -810,6 +810,147 @@ test('standalone foundation ships the default font with resolvable package URLs'
   }
 })
 
+/** Read the zero-specificity base rule that gives component roots the theme font. */
+const themeFontRoots = css => {
+  const base = readCssNodes(css)
+    .filter(node => node.header === '@layer lumen.base' && node.body !== null)
+    .flatMap(node => readCssNodes(node.body))
+
+  const rule = base.find(node => node.body !== null && /font-family: var\(--ui-font\);/u.test(node.body))
+
+  assert.ok(rule, 'the base layer gives component roots the theme font')
+
+  // :where() keeps the rule at zero specificity, so mono parts, presets and consumer classes still win.
+  assert.match(rule.header, /^:where\(/u)
+
+  return splitCssSelectors(rule.header.slice(rule.header.indexOf('(') + 1, rule.header.lastIndexOf(')')))
+}
+
+const componentClassName = name =>
+  `ui-${name
+    .replaceAll(/([a-z\d])([A-Z])/gu, '$1-$2')
+    .replaceAll(/([A-Z])([A-Z][a-z])/gu, '$1-$2')
+    .toLowerCase()}`
+
+// Components whose root element is styled by a class other than `ui-<kebab-name>`.
+const themeFontRootClasses = {
+  AmountField: 'ui-input',
+  BulletChart: 'ui-chart',
+  CheckboxCard: 'ui-selection-card',
+  ContextMenu: 'ui-menu',
+  DatePicker: 'ui-date-picker-field',
+  DropdownMenu: 'ui-menu',
+  DumbbellChart: 'ui-chart',
+  KanbanBoard: 'ui-kanban',
+  LollipopChart: 'ui-chart',
+  NativeSelect: 'ui-select',
+  PasswordField: 'ui-field',
+  RadioCard: 'ui-selection-card',
+  Table: 'ui-table-wrap',
+  ToastViewport: 'ui-tvp'
+}
+
+// Parts render inside their parent's root and inherit its font, so a heading inside a card keeps the card's font.
+const themeFontParts = {
+  CardContent: 'Card',
+  CardDescription: 'Card',
+  CardFooter: 'Card',
+  CardHeader: 'Card',
+  CardTitle: 'Card',
+  ChartDatumActions: 'Chart',
+  DescriptionDetail: 'Descriptions',
+  DescriptionItem: 'Descriptions',
+  DescriptionTerm: 'Descriptions',
+  DialogBody: 'Dialog',
+  DialogClose: 'Dialog',
+  DialogFooter: 'Dialog',
+  DialogForm: 'Dialog',
+  DialogHeader: 'Dialog',
+  DialogTitle: 'Dialog',
+  DropdownMenuContent: 'DropdownMenu',
+  DropdownMenuItem: 'DropdownMenu',
+  DropdownMenuSeparator: 'DropdownMenu',
+  DropdownMenuTrigger: 'DropdownMenu',
+  FeatureGridItem: 'FeatureGrid',
+  KanbanColumn: 'KanbanBoard',
+  PopoverPanel: 'Popover',
+  PopoverTrigger: 'Popover',
+  StatDescription: 'Stat',
+  StatIcon: 'Stat',
+  StatLabel: 'Stat',
+  StatTrend: 'Stat',
+  StatValue: 'Stat',
+  StepsItem: 'Steps',
+  TabsList: 'Tabs',
+  TabsPanel: 'Tabs',
+  TabsTrigger: 'Tabs',
+  TimelineItem: 'Timeline',
+  TooltipContent: 'Tooltip'
+}
+
+// Pass-through wrappers arrange, animate or hide content the consumer supplies and draw no text of their own.
+// SplitText animates the text of the heading or paragraph it sits in. They inherit, so that content keeps the
+// consumer's font; Lumen components inside them still set the theme font themselves.
+const themeFontWrappers = new Set([
+  'Affix',
+  'ChartMotion',
+  'Container',
+  'Direction',
+  'Form',
+  'Grid',
+  'MotionGroup',
+  'Parallax',
+  'SplitText',
+  'Stack',
+  'ViewProgress',
+  'VisuallyHidden',
+  'Watermark'
+])
+
+test('every component root sets the theme font instead of falling back to the page font', async () => {
+  const canonical = await read('packages/lumen/styles.css')
+  const roots = themeFontRoots(canonical)
+  const components = (await readdir(new URL('../packages/astro/components/', import.meta.url)))
+    .filter(name => name.endsWith('.astro'))
+    .map(name => name.slice(0, -'.astro'.length))
+
+  // Text-level parts and BEM elements inherit from their root instead of resetting the font.
+  for (const selector of roots) assert.match(selector, /^\.ui-[a-z\d]+(?:-[a-z\d]+)*$/u, selector)
+
+  for (const name of [...Object.keys(themeFontParts), ...themeFontWrappers])
+    assert.ok(components.includes(name), `${name} is no longer a public component`)
+
+  const owners = components
+    .filter(name => !themeFontWrappers.has(name))
+    .map(name => {
+      const owner = themeFontParts[name] ?? name
+
+      return { name, className: themeFontRootClasses[owner] ?? componentClassName(owner) }
+    })
+
+  const unstyled = owners
+    .filter(({ className }) => !new RegExp(`\\.${className}(?![\\w-])`, 'u').test(canonical))
+    .map(({ name, className }) => `${name} (.${className})`)
+
+  assert.deepEqual(unstyled, [], 'map these components to the styled class on their root element')
+
+  const missing = owners
+    .filter(({ className }) => !roots.includes(`.${className}`))
+    .map(({ name, className }) => `${name} (.${className})`)
+
+  assert.deepEqual(missing, [], 'add these roots to the theme-font rule in packages/lumen/styles.css')
+})
+
+test('generated stylesheets carry the same theme-font roots as the canonical CSS', async () => {
+  const expected = themeFontRoots(await read('packages/lumen/styles.css'))
+
+  // Stat is the benchmark case: its tiles fell back to the browser font in apps without a body font.
+  assert.ok(expected.includes('.ui-stat'))
+
+  for (const path of ['packages/core/styles/foundation.css', 'packages/core/styles/lumen.css'])
+    assert.deepEqual(themeFontRoots(await read(path)), expected, path)
+})
+
 test('compound dialogs reset child spacing without a page-wide :has() subject', async () => {
   for (const path of ['packages/lumen/styles.css', 'packages/core/styles/parts/dialog.css']) {
     const css = await read(path)

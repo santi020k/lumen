@@ -126,6 +126,9 @@ shares the Lumen major version; no earlier version was published to crates.io.
 
 ### Fixed
 
+- Give every component root in `assets/lumen.css` the theme font. 78 roots, including `Stat`,
+  `DataTable` and the charts, set no font, so without a `body` font they rendered in the browser's
+  default font. Parts still inherit, code keeps its mono font, and layout wrappers still inherit.
 - Size `Anchor` index numbers and descriptions at 0.75rem and round the `WorldMap` hover label
   with the theme's `--ui-radius`. Both rules read `--ui-text-xs` and `--ui-radius-md`, which Lumen
   never defined, so the meta text took the link size and the label had square corners.
