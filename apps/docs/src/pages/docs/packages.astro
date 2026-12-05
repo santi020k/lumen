@@ -1,5 +1,5 @@
 ---
-import { Badge, Card, Icon, InstallCommand, Link } from '@santi020k/lumen-astro'
+import { Badge, Card, Icon, InstallCommand, Link, VisuallyHidden } from '@santi020k/lumen-astro'
 
 import DocsGuideContent from '../../components/DocsGuideContent.astro'
 import DocsPageHero from '../../components/DocsPageHero.astro'
@@ -45,9 +45,9 @@ import DocsLayout from '../../layouts/DocsLayout.astro'
               <div class="docs-package-card__actions">
                 <InstallCommand command={`pnpm add ${pkg.packageName}`} copyLabel={`Copy the ${pkg.name} install command`} prompt="" />
                 <div class="docs-package-card__links">
-                  <Link href={pkg.href}>Setup guide <Icon decorative name="arrow-right" size="sm" /></Link>
+                  <Link href={pkg.href}>Setup guide<VisuallyHidden>{` for ${pkg.name}`}</VisuallyHidden> <Icon decorative name="arrow-right" size="sm" /></Link>
                   <Link href={`https://www.npmjs.com/package/${pkg.packageName}`} rel="noopener noreferrer" target="_blank">
-                    npm <Icon decorative name="arrow-up-right" size="sm" />
+                    <VisuallyHidden>{`${pkg.name} on `}</VisuallyHidden>npm<VisuallyHidden>{' (opens in a new tab)'}</VisuallyHidden> <Icon decorative name="arrow-up-right" size="sm" />
                   </Link>
                 </div>
               </div>
@@ -70,7 +70,7 @@ import DocsLayout from '../../layouts/DocsLayout.astro'
             <p>{pkg.description}</p>
             <p class="docs-package-card__meta"><code>{pkg.packageName}</code> · {pkg.manager}</p>
             <div class="docs-package-card__links">
-              <Link href={pkg.href}>Installation guide <Icon decorative name="arrow-right" size="sm" /></Link>
+              <Link href={pkg.href}>Installation guide<VisuallyHidden>{` for ${pkg.name}`}</VisuallyHidden> <Icon decorative name="arrow-right" size="sm" /></Link>
             </div>
           </Card>
         ))}

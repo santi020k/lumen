@@ -692,10 +692,6 @@ code:where(:not(.ui-code):not(.ui-code code)) {
   padding: 0.08rem 0.28rem;
 }
 
-.ui-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-}
-
 /* Docs code samples only: live previews and Lumen-owned pre elements (Terminal) keep their
    component styling, which this unlayered rule would otherwise override. */
 pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) {

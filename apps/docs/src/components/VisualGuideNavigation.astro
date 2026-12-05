@@ -62,7 +62,8 @@ const topics = [
     outline-offset: 2px;
   }
 
-  @media (pointer: coarse) {
+  /* Match Lumen's control height: 40px with a fine pointer, 44px on touch and narrow screens. */
+  @media (any-pointer: coarse), (max-width: 40rem) {
     .visual-guide-nav-wrap :global(.visual-guide-nav a) {
       min-height: 2.75rem;
     }

@@ -57,6 +57,6 @@ import { DeviceFrame } from '@santi020k/lumen-astro'
     src="/internal/device-frame-demo"
     title="Lumen component workspace"
     loading="lazy"
-    sandbox=""
+    sandbox="allow-same-origin"
   ></iframe>
 </DeviceFrame>`

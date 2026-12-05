@@ -4,7 +4,7 @@ import { Badge, Button, Card, Empty, Icon, KanbanBoard, KanbanColumn, Stack } fr
 
 <KanbanBoard aria-label="Content workflow" style="--ui-kanban-column-min-height: 12rem">
   <KanbanColumn value="review">
-    <h3>Review <Badge variant="secondary">1</Badge></h3>
+    <h3><span data-ui-kanban-column-label>Review</span> <Badge variant="secondary">1</Badge></h3>
     <Card data-ui-kanban-item="accessibility-audit">
       <Stack align="center" direction="horizontal" gap="sm" justify="between">
         <strong>Accessibility audit</strong>
@@ -20,7 +20,7 @@ import { Badge, Button, Card, Empty, Icon, KanbanBoard, KanbanColumn, Stack } fr
     </Card>
   </KanbanColumn>
   <KanbanColumn value="done">
-    <h3>Done <Badge variant="secondary">0</Badge></h3>
+    <h3><span data-ui-kanban-column-label>Done</span> <Badge variant="secondary">0</Badge></h3>
     <Empty variant="compact"><p>No completed work.</p></Empty>
   </KanbanColumn>
 </KanbanBoard>
