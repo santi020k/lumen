@@ -107,6 +107,7 @@ public struct LumenDescriptions: View {
 
     public var body: some View {
         let count = lumenDescriptionColumnCount(columns, itemCount: items.count)
+        let line = theme.cardBorder(increasedContrast: contrast == .increased)
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 0), spacing: 1), count: count), spacing: 1) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 VStack(alignment: .leading, spacing: LumenSpacing.xs) {
@@ -119,9 +120,13 @@ public struct LumenDescriptions: View {
                 .accessibilityElement(children: .combine)
             }
         }
-        .padding(1).background(theme.cardBorder(increasedContrast: contrast == .increased))
-        // Descriptions use the web component's 8-point frame rather than the card radius.
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+        // The 1-point gaps draw the dividers in the frame's softened line, as the web grid gap does.
+        .background(line)
+        // Descriptions use the web component's 8-point frame rather than the card radius. Cells clip to
+        // the 7-point inner radius, as overflow: hidden does, so the frame stays whole at the corners.
+        .clipShape(RoundedRectangle(cornerRadius: 7))
+        .padding(1)
+        .background(RoundedRectangle(cornerRadius: 8).fill(line))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: label))
     }
@@ -173,8 +178,9 @@ public struct LumenStatusDot: View {
         if pulse && !reduceMotion {
             TimelineView(.animation) { context in
                 let pulse = lumenStatusDotPulse(context.date.timeIntervalSinceReferenceDate)
+                // A filled halo, as the web ::after, React Native and Compose pulses draw.
                 Circle().fill(.foreground).frame(width: 8, height: 8)
-                    .background(Circle().stroke(.foreground, lineWidth: 1)
+                    .background(Circle().fill(.foreground)
                         .scaleEffect(pulse.scale).opacity(pulse.opacity))
             }
         } else {

@@ -28,6 +28,17 @@ func lumenAccordionEffectiveSelection(_ expanded: Set<String>, items: [LumenAcco
     return [first.id]
 }
 
+/// The flush variant's open-section bar. Like the web bar (`inset-inline-start: -0.875rem`), it hangs
+/// in the leading gutter outside the header, so the title keeps its position. Hosts need this much
+/// leading space, as a padded card or list row provides.
+enum LumenAccordionFlushMarker {
+    static let width: CGFloat = 3
+    static let height: CGFloat = 20
+    static let gutter: CGFloat = 14
+
+    static func isVisible(variant: LumenAccordionVariant, open: Bool) -> Bool { variant == .flush && open }
+}
+
 public struct LumenAccordion<Content: View>: View {
     @State private var internalExpanded: Set<String>
     @Environment(\.lumenTheme) private var theme
@@ -91,7 +102,13 @@ public struct LumenAccordion<Content: View>: View {
                 .frame(minHeight: variant == .default ? 56 : 64)
                 .contentShape(Rectangle())
                 .overlay(alignment: .leading) {
-                    if variant == .flush && open { Capsule().fill(theme.colors.brand).frame(width: 3, height: 20) }
+                    if LumenAccordionFlushMarker.isVisible(variant: variant, open: open) {
+                        // Negative leading padding moves the bar into the gutter and mirrors under RTL.
+                        Capsule().fill(theme.colors.brand)
+                            .frame(width: LumenAccordionFlushMarker.width, height: LumenAccordionFlushMarker.height)
+                            .padding(.leading, -LumenAccordionFlushMarker.gutter)
+                            .allowsHitTesting(false).accessibilityHidden(true)
+                    }
                 }
             }
             .buttonStyle(LumenAccordionHeaderStyle(hairline: variant == .hairline)).disabled(item.isDisabled)
@@ -100,7 +117,9 @@ public struct LumenAccordion<Content: View>: View {
             .accessibilityHint(Text(verbatim: item.description ?? ""))
             .accessibilityValue(Text(open ? "Expanded" : "Collapsed"))
             if open {
+                // Default-tone LumenText reads the content color, so both match the web panel's ink-soft.
                 content(item).font(theme.font(.callout, weight: .regular)).foregroundStyle(theme.colors.inkSoft)
+                    .environment(\.lumenControlContentColor, theme.colors.inkSoft)
                     .padding(.horizontal, variant == .default ? LumenSpacing.lg : LumenSpacing.xs)
                     .padding(.bottom, LumenSpacing.lg)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -168,8 +187,10 @@ private struct LumenPopoverPanel<Content: View>: View {
 
     var body: some View {
         ScrollView {
+            // Default-tone LumenText reads the content color, so both match the web panel's ink-soft.
             VStack(alignment: .leading, spacing: LumenSpacing.md, content: content)
                 .font(theme.font(.callout, weight: .regular)).foregroundStyle(theme.colors.inkSoft)
+                .environment(\.lumenControlContentColor, theme.colors.inkSoft)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(LumenSpacing.lg)
                 .fixedSize(horizontal: false, vertical: true)
                 .background(GeometryReader { proxy in

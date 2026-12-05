@@ -35,6 +35,17 @@ import Testing
     #expect(lumenAccordionEffectiveSelection(["unknown"], items: items, mode: .single).isEmpty)
 }
 
+@Test func flushAccordionMarksOnlyTheOpenSectionFromTheLeadingGutter() {
+    #expect(LumenAccordionFlushMarker.isVisible(variant: .flush, open: true))
+    #expect(!LumenAccordionFlushMarker.isVisible(variant: .flush, open: false))
+    #expect(!LumenAccordionFlushMarker.isVisible(variant: .default, open: true))
+    #expect(!LumenAccordionFlushMarker.isVisible(variant: .hairline, open: true))
+    // The bar ends before the header's leading edge, so it can never overlap the title.
+    #expect(LumenAccordionFlushMarker.width < LumenAccordionFlushMarker.gutter)
+    // The web bar hangs 0.875rem (14 CSS px) outside the summary.
+    #expect(LumenAccordionFlushMarker.gutter == 14)
+}
+
 @Test func tagRemovalFocusSkipsUnavailableTagsAndFallsBackToPrevious() {
     let tags: [LumenTagItem] = [
         .init(id: "first", label: "First"), .init(id: "fixed", label: "Fixed", removable: false),
