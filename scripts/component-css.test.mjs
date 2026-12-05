@@ -1400,3 +1400,15 @@ test('stacked table records keep whole words and give row actions the first line
   )
   assert.match(body(':is(.ui-table-wrap, .ui-data-table) .ui-table__cell--actions'), /text-align: end;/u)
 })
+
+test('Code reads its documented header and copy background variables', async () => {
+  const rules = styleRules(await read('packages/core/styles/parts/code.css'))
+  const body = selector => rules.find(rule => rule.selectors.includes(selector))?.body ?? ''
+
+  assert.match(body('.ui-code__header'), /background: var\(--ui-code-header-bg\);/u)
+  assert.match(body('.ui-code__copy'), /background: var\(--ui-code-copy-bg\);/u)
+
+  // The v6 defaults stay transparent, so only an explicit override changes the look.
+  assert.match(body('.ui-code'), /--ui-code-header-bg: transparent;/u)
+  assert.match(body('.ui-code'), /--ui-code-copy-bg: transparent;/u)
+})

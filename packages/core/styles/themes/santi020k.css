@@ -192,9 +192,9 @@
   .ui-code[data-code-theme="santi020k"] {
     --ui-code-bg: hsl(268 30% 97%);
     --ui-code-border: hsl(264 30% 86%);
-    --ui-code-copy-bg: hsl(268 36% 100% / 0.7);
+    --ui-code-copy-bg: transparent;
     --ui-code-fg: hsl(268 15% 18%);
-    --ui-code-header-bg: hsl(268 28% 95% / 0.78);
+    --ui-code-header-bg: transparent;
     --ui-code-inline-bg: hsl(264 66% 94%);
     --ui-code-inline-fg: hsl(264 92% 38%);
     --ui-code-muted: hsl(268 8% 42%);
@@ -215,9 +215,9 @@
   :root[data-theme="santi020k-mono-dark"] .ui-code[data-code-theme="santi020k"] {
     --ui-code-bg: hsl(260 43% 8%);
     --ui-code-border: hsl(260 15% 28%);
-    --ui-code-copy-bg: hsl(260 26% 14% / 0.72);
+    --ui-code-copy-bg: transparent;
     --ui-code-fg: hsl(260 10% 88%);
-    --ui-code-header-bg: hsl(260 30% 12% / 0.82);
+    --ui-code-header-bg: transparent;
     --ui-code-inline-bg: hsl(264 45% 18%);
     --ui-code-inline-fg: hsl(264 90% 76%);
     --ui-code-muted: hsl(260 7% 62%);
