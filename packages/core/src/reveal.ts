@@ -13,12 +13,24 @@ export const normalizeLumenRevealThreshold = (value: number | undefined): number
   value === undefined || !Number.isFinite(value) ? 0.15 : Math.min(1, Math.max(0, value))
 
 /**
- * Whether a reveal can ever reach its threshold: by the share of the element a clipped container
- * can expose, or, for a tall element, by the share of the viewport its visible part can fill.
- * `undefined` while its bounds can't be read yet (an empty box or a skipped content-visibility
- * subtree), so the check runs again once the observers report rendered geometry.
+ * How a reveal reaches its threshold: by the share of the element a clipped container can expose,
+ * by the share of the viewport a tall element's visible part can fill, or not at all.
  */
-const canReachThreshold = (root: HTMLElement, view: Window, threshold: number): boolean | undefined => {
+type RevealReach =
+  | { readonly by: 'element' }
+  | {
+      readonly by: 'viewport'
+      /** Share of the whole element in view once its visible part fills the viewport share. */
+      readonly ratio: number
+    }
+  | { readonly by: 'none' }
+
+/**
+ * How a reveal can reach its threshold, or `undefined` while its bounds can't be read yet (an empty
+ * box or a skipped content-visibility subtree), so the check runs again once the observers report
+ * rendered geometry.
+ */
+const readRevealReach = (root: HTMLElement, view: Window, threshold: number): RevealReach | undefined => {
   // Reading bounds inside a skipped content-visibility subtree forces its layout.
   if (typeof root.checkVisibility === 'function' && !root.checkVisibility({ contentVisibilityAuto: true }))
     return undefined
@@ -40,19 +52,29 @@ const canReachThreshold = (root: HTMLElement, view: Window, threshold: number): 
 
   const visibleWidth = Math.min(width, rectangle.width)
   const visibleHeight = Math.min(height, rectangle.height)
-  const ratio = (visibleWidth * visibleHeight) / (rectangle.width * rectangle.height)
+  const area = rectangle.width * rectangle.height
 
-  return ratio + Number.EPSILON >= threshold || visibleHeight + Number.EPSILON >= view.innerHeight * threshold
+  if ((visibleWidth * visibleHeight) / area + Number.EPSILON >= threshold) return { by: 'element' }
+
+  const share = view.innerHeight * threshold
+
+  if (visibleHeight + Number.EPSILON < share) return { by: 'none' }
+
+  // One pixel past the share keeps layout rounding from reporting a step just short of it.
+  return { by: 'viewport', ratio: (Math.min(share + 1, visibleHeight) * visibleWidth) / area }
 }
 
 /**
  * Ratios the observer reports at: every hundredth below the threshold, so a tall element is
- * checked again as its visible part grows, and the threshold itself.
+ * checked again as its visible part grows, the threshold itself, and, for an element too tall for
+ * a hundredth to land where its visible part fills the viewport share, that ratio too.
  */
-const revealRatios = (threshold: number): number[] => {
+const revealRatios = (threshold: number, viewportRatio: number | undefined): number[] => {
   const ratios = new Set([0, threshold])
 
   for (let hundredth = 1; hundredth < threshold * 100; hundredth += 1) ratios.add(hundredth / 100)
+
+  if (viewportRatio !== undefined) ratios.add(viewportRatio)
 
   return [...ratios].sort((left, right) => left - right)
 }
@@ -141,27 +163,70 @@ export const createLumenRevealController = (
   // Geometry is read once its bounds are known and again after each resize, not on every
   // observer step: a reveal reports up to a hundred steps, and each read walks the ancestors.
   let geometryKnown = false
+  let viewportRatio: number | undefined
+  let observedRatio: number | undefined
 
   const checkGeometry = (): boolean => {
     if (finished || !view) return finished
 
     if (geometryKnown) return false
 
-    const reachable = canReachThreshold(root, view, threshold)
+    const reach = readRevealReach(root, view, threshold)
 
-    if (reachable === undefined) return false
+    if (reach === undefined) return false
 
     geometryKnown = true
 
-    if (!reachable) showWithoutAnimation()
+    if (reach.by === 'none') showWithoutAnimation()
+    else viewportRatio = reach.by === 'viewport' ? reach.ratio : undefined
 
     return finished
+  }
+
+  // An observer's steps are fixed when it is created, so a new viewport share needs a new observer.
+  // The replacement reports the current visibility as soon as it observes, and entries the one it
+  // replaced had already queued are ignored.
+  const observe = (): void => {
+    if (finished || !view || (observers.intersection && observedRatio === viewportRatio)) return
+
+    observers.intersection?.disconnect()
+
+    observedRatio = viewportRatio
+
+    observers.intersection = new view.IntersectionObserver(
+      (entries, observer) => {
+        if (finished || observer !== observers.intersection || checkGeometry()) return
+
+        if (observedRatio !== viewportRatio) {
+          observe()
+
+          return
+        }
+
+        const entry = entries.filter(value => value.target === root).at(-1)
+
+        if (!entry) return
+
+        const visible = isRevealing(entry, threshold)
+
+        root.classList.toggle('is-revealed', visible)
+
+        if (visible && once) {
+          finished = true
+
+          stopObserving()
+        }
+      },
+      { threshold: revealRatios(threshold, viewportRatio) }
+    )
+
+    observers.intersection.observe(root)
   }
 
   const onResize = (): void => {
     geometryKnown = false
 
-    checkGeometry()
+    if (!checkGeometry()) observe()
   }
 
   const onMotionChange = (): void => {
@@ -194,26 +259,7 @@ export const createLumenRevealController = (
 
   if (checkGeometry()) return { destroy }
 
-  observers.intersection = new view.IntersectionObserver(
-    entries => {
-      if (finished || checkGeometry()) return
-
-      const entry = entries.filter(value => value.target === root).at(-1)
-
-      if (!entry) return
-
-      const visible = isRevealing(entry, threshold)
-
-      root.classList.toggle('is-revealed', visible)
-
-      if (visible && once) {
-        finished = true
-
-        stopObserving()
-      }
-    },
-    { threshold: revealRatios(threshold) }
-  )
+  observe()
 
   observers.resize = observeRevealGeometry(root, view, onResize)
 
@@ -222,8 +268,6 @@ export const createLumenRevealController = (
   view.addEventListener('resize', onResize)
 
   media?.addEventListener('change', onMotionChange)
-
-  observers.intersection.observe(root)
 
   return { destroy }
 }
