@@ -76584,7 +76584,7 @@
     }
   },
   "meta": {
-    "catalogHash": "2eff00e2f10ed06b1edf83a4c62babe14112533e530926473ed386fd64d4a3a0",
+    "catalogHash": "c8c4598d30d7601be12062663b6870abf294095e93c1b41bb9acf658f8cdb03a",
     "componentCount": 235,
     "nativeComponentCount": 152,
     "packages": [
@@ -110116,7 +110116,8 @@
         "installNotes": [
           "Zero required runtime dependencies. Enable optional `fonts` for bundled OFL variable TrueType faces and `icons` for Lucide SVG assets.",
           "Pair with `gpui-kit` / `gpui-component` for desktop widgets, or use `LumenColor::to_u32_rgb()` / `to_hsla()` directly in raw GPUI.",
-          "On GPUI Community Edition (`gpui-ce`), use the tokens, fonts, and icons directly: `gpui-component` pins `gpui-pre`, so the ThemeSet JSON does not apply."
+          "On GPUI Community Edition (`gpui-ce`), use the tokens, fonts, and icons directly: `gpui-component` pins `gpui-pre`, so the ThemeSet JSON does not apply.",
+          "For gpui-kit apps, the companion `lumen-gpui` crate (Git dependency until it publishes) adds one-line init, live theme switching, LumenThemePicker, and the AI workbench widgets."
         ],
         "installSnippets": [
           {

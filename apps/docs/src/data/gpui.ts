@@ -149,6 +149,41 @@ export const gpuiFlavors: readonly GpuiFlavorRow[] = [
   { flavor: 'gpui-ce 0.3', themeSet: 'No: gpui-component pins gpui-pre', tokens: 'Yes' }
 ]
 
+export interface LumenGpuiWidgetRow {
+  emits: string
+  kind: string
+  widget: string
+}
+
+export const lumenGpuiCargoToml = `[dependencies]
+gpui-kit = "0.12"
+lumen-gpui = { git = "https://github.com/santi020k/lumen", tag = "v${releaseManifest.release.version}" }`
+
+export const lumenGpuiInitSnippet = `use lumen_gpui::prelude::*;
+
+fn main() {
+    gpui_kit::application()
+        .with_assets(LumenAssets)
+        .run(|cx| {
+            // Sets up gpui-kit, registers Lumen's fonts, and installs Studio in the system scheme.
+            lumen_gpui::init_with(LumenGpuiOptions::new(LumenPreset::Studio), cx);
+            // Open windows with gpui_kit::open_window, then render LumenThemePicker::new("theme").
+        });
+}`
+
+export const lumenGpuiExampleCommand =
+  'CARGO_TARGET_DIR=/tmp/lumen-gpui-target cargo run --example workbench --manifest-path packages/gpui/Cargo.toml'
+
+export const lumenGpuiWidgets: readonly LumenGpuiWidgetRow[] = [
+  { emits: 'Submit, Stop, and Change events', kind: 'View (Entity)', widget: 'PromptComposer' },
+  { emits: 'Nothing; shows status, actions, and sources', kind: 'Element', widget: 'StreamMessage' },
+  { emits: 'on_toggle, driven by ReasoningDisclosure', kind: 'Element', widget: 'Reasoning' },
+  { emits: 'on_toggle for its body', kind: 'Element', widget: 'ToolActivity' },
+  { emits: 'on_response with the request id and decision', kind: 'Element', widget: 'ApprovalCard' },
+  { emits: 'on_change after a preset or scheme switch', kind: 'Element', widget: 'LumenThemePicker' },
+  { emits: 'Nothing', kind: 'Element', widget: 'Stat' }
+]
+
 export const gpuiShowcaseCommand =
   'CARGO_TARGET_DIR=/tmp/lumen-gpui-showcase-target cargo run --manifest-path packages/gpui-theme/examples/showcase/Cargo.toml'
 
