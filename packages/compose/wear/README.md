@@ -155,7 +155,9 @@ Integer adjustment is safe across the full `Int` range. Accessibility exposes th
 value and a normalized progress position. Each forward/back request changes one configured step,
 including when the platform chooses its own progress delta; named increment/decrement actions
 also preserve exact integer steps. The normalized range avoids losing available adjustments when
-large integer endpoints round to the same platform floating-point value.
+large integer endpoints round to the same platform floating-point value. Both adjustment buttons
+also expose the formatted value as their state, so TalkBack announces the result while a button
+keeps focus.
 
 No control starts a timer, schedules a reminder, connects to a phone, or requests a permission.
 

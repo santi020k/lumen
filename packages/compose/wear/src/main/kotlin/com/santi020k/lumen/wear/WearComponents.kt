@@ -235,8 +235,9 @@ fun LumenWearStatus(
             .clip(CircleShape)
             .background(colors.surfaceMuted)
             .border(1.dp, colors.line, CircleShape)
-            .padding(horizontal = LumenSpacing.Sm, vertical = LumenSpacing.Xs)
-            .semantics(mergeDescendants = true) {},
+            // Merge before padding so the focus outline and explore-by-touch target cover the pill.
+            .semantics(mergeDescendants = true) {}
+            .padding(horizontal = LumenSpacing.Sm, vertical = LumenSpacing.Xs),
         horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Xs),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -270,8 +271,9 @@ fun LumenWearMetric(
         modifier = modifier
             .clip(MaterialTheme.shapes.medium)
             .background(colors.surfaceMuted)
-            .padding(LumenSpacing.Md)
-            .semantics(mergeDescendants = true) {},
+            // Merge before padding so the focus outline and explore-by-touch target cover the card.
+            .semantics(mergeDescendants = true) {}
+            .padding(LumenSpacing.Md),
         verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)
     ) {
         BasicText(label, style = MaterialTheme.typography.labelMedium.copy(color = colors.inkSoft))
