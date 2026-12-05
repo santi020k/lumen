@@ -160,6 +160,12 @@ button requests a selection without navigating: React calls `onSelect({ billing,
 Elements dispatch `ui:plan-select` with the same detail. A status line announces billing changes and
 selections.
 
+Pricing also installs a scoped `interactive-pricing.css`. It sets a display-size price with tabular
+figures, check-marked feature lists, a brand ring on the recommended plan, and full-width buttons
+aligned to the bottom of each card. Astro imports it from the component and the Elements markup links
+it; React applications import it once beside the recipe. Change the `lumen-interactive-pricing__*`
+rules to restyle the plans without touching Lumen's component CSS.
+
 The React command-center recipe handles search locally. Arrow Down moves from search to the
 first result; arrow keys, Home, and End navigate results; Enter selects the focused command;
 Escape returns to search. An empty result explains how to recover.

@@ -17,6 +17,14 @@
 }
 
 @layer lumen.components {
+  .ui-stack:where(ol, ul) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+@layer lumen.components {
   .ui-stack--vertical {
     flex-direction: column;
   }

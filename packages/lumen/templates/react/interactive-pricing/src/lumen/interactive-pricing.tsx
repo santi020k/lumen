@@ -84,13 +84,13 @@ const usd = { currency: 'USD', format: 'currency', maximumFractionDigits: 0, min
 const findBillingPeriod = (value: string) => billingPeriods.find(period => period.value === value)
 
 const priceNote = (plan: Plan, billing: BillingPeriod): ReactNode => {
-  if (plan.price.monthly === 0) return 'free forever'
+  if (plan.price.monthly === 0) return 'Free forever'
 
-  if (billing === 'monthly') return 'billed monthly'
+  if (billing === 'monthly') return 'Billed monthly'
 
   return (
     <>
-      billed annually at <FormattedNumber value={plan.price.annual * 12} {...usd} />
+      Billed annually at <FormattedNumber value={plan.price.annual * 12} {...usd} />
     </>
   )
 }
@@ -100,13 +100,14 @@ export interface InteractivePricingRecipeProps {
   onSelect?: (selection: PlanSelection) => void
 }
 
+/** Import `interactive-pricing.css` once in your application, next to the Lumen foundation styles. */
 export const InteractivePricingRecipe = ({ onSelect }: InteractivePricingRecipeProps) => {
   const id = useId()
   const [billing, setBilling] = useState<BillingPeriod>('monthly')
   const [status, setStatus] = useState<string>(billingPeriods[0].status)
 
   return (
-    <Stack aria-labelledby={`${id}-title`} as="section" gap="group">
+    <Stack aria-labelledby={`${id}-title`} as="section" className="lumen-interactive-pricing" gap="group">
       <Typography>
         <h2 id={`${id}-title`}>Plans that grow with your project</h2>
         <p>Start free, then upgrade when your project needs more room.</p>
@@ -137,9 +138,15 @@ export const InteractivePricingRecipe = ({ onSelect }: InteractivePricingRecipeP
         </Badge>
       </Stack>
 
-      <Grid columns="auto">
+      <Grid className="lumen-interactive-pricing__plans" columns="auto">
         {plans.map(plan => (
-          <Card aria-labelledby={`${id}-${plan.id}-name`} as="article" key={plan.id}>
+          <Card
+            aria-labelledby={`${id}-${plan.id}-name`}
+            as="article"
+            className="lumen-interactive-pricing__plan"
+            data-recommended={plan.recommended ? '' : undefined}
+            key={plan.id}
+          >
             <CardHeader>
               <Stack align="center" direction="horizontal" gap="related" justify="between" wrap>
                 <CardTitle as="h3" id={`${id}-${plan.id}-name`}>
@@ -150,25 +157,36 @@ export const InteractivePricingRecipe = ({ onSelect }: InteractivePricingRecipeP
               <CardDescription as="p">{plan.pitch}</CardDescription>
             </CardHeader>
 
-            <p>
-              <strong>
-                <FormattedNumber value={plan.price[billing]} {...usd} />
-              </strong>
-              <span aria-hidden="true"> / month</span>
-              <VisuallyHidden> per month</VisuallyHidden>, {priceNote(plan, billing)}
+            <p className="lumen-interactive-pricing__price">
+              <span className="lumen-interactive-pricing__figure">
+                <FormattedNumber className="lumen-interactive-pricing__amount" value={plan.price[billing]} {...usd} />
+                <span aria-hidden="true" className="lumen-interactive-pricing__unit">
+                  / month
+                </span>
+              </span>
+              <VisuallyHidden> per month, </VisuallyHidden>
+              <span className="lumen-interactive-pricing__note">{priceNote(plan, billing)}</span>
             </p>
 
-            <Stack aria-label={`${plan.name} features`} gap="sm" role="list">
+            <Grid
+              aria-label={`${plan.name} features`}
+              as="ul"
+              className="lumen-interactive-pricing__features"
+              columns={1}
+              gap="sm"
+              role="list"
+            >
               {plan.features.map(feature => (
-                <Stack align="center" direction="horizontal" gap="sm" key={feature} role="listitem">
-                  <Icon decorative name="check" size="sm" />
+                <li className="lumen-interactive-pricing__feature" key={feature}>
+                  <Icon className="lumen-interactive-pricing__check" decorative name="check" size="sm" />
                   <span>{feature}</span>
-                </Stack>
+                </li>
               ))}
-            </Stack>
+            </Grid>
 
-            <CardFooter>
+            <CardFooter className="lumen-interactive-pricing__action">
               <Button
+                className="lumen-interactive-pricing__cta"
                 variant={plan.recommended ? 'default' : 'secondary'}
                 onClick={() => {
                   setStatus(`Selected ${plan.name} with ${billing} billing.`)
@@ -183,8 +201,12 @@ export const InteractivePricingRecipe = ({ onSelect }: InteractivePricingRecipeP
         ))}
       </Grid>
 
-      <p role="status">{status}</p>
-      <p>Illustrative prices in US dollars. Connect plan selections to your own checkout.</p>
+      <p className="lumen-interactive-pricing__status" role="status">
+        {status}
+      </p>
+      <p className="lumen-interactive-pricing__fine">
+        Illustrative prices in US dollars. Connect plan selections to your own checkout.
+      </p>
     </Stack>
   )
 }

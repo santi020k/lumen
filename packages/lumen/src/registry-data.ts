@@ -898,7 +898,34 @@ export const lumenRegistry = {
         'Typography',
         'VisuallyHidden'
       ],
-      files: ['docs/visual-interactions.md']
+      files: ['docs/visual-interactions.md'],
+      setup: {
+        astro: {
+          dependencies: ['@santi020k/lumen-astro'],
+          runtime: '@santi020k/lumen-astro/runtime',
+          instructions: [
+            'Mount the public Astro runtime once in the root layout.',
+            'The recipe imports its scoped interactive-pricing.css; edit the plans data at the top of the component.',
+            'Listen for ui:plan-select to start checkout; the recipe never navigates or charges.'
+          ]
+        },
+        react: {
+          dependencies: ['@santi020k/lumen-react'],
+          instructions: [
+            'Import the adapter foundation and required component styles in the application.',
+            'Import the installed TSX recipe and its scoped interactive-pricing.css once in the application.',
+            'Handle onSelect({ billing, plan }) to start checkout; the recipe never navigates or charges.'
+          ]
+        },
+        elements: {
+          dependencies: ['@santi020k/lumen-elements'],
+          instructions: [
+            'Use a bundler for the installed module imports and load the adapter stylesheet.',
+            'The markup links its scoped interactive-pricing.css; keep it beside the HTML or move the link to your document head.',
+            'Listen for ui:plan-select to start checkout; the recipe never navigates or charges.'
+          ]
+        }
+      }
     },
     {
       name: 'feature-preview',

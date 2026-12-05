@@ -16,6 +16,7 @@ test.each(['astro', 'react', 'elements'] as const)('installs all four interactiv
       const source = await readFile(join(directory, `src/lumen/${name}.${extension}`), 'utf8')
       expect(source).toContain(`@santi020k/lumen-${target}`)
       expect(result.files.includes('src/lumen/product-blocks.ts')).toBe(target !== 'react')
+      expect(result.files.includes(`src/lumen/${name}.css`)).toBe(name === 'interactive-pricing')
     }
   } finally {
     await rm(directory, { recursive: true, force: true })
