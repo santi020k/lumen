@@ -4054,7 +4054,7 @@
       "device": "macOS",
       "height": 594,
       "platform": "apple",
-      "sha256": "ca0756628392306571e329ff24599aefaf48e8a992685080df2fee425de42a88",
+      "sha256": "84cd867cfc969acfeae5377655a38b8acfc90d4f2ef7db4188014c25cdccbbe8",
       "slug": "shortcut-recorder",
       "src": "/native-components/apple/shortcut-recorder.webp",
       "width": 900
@@ -4288,7 +4288,7 @@
       "device": "macOS",
       "height": 594,
       "platform": "apple",
-      "sha256": "5cba2f59d86e50677e73cf0635f4b56242e0befbcca1ec64c5e9f5609bfdb720",
+      "sha256": "16d00231b650dc777593c0cf0ba52ebbec53c37151804d57726667c18044e4c2",
       "slug": "symbol-picker",
       "src": "/native-components/apple/symbol-picker.webp",
       "width": 900
