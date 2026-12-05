@@ -556,7 +556,9 @@ To reproduce the comparison round:
    `harness/prep-compare.sh <approach>`, then `harness/run-compare-arm.sh <approach>`. The second
    script runs the Fieldnote session, verifies it, copies it for the Team page session, and runs the
    Team page and Ledger sessions side by side. Check that the first line of each
-   `agent-<approach>-<session>.jsonl` reports the MCP server as `connected`.
+   `agent-<approach>-<session>.jsonl` reports the MCP server as `connected`. Sessions use Claude
+   Opus 5.5 at high effort; set `BENCH_MODEL` and `BENCH_EFFORT` to run a cheaper check, whose
+   results aren't comparable with the tables above.
 4. `node harness/summarize-compare.mjs <approaches…> > compare-results.json`, then
    `node harness/compare-tables.mjs compare-results.json` prints the tables above.
 
