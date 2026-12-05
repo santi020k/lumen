@@ -96,6 +96,7 @@ try {
     access(join(installedPackageDirectory, 'dist', 'datetime.js')),
     access(join(installedPackageDirectory, 'dist', 'index.js')),
     access(join(installedPackageDirectory, 'dist', 'index.d.ts')),
+    access(join(installedPackageDirectory, 'AGENTS.md')),
     access(join(installedPackageDirectory, 'LICENSE')),
     access(join(installedPackageDirectory, 'README.md')),
     access(join(installedPackageDirectory, 'THIRD_PARTY_NOTICES.md')),

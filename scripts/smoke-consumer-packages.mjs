@@ -501,7 +501,12 @@ export default function Page() {
     access(join(consumerDirectory, 'dist', 'index.html')),
     access(join(consumerDirectory, 'node_modules', '@santi020k', 'lumen', 'styles.css')),
     access(join(consumerDirectory, 'node_modules', '@santi020k', 'lumen-elements', 'styles.css')),
-    access(join(consumerDirectory, 'node_modules', '@santi020k', 'lumen-react', 'styles.css'))
+    access(join(consumerDirectory, 'node_modules', '@santi020k', 'lumen-react', 'styles.css')),
+    // Adapters packed from this revision ship their agent guide; an installed published version may predate it.
+    ...fixtures
+      .filter(({ directory }) => ['astro', 'elements', 'react'].includes(directory))
+      .filter(({ name }) => !requestedPackages || requestedPackages.has(name))
+      .map(({ name }) => access(join(consumerDirectory, 'node_modules', name, 'AGENTS.md')))
   ])
 
   const astroHtml = await readFile(join(consumerDirectory, 'dist', 'index.html'), 'utf8')

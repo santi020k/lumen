@@ -661,6 +661,11 @@
 
 ### Patch Changes
 
+- Ship `AGENTS.md`, a guide of about 2,200 characters for coding agents. It covers setup, the
+  `UIPrimitives` runtime, where each component's `Props` interface lives, and listing components with
+  `ls`, so an agent doesn't need to read the 87,000-character README. The README links to it near the
+  top.
+
 - Give every component root the theme font. 89 component roots, including `Stat`, `StatGroup`,
   `DataTable`, `Breadcrumb`, `Toolbar`, the charts, the AI components and the layout primitives
   `Container`, `Stack` and `Grid`, set no font, so in an app that styled no `body` they rendered in

@@ -26,6 +26,10 @@
   <a href="https://github.com/santi020k/lumen/issues">Issues</a>
 </p>
 
+> **For AI agents:** don't read this whole README. Read the short [AGENTS.md](AGENTS.md) for setup
+> and for where each element's attributes live; `ls styles/components` lists the components. The
+> Lumen MCP server (`npx -y @santi020k/lumen-mcp`) and the `lumen-ui` skill give usage contracts.
+
 **Package:** `@santi020k/lumen-elements`
 
 **On this page:** [Install](#install) · [Usage](#usage) · [Appearance presets](#appearance-presets) · [Resources](#resources)

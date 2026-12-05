@@ -1,119 +1,43 @@
 # Lumen UI
 
-Lumen is a multi-framework primitive UI system with Astro as the reference implementation.
+> Accessible primitive UI components for Astro, React, Web Components, React Native, SwiftUI, Jetpack Compose, Dioxus and GPUI, with a HarmonyOS ArkUI pilot. Astro is the reference implementation. Every published package shares the `@santi020k/lumen` major version.
 
-Use these files first when generating, reviewing, or migrating apps that use Lumen:
+Read the smallest source that answers the question. Package READMEs run from 50,000 to 110,000 characters; don't read one whole.
 
-- README.md: public overview and package strategy.
-- docs/ai-usage.md: AI-focused setup, package selection, and component selection.
-- docs/migrating-v5-to-v6.md: new default design, removed compatibility aliases, lumen doctor findings and rollback.
-- docs/lumen-classic.md: opt-in Classic theme that keeps the Lumen 5 appearance on web and native.
-- docs/migrating-v4-to-v5.md: runtime-only adapters, async Astro readiness, independently versioned dependencies and consumer recovery.
-- docs/selective-installation.md: component CSS, verified exports, editable wrappers and catalog fallbacks.
-- docs/product-workflow-recipes.md: editable video, code and sharing compositions with application-owned content.
-- docs/interactive-editorial-recipes.md: portable reading, search and image-viewer recipes.
-- docs/rendered-audit.md: explicit local browser diagnostics with caller-owned Playwright.
-- docs/graphics.md: Graphic, Backdrop and Illustration primitives generated from one artwork catalog for web and native.
-- docs/image-performance.md: keep the framework or CDN image optimizer and apply Lumen at the rendered img.
-- docs/figma.md: v5 Community design files, theme controls, Code Connect and the local Figma export plugin.
-- docs/figma-design-to-code.md: translate design semantics into verified Lumen contracts and framework setup.
-- docs/claude-code-plugin.md: build, review and migration skills with a version-pinned read-only MCP catalog.
-- https://lumen.santi020k.com/guides/build-ui-with-ai: tested Astro and React adoption example with a reusable prompt.
-- docs/ai-efficiency.md: reproducible AI token measurement, quality checks, and limits on efficiency claims.
-- skills/lumen-ui/SKILL.md: portable Agent Skill for building and theming Lumen interfaces.
-- skills/lumen-review/SKILL.md: audit existing Lumen interfaces against their installed contracts.
-- skills/lumen-migrate/SKILL.md: plan and verify explicitly requested version upgrades.
-- docs/feature-roadmap.md: competitor-informed gaps and implementation priorities.
-- registry/lumen.registry.json: installable component, recipe, and documentation manifest.
-- packages/core/src/components.ts: authoritative shared component catalog.
-- packages/astro/components: reference component markup and prop shapes.
-- packages/astro/styles/lumen.css: standalone CSS contract for all frameworks.
-- @santi020k/lumen-mcp: Model Context Protocol server exposing snapshot provenance, structured component discovery, framework-aware usage/source, recipes, tolerant search, tokens, rules, and lumen:// resources for AI agents.
+## Start here
 
-Install the portable Lumen Agent Skill:
+- [Lumen MCP server](https://lumen.santi020k.com/docs/mcp): run `npx -y @santi020k/lumen-mcp` in the project; it registers only the tools for the frameworks it detects. The hosted endpoint is `https://mcp.lumen.santi020k.com/mcp`; add `?target=<framework>` to register one target's tools. It returns setup steps, usage contracts, tokens, icons and web validation.
+- [lumen-ui skill](https://lumen.santi020k.com/docs/ai-skill): `npx skills add santi020k/lumen --skill lumen-ui` installs the build workflow and rules; `lumen-review` and `lumen-migrate` cover audits and upgrades.
+- Installed package guides: `node_modules/@santi020k/lumen-astro/AGENTS.md`, `node_modules/@santi020k/lumen-react/AGENTS.md`, `node_modules/@santi020k/lumen-elements/AGENTS.md` and `node_modules/@santi020k/lumen-react-native/AGENTS.md` cover setup and where each component's API lives.
+- Component API without the MCP: React in `dist/types/<kebab-name>.d.ts`, Astro in the front matter of `components/<PascalName>.astro`, React Native in the `Lumen<Name>Props` declaration in `dist/*.d.ts`, and Elements on the page `https://lumen.santi020k.com/docs/components/<kebab-name>`.
 
-```bash
-npx skills add santi020k/lumen --skill lumen-ui
-```
+## Rules
 
-Astro usage (since v5, components import their CSS automatically; v4 consumers retain full styles):
+- Compare the resolved installed Lumen versions with `lumen_check_compatibility` before trusting MCP contracts; on a mismatch, use the installed public types. Never upgrade an application silently.
+- Keep the application's framework or platform. Choose Astro only for a new web app with no requested stack.
+- Never invent a component, prop, variant, event, icon name or import path. Lumen 6 removed the renamed Lucide aliases; find icon names with `lumen_search_icons` and the target framework.
+- Astro components load their own CSS. Mount `UIPrimitives` from `@santi020k/lumen-astro/runtime` once in the layout for interactive components, and await `window.LumenInitUiPrimitives(container)` after inserting markup.
+- React and Elements import `styles/foundation.css` once plus `styles/components/<kebab-name>.css` for each component, including conditional and runtime-inserted content, and paint `body` with `hsl(var(--canvas))`, `hsl(var(--ink))` and `var(--ui-font)`.
+- Elements call `defineLumenElements()` from `@santi020k/lumen-elements/define` once. React behavior comes from the components and hooks such as `useDialog`; don't mount the Astro runtime there. React Native mounts one `LumenProvider` and needs no stylesheet.
+- For native setup, call `lumen_get_setup` with `swiftui`, `widgetkit`, `compose`, `wearos`, `harmonyos`, `dioxus` or `gpui`. ArkUI is an unpublished pilot; check publication and operating-system support before adoption.
+- Style presets (paper, luminous, voltage, signal, classic, studio, aura) load from `styles/themes/<name>.css` with `data-lumen-preset`. For brand colors, generate a palette with `createLumenPalette` from `@santi020k/lumen-core` and apply it with `data-lumen-palette` instead of adding a theme.
+- Use only public tokens: canvas, surface, surface-muted, surface-strong, line, ink, ink-soft, ink-muted, brand, brand-solid, brand-soft, on-brand, accent, success, warning, danger, on-danger.
+- Tailwind is optional; Lumen components need no Tailwind configuration.
+- Use `Select` for web option lists and `Combobox` for searchable choices; use `NativeSelect` only when the product needs the native picker.
+- Don't rebuild existing pieces: React render failures use ErrorBoundary; rolling hover and focus link labels use TextRoll; scroll-linked motion uses Parallax and ViewProgress; boards use KanbanBoard, whose handles move cards with Left/Right Arrow and emit a ui:kanban-move-request payload for server persistence; before-and-after media uses ImageComparison, and native apps use LumenImageComparison.
+- When a recipe covers a screen, run `pnpm exec lumen add <recipe> --target <framework>` and edit the starter. Recipes are web-only.
+- Stack and Grid own sibling gaps (`gap="related"`, `"group"` or `"section"`), surfaces own padding, and each outer edge has one border and radius owner.
+- Check generated Astro, React and Elements files with `lumen_validate`. Verify Dioxus and native code with their compilers and a real renderer or device.
+- For a major upgrade, request `lumen_get_migration`, run `lumen doctor --json`, and read the migration guide for each major crossed.
 
-```astro
----
-import { Button, Card, Input, Label } from '@santi020k/lumen-astro'
-import UIPrimitives from '@santi020k/lumen-astro/runtime'
----
+## Docs
 
-<UIPrimitives />
-<Card>
-  <Label for="email">Email</Label>
-  <Input id="email" type="email" />
-  <Button>Subscribe</Button>
-</Card>
-```
+- [Astro](https://lumen.santi020k.com/docs/frameworks/astro), [React](https://lumen.santi020k.com/docs/frameworks/react), [Web Components](https://lumen.santi020k.com/docs/frameworks/elements) and [React Native](https://lumen.santi020k.com/docs/react-native): setup for each adapter.
+- [Components](https://lumen.santi020k.com/docs/components): one page per web component with Astro, React and Elements examples.
+- [Build UI with AI](https://lumen.santi020k.com/guides/build-ui-with-ai): a tested Astro and React adoption example with a reusable prompt.
+- [Migrations](https://lumen.santi020k.com/docs/migrations): a guide for each major version, including v5 to v6.
 
-Install the optional @santi020k/lumen CLI separately as a development dependency. React and
-Elements import styles/foundation.css once plus styles/components/<component>.css. Full styles.css
-includes all appearances. For selective styles, import styles/themes/paper.css, styles/themes/luminous.css, styles/themes/voltage.css,
-styles/themes/signal.css, styles/themes/classic.css, styles/themes/studio.css, styles/themes/aura.css, styles/themes/santi020k.css or styles/effects/glass.css from the web adapter when using
-that appearance. Studio (data-lumen-preset="studio") is the dense, quiet theme for pro tools such as editors, consoles and admin workspaces. Aura (data-lumen-preset="aura") is the bright theme for AI products, developer tools and launch pages: Geist, glow elevation and a violet-to-blue gradient on filled brand surfaces only. For brand colors, generate a palette with createLumenPalette from @santi020k/lumen-core, emit it with exportLumenPaletteCss and
-apply it with data-lumen-palette on top of any data-lumen-preset; lumenPaletteStarters has field, clay, kinjar and studio starting points. For a gradient brand, pass brandGradient: { to } to createLumenPalette; --ui-brand-fill is the only public gradient property, and other themes keep solid fills. Use only public selective JavaScript exports; catalog fallbacks may traverse more
-modules. Include styles and registration for conditional content, compound children and runtime markup.
+## Optional
 
-Rules for agents:
-
-- When Lumen MCP is connected, read `lumen://meta`, `lumen://diagnostics`, and `lumen://rules`. Search with the target `framework` for Astro, React, Elements or Dioxus, or the native `platform` for React Native, SwiftUI, Compose or the ArkUI pilot. Read the selected component's usage contract and native `supportedPlatforms`. Retain `lumen://catalog-manifest` and use `lumen_diff_catalog` after upgrades when the client supports cached context.
-- Preserve the user's framework and platform. Prefer Astro only for a new project with no requested stack.
-- For new setup, use `lumen_get_setup` with the adapter target, or `widgetkit`, `wearos` or `harmonyos` for those dedicated products. WidgetKit/watch components use native lookup `swiftui`; Wear OS uses `compose`; ArkUI uses `harmonyos`. ArkUI is an unpublished pilot; React Native Harmony is a separate preview. Check package publication and operating-system availability before adoption.
-- Use `lumen_validate` and editable recipe starters for Astro, React and Elements. Verify Dioxus and native code with the installed compiler and actual renderer or device; web validation cannot prove native behavior.
-- In React, use the visual components with behavior hooks for Dialog, Popover, DropdownMenu, Tabs, Select, Toast, and Tooltip instead of mounting the Astro runtime.
-- In Web Components, registered `lumen-*` elements include behavior parity for Dialog, Popover, DropdownMenu, Tabs, Select, Toast, and Tooltip, including ARIA state, keyboard paths, Escape/outside dismissal, focus handling, native select form participation, and the shared toast controller.
-- For React report filters, use `DateRangeInput` (`value`, `onValueChange`, localized `labels`, bounds and presets) or inline `DateRangeCalendar`. These React-specific compositions are documented in packages/react/README.md and the reporting example at /docs/web/reporting.
-- React record tables can opt into DataTableView from @santi020k/lumen-react/components/data-table-view for search, filters, visibility, density, pagination and controlled sorting. Read docs/data-table-views.md; applications retain cells, data fetching and domain actions.
-- Keep server-paginated DataTable rows in server order with `sortMode="manual"`, controlled `sort` and `onSortChange`. Apply sorting before pagination in the application backend. Use Dialog dismissal policies for pending workflows.
-- Chart X identities must be unique. Use `xLabel` for abbreviated axes, `formatCategory` for full details, and explicit null gaps for missing observations. Read docs/data-visualization.md.
-- Use ImageComparison for before/after media with matching dimensions, alternative text and a visible localized control label; native apps use LumenImageComparison with a 0–1 reveal fraction. See docs/image-comparison.md for adapter contracts.
-- Do not rebuild existing pieces: React render failures use ErrorBoundary (default ErrorState fallback, onError, resetKeys); rolling hover/focus link labels use TextRoll; scroll-linked drift uses Parallax and scroll-scrubbed styles read --ui-view-progress from ViewProgress, so do not add GSAP or Lenis for them; directional page transitions use the opt-in route-motion.css presets with bindLumenRouteMotion from @santi020k/lumen-astro/route-motion or runLumenViewTransition's routeMove; boards use KanbanBoard and KanbanColumn, whose handles already move cards with Left/Right Arrow and emit a ui:kanban-move-request payload for server persistence. See docs/kanban.md.
-- Read the guide for each major crossed: docs/migrating-v3-to-v4.md, docs/migrating-v4-to-v5.md and docs/migrating-v5-to-v6.md. Preserve consumer patches until equivalent behavior is verified.
-- Do not require Tailwind configuration for Lumen components.
-- Give each outer edge one border and radius owner. Flush images inside rounded frames use Image radius="none"; Image defaults to radius="lg". Use one divider at shared edges, account for padding on inset curves, and check phone/desktop corners and keyboard focus in both themes. Keep artwork clipping scoped so it does not cut off focus rings or overlays. See docs/ai-usage.md for styling rules.
-- Use public tokens: canvas, surface, surface-muted, surface-strong, line, ink, ink-soft, ink-muted, brand, brand-solid, brand-soft, on-brand, accent, success, warning, danger, on-danger.
-- Default to `Select` for web product option lists and `Combobox` for searchable choices. Use `NativeSelect` only for an explicit browser or platform picker requirement. Keep native fallbacks and verify the enhanced list with the matching framework behavior enabled.
-- Mount `UIPrimitives` once for interactive Astro primitives. Await LumenInitUiPrimitives(scope); ui:ready follows completion and ui:runtime-error reports failed automatic enhancement. Toast creation returns an ID before async rendering.
-- Use `glass` for glass surfaces. The obsolete overlay `surface="glass"` alias is removed.
-- Treat schedule, data collection, rich text, theme builder, and advanced fields as supported surfaces with progressively enhanced behavior.
-- Use `lumen list`, `lumen show <component>`, and `lumen add <component>` for individually addressable registry components; component names also resolve from kebab-case aliases such as `data-table`.
-- Runtime CustomEvents used by `UIPrimitives`: `ui:data-table-selection-change` from `[data-ui-datatable]` with `{ values }`; `ui:data-table-expansion-change` from `[data-ui-datatable]` with `{ value, expanded, values }`; `ui:schedule-change` from `[data-ui-schedule]` with `{ eventId, slot }`; `ui:virtual-list-range` from `[data-ui-virtual-list]` with `{ startIndex, endIndex }`; `ui:tag-remove` from tag groups with `{ value }`; `ui:editor-command` from rich text editors with `{ command }`; `ui:theme-change` from theme toggles with `{ previousTheme, storageKey, theme }` (saved under `lumen-theme` by default) and from theme builders with `{ hue, tokens }`; `ui:theme-export` from theme builders with `{ css }`; `ui:validate`, `ui:invalid`, and `ui:valid` from `[data-ui-form]` for native Constraint Validation API enhancement; document-level `ui:toast`, `ui:toast-update`, and `ui:toast-dismiss` for runtime toasts; `ui:toast-action` from `[data-ui-toast]` when an action button is pressed.
-- Add `data-ui-form` to forms that should reflect `required`, `pattern`, `min`, `max`, `type`, and custom `setCustomValidity()` state into Field error slots on blur and submit. Use `data-error-required`, `data-error-pattern`, `data-error-min`, `data-error-max`, or `data-error-custom` to override browser validation messages.
-- Toasts use `ToastViewport` for explicit `placement` and `maxCount` configuration. With `UIPrimitives` or registered Web Components, use `window.LumenToast.create(detail)`, `.update(id, detail)`, and `.dismiss(id?)`, import `LumenToast` from `@santi020k/lumen-elements`, or dispatch the matching document events. Runtime toast `detail` supports `title`, `description`, `variant`, `duration`, `placement`, `max`, and `action`.
-
-## Content flow
-
-- For content-led Astro pages, use lumen add editorial --target astro. The nine components include cover spreads, introductions, cards, replacement notices, contact panels, testimonial spotlights, linked timelines, site footers, and video dialogs; see docs/editorial-recipes.md. Other framework targets are not available for this family.
-- For Astro articles, site search, and image inspection, install article-reading, site-search-dialog, or image-viewer with --target astro; see docs/interactive-editorial-recipes.md. The site-search-dialog recipe composes the public SearchDialog and SearchDialogTrigger components; use them directly for header search, with bindLumenSearchDialog from @santi020k/lumen-astro/search-dialog in Astro, the search prop in React, or the search property in Elements.
-
-- Reuse content-flow-header, content-flow-settings, content-flow-list and content-flow-actions recipes; lumen_get_recipe returns complete framework source.
-- Container gutters grow from group to section spacing. Override --ui-container-gutter at the product boundary instead of adding nested page padding.
-- Prose and Typography trim their outer child margins and separate headings from preceding text. Card allows interactive overflow; AspectRatio owns media clipping.
-
-- Read docs/content-flow.md. Stack/Grid own sibling gaps; surfaces own padding; Field owns control feedback spacing. Do not add child margins for a relationship already controlled by a parent gap.
-- Use Stack/Grid gap="related" (8px), "group" (16px, default), or "section" (32px). Size gaps match the canonical scale: xs=4, sm=8, md=12, lg=16, xl=24, 2xl=32, 3xl=48. CSS variables use rem. Retrieve spacing and spacingRoles through lumen_get_tokens.
-- Use CardHeader, CardContent and CardFooter. Card owns their gap; missing, hidden and empty parts leave no spacing. Use a nested Stack inside the body and allow footer actions to wrap. Card density is compact, comfortable (default), or spacious; it does not reduce control touch targets.
-- Keep Prose/Typography text rhythm separate from sibling gaps. Check long translated text, enlarged text, validation, optional parts and phone/desktop wrapping in both themes. Use one outer Container for page gutters and one border owner per visible edge.
-
-Before using MCP contracts, call lumen_check_compatibility with resolved installed Lumen versions.
-Use lumen_get_setup for install, style, runtime and theme steps, and lumen_search_icons with the target framework for icon names; Lumen 6 removed the renamed Lucide aliases.
-After generating web code, call lumen_validate with the target framework and fix reported errors.
-If versions differ, use installed public types and package README or a matching MCP package.
-Never silently upgrade an application. For a v6 upgrade, request lumen_get_migration with
-targetVersion:"6.0.0" (the default) and run lumen doctor --json. For a v5 upgrade, request
-targetVersion:"5.0.0" and preview lumen migrate v5 --dry-run --json. V5 does not rewrite source;
-dependency apply is opt-in and follows individual bundled release-manifest versions. In v6 the CLI
-`lumen migrate` accepts only v5; run older migrations with npx @santi020k/lumen@5 migrate v4 (or v2,
-v3). Review all consumer workarounds.
-
-- [React form workflows](docs/powerful-forms.md): optional dependent validation, edit tracking, steps, repeatable rows, and async checks.
-
-- WorldMap: reusable dotted/solid SVG map in Astro, React and Elements. Import country geometry explicitly from @santi020k/lumen-core/world-map-data; see docs/world-map.md.
-
-- Tailwind CSS v4 complement: https://lumen.santi020k.com/docs/web/tailwind
+- [AI usage guide](https://github.com/santi020k/lumen/blob/main/docs/ai-usage.md): the full setup, selection, styling and runtime event reference, about 92,000 characters. Read only the section you need.
+- [Package READMEs](https://github.com/santi020k/lumen/tree/main/packages): complete adapter references; search them for one component instead of reading them whole.
