@@ -103,7 +103,7 @@ fn color_packing_matches_gpui_rgb_and_rgba_conventions() {
 fn preset_list_is_a_slice_with_each_preset_once() {
     // A slice rather than a fixed-length array, so a minor release can add a preset.
     let presets: &'static [LumenPreset] = LumenPreset::ALL;
-    assert_eq!(presets.len(), 7);
+    assert_eq!(presets.len(), 8);
 
     for (index, preset) in presets.iter().enumerate() {
         assert!(
@@ -126,6 +126,39 @@ fn studio_preset_preserves_dense_desktop_defaults() {
         CONTROL.disabled_opacity.to_bits()
     );
     assert_eq!(studio_dark.spacing().md.to_bits(), SPACING.md.to_bits());
+}
+
+#[test]
+fn aura_preset_glows_with_geist_and_a_solid_brand_fill() {
+    assert_eq!(LumenPreset::from_slug(" Aura "), Some(LumenPreset::Aura));
+    assert_eq!(LumenPreset::Aura.slug(), "aura");
+    assert_eq!(LumenPreset::Aura.display_name(), "Aura");
+    assert_eq!(LumenPreset::ALL.last(), Some(&LumenPreset::Aura));
+
+    let json = LumenPreset::Aura.theme_set_json();
+    assert!(json.contains("\"name\": \"Lumen Aura\""));
+    // gpui-component colors are flat, so the web brand gradient falls back to `brand_solid`.
+    assert!(!json.contains("gradient"));
+
+    for scheme in LumenScheme::ALL {
+        let spec = LumenPreset::Aura.spec(scheme);
+        assert_eq!(spec.appearance.elevation, LumenElevation::Glow);
+        assert!(spec.appearance.shadows_enabled);
+        assert!(!spec.appearance.flat_cards);
+        assert_eq!(spec.appearance.control_shape, LumenControlShape::Rounded);
+        assert_eq!(spec.appearance.density, LumenDensity::Comfortable);
+        assert_eq!(spec.typography.sans_family, "Geist");
+        assert_eq!(spec.typography.heading_weight, 600);
+        let primary = format!(
+            "\"button.primary.background\": \"{}\"",
+            spec.palette.brand_solid.hex
+        );
+        assert!(
+            json.contains(&primary),
+            "{}: primary buttons fall back to brand_solid",
+            spec.name
+        );
+    }
 }
 
 #[test]
@@ -189,8 +222,8 @@ fn fonts_feature_embeds_valid_truetype_binaries() {
 
     // A slice rather than a fixed-length array, so a minor release can add a font.
     let faces: &'static [fonts::LumenFontFace] = fonts::ALL;
-    assert_eq!(faces.len(), 4);
-    assert_eq!(fonts::all_font_bytes().len(), 4);
+    assert_eq!(faces.len(), 5);
+    assert_eq!(fonts::all_font_bytes().len(), 5);
     assert_eq!(
         fonts::font_for_preset(LumenPreset::Luminous).family,
         "Manrope"
@@ -204,6 +237,23 @@ fn fonts_feature_embeds_valid_truetype_binaries() {
         "Montserrat"
     );
     assert_eq!(fonts::font_for_preset(LumenPreset::Studio).family, "Inter");
+    assert_eq!(fonts::font_for_preset(LumenPreset::Aura).family, "Geist");
+    assert_eq!(fonts::font_for_preset(LumenPreset::Aura).id, "geist");
+
+    for &preset in LumenPreset::ALL {
+        let face = fonts::font_for_preset(preset);
+        assert!(
+            fonts::ALL.contains(&face),
+            "{} font is bundled",
+            preset.slug()
+        );
+        assert_eq!(
+            face.family,
+            preset.light().typography.sans_family,
+            "{} font matches its typography tokens",
+            preset.slug()
+        );
+    }
 
     for face in fonts::ALL {
         assert!(

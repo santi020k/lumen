@@ -58,6 +58,10 @@ pub enum LumenPreset {
     /// Dense and quiet pro-tool UI: pure grays with ink actions, one blue for selection, and flat
     /// bordered surfaces.
     Studio,
+    /// Bright and expressive, for AI products and developer tools: a violet-to-blue gradient on
+    /// filled brand surfaces, brand-tinted glow elevation, and Geist type. Renderers that
+    /// cannot draw the gradient, such as Dioxus Native, show the solid brand color.
+    Aura,
 }
 
 impl LumenPreset {
@@ -71,6 +75,7 @@ impl LumenPreset {
             Self::Voltage => "voltage",
             Self::Signal => "signal",
             Self::Studio => "studio",
+            Self::Aura => "aura",
         }
     }
 }
@@ -124,7 +129,9 @@ pub fn LumenTheme(props: LumenThemeProps) -> Element {
 
 #[cfg(test)]
 mod tests {
-    use super::{LumenPreset, LumenScheme};
+    use dioxus::prelude::*;
+
+    use super::{LumenPreset, LumenScheme, LumenTheme};
 
     #[test]
     fn scheme_toggles_and_serializes() {
@@ -137,5 +144,37 @@ mod tests {
         assert_eq!(LumenPreset::Voltage.as_str(), "voltage");
         assert_eq!(LumenPreset::Signal.as_str(), "signal");
         assert_eq!(LumenPreset::Studio.as_str(), "studio");
+        assert_eq!(LumenPreset::Aura.as_str(), "aura");
+    }
+
+    #[test]
+    fn aura_sets_the_preset_attribute_on_its_subtree() {
+        let html = dioxus_ssr::render_element(rsx! {
+            LumenTheme { scheme: LumenScheme::Dark, preset: LumenPreset::Aura, "Launch" }
+        });
+
+        assert!(html.contains(r#"data-lumen-preset="aura""#), "{html}");
+        assert!(html.contains(r#"data-lumen-scheme="dark""#), "{html}");
+    }
+
+    #[test]
+    fn aura_gradient_layers_over_a_solid_brand_fill() {
+        let css = crate::LUMEN_CSS;
+
+        assert!(css.contains(r#"[data-lumen-preset="aura"]"#));
+        assert!(css.contains("--_aura-brand-fill: linear-gradient("));
+
+        // The solid color stays under the gradient image, so a renderer that cannot draw the
+        // gradient (Dioxus Native, or a webview without `in oklab`) still paints the brand fill.
+        let start = css
+            .find(".ui-button--primary {")
+            .expect("primary button rule");
+        let end = start + css[start..].find('}').expect("primary button rule end");
+        let rule = &css[start..end];
+        assert!(
+            rule.contains("background-color: hsl(var(--brand-solid));"),
+            "{rule}"
+        );
+        assert!(rule.contains("var(--ui-brand-fill, none)"), "{rule}");
     }
 }

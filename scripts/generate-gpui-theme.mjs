@@ -15,10 +15,11 @@ const tokensPath = join(repoRoot, 'tokens/lumen.tokens.json')
 const gpuiThemeSchemaUrl = 'https://github.com/longbridge/gpui-kit/raw/refs/heads/main/.theme-schema.json'
 const gpuiDocsUrl = 'https://lumen.santi020k.com/docs/frameworks/gpui'
 
-const presetOrder = ['default', 'studio', 'paper', 'luminous', 'voltage', 'signal', 'classic']
+const presetOrder = ['default', 'studio', 'paper', 'luminous', 'voltage', 'signal', 'classic', 'aura']
 const schemes = ['light', 'dark']
 
 const presetDisplayNames = {
+  aura: 'Aura',
   classic: 'Classic',
   default: 'Default',
   luminous: 'Luminous',
@@ -29,6 +30,7 @@ const presetDisplayNames = {
 }
 
 const presetEnumVariants = {
+  aura: 'Aura',
   classic: 'Classic',
   default: 'Default',
   luminous: 'Luminous',
@@ -354,6 +356,8 @@ const buildGpuiHighlight = spec => {
   }
 }
 
+// ThemeSet colors are flat, so a theme's brandGradient falls back to brand-solid, the color its
+// web gradient layers over.
 export const buildGpuiComponentThemeConfig = spec => {
   const p = spec.palette
   const hoverTarget = spec.scheme === 'dark' ? p.canvas : p.surface
@@ -545,11 +549,20 @@ const renderRustChart = chart => {
 
 const renderRustControlShape = value => (value === 'pill' ? 'LumenControlShape::Pill' : 'LumenControlShape::Rounded')
 
-const renderRustElevation = value => {
-  if (value === 'ring') return 'LumenElevation::Ring'
-  if (value === 'offset') return 'LumenElevation::Offset'
+const rustElevations = {
+  glow: 'LumenElevation::Glow',
+  offset: 'LumenElevation::Offset',
+  ring: 'LumenElevation::Ring',
+  soft: 'LumenElevation::Soft'
+}
 
-  return 'LumenElevation::Soft'
+// Throws on an unknown mode so a new elevation can't silently become Soft in the Rust tokens.
+export const renderRustElevation = value => {
+  if (!Object.hasOwn(rustElevations, value)) {
+    throw new TypeError(`No LumenElevation variant for elevation ${JSON.stringify(value)}.`)
+  }
+
+  return rustElevations[value]
 }
 
 const renderRustDensity = value => (value === 'compact' ? 'LumenDensity::Compact' : 'LumenDensity::Comfortable')

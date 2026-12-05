@@ -118,6 +118,30 @@ mod tests {
     }
 
     #[test]
+    fn every_preset_has_native_paints_in_both_schemes() {
+        let presets = [
+            LumenPreset::Default,
+            LumenPreset::Classic,
+            LumenPreset::Paper,
+            LumenPreset::Luminous,
+            LumenPreset::Voltage,
+            LumenPreset::Signal,
+            LumenPreset::Studio,
+            LumenPreset::Aura,
+        ];
+
+        for preset in presets {
+            for scheme in [LumenScheme::Light, LumenScheme::Dark] {
+                let (preset, scheme) = (preset.as_str(), scheme.as_str());
+                let found = PAINTS
+                    .iter()
+                    .any(|entry| entry.preset == preset && entry.scheme == scheme);
+                assert!(found, "missing Native chart paints for {preset} {scheme}");
+            }
+        }
+    }
+
+    #[test]
     fn web_and_ssr_before_capability_detection_keep_the_css_cascade() {
         for scripting in [None, Some(true)] {
             set_scripting_for_tests(scripting);

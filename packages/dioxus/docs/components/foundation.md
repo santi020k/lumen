@@ -403,10 +403,10 @@ and font. Lumen's stylesheet reads the same `data-theme`, `data-lumen-scheme`, a
 or nest it to theme one section. This component is specific to lumen-dioxus; on the web, other
 adapters set the same attributes on `<html>`.
 
-| Prop     | Type          | Default   | Description                                                                 |
-| -------- | ------------- | --------- | --------------------------------------------------------------------------- |
-| `scheme` | `LumenScheme` | `Light`   | `Light` or `Dark`                                                           |
-| `preset` | `LumenPreset` | `Default` | `Default`, `Classic`, `Paper`, `Luminous`, `Voltage`, `Signal`, or `Studio` |
+| Prop     | Type          | Default   | Description                                                                         |
+| -------- | ------------- | --------- | ----------------------------------------------------------------------------------- |
+| `scheme` | `LumenScheme` | `Light`   | `Light` or `Dark`                                                                   |
+| `preset` | `LumenPreset` | `Default` | `Default`, `Classic`, `Paper`, `Luminous`, `Voltage`, `Signal`, `Studio`, or `Aura` |
 
 ```rust
 let mut scheme = use_signal(|| LumenScheme::Light);
@@ -418,3 +418,10 @@ rsx! {
     }
 }
 ```
+
+`Aura` paints primary buttons, checked switches, progress bars, and other large brand fills with a
+violet-to-blue gradient, layered over the solid brand color.
+
+Renderer notes: Dioxus Native doesn't draw the Aura gradient. Its style engine doesn't parse the
+gradient's `in oklab` color space, so the fill falls back to the solid brand color. Webviews
+without `in oklab` support fall back the same way.

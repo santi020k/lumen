@@ -55,7 +55,13 @@ sliders, scrollbars, charts, status bar) plus a harmonized Zed/GPUI `highlight` 
 | `LumenPreset::Voltage`  | `themes/lumen-voltage.json`  | Inter               | High-contrast compact technical preset                               |
 | `LumenPreset::Signal`   | `themes/lumen-signal.json`   | Bricolage Grotesque | Expressive preset with offset shadows                                |
 | `LumenPreset::Classic`  | `themes/lumen-classic.json`  | Montserrat          | Lumen 5 visual continuity                                            |
-| `LumenPreset::Aura`     | `themes/lumen-aura.json`     | Geist               | Glow elevation; the brand gradient falls back to `brandSolid`        |
+| `LumenPreset::Aura`     | `themes/lumen-aura.json`     | Geist               | Bright AI and developer-tool look with glow elevation                |
+
+On the web, Aura paints filled brand surfaces with a violet-to-blue gradient. `gpui-component`
+colors are flat, so `button.primary.background` and the other primary fills use the solid
+`brand_solid` color the gradient is layered over. `LumenElevation::Glow` describes Aura's
+brand-tinted shadows; the `ThemeSet` JSON keeps `"shadow": true`, so `gpui-component` draws its
+standard shadows.
 
 ## Usage with `gpui-kit` / `gpui-component`
 
