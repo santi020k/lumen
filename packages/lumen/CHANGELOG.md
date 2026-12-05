@@ -993,14 +993,16 @@
 
 ### Patch Changes
 
-- Code headers and copy buttons read `--ui-code-header-bg` and `--ui-code-copy-bg` again, so the
-  documented overrides apply. Both default to `transparent`, which keeps the Lumen 6 look.
+- Code headers and copy buttons read `--ui-code-header-bg` and `--ui-code-copy-bg`, so overriding
+  either variable restyles them. Both default to `transparent`, the Lumen 6 Code design.
 
-- Harden `lumen add` against untrusted registries. Registry file paths can no longer enter a `.git` or
-  `node_modules` directory, including case, trailing-dot, 8.3 short-name and HFS+ variants, so
-  `--force` can't rewrite Git config or hooks. Declared `setup` dependencies must be npm package names
-  with an optional version or range: shell syntax or whitespace fails the add before anything is
-  written, and import specifiers that name no package stay out of the printed install command.
+- Harden `lumen add` against untrusted registries. Registry file paths can no longer enter a `.git`
+  or `node_modules` directory or Husky's `.husky/_` hooks folder, including case, trailing-dot, 8.3
+  short-name and HFS+ variants, so `--force` can't rewrite Git config or hooks. Declared `setup`
+  dependencies must be npm package names with an optional exact version, caret or tilde range,
+  x-range or dist-tag: comparators, `||`, `*`, protocols, shell syntax and whitespace fail the add
+  before anything is written, and import specifiers that name no package stay out of the printed
+  install command.
 
 - Keep the `Sidebar` current-page badge readable in every theme. It put `on-brand` text on a `brand`
   fill, but `on-brand` is made for `brand-solid`, so the count fell below 4.5:1 in Classic dark

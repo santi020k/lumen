@@ -67,7 +67,23 @@ const isPortableSegment = (segment: string): boolean => {
   return !windowsDeviceNames.has((stem ?? '').trimEnd().toLowerCase())
 }
 
-const isReservedRegistryFilePath = (path: string): boolean => path.split('/').some(isReservedSegment)
+// Husky 9 sets core.hooksPath to `.husky/_`, which ignores its own files, so a hook written there
+// runs on the next commit without showing in `git status`. HUSKY~1 is its 8.3 short name.
+const isHuskyDirectory = (segment: string): boolean => {
+  const name = comparableSegment(segment)
+
+  return name === '.husky' || (name.startsWith('husky~') && isAsciiDigits(name.slice('husky~'.length)))
+}
+
+const isReservedRegistryFilePath = (path: string): boolean => {
+  const segments = path.split('/')
+
+  return segments.some(
+    (segment, index) =>
+      isReservedSegment(segment) ||
+      (index > 0 && comparableSegment(segment) === '_' && isHuskyDirectory(segments[index - 1] ?? ''))
+  )
+}
 
 export const isSafeRegistryFilePath = (path: string): boolean => {
   // Reject drive prefixes, alternate data streams, device aliases and control characters on every host.
@@ -84,7 +100,7 @@ export const assertSafeRegistryFilePath = (path: string): void => {
   if (isSafeRegistryFilePath(path)) return
 
   const reason = isReservedRegistryFilePath(path)
-    ? '. Registry files cannot be written inside .git or node_modules.'
+    ? '. Registry files cannot be written inside .git, node_modules or .husky/_.'
     : ''
 
   throw new Error(`Unsafe Lumen registry file path: ${JSON.stringify(path)}${reason}`)

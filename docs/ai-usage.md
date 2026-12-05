@@ -998,9 +998,11 @@ starting Gradle so native compilation does not obscure the setup problem.
 or `--target elements` for a custom-elements starter. Check each recipe’s available frameworks before installation. Most bundled recipes accept `--target astro`,
 `--target react`, and `--target elements`; external registry inline files keep their authored paths
 and sources. Those paths must be unique, relative forward-slash paths: the installer rejects
-absolute paths, parent traversal, symbolic-link path segments, and paths inside `.git` or
-`node_modules` before writing any file. Setup dependencies must be npm package names with an
-optional version or range, such as `@scope/name@^1.2.3`. Registry manifests are limited to 5 MiB
+absolute paths, parent traversal, symbolic-link path segments, and paths inside `.git`,
+`node_modules` or Husky's `.husky/_` hooks folder before writing any file. Setup dependencies must
+be npm package names with an optional exact version, caret or tilde range, x-range or dist-tag, such
+as `@scope/name@^1.2.3`; comparators, `||`, `*` and protocols such as `npm:` or `file:` fail the add.
+Registry manifests are limited to 5 MiB
 by default; programmatic `loadLumenRegistry` callers can lower the
 limit with `maxBytes` and control remote request time with `timeoutMs`.
 

@@ -69,7 +69,12 @@ const reservedPaths = [
   `.git ${zeroWidthJoiner}/config`,
   `.g${lowerTurkishI}t/config`,
   `node_module${longS}/react/index.js`,
-  `${wideFullStop}git/config`
+  `${wideFullStop}git/config`,
+  '.husky/_/h',
+  '.husky/_/pre-commit',
+  'app/.HUSKY/_/h',
+  'HUSKY~1/_/h',
+  '.husky./_/h'
 ]
 
 describe('isSafeRegistryFilePath', () => {
@@ -77,7 +82,7 @@ describe('isSafeRegistryFilePath', () => {
     expect(isSafeRegistryFilePath(path)).toBe(false)
     expect(() => {
       assertSafeRegistryFilePath(path)
-    }).toThrow('Registry files cannot be written inside .git or node_modules.')
+    }).toThrow('Registry files cannot be written inside .git, node_modules or .husky/_.')
   })
 
   it.each([
@@ -103,6 +108,10 @@ describe('isSafeRegistryFilePath', () => {
     '.gitignore',
     '.github/workflows/ci.yml',
     '.git-hooks/pre-commit',
+    '.husky/pre-commit',
+    '.husky/_scripts/run.sh',
+    'husky/_/notes.md',
+    '_/notes.md',
     'git/config',
     'git~/notes.md',
     'git~beta/notes.md',
@@ -159,7 +168,7 @@ describe('registry writes into .git and node_modules', () => {
 
       for (const dryRun of [true, false]) {
         await expect(addLumenRegistryItem('evil', { cwd, dryRun, force: true, registry })).rejects.toThrow(
-          'Registry files cannot be written inside .git or node_modules.'
+          'Registry files cannot be written inside .git, node_modules or .husky/_.'
         )
       }
 
@@ -176,7 +185,7 @@ describe('registry writes into .git and node_modules', () => {
 
     await expect(
       addLumenRegistryItems(['first', 'second'], { cwd, force: true, registry, target: 'react' })
-    ).rejects.toThrow('Registry files cannot be written inside .git or node_modules.')
+    ).rejects.toThrow('Registry files cannot be written inside .git, node_modules or .husky/_.')
     expect(await listFiles(cwd)).toEqual([])
   })
 
