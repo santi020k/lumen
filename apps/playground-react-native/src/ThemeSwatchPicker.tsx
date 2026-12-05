@@ -10,6 +10,7 @@ import {
   type ThemePresetOption,
   themePresetOptions
 } from './playground-theme'
+import { toFontWeight } from './playground-ui.internal'
 
 const tileWidth = 116
 
@@ -68,7 +69,7 @@ const sampleTypeStyle = (sample: LumenTheme): TextStyle => {
   return {
     color: sample.colors.ink,
     fontSize: 15,
-    fontWeight: String(sample.appearance?.headingWeight ?? 700) as TextStyle['fontWeight'],
+    fontWeight: toFontWeight(sample.appearance?.headingWeight ?? 700),
     lineHeight: 18,
     ...(fontFamily && { fontFamily })
   }

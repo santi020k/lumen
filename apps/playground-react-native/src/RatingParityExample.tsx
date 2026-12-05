@@ -1,8 +1,16 @@
-import { LumenButton, LumenRating, resolveLumenRating } from '@santi020k/lumen-react-native'
+import { LumenRating, resolveLumenRating } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
 
-import { DemoActions, DemoCheckbox, DemoControls, DemoReadout } from './DemoControls'
+import {
+  DemoAction,
+  DemoActions,
+  DemoCheckbox,
+  DemoChoice,
+  DemoControls,
+  DemoLanguage,
+  DemoReadout
+} from './DemoControls'
 
 const englishCopy = {
   readOnly: 'Read only',
@@ -11,7 +19,7 @@ const englishCopy = {
   label: 'Example rating',
   clear: 'Clear rating',
   maximum: 'Set maximum rating',
-  maxLabel: (value: number): string => `Maximum: ${value}`,
+  scale: 'Maximum',
   option: (value: number, max: number): string => `Rate ${value} of ${max}`,
   valueLabel: (value: number, max: number): string => `Rating: ${value} of ${max}`
 }
@@ -23,18 +31,12 @@ const spanishCopy = {
   label: 'Calificación del ejemplo',
   clear: 'Sin calificar',
   maximum: 'Calificación máxima',
-  maxLabel: (value: number): string => `Máximo: ${value}`,
+  scale: 'Máximo',
   option: (value: number, max: number): string => `Calificar ${value} de ${max}`,
   valueLabel: (value: number, max: number): string => `Calificación: ${value} de ${max}`
 }
 
-const nextMaximum = (value: number): number => {
-  if (value === 5) return 10
-
-  if (value === 10) return 1
-
-  return 5
-}
+const scaleOptions = ['1', '5', '10'].map(scale => ({ label: scale, value: scale }))
 
 export const RatingParityExample = (): ReactElement => {
   const [value, setValue] = useState(3)
@@ -65,44 +67,37 @@ export const RatingParityExample = (): ReactElement => {
       />
       <DemoReadout text={copy.valueLabel(displayed.value, displayed.max)} />
       <DemoControls>
-        <DemoCheckbox label="Español" checked={spanish} onCheckedChange={setSpanish} />
+        <DemoLanguage spanish={spanish} onSpanishChange={setSpanish} />
+        <DemoChoice
+          label={copy.scale}
+          value={String(max)}
+          options={scaleOptions}
+          onValueChange={scale => {
+            setInvalid(false)
+
+            setMax(Number(scale))
+          }}
+        />
         <DemoCheckbox label={copy.readOnly} checked={readOnly} onCheckedChange={setReadOnly} />
         <DemoCheckbox label={copy.disabled} checked={disabled} onCheckedChange={setDisabled} />
         <DemoCheckbox label={copy.invalid} checked={invalid} onCheckedChange={setInvalid} />
         <DemoActions>
-          <LumenButton
-            intent="quiet"
-            onPress={() => {
-              setInvalid(false)
-
-              setMax(nextMaximum)
-            }}
-            size="sm"
-          >
-            {copy.maxLabel(max)}
-          </LumenButton>
-          <LumenButton
-            intent="quiet"
+          <DemoAction
+            label={copy.clear}
             onPress={() => {
               setInvalid(false)
 
               setValue(0)
             }}
-            size="sm"
-          >
-            {copy.clear}
-          </LumenButton>
-          <LumenButton
-            intent="quiet"
+          />
+          <DemoAction
+            label={copy.maximum}
             onPress={() => {
               setInvalid(false)
 
               setValue(max)
             }}
-            size="sm"
-          >
-            {copy.maximum}
-          </LumenButton>
+          />
         </DemoActions>
       </DemoControls>
     </View>

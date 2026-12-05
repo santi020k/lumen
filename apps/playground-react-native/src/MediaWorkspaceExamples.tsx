@@ -1,10 +1,15 @@
-import { LumenMediaFilmstrip, LumenMediaThumbnail, LumenMediaViewport } from '@santi020k/lumen-react-native'
-import { useState } from 'react'
-import { Image, View } from 'react-native'
+import { LumenImage, LumenMediaFilmstrip, LumenMediaThumbnail, LumenMediaViewport } from '@santi020k/lumen-react-native'
+import { type ReactElement, useState } from 'react'
+import { type ImageSourcePropType, View } from 'react-native'
 
 import { useDemoArt } from './demo-art'
 
 const fillImage = { height: '100%', width: '100%' } as const
+
+/** The media frame clips and names its content, so each image is a decorative, square-cornered fill. */
+const MediaFill = ({ source }: { source: ImageSourcePropType }): ReactElement => (
+  <LumenImage accessibilityIgnoresInvertColors decorative radius="none" source={source} style={fillImage} />
+)
 
 /** Selected tile IDs in selection order, so each tile can show its pick number. */
 const toggleSelection = (current: readonly string[], id: string, selected: boolean): readonly string[] =>
@@ -35,7 +40,7 @@ export const MediaWorkspaceExamples = ({ isVisible }: { isVisible: (name: string
       {isVisible('Media viewport') && (
         <View testID="component-media-viewport">
           <LumenMediaViewport label="Inspect landscape" value={viewport} onValueChange={setViewport}>
-            <Image accessibilityIgnoresInvertColors source={art.landscape} style={fillImage} />
+            <MediaFill source={art.landscape} />
           </LumenMediaViewport>
         </View>
       )}
@@ -47,7 +52,7 @@ export const MediaWorkspaceExamples = ({ isVisible }: { isVisible: (name: string
             order={selected ? 1 : undefined}
             onSelectionChange={setSelected}
           >
-            <Image accessibilityIgnoresInvertColors source={art.landscape} style={fillImage} />
+            <MediaFill source={art.landscape} />
           </LumenMediaThumbnail>
         </View>
       )}
@@ -55,7 +60,7 @@ export const MediaWorkspaceExamples = ({ isVisible }: { isVisible: (name: string
         <View testID="component-media-filmstrip">
           <LumenMediaFilmstrip label="Photos" selectionLabel={`${strip.length} selected`}>
             <LumenMediaThumbnail label="Landscape" {...stripTile('landscape')}>
-              <Image accessibilityIgnoresInvertColors source={art.landscape} style={fillImage} />
+              <MediaFill source={art.landscape} />
             </LumenMediaThumbnail>
             {/* The failed tile sits second so phone captures show the error state beside a picked tile. */}
             <LumenMediaThumbnail
@@ -65,10 +70,10 @@ export const MediaWorkspaceExamples = ({ isVisible }: { isVisible: (name: string
               stateLabel="Could not load preview"
               onSelectionChange={() => undefined}
             >
-              <Image accessibilityIgnoresInvertColors source={art.landscapeMuted} style={fillImage} />
+              <MediaFill source={art.landscapeMuted} />
             </LumenMediaThumbnail>
             <LumenMediaThumbnail label="Portrait" {...stripTile('portrait')}>
-              <Image accessibilityIgnoresInvertColors source={art.portrait} style={fillImage} />
+              <MediaFill source={art.portrait} />
             </LumenMediaThumbnail>
           </LumenMediaFilmstrip>
         </View>

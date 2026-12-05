@@ -7,6 +7,7 @@ import {
 } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { DemoCheckbox, DemoControls, DemoReadout } from './DemoControls'
 
@@ -36,6 +37,7 @@ const groups: readonly LumenCommandGroup[] = [
 ]
 
 export const CommandParityExample = (): ReactElement => {
+  const insets = useSafeAreaInsets()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [activeId, setActiveId] = useState<string | null>('note')
@@ -83,6 +85,7 @@ export const CommandParityExample = (): ReactElement => {
         }}
         avoidKeyboard
         presentation="adaptive"
+        safeAreaInsets={insets}
       >
         <LumenCommand
           label="Project commands"

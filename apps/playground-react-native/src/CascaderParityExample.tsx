@@ -1,8 +1,8 @@
-import { LumenButton, LumenCascader } from '@santi020k/lumen-react-native'
+import { LumenCascader } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
 
-import { DemoActions, DemoCheckbox, DemoControls, DemoReadout } from './DemoControls'
+import { DemoAction, DemoActions, DemoCheckbox, DemoControls, DemoReadout } from './DemoControls'
 
 const nodes = [
   { id: 'americas', label: 'Americas' },
@@ -38,24 +38,18 @@ export const CascaderParityExample = (): ReactElement => {
         <DemoCheckbox label="Loading" checked={loading} onCheckedChange={setLoading} />
         <DemoCheckbox label="Error" checked={error} onCheckedChange={setError} />
         <DemoActions>
-          <LumenButton
-            intent="quiet"
+          <DemoAction
+            label="Unknown path"
             onPress={() => {
               setPath(['missing'])
             }}
-            size="sm"
-          >
-            Unknown path
-          </LumenButton>
-          <LumenButton
-            intent="quiet"
+          />
+          <DemoAction
+            label="Clear selection"
             onPress={() => {
               setPath([])
             }}
-            size="sm"
-          >
-            Clear selection
-          </LumenButton>
+          />
         </DemoActions>
       </DemoControls>
     </View>

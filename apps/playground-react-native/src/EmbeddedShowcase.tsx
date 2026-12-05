@@ -18,7 +18,7 @@ import { ScrollView, StyleSheet, View } from 'react-native'
 
 import { componentNames } from './playground-model'
 import type { PlaygroundColorScheme, ThemePreset } from './playground-theme'
-import { MetricStrip, ScreenHeader, SectionTitle } from './playground-ui'
+import { ScreenHeader, SectionTitle, StatGroup } from './playground-ui'
 import { ThemeSwatchPicker } from './ThemeSwatchPicker'
 
 const styles = StyleSheet.create({
@@ -197,8 +197,8 @@ export const EmbeddedShowcase = ({
           </LumenCard>
         </ShowcaseSection>
 
-        <ShowcaseSection subtitle="An open metric strip above a chart with a readable summary." title="Data">
-          <MetricStrip
+        <ShowcaseSection subtitle="Stat tiles above a chart with a readable summary." title="Data">
+          <StatGroup
             items={[
               { label: 'Active projects', value: '1,284' },
               { label: 'Weekly growth', value: '+12%' },

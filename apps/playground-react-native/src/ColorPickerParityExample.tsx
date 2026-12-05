@@ -1,10 +1,10 @@
 // cspell:words inválido Restaurar Transparente Deshabilitado acento Violeta Rojo Matiz Saturación Opacidad
 
-import { LumenButton, LumenColorPicker } from '@santi020k/lumen-react-native'
+import { LumenColorPicker } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
 
-import { DemoActions, DemoCheckbox, DemoControls, DemoReadout } from './DemoControls'
+import { DemoAction, DemoActions, DemoCheckbox, DemoControls, DemoLanguage, DemoReadout } from './DemoControls'
 
 const defaultColor = '#4a2cddcc'
 
@@ -43,37 +43,28 @@ export const ColorPickerParityExample = (): ReactElement => {
       />
       <DemoReadout text={`Value: ${value}`} />
       <DemoControls>
-        <DemoCheckbox label="Español" checked={spanish} onCheckedChange={setSpanish} />
+        <DemoLanguage spanish={spanish} onSpanishChange={setSpanish} />
         <DemoCheckbox label={spanish ? 'Solo lectura' : 'Read only'} checked={readOnly} onCheckedChange={setReadOnly} />
         <DemoCheckbox label={spanish ? 'Deshabilitado' : 'Disabled'} checked={disabled} onCheckedChange={setDisabled} />
         <DemoActions>
-          <LumenButton
-            intent="quiet"
+          <DemoAction
+            label={spanish ? 'Color inválido' : 'Invalid color'}
             onPress={() => {
               setValue('bad')
             }}
-            size="sm"
-          >
-            {spanish ? 'Color inválido' : 'Invalid color'}
-          </LumenButton>
-          <LumenButton
-            intent="quiet"
+          />
+          <DemoAction
+            label={spanish ? 'Transparente' : 'Transparent black'}
             onPress={() => {
               setValue('#00000000')
             }}
-            size="sm"
-          >
-            {spanish ? 'Transparente' : 'Transparent black'}
-          </LumenButton>
-          <LumenButton
-            intent="quiet"
+          />
+          <DemoAction
+            label={spanish ? 'Restaurar' : 'Restore'}
             onPress={() => {
               setValue(defaultColor)
             }}
-            size="sm"
-          >
-            {spanish ? 'Restaurar' : 'Restore'}
-          </LumenButton>
+          />
         </DemoActions>
       </DemoControls>
     </View>

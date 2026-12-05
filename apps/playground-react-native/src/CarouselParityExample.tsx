@@ -1,4 +1,5 @@
 // cspell:words Índice Diapositivas Diapositiva anterior siguiente Vacío inválido Restaurar Deshabilitado cargando
+// cspell:words Estado Listo
 
 import {
   LumenButton,
@@ -10,7 +11,15 @@ import {
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
 
-import { DemoActions, DemoCheckbox, DemoControls, DemoReadout } from './DemoControls'
+import {
+  DemoAction,
+  DemoActions,
+  DemoCheckbox,
+  DemoChoice,
+  DemoControls,
+  DemoLanguage,
+  DemoReadout
+} from './DemoControls'
 
 const fixture: readonly LumenCarouselSlide[] = [
   { id: 'dashboard', label: 'Dashboard' },
@@ -78,35 +87,28 @@ export const CarouselParityExample = (): ReactElement => {
       />
       <DemoReadout text={`Index ${String(index)} · Slide action: ${lastAction}`} />
       <DemoControls>
-        <DemoCheckbox label="Español" checked={spanish} onCheckedChange={setSpanish} />
+        <DemoLanguage spanish={spanish} onSpanishChange={setSpanish} />
+        <DemoChoice
+          label={spanish ? 'Estado' : 'Status'}
+          value={status}
+          options={[
+            { label: spanish ? 'Listo' : 'Ready', value: 'ready' },
+            { label: spanish ? 'Cargando' : 'Loading', value: 'loading' },
+            { label: 'Error', value: 'error' }
+          ]}
+          onValueChange={setStatus}
+        />
         <DemoCheckbox label={spanish ? 'Deshabilitado' : 'Disabled'} checked={disabled} onCheckedChange={setDisabled} />
         <DemoCheckbox label={spanish ? 'Vacío' : 'Empty'} checked={empty} onCheckedChange={setEmpty} />
-        <DemoCheckbox
-          label={spanish ? 'Cargando' : 'Loading'}
-          checked={status === 'loading'}
-          onCheckedChange={checked => {
-            setStatus(checked ? 'loading' : 'ready')
-          }}
-        />
-        <DemoCheckbox
-          label="Error"
-          checked={status === 'error'}
-          onCheckedChange={checked => {
-            setStatus(checked ? 'error' : 'ready')
-          }}
-        />
         <DemoActions>
-          <LumenButton
-            intent="quiet"
+          <DemoAction
+            label={spanish ? 'Índice inválido' : 'Invalid index'}
             onPress={() => {
               setIndex(99)
             }}
-            size="sm"
-          >
-            {spanish ? 'Índice inválido' : 'Invalid index'}
-          </LumenButton>
-          <LumenButton
-            intent="quiet"
+          />
+          <DemoAction
+            label={spanish ? 'Restaurar' : 'Restore'}
             onPress={() => {
               setIndex(0)
 
@@ -114,10 +116,7 @@ export const CarouselParityExample = (): ReactElement => {
 
               setStatus('ready')
             }}
-            size="sm"
-          >
-            {spanish ? 'Restaurar' : 'Restore'}
-          </LumenButton>
+          />
         </DemoActions>
       </DemoControls>
     </View>

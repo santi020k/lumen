@@ -1,10 +1,10 @@
 // cspell:words Exceso Restaurar generar
 
-import { LumenButton, LumenQRCode } from '@santi020k/lumen-react-native'
+import { LumenQRCode } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
 
-import { DemoActions, DemoCheckbox, DemoControls } from './DemoControls'
+import { DemoAction, DemoActions, DemoControls, DemoLanguage } from './DemoControls'
 
 const defaultValue = 'https://lumen.santi020k.com'
 
@@ -21,44 +21,32 @@ export const QRCodeParityExample = (): ReactElement => {
         showValue={value.length < 200}
       />
       <DemoControls>
-        <DemoCheckbox label="Español" checked={spanish} onCheckedChange={setSpanish} />
+        <DemoLanguage spanish={spanish} onSpanishChange={setSpanish} />
         <DemoActions>
-          <LumenButton
-            intent="quiet"
+          <DemoAction
+            label="Unicode"
             onPress={() => {
               setValue('https://lumen.santi020k.com/日本語?name=Molina🌞')
             }}
-            size="sm"
-          >
-            Unicode
-          </LumenButton>
-          <LumenButton
-            intent="quiet"
+          />
+          <DemoAction
+            label={spanish ? 'Vacío' : 'Empty'}
             onPress={() => {
               setValue('')
             }}
-            size="sm"
-          >
-            {spanish ? 'Vacío' : 'Empty'}
-          </LumenButton>
-          <LumenButton
-            intent="quiet"
+          />
+          <DemoAction
+            label={spanish ? 'Exceso' : 'Oversize'}
             onPress={() => {
               setValue('A'.repeat(10000))
             }}
-            size="sm"
-          >
-            {spanish ? 'Exceso' : 'Oversize'}
-          </LumenButton>
-          <LumenButton
-            intent="quiet"
+          />
+          <DemoAction
+            label={spanish ? 'Restaurar' : 'Restore'}
             onPress={() => {
               setValue(defaultValue)
             }}
-            size="sm"
-          >
-            {spanish ? 'Restaurar' : 'Restore'}
-          </LumenButton>
+          />
         </DemoActions>
       </DemoControls>
     </View>

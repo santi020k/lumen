@@ -39,3 +39,11 @@ export const headingTextStyle = (theme: LumenTheme, fontSize: number): TextStyle
     ...(tracking !== undefined && { letterSpacing: tracking * fontSize })
   }
 }
+
+const fontWeights = [100, 200, 300, 400, 500, 600, 700, 800, 900] as const
+
+/** A theme weight token as the nearest weight React Native accepts, without casting a number. */
+export const toFontWeight = (weight: number): (typeof fontWeights)[number] =>
+  fontWeights.reduce((nearest, candidate) =>
+    Math.abs(candidate - weight) < Math.abs(nearest - weight) ? candidate : nearest
+  )
