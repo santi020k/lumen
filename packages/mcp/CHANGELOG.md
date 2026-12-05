@@ -72,7 +72,8 @@
 - Close the gaps that sent agents from the MCP into Lumen's source:
 
   - React `lumen_get_component` usage adds `parts`, each public compound part with its props, such
-    as `DropdownMenuItem`, `TabsTrigger`, and `ToastProvider`.
+    as `DropdownMenuItem`, `TabsTrigger`, and `ToastProvider`. The package root exports its
+    `LumenComponentPartSnapshot` type.
   - `lumen_get_setup` adds `appearance` for web targets: light by default, dark mode through
     `data-theme="dark"` (the CSS does not follow `prefers-color-scheme`), how to wire the theme
     toggle, preset attributes, and `data-ui-density`.
