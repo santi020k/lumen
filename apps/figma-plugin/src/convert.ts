@@ -17,7 +17,7 @@ import type { CatalogName } from './library-catalog.js'
 import type { Analysis, DesignNode } from './model.js'
 import { analyzeNative } from './native.js'
 import { paletteLabel, paletteName, paletteSeeds } from './palette.js'
-import { cardPresentationAttributes, dialogPresentationAttributes } from './presentations.js'
+import { cardPresentationAttributes, dialogPresentationAttributes, isResponsiveDialog } from './presentations.js'
 import { createReview } from './review.js'
 import {
   adapterVersion,
@@ -234,7 +234,12 @@ export const analyzeSelection = (selection: DesignNode, target: ExportTarget = d
       : ''
     const parts = `\n  ${header}${body}\n  ${renderDialogFooter(node)}\n`
     const labels = ` aria-labelledby=${ref(`${id}-title`)}${content ? ` aria-describedby=${ref(`${id}-description`)}` : ''}`
-    const presentation = surface(dialogPresentationAttributes(node, elements))
+    const responsive = target.version === '6.0.0'
+
+    if (!responsive && isResponsiveDialog(node))
+      issue(node, `Lumen ${target.version} has no responsive Dialog layout. The starter keeps the centered dialog.`)
+
+    const presentation = surface(dialogPresentationAttributes(node, elements, responsive))
 
     if (elements)
       return `${trigger}\n${tag('Dialog', ` id="${id}"${presentation}`, `\n<dialog${labels}>${parts}</dialog>\n`)}`

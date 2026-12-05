@@ -1,5 +1,5 @@
-// Public assets of the canonical Lumen UI Library (`libraryFileKey` in contracts.ts), read on
-// 2026-12-05 without modifying the file. Each registry family owns exactly one public component set
+// Public assets of the canonical Lumen UI Library (`libraryFileKey` in contracts.ts), read again
+// on 2026-12-05 after the v6 design update. Each registry family owns exactly one public component set
 // or standalone component; variants resolve through their set key. Private dependencies (names
 // starting with "." or "_"), the legacy Sonner asset and the presentation sets that presentations.ts
 // renders are not identities here. A catalog match names the component; it never maps properties.
@@ -75,6 +75,7 @@ export const libraryCatalog = {
   DialogBody: 'ff45845341479ba875af0d7643859d0282d3f120',
   DialogClose: '9e9e33c2fe559140d32aca5c6c9d358f2938eb99',
   DialogFooter: '664c381671304df408bd64667183f44bb67c79dd',
+  DialogForm: '945ab6009cd3bfb3360a9ea1d231b99bde38f23e',
   DialogHeader: 'be83e93fe2b368d03ae023793530b9972e41bca7',
   DialogTitle: 'bcc43e891752715d214b7f27fcde722d66c46c19',
   Direction: 'c1607b20a28353e4c83a034a1834f1f190529869',
@@ -107,6 +108,7 @@ export const libraryCatalog = {
   Illustration: '23e1b8e8f9439ac574098c411cfa804a1ff18dff',
   Image: '213844aa58666a4dec77e913f0829028df4c6098',
   ImageComparison: 'fbb848aa17eb0bfda90b127c692db6b4408fb4c5',
+  InlineEdit: '11be32b857bd620b5e246687e344baf1055964dd',
   Input: '3a059f8b58b8d2f413a7c1961955f0558436fee5',
   InputGroup: '9ee983fd8562af51056b7b54ebd15d653c355103',
   InputOTP: 'c15e0b6ce98d2184f79113c6b6692a9e1fa70e99',
@@ -169,18 +171,21 @@ export const libraryCatalog = {
   ScrollArea: '5f88e96571b9e91095d4da5a342ecb663b3ee929',
   ScrollProgress: '6030f960c176f191e59c9f26f2705a925161c556',
   ScrollReveal: '4821adb189bfd2bbc54d4427c6d1aebd2f35cd48',
+  SearchDialog: '4d20897be2982e667f1e4146c4cf90a403f92cf6',
+  SearchDialogTrigger: '8618dc1c0638429245c7bb35b8c4e8efea05c12d',
   SearchField: 'c16a4a668403328764d9ff66e37206ec37808b8a',
   SecretValue: 'cc58cb3a2cb86e89689bb0f44234ea7d731fa70d',
-  SectionHeader: '86942ad3ecb2608617a5a8e02ea9b6b36617ac81',
+  SectionHeader: 'f48d76e7ab51c2d9ed526edbaf00016596d7842a',
   Segmented: '468415b3e76c9bfc8f950a1f738bf9f88bd1201c',
   Select: '14b0fa752ca383371ae9463034edb120a69e0c35',
   SelectionBar: 'd022bdb1821a95d39940088c82e1de2063262fe1',
   Separator: 'e93454be84cd0d83911a3b6747a37e8f8e8aaa6b',
   SettingsRow: '92b52405630657045a01b8d4224120e264e8525a',
   ShareLinks: '50eaf9027f0b24563289656f108cfd869de0c697',
-  Sheet: '8da4f9c3722028f622feb4cce9c4d093efd5ac72',
+  Sheet: 'a59c9440d39f16e0d4cb0786ec38813ad81db9bd',
   Sidebar: 'd4c920153e124702324089ab88519b5e5612a833',
   SidebarItem: 'c32fc10dc1653561f146db83f2d5bbc126882ca9',
+  SidebarTrigger: '1f9e8dccbc9b865600768a5194e3e4d59ed1c6a0',
   SiteFooter: '101234ff203d26f139a6086d6568f6b7a6d59d02',
   SiteHeader: '0543745d9d615c0024740e73d2a50b1ea8a395c1',
   Skeleton: '9fff1ebe7d3d048fe15d18b6552e2463407ddc0d',
@@ -241,6 +246,14 @@ export const libraryCatalog = {
 } as const
 
 export type CatalogName = keyof typeof libraryCatalog
+
+// Standalone components that the v6 design update turned into component sets. The original
+// component is now the set's first variant and keeps its key, so instances from a library version
+// before the update still resolve.
+export const catalogFormerKeys = {
+  SectionHeader: '86942ad3ecb2608617a5a8e02ea9b6b36617ac81',
+  Sheet: '8da4f9c3722028f622feb4cce9c4d093efd5ac72'
+} as const satisfies Partial<Record<CatalogName, string>>
 
 // Presentation sets that wrap exactly one nested instance of their canonical component, observed on
 // the same date. Button / Tone, Card / Presentation and Dialog / Presentation stay in presentations.ts.

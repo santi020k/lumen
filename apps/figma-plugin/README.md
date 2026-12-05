@@ -131,7 +131,7 @@ React and Elements include the selected block appearance and copy labels. The op
 Selecting a component set exports its default variant. Select an individual variant or an instance to export its configuration. Lumen 5 and 6 handoffs identify the framework’s editable article-reading recipe when Prose is present. Astro also offers a code-example recipe for Code and CodeTabs.
 
 Known components are matched by observed component or component-set keys, never by layer name
-alone. The plugin recognizes all 234 public component families of the canonical library, including
+alone. The plugin recognizes all 239 public component families of the canonical library, including
 the Pill, Table, DataTable and Skeleton presentation sets. Components without a property mapping are
 verified by identity: web starters include a named placeholder comment, native starters omit them,
 and the handoff asks the agent to implement them with the public contract. For Lumen 5.0.0, 4.4.0 and earlier native targets, it warns that the target may predate the component. Renaming an instance is supported. Detached instances and duplicated libraries have no

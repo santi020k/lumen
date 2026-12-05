@@ -5,7 +5,7 @@ import registry from '../../../registry/lumen.registry.json'
 import { catalogMatchMessage, componentKeys, identifyCatalogComponent, identifyComponent } from './contracts.js'
 import { analyzeSelection } from './convert.js'
 import { componentNode, control, designNode } from './fixtures.js'
-import { type CatalogName, catalogPresentationKeys, libraryCatalog } from './library-catalog.js'
+import { type CatalogName, catalogFormerKeys, catalogPresentationKeys, libraryCatalog } from './library-catalog.js'
 import type { DesignNode } from './model.js'
 import { presentationKeys } from './presentations.js'
 import { defaultFor, nativeVersionsFor, readTarget } from './targets.js'
@@ -246,7 +246,7 @@ describe('library catalog data', () => {
   const entries = [...Object.entries(libraryCatalog), ...Object.entries(catalogPresentationKeys)]
 
   it('uses unique observed keys', () => {
-    const keys = entries.map(([, key]) => key)
+    const keys = [...entries, ...Object.entries(catalogFormerKeys)].map(([, key]) => key)
 
     expect(new Set(keys).size).toBe(keys.length)
     for (const key of keys) expect(key).toMatch(/^[0-9a-f]{40}$/u)
@@ -255,9 +255,22 @@ describe('library catalog data', () => {
   it('names only registry component families', () => {
     const families = new Set(registry.components.map(component => component.name))
 
-    expect(Object.keys(libraryCatalog)).toHaveLength(234)
+    expect(Object.keys(libraryCatalog)).toHaveLength(families.size)
     expect(Object.keys(libraryCatalog).filter(name => !families.has(name))).toEqual([])
   })
+
+  it.each(['SectionHeader', 'Sheet'] as const)(
+    'resolves %s through its former standalone key and its new component set',
+    name => {
+      const component = (key: string, setKey: string | null) =>
+        designNode({ id: `former-${name}`, name, type: 'INSTANCE', layout: null, component: { key, setKey, name } })
+
+      expect(Object.keys(catalogFormerKeys)).toContain(name)
+      expect(identifyCatalogComponent(component(catalogFormerKeys[name], null))).toBe(name)
+      expect(identifyCatalogComponent(component(catalogFormerKeys[name], libraryCatalog[name]))).toBe(name)
+      expect(identifyCatalogComponent(component('observed-new-variant-key', libraryCatalog[name]))).toBe(name)
+    }
+  )
 
   it('agrees with the rendered component, presentation and native control keys', () => {
     const catalogByName = new Map<string, string>(Object.entries(libraryCatalog))

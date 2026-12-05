@@ -1,4 +1,4 @@
-import { type CatalogName, catalogPresentationKeys, libraryCatalog } from './library-catalog.js'
+import { type CatalogName, catalogFormerKeys, catalogPresentationKeys, libraryCatalog } from './library-catalog.js'
 import type { DesignNode } from './model.js'
 import { presentationName } from './presentations.js'
 
@@ -178,15 +178,16 @@ export const identifyComponent = (node: DesignNode): ComponentName | null => {
 
 const isCatalogName = (value: string): value is CatalogName => Object.hasOwn(libraryCatalog, value)
 
-const keyIndex = (record: Readonly<Record<string, string>>) => {
+const keyIndex = (...records: readonly Readonly<Record<string, string>>[]) => {
   const index = new Map<string, CatalogName>()
 
-  for (const [name, key] of Object.entries(record)) if (isCatalogName(name)) index.set(key, name)
+  for (const record of records)
+    for (const [name, key] of Object.entries(record)) if (isCatalogName(name)) index.set(key, name)
 
   return index
 }
 
-const catalogOwners = keyIndex(libraryCatalog)
+const catalogOwners = keyIndex(libraryCatalog, catalogFormerKeys)
 const catalogWrappers = keyIndex(catalogPresentationKeys)
 
 const catalogOwner = (node: DesignNode): CatalogName | null => {
