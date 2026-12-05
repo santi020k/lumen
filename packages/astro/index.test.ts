@@ -504,7 +504,7 @@ describe('@santi020k/lumen-astro package surface', () => {
   it('keeps icons from collapsing inside input groups', async () => {
     const css = await readFile(sharedStylesUrl, 'utf8')
 
-    expect(css).toContain('.ui-input-group > :where(span, strong):not(.ui-icon)')
+    expect(css).toContain('.ui-input-group > :where(span, strong):not(.ui-icon, .ui-phone-input__picker)')
     expect(css).toMatch(/\.ui-input-group > \.ui-icon\s*\{[^}]*margin-inline-start: 0\.75rem;/s)
   })
 
