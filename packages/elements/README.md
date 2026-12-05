@@ -132,7 +132,8 @@ WOFF2 URLs for optional preloads. For a custom font, keep your application's fon
 
 Use the [shared styling contract](https://github.com/santi020k/lumen/blob/main/docs/styling-contract.md)
 for Timeline item tail/dot/content, ThemeToggle sun/moon icons, and WorldMap frame/zoom controls.
-ThemeToggle supports `--ui-theme-toggle-icon-size` independently of its control size.
+ThemeToggle supports `--ui-theme-toggle-icon-size` independently of its control size, and
+`--ui-theme-toggle-glow-color` sets the hover border highlight, which defaults to `--accent`.
 
 `defineLumenTimeline` from `components/timeline` decorates native `li` children, including a named
 `slot="dot"` child, and shares its constructor with complete registration.

@@ -78,7 +78,12 @@
   period, and feature lists. The `ui:plan-select` event and React `onSelect` callback keep their
   `{ billing, plan }` shape; plan ids are now `starter`, `pro` and `team`, and canceling the event
   leaves the status message to the application. The shared `product-blocks.ts` no longer drives the
-  old `data-billing` buttons, so reinstall the pricing markup and `product-blocks.ts` together.
+  old `data-billing` buttons, so reinstall the pricing markup and `product-blocks.ts` together. A
+  scoped `interactive-pricing.css` sets display-size prices, check-marked feature lists, a ring on the
+  recommended plan, and aligned full-width buttons; React applications import it once.
+
+- `Grid` and `Stack` rendered as `ul` or `ol` drop the browser bullets, indent and margins. Add
+  `role="list"` so Safari keeps announcing the list.
 
 - Add installable `notification-bell` and `changelog` recipes for Astro, React, and Elements.
   The editable starters include loading, empty, error, and ready states, explicit retry requests,
@@ -727,6 +732,12 @@
     lift Dialog's 34rem cap on their wider native dialogs.
 
 ### Patch Changes
+
+- Fix the `ThemeToggle` hover border outside the Lumen docs site. The conic border read a glow color
+  and an angle registration that only the docs site defined, and its spin pointed at keyframes that
+  didn't exist, so other apps rendered no border and the border never turned anywhere. The stylesheet
+  now ships both, and the highlight defaults to `--accent`. Set `--ui-theme-toggle-glow-color` to any
+  CSS color to change it.
 
 - Polish the Luminous, Voltage and Signal themes on phones. On touch devices and viewports up to 40rem, form fields use 16px text so iOS Safari no longer zooms the page when a field gains focus, and buttons, fields and menu options keep 44px touch targets without a density attribute. On narrow viewports, cards use a 1rem inset so content gets more width. Desktop layouts and the classic themes are unchanged.
 

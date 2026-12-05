@@ -1,7 +1,7 @@
 # Brand gradient fills and the Aura theme
 
 Status: proposed on 2026-12-04. Target: Lumen 6.1.0, an additive minor release. Nothing in this
-plan changes the 6.0.0 contract; the [before 6.0.0 ships](#before-600-ships) section lists two
+plan changes the 6.0.0 contract; the [before 6.0.0 ships](#before-600-ships) section lists the
 small changes that keep 6.1 additive.
 
 This plan adds three things:
@@ -353,11 +353,16 @@ back cleanly on GPUI, Figma and ArkUI, and its docs, starter, templates and MCP 
 
 ## Before 6.0.0 ships
 
-Two small changes keep 6.1 additive:
+These small changes keep 6.1 additive:
 
-- **Make GPUI `LumenElevation` non-exhaustive.** `LumenPreset` already has `#[non_exhaustive]`, but
-  `LumenElevation` in `packages/gpui-theme/src/theme.rs` doesn't. Once 6.0.0 is published, adding
-  `Glow` would break downstream `match` expressions, which is a major change for a Rust crate.
+- **Done: GPUI appearance enums are non-exhaustive.** `LumenPreset` already had
+  `#[non_exhaustive]`. `LumenControlShape`, `LumenElevation` and `LumenDensity` in
+  `packages/gpui-theme/src/theme.rs` now have it too, so adding `Glow` in 6.1 won't break
+  downstream `match` expressions.
+- **Decide on GPUI's fixed-length lists.** `LumenPreset::ALL` is `[Self; 7]` and `fonts::ALL` is
+  `[LumenFontFace; 4]`. Adding Aura and its font changes those types to `[Self; 8]` and
+  `[LumenFontFace; 5]`, which breaks code that names the length. Either say in the crate docs that
+  these lengths can grow, or expose them as `&'static [_]` slices before 6.0.0 is published.
 - **Say that theme enums can grow.** In the 6.0 contract and the native READMEs, note that
   elevation, font and preset enums can gain cases in minor releases, so consumers should include a
   default branch. Swift and Kotlin consumers with exhaustive switches would otherwise break on a
