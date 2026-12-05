@@ -233,6 +233,22 @@
 }
 
 @layer lumen.components {
+  .ui-section-header__actions > :is(.ui-button, .ui-button-link) {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+@layer lumen.components {
+  .ui-section-header > [data-slot="section-header-actions"] > :is(.ui-button, .ui-button-link) {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+@layer lumen.components {
   .ui-section-header__body {
     min-width: 0;
     flex: 1 0 100%;

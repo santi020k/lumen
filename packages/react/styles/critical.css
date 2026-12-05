@@ -1333,6 +1333,15 @@
     padding: 0;
   }
 
+  .ui-page-header__actions > :is(.ui-button, .ui-button-link),
+  .ui-section-header__actions > :is(.ui-button, .ui-button-link),
+  .ui-page-header > [data-slot="page-header-actions"] > :is(.ui-button, .ui-button-link),
+  .ui-section-header > [data-slot="section-header-actions"] > :is(.ui-button, .ui-button-link) {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
   :where(.ui-prose) :where(a:not(.ui-link, .ui-button)) {
     color: hsl(var(--brand));
     text-decoration: underline;

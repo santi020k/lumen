@@ -1931,6 +1931,16 @@
     gap: 0.5rem;
   }
 
+  /* Header actions sit in a narrow row at small widths and large text; let long labels wrap. */
+  .ui-page-header__actions > :is(.ui-button, .ui-button-link),
+  .ui-section-header__actions > :is(.ui-button, .ui-button-link),
+  .ui-page-header > [data-slot="page-header-actions"] > :is(.ui-button, .ui-button-link),
+  .ui-section-header > [data-slot="section-header-actions"] > :is(.ui-button, .ui-button-link) {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
   .ui-page-header__body,
   .ui-page-header > [data-slot="page-header-body"],
   .ui-section-header__body,

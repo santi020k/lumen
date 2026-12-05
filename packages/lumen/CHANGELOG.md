@@ -956,6 +956,10 @@
 
 ### Patch Changes
 
+- Let long `PageHeader` and `SectionHeader` action labels wrap. Header action buttons kept
+  `white-space: nowrap`, so at 320px with enlarged text a long label pushed the page 136px wider than
+  the viewport. They now wrap like buttons in a wrapping `Stack` or a card footer.
+
 - Keep server errors in the React `validated-form` template after a submit. The loading submit button
   keeps focus, so moving focus from it to the first invalid field revalidated the form and replaced the
   server's errors with the client's. Leaving a button no longer revalidates.
