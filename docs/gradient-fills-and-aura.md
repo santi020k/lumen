@@ -56,9 +56,9 @@ two or three `H S% L%` stops per scheme.
 `scripts/lib/named-themes.mjs` validates it and throws on failure:
 
 - Two or three stops, and an angle from 0 to 360.
-- Two stops gain their Oklab midpoint, so every adapter draws three stops. Natives interpolate in
-  sRGB and the web in Oklab; with an explicit midpoint the two results look the same.
-- `onBrand` must reach 4.5:1 at five points (0, 0.25, 0.5, 0.75 and 1) of every segment, in both
+- Two stops gain their Oklab midpoint, so every adapter draws three stops. Every adapter, the web
+  included, interpolates in sRGB; the explicit midpoint keeps that close to the Oklab path.
+- `onBrand` must reach 4.5:1 at 21 points (every 5%) of every segment, in both
   Oklab and sRGB interpolation and in both schemes. Contrast can dip between two passing stops, so
   checking the ends isn't enough.
 - `brandSolid` should be the middle stop. It is what a surface shows wherever the gradient can't be
@@ -93,18 +93,21 @@ layers the image:
   legible.
 - A preset nested inside Aura resets `--ui-brand-fill` to `initial` with the rest of its appearance.
 
-| Takes the gradient                              | Stays solid                                                     |
-| ----------------------------------------------- | --------------------------------------------------------------- |
-| Button primary and default, including icon-only | Checkbox and Radio: too small for a visible gradient            |
-| Badge, default tone                             | Slider: native `accent-color` only takes a color                |
-| Switch, checked                                 | Pill, Tabs indicator and other thin marks                       |
-| Progress bar and Meter value                    | Disabled and loading states: they keep their existing treatment |
-| ScrollProgress and RouteProgress                | Danger, success and other status tones                          |
-| SpeedDial trigger                               |                                                                 |
-| Calendar and RangeCalendar selected days        |                                                                 |
+| Takes the gradient                              | Stays solid                                          |
+| ----------------------------------------------- | ---------------------------------------------------- |
+| Button primary and default, including icon-only | Checkbox and Radio: too small for a visible gradient |
+| Badge, default tone                             | Slider: native `accent-color` only takes a color     |
+| Switch, checked                                 | Pill, Tabs indicator and other thin marks            |
+| Progress bar and Meter value                    | Disabled buttons: they keep their flat neutral fill  |
+| ScrollProgress and RouteProgress                | Danger, success and other status tones               |
+| SpeedDial trigger                               |                                                      |
+| Calendar and RangeCalendar selected days        |                                                      |
 
 Meter and RouteProgress keep `--brand` as their `background-color`, as before; the gradient appears
 only where a theme or palette defines one.
+
+A loading primary button keeps the gradient, and a disabled selected day keeps it at the day's
+reduced opacity, on the web and every native adapter.
 
 ### Palette generator
 
@@ -175,7 +178,7 @@ medium glow on hover. Natives expose the mode as `LumenThemeElevation.glow` (Swi
 
 | Scheme | Canvas        | Gradient stops                                | `brandSolid`  | `onBrand`     | Label contrast |
 | ------ | ------------- | --------------------------------------------- | ------------- | ------------- | -------------- |
-| Light  | `248 33% 98%` | `262 72% 52%` → `245 67% 55%` → `222 82% 46%` | `245 67% 55%` | White         | 6.75–6.86:1    |
+| Light  | `248 33% 98%` | `262 72% 52%` → `245 67% 55%` → `222 82% 46%` | `245 67% 55%` | White         | 6.75–6.98:1    |
 | Dark   | `246 30% 6%`  | `262 88% 76%` → `241 87% 77%` → `222 90% 70%` | `241 87% 77%` | `248 50% 12%` | 6.53–7.05:1    |
 
 Dark mode uses light stops with a dark label, the way `createLumenPalette` builds dark palettes.

@@ -145,8 +145,8 @@ Presets: `Default`, `Classic` (the Lumen 5 look), `Paper`, `Luminous`, `Voltage`
 surfaces, brand-tinted glow elevation, and Geist type, for AI products and developer tools). Glass
 surfaces are opt-in per component with `glass`.
 
-Aura's gradient is layered over the solid brand color. Where it can't be drawn, as on Dioxus
-Native, primary buttons and other brand fills show that solid color instead.
+Aura's gradient is a plain `linear-gradient` layered over the solid brand color, so Dioxus Native
+draws it too. A renderer that can't draw the gradient shows that solid color instead.
 
 Lumen 6 retires the `Field`, `Clay`, and `KinJar` presets, and `LumenPreset::Studio` replaces the
 color-only Lumen 5 `Studio` preset. To recreate a retired preset, generate CSS with

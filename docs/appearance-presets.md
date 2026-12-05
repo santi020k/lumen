@@ -174,8 +174,9 @@ These surfaces take the gradient:
 
 Checkbox, Radio, Slider (its native `accent-color` only takes a color), Pill, the Tabs indicator and
 other thin marks stay solid. Disabled buttons keep their flat neutral fill, loading buttons keep the
-gradient, and danger, success and other status tones stay solid. Fills don't change on hover; the elevation step gives
-hover feedback.
+gradient, and danger, success and other status tones stay solid. Fills don't change on hover; the
+elevation step gives hover feedback. A nested `data-theme` section inside Aura brings its own colors,
+so it shows its solid brand instead of Aura's gradient.
 
 The solid fill returns automatically when the visitor asks for more contrast
 (`prefers-contrast: more`), in forced-colors mode, and in any renderer that can't draw the image. Keep `--on-brand` readable along the whole gradient, not only at its ends: Aura's

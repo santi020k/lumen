@@ -59,8 +59,8 @@ pub enum LumenPreset {
     /// bordered surfaces.
     Studio,
     /// Bright and expressive, for AI products and developer tools: a violet-to-blue gradient on
-    /// filled brand surfaces, brand-tinted glow elevation, and Geist type. Renderers that
-    /// cannot draw the gradient, such as Dioxus Native, show the solid brand color.
+    /// filled brand surfaces, brand-tinted glow elevation, and Geist type. A renderer that
+    /// cannot draw the gradient shows the solid brand color.
     Aura,
 }
 
@@ -165,7 +165,7 @@ mod tests {
         assert!(css.contains("--_aura-brand-fill: linear-gradient("));
 
         // The solid color stays under the gradient image, so a renderer that cannot draw the
-        // gradient (Dioxus Native, or a webview without `in oklab`) still paints the brand fill.
+        // gradient still paints the brand fill.
         let start = css
             .find(".ui-button--primary {")
             .expect("primary button rule");
