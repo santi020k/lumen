@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url'
 
 import type { LumenInlineEditChangeDetail } from '@santi020k/lumen-core'
 import { experimental_AstroContainer as AstroContainer } from 'astro/container'
-import { afterAll, afterEach, beforeAll, describe, expect, test as it } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, test as it, vi } from 'vitest'
 
 import { cleanupInlineEdits, initInlineEdits } from './runtime/features/inline-edit.js'
 import { runtimeFeatures } from './runtime/features.js'
@@ -103,6 +103,8 @@ afterAll(async () => {
 
 afterEach(() => {
   cleanupInlineEdits()
+
+  vi.unstubAllGlobals()
 })
 
 const render = async (props: Record<string, unknown>) => {
@@ -233,6 +235,20 @@ describe('InlineEdit markup', () => {
   })
 })
 
+/**
+ * Each render gets its own JSDOM realm, which rejects listener signals from Node's AbortController.
+ * A browser runs the runtime in the page's realm, so give it this document's AbortController.
+ */
+const enhance = (document: Document): void => {
+  const view = document.defaultView
+
+  if (!view) throw new Error('Expected the rendered document to have a window.')
+
+  vi.stubGlobal('AbortController', view.AbortController)
+
+  initInlineEdits(document)
+}
+
 describe('InlineEdit runtime', () => {
   it('registers a lazy runtime feature for rendered roots', () => {
     expect(runtimeFeatures.find(feature => feature.name === 'inline-edit')?.selector).toBe('[data-ui-inline-edit]')
@@ -251,8 +267,8 @@ describe('InlineEdit runtime', () => {
       if (isChangeEvent(event)) changes.push(event.detail)
     })
 
-    initInlineEdits(document)
-    initInlineEdits(document)
+    enhance(document)
+    enhance(document)
 
     expect(trigger.hidden).toBe(false)
 
@@ -280,7 +296,7 @@ describe('InlineEdit runtime', () => {
       value: 'Atlas'
     })
 
-    initInlineEdits(document)
+    enhance(document)
     trigger.click()
     control.value = '   '
     control.dispatchEvent(new window.KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Enter' }))
@@ -300,7 +316,7 @@ describe('InlineEdit runtime', () => {
   it('skips roots owned by React, Elements, or a host component', async () => {
     const { document, root, trigger } = await render({ 'data-ui-owner': 'editable-ticket', label: 'Venue' })
 
-    initInlineEdits(document)
+    enhance(document)
 
     expect(trigger.hidden).toBe(true)
 
@@ -310,7 +326,7 @@ describe('InlineEdit runtime', () => {
 
     root.replaceWith(host)
     host.append(root)
-    initInlineEdits(document)
+    enhance(document)
 
     expect(trigger.hidden).toBe(true)
   })
@@ -318,7 +334,7 @@ describe('InlineEdit runtime', () => {
   it('cleanup restores the no-script view and a later init enhances again', async () => {
     const { control, document, trigger } = await render({ label: 'Project name', value: 'Atlas' })
 
-    initInlineEdits(document)
+    enhance(document)
     trigger.click()
     control.value = 'Draft'
     cleanupInlineEdits()
@@ -326,7 +342,7 @@ describe('InlineEdit runtime', () => {
     expect(trigger.hidden).toBe(true)
     expect(control.value).toBe('Atlas')
 
-    initInlineEdits(document)
+    enhance(document)
 
     expect(trigger.hidden).toBe(false)
   })
@@ -334,9 +350,9 @@ describe('InlineEdit runtime', () => {
   it('destroys controllers whose roots left the document', async () => {
     const { document, root, trigger } = await render({ label: 'Project name', value: 'Atlas' })
 
-    initInlineEdits(document)
+    enhance(document)
     root.remove()
-    initInlineEdits(document)
+    enhance(document)
 
     expect(trigger.hidden).toBe(true)
   })

@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { type LumenDataTableColumn, resolveLumenTableNumeric } from '@santi020k/lumen-core'
 import { afterEach, expect, test } from 'vitest'
 
 import { initDataTableSorting } from './runtime/controllers/data-table.js'
@@ -47,6 +48,27 @@ test('cycles numeric sorting, preserves equal records, and restores original ord
   control(table).click()
   expect(labels(table)).toEqual(['First', 'Zero', 'Second'])
   expect(table.querySelector('th')?.getAttribute('aria-sort')).toBe('none')
+})
+
+test('gives every sortable header an aria-sort state and keeps the authored one', () => {
+  const { root, table } = tableFixture(`<table>
+    <thead><tr>
+      <th data-sortable data-ui-datatable-sort-key="name">Name</th>
+      <th aria-sort="descending" data-sortable data-ui-datatable-sort-key="total"
+        data-ui-datatable-sort-type="number">Total</th>
+      <th>Notes</th>
+    </tr></thead>
+    <tbody><tr><td>Alpha</td><td>5</td><td>A</td></tr><tr><td>Beta</td><td>20</td><td>B</td></tr></tbody>
+  </table>`)
+
+  initDataTableSorting(root, table)
+
+  expect([...table.querySelectorAll('th')].map(header => header.getAttribute('aria-sort'))).toEqual([
+    'none',
+    'descending',
+    null
+  ])
+  expect(labels(table)).toEqual(['Beta20B', 'Alpha5A'])
 })
 
 test('requests manual sorting from the authored header state without moving rows or rebinding', () => {
@@ -173,8 +195,14 @@ test('the component renders record labels and render-scoped detail ids instead o
 
 test('data-driven headers and cells expose numeric presentation independently of sort behavior', async () => {
   const source = await readFile(dataTableSource, 'utf8')
+  // The component's column contract is the shared core type, which declares `numeric?: boolean`.
+  const text: LumenDataTableColumn = { key: 'invoice', numeric: true, sort: 'string' }
+  const code: LumenDataTableColumn = { key: 'code', numeric: false, sort: 'number' }
 
-  expect(source).toContain('numeric?: boolean')
+  expect(source).toContain('type LumenDataTableColumn as DataTableColumn')
+  expect(source).toContain('columns?: DataTableColumn[]')
+  expect(resolveLumenTableNumeric(text.numeric, text.sort)).toBe(true)
+  expect(resolveLumenTableNumeric(code.numeric, code.sort)).toBe(false)
   expect(
     source.match(/data-numeric=\{String\(resolveLumenTableNumeric\(column.numeric, column.sort\)\)\}/gu)
   ).toHaveLength(2)
