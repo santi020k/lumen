@@ -112,10 +112,33 @@ Keep these findings in mind for future passes:
 
 ## Published v5 Community file
 
-On November 6, 2026, Santi020k updated the existing [Lumen UI Library v5 listing](https://www.figma.com/community/file/1662337342676541513/lumen-ui-library-v5).
-The published thumbnail shows the v5 cover. The description and Getting Started page link to the
+On November 6, 2026, Santi020k updated the existing
+[Lumen UI Library listing](https://www.figma.com/community/file/1662337342676541513), then titled
+Lumen UI Library v5. The published thumbnail showed the v5 cover. The description and Getting Started page link to the
 companion files. Following the public listing links while signed out exposed all six Templates
 pages and the Web, React Native, SwiftUI and Compose pages in Playgrounds.
+
+## Published v6 team library and Community files
+
+On December 5, 2026, the Lumen project published the team library with the December 3 and
+December 5 updates. Templates and Playgrounds accepted all updates on all pages, and no instance
+lost its main component. After two successful publishes the library panel still listed 53 modified
+components with no visible differences. Treat that list as a Figma display issue unless a component
+comparison shows a real change.
+
+The same day, Santi020k updated the three existing Community listings in place, so their likes,
+users and earlier links carry over:
+
+- [Lumen UI Library v6](https://www.figma.com/community/file/1662337342676541513/lumen-ui-library-v6) was renamed from Lumen UI Library v5, and its description was updated
+  for v6. The old `lumen-ui-library-v5` address redirects to it.
+- [Lumen Templates](https://www.figma.com/community/file/1700607667944072280/lumen-templates) and
+  [Lumen Playgrounds](https://www.figma.com/community/file/1700608473577262170/lumen-playgrounds)
+  keep their names, addresses and descriptions.
+
+Each listing uses its file thumbnail, the v6 cover, and the four gallery images in the
+[Community artwork](../apps/docs/src/assets/figma-community/README.md), exported on December 5. The
+library cover's second gallery frame shows the eleven appearances. Figma Community pages refuse
+scripted requests, so check listing links in a browser.
 
 ## V6 working-source update
 
@@ -156,17 +179,16 @@ behavior parity.
 
 The December 2 v6 team library was published, including chart palettes and axis gutters, surface-line and
 Alert/Toast roles, and the latest radius, Badge and native-control alignment. Templates and
-Playgrounds accepted all-page updates and show no pending library updates. All three covers and
-twelve gallery images were exported on December 2, 2026. Community publication has not been
-performed for this update. Keep the published v5 Community evidence above separate from
-team-library and working-file state.
+Playgrounds accepted all-page updates and show no pending library updates. The covers and gallery
+images exported on December 2, 2026 were replaced by the December 5 exports recorded in
+[Published v6 team library and Community files](#published-v6-team-library-and-community-files).
 
 The December 3 working update retains the Themes specimen frame (`600:3`) on page `600:2` with
 ten paired Light/Dark rows and 40 linked Button/Card instances (eleven rows and 44 instances after
 the December 5 Aura row). Studio follows the current product
 theme and Santi020k Mono has a new extension mode. Field, Clay and KinJar retain their identities
-under Legacy modes and the separate migration reference (`811:604`). This working update is not
-yet published or accepted by companion files. Use the collection selectors described below. Main-theme
+under Legacy modes and the separate migration reference (`811:604`). This update was published
+with the December 5 team library and accepted by both companion files. Use the collection selectors described below. Main-theme
 variable IDs and the pinned santi020k Color modes remain intact. Update existing variables in place
 and keep linked instances and theme font bindings; do not recreate the library to refresh its look.
 
@@ -176,7 +198,7 @@ Lumen dark `on-danger` keeps the token-document value because the CSS override i
 Paper's reading-heading weight keeps its declared 500 because of a `paper.css` specificity bug. The
 update adds the Aura extension mode, the multi-layer elevation and brand-fill variables described
 below, an Aura row and an Aura brand-fill/Shadow row in the Themes frame, and the component changes
-from the v6 catalog audit. It is not yet published or accepted by companion files.
+from the v6 catalog audit. It was published on December 5 and accepted by both companion files.
 
 The Library, Templates and Playgrounds covers use the canonical Open light vector logo, Inter
 typography and the shared decorative artwork. Their navigation remains editable. Both companion
@@ -191,7 +213,7 @@ Signal, Studio, Aura and santi020k. On December 5 the native Theme mode `55:7` (
 Field) was renamed Aura and re-pointed to new `Aura/*` palette variables; the unused `Legacy / Field/*`
 palette variables remain. `native/color/actionFillStart|End` and `progressFillStart|End` drive a
 135° gradient layer on primary actions and progress bars, equal to the solid fill outside Aura;
-disabled actions stay solid. This is complete in the working file and is not published. All
+disabled actions stay solid. The Playgrounds Community listing includes it since December 5. All
 published adapters share major 6; preview labels must still match their actual source revision.
 
 Native Home and Settings, plus all six Examples and Components (Catalog) screens across React
