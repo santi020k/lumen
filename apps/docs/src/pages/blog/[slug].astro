@@ -466,7 +466,7 @@ const documentTitle = headline.length + siteTitleSuffix.length > 60 ? headline :
   /* Arriving on a section link marks its heading briefly, so the reader sees where they landed. */
   .blog-body :global(.blog-prose__section:has(:target) .ui-heading-anchor) {
     border-radius: 0.75rem;
-    animation: blog-arrival 2.4s var(--ui-ease-out, ease-out) both;
+    animation: blog-arrival 2.4s var(--ui-ease) both;
   }
 
   @keyframes blog-arrival {
