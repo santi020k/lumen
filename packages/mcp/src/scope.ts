@@ -17,13 +17,19 @@ import {
 export interface LumenServerScope {
   /** Also register lumen_get_migration: an installed Lumen package is older than this server's major. */
   migration: boolean
-  /** Where the targets came from: a --target option or LUMEN_MCP_TARGET, or the project's manifests. */
-  source: 'detected' | 'option'
+  /**
+   * Where the targets came from: a --target option or LUMEN_MCP_TARGET, the project's manifests, or
+   * the `?target=` parameter of an HTTP server's URL.
+   */
+  source: 'detected' | 'option' | 'url'
   targets: LumenSetupTarget[]
 }
 
 /** The value that keeps every tool, for clients that work across many kinds of project. */
 export const lumenScopeAll = 'all'
+
+/** The URL query parameter that scopes an HTTP server, as in `/mcp?target=react`. */
+const scopeParameter = 'target'
 
 const nativePlatformByTarget: Partial<Record<LumenSetupTarget, LumenNativePlatform>> = {
   compose: 'compose',
@@ -49,27 +55,71 @@ export const scopeFrameworks = (scope: LumenServerScope): LumenComponentFramewor
 export const scopePlatforms = (scope: LumenServerScope): LumenNativePlatform[] =>
   unique(scope.targets.flatMap(target => nativePlatformByTarget[target] ?? []))
 
-/**
- * Reads a comma-separated target list such as `react` or `react,swiftui`. `all` keeps every tool
- * and returns undefined; unknown names are an error, so a typo never hides tools silently.
- */
-export const parseScopeTargets = (value: string, migration = true): LumenServerScope | undefined => {
+// An error echoes at most this much of an unknown target list, so it never mirrors an unbounded value.
+const maxEchoedTargetLength = 80
+
+const unknownTargetMessage = (unknown: readonly string[]): string => {
+  const names = unknown.join(', ')
+  const echoed = names.length > maxEchoedTargetLength ? `${names.slice(0, maxEchoedTargetLength)}…` : names
+
+  return `Unknown Lumen MCP target "${echoed}". Use ${lumenScopeAll} or one of: ${lumenSetupTargets.join(', ')}.`
+}
+
+/** A target list read without throwing: the scope, or the names that aren't targets. */
+const readScopeTargets = (
+  value: string,
+  migration: boolean,
+  source: LumenServerScope['source']
+): { scope: LumenServerScope | undefined; unknown: string[] } => {
   const names = value
     .split(',')
     .map(name => name.trim().toLowerCase())
     .filter(Boolean)
 
-  if (names.length === 0 || names.includes(lumenScopeAll)) return undefined
+  if (names.length === 0 || names.includes(lumenScopeAll)) return { scope: undefined, unknown: [] }
 
   const unknown = names.filter(name => !isSetupTarget(name))
 
+  if (unknown.length > 0) return { scope: undefined, unknown }
+
+  return { scope: { migration, source, targets: unique(names.filter(isSetupTarget)) }, unknown }
+}
+
+/**
+ * Reads a comma-separated target list such as `react` or `react,swiftui`. `all` keeps every tool
+ * and returns undefined; unknown names are an error, so a typo never hides tools silently.
+ */
+export const parseScopeTargets = (value: string, migration = true): LumenServerScope | undefined => {
+  const { scope, unknown } = readScopeTargets(value, migration, 'option')
+
+  if (unknown.length > 0) throw new Error(unknownTargetMessage(unknown))
+
+  return scope
+}
+
+/** The scope an HTTP request asks for, or the client error for a URL that names an unknown target. */
+type LumenRequestScope = { error: string; validTargets: string[] } | { scope: LumenServerScope | undefined }
+
+/**
+ * Reads the scope an HTTP request asks for from `?target=react` or `?target=react,swiftui`; a repeated
+ * parameter adds its targets. `all`, an empty value or no parameter keeps every tool. The hosted
+ * worker and lumen-mcp-http both read their URLs with this, so they accept the same targets.
+ */
+export const scopeFromSearchParams = (searchParams: URLSearchParams): LumenRequestScope => {
+  const { scope, unknown } = readScopeTargets(
+    searchParams.getAll(scopeParameter).join(','),
+    // An HTTP server can't read the client's package.json, so it can't tell whether the project is on
+    // an older Lumen major. lumen_get_migration stays registered: the hosted catalog answers projects
+    // on any version, and an upgrade is exactly when a client would otherwise be missing the tool.
+    true,
+    'url'
+  )
+
   if (unknown.length > 0) {
-    throw new Error(
-      `Unknown Lumen MCP target "${unknown.join(', ')}". Use ${lumenScopeAll} or one of: ${lumenSetupTargets.join(', ')}.`
-    )
+    return { error: unknownTargetMessage(unknown), validTargets: [lumenScopeAll, ...lumenSetupTargets] }
   }
 
-  return { migration, source: 'option', targets: unique(names.filter(isSetupTarget)) }
+  return { scope }
 }
 
 /** The file reads detection needs, so tests can supply a project without touching the disk. */
@@ -294,6 +344,12 @@ export const resolveLumenScope = (options: {
   return detectLumenScope(options.cwd, options.currentMajor, options.files)
 }
 
+const scopeOrigins: Record<LumenServerScope['source'], string> = {
+  detected: 'detected from the project manifests',
+  option: 'set by --target',
+  url: `set by ?${scopeParameter}= in the server URL`
+}
+
 /** One line for the server instructions that names the scope and how to widen it. */
 export const scopeInstructions = (scope: LumenServerScope): string => {
   const frameworks = scopeFrameworks(scope)
@@ -302,10 +358,14 @@ export const scopeInstructions = (scope: LumenServerScope): string => {
     frameworks.length === 1 ? `framework defaults to ${frameworks[0] ?? ''}` : '',
     platforms.length === 1 ? `platform defaults to ${platforms[0] ?? ''}` : ''
   ].filter(Boolean)
-  const origin = scope.source === 'detected' ? 'detected from the project manifests' : 'set by --target'
+  const origin = scopeOrigins[scope.source]
+  const widen =
+    scope.source === 'url'
+      ? `Remove ?${scopeParameter}= from the server URL for every tool.`
+      : `Start it with --target ${lumenScopeAll} for every tool.`
 
   return (
     `This server is scoped to ${scope.targets.join(', ')} (${origin})${defaults.length > 0 ? `; ${defaults.join(' and ')}` : ''}. ` +
-    `Start it with --target ${lumenScopeAll} for every tool.`
+    widen
   )
 }

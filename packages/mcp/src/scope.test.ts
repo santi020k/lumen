@@ -2,12 +2,14 @@ import * as path from 'node:path'
 
 import { describe, expect, test as it } from 'vitest'
 
+import { lumenSetupTargets } from './data.js'
 import {
   detectLumenScope,
   parseScopeTargets,
   resolveLumenScope,
   type ScopeFileSystem,
   scopeFrameworks,
+  scopeFromSearchParams,
   scopeInstructions,
   scopePlatforms,
   targetOption
@@ -152,6 +154,53 @@ describe('parseScopeTargets and resolveLumenScope', () => {
     expect(detected && scopeInstructions(detected)).toBe(
       'This server is scoped to react (detected from the project manifests); framework defaults to react. ' +
         'Start it with --target all for every tool.'
+    )
+  })
+})
+
+describe('scopeFromSearchParams', () => {
+  const fromQuery = (query: string) => scopeFromSearchParams(new URLSearchParams(query))
+
+  it('reads ?target= lists, keeps lumen_get_migration and records the URL as the source', () => {
+    expect(fromQuery('target=React,%20swiftui')).toEqual({
+      scope: { migration: true, source: 'url', targets: ['react', 'swiftui'] }
+    })
+    expect(fromQuery('target=react&target=swiftui&target=react')).toEqual({
+      scope: { migration: true, source: 'url', targets: ['react', 'swiftui'] }
+    })
+  })
+
+  it('keeps every tool for all, an empty value or no parameter', () => {
+    for (const query of ['', 'target=', 'target=all', 'target=react,all', 'other=react']) {
+      expect(fromQuery(query)).toEqual({ scope: undefined })
+    }
+  })
+
+  it('returns the valid targets for an unknown name and bounds the echoed value', () => {
+    const errorOf = (query: string) => {
+      const requested = fromQuery(query)
+
+      return 'error' in requested ? requested : undefined
+    }
+
+    expect(errorOf('target=preact')).toEqual({
+      error: `Unknown Lumen MCP target "preact". Use all or one of: ${lumenSetupTargets.join(', ')}.`,
+      validTargets: ['all', ...lumenSetupTargets]
+    })
+
+    const long = errorOf(`target=${'x'.repeat(10_000)}`)
+
+    expect(long?.error).toMatch(/^Unknown Lumen MCP target "x{80}…"\. Use all/u)
+    expect(long?.error.length).toBeLessThan(300)
+  })
+
+  it('tells the model how a URL scope is widened', () => {
+    const requested = fromQuery('target=react')
+    const scope = 'scope' in requested ? requested.scope : undefined
+
+    expect(scope && scopeInstructions(scope)).toBe(
+      'This server is scoped to react (set by ?target= in the server URL); framework defaults to react. ' +
+        'Remove ?target= from the server URL for every tool.'
     )
   })
 })

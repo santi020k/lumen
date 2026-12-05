@@ -174,6 +174,24 @@ export const resources = [
 
 export const serverName = 'lumen'
 export const hostedEndpoint = 'https://mcp.lumen.santi020k.com/mcp'
+/** The values `?target=` accepts on the hosted endpoint: the `lumen_get_setup` and `--target` names. */
+export const hostedTargets = [
+  'astro',
+  'react',
+  'elements',
+  'dioxus',
+  'gpui',
+  'react-native',
+  'swiftui',
+  'compose',
+  'harmonyos',
+  'widgetkit',
+  'wearos'
+] as const
+/** The target the hosted examples use; readers replace it with their own. */
+export const hostedExampleTarget = 'react'
+/** The hosted endpoint scoped to the tools one kind of project uses. */
+export const hostedScopedEndpoint = `${hostedEndpoint}?target=${hostedExampleTarget}`
 export const skillInstallUrl = '/docs/ai-skill#install'
 
 const stdioServer = { command: 'npx', args: ['-y', packageName] }
@@ -191,7 +209,10 @@ export interface McpClientSetup {
   readonly language: McpClientLanguage
   /** Starts the published package locally over stdio. Requires Node.js. */
   readonly local: string
-  /** Connects to the hosted read-only catalog without a local runtime; null when the client uses a connector UI instead. */
+  /**
+   * Connects to the hosted read-only catalog without a local runtime, scoped with `?target=`; null
+   * when the client uses a connector UI instead.
+   */
   readonly hosted: string | null
   readonly docsUrl: string
 }
@@ -232,7 +253,7 @@ export const mcpClients: readonly McpClientSetup[] = [
     location: '~/.codex/config.toml or a trusted project .codex/config.toml',
     language: 'toml',
     local: toToml(stdioServer),
-    hosted: toToml({ url: hostedEndpoint }),
+    hosted: toToml({ url: hostedScopedEndpoint }),
     docsUrl: 'https://developers.openai.com/codex/mcp'
   },
   {
@@ -250,7 +271,7 @@ export const mcpClients: readonly McpClientSetup[] = [
     location: '.cursor/mcp.json',
     language: 'json',
     local: json({ mcpServers: withServer(stdioServer) }),
-    hosted: json({ mcpServers: withServer({ url: hostedEndpoint }) }),
+    hosted: json({ mcpServers: withServer({ url: hostedScopedEndpoint }) }),
     docsUrl: 'https://docs.grok.com/build/agents-window/mcp'
   },
   {
@@ -259,7 +280,7 @@ export const mcpClients: readonly McpClientSetup[] = [
     location: '~/.copilot/mcp-config.json or a workspace .mcp.json',
     language: 'json',
     local: json({ mcpServers: withServer({ type: 'stdio', ...stdioServer, tools: ['*'] }) }),
-    hosted: json({ mcpServers: withServer({ type: 'http', url: hostedEndpoint, tools: ['*'] }) }),
+    hosted: json({ mcpServers: withServer({ type: 'http', url: hostedScopedEndpoint, tools: ['*'] }) }),
     docsUrl: 'https://code.visualstudio.com/docs/agents/reference/mcp-configuration'
   },
   {
@@ -268,7 +289,7 @@ export const mcpClients: readonly McpClientSetup[] = [
     location: '.devin/mcp_config.json',
     language: 'json',
     local: json({ mcpServers: withServer(stdioServer) }),
-    hosted: json({ mcpServers: withServer({ url: hostedEndpoint, transport: 'http' }) }),
+    hosted: json({ mcpServers: withServer({ url: hostedScopedEndpoint, transport: 'http' }) }),
     docsUrl: 'https://docs.devin.ai/desktop/cascade/mcp'
   },
   {
@@ -277,7 +298,7 @@ export const mcpClients: readonly McpClientSetup[] = [
     location: 'Zed settings.json',
     language: 'json',
     local: json({ context_servers: withServer(stdioServer) }),
-    hosted: json({ context_servers: withServer({ url: hostedEndpoint }) }),
+    hosted: json({ context_servers: withServer({ url: hostedScopedEndpoint }) }),
     docsUrl: 'https://zed.dev/docs/ai/mcp'
   },
   {
@@ -286,7 +307,7 @@ export const mcpClients: readonly McpClientSetup[] = [
     location: '.gemini/settings.json',
     language: 'json',
     local: json({ mcpServers: withServer(stdioServer) }),
-    hosted: json({ mcpServers: withServer({ httpUrl: hostedEndpoint }) }),
+    hosted: json({ mcpServers: withServer({ httpUrl: hostedScopedEndpoint }) }),
     docsUrl: 'https://geminicli.com/docs/tools/mcp-server/'
   },
   {
@@ -295,7 +316,7 @@ export const mcpClients: readonly McpClientSetup[] = [
     location: 'cline_mcp_settings.json (Configure MCP Servers)',
     language: 'json',
     local: json({ mcpServers: withServer(stdioServer) }),
-    hosted: json({ mcpServers: withServer({ type: 'streamableHttp', url: hostedEndpoint }) }),
+    hosted: json({ mcpServers: withServer({ type: 'streamableHttp', url: hostedScopedEndpoint }) }),
     docsUrl: 'https://docs.cline.bot/mcp/configuring-mcp-servers'
   },
   {
@@ -304,7 +325,7 @@ export const mcpClients: readonly McpClientSetup[] = [
     location: '.continue/mcpServers/lumen.yaml',
     language: 'yaml',
     local: toContinueYaml(['type: stdio', 'command: npx', `args: ["-y", "${packageName}"]`]),
-    hosted: toContinueYaml(['type: streamable-http', `url: ${hostedEndpoint}`]),
+    hosted: toContinueYaml(['type: streamable-http', `url: ${hostedScopedEndpoint}`]),
     docsUrl: 'https://docs.continue.dev/customize/deep-dives/mcp'
   }
 ]

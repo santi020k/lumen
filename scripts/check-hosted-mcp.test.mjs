@@ -28,13 +28,37 @@ const mockHosted = (overrides = {}) => {
     widgetkit: 'LumenWidgetUI'
   }
 
-  const request = async (_url, options) => {
+  const request = async (url, options) => {
     if (!options?.body) return Response.json({ status: overrides.health ?? 'ok' })
 
     const { method, params } = JSON.parse(options.body)
+    const target = overrides.ignoresTarget ? null : new URL(url).searchParams.get('target')
+
+    if (target === 'unknown-target' && !overrides.acceptsUnknownTarget)
+      return Response.json({ error: 'Unknown Lumen MCP target "unknown-target".' }, { status: 400 })
 
     if (method === 'initialize')
       return Response.json({ result: { serverInfo: { version: overrides.version ?? '4.0.0' } } })
+
+    if (method === 'tools/list' && target === 'react')
+      return Response.json({
+        result: {
+          tools: [
+            'lumen_check_compatibility',
+            'lumen_get_component',
+            'lumen_get_components',
+            'lumen_get_migration',
+            'lumen_get_recipe',
+            'lumen_get_rules',
+            'lumen_get_setup',
+            'lumen_get_tokens',
+            'lumen_list_components',
+            'lumen_search',
+            'lumen_search_icons',
+            'lumen_validate'
+          ].map(name => ({ name }))
+        }
+      })
 
     if (method === 'tools/list')
       return Response.json({
@@ -265,6 +289,15 @@ test('requires setup and all workflow prompts for every platform target', async 
     [{ missingPrompt: 'lumen-review' }, /missing prompt lumen-review/u],
     [{ unsupportedPromptTarget: 'harmonyos' }, /prompts\/get returned a protocol error/u],
     [{ emptyPrompt: 'lumen-migrate' }, /lumen-migrate has no instructions/u]
+  ]) {
+    await assert.rejects(verifyHostedMcp(snapshot, mockHosted(overrides).request), diagnostic)
+  }
+})
+
+test('requires ?target= to scope the hosted tools and reject unknown targets', async () => {
+  for (const [overrides, diagnostic] of [
+    [{ ignoresTarget: true }, /\?target=react still registers lumen_get_native_component/u],
+    [{ acceptsUnknownTarget: true }, /accepted an unknown target/u]
   ]) {
     await assert.rejects(verifyHostedMcp(snapshot, mockHosted(overrides).request), diagnostic)
   }
