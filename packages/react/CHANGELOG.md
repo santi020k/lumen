@@ -38,6 +38,33 @@
 
   See `docs/migrating-v5-to-v6.md#legacy-web-hooks`.
 
+- The Astro `ThemeToggle`, React `useThemeToggle` and Elements `lumen-theme-toggle` now share one theme
+  contract, so a page can mix them and a visitor's choice carries over between them.
+
+  - The choice is saved under `lumen-theme`, or under the `storageKey` (Elements: `storage-key`) you set.
+  - Picking a theme dispatches `ui:theme-change`, which bubbles from the toggle to `window` with
+    `{ previousTheme, storageKey, theme }`.
+  - Toggles switch between `lightTheme` and `darkTheme` (Elements: `light-theme`, `dark-theme`). `dark`
+    and any theme ending in `-dark` count as dark, as in Lumen's CSS, so `paper-dark` switches to the
+    light theme.
+  - On load a toggle only puts a saved choice back on the page; it never writes a default. Every toggle
+    follows changes to the root's `data-theme` or `dark` class, whoever makes them.
+
+  Core exports the shared pieces: `lumenThemeStorageKey`, `lumenThemeChangeEventName`,
+  `resolveLumenThemeToggleOptions`, `isLumenDarkTheme`, `readLumenRootTheme`, `resolveLumenNextTheme`,
+  `readLumenStoredTheme`, `applyLumenRootTheme`, `restoreLumenStoredTheme`, `commitLumenTheme` and
+  `observeLumenRootTheme`.
+
+  **Breaking for React and Elements.**
+
+  - `useThemeToggle` takes an options object, `{ lightTheme, darkTheme, storageKey, defaultTheme }`,
+    instead of a `defaultTheme` string. It also returns `isDark` for `aria-pressed`.
+  - React and Elements no longer save under `theme` or dispatch `theme-change` on `window`. Listen for
+    `ui:theme-change` instead. To keep choices visitors saved with an earlier version, set the storage
+    key to `theme`.
+  - `lumen-theme-toggle` now paints its transition from the page background instead of fixed santi020k
+    colors.
+
 ### Minor Changes
 
 - `Table layout="records"` now restores the semantics its stacked display drops. It adds
@@ -412,6 +439,11 @@
   are supported). Its `onCancel` prop handles the Cancel button rather than a native root cancel
   event. Handle the confirmed operation in `onConfirm`; dismissing the panel does not perform it.
 
+- React Popconfirm joins text and number children, such as `Delete {name}`, into one text trigger,
+  so interpolated labels render instead of throwing. `null`, `undefined` and boolean children are
+  ignored, as React ignores them. Several elements, or elements mixed with text, still throw a
+  `TypeError` that names the accepted children; wrap them in one element.
+
 - Refine the v6 web design language with flat content surfaces, opaque tonal card groups, theme-aware
   balanced headings, and quieter secondary actions. Interactive cards expose focus feedback; buttons
   use motion-aware press feedback without shifting their pointer targets on hover. Segmented tabs
@@ -664,33 +696,6 @@
   default names. In both, the prompt is decorative: screen readers
   skip it, selection leaves it out, and it is never copied. Use `CodeTabs` when the command differs
   per package manager.
-
-- The Astro `ThemeToggle`, React `useThemeToggle` and Elements `lumen-theme-toggle` now share one theme
-  contract, so a page can mix them and a visitor's choice carries over between them.
-
-  - The choice is saved under `lumen-theme`, or under the `storageKey` (Elements: `storage-key`) you set.
-  - Picking a theme dispatches `ui:theme-change`, which bubbles from the toggle to `window` with
-    `{ previousTheme, storageKey, theme }`.
-  - Toggles switch between `lightTheme` and `darkTheme` (Elements: `light-theme`, `dark-theme`). `dark`
-    and any theme ending in `-dark` count as dark, as in Lumen's CSS, so `paper-dark` switches to the
-    light theme.
-  - On load a toggle only puts a saved choice back on the page; it never writes a default. Every toggle
-    follows changes to the root's `data-theme` or `dark` class, whoever makes them.
-
-  Core exports the shared pieces: `lumenThemeStorageKey`, `lumenThemeChangeEventName`,
-  `resolveLumenThemeToggleOptions`, `isLumenDarkTheme`, `readLumenRootTheme`, `resolveLumenNextTheme`,
-  `readLumenStoredTheme`, `applyLumenRootTheme`, `restoreLumenStoredTheme`, `commitLumenTheme` and
-  `observeLumenRootTheme`.
-
-  **Breaking for React and Elements.**
-
-  - `useThemeToggle` takes an options object, `{ lightTheme, darkTheme, storageKey, defaultTheme }`,
-    instead of a `defaultTheme` string. It also returns `isDark` for `aria-pressed`.
-  - React and Elements no longer save under `theme` or dispatch `theme-change` on `window`. Listen for
-    `ui:theme-change` instead. To keep choices visitors saved with an earlier version, set the storage
-    key to `theme`.
-  - `lumen-theme-toggle` now paints its transition from the page background instead of fixed santi020k
-    colors.
 
 - Add `Timer` for live countdowns and elapsed time. Set `to` for a countdown or `mode="elapsed"` with
   `from`, using an ISO 8601 date-time with an offset or epoch milliseconds. Choose the `units` shown and

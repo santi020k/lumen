@@ -231,6 +231,109 @@ test('wraps noninteractive trigger content in a keyboard-usable button', async (
   expect(element('[role="dialog"]').hidden).toBe(false)
 })
 
+test('joins interpolated text into one trigger label that opens and confirms', async () => {
+  const name = 'record'
+  const onConfirm = vi.fn()
+
+  await run(() => {
+    root.render(<Popconfirm onConfirm={onConfirm}>Delete {name}</Popconfirm>)
+  })
+
+  expect(container.querySelectorAll('[data-ui-trigger]')).toHaveLength(1)
+  expect(element('[data-ui-trigger]').tagName).toBe('BUTTON')
+  expect(element('[data-ui-trigger]').textContent).toBe('Delete record')
+
+  await click('[data-ui-trigger]')
+
+  expect(element('[role="dialog"]').hidden).toBe(false)
+
+  await click('[data-ui-popconfirm-confirm]')
+
+  expect(onConfirm).toHaveBeenCalledOnce()
+  expect(element('[role="dialog"]').hidden).toBe(true)
+  expect(document.activeElement).toBe(element('[data-ui-trigger]'))
+})
+
+test.each([0, 3])('labels the trigger with a number child and with text around it (%i)', async count => {
+  await run(() => {
+    root.render(<Popconfirm>{count}</Popconfirm>)
+  })
+
+  expect(element('[data-ui-trigger]').textContent).toBe(String(count))
+
+  await run(() => {
+    root.render(<Popconfirm>Delete {count} records</Popconfirm>)
+  })
+
+  expect(container.querySelectorAll('[data-ui-trigger]')).toHaveLength(1)
+  expect(element('[data-ui-trigger]').textContent).toBe(`Delete ${count} records`)
+
+  await click('[data-ui-trigger]')
+
+  expect(element('[role="dialog"]').hidden).toBe(false)
+})
+
+test.each([null, undefined, false, true])('ignores %s siblings of text and element triggers', async empty => {
+  const name = 'record'
+
+  await run(() => {
+    root.render(
+      <Popconfirm>
+        {empty}Delete {name}
+        {empty}
+      </Popconfirm>
+    )
+  })
+
+  expect(container.querySelectorAll('[data-ui-trigger]')).toHaveLength(1)
+  expect(element('[data-ui-trigger]').textContent).toBe('Delete record')
+
+  await run(() => {
+    root.render(
+      <Popconfirm>
+        {empty}
+        <button id="trigger" type="button">
+          Delete
+        </button>
+        {empty}
+      </Popconfirm>
+    )
+  })
+
+  expect(container.querySelectorAll('[data-ui-trigger]')).toHaveLength(1)
+  expect(element('#trigger').getAttribute('aria-haspopup')).toBe('dialog')
+
+  await click('#trigger')
+
+  expect(element('[role="dialog"]').hidden).toBe(false)
+})
+
+test('rejects several element children and elements mixed with text', async () => {
+  const name = 'record'
+  const message = 'Popconfirm accepts one trigger element, or text and number children only.'
+
+  await expect(
+    run(() => {
+      root.render(
+        <Popconfirm>
+          <button type="button">Delete</button>
+          <button type="button">Archive</button>
+        </Popconfirm>
+      )
+    })
+  ).rejects.toThrow(message)
+
+  await expect(
+    run(() => {
+      root.render(
+        <Popconfirm>
+          Delete <strong>{name}</strong>
+        </Popconfirm>
+      )
+    })
+  ).rejects.toThrow(message)
+})
+
 test('restores recorded panel focus if the browser moves focus to body as the dialog becomes hidden', async () => {
   await render({ open: true })
 

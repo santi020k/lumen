@@ -8130,25 +8130,29 @@ export interface PopconfirmProps extends Omit<ComponentPropsWithoutRef<'div'>, '
 const isPopconfirmTriggerDisabled = (trigger: HTMLElement): boolean =>
   trigger.matches(':disabled, [aria-disabled="true"]')
 
-const isPopconfirmChildArray = (child: ReactNode): child is readonly ReactNode[] => Array.isArray(child)
+// Like React, skip null, undefined and booleans and flatten arrays; also unwrap fragments.
+const popconfirmTriggerItems = (children: ReactNode): ReactNode[] =>
+  Children.toArray(children).flatMap(child =>
+    isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment
+      ? popconfirmTriggerItems(child.props.children)
+      : [child]
+  )
 
-const isPopconfirmVisibleChild = (child: ReactNode): boolean =>
-  child !== null && child !== undefined && typeof child !== 'boolean'
+const isPopconfirmTextChild = (child: ReactNode): child is bigint | number | string =>
+  typeof child === 'bigint' || typeof child === 'number' || typeof child === 'string'
 
 const popconfirmTriggerChild = (children: ReactNode): ReactNode => {
-  const items = (isPopconfirmChildArray(children) ? children : [children]).filter(isPopconfirmVisibleChild)
+  const items = popconfirmTriggerItems(children)
 
-  if (items.length !== 1) throw new TypeError('Popconfirm requires one trigger element or text child.')
+  // Interpolated text such as `Delete {name}` arrives as several text children: join it into one label.
+  if (items.length > 0 && items.every(isPopconfirmTextChild)) return items.join('')
 
-  const child = items[0]
+  if (items.length !== 1)
+    throw new TypeError(
+      'Popconfirm accepts one trigger element, or text and number children only. Wrap other content in one element.'
+    )
 
-  if (isPopconfirmChildArray(child)) return popconfirmTriggerChild(child)
-
-  if (isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment) {
-    return popconfirmTriggerChild(child.props.children)
-  }
-
-  return child
+  return items[0]
 }
 
 const restorePopconfirmFocus = (panel: HTMLElement | null, trigger: HTMLElement | null, hadFocus: boolean): void => {
