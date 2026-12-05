@@ -88,7 +88,7 @@ const runExamples = [
           <p>
             Open the local address printed by Astro. The starter has its own manifest and lockfile,
             so its published Lumen dependencies install independently of the contributor workspace.
-            Its plain version ranges also install with npm or Bun; keep <code>pnpm-lock.yaml</code>
+            Its plain version ranges also install with npm or Bun; keep <code>pnpm-lock.yaml</code>{' '}
             when you stay on pnpm.
           </p>
         </Prose>
@@ -100,7 +100,7 @@ const runExamples = [
           <p>
             Start in <code>src/site.ts</code>: it holds the site name, description, footer links, and
             the list of templates that drives navigation. Each route file in <code>src/pages/</code> wraps
-            one template in <code>src/Starter.astro</code>, which sets its title and metadata inside
+            one template in <code>src/Starter.astro</code>, which sets its title and metadata inside{' '}
             <code>src/layouts/StarterLayout.astro</code>, the shell that owns navigation, theme selection,
             and the Lumen runtime. <code>src/scripts/themes.ts</code> lists the theme families the picker
             offers. Page content lives in <code>src/components/</code>, one component per template, and
@@ -117,15 +117,15 @@ const runExamples = [
         <Prose>
           <p>
             Adjust the shell in <code>src/styles/starter.css</code> and each template in its own stylesheet
-            beside it. Use semantic roles such as
-            <code>hsl(var(--surface))</code>, <code>hsl(var(--ink))</code>, and
+            beside it. Use semantic roles such as{' '}
+            <code>hsl(var(--surface))</code>, <code>hsl(var(--ink))</code>, and{' '}
             <code>hsl(var(--brand))</code> so your additions respond to every theme. Harbor's
             editable example stylesheet is <code>src/styles/harbor.css</code>.
             The shared shell already mounts <code>UIPrimitives</code> once.
           </p>
           <p>
             After you choose the pages for your site, remove the others from <code>starterPages</code> and
-            delete their route files. Set your final name, description, links, and Astro <code>site</code>
+            delete their route files. Set your final name, description, links, and Astro <code>site</code>{' '}
             URL before deploying; the starter then emits canonical URLs, a sitemap, and absolute feed links.
             Follow the <Link href="/docs/web/themes">web theme guide</Link> when extending the palette.
           </p>

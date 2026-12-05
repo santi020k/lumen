@@ -74,7 +74,7 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
         <h2 id="stacks-title" class="text-xl font-bold text-ink">Tauri v2 frontend options</h2>
         <p class="text-sm/6 text-ink-soft">
           Keep local models, vector indexes, and filesystem operations in Rust while rendering Lumen’s
-          accessible UI in Tauri’s system webview. Pair desktop tools with <code>data-lumen-preset="studio"</code>
+          accessible UI in Tauri’s system webview. Pair desktop tools with <code>data-lumen-preset="studio"</code>{' '}
           for dense layouts and hairline borders.
         </p>
       </div>
@@ -106,7 +106,7 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
       <div class="docs-section-heading">
         <h2 id="workbench-title" class="text-xl font-bold text-ink">Installable Tauri v2 AI workbench</h2>
         <p class="text-sm/6 text-ink-soft">
-          The <code>tauri-ai-workbench</code> recipe installs a Studio-themed React workbench, a typed
+          The <code>tauri-ai-workbench</code> recipe installs a Studio-themed React workbench, a typed{' '}
           <code>tauri::ipc::Channel</code> streaming bridge with <code>AbortSignal</code> cancellation, a
           copy-ready Rust command module, and a least-privilege Tauri v2 capability file. Try the live
           local preview below before wiring it to a Tauri desktop window.
@@ -128,8 +128,8 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
         </Card>
       </div>
       <p class="text-sm/6 text-ink-soft">
-        Streaming stays read-only; filesystem writes and external side effects remain gated behind
-        <code>ApprovalCard</code> and your Rust <code>lumen_resolve_approval</code> handler. See
+        Streaming stays read-only; filesystem writes and external side effects remain gated behind{' '}
+        <code>ApprovalCard</code> and your Rust <code>lumen_resolve_approval</code> handler. See{' '}
         <Link href="/docs/web/workbenches">Product workbenches</Link> for the shared conversation contract.
       </p>
     </section>
@@ -138,7 +138,7 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
       <div class="docs-section-heading">
         <h2 id="elements-dioxus-title" class="text-xl font-bold text-ink">Web Components and Dioxus inside Tauri v2</h2>
         <p class="text-sm/6 text-ink-soft">
-          Prefer minimal JavaScript or pure Rust in the webview? Both <code>@santi020k/lumen-elements</code>
+          Prefer minimal JavaScript or pure Rust in the webview? Both <code>@santi020k/lumen-elements</code>{' '}
           and <code>lumen-dioxus</code> work directly inside Tauri v2 without extra bridges.
         </p>
       </div>
@@ -153,7 +153,7 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
         </Card>
       </div>
       <p class="text-sm/6 text-ink-soft">
-        Need full Dioxus renderer details (web, desktop, mobile, or Blitz Native)? Read the
+        Need full Dioxus renderer details (web, desktop, mobile, or Blitz Native)? Read the{' '}
         <Link href="/docs/frameworks/dioxus">Dioxus guide</Link>. Looking for native GPU themes in
         Zed’s GPUI? Read the <Link href="/docs/frameworks/gpui">GPUI guide</Link>.
       </p>

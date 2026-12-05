@@ -102,7 +102,7 @@ const titleLeadCount = splitLumenText(titleLead, { by: 'char' }).count
       <div class="blog-filter" data-blog-filter hidden>
         <ToggleGroup aria-label="Filter posts by topic" class="blog-filter__group">
           <Toggle controlled data-topic="" pressed>
-            All posts
+            All posts{' '}
             <span aria-hidden="true" class="blog-filter__count">{posts.length}</span>
           </Toggle>
           {filterTopics.map(({ count, topic }) => (
