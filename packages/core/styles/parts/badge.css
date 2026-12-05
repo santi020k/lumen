@@ -19,7 +19,9 @@
 
 @layer lumen.components {
   .ui-badge--default {
-    background: hsl(var(--brand-solid));
+    background-color: hsl(var(--brand-solid));
+    background-image: var(--_ui-brand-fill-off, var(--ui-brand-fill, none));
+    background-origin: border-box;
     color: hsl(var(--on-brand));
   }
 }

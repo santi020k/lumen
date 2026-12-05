@@ -2,9 +2,9 @@ import { readFile } from 'node:fs/promises'
 
 import { mapSanti020kSiteColors, readSanti020kSiteColors } from './santi020k-site-colors.mjs'
 
-const readingNames = ['paper', 'luminous', 'voltage', 'signal', 'classic', 'studio']
+const readingNames = ['paper', 'luminous', 'voltage', 'signal', 'classic', 'studio', 'aura']
 const controlShapes = ['rounded', 'pill']
-const elevations = ['soft', 'ring', 'offset']
+const elevations = ['soft', 'ring', 'offset', 'glow']
 const densities = ['comfortable', 'compact']
 const schemes = ['light', 'dark']
 const camel = name => name.replaceAll(/-([a-z])/gu, (_, letter) => letter.toUpperCase())
@@ -34,6 +34,114 @@ const toHex = (value, path) => {
   }
 
   return `#${[0, 8, 4].map(channel).join('').toUpperCase()}`
+}
+
+const hexChannels = hex => [1, 3, 5].map(start => Number.parseInt(hex.slice(start, start + 2), 16) / 255)
+const toLinear = channel => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4)
+const fromLinear = channel => (channel <= 0.0031308 ? 12.92 * channel : 1.055 * channel ** (1 / 2.4) - 0.055)
+
+const luminance = rgb => {
+  const [red, green, blue] = rgb.map(toLinear)
+
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+}
+
+const contrast = (first, second) => {
+  const values = [luminance(first), luminance(second)]
+
+  return (Math.max(...values) + 0.05) / (Math.min(...values) + 0.05)
+}
+
+const toOklab = rgb => {
+  const [red, green, blue] = rgb.map(toLinear)
+  const l = Math.cbrt(0.4122214708 * red + 0.5363325363 * green + 0.0514459929 * blue)
+  const m = Math.cbrt(0.2119034982 * red + 0.6806995451 * green + 0.1073969566 * blue)
+  const s = Math.cbrt(0.0883024619 * red + 0.2817188376 * green + 0.6299787005 * blue)
+
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
+  ]
+}
+
+const fromOklab = ([lightness, a, b]) => {
+  const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3
+  const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3
+  const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3
+
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s
+  ].map(channel => Math.min(1, Math.max(0, fromLinear(channel))))
+}
+
+const mixOklab = (from, to, amount) => {
+  const [start, end] = [toOklab(from), toOklab(to)]
+
+  return fromOklab(start.map((value, index) => value + (end[index] - value) * amount))
+}
+
+const mixSrgb = (from, to, amount) => from.map((value, index) => value + (to[index] - value) * amount)
+const rgbHex = rgb =>
+  `#${rgb
+    .map(channel =>
+      Math.round(channel * 255)
+        .toString(16)
+        .padStart(2, '0')
+    )
+    .join('')
+    .toUpperCase()}`
+const gradientSamples = [0, 0.25, 0.5, 0.75, 1]
+
+// A brand gradient is an angle and two or three stops per scheme. Two stops gain their Oklab midpoint, so
+// natives that interpolate in sRGB and the web, which interpolates in Oklab, draw the same gradient.
+// The scheme's on-brand label must pass 4.5:1 at five points of every segment in both color spaces.
+const resolveBrandGradient = (name, gradient, colors) => {
+  if (gradient === undefined) return
+
+  const keys = gradient && typeof gradient === 'object' ? Object.keys(gradient).sort().join(',') : ''
+
+  if (keys !== 'angle,dark,light' || !Number.isFinite(gradient.angle) || gradient.angle < 0 || gradient.angle > 360)
+    throw new Error(`Invalid ${name} brand gradient`)
+
+  const resolved = { angle: gradient.angle }
+  const css = {}
+
+  for (const scheme of schemes) {
+    const stops = gradient[scheme]
+
+    if (!Array.isArray(stops) || stops.length < 2 || stops.length > 3)
+      throw new Error(`Expected two or three ${name} brand gradient stops for ${scheme}`)
+
+    const hex = stops.map((stop, index) => toHex(stop, `${name}.brandGradient.${scheme}.${index}`))
+    const rgb = hex.map(hexChannels)
+
+    if (rgb.length === 2) {
+      const middle = mixOklab(rgb[0], rgb[1], 0.5)
+
+      rgb.splice(1, 0, middle)
+      hex.splice(1, 0, rgbHex(middle))
+    }
+
+    const label = hexChannels(colors[scheme].onBrand)
+
+    for (const [index, start] of rgb.slice(0, -1).entries()) {
+      for (const amount of gradientSamples) {
+        for (const mix of [mixOklab, mixSrgb]) {
+          if (contrast(mix(start, rgb[index + 1], amount), label) < 4.5)
+            throw new Error(`${name} ${scheme} on-brand fails contrast on the brand gradient`)
+        }
+      }
+    }
+
+    resolved[scheme] = hex
+    css[scheme] =
+      stops.length === 3 ? stops.map(stop => `hsl(${stop})`) : [`hsl(${stops[0]})`, hex[1], `hsl(${stops[1]})`]
+  }
+
+  return { resolved, css }
 }
 
 // Optional product-theme treatments. Absent fields keep the foundation behavior.
@@ -117,6 +225,9 @@ const resolveSchemeColors = (name, role, values) => {
   return Object.fromEntries(schemes.map(scheme => [scheme, toHex(values[scheme], `${name}.${role}.${scheme}`)]))
 }
 
+// Web stops keep their source HSL; the resolved theme carries the hex stops natives draw.
+const gradientCss = new WeakMap()
+
 export const resolveNamedThemes = (source, site, fonts = null) => {
   const roles = Object.keys(source.color.light).filter(role => !role.startsWith('$'))
   const readings = source.$extensions['com.santi020k.lumen'].readingThemes
@@ -154,6 +265,8 @@ export const resolveNamedThemes = (source, site, fonts = null) => {
     const onSuccess = resolveSchemeColors(name, 'onSuccess', recipe.onSuccess)
     const chartBrand = resolveSchemeColors(name, 'chartBrand', recipe.chartBrand)
 
+    const brandGradient = resolveBrandGradient(name, recipe.brandGradient, colors)
+
     themes[name] = {
       ...colors,
       radii,
@@ -162,8 +275,11 @@ export const resolveNamedThemes = (source, site, fonts = null) => {
       chartBrand,
       onSuccess,
       statusText: null,
-      ...resolveStyle(name, recipe, fonts)
+      ...resolveStyle(name, recipe, fonts),
+      ...(brandGradient ? { brandGradient: brandGradient.resolved } : {})
     }
+
+    if (brandGradient) gradientCss.set(themes[name], brandGradient.css)
   }
 
   const chartBrand = {}
@@ -232,6 +348,40 @@ const shadowRecipes = {
   offset: ['2px 2px 0 hsl(var(--line))', '4px 4px 0 hsl(var(--line))', '6px 6px 0 hsl(var(--line))']
 }
 
+// Glow lights raised layers with the brand color. Light schemes pair a brand hairline with a neutral
+// contact shadow and brand-tinted ambient light; dark schemes add a lit top edge and a centered bloom.
+// The brand tint resolves on the themed element, so a palette over the theme changes the glow color too. Each
+// scheme block supplies only literal geometry, opacities and neutral layers.
+const glowParameters = {
+  light: ink => ({
+    hairline: '0.1',
+    edge: `0 1px 2px hsl(${ink} / 0.06)`,
+    'md-light': '0 8px 24px -8px',
+    'md-alpha': '0.22',
+    'md-depth': '0 0 transparent',
+    'lg-light': '0 24px 56px -16px',
+    'lg-alpha': '0.28'
+  }),
+  dark: () => ({
+    hairline: '0.22',
+    edge: 'inset 0 1px 0 hsl(0 0% 100% / 0.08)',
+    'md-light': '0 0 24px -6px',
+    'md-alpha': '0.35',
+    'md-depth': '0 12px 32px -12px hsl(0 0% 0% / 0.6)',
+    'lg-light': '0 0 48px -12px',
+    'lg-alpha': '0.4'
+  })
+}
+
+const glowShadows = name => {
+  const glow = key => `var(--_${name}-glow-${key})`
+  const tint = alpha => `hsl(var(--brand-solid) / ${alpha})`
+  const small = `0 0 0 1px ${tint(glow('hairline'))}, ${glow('edge')}`
+  const medium = `${small}, ${glow('md-light')} ${tint(glow('md-alpha'))}, ${glow('md-depth')}`
+
+  return [small, medium, `${medium}, ${glow('lg-light')} ${tint(glow('lg-alpha'))}`]
+}
+
 const cssString = value => `"${value.replaceAll(/["\\]/gu, '')}"`
 // Web faces use a private family name so Full CSS never shadows an app's own or installed font.
 const webFamily = family => `Lumen ${family}`
@@ -253,7 +403,7 @@ const fontFaces = (font, fonts) => {
   )
 }
 
-const appearanceCss = style => {
+const appearanceCss = (name, style) => {
   const values = []
 
   if (style.typography) {
@@ -269,9 +419,13 @@ const appearanceCss = style => {
   if (style.borderWidth !== undefined) values.push(`    --ui-border-width: ${style.borderWidth}px;`)
 
   if (style.elevation) {
-    for (const [index, shadow] of shadowRecipes[style.elevation].entries())
+    const shadows = style.elevation === 'glow' ? glowShadows(name) : shadowRecipes[style.elevation]
+
+    for (const [index, shadow] of shadows.entries())
       values.push(`    --ui-shadow-${['sm', 'md', 'lg'][index]}: ${shadow};`)
   }
+
+  if (style.brandGradient) values.push(`    --ui-brand-fill: var(--_${name}-brand-fill);`)
 
   return values
 }
@@ -311,6 +465,8 @@ const nestedReset = (name, style, foundation) => {
 
   if (style.density === 'compact') for (const token of densityTokens) values.push(`    --ui-density-${token}: initial;`)
 
+  if (style.brandGradient) values.push('    --ui-brand-fill: initial;')
+
   values.push('  }')
 
   return values
@@ -326,9 +482,24 @@ const readingCss = (source, name, recipe, style, fonts, foundation) => {
         )
       : []
 
+    const glow =
+      style.elevation === 'glow'
+        ? Object.entries(glowParameters[scheme](recipe[scheme].ink)).map(
+            ([key, value]) => `    --_${name}-glow-${key}: ${value};`
+          )
+        : []
+
+    const stops = gradientCss.get(style)?.[scheme]
+
+    const fill = stops
+      ? [`    --_${name}-brand-fill: linear-gradient(in oklab ${style.brandGradient.angle}deg, ${stops.join(', ')});`]
+      : []
+
     css = updateBlock(css, scheme, [
       ...Object.entries(recipe[scheme]).map(([role, hsl]) => `    --_${name}-${role}: ${hsl};`),
-      ...base
+      ...base,
+      ...glow,
+      ...fill
     ])
   }
 
@@ -342,13 +513,13 @@ const readingCss = (source, name, recipe, style, fonts, foundation) => {
     })
   )
 
-  const appearance = appearanceCss(style)
+  const appearance = appearanceCss(name, style)
 
   if (appearance.length > 0) css = updateBlock(css, 'appearance', appearance)
 
   if (style.typography) css = updateBlock(css, 'fonts', fontFaces(style.typography.font, fonts), '')
 
-  const treated = ['typography', 'controlShape', 'elevation', 'borderWidth', 'density'].some(
+  const treated = ['typography', 'controlShape', 'elevation', 'borderWidth', 'density', 'brandGradient'].some(
     key => style[key] !== undefined
   )
 
@@ -390,6 +561,14 @@ const swiftStyle = theme => {
 
   if (theme.flatCards !== undefined) args.push(`flatCards: ${theme.flatCards}`)
 
+  if (theme.brandGradient) {
+    const stops = scheme => `[${theme.brandGradient[scheme].map(swiftColor).join(', ')}]`
+
+    args.push(
+      `brandGradient: LumenBrandGradient(angle: ${theme.brandGradient.angle}, light: ${stops('light')}, dark: ${stops('dark')})`
+    )
+  }
+
   return args.length > 0 ? `,\n        ${args.join(',\n        ')}` : ''
 }
 
@@ -413,6 +592,14 @@ const kotlinStyle = theme => {
   if (theme.density) args.push(`density = LumenThemeDensity.${pascal(theme.density)}`)
 
   if (theme.flatCards !== undefined) args.push(`flatCards = ${theme.flatCards}`)
+
+  if (theme.brandGradient) {
+    const stops = scheme => `listOf(${theme.brandGradient[scheme].map(kotlinColor).join(', ')})`
+
+    args.push(
+      `brandGradient = LumenBrandGradient(angle = ${theme.brandGradient.angle}f, light = ${stops('light')}, dark = ${stops('dark')})`
+    )
+  }
 
   return args.length > 0 ? `,\n        ${args.join(',\n        ')}` : ''
 }

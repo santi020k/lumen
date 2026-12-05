@@ -37,8 +37,10 @@
 
 @layer lumen.components {
   .ui-switch:checked {
-    border-color: hsl(var(--brand-solid));
-    background: hsl(var(--brand-solid));
+    border-color: transparent;
+    background-color: hsl(var(--brand-solid));
+    background-image: var(--_ui-brand-fill-off, var(--ui-brand-fill, none));
+    background-origin: border-box;
   }
 }
 

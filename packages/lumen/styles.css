@@ -13,6 +13,7 @@
 @import "./styles/themes/signal.css";
 @import "./styles/themes/classic.css";
 @import "./styles/themes/studio.css";
+@import "./styles/themes/aura.css";
 
 /* The default face is self-hosted; it loads only when an interface uses it. */
 @font-face {
@@ -371,6 +372,17 @@
     [data-theme="santi020k-mono-dark"] {
       --line: var(--ink-soft);
       --ink-muted: var(--ink);
+    }
+  }
+}
+
+/* Brand gradient fills: a theme or palette sets --ui-brand-fill to a full image, normally a
+   linear-gradient, and filled brand surfaces layer it over their solid color. High contrast and
+   forced colors turn every gradient back into the solid fill. */
+@layer lumen.tokens {
+  @media (prefers-contrast: more), (forced-colors: active) {
+    :root {
+      --_ui-brand-fill-off: none;
     }
   }
 }
@@ -1373,10 +1385,14 @@
     opacity: 0.88;
   }
 
+  /* A theme or palette can layer a brand gradient over the solid fill with --ui-brand-fill. The
+     transparent border shows the fill beneath it, so solid and gradient fills reach the edge. */
   .ui-button--default,
   .ui-button--primary {
-    background: hsl(var(--brand-solid));
-    border-color: hsl(var(--brand-solid));
+    background-color: hsl(var(--brand-solid));
+    background-image: var(--_ui-brand-fill-off, var(--ui-brand-fill, none));
+    background-origin: border-box;
+    border-color: transparent;
     color: hsl(var(--on-brand));
     box-shadow: var(--ui-button-edge), var(--ui-shadow-sm);
   }
@@ -1384,7 +1400,7 @@
   /* Keep contrast-fitted fills unchanged; elevation provides hover and pressed feedback. */
   .ui-button--default:hover,
   .ui-button--primary:hover {
-    background: hsl(var(--brand-solid));
+    background-color: hsl(var(--brand-solid));
     box-shadow: var(--ui-button-edge), var(--ui-shadow-md);
   }
 
@@ -3980,7 +3996,9 @@
   }
 
   .ui-badge--default {
-    background: hsl(var(--brand-solid));
+    background-color: hsl(var(--brand-solid));
+    background-image: var(--_ui-brand-fill-off, var(--ui-brand-fill, none));
+    background-origin: border-box;
     color: hsl(var(--on-brand));
   }
 
@@ -5064,8 +5082,10 @@
   }
 
   .ui-switch:checked {
-    border-color: hsl(var(--brand-solid));
-    background: hsl(var(--brand-solid));
+    border-color: transparent;
+    background-color: hsl(var(--brand-solid));
+    background-image: var(--_ui-brand-fill-off, var(--ui-brand-fill, none));
+    background-origin: border-box;
   }
 
   .ui-switch:checked::before {
@@ -5090,7 +5110,8 @@
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: hsl(var(--brand-solid));
+    background-color: hsl(var(--brand-solid));
+    background-image: var(--_ui-brand-fill-off, var(--ui-brand-fill, none));
     transition: width 260ms ease;
   }
 
@@ -9220,7 +9241,9 @@
     transform: scaleX(var(--ui-route-progress-value, 0));
     transform-origin: left;
     /* Public color hook: set --ui-route-progress-color on the root instead of styling the bar part. */
-    background: var(--ui-route-progress-color, hsl(var(--brand)));
+    background-color: var(--ui-route-progress-color, hsl(var(--brand)));
+    /* The color hook is not an image: setting it invalidates the gradient layer and leaves the color. */
+    background-image: var(--ui-route-progress-color, var(--_ui-brand-fill-off, var(--ui-brand-fill, none)));
     will-change: transform;
   }
 
@@ -10701,7 +10724,8 @@
   }
 
   .ui-calendar td[aria-selected="true"] {
-    background: hsl(var(--brand-solid));
+    background-color: hsl(var(--brand-solid));
+    background-image: var(--_ui-brand-fill-off, var(--ui-brand-fill, none));
     box-shadow: none;
     color: hsl(var(--on-brand));
     font-weight: 600;
@@ -14575,7 +14599,8 @@
 
   .ui-meter::-webkit-meter-optimum-value {
     border-radius: 999px;
-    background: hsl(var(--brand));
+    background-color: hsl(var(--brand));
+    background-image: var(--_ui-brand-fill-off, var(--ui-brand-fill, none));
   }
 
   .ui-meter::-webkit-meter-suboptimum-value {
@@ -14591,7 +14616,8 @@
   .ui-meter::-moz-meter-bar {
     border: 0;
     border-radius: 999px;
-    background: hsl(var(--brand));
+    background-color: hsl(var(--brand));
+    background-image: var(--_ui-brand-fill-off, var(--ui-brand-fill, none));
   }
 
   .ui-meter:-moz-meter-sub-optimum::-moz-meter-bar {
@@ -14648,7 +14674,8 @@
     display: block;
     height: 100%;
     border-radius: 999px;
-    background: hsl(var(--brand));
+    background-color: hsl(var(--brand));
+    background-image: var(--_ui-brand-fill-off, var(--ui-brand-fill, none));
   }
 
   /* lumen-meter mirrors the native meter's low/high/optimum regions in data-state, with the same
@@ -14888,7 +14915,9 @@
     transform: scaleX(0);
     transform-origin: left;
     /* Public color hook: set --ui-scroll-progress-color on the root instead of styling the bar part. */
-    background: var(--ui-scroll-progress-color, hsl(var(--brand-solid)));
+    background-color: var(--ui-scroll-progress-color, hsl(var(--brand-solid)));
+    /* The color hook is not an image: setting it invalidates the gradient layer and leaves the color. */
+    background-image: var(--ui-scroll-progress-color, var(--_ui-brand-fill-off, var(--ui-brand-fill, none)));
     will-change: transform;
   }
 
@@ -16050,8 +16079,10 @@
     height: 3.5rem;
     border-radius: 9999px;
     border: 1px solid hsl(var(--brand) / 0.62);
-    background: hsl(var(--brand-solid));
-    color: white;
+    background-color: hsl(var(--brand-solid));
+    background-image: var(--_ui-brand-fill-off, var(--ui-brand-fill, none));
+    background-origin: border-box;
+    color: hsl(var(--on-brand));
     cursor: pointer;
     box-shadow:
       0 1px 2px hsl(var(--ink) / 0.14),
@@ -16062,7 +16093,7 @@
       transform var(--ui-duration) var(--ui-ease);
   }
   .ui-speed-dial__trigger:hover {
-    background: hsl(var(--brand));
+    background-color: hsl(var(--brand));
     box-shadow:
       0 2px 4px hsl(var(--ink) / 0.12),
       0 14px 30px hsl(var(--brand) / 0.32);
@@ -17015,7 +17046,8 @@
     border-end-end-radius: 0.375rem;
   }
   .ui-range-calendar .ui-calendar__grid td[data-selected="true"] {
-    background: hsl(var(--brand-solid));
+    background-color: hsl(var(--brand-solid));
+    background-image: var(--_ui-brand-fill-off, var(--ui-brand-fill, none));
     color: hsl(var(--on-brand));
     border-radius: 0.375rem;
     font-weight: 650;
@@ -20740,7 +20772,7 @@
         .ui-button--disabled,
         .ui-button--loading
       ):hover:not(:active) {
-      background: hsl(var(--brand-solid));
+      background-color: hsl(var(--brand-solid));
       border-color: transparent;
       box-shadow: var(--ui-button-edge), var(--ui-shadow-md);
     }

@@ -160,7 +160,7 @@ test('rejects unknown fonts and out-of-range product-theme treatments', () => {
     ],
     [
       recipe => {
-        recipe.elevation = 'glow'
+        recipe.elevation = 'neon'
       },
       /Invalid luminous elevation/u
     ],
@@ -187,6 +187,66 @@ test('rejects unknown fonts and out-of-range product-theme treatments', () => {
   }
 
   assert.throws(() => resolveNamedThemes(source, site), /Unknown luminous font/u)
+})
+
+test('Aura pairs Geist, glow elevation and a three-stop violet-to-blue brand gradient', () => {
+  assert.deepEqual(themes.aura.radii, { sm: 8, md: 12, lg: 20 })
+
+  assert.equal(themes.aura.typography.family, 'Geist')
+
+  assert.equal(themes.aura.elevation, 'glow')
+
+  assert.equal(themes.aura.controlShape, 'rounded')
+
+  assert.equal(themes.aura.density, 'comfortable')
+
+  assert.equal(themes.aura.brandGradient.angle, 135)
+
+  for (const scheme of ['light', 'dark']) {
+    assert.equal(themes.aura.brandGradient[scheme].length, 3)
+
+    // The solid fallback is the middle stop, so non-gradient surfaces look like the gradient average.
+    assert.equal(themes.aura.brandGradient[scheme][1], themes.aura[scheme].brandSolid)
+  }
+
+  for (const [name, theme] of Object.entries(themes)) {
+    if (name !== 'aura') assert.equal(Object.hasOwn(theme, 'brandGradient'), false, name)
+  }
+})
+
+test('brand gradients gain an Oklab midpoint and keep the on-brand label legible at every sample', () => {
+  const resolveAura = mutate => {
+    const changed = structuredClone(source)
+
+    mutate(changed.$extensions['com.santi020k.lumen'].readingThemes.aura.brandGradient)
+
+    return resolveNamedThemes(changed, site, fonts).aura
+  }
+
+  const twoStops = resolveAura(gradient => {
+    gradient.light = [gradient.light[0], gradient.light[2]]
+  })
+
+  assert.equal(twoStops.brandGradient.light.length, 3)
+
+  // The inserted midpoint mixes the quantized end stops, so it lands within rounding of the authored one.
+  const channels = hex => [1, 3, 5].map(start => Number.parseInt(hex.slice(start, start + 2), 16))
+  const authored = channels(themes.aura.brandGradient.light[1])
+
+  for (const [index, channel] of channels(twoStops.brandGradient.light[1]).entries())
+    assert.ok(Math.abs(channel - authored[index]) <= 3, twoStops.brandGradient.light[1])
+
+  const cases = [
+    [gradient => (gradient.angle = 400), /Invalid aura brand gradient/u],
+    [gradient => (gradient.angle = undefined), /Invalid aura brand gradient/u],
+    [gradient => (gradient.light = [gradient.light[0]]), /two or three aura brand gradient stops for light/u],
+    [gradient => gradient.dark.push(gradient.dark[0], gradient.dark[1]), /two or three aura brand gradient stops/u],
+    [gradient => (gradient.light[2] = 'var(--brand)'), /aura.brandGradient.light.2/u],
+    // A pale end stop drops below 4.5:1 against the white label.
+    [gradient => (gradient.light[2] = '222 82% 70%'), /aura light on-brand fails contrast/u]
+  ]
+
+  for (const [mutate, message] of cases) assert.throws(() => resolveAura(mutate), message)
 })
 
 test('Santi solid foreground is independent of the default foundation', () => {
@@ -221,10 +281,10 @@ test('per-scheme named status overrides require both schemes and resolved colors
   assert.throws(() => resolveNamedThemes(changed, site, fonts), /classic onSuccess colors/u)
 })
 
-test('Classic alone opts into flat, fully bordered cards', () => {
+test('Classic and Studio alone opt into flat, fully bordered cards', () => {
   assert.equal(themes.classic.flatCards, true)
   for (const [name, theme] of Object.entries(themes)) {
-    if (name !== 'classic') assert.equal(theme.flatCards, undefined)
+    if (name !== 'classic' && name !== 'studio') assert.equal(theme.flatCards, undefined)
   }
   const changed = structuredClone(source)
   changed.$extensions['com.santi020k.lumen'].readingThemes.classic.flatCards = 'yes'
