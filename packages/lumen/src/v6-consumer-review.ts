@@ -1,5 +1,6 @@
 import { readComponentImports, readNamedValueImports } from './component-imports.js'
 import type { LumenDiagnosticFinding } from './integration-diagnostics.js'
+import { findMarkupTagEnd, parseMarkupAttributes } from './source-parsing.js'
 
 const migrationGuide = 'https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md'
 const chartToneComponents: ReadonlySet<string> = new Set(['Histogram', 'Sparkline', 'Stat'])
@@ -103,7 +104,8 @@ const dataTableViewReview: BehaviorReview = {
 
 const tableSortReview: BehaviorReview = {
   anchor: 'tables',
-  example: 'onSortChange={sort => setSort(sort ?? defaultSort)} handles the third activation, which now passes null.',
+  example:
+    'onSortChange={sort => setSort(sort ?? defaultSort)} or onSortingChange={next => setSorting(next.length ? next : defaultSorting)} handles the third activation.',
   message:
     'A React sortable header now cycles ascending, descending, then back to unsorted, calling onSortChange(null) and onSortingChange([]).',
   rule: 'v6-table-sort-review',
@@ -111,27 +113,66 @@ const tableSortReview: BehaviorReview = {
     'Activate a sortable header three times and confirm the handlers and any URL or saved-view state accept null and an empty array.'
 }
 
-// Longest opening-tag text searched after each `<Tour`; keeps the scan linear on adversarial input.
+// Longest opening-tag text read after each `<Tour`; bounds the work per tag on adversarial input.
 const maxTourTagLength = 2000
-const hiddenAttribute = /(?:^|\s)hidden\s*=/u
+const tourAlias = /\bTour\s+as\s+([A-Za-z_$][\w$]*)/gu
+
+/** `Tour` plus any local alias, such as `Walkthrough` from `import { Tour as Walkthrough }`. */
+const tourTagNames = (source: string): string[] => [
+  'Tour',
+  ...Array.from(source.matchAll(tourAlias), match => match[1] ?? '').filter(Boolean)
+]
+
+/** Skips a JSX type argument list, such as `<Step>` in `<Tour<Step> …>`, after the tag name. */
+const skipTypeArguments = (tag: string, start: number): number => {
+  if (tag[start] !== '<') return start
+
+  let depth = 0
+
+  for (let index = start; index < tag.length; index += 1) {
+    if (tag[index] === '<') depth += 1
+    else if (tag[index] === '>') {
+      depth -= 1
+
+      if (depth === 0) return index + 1
+    }
+  }
+
+  return tag.length
+}
 
 /**
- * Whether an opening `<Tour …>` tag sets `hidden`. Each tag is read up to the next `<` (the start of
- * its children or the next element) within a bounded window, so other elements' `hidden` don't count.
+ * Whether an opening `<Tour …>` tag sets `hidden`. Each tag is read with the quote- and brace-aware
+ * markup parser inside a bounded window, so children, following code and other elements' attributes
+ * don't count. Every `<Tour` starts its own window, so a mention in a comment or string can't hide
+ * the real tag that follows; the window caps the work per mention.
  */
-const tourSetsHidden = (source: string): boolean => {
-  for (let start = source.indexOf('<Tour'); start !== -1; start = source.indexOf('<Tour', start + 5)) {
-    if (/[\w.]/u.test(source.charAt(start + 5))) continue
+const tagSetsHidden = (source: string, name: string): boolean => {
+  const open = `<${name}`
+  let cursor = 0
 
-    const limit = Math.min(source.length, start + maxTourTagLength)
-    const next = source.indexOf('<', start + 5)
-    const tag = source.slice(start + 5, next === -1 || next > limit ? limit : next)
+  while (cursor < source.length) {
+    const start = source.indexOf(open, cursor)
 
-    if (hiddenAttribute.test(tag)) return true
+    if (start === -1) return false
+
+    cursor = start + open.length
+
+    if (/[\w$.:-]/u.test(source.charAt(cursor))) continue
+
+    const tag = source.slice(start, start + maxTourTagLength)
+    const attributesStart = skipTypeArguments(tag, open.length)
+    const tagEnd = findMarkupTagEnd(tag, attributesStart, true)
+
+    if (tagEnd === -1) continue
+
+    if (parseMarkupAttributes(tag, attributesStart, tagEnd).some(attribute => attribute.name === 'hidden')) return true
   }
 
   return false
 }
+
+const tourSetsHidden = (source: string): boolean => tourTagNames(source).some(name => tagSetsHidden(source, name))
 
 const tourHiddenReview: BehaviorReview = {
   anchor: 'legacy-web-hooks',

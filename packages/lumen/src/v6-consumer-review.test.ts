@@ -164,11 +164,48 @@ describe('v6 consumer behavior reviews', () => {
     expect(rules('import { Tour } from "@santi020k/lumen-react"\n<TourStep hidden={false} />')).toEqual([])
   })
 
-  it('scans adversarial Tour markup in linear time', () => {
-    const source = `import { Tour } from "@santi020k/lumen-react"\n${'<Tour '.repeat(50_000)}`
+  it('reads Tour tags with the markup parser instead of nearby text', () => {
+    const tour = 'import { Tour } from "@santi020k/lumen-react"\n'
+    const rules = (markup: string) =>
+      findLumen6BehaviorReviews(`${tour}${markup}`, 'view.tsx').map(finding => finding.rule)
+
+    expect(rules('<Tour steps={[{ target: "#a", content: <p>Hi</p> }]} hidden={!open} />')).toEqual([
+      'v6-tour-hidden-review'
+    ])
+    expect(rules('<Tour steps={useMemo<TourStep[]>(() => steps, [steps])} hidden={count < limit} />')).toEqual([
+      'v6-tour-hidden-review'
+    ])
+    expect(rules('<Tour<Step> steps={steps} hidden />')).toEqual(['v6-tour-hidden-review'])
+    expect(rules('<Tour defaultOpen steps={steps} />\n}\nexport function useX() { let hidden = false }')).toEqual([])
+    expect(rules('<Tour label="Set hidden=true later" steps={steps}>Toggle hidden = state</Tour>')).toEqual([])
+    expect(rules('<Tour onOpenChange={({ hidden = false }) => setOpen(!hidden)} steps={steps} />')).toEqual([])
+    expect(rules('<Tour.Step hidden={false} />')).toEqual([])
+    expect(rules('// <Tour docs {\nfunction App() { return <Tour hidden={x} /> }\nconst y = <div>z</div>')).toEqual([
+      'v6-tour-hidden-review'
+    ])
+  })
+
+  it('follows a locally renamed Tour import', () => {
+    const source = 'import { Tour as Walkthrough } from "@santi020k/lumen-react"\n<Walkthrough hidden={false} />'
+
+    expect(findLumen6BehaviorReviews(source, 'view.tsx').map(finding => finding.rule)).toEqual([
+      'v6-tour-hidden-review'
+    ])
+  })
+
+  it.each([
+    ['repeated unterminated tags', `/* ${'<Tour '.repeat(50_000)} */`],
+    ['unbalanced braces', `/* ${'<Tour x={'.repeat(30_000)} */`],
+    ['unterminated template literals', `/* ${'<Tour x={`'.repeat(30_000)} */`],
+    ['one oversized tag', `<Tour ${' '.repeat(100_000)}steps={steps} />`]
+  ])('scans adversarial Tour markup in bounded time: %s', (_name, markup) => {
+    // The trailing tag proves the scan reached the end of the input.
+    const source = `import { Tour } from "@santi020k/lumen-react"\n${markup}\n<Tour hidden={open} />`
     const started = performance.now()
 
-    expect(findLumen6BehaviorReviews(source, 'view.tsx').map(finding => finding.rule)).toEqual([])
+    expect(findLumen6BehaviorReviews(source, 'view.tsx').map(finding => finding.rule)).toEqual([
+      'v6-tour-hidden-review'
+    ])
     expect(performance.now() - started).toBeLessThan(2000)
   })
 
