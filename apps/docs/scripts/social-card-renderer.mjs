@@ -219,7 +219,7 @@ const rendererOptions = {
             <div style="display:flex;flex-direction:column;font-size:${titleSize}px;line-height:1.07;font-weight:700;letter-spacing:-2.6px;">
               <span style="display:block;line-clamp:3;">card-title</span>
             </div>
-            <span style="display:block;font-size:23px;line-height:1.45;color:${color('ink-soft')};margin-top:24px;line-clamp:3;">card-description</span>
+            <span style="display:block;font-size:23px;line-height:1.45;color:${color('ink-soft')};margin-top:24px;line-clamp:4;">card-description</span>
             ${home ? `<div style="display:flex;gap:16px;font-size:16px;font-weight:600;margin-top:30px;color:${color('ink-soft')};"><span>Themes & fonts</span><span style="color:${color('line')};">/</span><span>AI & Figma</span><span style="color:${color('line')};">/</span><span>Open source</span></div>` : ''}
           </div>
           ${visual}
