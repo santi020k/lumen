@@ -145,7 +145,11 @@ data class LumenNamedTheme(
     val density: LumenThemeDensity? = null,
     /** Classic surface borders and flat card depth; overlay depth is unchanged. */
     val flatCards: Boolean = false,
-    /** A gradient over the solid brand on large filled brand surfaces; null keeps them solid. */
+    /**
+     * A gradient over the solid brand on large filled brand surfaces; null keeps them solid. `copy`
+     * keeps it, so a recolored gradient theme should pass null or stops that keep its new `onBrand`
+     * readable.
+     */
     val brandGradient: LumenBrandGradient? = null
 ) {
     init {
@@ -593,11 +597,14 @@ fun LumenThemeScope(
     val resolvedShapes = remember(shapes, inheritsShapes, theme?.radii, radiusScale) {
         if (inheritsShapes) lumenMaterialShapes(theme?.radii, radiusScale) else shapes
     }
+    // Only a gradient theme follows Android's contrast settings, which draw its gradients solid.
+    val increasedContrast = if (theme?.brandGradient != null) rememberLumenIncreasedContrast() else false
 
     CompositionLocalProvider(
         LocalLumenTheme provides resolvedValues,
         LocalLumenParentScheme provides resolvedValues.isDark,
         LocalLumenNamedTheme provides theme,
+        LocalLumenIncreasedContrast provides increasedContrast,
         LocalLumenScopedTypography provides scopedTypography,
         LocalLumenScopedShapes provides (if (inheritsShapes) resolvedShapes else null)
     ) {

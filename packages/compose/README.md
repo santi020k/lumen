@@ -209,7 +209,9 @@ you update:
 
 It also adds the Luminous, Voltage, Signal, Classic, Studio and Aura named themes,
 `LumenBrandGradient`, `LumenThemeElevation.Glow`, and an optional
-`tone` on `LumenButton` and `LumenIconButton`. The native visual parity work adds
+`tone` on `LumenButton` and `LumenIconButton`. Brand gradients follow the web: loading primary
+actions and disabled selected days keep them, and Android's contrast settings turn them back into
+the solid brand fill (see [appearance presets](#appearance-presets)). The native visual parity work adds
 `LumenButtonIntent.Outline`, `LumenBadgeVariant`, `LumenAlert` `icon`, `LumenCheckbox`
 `indeterminate`, `LumenTextField` `placeholder`, `description` and `readOnly`, `LumenCarousel`
 `peek`, chart `heading` and `description` on bar, pie, scatter, range and combo charts,
@@ -494,14 +496,23 @@ overlays add a centered brand bloom over a deep black shadow. `elevationScale` s
 blurred layer, and zero removes the depth.
 
 A named theme's optional `brandGradient`, a `LumenBrandGradient(angle, light, dark)`, paints the
-large filled brand surfaces: an enabled primary `LumenButton` or `LumenIconButton` without a
-`tone`, the solid neutral `LumenBadge`, the `LumenProgress` fill and selected `LumenCalendar`
-days. The angle follows CSS: 0 points up, 90 points right, and the line reaches both corners. It
-stays physical in right-to-left layouts, as on the web. Each scheme needs at least two stops.
-Disabled, loading, toned and non-primary actions, themes with ink actions, and every other surface
-keep the solid `brandSolid` fill. Material controls, such as the `LumenToggle` track and the
-`LumenDateRangeField` picker, stay solid too. Call `brush(isDark)` to paint a custom surface with
-the active scheme's stops. Only Aura sets a gradient; every other named theme leaves it `null`.
+large filled brand surfaces: an enabled or loading primary `LumenButton` or `LumenIconButton`
+without a `tone`, the solid neutral `LumenBadge`, the `LumenProgress` fill and selected
+`LumenCalendar` days. As on the web, a loading `LumenButton` dims its gradient as it dims a solid
+fill, and a disabled selected day fades with the rest of its cell. The angle follows CSS: 0 points
+up, 90 points right, and the line reaches both corners. It stays physical in right-to-left
+layouts, as on the web. Each scheme needs at least two stops. Disabled, toned and non-primary
+actions, themes with ink actions, and every other surface keep the solid `brandSolid` fill.
+Material controls, such as the `LumenToggle` track and the `LumenDateRangeField` picker, stay solid
+too. Only Aura sets a gradient; every other named theme leaves it `null`.
+
+When Android asks for more contrast, every gradient surface draws the solid `brandSolid` fill
+instead, as the web does under `prefers-contrast: more` and forced colors. A `LumenThemeScope`
+whose theme has a gradient follows High contrast text on every release and the system contrast
+level on Android 14 and later, where any level above standard counts. It updates when either
+setting changes, and labels keep `onBrand`. Call `brush(isDark)` to paint a custom surface with the
+active scheme's stops; that surface doesn't follow the contrast settings, so draw `brandSolid`
+there when your app detects increased contrast.
 
 To share a custom palette between screens, publish or pass a typed value owned by the app.
 This Harbor theme customizes the accent in both schemes.
@@ -512,6 +523,21 @@ val harbor = LumenNamedThemes.Paper.copy(
     dark = LumenNamedThemes.Paper.dark.copy(accent = LumenColors.Dark.brand)
 )
 LumenThemeScope(harbor) { Reader() }
+```
+
+`LumenNamedTheme` is a data class, so `copy` keeps every field you don't pass, `brandGradient`
+included. `LumenNamedThemes.Aura.copy(light = …, dark = …)` keeps Aura's violet-to-blue stops
+under your new `onBrand`, which they weren't checked against. When you recolor a gradient theme,
+pass `brandGradient = null` for solid fills, or a `LumenBrandGradient` whose stops keep the new
+`onBrand` at 4.5:1 or more along the whole gradient, as Lumen checks for its own themes.
+
+```kotlin
+// Aura's type, shape and glow with the default Lumen colors and solid brand fills.
+val auraDefaultColors = LumenNamedThemes.Aura.copy(
+    light = LumenColors.Light,
+    dark = LumenColors.Dark,
+    brandGradient = null
+)
 ```
 
 Read the selected scheme and semantic colors from `LocalLumenTheme.current`.

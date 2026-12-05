@@ -5,9 +5,11 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BrandGradientTest {
@@ -47,18 +49,21 @@ class BrandGradientTest {
     }
 
     @Test
-    fun onlyAnEnabledIdlePrimaryActionWithoutAToneTakesTheGradient() {
+    fun onlyAnEnabledOrLoadingPrimaryActionWithoutAToneTakesTheGradient() {
         val primary = LumenButtonIntent.Primary
         assertEquals(gradient, lumenButtonBrandGradient(aura, primary, null, enabled = true, loading = false))
-        // Disabled and loading actions keep today's solid or neutral fill.
+        // A loading action keeps its palette, so it keeps the gradient too, as on the web and SwiftUI.
+        assertEquals(gradient, lumenButtonBrandGradient(aura, primary, null, enabled = true, loading = true))
+        assertEquals(gradient, lumenButtonBrandGradient(aura, primary, null, enabled = false, loading = true))
+        // A disabled action takes the flat neutral fill.
         assertNull(lumenButtonBrandGradient(aura, primary, null, enabled = false, loading = false))
-        assertNull(lumenButtonBrandGradient(aura, primary, null, enabled = true, loading = true))
-        assertNull(lumenButtonBrandGradient(aura, primary, null, enabled = false, loading = true))
         for (tone in LumenButtonTone.entries) {
             assertNull(lumenButtonBrandGradient(aura, primary, tone, enabled = true, loading = false))
+            assertNull(lumenButtonBrandGradient(aura, primary, tone, enabled = true, loading = true))
         }
         for (intent in LumenButtonIntent.entries.filter { it != primary }) {
             assertNull(lumenButtonBrandGradient(aura, intent, null, enabled = true, loading = false))
+            assertNull(lumenButtonBrandGradient(aura, intent, null, enabled = true, loading = true))
         }
         // Ink actions fill with ink, never the brand gradient.
         assertNull(lumenButtonBrandGradient(aura.copy(inkActions = true), primary, null, enabled = true, loading = false))
@@ -76,7 +81,7 @@ class BrandGradientTest {
     }
 
     @Test
-    fun onlyTheSolidNeutralBadgeAndEnabledSelectedDaysTakeTheGradient() {
+    fun onlyTheSolidNeutralBadgeAndSelectedDaysTakeTheGradient() {
         for (tone in LumenBadgeTone.entries) {
             for (variant in LumenBadgeVariant.entries) {
                 val expected = if (tone == LumenBadgeTone.Neutral && variant == LumenBadgeVariant.Solid) gradient else null
@@ -85,10 +90,39 @@ class BrandGradientTest {
         }
         assertNull(lumenBadgeBrandGradient(null, LumenBadgeTone.Neutral, LumenBadgeVariant.Solid))
 
-        assertEquals(gradient, lumenCalendarDayBrandGradient(aura, selected = true, disabled = false))
-        assertNull(lumenCalendarDayBrandGradient(aura, selected = true, disabled = true))
-        assertNull(lumenCalendarDayBrandGradient(aura, selected = false, disabled = false))
-        assertNull(lumenCalendarDayBrandGradient(null, selected = true, disabled = false))
+        assertEquals(gradient, lumenCalendarDayBrandGradient(aura, selected = true))
+        assertNull(lumenCalendarDayBrandGradient(aura, selected = false))
+        assertNull(lumenCalendarDayBrandGradient(null, selected = true))
+    }
+
+    @Test
+    fun aDisabledSelectedDayKeepsItsFillAndFadesWithTheCell() {
+        val colors = aura.light
+        val day = lumenCalendarDayStyle(
+            colors, selected = true, today = false, outside = false, disabled = true, pressed = false, hasEvents = false
+        )
+        // The gradient sits in the same faded layer as this fill, as the web lowers the cell's opacity.
+        assertEquals(gradient, lumenCalendarDayBrandGradient(aura, selected = true))
+        assertEquals(colors.brandSolid, day.fill)
+        assertEquals(colors.onBrand, day.text)
+        assertEquals(LumenCalendarDisabledOpacity, day.alpha)
+    }
+
+    @Test
+    fun increasedContrastTurnsEveryGradientBackIntoItsSolidFill() {
+        assertFalse(lumenIncreasedContrast(contrastLevel = 0f, highContrastText = false))
+        // A reduced system contrast level keeps the gradient.
+        assertFalse(lumenIncreasedContrast(contrastLevel = -1f, highContrastText = false))
+        assertFalse(lumenIncreasedContrast(contrastLevel = Float.NaN, highContrastText = false))
+        assertTrue(lumenIncreasedContrast(contrastLevel = 0.5f, highContrastText = false))
+        assertTrue(lumenIncreasedContrast(contrastLevel = 1f, highContrastText = false))
+        assertTrue(lumenIncreasedContrast(contrastLevel = 0f, highContrastText = true))
+        assertTrue(lumenIncreasedContrast(contrastLevel = -1f, highContrastText = true))
+
+        assertEquals(gradient, lumenShownBrandGradient(gradient, increasedContrast = false))
+        assertNull(lumenShownBrandGradient(gradient, increasedContrast = true))
+        assertNull(lumenShownBrandGradient(null, increasedContrast = false))
+        assertNull(lumenShownBrandGradient(null, increasedContrast = true))
     }
 
     @Test
