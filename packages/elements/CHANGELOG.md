@@ -607,6 +607,11 @@
 
 ### Patch Changes
 
+- Size `Anchor` index numbers and descriptions at 0.75rem, one step below their links, and round the
+  `WorldMap` hover label with the theme's `--ui-radius`. Both rules read tokens that Lumen never
+  defined (`--ui-text-xs` and `--ui-radius-md`), so in apps that didn't define them either, the
+  Anchor meta text took the link size and the label had square corners.
+
 - Style a native `dialog` child of `lumen-dialog`, `lumen-alert-dialog`, `lumen-drawer` and
   `lumen-sheet` as the component surface. The component classes, including `layout` and `glass`,
   now apply to that child, so `layout="responsive"` docks it as a phone drawer while it keeps native

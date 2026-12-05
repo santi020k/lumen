@@ -733,6 +733,11 @@
 
 ### Patch Changes
 
+- Size `Anchor` index numbers and descriptions at 0.75rem, one step below their links, and round the
+  `WorldMap` hover label with the theme's `--ui-radius`. Both rules read tokens that Lumen never
+  defined (`--ui-text-xs` and `--ui-radius-md`), so in apps that didn't define them either, the
+  Anchor meta text took the link size and the label had square corners.
+
 - Fix the `ThemeToggle` hover border outside the Lumen docs site. The conic border read a glow color
   and an angle registration that only the docs site defined, and its spin pointed at keyframes that
   didn't exist, so other apps rendered no border and the border never turned anywhere. The stylesheet

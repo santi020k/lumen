@@ -15315,7 +15315,7 @@
   .ui-anchor__index,
   .ui-anchor__description {
     color: hsl(var(--ink-soft));
-    font-size: var(--ui-text-xs);
+    font-size: 0.75rem;
   }
   .ui-anchor__index {
     min-width: 2ch;
