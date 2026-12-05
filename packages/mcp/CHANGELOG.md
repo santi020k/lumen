@@ -126,7 +126,31 @@
     `lumen-button-link` calls to action, and the marketing shell's `lumen-back-to-top` no longer nests a
     native button.
 
+- Return smaller MCP payloads so agents spend fewer tokens per call.
+
+  - `lumen_search_icons` accepts an optional `framework`. Each match then carries one `code` snippet
+    for that target instead of usage for every target, and the notes cover only that target. React
+    snippets import the icon statically from `@santi020k/lumen-react/icons`. Without `framework`, the
+    output keeps its usage map.
+  - `lumen_get_tokens` lists compact theme summaries by default. Pass `theme` (an id or label) for one
+    theme's fonts, key colors, stylesheet imports, and native APIs; an unknown theme is an error that
+    lists the valid ids. The `lumen://tokens` resource returns the compact form. The exported
+    `getTokens()` now takes `{ theme }` before the optional data snapshot, and `IconSearchReport` is a
+    union of the two icon report shapes.
+  - The server instructions, `lumen_get_rules`, and `lumen://rules` say to read the rules only when no
+    Lumen skill is loaded or the full documentation index is needed.
+  - React `lumen_get_component` usage drops Astro markup hooks the React example doesn't use, and React
+    and Elements usage drop Astro reference `files`; Astro usage and `source` detail keep both. Web
+    usage adds `relatedComponents`, such as `DialogHeader` and `DialogFooter` for `Dialog`.
+  - `lumen_get_setup` for React and Elements returns `styles.pageBase`, a body rule that applies the
+    canvas, ink, and `--ui-font` tokens, with a matching verification step.
+
 ### Patch Changes
+
+- `lumen_get_setup` and `lumen_get_component` return complete import statements for multi-line
+  examples such as `DropdownMenu`, which previously came back as `import {`. React and Elements
+  `lumen_get_component` usage now names the component stylesheet and the foundation, matching
+  `lumen_get_setup`, instead of the full `styles.css`.
 
 - Add installable `notification-bell` and `changelog` recipes for Astro, React, and Elements.
   The editable starters include loading, empty, error, and ready states, explicit retry requests,

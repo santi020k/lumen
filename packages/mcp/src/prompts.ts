@@ -2,6 +2,7 @@ import { completable, type GetPromptResult, type McpServer } from '@modelcontext
 import * as z from 'zod'
 
 import { type LumenSetupTarget, lumenNativeSetupPlatforms, lumenSetupTargets } from './data.js'
+import { lumenIconFrameworks } from './icons.js'
 import { lumenMigrationTargets } from './migration.js'
 
 /** Web frameworks, Dioxus, and native platforms a workflow prompt can target; the same set as lumen_get_setup. */
@@ -64,9 +65,16 @@ const targetGuidance = (target: LumenPromptTarget | undefined): string => {
   return 'Check supportedPlatforms on native contracts before choosing OS-specific components; an adapter key does not guarantee every component works on every operating system.'
 }
 
+// lumen_search_icons returns one snippet per match for targets with a canonical icon usage.
+const iconSearchCall = (target: LumenPromptTarget | undefined): string => {
+  const framework = lumenIconFrameworks.find(candidate => candidate === target)
+
+  return framework ? `lumen_search_icons with framework "${framework}"` : 'lumen_search_icons'
+}
+
 const discoveryStep = (target: LumenPromptTarget | undefined): string => {
   if (target === 'gpui')
-    return 'Call lumen_get_setup with target "gpui" and lumen_get_tokens to inspect presets, semantic color roles, and bundled font metadata.'
+    return 'Call lumen_get_setup with target "gpui" and lumen_get_tokens to inspect presets and semantic color roles; pass a theme to lumen_get_tokens for its bundled font metadata.'
 
   if (isNativeTarget(target))
     return `Call lumen_search with platform "${lumenNativeSetupPlatforms[target]}", kind "native-component", and limit 5.`
@@ -132,7 +140,7 @@ export const buildPromptText = (args: { request: string; target?: LumenPromptTar
         '3. If Lumen is not set up yet, call lumen_get_setup for the target, the package manager, and any requested theme.',
         `4. Plan the screen as product structure and states. ${discoveryStep(args.target)} Widen only when results do not cover the need.`,
         `5. ${contractStep(args.target)} ${isWebTarget(args.target) ? 'For a supported web target, inspect a related recipe with lumen_get_recipe when several primitives compose one flow.' : 'Editable web recipes do not support this target; compose its documented primitives.'}`,
-        '6. Use lumen_get_tokens before custom styling, and lumen_search_icons for canonical icon names where the adapter supports that catalog. Respect platform-specific icon boundaries.',
+        `6. Use lumen_get_tokens before custom styling (pass theme only when applying one), and ${iconSearchCall(args.target)} for canonical icon names where the adapter supports that catalog; collect icon needs into few searches. Respect platform-specific icon boundaries.`,
         isWebTarget(args.target)
           ? '7. Run lumen_validate on each generated Astro, React, or Elements file and fix reported errors; treat warnings as review prompts.'
           : '7. Verify the generated code against the installed adapter types; lumen_validate checks Astro, React, and Elements only.',
@@ -152,7 +160,7 @@ export const reviewPromptText = (args: { scope: string; target?: LumenPromptTarg
         '1. Resolve the installed Lumen versions and call lumen_check_compatibility. When versions differ, review against the installed public types instead of this catalog.',
         reviewContractStep(args.target),
         '3. Read lumen_get_setup for the selected target and check its package, provider, runtime, and theme requirements; focused WidgetKit and Wear packages have distinct boundaries.',
-        '4. Look for duplicate primitive implementations, incorrect compound children, raw palettes, removed Lumen 6 APIs, and unknown canonical icon names where lumen_search_icons supports the adapter.',
+        `4. Look for duplicate primitive implementations, incorrect compound children, raw palettes, removed Lumen 6 APIs, and unknown canonical icon names where ${iconSearchCall(args.target)} supports the adapter.`,
         '5. Review interactions and states: keyboard and focus paths, dismissal, accessible names, validation, loading, empty, and error feedback, touch targets, reduced motion, and phone and desktop layout.',
         'Report findings in priority order with file locations, observable consequences, and suggested fixes. List the checks performed and any behavior you could not verify. Do not claim WCAG certification from an automated scan.'
       ].join('\n\n')

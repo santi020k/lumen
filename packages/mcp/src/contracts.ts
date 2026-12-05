@@ -45,6 +45,8 @@ const frameworkSchema = z.strictObject({
   registration: textSchema.optional(),
   source: textSchema.optional(),
   styleImport: textSchema.optional(),
+  /** Where the shared foundation stylesheet loads, or how styles load when there is no per-component import. */
+  styleNote: textSchema.optional(),
   tagName: textSchema.optional()
 })
 
@@ -82,6 +84,8 @@ const webComponentSchema = z.strictObject({
   keyboardInteractions: z.array(z.strictObject({ action: textSchema, key: textSchema })).optional(),
   name: textSchema,
   recipes: stringsSchema,
+  /** Catalog components in the same category whose names extend this one, such as compound parts. */
+  relatedComponents: stringsSchema.optional(),
   runtimeEvents: z
     .array(
       z.strictObject({

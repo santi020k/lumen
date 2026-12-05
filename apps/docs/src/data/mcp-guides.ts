@@ -93,12 +93,12 @@ export const tools = [
   ],
   [
     'lumen_get_tokens',
-    'Return semantic token names, base color values, glass tokens, and the core presets and optional Lumen 6 themes.',
+    'Return semantic token names, base color values, glass tokens, and compact theme summaries. Pass a theme to get it in full.',
     'swatch-book'
   ],
   [
     'lumen_search_icons',
-    'Find canonical Lucide and brand icon names, with usage per target and the replacement for names Lumen 6 removed.',
+    'Find canonical Lucide and brand icon names, with usage for one framework or every target and the replacement for names Lumen 6 removed.',
     'shapes'
   ],
   [
@@ -106,7 +106,11 @@ export const tools = [
     'Check generated Astro, React, or Elements code against component contracts, tokens, accessibility rules, icon names, and Lumen 6 removals.',
     'shield-check'
   ],
-  ['lumen_get_rules', 'Return the Lumen agent rules (llms.txt) to read before producing Lumen code.', 'scroll-text']
+  [
+    'lumen_get_rules',
+    'Return the Lumen agent rules (llms.txt) and docs index. A loaded Lumen skill already carries the rules.',
+    'scroll-text'
+  ]
 ] as const
 
 export const workflow = [
@@ -155,7 +159,7 @@ export const resources = [
   ['lumen://catalog-manifest', 'Stable web, native, and recipe fingerprints for change detection.'],
   ['lumen://diagnostics', 'Snapshot integrity checks and web plus native coverage.'],
   ['lumen://rules', 'Agent generation rules as Markdown.'],
-  ['lumen://tokens', 'Structured semantic, color, glass, and theme tokens.'],
+  ['lumen://tokens', 'Structured semantic, color, and glass tokens with compact theme summaries.'],
   ['lumen://components', 'Compact structured component catalog.'],
   ['lumen://components/{name}', 'One component’s metadata and default Astro usage.'],
   ['lumen://native-components', 'Native component catalog with platform availability.'],

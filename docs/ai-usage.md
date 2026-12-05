@@ -433,8 +433,8 @@ Use this sequence:
 7. Read related web composition guidance with `lumen_get_recipe`. Editable recipe starters target
    Astro, React, or Elements; compose native and Rust interfaces from their verified contracts.
 8. Request `detail: "source"` only when the usage contract is insufficient.
-9. Read `lumen://tokens` before introducing custom styling, and look up icon names with
-   `lumen_search_icons`.
+9. Read `lumen://tokens` before introducing custom styling; pass a theme to `lumen_get_tokens` only
+   when applying one. Look up icon names with `lumen_search_icons` and the target `framework`.
 10. Check generated Astro, React, or Elements code with `lumen_validate` and fix reported errors.
     Rust and native targets use the installed compiler, platform checks, and rendered verification;
     a web validator cannot establish their correctness.
@@ -797,7 +797,9 @@ The shared catalog includes:
   changelog and notification bell sections of `docs/consumer-ui-recipes.md`.
 - Use `Icon name="search"` or any Lucide icon name for standard interface pictograms. Kebab-case
   names work; Lumen 6 removed the old Lucide alias names, so look names up with
-  `lumen_search_icons` or the icon catalog. Pair decorative icons with `decorative`, and pass `label` only
+  `lumen_search_icons` or the icon catalog. In React, import icons known at build time from
+  `@santi020k/lumen-react/icons` and render `<Icon icon={Search} />`; the root `Icon name` loads every
+  icon. Pair decorative icons with `decorative`, and pass `label` only
   when the icon carries meaning on its own. On the web, install and register
   `@santi020k/lumen-icons-brand` for supported brand marks; native adapters include those names.
   Then use `brand:github` or the adapter's generated equivalent. Render project-specific or

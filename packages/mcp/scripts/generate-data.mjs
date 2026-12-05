@@ -901,6 +901,21 @@ const elementsExampleOverrides = {
 </lumen-error-state>`
 }
 
+// Multi-line imports stay whole, each collapsed to the one line lumen_get_component and lumen_get_setup print.
+const exampleImportStatements = source => {
+  const sourceFile = ts.createSourceFile('example.tsx', source, ts.ScriptTarget.Latest, false, ts.ScriptKind.TSX)
+
+  return sourceFile.statements
+    .filter(statement => ts.isImportDeclaration(statement))
+    .map(statement => statement.getText(sourceFile).replaceAll(/\s+/gu, ' ').replaceAll(', }', ' }'))
+}
+
+const hookImportStatements = (example, hookName) => {
+  const statements = exampleImportStatements(example)
+
+  return statements.length > 0 ? statements.join('\n') : `import { ${hookName} } from '@santi020k/lumen-react'`
+}
+
 const reactExampleForComponent = (name, hook, fallback) => {
   const override = Reflect.get(reactExampleOverrides, name)
 
@@ -1061,7 +1076,7 @@ const buildFrameworkDetails = ({
   const geometryImport = worldMapImport(name)
 
   const reactImports = hook
-    ? (reactExample.match(/^import .+$/gm)?.join('\n') ?? `import { ${hook.name} } from '@santi020k/lumen-react'`)
+    ? hookImportStatements(reactExample, hook.name)
     : `import { ${reactImportsList.join(', ')} } from '@santi020k/lumen-react'`
 
   return {

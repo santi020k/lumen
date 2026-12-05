@@ -17,7 +17,7 @@ import {
   lumenSetupTargets,
   lumenThemeNativePlatforms
 } from './data.js'
-import { iconSearchOutputSchema, maxIconQueryLength, searchIcons } from './icons.js'
+import { iconSearchOutputSchema, lumenIconFrameworks, maxIconQueryLength, searchIcons } from './icons.js'
 import { getMigration, lumenMigrationTargets } from './migration.js'
 import { normalize } from './normalize.js'
 import { registerLumenPrompts } from './prompts.js'
@@ -105,7 +105,7 @@ const searchOutputSchema = z.strictObject({
   total: z.int().min(0)
 })
 
-// Lumen 6 core presets and optional stylesheet themes, returned in tokens.themes.
+// Lumen 6 core presets and optional stylesheet themes: lumen_get_tokens returns one in full when given its id.
 const themeColorsSchema = z.strictObject({
   brand: z.string().trim(),
   canvas: z.string().trim(),
@@ -138,39 +138,41 @@ const themeSchema = z.strictObject({
   themeAttribute: z.strictObject({ dark: z.string().trim(), light: z.string().trim() }).nullable()
 })
 
-const tokensOutputSchema = z.strictObject({
-  tokens: z.strictObject({
-    presets: z.strictObject({
-      attribute: z.string().trim(),
-      names: z.array(z.enum(['default', 'glass'])),
-      schemeAttribute: z.string().trim(),
-      materialPolicy: z.literal('explicit-surfaces')
-    }),
-    chart: z.record(
-      z.string().refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace'),
-      z.string().trim()
-    ),
-    colors: z.record(
-      z.string().refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace'),
-      z.string().trim()
-    ),
-    glass: z.record(
-      z.string().refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace'),
-      z.string().trim()
-    ),
-    semantic: z.array(z.string().trim()),
-    spacing: z.record(
-      z.string().refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace'),
-      z.number().nonnegative()
-    ),
-    spacingRoles: z.record(
-      z.string().refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace'),
-      z.string().trim()
-    ),
-    themeAttribute: z.string().trim(),
-    themes: z.array(themeSchema)
-  })
+const themeSummarySchema = themeSchema.pick({
+  description: true,
+  id: true,
+  kind: true,
+  label: true,
+  presetAttribute: true,
+  stylesheet: true,
+  themeAttribute: true
 })
+
+const recordKeySchema = z.string().refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace')
+
+const compactTokensSchema = z.strictObject({
+  presets: z.strictObject({
+    attribute: z.string().trim(),
+    names: z.array(z.enum(['default', 'glass'])),
+    schemeAttribute: z.string().trim(),
+    materialPolicy: z.literal('explicit-surfaces')
+  }),
+  chart: z.record(recordKeySchema, z.string().trim()),
+  colors: z.record(recordKeySchema, z.string().trim()),
+  glass: z.record(recordKeySchema, z.string().trim()),
+  semantic: z.array(z.string().trim()),
+  spacing: z.record(recordKeySchema, z.number().nonnegative()),
+  spacingRoles: z.record(recordKeySchema, z.string().trim()),
+  themeAttribute: z.string().trim(),
+  themes: z.array(themeSummarySchema)
+})
+
+// Without a theme: tokens with compact theme summaries. With a theme: that theme in full, or an error.
+const tokensOutputSchema = z.union([
+  z.strictObject({ tokens: compactTokensSchema }),
+  z.strictObject({ found: z.literal(true), theme: themeSchema }),
+  z.strictObject({ found: z.literal(false), message: z.string().trim(), themes: z.array(z.string().trim()) })
+])
 
 const rulesOutputSchema = z.strictObject({
   rules: z.string().trim()
@@ -362,9 +364,12 @@ export const createLumenServer = (): McpServer => {
     { name: '@santi020k/lumen-mcp', version: data.meta.serverVersion },
     {
       instructions:
-        'Compare resolved installed versions with lumen_check_compatibility. On mismatch use installed public types or a matching catalog. Read lumen://meta, lumen://diagnostics, and lumen://rules before generating Lumen code. Search or list the catalog, ' +
+        'Compare resolved installed versions with lumen_check_compatibility; on a mismatch use the installed public types or a matching catalog. ' +
+        'lumen://meta gives the snapshot versions and lumen://diagnostics checks a new connection. ' +
+        'Read lumen://rules only when no Lumen skill is loaded or you need the full docs index. Search or list the catalog, ' +
         'then inspect the selected web, Dioxus, or native component for the target framework or platform at usage detail before requesting source. ' +
-        'Use lumen_get_setup for install and setup steps, lumen_get_tokens for themes, and lumen_search_icons for icon names. ' +
+        'Use lumen_get_setup for install, style and theme steps, lumen_get_tokens for token names and theme summaries (pass theme only to apply one), ' +
+        'and lumen_search_icons with framework for icon names and target snippets. ' +
         'Check generated web code with lumen_validate and fix reported errors. The lumen-build, lumen-review, and lumen-migrate prompts run these workflows.'
     }
   )
@@ -681,11 +686,23 @@ export const createLumenServer = (): McpServer => {
     {
       annotations: { ...readOnlyAnnotations, title: 'Read Lumen design tokens' },
       description:
-        'Return Lumen spacing dimensions and content roles, semantic colors, glass tokens, and theme attribute.',
-      inputSchema: z.strictObject({}),
+        'Return Lumen spacing dimensions and content roles, semantic token names, base colors, chart and glass tokens, ' +
+        'the theme attribute, and a compact summary of each theme (id, label, kind, description, web attribute and stylesheet). ' +
+        "Pass theme for that theme's fonts, key colors, web imports and native APIs; lumen_get_setup gives its target steps.",
+      inputSchema: z.strictObject({
+        theme: z
+          .string()
+          .trim()
+          .min(1)
+          .max(maxSetupNameLength)
+          .optional()
+          .meta({
+            description: `Theme id or label to return in full instead of the tokens: ${data.tokens.themes.map(theme => theme.id).join(', ')}. Omit it unless you are applying a theme.`
+          })
+      }),
       outputSchema: tokensOutputSchema
     },
-    () => toMcpResult(getTokens())
+    args => toMcpResult(getTokens(args))
   )
 
   server.registerTool(
@@ -693,9 +710,15 @@ export const createLumenServer = (): McpServer => {
     {
       annotations: { ...readOnlyAnnotations, title: 'Search Lumen icons' },
       description:
-        'Find canonical Lumen icon names in the Lucide and brand packs by exact name or keyword, with web, Web Components, ' +
-        'Dioxus, React Native, SwiftUI, Compose, Wear OS and ArkUI usage, plus explicit unsupported-catalog guidance for WidgetKit. Returns the replacement for names Lumen 6 removed, such as trash-2 or brand:x.',
+        'Find canonical Lumen icon names in the Lucide and brand packs by exact name or keyword. ' +
+        'Pass framework to get one snippet per match for that target, such as a tree-shakable static import for React; ' +
+        'without it each match lists usage for every web, Dioxus and native target, with WidgetKit marked unsupported. ' +
+        'Returns the replacement for names Lumen 6 removed, such as trash-2 or brand:x.',
       inputSchema: z.strictObject({
+        framework: z.enum(lumenIconFrameworks).optional().meta({
+          description:
+            'Target framework or platform. Each match then returns only its code for that target and the notes shrink to it. Omit for every target.'
+        }),
         limit: z
           .int()
           .min(1)
@@ -746,7 +769,9 @@ export const createLumenServer = (): McpServer => {
     'lumen_get_rules',
     {
       annotations: { ...readOnlyAnnotations, title: 'Read Lumen workflow rules' },
-      description: 'Return the Lumen agent rules for generating, reviewing, or migrating apps that use Lumen.',
+      description:
+        'Return the full Lumen agent rules and documentation index (llms.txt). A loaded Lumen skill already carries these rules; ' +
+        'call this only without one or when you need the docs index.',
       inputSchema: z.strictObject({}),
       outputSchema: rulesOutputSchema
     },
@@ -798,7 +823,8 @@ export const createLumenServer = (): McpServer => {
     'lumen-rules',
     'lumen://rules',
     {
-      description: 'Lumen agent rules (llms.txt).',
+      description:
+        'Full Lumen agent rules and documentation index (llms.txt); not needed when a Lumen skill is loaded.',
       mimeType: 'text/markdown'
     },
     uri => ({
@@ -816,7 +842,7 @@ export const createLumenServer = (): McpServer => {
     'lumen-tokens',
     'lumen://tokens',
     {
-      description: 'Structured Lumen design tokens.',
+      description: 'Structured Lumen design tokens with compact theme summaries.',
       mimeType: 'application/json'
     },
     uri => jsonResource(uri, getTokens().data)

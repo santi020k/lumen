@@ -8,12 +8,32 @@ import {
   iconNameStatus,
   iconSearchOutputSchema,
   iconUsageFor,
+  type LumenIconFramework,
+  lumenIconFrameworks,
   nearestIconNames,
   searchIcons,
   toIconKey
 } from './icons.js'
 
-const search = (args: Parameters<typeof searchIcons>[0]) => searchIcons(args).data
+type SearchArgs = Omit<Parameters<typeof searchIcons>[0], 'framework'>
+
+/** A search without `framework`, whose matches carry usage for every target. */
+const search = (args: SearchArgs) => {
+  const report = searchIcons(args).data
+
+  if ('framework' in report) throw new Error('Expected usage for every target.')
+
+  return report
+}
+
+/** A search for one target, whose matches carry a single snippet. */
+const searchFor = (framework: LumenIconFramework, args: SearchArgs) => {
+  const report = searchIcons({ ...args, framework }).data
+
+  if (!('framework' in report)) throw new Error(`Expected a ${framework} report.`)
+
+  return report
+}
 
 const matchNames = (args: Parameters<typeof searchIcons>[0]): string[] => search(args).matches.map(match => match.name)
 
@@ -292,6 +312,99 @@ describe('searchIcons', () => {
     searchIcons({ query: 'x'.repeat(500_000) })
     expect(toIconKey(' '.repeat(200_000))).toBe('')
     expect(performance.now() - started).toBeLessThan(1_500)
+  })
+})
+
+describe('searchIcons with a framework', () => {
+  const ellipsis = { limit: 5, query: 'ellipsis' }
+
+  it('returns the React static import and nothing for other targets', () => {
+    const report = searchFor('react', ellipsis)
+
+    expect(report.framework).toBe('react')
+    expect(report.matches[0]).toEqual({
+      code: "import { Icon, Ellipsis } from '@santi020k/lumen-react/icons'\n\n<Icon icon={Ellipsis} />",
+      matchedBy: 'exact',
+      name: 'ellipsis',
+      pack: 'lucide',
+      score: 100
+    })
+
+    for (const match of report.matches) {
+      expect(Object.keys(match).sort()).toEqual(['code', 'matchedBy', 'name', 'pack', 'score'])
+      expect(match.code).toContain('@santi020k/lumen-react/icons')
+    }
+
+    const serialized = JSON.stringify(report)
+
+    for (const other of ['<lumen-icon', 'LumenIconName', 'lumen-arkui', 'icons::lucide', 'lumen-react-native'])
+      expect(serialized).not.toContain(other)
+
+    expect(report.notes.some(note => note.startsWith('React: static exports'))).toBe(true)
+    expect(report.notes.some(note => note.startsWith('Native:'))).toBe(false)
+    expect(serialized.length * 3).toBeLessThan(JSON.stringify(search(ellipsis)).length)
+    expect(iconSearchOutputSchema.parse(report)).toEqual(report)
+  })
+
+  it('keeps the same ranking as the unfiltered search', () => {
+    expect(searchFor('react', ellipsis).matches.map(match => match.name)).toEqual(
+      search(ellipsis).matches.map(match => match.name)
+    )
+  })
+
+  it('aliases React icon exports that share a component name', () => {
+    expect(searchFor('react', { limit: 1, query: 'calendar' }).matches[0]?.code).toBe(
+      "import { Icon, Calendar as CalendarIcon } from '@santi020k/lumen-react/icons'\n\n<Icon icon={CalendarIcon} />"
+    )
+  })
+
+  it('renders React brand icons by name after registration', () => {
+    const report = searchFor('react', { limit: 1, query: 'github' })
+
+    expect(report.matches[0]?.code).toBe(
+      'import { Icon } from \'@santi020k/lumen-react\'\n\n<Icon name="brand:github" />'
+    )
+    expect(report.notes.some(note => note.startsWith('Brand icons have no static export'))).toBe(true)
+  })
+
+  const sharedUsage = [
+    ['astro', 'web'],
+    ['compose', 'compose'],
+    ['dioxus', 'dioxus'],
+    ['elements', 'elements'],
+    ['harmonyos', 'harmonyos'],
+    ['react-native', 'reactNative'],
+    ['swiftui', 'swiftui'],
+    ['wearos', 'wearos']
+  ] as const
+
+  it('covers every framework', () => {
+    expect([...sharedUsage.map(([framework]) => framework), 'react', 'widgetkit'].sort()).toEqual(
+      [...lumenIconFrameworks].sort()
+    )
+  })
+
+  it.each(sharedUsage)('returns the %s usage from the full report', (framework, key) => {
+    const usage = search({ limit: 1, query: 'trash' }).matches[0]?.usage
+
+    expect(searchFor(framework, { limit: 1, query: 'trash' }).matches[0]?.code).toBe(usage?.[key])
+  })
+
+  it('reports no canonical WidgetKit usage', () => {
+    const report = searchIcons({ framework: 'widgetkit', limit: 1, query: 'trash' })
+
+    expect(report.data.matches[0]).toMatchObject({ code: null, name: 'trash' })
+    expect(report.text).toContain('- trash (lucide, exact): no canonical usage on this target')
+    expect(report.text).toContain('for widgetkit')
+  })
+
+  it('keeps the framework on empty and unmatched queries', () => {
+    expect(searchIcons({ framework: 'react', query: '  ' }).data).toMatchObject({ framework: 'react', total: 0 })
+
+    const none = searchFor('astro', { query: 'qwertyzzz' })
+
+    expect(none).toMatchObject({ framework: 'astro', matches: [], total: 0 })
+    expect(iconSearchOutputSchema.parse(none)).toEqual(none)
   })
 })
 

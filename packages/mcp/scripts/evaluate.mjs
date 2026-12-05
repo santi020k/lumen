@@ -198,6 +198,28 @@ try {
 
     assert.equal(diagnostics.structuredContent?.status, 'healthy')
 
+    const tokens = await client.callTool({ arguments: {}, name: 'lumen_get_tokens' })
+
+    assert.ok(
+      JSON.stringify(tokens.structuredContent).length < 8000,
+      'lumen_get_tokens without a theme must return compact theme summaries'
+    )
+
+    const paperTheme = await client.callTool({ arguments: { theme: 'paper' }, name: 'lumen_get_tokens' })
+
+    assert.equal(paperTheme.structuredContent?.found, true, 'lumen_get_tokens did not return the paper theme')
+
+    const reactIcons = await client.callTool({
+      arguments: { framework: 'react', limit: 5, query: 'ellipsis' },
+      name: 'lumen_search_icons'
+    })
+
+    assert.match(
+      String(reactIcons.content[0]?.text),
+      /import \{ Icon, Ellipsis \} from '@santi020k\/lumen-react\/icons'/,
+      'lumen_search_icons did not return the React static icon import'
+    )
+
     const manifest = await client.callTool({
       arguments: {},
       name: 'lumen_get_catalog_manifest'

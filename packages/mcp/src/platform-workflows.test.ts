@@ -210,7 +210,8 @@ describe('platform contracts and metadata', () => {
       repoFile('packages/compose/wear/src/main/kotlin/com/santi020k/lumen/wear/WearComponents.kt'),
       repoFile('packages/swift-widget/Sources/LumenWidgetUI/WidgetComponents.swift')
     ])
-    const entries = getTokens().data.tokens.themes.find(theme => theme.id === 'default')?.native ?? []
+    const defaultTheme = getTokens({ theme: 'default' }).data
+    const entries = 'theme' in defaultTheme ? defaultTheme.theme.native : []
 
     expect(arkExports).toContain('export { LumenTheme }')
     expect(arkExports).toContain('export { LumenIcon }')
@@ -229,11 +230,21 @@ describe('platform contracts and metadata', () => {
     const icons = searchIcons({ query: 'trash' })
     const parsed = iconSearchOutputSchema.parse(icons.data)
 
+    if ('framework' in parsed) throw new Error('Expected usage for every target.')
+
     expect(parsed.matches[0]?.usage.harmonyos).toContain('LumenIcon({ name: LumenIconName.Trash })')
     expect(parsed.matches[0]?.usage.widgetkit).toBeNull()
     expect(parsed.matches[0]?.usage.wearos).toContain('LumenIconName.Trash')
     expect(icons.text).toContain('SF Symbols')
     expect(icons.text).toContain('unpublished pilot includes the shared Lucide and brand catalog')
+
+    const arkIcons = searchIcons({ framework: 'harmonyos', query: 'trash' })
+    const widgetIcons = searchIcons({ framework: 'widgetkit', query: 'trash' })
+
+    expect(arkIcons.data.matches[0]).toHaveProperty('code', expect.stringContaining('LumenIconName.Trash'))
+    expect(arkIcons.text).toContain('unpublished pilot includes the shared Lucide and brand catalog')
+    expect(widgetIcons.data.matches[0]).toMatchObject({ code: null })
+    expect(widgetIcons.text).toContain('SF Symbols')
   })
 })
 

@@ -3,6 +3,7 @@ import * as fs from 'node:fs'
 
 import { describe, expect, test as it } from 'vitest'
 
+import { webComponentOutputSchema } from './contracts.js'
 import { type LumenData, loadLumenData } from './data.js'
 import {
   diagnose,
@@ -734,6 +735,74 @@ describe('getComponent', () => {
     })
   })
 
+  const webDetail = (args: Parameters<typeof getComponent>[0]) => {
+    const result = getComponent(args)
+    const parsed = webComponentOutputSchema.parse(result.data)
+
+    if (!parsed.found) throw new Error(`Missing ${args.name}`)
+
+    return { component: parsed.component, text: result.text }
+  }
+
+  it('scopes React usage to its component stylesheet, React contract, and related parts', () => {
+    const { component, text } = webDetail({ framework: 'react', name: 'Dialog' })
+    const attributes = component.apiReference?.map(row => row.attribute) ?? []
+
+    expect(component.framework).toMatchObject({
+      styleImport: "import '@santi020k/lumen-react/styles/components/dialog.css'",
+      styleNote: "Import '@santi020k/lumen-react/styles/foundation.css' once at the application entry."
+    })
+    expect(text).toContain("Styles: import '@santi020k/lumen-react/styles/components/dialog.css'")
+    expect(text).not.toContain('lumen-react/styles.css')
+    expect(component).not.toHaveProperty('files')
+    expect(attributes).toEqual(expect.arrayContaining(['glass', 'layout']))
+
+    for (const astroOnly of [
+      'data-ui-dialog-trigger',
+      'data-ui-dialog-close',
+      'class, className',
+      '...native attributes'
+    ])
+      expect(attributes).not.toContain(astroOnly)
+
+    expect(component.relatedComponents).toEqual([
+      'DialogHeader',
+      'DialogTitle',
+      'DialogBody',
+      'DialogFooter',
+      'DialogClose',
+      'DialogForm'
+    ])
+    expect(text).toContain('Related components: DialogHeader, DialogTitle')
+  })
+
+  it('keeps markup hooks the Elements example uses and omits Astro files', () => {
+    const { component } = webDetail({ framework: 'elements', name: 'Dialog' })
+
+    expect(component.apiReference?.map(row => row.attribute)).toContain('data-ui-dialog-trigger')
+    expect(component.framework.styleImport).toBe("import '@santi020k/lumen-elements/styles/components/dialog.css'")
+    expect(component).not.toHaveProperty('files')
+  })
+
+  it('keeps Astro files, automatic styles, and the full source contract', () => {
+    const astro = webDetail({ framework: 'astro', name: 'Dialog' }).component
+    const source = webDetail({ detail: 'source', framework: 'react', name: 'Dialog' }).component
+
+    expect(astro.files).toContain('packages/astro/components/Dialog.astro')
+    expect(astro.framework.styleImport).toBeUndefined()
+    expect(astro.framework.styleNote).toContain('automatically')
+    expect(source.files).toContain('packages/astro/components/Dialog.astro')
+    expect(source.apiReference?.map(row => row.attribute)).toContain('data-ui-dialog-trigger')
+  })
+
+  it('returns complete multi-line import statements', () => {
+    const { component } = webDetail({ framework: 'react', name: 'DropdownMenu' })
+
+    expect(component.framework.importStatement).toContain('DropdownMenuContent')
+    expect(component.framework.importStatement).toContain("} from '@santi020k/lumen-react'")
+    expect(component.framework.importStatement).not.toMatch(/\{$/mu)
+  })
+
   it('supports a compact summary detail', () => {
     const result = getComponent({ detail: 'summary', name: 'Button' })
 
@@ -950,20 +1019,24 @@ describe('getTokens and getRules', () => {
   it('returns tokens', () => {
     const result = getTokens()
 
+    if (!('tokens' in result.data)) throw new Error('Expected the default token output.')
+
+    const { tokens } = result.data
+
     expect(result.text).toContain('Semantic token names')
-    expect(result.data.tokens.semantic).toContain('brand')
-    expect(result.data.tokens.presets.names).toEqual(['default', 'glass'])
+    expect(tokens.semantic).toContain('brand')
+    expect(tokens.presets.names).toEqual(['default', 'glass'])
     expect(result.text).toContain('data-lumen-preset')
-    expect(result.data.tokens.chart.series1).toBeDefined()
+    expect(tokens.chart.series1).toBeDefined()
     expect(result.text).toContain('Data visualization tokens')
-    expect(result.data.tokens.spacing.md).toBe(12)
-    expect(result.data.tokens.spacingRoles).toEqual({ group: 'lg', inset: 'xl', related: 'sm', section: '2xl' })
+    expect(tokens.spacing.md).toBe(12)
+    expect(tokens.spacingRoles).toEqual({ group: 'lg', inset: 'xl', related: 'sm', section: '2xl' })
     expect(result.text).toContain('--ui-space-section')
     expect(result.text).toContain('surfaces own padding')
   })
 
-  it('labels every native theme API, including GPUI', () => {
-    const { text } = getTokens()
+  it('labels every native theme API in theme detail, including GPUI', () => {
+    const { text } = getTokens({ theme: 'studio' })
 
     expect(text).toContain('GPUI LumenPreset::Studio')
     expect(text).not.toContain('undefined LumenPreset')

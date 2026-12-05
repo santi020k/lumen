@@ -17,7 +17,9 @@ import {
   loadLumenData,
   lumenNativePlatforms
 } from './data.js'
+import { resolveImportStatements } from './imports.js'
 import { normalize } from './normalize.js'
+import { type LumenThemeSummary, resolveTheme, themeSummary } from './themes.js'
 
 export interface CatalogChanges {
   added: string[]
@@ -566,7 +568,16 @@ export const listComponents = (
   }
 }
 
-const frameworkWithoutSource = (framework: LumenFrameworkSnapshot) => {
+/**
+ * A web framework contract as the tools return it: complete import statements, and the style import
+ * that lumen_get_setup also gives instead of the full-catalog stylesheet.
+ */
+type WebFrameworkDetail = Omit<LumenFrameworkSnapshot, 'styleImport'> & {
+  styleImport?: string
+  styleNote?: string
+}
+
+const frameworkWithoutSource = (framework: WebFrameworkDetail) => {
   const { source: _source, ...usage } = framework
 
   return usage
@@ -591,13 +602,106 @@ const getRecipeInstall = (install: Record<LumenFramework, string>, framework: Lu
   return install.react
 }
 
-const componentDetail = (
+const frameworkStyles = (
+  component: LumenComponentSnapshot,
+  framework: LumenFramework,
+  selected: LumenFrameworkSnapshot,
+  data: LumenData
+): Pick<WebFrameworkDetail, 'styleImport' | 'styleNote'> => {
+  const { styles } = data.setup.targets[framework]
+  const stylesheet = data.setup.componentStylesheets[component.name]
+
+  if (styles.mode === 'selective' && styles.foundation && stylesheet) {
+    return {
+      styleImport: `import '${selected.packageName}/${stylesheet}'`,
+      styleNote: `Import '${styles.foundation}' once at the application entry.`
+    }
+  }
+
+  if (styles.mode === 'automatic') {
+    return { styleNote: styles.notes[0] ?? 'Components import their own styles automatically.' }
+  }
+
+  return { styleImport: selected.styleImport }
+}
+
+const webFrameworkDetail = (
+  component: LumenComponentSnapshot,
+  framework: LumenFramework,
+  data: LumenData
+): WebFrameworkDetail => {
+  const selected = getFrameworkDetail(component.frameworkDetails, framework)
+  const { styleImport: _styleImport, ...contract } = selected
+  const imports = resolveImportStatements(selected.importStatement, selected.example)
+
+  return {
+    ...contract,
+    importStatement: imports.length > 0 ? imports.join('\n') : selected.importStatement,
+    ...frameworkStyles(component, framework, selected, data)
+  }
+}
+
+const isUppercaseLetter = (char: string): boolean => char >= 'A' && char <= 'Z'
+
+/** Catalog components in the same category whose names extend this one, such as DialogHeader for Dialog. */
+const relatedComponents = (component: LumenComponentSnapshot, framework: LumenFramework, data: LumenData) =>
+  data.components
+    .filter(
+      candidate =>
+        candidate.name.startsWith(component.name) &&
+        isUppercaseLetter(candidate.name.charAt(component.name.length)) &&
+        candidate.category === component.category &&
+        candidate.frameworks[framework]
+    )
+    .map(candidate => candidate.name)
+
+// Runtime markup hooks that Astro and Elements read from markup; React wires them through hooks and parts.
+const isMarkupHook = (name: string): boolean =>
+  name.startsWith('data-ui-') || name.startsWith('[') || name.startsWith('ui:')
+
+const markupHookText = (name: string): string => (name.startsWith('[') && name.endsWith(']') ? name.slice(1, -1) : name)
+
+// Every component lists these rows; React props and propsExtends already cover className and native attributes.
+const sharedAttributeRows = new Set(['class, className', '...native attributes'])
+
+const apiRowNames = (attribute: string): string[] =>
+  attribute
+    .split(',')
+    .flatMap(part => part.split('/'))
+    .map(name => name.trim())
+    .filter(Boolean)
+
+/** React usage drops shared rows and markup hooks its example does not use; tagged rows stay scoped by framework. */
+const reactUsageApiReference = (rows: LumenComponentSnapshot['apiReference'], example: string) =>
+  rows.filter(row => {
+    if (row.frameworks) return true
+
+    if (sharedAttributeRows.has(row.attribute)) return false
+
+    const names = apiRowNames(row.attribute)
+
+    return !names.every(isMarkupHook) || names.some(name => example.includes(markupHookText(name)))
+  })
+
+const scopedApiReference = (
   component: LumenComponentSnapshot,
   framework: LumenFramework,
   detail: ComponentDetailLevel
-) => {
-  const selectedFramework = getFrameworkDetail(component.frameworkDetails, framework)
+): LumenComponentSnapshot['apiReference'] => {
+  const rows = apiReferenceForFramework(component, framework)
 
+  return framework === 'react' && detail === 'usage'
+    ? reactUsageApiReference(rows, component.frameworkDetails.react.example)
+    : rows
+}
+
+const componentDetail = (
+  component: LumenComponentSnapshot,
+  framework: LumenFramework,
+  detail: ComponentDetailLevel,
+  selectedFramework: WebFrameworkDetail,
+  related: readonly string[]
+) => {
   const summary = componentSummary(component)
 
   if (detail === 'summary') {
@@ -613,21 +717,23 @@ const componentDetail = (
     }
   }
 
+  // Registry files are Astro sources; other frameworks get them only at source detail.
   const usage = {
     ...summary,
     apiReference: component.apiReference,
     dependencies: component.dependencies,
-    files: component.files,
+    ...(framework === 'astro' || detail === 'source' ? { files: component.files } : {}),
     framework: frameworkWithoutSource(selectedFramework),
     guidance: component.guidance,
     keyboardInteractions: component.keyboardInteractions,
+    ...(related.length > 0 ? { relatedComponents: [...related] } : {}),
     runtimeEvents: component.runtimeEvents
   }
 
   return detail === 'source' ? { ...usage, framework: selectedFramework } : usage
 }
 
-const formatProps = (framework: LumenFrameworkSnapshot): string => {
+const formatProps = (framework: Pick<LumenFrameworkSnapshot, 'attributes' | 'props' | 'propsExtends'>): string => {
   if (framework.attributes && framework.attributes.length > 0) {
     return `Attributes:\n${framework.attributes.map(attribute => `- ${attribute}`).join('\n')}`
   }
@@ -648,7 +754,7 @@ const formatProps = (framework: LumenFrameworkSnapshot): string => {
 const buildSummarySections = (
   component: LumenComponentSnapshot,
   frameworkName: LumenFramework,
-  framework: LumenFrameworkSnapshot
+  framework: WebFrameworkDetail
 ) =>
   [
     `# ${component.name}`,
@@ -657,7 +763,7 @@ const buildSummarySections = (
     `Framework: ${frameworkName}`,
     `Package: ${framework.packageName}`,
     `Import: ${framework.importStatement}`,
-    `Styles: ${framework.styleImport}`,
+    `Styles: ${[framework.styleImport, framework.styleNote].filter(Boolean).join(' ')}`,
     framework.tagName ? `Custom element: <${framework.tagName}>` : '',
     component.recipes.length > 0
       ? `Recipes: ${component.recipes.map(recipe => recipe.name).join(', ')}`
@@ -719,13 +825,15 @@ const appendGuidanceSections = (sections: string[], component: LumenComponentSna
 const formatComponentUsage = (
   component: LumenComponentSnapshot,
   frameworkName: LumenFramework,
-  detail: ComponentDetailLevel
+  framework: WebFrameworkDetail,
+  detail: ComponentDetailLevel,
+  related: readonly string[]
 ) => {
-  const framework = getFrameworkDetail(component.frameworkDetails, frameworkName)
-
   const sections = buildSummarySections(component, frameworkName, framework)
 
   if (detail === 'summary') return sections.join('\n')
+
+  if (related.length > 0) sections.push(`Related components: ${related.join(', ')}`)
 
   sections.push('', formatProps(framework), '', '## Example', `\`\`\`${framework.language}`, framework.example, '```')
 
@@ -963,15 +1071,18 @@ export const getComponent = (
 
   const scopedComponent = {
     ...component,
-    apiReference: apiReferenceForFramework(component, framework)
+    apiReference: scopedApiReference(component, framework, detail)
   }
+
+  const frameworkDetail = webFrameworkDetail(component, framework, data)
+  const related = detail === 'summary' ? [] : relatedComponents(component, framework, data)
 
   return {
     data: {
-      component: componentDetail(scopedComponent, framework, detail),
+      component: componentDetail(scopedComponent, framework, detail, frameworkDetail, related),
       found: true
     },
-    text: formatComponentUsage(scopedComponent, framework, detail)
+    text: formatComponentUsage(scopedComponent, framework, frameworkDetail, detail, related)
   }
 }
 
@@ -1599,40 +1710,86 @@ const themeNativeLabels: Record<LumenThemeNativeSnapshot['platform'], string> = 
   swiftui: 'SwiftUI'
 }
 
-const themeApplication = (theme: LumenThemeSnapshot): string => {
-  const stylesheet = theme.stylesheet
-    ? `import ${theme.stylesheet} from ${theme.imports.map(entry => entry.packageName).join(', ')}`
-    : 'included in the foundation'
+const themeKindLabel = (theme: LumenThemeSummary): string =>
+  theme.kind === 'core-preset' ? 'core preset' : 'optional stylesheet theme'
 
-  const attributes = [
-    ...(theme.presetAttribute ? [`data-lumen-preset="${theme.presetAttribute}"`] : []),
-    ...(theme.themeAttribute
-      ? [`data-theme="${theme.themeAttribute.light}" or "${theme.themeAttribute.dark}" on the root`]
-      : [])
-  ]
+const themeAttributes = (theme: LumenThemeSummary): string[] => [
+  ...(theme.presetAttribute ? [`data-lumen-preset="${theme.presetAttribute}"`] : []),
+  ...(theme.themeAttribute
+    ? [`data-theme="${theme.themeAttribute.light}" or "${theme.themeAttribute.dark}" on the root`]
+    : [])
+]
 
-  return `${stylesheet}; ${attributes.join('; ')}`
+const themeSummaryLine = (theme: LumenThemeSummary): string => {
+  const stylesheet = theme.stylesheet ? `import '<web adapter>/${theme.stylesheet}'` : 'included in the foundation'
+
+  return `- ${theme.id}: ${theme.label} (${themeKindLabel(theme)}). ${theme.description} Web: ${[stylesheet, ...themeAttributes(theme)].join('; ')}.`
 }
 
-const formatThemeLines = (themes: LumenThemeSnapshot[]): string[] =>
-  themes.flatMap(theme => {
-    const fonts = theme.fonts.selfHosted ? `self-hosted ${theme.fonts.family ?? ''}` : 'system or app-provided'
-    const native = theme.native.map(entry => `${themeNativeLabels[entry.platform]} ${entry.api}`).join('; ')
-    const colors = (['light', 'dark'] as const).map(
-      scheme =>
-        `${scheme} brand ${theme.colors[scheme].brand}, canvas ${theme.colors[scheme].canvas}, ink ${theme.colors[scheme].ink}`
-    )
+const formatTheme = (theme: LumenThemeSnapshot): string => {
+  const fonts = theme.fonts.selfHosted ? `self-hosted ${theme.fonts.family ?? ''}` : 'system or app-provided'
+  const colors = (['light', 'dark'] as const).map(
+    scheme =>
+      `${scheme} brand ${theme.colors[scheme].brand}, canvas ${theme.colors[scheme].canvas}, ink ${theme.colors[scheme].ink}`
+  )
 
-    return [
-      `- ${theme.id}: ${theme.label} (${theme.kind === 'core-preset' ? 'core preset' : 'optional stylesheet theme'}). ${theme.description}`,
-      `  Web: ${themeApplication(theme)}. Fonts: ${fonts}.`,
-      `  Native: ${native || 'web only'}.`,
-      `  Colors: ${colors.join('; ')}.`
-    ]
-  })
+  return [
+    `# ${theme.label} theme (${theme.id})`,
+    `${themeKindLabel(theme)}. ${theme.description}`,
+    `Web: ${[theme.stylesheet ? `stylesheet ${theme.stylesheet}` : 'included in the foundation', ...themeAttributes(theme)].join('; ')}.`,
+    ...theme.imports.map(entry => `- ${entry.statement}`),
+    `Fonts: ${fonts}${theme.fonts.stack ? ` (${theme.fonts.stack})` : ''}.`,
+    `Colors (HSL channels): ${colors.join('; ')}.`,
+    '',
+    '## Native APIs',
+    ...(theme.native.length === 0
+      ? ['Web only.']
+      : theme.native.flatMap(entry => [
+          `- ${themeNativeLabels[entry.platform]} ${entry.api}: ${entry.usage}`,
+          ...entry.notes.map(note => `  ${note}`)
+        ])),
+    '',
+    `Pass "${theme.id}" to lumen_get_setup as theme for a target's install and setup steps.`
+  ].join('\n')
+}
 
-export const getTokens = (data: LumenData = loadLumenData()): LumenToolResult<{ tokens: LumenData['tokens'] }> => {
-  const { tokens } = data
+type LumenTokens = LumenData['tokens']
+
+/** Tokens without per-theme fonts, colors, imports and native setup; `lumen_get_tokens` with a theme returns those. */
+interface CompactTokens extends Omit<LumenTokens, 'themes'> {
+  themes: LumenThemeSummary[]
+}
+
+type TokensResult =
+  | { found: false; message: string; themes: string[] }
+  | { found: true; theme: LumenThemeSnapshot }
+  | { tokens: CompactTokens }
+
+const getTheme = (name: string, data: LumenData): LumenToolResult<TokensResult> => {
+  const theme = resolveTheme(name, data)
+
+  if (!theme) {
+    const themes = data.tokens.themes.map(entry => entry.id)
+    const message = `Unknown theme "${name}". Theme ids: ${themes.join(', ')}.`
+
+    return { data: { found: false, message, themes }, isError: true, text: message }
+  }
+
+  return { data: { found: true, theme }, text: formatTheme(theme) }
+}
+
+/**
+ * Lumen tokens with compact theme summaries, or one theme's full details (fonts, key colors, web
+ * imports and native APIs) when `theme` names its id or label.
+ */
+export const getTokens = (
+  args: { theme?: string | undefined } = {},
+  data: LumenData = loadLumenData()
+): LumenToolResult<TokensResult> => {
+  if (args.theme !== undefined) return getTheme(args.theme.trim(), data)
+
+  const { themes, ...tokens } = data.tokens
+  const summaries = themes.map(themeSummary)
 
   const chartLines = Object.entries(tokens.chart).map(([name, value]) => `- ${name}: ${value}`)
 
@@ -1654,7 +1811,7 @@ export const getTokens = (data: LumenData = loadLumenData()): LumenToolResult<{ 
     '',
     '## Content flow roles',
     Object.entries(tokens.spacingRoles)
-      .map(([role, token]) => `- ${role}: ${token} (${spacingValue(tokens, token)}px); --ui-space-${role}`)
+      .map(([role, token]) => `- ${role}: ${token} (${spacingValue(data.tokens, token)}px); --ui-space-${role}`)
       .join('\n'),
     'Stack and Grid own sibling gaps; surfaces own padding; Field owns control feedback spacing.',
     'Use related, group or section for Stack/Grid gap. Use inset for surface padding, not a gap prop.',
@@ -1671,12 +1828,12 @@ export const getTokens = (data: LumenData = loadLumenData()): LumenToolResult<{ 
     '## Glass surface tokens',
     glassLines.join('\n'),
     '',
-    `## Themes (${tokens.themes.length})`,
-    'Each theme lists its web stylesheet and attribute and the native APIs that exist for it. Pass an id to lumen_get_setup for target-specific steps.',
-    ...formatThemeLines(tokens.themes)
+    `## Themes (${summaries.length})`,
+    'Summaries only. Pass a theme id to lumen_get_tokens for its fonts, key colors, imports and native APIs, or to lumen_get_setup for target steps. <web adapter> is @santi020k/lumen-astro, @santi020k/lumen-react, @santi020k/lumen-elements or @santi020k/lumen.',
+    ...summaries.map(themeSummaryLine)
   ].join('\n')
 
-  return { data: { tokens }, text }
+  return { data: { tokens: { ...tokens, themes: summaries } }, text }
 }
 
 export const getRules = (data: LumenData = loadLumenData()): LumenToolResult<{ rules: string }> => {
