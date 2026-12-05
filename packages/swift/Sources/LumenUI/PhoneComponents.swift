@@ -486,6 +486,7 @@ public struct LumenPhoneInput: View {
             }
             .sheet(isPresented: pickerPresentation) {
                 countryPicker
+                    .lumenOutsideToolbar()
             }
     }
 

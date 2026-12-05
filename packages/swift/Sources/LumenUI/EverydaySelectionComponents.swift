@@ -34,6 +34,7 @@ func lumenEverydaySelection(_ selection: Set<String>, id: String, selected: Bool
 public struct LumenToggleButton: View {
     @Binding private var isPressed: Bool
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.lumenToolbarScope) private var toolbar
     private let label: String
     private let icon: LumenIconName?
     private let iconOnly: Bool
@@ -47,7 +48,7 @@ public struct LumenToggleButton: View {
 
     public var body: some View {
         Button { if isEnabled && !disabled { isPressed.toggle() } } label: {
-            HStack(spacing: LumenSpacing.xs) {
+            HStack(spacing: toolbar == nil ? LumenSpacing.xs : LumenToolbarMetrics.contentGap) {
                 if let icon { LumenIcon(name: icon, size: .sm) }
                 if !iconOnly || icon == nil { Text(verbatim: label) }
             }
@@ -64,9 +65,20 @@ private struct LumenEverydayToggleStyle: ButtonStyle {
     @Environment(\.lumenTheme) private var theme
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.lumenToolbarScope) private var toolbar
     let selected: Bool
 
+    @ViewBuilder
     func makeBody(configuration: Configuration) -> some View {
+        if let toolbar {
+            LumenToolbarToggleBody(configuration: configuration, selected: selected, scope: toolbar)
+        } else {
+            standardBody(configuration: configuration)
+        }
+    }
+
+    @ViewBuilder
+    private func standardBody(configuration: Configuration) -> some View {
         let active = selected || configuration.isPressed
         let shape = RoundedRectangle(cornerRadius: theme.surfaceRadius(.sm), style: .continuous)
         configuration.label
@@ -90,6 +102,7 @@ public struct LumenToggleGroup: View {
     @Binding private var selection: Set<String>
     @Environment(\.lumenTheme) private var theme
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.lumenToolbarScope) private var toolbar
     private let label: String
     private let items: [LumenSelectionCardOption]
 
@@ -98,21 +111,35 @@ public struct LumenToggleGroup: View {
     }
 
     public var body: some View {
-        LumenFlowLayout(spacing: LumenSpacing.xs) {
-            ForEach(lumenEverydayValidIDs(items.map(\.id)) ? items : []) { item in
-                LumenToggleButton(item.label, isPressed: Binding(
-                    get: { selection.contains(item.id) },
-                    set: { selection = lumenEverydaySelection(selection, id: item.id, selected: $0,
-                                                              enabled: isEnabled && !item.isDisabled) }
-                ), icon: item.icon, disabled: item.isDisabled)
+        Group {
+            if let toolbar {
+                // Inside a toolbar the group is spacing, not a box.
+                if toolbar.vertical {
+                    VStack(alignment: .leading, spacing: LumenToolbarMetrics.gap) { toggles }
+                } else {
+                    HStack(spacing: LumenToolbarMetrics.gap) { toggles }
+                }
+            } else {
+                LumenFlowLayout(spacing: LumenSpacing.xs) { toggles }
+                    .padding(LumenSpacing.xs)
+                    .background(theme.colors.surface)
+                    .clipShape(RoundedRectangle(cornerRadius: theme.surfaceRadius(.md)))
+                    .overlay(RoundedRectangle(cornerRadius: theme.surfaceRadius(.md))
+                        .strokeBorder(theme.colors.line, lineWidth: 1))
             }
         }
-        .padding(LumenSpacing.xs)
-        .background(theme.colors.surface)
-        .clipShape(RoundedRectangle(cornerRadius: theme.surfaceRadius(.md)))
-        .overlay(RoundedRectangle(cornerRadius: theme.surfaceRadius(.md)).strokeBorder(theme.colors.line, lineWidth: 1))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: label))
+    }
+
+    private var toggles: some View {
+        ForEach(lumenEverydayValidIDs(items.map(\.id)) ? items : []) { item in
+            LumenToggleButton(item.label, isPressed: Binding(
+                get: { selection.contains(item.id) },
+                set: { selection = lumenEverydaySelection(selection, id: item.id, selected: $0,
+                                                          enabled: isEnabled && !item.isDisabled) }
+            ), icon: item.icon, disabled: item.isDisabled)
+        }
     }
 }
 

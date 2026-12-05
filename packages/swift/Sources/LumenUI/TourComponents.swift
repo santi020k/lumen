@@ -102,12 +102,13 @@ public struct LumenTour<Content: View>: View {
                     tourLayer(inPlace: false)
                         .environment(\.lumenTheme, theme)
                         .presentationBackground(.clear)
+                        .lumenOutsideToolbar()
                 }
         } else {
-            base.overlay { if open { tourLayer(inPlace: true) } }
+            base.overlay { if open { tourLayer(inPlace: true).lumenOutsideToolbar() } }
         }
         #else
-        base.overlay { if open { tourLayer(inPlace: true) } }
+        base.overlay { if open { tourLayer(inPlace: true).lumenOutsideToolbar() } }
         #endif
     }
 

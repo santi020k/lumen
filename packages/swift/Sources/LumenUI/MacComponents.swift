@@ -453,6 +453,7 @@ public struct LumenSymbolPickerButton: View {
                 .padding(LumenSpacing.lg)
                 .frame(width: 400, height: 480)
                 .lumenTheme(theme)
+                .lumenOutsideToolbar()
         }
     }
 }

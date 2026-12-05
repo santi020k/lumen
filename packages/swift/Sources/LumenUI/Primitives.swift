@@ -569,6 +569,7 @@ private struct LumenIconButtonBody: View {
     @Environment(\.lumenControlDensity) private var density
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.lumenToolbarScope) private var toolbar
     @State private var hovering = false
     let configuration: ButtonStyleConfiguration
     let intent: LumenButtonIntent
@@ -577,6 +578,8 @@ private struct LumenIconButtonBody: View {
 
     var body: some View {
         let metrics = LumenIconButtonMetrics.resolve(size, density: density)
+        // Inside a toolbar the button is the compact 32-point control whatever its size.
+        let side = toolbar == nil ? metrics.touchTarget : LumenToolbarMetrics.controlSize
         let shape = RoundedRectangle(cornerRadius: theme.buttonRadius, style: .continuous)
         let state = LumenButtonVisualState.resolve(theme: theme, intent: intent, tone: tone, enabled: isEnabled,
                                                    loading: loading, hovered: hovering, pressed: configuration.isPressed)
@@ -585,7 +588,7 @@ private struct LumenIconButtonBody: View {
         configuration.label
             .environment(\.lumenControlContentColor, palette.foreground)
             .foregroundStyle(palette.foreground)
-            .frame(width: metrics.touchTarget, height: metrics.touchTarget)
+            .frame(width: side, height: side)
             .background { LumenBrandFill(shape: Rectangle(), solid: palette.background, gradient: palette.gradient) }
             .overlay {
                 shape.strokeBorder(state.hoverBorder ?? palette.border, lineWidth: theme.controlBorderWidth)
@@ -599,6 +602,7 @@ private struct LumenIconButtonBody: View {
             }
             .modifier(LumenGlowEffect(shape: shape, layers: state.glow, shadowFill: palette.background,
                                       borderWidth: theme.controlBorderWidth, edgeHeight: theme.buttonRadius))
+            .modifier(LumenToolbarHitTarget(scope: toolbar))
             .opacity(state.opacity)
             .lumenHover($hovering)
     }
@@ -608,6 +612,7 @@ public struct LumenIconButton: View {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenControlDensity) private var density
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.lumenToolbarScope) private var toolbar
 
     private let action: () -> Void
     private let disabled: Bool
@@ -707,10 +712,11 @@ public struct LumenIconButton: View {
 
     public var body: some View {
         let metrics = LumenIconButtonMetrics.resolve(size, density: density)
+        let iconSize: LumenIconSize = toolbar == nil ? metrics.iconSize : .sm
 
         Button(role: role, action: action) {
-            buttonContent(size: metrics.iconSize)
-                .frame(width: metrics.iconSize.dimension, height: metrics.iconSize.dimension)
+            buttonContent(size: iconSize)
+                .frame(width: iconSize.dimension, height: iconSize.dimension)
         }
         .buttonStyle(LumenIconButtonStyle(intent: intent, tone: tone, size: size))
         .disabled(disabled || loading)
@@ -802,6 +808,8 @@ private struct LumenButtonBody: View {
     @Environment(\.lumenControlDensity) private var density
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.lumenToolbarScope) private var toolbar
+    @ScaledMetric(relativeTo: .footnote) private var toolbarFontSize = LumenToolbarMetrics.fontSize
     @State private var hovering = false
     let configuration: ButtonStyleConfiguration
     let intent: LumenButtonIntent
@@ -810,6 +818,9 @@ private struct LumenButtonBody: View {
 
     var body: some View {
         let metrics = LumenButtonMetrics.resolve(size, density: density)
+        // Inside a toolbar the button is the compact 32-point control whatever its size, and a
+        // vertical toolbar stretches it to the toolbar's width.
+        let compact = toolbar != nil
 
         let shape = RoundedRectangle(cornerRadius: theme.buttonRadius, style: .continuous)
         let outlined = theme.elevation == .offset && intent != .quiet
@@ -819,10 +830,14 @@ private struct LumenButtonBody: View {
 
         configuration.label
             .environment(\.lumenControlContentColor, palette.foreground)
-            .font(labelFont(outlined: outlined))
+            .font(compact ? toolbarFont(outlined: outlined) : labelFont(outlined: outlined))
             .foregroundStyle(palette.foreground)
-            .frame(minHeight: theme.visibleControlHeight(metrics.minHeight))
-            .padding(.horizontal, metrics.horizontalPadding)
+            .frame(minHeight: compact ? LumenToolbarMetrics.controlSize : theme.visibleControlHeight(metrics.minHeight))
+            .padding(.horizontal, compact
+                ? LumenToolbarMetrics.horizontalPadding(borderWidth: theme.controlBorderWidth)
+                : metrics.horizontalPadding)
+            .frame(minWidth: compact ? LumenToolbarMetrics.controlSize : nil,
+                   maxWidth: toolbar?.vertical == true ? .infinity : nil)
             .background { LumenBrandFill(shape: Rectangle(), solid: palette.background, gradient: palette.gradient) }
             .overlay {
                 shape.strokeBorder(state.hoverBorder ?? (outlined ? theme.colors.line : palette.border),
@@ -841,8 +856,9 @@ private struct LumenButtonBody: View {
             .modifier(LumenOffsetActionShadow(active: outlined, lifted: isEnabled && !configuration.isPressed,
                                               color: theme.colors.line))
             // Compact themes tighten the chrome while the hit target keeps its full height.
-            .frame(minHeight: metrics.minHeight)
+            .frame(minHeight: compact ? nil : metrics.minHeight)
             .contentShape(shape)
+            .modifier(LumenToolbarHitTarget(scope: toolbar))
             .opacity(state.opacity)
             .lumenHover($hovering)
     }
@@ -851,6 +867,12 @@ private struct LumenButtonBody: View {
         let weight: Font.Weight = outlined ? .bold : .semibold
         guard theme.fontFamily != nil else { return size == .lg ? .body.weight(weight) : .callout.weight(weight) }
         return theme.font(size == .lg ? .body : .callout, weight: weight)
+    }
+
+    /// Toolbar labels are 13 points; quiet (ghost) actions drop to medium weight like the web toolbar.
+    private func toolbarFont(outlined: Bool) -> Font {
+        let weight: Font.Weight = intent == .quiet ? .medium : (outlined ? .bold : .semibold)
+        return theme.font(size: toolbarFontSize, weight: weight)
     }
 }
 
@@ -1190,19 +1212,31 @@ struct LumenBadgePalette: Equatable {
 
 public struct LumenDivider: View {
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.lumenToolbarScope) private var toolbar
 
     private let orientation: Axis
 
     /// Horizontal by default. Give vertical dividers a host height, or use them in a bounded row.
+    /// Inside a `LumenToolbar` a divider separates groups: a 20-point hairline across a row, or a
+    /// full-width one in a column, whatever its own orientation.
     public init(orientation: Axis = .horizontal) {
         self.orientation = orientation
     }
 
     public var body: some View {
-        Rectangle()
-            .fill(theme.colors.line)
-            .frame(width: orientation == .vertical ? 1 : nil, height: orientation == .horizontal ? 1 : nil)
-            .accessibilityHidden(true)
+        if let toolbar {
+            Rectangle()
+                .fill(theme.colors.line)
+                .frame(width: toolbar.vertical ? nil : 1, height: toolbar.vertical ? 1 : LumenToolbarMetrics.separatorLength)
+                .frame(maxWidth: toolbar.vertical ? .infinity : nil)
+                .padding(toolbar.vertical ? .vertical : .horizontal, LumenToolbarMetrics.separatorMargin)
+                .accessibilityHidden(true)
+        } else {
+            Rectangle()
+                .fill(theme.colors.line)
+                .frame(width: orientation == .vertical ? 1 : nil, height: orientation == .horizontal ? 1 : nil)
+                .accessibilityHidden(true)
+        }
     }
 }
 

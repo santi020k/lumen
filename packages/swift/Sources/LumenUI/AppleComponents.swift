@@ -187,6 +187,7 @@ private struct LumenDatePickerTrigger: View {
         .lumenAccessibilityHint(hint)
         .popover(isPresented: $presented) {
             LumenDatePickerPanel(selection: $selection, label: label, bounds: bounds, components: components)
+                .lumenOutsideToolbar()
         }
         .lumenOnValueChange(of: isEnabled) { enabled in if !enabled { presented = false } }
     }

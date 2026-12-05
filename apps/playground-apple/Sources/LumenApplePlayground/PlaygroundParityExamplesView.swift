@@ -10,6 +10,7 @@ struct PlaygroundParityExamplesView: View {
         }
         EverydayParityExamples(matches: matches)
         WorkflowParityExamples(matches: matches)
+        UtilityParityExamples(matches: matches)
         if matches("Timeline") {
             PlaygroundSection("Timeline", description: "Host-owned chronological content with a terminal connector.") { TimelineParityExample() }
         }
