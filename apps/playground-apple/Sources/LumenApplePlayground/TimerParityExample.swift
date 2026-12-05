@@ -13,10 +13,10 @@ struct TimerParityExample: View {
                 completed = true
             }
             LumenText(completed ? "Countdown finished" : "Absolute time continues in the background.")
-            LumenButton(action: {
+            LumenButton("Restart five-second countdown", intent: .secondary) {
                 completed = false
                 deadline = Date().addingTimeInterval(5)
-            }) { LumenText("Restart five-second countdown") }
+            }
             LumenTimer("Elapsed time", mode: .elapsed, from: start, format: .units)
                 .environment(\.locale, Locale(identifier: "es_CO"))
             LumenTimer("Waiting for a deadline")

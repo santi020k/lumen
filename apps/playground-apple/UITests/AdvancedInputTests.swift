@@ -271,10 +271,12 @@ final class AdvancedInputTests: XCTestCase {
         reveal(increase, in: app)
         increase.tap()
         XCTAssertEqual(number.value as? String, "12.6")
-        let spanish = app.switches["Español"]
+        // The shared language control is a segmented choice, not a switch.
+        let spanish = app.buttons["Español"]
         reveal(spanish, in: app)
-        tapSwitch(spanish)
-        XCTAssertEqual(spanish.value as? String, "1")
+        XCTAssertEqual(spanish.value as? String, "Not selected")
+        spanish.tap()
+        XCTAssertEqual(spanish.value as? String, "Selected")
         let localized = app.textFields["Cantidad"]
         XCTAssertTrue(localized.waitForExistence(timeout: 5))
         let draft = expectation(for: NSPredicate(format: "value == %@", "12,5"), evaluatedWith: localized)

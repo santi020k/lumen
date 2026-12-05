@@ -15,7 +15,7 @@ struct PlaygroundMediaWorkspaceView: View {
         if ["Media viewport", "Media thumbnail", "Media filmstrip"].contains(where: matches) {
             PlaygroundSection("Studio media", description: "Illustrative media with host-controlled values.") {
                 VStack(alignment: .leading, spacing: LumenSpacing.lg) {
-                    LumenToggle("Español", isOn: $spanish)
+                    PlaygroundLanguageControl(spanish: $spanish)
                     if matches("Media viewport") {
                         LumenMediaViewport(copy("Inspect the highland landscape", "Inspeccionar los detalles de la fotografía"), value: $viewport,
                             aspectRatio: 1.5, labels: .init(
