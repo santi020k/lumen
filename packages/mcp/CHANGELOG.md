@@ -218,6 +218,11 @@
 
 ### Patch Changes
 
+- `lumen_get_setup` tells web targets to write the app's default `data-theme`, `data-lumen-preset`,
+  `data-lumen-palette` and `data-ui-density` on `<html>` in the root document, so a later page,
+  session or sibling app can match them. A default set only from runtime code didn't reach a second
+  app built from the first app's source.
+
 - `lumen_get_setup` called without components no longer offers the full `styles.css` as an equal
   choice. It says that `lumen_get_components` lists the stylesheets the requested components need,
   and keeps `styles.css` for prototypes, since it loads the CSS of every component and theme.

@@ -201,6 +201,7 @@ describe('lumen_get_setup appearance', () => {
     expect(react).toContain('useThemeToggle')
     expect(react).toContain('data-lumen-preset')
     expect(react).toContain('data-ui-density="compact"')
+    expect(react).toContain('default appearance on <html> in the root document')
     expect(setupFor({ target: 'astro' }).appearance.join('\n')).toContain('UIPrimitives')
     expect(setupFor({ target: 'elements' }).appearance.join('\n')).toContain('<lumen-theme-toggle>')
     expect(getSetup({ target: 'react' }).text).toContain('## Appearance')

@@ -40,6 +40,11 @@ apply iPhone or Android phone contracts to every Apple or wearable target. Use
 [the interaction checklist](../lumen-ui/references/verification.md) for the reviewed behavior;
 report unavailable checks without treating source inspection as rendered verification.
 
+When the surface is a new page or a sibling app, compare it with the existing pages: root
+appearance attributes (`data-theme`, `data-lumen-preset`, `data-lumen-palette`, `data-ui-density`),
+control heights, variants and tones used for the same meaning, and spacing. Report defaults that
+exist only in runtime code, and `aria-label` values that don't start with the element's visible text.
+
 For visualization, check that the encoding answers the product question, the selected chart exists
 in the installed adapter, and its data shape preserves unique identities, missing values, and real
 zeros. Verify localized context, readable exact data, and supported keyboard inspection. Applications
