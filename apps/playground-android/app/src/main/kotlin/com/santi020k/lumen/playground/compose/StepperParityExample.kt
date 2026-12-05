@@ -2,7 +2,7 @@ package com.santi020k.lumen.playground.compose
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import com.santi020k.lumen.*
 
@@ -23,9 +23,9 @@ internal fun StepperParityExample() {
                 LumenStepState.Upcoming -> if (spanish) "Pendiente" else "Upcoming"
             }
         })
-        Row(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-            LumenButton(onClick = { current = (current - 1).coerceIn(0, 3) }, intent = LumenButtonIntent.Outline, enabled = current > 0) { LumenText(if (spanish) "Atrás" else "Back") }
-            LumenButton(onClick = { current = (current + 1).coerceIn(0, 3) }, enabled = current < 3) { LumenText(if (spanish) "Siguiente" else "Next") }
+        LumenButtonGroup {
+            LumenButton(onClick = { current = (current - 1).coerceIn(0, 3) }, intent = LumenButtonIntent.Secondary, enabled = current > 0) { Text(if (spanish) "Atrás" else "Back") }
+            LumenButton(onClick = { current = (current + 1).coerceIn(0, 3) }, enabled = current < 3) { Text(if (spanish) "Siguiente" else "Next") }
         }
         PlaygroundTestControls(if (spanish) "Controles de prueba" else "Test controls") {
             LumenCheckbox("Español", spanish, { spanish = it })

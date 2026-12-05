@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -29,6 +30,7 @@ import com.santi020k.lumen.rememberLumenTooltipState
 import com.santi020k.lumen.LocalLumenTheme
 import com.santi020k.lumen.LumenControlSize
 import com.santi020k.lumen.LumenButton
+import com.santi020k.lumen.LumenButtonGroup
 import com.santi020k.lumen.LumenButtonIntent
 import com.santi020k.lumen.LumenMediaFilmstrip
 import com.santi020k.lumen.LumenMediaThumbnail
@@ -99,12 +101,12 @@ internal fun TooltipExample() {
         LumenTooltip(if (spanish) "Guardar este proyecto" else "Save this project", state = state) {
             LumenIconButton(LumenIconName.Bookmark, if (spanish) "Guardar" else "Save", onClick = {}, size = LumenControlSize.Lg)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-            LumenButton(onClick = { scope.launch { state.show() } }, intent = LumenButtonIntent.Outline, size = LumenControlSize.Sm) {
-                LumenText(if (spanish) "Mostrar ayuda" else "Show help")
+        LumenButtonGroup {
+            LumenButton(onClick = { scope.launch { state.show() } }, intent = LumenButtonIntent.Secondary, size = LumenControlSize.Sm) {
+                Text(if (spanish) "Mostrar ayuda" else "Show help")
             }
             LumenButton(onClick = { state.dismiss() }, intent = LumenButtonIntent.Quiet, size = LumenControlSize.Sm) {
-                LumenText(if (spanish) "Cerrar ayuda" else "Dismiss help")
+                Text(if (spanish) "Cerrar ayuda" else "Dismiss help")
             }
         }
         PlaygroundTestControls(if (spanish) "Controles de prueba" else "Test controls") {

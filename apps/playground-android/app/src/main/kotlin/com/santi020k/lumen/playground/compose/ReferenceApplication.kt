@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,7 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -37,6 +36,7 @@ import com.santi020k.lumen.LumenBadgeTone
 import com.santi020k.lumen.LumenBannerVariant
 import com.santi020k.lumen.LumenBarChart
 import com.santi020k.lumen.LumenButton
+import com.santi020k.lumen.LumenButtonGroup
 import com.santi020k.lumen.LumenButtonIntent
 import com.santi020k.lumen.LumenButtonTone
 import com.santi020k.lumen.LumenCard
@@ -58,7 +58,6 @@ import com.santi020k.lumen.LumenNamedThemes
 import com.santi020k.lumen.LumenNavigationLayout
 import com.santi020k.lumen.LumenPicker
 import com.santi020k.lumen.LumenPickerOption
-import com.santi020k.lumen.LumenRadius
 import com.santi020k.lumen.LumenSegmentedControl
 import com.santi020k.lumen.LumenSelectionOption
 import com.santi020k.lumen.LumenSheet
@@ -340,10 +339,7 @@ private fun ReleasePattern(
                             checked = accessibilityReview,
                             onCheckedChange = onAccessibilityReviewChange
                         )
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
-                            verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
-                        ) {
+                        LumenButtonGroup {
                             LumenButton(
                                 onClick = onPrepare,
                                 loading = loading,
@@ -474,19 +470,10 @@ private fun HealthPattern(
     Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
         PlaygroundMetricStrip(
             listOfNotNull(
-                PlaygroundMetric("Components", "$componentCount components in the public catalog") {
-                    LumenText(componentCount.toString(), variant = LumenTextVariant.Title)
-                },
-                PlaygroundMetric("Categories", "${catalog.size} search categories") {
-                    LumenText(catalog.size.toString(), variant = LumenTextVariant.Title)
-                },
+                PlaygroundMetric("Components", componentCount.toString()),
+                PlaygroundMetric("Categories", catalog.size.toString()),
                 largest?.let { category ->
-                    PlaygroundMetric(
-                        "Largest: ${category.name}",
-                        "${category.name} is the largest category with ${category.componentCount} components"
-                    ) {
-                        LumenText(category.componentCount.toString(), variant = LumenTextVariant.Title)
-                    }
+                    PlaygroundMetric("Largest", category.componentCount.toString(), detail = category.name)
                 }
             )
         )
@@ -684,7 +671,7 @@ private fun SettingsScreen(
         item {
             LumenStatusBar(
                 message = status,
-                modifier = Modifier.clip(RoundedCornerShape(LumenRadius.Md)),
+                modifier = Modifier.clip(MaterialTheme.shapes.medium),
                 tone = LumenMetricTone.Accent
             )
         }
@@ -720,12 +707,12 @@ private fun HarborPreview(
         onCheckedChange = onFollowPlaygroundChange
     )
     LumenThemeScope(harborTheme, darkTheme = if (followPlayground) null else false) {
-        LumenButton(onClick = { onShowSheetChange(true) }) { LumenText("Open Harbor note") }
+        LumenButton(onClick = { onShowSheetChange(true) }) { Text("Open Harbor note") }
         LumenSheet(
             visible = showSheet,
             onDismiss = { onShowSheetChange(false) },
             title = "Harbor note",
-            actions = { LumenButton(onClick = { onShowSheetChange(false) }) { LumenText("Done") } }
+            actions = { LumenButton(onClick = { onShowSheetChange(false) }) { Text("Done") } }
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
                 LumenBadge(if (LocalLumenTheme.current.isDark) "Harbor Dark" else "Harbor Light", tone = LumenBadgeTone.Accent)

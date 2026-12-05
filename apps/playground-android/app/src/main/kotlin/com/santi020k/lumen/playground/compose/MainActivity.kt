@@ -30,13 +30,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -214,7 +215,9 @@ internal fun LumenAndroidPlayground(
         PlaygroundScheme.Light -> false
         PlaygroundScheme.Dark -> true
     }
-    SideEffect { onResolvedScheme(darkTheme) }
+    // System bar styling follows the resolved scheme, so it only reruns when the scheme changes.
+    val resolveScheme by rememberUpdatedState(onResolvedScheme)
+    LaunchedEffect(darkTheme) { resolveScheme(darkTheme) }
 
     LumenThemeScope(themePreset.named, darkTheme = darkTheme, preset = themePreset.shared) {
         if (initialComponent.startsWith("button-tone-audit-")) {
@@ -1318,7 +1321,7 @@ private fun NavigationOverlaysExample(initialComponent: String) {
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         LumenButtonGroup {
-            LumenButton(onClick = { showDialog = true }, intent = LumenButtonIntent.Danger) {
+            LumenButton(onClick = { showDialog = true }, tone = LumenButtonTone.Danger) {
                 Text("Delete dialog")
             }
             LumenButton(onClick = { showSheet = true }, intent = LumenButtonIntent.Secondary) {
@@ -1402,7 +1405,7 @@ private fun NavigationExample(initialComponent: String) {
             scrollState = scrollState
         )
         if (initialComponent.equals("Navigation bar scroll behavior", ignoreCase = true)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LumenButtonGroup {
                 LumenButton(
                     onClick = scrollState::hide,
                     intent = LumenButtonIntent.Secondary
