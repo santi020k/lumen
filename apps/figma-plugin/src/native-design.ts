@@ -1,6 +1,7 @@
 import {
   type ComponentName,
   catalogMatchMessage,
+  catalogReviewMessage,
   identifyCatalogComponent,
   identifyComponent,
   isComponentBoundary,
@@ -474,10 +475,7 @@ export const nativeDesign = (selection: DesignNode, target: NativeTarget, { issu
 
       if (cataloged) {
         issue(node, catalogMatchMessage(cataloged), 'verified')
-        issue(
-          node,
-          `The native starter omits ${cataloged}. Check that this platform's Lumen adapter provides ${cataloged}, then map its properties, content and behavior from the design context.`
-        )
+        issue(node, catalogReviewMessage(cataloged, target.version, `The native starter omits ${cataloged}.`))
 
         return null
       }

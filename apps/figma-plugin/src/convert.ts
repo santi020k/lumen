@@ -2,6 +2,7 @@ import designMap from '../../../registry/figma-design-map.json'
 import {
   type ComponentName,
   catalogMatchMessage,
+  catalogReviewMessage,
   identifyCatalogComponent,
   identifyComponent,
   isComponentBoundary,
@@ -270,12 +271,13 @@ export const analyzeSelection = (selection: DesignNode, target: ExportTarget = d
   // The name comes from the catalog constant, never from the design, so it is safe inside a comment.
   const cataloged = (node: DesignNode, name: CatalogName) => {
     issue(node, catalogMatchMessage(name), 'verified')
-    issue(
-      node,
-      `Replace the ${name} placeholder. Check that the target adapter provides ${name}, then map its properties, content and behavior from the design context.`
-    )
+    issue(node, catalogReviewMessage(name, target.version, `Replace the ${name} placeholder.`))
 
-    return comment(`${name} placeholder: implement it with the public ${name} contract. See the AI handoff.`)
+    return comment(
+      target.version === '6.0.0'
+        ? `${name} placeholder: implement it with the public ${name} contract. See the AI handoff.`
+        : `${name} placeholder: check that Lumen ${target.version} provides ${name}. See the AI handoff.`
+    )
   }
 
   const renderFrame = (node: DesignNode, children: string): string => {
@@ -365,7 +367,7 @@ export const analyzeSelection = (selection: DesignNode, target: ExportTarget = d
     `This starter targets @santi020k/lumen-${platform} ${packageVersion} for Lumen ${lumenVersion}. Check the exact installed version first.`,
     ...(target.palette
       ? [
-          `The ${paletteLabel(target.palette)} comes from createLumenPalette and exportLumenPaletteCss in @santi020k/lumen-core ${lumenVersion}; its seeds are in the design context. The setup sets data-lumen-palette="${paletteName(target.palette)}" on the root and includes the generated CSS. Regenerate it from the same seeds to adjust colors. Inside Figma the selection keeps its library colors.`
+          `The ${paletteLabel(target.palette)} comes from createLumenPalette and exportLumenPaletteCss in @santi020k/lumen-core ${lumenVersion}; its seeds are in the design context. The setup sets data-lumen-palette="${paletteName(target.palette)}" on the root and includes the generated CSS; under a strict style-src policy, move that CSS into a global stylesheet. Regenerate it from the same seeds to adjust colors.${target.appearance === 'aura' ? " The palette has no gradient seed, so it replaces Aura's brand gradient with a solid brand fill." : ''} Inside Figma the selection keeps its library colors.`
         ]
       : []),
     'Use Lumen MCP metadata, compatibility checks, rules, and component usage contracts; use installed types and documentation when versions differ.',

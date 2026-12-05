@@ -212,7 +212,20 @@ export const identifyCatalogComponent = (node: DesignNode): CatalogName | null =
 }
 
 export const catalogMatchMessage = (name: CatalogName) =>
-  `${name} matches the canonical Lumen library. This exporter has no property mapping for it; implement it with the public ${name} contract.`
+  `${name} matches the canonical Lumen library. This exporter has no property mapping for it.`
+
+/**
+ * The library tracks the current release, so an older target may predate a recognized component.
+ * `omission` says what the starter did with it; both arguments come from validated constants.
+ */
+export const catalogReviewMessage = (name: CatalogName, version: string, omission: string) => {
+  const availability =
+    version === '6.0.0'
+      ? `Check that the target adapter provides ${name}, then implement it with the public ${name} contract`
+      : `The library tracks Lumen 6, and Lumen ${version} may not provide ${name}: check the installed adapter, then implement its public contract or build it from the design`
+
+  return `${omission} ${availability}, mapping its properties, content and behavior from the design context.`
+}
 
 export const withPresentationContent = (node: DesignNode): DesignNode => {
   const [content] = node.children

@@ -21,7 +21,8 @@ export const isBrandColor = (value: unknown): value is BrandColor =>
 export const isPalette = (value: unknown): value is Palette => isPaletteStarter(value) || isBrandColor(value)
 
 /** The `data-lumen-palette` name: the starter's own name, or `brand` for a custom brand color. */
-export const paletteName = (palette: Palette) => (isPaletteStarter(palette) ? palette : 'brand')
+/** Each custom color gets its own name, so palettes exported from different colors can share one app. */
+export const paletteName = (palette: Palette) => (isPaletteStarter(palette) ? palette : `brand-${palette.slice(1)}`)
 
 export const paletteLabel = (palette: Palette) =>
   isPaletteStarter(palette) ? `${paletteStarters[palette]} palette` : `brand palette (${palette})`

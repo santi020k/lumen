@@ -118,9 +118,10 @@ const PaletteSettings = ({ busy, target, changeTarget }: WebSettingsProps) => {
         </Field>
       )}
       {palette && (
-        <Note borderPosition="none" className="release-note" label="Generated palette">
-          Exports contrast-checked light and dark colors with createLumenPalette. The Figma selection keeps its library
-          colors.
+        <Note borderPosition="none" className="palette-note" label="Generated palette">
+          Exports contrast-checked light and dark colors with createLumenPalette.
+          {target.appearance === 'aura' && " It replaces Aura's brand gradient with a solid brand fill."} The Figma
+          selection keeps its library colors.
         </Note>
       )}
     </>

@@ -190,7 +190,7 @@ describe('Figma host lifecycle', () => {
     await app.send({ type: 'analyze', platform: 'react', version: '6.0.0', appearance: 'aura', palette: '#be185d' })
     const message = app.messages.at(-1)
     if (message?.type !== 'result') throw new Error('Expected a v6 Aura export with a brand palette.')
-    expect(message.result.layout).toContain("setAttribute('data-lumen-palette', 'brand')")
+    expect(message.result.layout).toContain("setAttribute('data-lumen-palette', 'brand-be185d')")
     expect(message.result.layout).toContain('[data-lumen-palette=\\"brand\\"]')
     expect(message.result.handoff).toContain('"brand": "#be185d"')
   })

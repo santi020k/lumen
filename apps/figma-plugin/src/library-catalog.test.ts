@@ -8,7 +8,7 @@ import { componentNode, control, designNode } from './fixtures.js'
 import { type CatalogName, catalogPresentationKeys, libraryCatalog } from './library-catalog.js'
 import type { DesignNode } from './model.js'
 import { presentationKeys } from './presentations.js'
-import { defaultFor } from './targets.js'
+import { defaultFor, nativeVersionsFor, readTarget } from './targets.js'
 
 const webTargets = ['astro', 'react', 'elements'] as const
 const nativeTargets = ['react-native', 'compose', 'swiftui-ios', 'swiftui-macos'] as const
@@ -64,6 +64,19 @@ describe.each(webTargets)('%s catalog identity', platform => {
     ).toBe(true)
     expect(result.findings.some(finding => finding.message.startsWith('Unverified'))).toBe(false)
     expect(result.handoff).toContain(catalogMatchMessage('Avatar'))
+  })
+
+  test('names an older target that may predate the recognized component', () => {
+    const result = analyzeSelection(instance('Avatar'), { platform, version: '5.0.0', appearance: 'project' })
+    const placeholder = 'Avatar placeholder: check that Lumen 5.0.0 provides Avatar. See the AI handoff.'
+
+    expect(result.code).toContain(platform === 'react' ? `{/* ${placeholder} */}` : `<!-- ${placeholder} -->`)
+    expect(result.code).not.toContain('public Avatar contract')
+    expect(
+      result.findings.some(
+        finding => finding.status === 'review' && finding.message.includes('Lumen 5.0.0 may not provide Avatar')
+      )
+    ).toBe(true)
   })
 
   test('never copies design strings into the placeholder', () => {
@@ -123,6 +136,21 @@ describe.each(nativeTargets)('%s catalog identity', platform => {
     expect(result.findings.some(finding => finding.nodeId === avatar.id && finding.status === 'unsupported')).toBe(
       false
     )
+    expect(omitted?.message).toContain('implement it with the public Avatar contract')
+  })
+
+  test('names an older native target that may predate the recognized component', () => {
+    const version = nativeVersionsFor(platform)[1]
+    const result = analyzeSelection(
+      instance('Avatar'),
+      readTarget(platform, version, 'project') ?? defaultFor(platform)
+    )
+
+    expect(
+      result.findings.some(
+        finding => finding.status === 'review' && finding.message.includes(`Lumen ${version} may not provide Avatar`)
+      )
+    ).toBe(true)
   })
 
   test('keeps native controls and known components ahead of the catalog', () => {

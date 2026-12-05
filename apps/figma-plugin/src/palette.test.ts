@@ -16,7 +16,7 @@ test('seeds starters from core and custom palettes from the brand color', () => 
   expect(paletteSeeds('#7c3aed')).toEqual({ brand: '#7c3aed' })
   expect(() => parseLumenPaletteSeeds(paletteSeeds('#7c3aed'))).not.toThrow()
   expect(paletteName('kinjar')).toBe('kinjar')
-  expect(paletteName('#7c3aed')).toBe('brand')
+  expect(paletteName('#7c3aed')).toBe('brand-7c3aed')
   expect(paletteLabel('field')).toBe('Field palette')
   expect(paletteLabel('#7c3aed')).toBe('brand palette (#7c3aed)')
 })

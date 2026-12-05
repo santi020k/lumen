@@ -154,7 +154,7 @@ npx skills add santi020k/lumen --skill lumen-ui
 Design with the [Figma community library](https://www.figma.com/community/file/1662337342676541513)
 and follow the [Figma integration guide](https://lumen.santi020k.com/docs/figma)
 for variables and Code Connect. The [local Figma plugin](apps/figma-plugin/README.md) exports
-Astro, React and Web Components starters for the Lumen 6.0.0 preview and retained 5.0.0 and 4.4.0 contracts. Native previews use React Native 6.0.0, Compose 6.0.0 and Swift v6.0.0 for iPhone and Mac, with previous targets still available. Bundled preview contracts do not establish public package availability.
+Astro, React and Web Components starters for Lumen 6.0.0 and the retained 5.0.0 and 4.4.0 contracts. Native starters target React Native 6.0.0, Compose 6.0.0 and Swift v6.0.0 for iPhone and Mac, with previous targets still available. It recognizes every public component in the Lumen Figma library and can export a generated brand palette.
 
 ## Contribute and connect
 

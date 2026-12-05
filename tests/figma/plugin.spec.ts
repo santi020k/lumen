@@ -219,7 +219,7 @@ test('exports a generated brand palette over the chosen appearance', async ({ pa
   await page.getByRole('button', { name: 'Inspect selection' }).click()
   await page.getByRole('button', { name: 'Open handoff' }).click()
   await page.getByRole('tab', { name: 'Layout' }).click()
-  await expect(page.getByRole('tabpanel')).toContainText('data-lumen-palette="brand"')
+  await expect(page.getByRole('tabpanel')).toContainText('data-lumen-palette="brand-0f766e"')
   await expect(page.getByRole('tabpanel')).toContainText('<style is:inline>')
   await page.getByRole('button', { name: 'Back to review' }).click()
   await page.getByRole('button', { name: 'Back to setup' }).click()

@@ -466,7 +466,7 @@ describe('santi020k Mono and generated palettes', () => {
 
   it.each([
     ['field', 'field'],
-    ['#7c3aed', 'brand']
+    ['#7c3aed', 'brand-7c3aed']
   ] as const)('applies the %s palette over a v6 preset in Astro', (palette, name) => {
     const result = analyzeSelection(componentNode('Card'), {
       platform: 'astro',
@@ -514,13 +514,14 @@ describe('santi020k Mono and generated palettes', () => {
       },
       createElement: () => ({ dataset: {}, textContent: '' }),
       head: { append: (style: { dataset: Record<string, string>; textContent: string }) => styles.push(style) },
-      querySelector: () => (styles.length > 0 ? styles[0] : null)
+      querySelector: (selector: string) =>
+        styles.find(style => selector === `style[data-lumen-palette-css="${style.dataset.lumenPaletteCss}"]`) ?? null
     }
     for (let run = 0; run < 2; run += 1) setup.runInNewContext({ customElements: { get: () => true }, document })
-    expect(attributes.get('data-lumen-palette')).toBe('brand')
+    expect(attributes.get('data-lumen-palette')).toBe('brand-0f766e')
     expect(styles).toHaveLength(1)
-    expect(styles[0]?.dataset.lumenPaletteCss).toBe('brand')
-    expect(styles[0]?.textContent).toContain('[data-lumen-palette="brand"] {')
+    expect(styles[0]?.dataset.lumenPaletteCss).toBe('brand-0f766e')
+    expect(styles[0]?.textContent).toContain('[data-lumen-palette="brand-0f766e"] {')
     expect(result.handoff).toContain('brand palette (#0f766e)')
   })
 
