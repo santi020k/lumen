@@ -124,6 +124,30 @@ describe('Table wrapper props', () => {
     expect(plain?.hasAttribute('aria-label')).toBe(false)
   })
 
+  it('keeps the sticky region defaults when a wrapper passes undefined props', () => {
+    const host = document.createElement('div')
+    const unset: { label?: string; tab?: number } = {}
+
+    host.innerHTML = renderToStaticMarkup(
+      <>
+        <Table stickyHeader aria-label={unset.label} tabIndex={unset.tab} />
+        <DataTable
+          stickyHeader
+          aria-label={unset.label}
+          tabIndex={unset.tab}
+          columns={[{ key: 'name', header: 'Name' }]}
+          rows={[]}
+        />
+      </>
+    )
+
+    for (const frame of host.children) {
+      expect(frame.getAttribute('aria-label')).toBe('Table')
+      expect(frame.getAttribute('role')).toBe('region')
+      expect(frame.getAttribute('tabindex')).toBe('0')
+    }
+  })
+
   it('renders the Astro scroll-cue markup, hidden until measured', () => {
     const markup = renderToStaticMarkup(<Table scrollCue>{sample}</Table>)
     const host = document.createElement('div')

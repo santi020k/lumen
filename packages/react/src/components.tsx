@@ -6376,11 +6376,11 @@ export const Table = ({
 
   return (
     <div
-      {...(sticky ? stickyTableRegionProps(props['aria-label'], props['aria-labelledby']) : undefined)}
       className={wrapClassName}
       data-slot="table"
       ref={layout === 'records' ? bindRecordTableRef : undefined}
       {...props}
+      {...(sticky ? stickyTableRegionProps(props) : undefined)}
     >
       {content}
     </div>

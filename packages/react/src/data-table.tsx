@@ -666,6 +666,12 @@ const renderSkeletonRows = (count: number, base: Omit<DataTableRecordContext, 'i
   ))
 }
 
+const resolveEmptyContent = (empty: ReactNode | undefined, viewHidesEmptyRow: boolean): ReactNode => {
+  if (empty !== undefined) return empty
+
+  return viewHidesEmptyRow ? null : lumenDataTableDefaults.emptyLabel
+}
+
 const renderEmptyRow = (empty: ReactNode, columnCount: number) => (
   <tr
     key="empty"
@@ -756,11 +762,8 @@ export const DataTable = ({
   const selectable = selectableProp === true
   const loading = loadingProp === true
   const stickyHeader = (stickyHeaderProp ?? viewDefaults?.stickyHeader) === true
-  // Inside a DataTableView the view's own status reports an empty result.
-  const empty =
-    emptyProp === undefined && viewDefaults?.emptyRow === false
-      ? null
-      : (emptyProp ?? lumenDataTableDefaults.emptyLabel)
+  // An authored `empty`, null included, wins; inside a DataTableView the view's status reports empty results.
+  const empty = resolveEmptyContent(emptyProp, viewDefaults?.emptyRow === false)
   const columns = validColumns(rawColumns)
   const rows = isRows(rawRows) ? rawRows : noRows
   const { criteria, change: changeSorting } = useSorting({
@@ -796,8 +799,8 @@ export const DataTable = ({
     <div
       className={classes(glass, layout, stickyHeader, className)}
       {...attrs(name, sortMode, selectable, glass, loading)}
-      {...(stickyHeader ? stickyTableRegionProps(props['aria-label'], props['aria-labelledby']) : undefined)}
       {...props}
+      {...(stickyHeader ? stickyTableRegionProps(props) : undefined)}
     >
       {loading && (
         <span className="ui-sr-only" role="status">
