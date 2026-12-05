@@ -131,16 +131,28 @@ recording a new property count.
 
 The December 5 working-source inventory has 247 public assets: all 239 registry families, the seven
 presentation sets and Legacy/Sonner. It also has 63 private dependencies (310 top-level assets),
-875 component nodes in 151 component sets, 1,123 variables and 12 effect styles. The property audit
+967 component nodes in 151 component sets, 1,123 variables and 12 effect styles. The property audit
 found no unused properties and no missing public descriptions. Eight public assets have no component
 properties by design: `ColorPicker`, `Slider`, `GradientDivider`, and the `CardFooter`, `DialogBody`,
 `DialogFooter`, `DescriptionDetail` and `StatIcon` slot parts. Sheet (`Side=End|Start`) and
 SectionHeader (`Size=Md|Sm`) became component sets. Their original components are the first
 variants and keep their keys, which the plugin's `catalogFormerKeys` still resolves. The Card and
 Dialog presentation sets now expose `Glass=False|True|Subtle|Strong`, and the plugin reads both that
-axis and the older shapes. Figma's plugin API cannot reorder variant values or set OpenType
-features. Set DataTable tabular figures and the Stack Gap, Card Variant and ButtonLink option order
-by hand in the Figma UI. Catalog coverage does not establish complete runtime behavior parity.
+axis and the older shapes.
+
+A follow-up pass added the remaining v6 variant axes without removing variants or changing keys:
+Graphic `Tone` and `Size`, Illustration and Backdrop `Tone`, LineChart `Dash`, and DeviceFrame
+`Laptop`, `Android`, `Desktop` and `Tablet` devices with `Orientation` and `Tone`. DeviceFrame now
+defaults to Laptop, Landscape and Dark, matching the code. Graphic and Backdrop gradients bind to the
+brand or accent role, line chart areas fade from 20% of the series color, and the Backdrop sample
+cards lost a raw teal overlay. Select, Combobox, Cascader, TreeSelect, DatePicker and
+DateRangePicker triggers use the `color/line` border and `radius/sm`, and the open Select, Combobox,
+Cascader and TreeSelect states add the brand focus ring. NativeSelect's default size is 40px, like
+Input. Remaining Inter labels bind `font/body`; code, terminal and secret values keep the fixed mono
+face. Figma's plugin API cannot reorder variant values or set OpenType features. Set DataTable
+tabular figures, and the option order of Stack Gap, Card Variant, ButtonLink Variant and DeviceFrame
+Device and Tone, by hand in the Figma UI. Catalog coverage does not establish complete runtime
+behavior parity.
 
 The December 2 v6 team library was published, including chart palettes and axis gutters, surface-line and
 Alert/Toast roles, and the latest radius, Badge and native-control alignment. Templates and

@@ -53,7 +53,9 @@ top-level assets in total, including 63 private dependencies, and 1,123 variable
 SectionHeader are now component sets with Side and Size axes. Glass treatments use a `Glass` variant
 axis on Attachment, Empty, Calendar, Sidebar and the Card and Dialog presentations, replacing the
 earlier `Surface` axis and Card's combined Glass variants. Instance overrides keyed on the old names
-need review after the library update.
+need review after the library update. Graphic, Illustration, Backdrop and DeviceFrame have `Tone`
+axes, DeviceFrame adds Laptop, Android, Desktop and Tablet devices with an `Orientation` axis, and
+LineChart has a `Dash` axis.
 Catalog presence does not imply that every runtime interaction is reproduced in Figma. Motion,
 timers, route loading and platform actions use documented static states.
 
