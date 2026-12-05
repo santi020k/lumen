@@ -7,7 +7,7 @@ All notable changes to `lumen-gpui` are documented in this file.
 ## 6.0.0
 
 - First release of `lumen-gpui`, Lumen UI for `gpui-kit` 0.12 (`gpui-component` on Zed's
-  `gpui-pre`) desktop applications. It is not on crates.io yet; depend on it from Git.
+  `gpui-pre`) desktop applications, published to crates.io alongside `lumen-gpui-theme`.
 - `init` and `init_with` set up `gpui-kit`, register Lumen's bundled fonts, and install a preset
   in the system's or a chosen light or dark scheme.
 - `apply_preset`, `apply_palette`, `set_preset`, `set_scheme`, `toggle_scheme`, and

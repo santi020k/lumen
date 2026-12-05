@@ -658,7 +658,9 @@ for all seven presets (`Default`, `Studio`, `Paper`, `Luminous`, `Voltage`, `Sig
 light and dark modes, 100+ `gpui-component` `ThemeConfigColors` tokens + harmonized Zed/GPUI
 syntax highlighting (`preset.theme_set_json()`), pure-Rust WCAG AA/AAA custom palettes
 (`create_palette`), optional bundled variable TrueType fonts (`fonts` feature), and optional Lucide
-SVG assets (`icons` feature). Call `lumen_get_setup(target: "gpui")` when Lumen MCP is connected.
+SVG assets (`icons` feature). For `gpui-kit` 0.12 apps, the companion `lumen-gpui` crate adds
+one-line setup, live theme switching, a theme picker, and the AI workbench widgets. Call
+`lumen_get_setup(target: "gpui")` when Lumen MCP is connected.
 
 ## Component Selection
 
