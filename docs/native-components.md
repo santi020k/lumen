@@ -226,7 +226,7 @@ The in-app input tier adds `LumenWearActionRow`, `LumenWearToggle`, and `LumenWe
 
 The HarmonyOS adapter in [`packages/arkui`](../packages/arkui/README.md) is an unpublished pilot with
 source implementations for all 120 incoming phone/tablet components, including the complete shared
-icon catalog and bundled Inter, Manrope, Bricolage Grotesque, and Montserrat fonts. This includes
+icon catalog and bundled Inter, Manrope, Bricolage Grotesque, Montserrat, and Geist fonts. This includes
 `LumenAccordion`, `LumenPopover`, `LumenToggleButton`, `LumenToggleGroup`, `LumenCheckboxGroup`,
 `LumenCheckboxCard`, `LumenRadioCardGroup`, `LumenTagGroup`, `LumenDescriptions`, `LumenStatusDot`,
 and `LumenTimer`. Wearable components remain outside its scope.

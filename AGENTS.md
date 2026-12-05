@@ -62,7 +62,7 @@ and visual guidance.
   details belong in the matching framework package.
 - Treat `tokens/lumen.tokens.json` as the canonical native foundation source. Run
   `pnpm run generate:platform-tokens` after changing it and commit the generated adapter sources.
-- Paper, Luminous, Voltage, Signal, Classic and Studio share colors and radii in the canonical token
+- Paper, Luminous, Voltage, Signal, Classic, Studio and Aura share colors and radii in the canonical token
   document’s `readingThemes` extension.
   Regenerate platform tokens before component CSS when changing these themes.
 - Add a style preset only when it changes typography, shape, elevation or density. Color-only looks are
@@ -163,7 +163,7 @@ any broader instruction to validate during development, at handoff, or after loc
 - Standalone component CSS lives in `packages/astro/styles/lumen.css`. The docs app can layer its
   own theme tokens in `apps/docs/src/styles/global.css`.
 - Canonical shared CSS lives in `packages/lumen/styles.css` and the Paper, Luminous, Voltage, Signal,
-  Classic and Studio stylesheets it imports from `packages/lumen/styles/themes/`; `registry/web-css.json` declares
+  Classic, Studio and Aura stylesheets it imports from `packages/lumen/styles/themes/`; `registry/web-css.json` declares
   component style dependencies, including dynamically inserted markup. Run
   `pnpm run generate:component-css` after changing either source. Do not edit generated core or
   adapter component styles. Astro imports them automatically; React and Elements import the shared

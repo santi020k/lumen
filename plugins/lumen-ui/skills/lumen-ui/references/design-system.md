@@ -41,6 +41,8 @@ individually. Keep foreground/background contrast valid in both light and dark m
   `styles/themes/classic.css` for the opt-in Classic theme that keeps the Lumen 5 default look with
   Montserrat, `styles/themes/studio.css` for the dense, quiet Studio theme for pro tools (pure grays,
   ink actions, one blue for selection, flat bordered surfaces and 32px controls on fine pointers),
+  `styles/themes/aura.css` for the bright Aura theme for AI products, developer tools and launch pages
+  (Geist, `glow` elevation and a violet-to-blue gradient on filled brand surfaces),
   `styles/themes/santi020k.css` for the docs palette and branded Code, or
   `styles/effects/glass.css` for glass surfaces. Full `styles.css` includes every appearance.
 
@@ -48,6 +50,14 @@ individually. Keep foreground/background contrast valid in both light and dark m
   `@santi020k/lumen-core`, emit it with `exportLumenPaletteCss`, and apply it with
   `data-lumen-palette` on top of any preset. Lumen 6 removed the Field, Clay and KinJar themes and the color-only Studio preset; Studio returns as a product theme and Santi020k Mono remains available. Start from `lumenPaletteStarters` (`field`, `clay`, `kinjar`, `studio`)
   instead of recreating their colors by hand.
+
+- Don't paint gradients on controls by hand. The default look and every theme except Aura keep solid
+  fills. For a gradient brand, pass `brandGradient: { to, via?, angle? }` to `createLumenPalette`, or
+  set `--ui-brand-fill`, the one public gradient property, to a full `<image>`. Filled brand surfaces
+  (primary and default Button, default Badge, checked Switch, Progress, Meter, ScrollProgress,
+  RouteProgress, the SpeedDial trigger and selected Calendar days) layer it over `--brand-solid`;
+  high contrast and forced colors fall back to the solid fill. Keep `--on-brand` at 4.5:1 along the
+  whole gradient.
 
 - From v4, choose `default` or `glass` through `data-lumen-preset` on a web theme boundary. Lumen 4
   and 5 also offered a color-only `studio` preset; in Lumen 6, `studio` selects the Studio product theme. Keep the light/dark scheme independent with `data-lumen-scheme`.

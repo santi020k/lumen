@@ -61,7 +61,7 @@ change in any release.
 
 The full non-wearable native registry now has source implementations, including Tour, Mentions,
 complex forms, charts, data views, media, and AI surfaces. Inter, Manrope, Bricolage Grotesque,
-and Montserrat are bundled and registered by `LumenTheme`. Source coverage does not establish
+Montserrat, and Geist are bundled and registered by `LumenTheme`. Source coverage does not establish
 stable support: native compilation, phone rendering/accessibility, and ohpm delivery are separate gates.
 
 The [native ArkUI playground](../../apps/playground-arkui/README.md) builds the HAR and a consuming
@@ -171,8 +171,9 @@ LumenTheme({ fontFamily: LumenFontFamily.Inter }) {
 }
 ```
 
-Inter is the default. Use `LumenFontFamily.Manrope`, `.BricolageGrotesque`, `.Montserrat`, or
-`.System` to select another foundation. The theme registers bundled variable TTF resources before
+Inter is the default. Use `LumenFontFamily.Manrope`, `.BricolageGrotesque`, `.Montserrat`,
+`.Geist`, or `.System` to select another foundation. ArkUI has no named themes yet, so Aura's
+gradient and glow elevation aren't available; Geist is the only part of Aura it ships. The theme registers bundled variable TTF resources before
 publishing the family; changing `fontFamily` updates descendant Lumen text. A registration failure
 uses the system font and calls `onFontRegistrationError` with the family name. A custom family
 string must already be registered by the host. Native system dialogs and the platform Hyperlink
