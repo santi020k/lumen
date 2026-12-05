@@ -52,7 +52,8 @@
         "@santi020k/lumen-tokens",
         "com.santi020k:lumen-compose",
         "LumenUI",
-        "lumen-dioxus"
+        "lumen-dioxus",
+        "lumen-gpui-theme"
       ],
       "evidence": ["packages/lumen/styles/themes/aura.css", "tokens/lumen.tokens.json"],
       "docs": ["docs/appearance-presets.md", "docs/gradient-fills-and-aura.md", "docs/releases/v6.0.0.md"]
@@ -224,7 +225,7 @@
       "area": "removed compatibility surfaces",
       "currentContract": "Compose keeps Lumen 4.1 binary signatures: hidden LumenNamedTheme, LumenTableColumn and LumenMenuItem constructor and copy overloads, a hidden LumenCascader overload, and forwarding overloads of LumenButton, LumenIconButton, LumenSpinner, LumenAlertDialog, LumenSheet, LumenSchedule and LumenStat.",
       "replacement": "Compose exposes one signature per component, in which tone, tint, closeLabel, now or trend defaults to null, and only the current LumenNamedTheme, LumenTableColumn and LumenMenuItem constructor and copy signatures.",
-      "migration": "Recompile Compose consumers built against 4.1. Calls with named arguments or trailing lambdas compile unchanged; name LumenButton content, LumenSheet actions, LumenStat graphic or LumenMenuItem onClick when passed positionally, and LumenSchedule formatTime when passed as a trailing lambda.",
+      "migration": "Recompile Compose consumers built against 4.1. Calls with named arguments compile unchanged. Name LumenButton content, LumenSheet actions, LumenStat graphic or LumenMenuItem onClick when passed positionally, and name LumenSchedule formatTime, LumenCascader formatDisclosure and the onSelectionChange of LumenBarChart, LumenPieChart, LumenScatterChart and LumenComboChart instead of passing them as a trailing lambda, because new defaulted parameters now follow them.",
       "packages": ["com.santi020k:lumen-compose"],
       "evidence": ["packages/compose/README.md", "docs/releases/v6.0.0.md"],
       "docs": ["docs/migrating-v5-to-v6.md", "docs/releases/v6.0.0.md"]
@@ -233,9 +234,9 @@
       "id": "retired-color-themes",
       "kind": "breaking",
       "area": "themes",
-      "currentContract": "Lumen 5.4 exposes the Field named theme and the color-only Studio preset through web stylesheets and preset values, with matching native theme contracts, including the SwiftUI and Compose LumenPresetColors Studio palettes. Unreleased v6 previews also added Clay and KinJar. Removed subpaths are styles/themes/field.css in the umbrella, core, Astro, React and Elements packages and themes/field in React Native, plus the preview-only clay and kinjar subpaths. styles/themes/studio.css stays and now carries the Studio product theme.",
-      "replacement": "Lumen 6 removes Field, the preview-only Clay and KinJar themes, and the color-only Studio preset: createThemePreset('studio'), the ThemeBuilder Studio option, native LumenThemePreset.studio and .Studio, and the SwiftUI LumenPresetColors.studioLight and .studioDark and Compose LumenPresetColors.StudioLight and StudioDark palettes. Studio returns as a dense pro-tool product theme through data-lumen-preset=\"studio\", styles/themes/studio.css, SwiftUI LumenNamedTheme.studio, Compose LumenNamedThemes.Studio, React Native studioTheme and Dioxus LumenPreset::Studio. createLumenPalette generates light and dark semantic colors, exportLumenPaletteCss applies them through data-lumen-palette, and lumenPaletteStarters offers field, clay, kinjar and studio seeds. Santi020k Mono remains supported.",
-      "migration": "Apply the field or clay starter palette over the default style and kinjar over Luminous. For Studio, switch to the Studio product theme and review its density, type and radii, or, for a look closer to Lumen 5, apply the studio starter palette with ThemeBuilder elevation flat and radiusScale 0.6. Generated colors approximate the retired themes; review shape, typography, elevation and chart colors separately. For native consumers, wrap the palette with lumenPaletteToThemePack and exportLumenThemePackNative, or use the Studio named theme. Replace removed named theme members, Studio preset values and LumenPresetColors Studio palettes.",
+      "currentContract": "Lumen 5.4 exposes the Field named theme and the color-only Studio preset through web stylesheets and preset values, with matching native theme contracts, including the SwiftUI and Compose LumenPresetColors Studio palettes. Unreleased v6 previews also added Clay and KinJar. The canonical token document carries readingThemes.field and themePresets.studio. Removed subpaths are styles/themes/field.css in the umbrella, core, Astro, React and Elements packages and themes/field in React Native, plus the preview-only clay and kinjar subpaths. styles/themes/studio.css stays and now carries the Studio product theme.",
+      "replacement": "Lumen 6 removes Field, the preview-only Clay and KinJar themes, and the color-only Studio preset: createThemePreset('studio'), the ThemeBuilder Studio option, native LumenThemePreset.studio and .Studio, and the SwiftUI LumenPresetColors.studioLight and .studioDark and Compose LumenPresetColors.StudioLight and StudioDark palettes. Studio returns as a dense pro-tool product theme through data-lumen-preset=\"studio\", styles/themes/studio.css, SwiftUI LumenNamedTheme.studio, Compose LumenNamedThemes.Studio, React Native studioTheme and Dioxus LumenPreset::Studio. createLumenPalette generates light and dark semantic colors, exportLumenPaletteCss applies them through data-lumen-palette, and lumenPaletteStarters offers field, clay, kinjar and studio seeds. The token document drops readingThemes.field and themePresets.studio and adds readingThemes.studio. Santi020k Mono remains supported.",
+      "migration": "Apply the field or clay starter palette over the default style and kinjar over Luminous. For Studio, switch to the Studio product theme and review its density, type and radii, or, for a look closer to Lumen 5, apply the studio starter palette with ThemeBuilder elevation flat and radiusScale 0.6. Generated colors approximate the retired themes; review shape, typography, elevation and chart colors separately. For native consumers, wrap the palette with lumenPaletteToThemePack and exportLumenThemePackNative, or use the Studio named theme. Replace removed named theme members, Studio preset values and LumenPresetColors Studio palettes. Token consumers read a generated palette or readingThemes.studio instead of readingThemes.field and themePresets.studio.",
       "packages": [
         "@santi020k/lumen",
         "@santi020k/lumen-core",
@@ -243,6 +244,7 @@
         "@santi020k/lumen-react",
         "@santi020k/lumen-elements",
         "@santi020k/lumen-react-native",
+        "@santi020k/lumen-tokens",
         "com.santi020k:lumen-compose",
         "LumenUI",
         "lumen-dioxus"
@@ -260,9 +262,9 @@
       "id": "retired-legacy-migrations",
       "kind": "breaking",
       "area": "removed compatibility surfaces",
-      "currentContract": "The CLI provides lumen migrate v2, v3, and v4 with their migrateLumenV2* functions and LumenV2* types, and lumen doctor runs the Lumen 1.x and 2.x rules removed-surface-glass, removed-datatable-event, and removed-root-export for UIPrimitives.",
-      "replacement": "The CLI keeps lumen migrate v5; earlier migrations and Lumen 1.x and 2.x doctor rules remain available from Lumen 5.",
-      "migration": "Run npx @santi020k/lumen@5 migrate v2, v3, and v4 in order before upgrading projects older than Lumen 5, then upgrade to Lumen 6.",
+      "currentContract": "The CLI provides lumen migrate v2, v3, and v4 with their migrateLumenV2* functions, formatLumenV2Migration and LumenV2* types, LumenMigrationVersion accepts v4 and v5, and lumen doctor runs the Lumen 1.x and 2.x rules deprecated-surface-glass, deprecated-datatable-event, removed-surface-glass, removed-datatable-event, and removed-root-export for UIPrimitives.",
+      "replacement": "The CLI keeps lumen migrate v5, and LumenMigrationVersion is v5 only; migrateLumenVersion rejects other versions at runtime. Earlier migrations and the Lumen 1.x and 2.x doctor rules remain available from the Lumen 5 CLI. Lumen 6 itself has no source migration.",
+      "migration": "Before upgrading a project older than Lumen 5, run the Lumen 5 CLI migrations from its version in order (npx @santi020k/lumen@5 migrate v2, then v3, v4, and v5, each with --dry-run before --apply). Then upgrade to Lumen 6 and run lumen doctor and lumen audit-consumer . --version 6.0.0.",
       "packages": ["@santi020k/lumen", "@santi020k/lumen-mcp"],
       "evidence": ["packages/lumen/package.json", "docs/releases/v6.0.0.md"],
       "docs": ["docs/migrating-v5-to-v6.md", "docs/releases/v6.0.0.md"]
@@ -428,12 +430,15 @@
       "kind": "breaking",
       "area": "native components",
       "currentContract": "Lumen 5.4 SwiftUI initializers and modifiers have the v5.4.0 parameter lists.",
-      "replacement": "Lumen 6 inserts defaulted parameters (button tone, stat trend, cascader expanded and collapsed labels, schedule now, kanban card meta, table column align, named theme appearance, sheet closeLabel) and makes chart formatter closures optional.",
-      "migration": "Ordinary calls keep compiling because every inserted parameter is defaulted and the chart formatter closures only became optional. Replace unapplied initializer or modifier references with the new selectors and rebuild against the new Swift package.",
+      "replacement": "Lumen 6 inserts defaulted parameters (button tone; badge variant; divider orientation; checkbox isIndeterminate; text field and textarea readOnly, characterLimit and characterCountLabel; breadcrumb overflowLabel; gauge segments; sparkline area; chart heading and description; toast dismissLabel; list row isSelected and action; settings row action; kanban board and column onMove; tree grid treeColumnLabel and badgeTone; stat trend; cascader expanded and collapsed labels; schedule now; kanban card meta; table column align; named theme appearance; sheet closeLabel) and makes chart and calendar formatter closures optional.",
+      "migration": "Ordinary calls keep compiling because every inserted parameter is defaulted and the formatter closures only became optional. Replace unapplied initializer or modifier references with a closure or the new selector and its function type, and rebuild against the new Swift package.",
       "packages": ["LumenUI"],
       "evidence": ["registry/swift-api-baseline.json", "packages/swift/Sources/LumenUI/Primitives.swift"],
       "docs": ["docs/migrating-v5-to-v6.md", "docs/releases/v6.0.0.md"],
       "swiftApiBreakages": [
+        "constructor LumenBadge.init(_:tone:) has been removed",
+        "constructor LumenBarChart.init(label:series:layout:summary:labels:showData:selection:bare:height:) has been removed",
+        "constructor LumenBreadcrumb.init(_:items:currentLabel:onNavigate:) has been removed",
         "constructor LumenButton.init(_:intent:size:loading:disabled:action:) has been removed",
         "constructor LumenButton.init(_:intent:size:loading:loadingAccessibilityValue:disabled:action:) has been removed",
         "constructor LumenButton.init(_:intent:size:loading:loadingAccessibilityValue:role:disabled:action:) has been removed",
@@ -441,8 +446,14 @@
         "constructor LumenButton.init(intent:size:loading:loadingAccessibilityValue:disabled:action:label:) has been removed",
         "constructor LumenButton.init(intent:size:loading:loadingAccessibilityValue:role:disabled:action:label:) has been removed",
         "constructor LumenButtonStyle.init(intent:size:) has been removed",
+        "constructor LumenCalendar.init(_:visibleMonth:selectedDay:events:min:max:today:firstWeekday:readOnly:loading:error:empty:loadingLabel:emptyLabel:invalidLabel:previousMonthLabel:nextMonthLabel:todayLabel:weekdayLabels:formatDay:formatMonth:) has parameter 20 type change from (LumenUI.LumenCalendarDay) -> Swift.String to ((LumenUI.LumenCalendarDay) -> Swift.String)?",
+        "constructor LumenCalendarHeatmap.init(data:label:startDate:endDate:weekStartsOn:domain:heading:description:labels:weekdayLabels:formatDate:showData:) has parameter 10 type change from (Swift.String) -> Swift.String to ((Swift.String) -> Swift.String)?",
         "constructor LumenCascader.init(_:nodes:selectedPath:readOnly:loading:error:loadingLabel:emptyLabel:invalidLabel:unknownSelectionLabel:placeholder:backLabel:formatDisclosure:) has been removed",
         "constructor LumenChartLabels.init(empty:notAvailable:size:viewData:invalidData:start:end:value:count:density:column:row:formatValue:formatHeatmapSummary:formatRangeSummary:formatSummary:) has parameter 12 type change from (Swift.Double) -> Swift.String to ((Swift.Double) -> Swift.String)?",
+        "constructor LumenCheckbox.init(_:isChecked:description:) has been removed",
+        "constructor LumenComboChart.init(label:series:summary:labels:showData:selection:) has been removed",
+        "constructor LumenDivider.init() has been removed",
+        "constructor LumenGauge.init(_:value:max:valueLabel:systemName:tone:) has been removed",
         "constructor LumenHistogram.init(label:data:heading:description:labels:frequency:tone:showData:formatBoundary:) has parameter 8 type change from (Swift.Double) -> Swift.String to ((Swift.Double) -> Swift.String)?",
         "constructor LumenIconButton.init(name:label:intent:size:disabled:action:) has been removed",
         "constructor LumenIconButton.init(name:label:intent:size:role:disabled:action:) has been removed",
@@ -451,11 +462,28 @@
         "constructor LumenIconButton.init(systemName:label:intent:size:role:disabled:action:) has been removed",
         "constructor LumenIconButton.init(systemName:label:intent:size:role:loading:loadingAccessibilityValue:disabled:action:) has been removed",
         "constructor LumenIconButtonStyle.init(intent:size:) has been removed",
+        "constructor LumenKanbanBoard.init(_:columns:readOnly:loading:error:loadingLabel:emptyLabel:invalidLabel:formatMove:) has been removed",
+        "constructor LumenKanbanBoard.init(_:columns:readOnly:loading:error:loadingLabel:emptyLabel:invalidLabel:formatMove:cardContent:) has been removed",
         "constructor LumenKanbanCard.init(id:label:disabled:) has been removed",
+        "constructor LumenKanbanColumn.init(column:readOnly:loading:error:onAdd:onCardPress:addLabel:loadingLabel:emptyLabel:invalidLabel:formatCount:formatMove:formatOpen:) has been removed",
+        "constructor LumenKanbanColumn.init(column:readOnly:loading:error:onAdd:onCardPress:addLabel:loadingLabel:emptyLabel:invalidLabel:formatCount:formatMove:formatOpen:cardContent:) has been removed",
+        "constructor LumenListRow.init(leading:content:) has been removed",
+        "constructor LumenListRow.init(leading:content:trailing:) has been removed",
         "constructor LumenNamedTheme.init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:) has been removed",
+        "constructor LumenPieChart.init(label:series:variant:summary:labels:showData:selection:) has been removed",
+        "constructor LumenRangeChart.init(label:data:summary:labels:tone:showData:) has been removed",
+        "constructor LumenScatterChart.init(label:series:summary:labels:showData:selection:) has been removed",
         "constructor LumenSchedule.init(_:selectedDay:events:dayCount:startHour:endHour:onEventPress:onEventMove:readOnly:loading:error:loadingLabel:emptyLabel:invalidLabel:previousLabel:nextLabel:previousDayLabel:nextDayLabel:allDayLabel:formatDay:formatTime:) has been removed",
+        "constructor LumenSettingsRow.init(_:description:systemName:control:) has been removed",
+        "constructor LumenSparkline.init(label:values:tone:) has been removed",
         "constructor LumenStat.init(_:value:detail:density:systemName:tone:) has been removed",
         "constructor LumenTableColumn.init(key:label:sortable:) has been removed",
+        "constructor LumenTextField.init(_:text:size:error:errorMessage:) has been removed",
+        "constructor LumenTextarea.init(_:text:description:errorMessage:minHeight:lineLimit:) has been removed",
+        "constructor LumenTextarea.init(_:text:description:errorMessage:minHeight:lineLimit:trailingAccessory:) has been removed",
+        "constructor LumenToast.init(_:description:variant:onDismiss:) has been removed",
+        "constructor LumenToast.init(_:description:variant:onDismiss:actions:) has been removed",
+        "constructor LumenTreeGrid.init(_:columns:records:expandedIds:readOnly:loading:error:loadingLabel:emptyLabel:invalidLabel:missingCellLabel:formatDisclosure:formatLevel:cellContent:) has been removed",
         "func View.lumenSheet(isPresented:title:description:dismissible:scrollable:onDismiss:actions:content:) has been renamed to func lumenSheet(isPresented:title:description:dismissible:scrollable:closeLabel:onDismiss:actions:content:)",
         "func View.lumenSheet(isPresented:title:description:dismissible:scrollable:onDismiss:actions:content:) has parameter 5 type change from () -> Swift.Void to SwiftUI.LocalizedStringKey?",
         "func View.lumenSheet(isPresented:title:description:dismissible:scrollable:onDismiss:actions:content:) has parameter 6 type change from () -> Actions to () -> Swift.Void",
@@ -470,7 +498,7 @@
       "area": "native components",
       "currentContract": "SwiftUI exposes forwarding overloads that differ from a fuller initializer or modifier only by omitting one defaulted parameter.",
       "replacement": "Lumen 6 keeps one declaration with defaulted parameters for LumenEmptyState, LumenStat, LumenSlider, LumenTextarea, LumenSearchField, LumenSpinner, LumenCard, LumenButton, LumenIconButton, lumenTheme and lumenAlertDialog.",
-      "migration": "Ordinary calls keep compiling with the same defaults. Replace unapplied references such as LumenSpinner.init(_:) or lumenTheme(_:enforceColorScheme:) with the full selector or a closure.",
+      "migration": "Ordinary calls keep compiling with the same defaults. Wrap unapplied references such as LumenSpinner.init(_:) or lumenTheme(_:enforceColorScheme:) in a closure, such as { LumenSpinner($0) }, or annotate the full selector with its function type; LumenSpinner.init(_:tint:) alone matches both the LocalizedStringKey and LumenTextContent overloads.",
       "packages": ["LumenUI"],
       "evidence": ["registry/swift-api-baseline.json", "packages/swift/Sources/LumenUI/Primitives.swift"],
       "docs": ["docs/migrating-v5-to-v6.md", "docs/releases/v6.0.0.md"],
@@ -486,6 +514,32 @@
         "func View.lumenAlertDialog(isPresented:title:description:confirmLabel:cancelLabel:confirmRole:confirmDisabled:confirmLoading:onConfirm:) has been removed",
         "func View.lumenTheme(_:enforceColorScheme:) has been removed"
       ]
+    },
+    {
+      "id": "native-button-outline-intent",
+      "kind": "breaking",
+      "area": "native components",
+      "currentContract": "Lumen 5.4 native button intents are the SwiftUI LumenButtonIntent, Compose LumenButtonIntent and React Native intent values without an outline case.",
+      "replacement": "Lumen 6 adds an outline intent: SwiftUI LumenButtonIntent.outline, Compose LumenButtonIntent.Outline and React Native 'outline'.",
+      "migration": "Handle the outline case, or add a default branch, in Swift switch, Kotlin when and TypeScript exhaustive checks over button intents.",
+      "packages": ["@santi020k/lumen-react-native", "com.santi020k:lumen-compose", "LumenUI"],
+      "evidence": [
+        "packages/swift/Sources/LumenUI/Primitives.swift",
+        "packages/react-native/src/foundation-primitives.tsx"
+      ],
+      "docs": ["docs/migrating-v5-to-v6.md", "docs/releases/v6.0.0.md"],
+      "swiftApiBreakages": ["enumelement LumenButtonIntent.outline has been added as a new enum case"]
+    },
+    {
+      "id": "native-component-defaults",
+      "kind": "breaking",
+      "area": "native components",
+      "currentContract": "Lumen 5.4 native components use their own chrome: LumenStat values default to the brand tone, Cascader shows an always-open panel, Compose fields use floating labels, segmented controls on React Native and Compose fill the available width, React Native Agenda and Schedule label days with ISO keys, and several controls draw text glyphs.",
+      "replacement": "Lumen 6 native components follow the web component language: LumenStat defaults to the neutral tone, Cascader opens from a select-style trigger and closes after a leaf, Compose fields place their label above the field, segmented controls size to their segments, React Native Agenda and Schedule label days with localized dates, and component chrome draws catalog icons with unchanged accessible labels.",
+      "migration": "Review native snapshots and UI tests that matched visible state words, text glyphs or ISO day keys. Pass the brand tone to a LumenStat that should stay brand-colored, stretch segmented controls with Modifier.fillMaxWidth() or alignSelf: 'stretch' for a full-width track, and pass formatDay={lumenCalendarDayKey} to keep React Native ISO day labels.",
+      "packages": ["@santi020k/lumen-react-native", "com.santi020k:lumen-compose", "LumenUI"],
+      "evidence": ["packages/react-native/CHANGELOG.md", "packages/compose/README.md"],
+      "docs": ["docs/migrating-v5-to-v6.md"]
     },
     {
       "id": "react-select-empty-value",
@@ -525,6 +579,17 @@
       "docs": ["docs/migrating-v5-to-v6.md"]
     },
     {
+      "id": "react-sidebar-props-union",
+      "kind": "breaking",
+      "area": "component types",
+      "currentContract": "Lumen 5.4 React SidebarProps is an interface that application interfaces can extend.",
+      "replacement": "React SidebarProps is a union type so the sheet collapse mode can require id.",
+      "migration": "Replace interface AppSidebarProps extends SidebarProps with type AppSidebarProps = SidebarProps & { ... }.",
+      "packages": ["@santi020k/lumen-react"],
+      "evidence": ["packages/react/src/sidebar.tsx", "packages/react/CHANGELOG.md"],
+      "docs": ["docs/migrating-v5-to-v6.md"]
+    },
+    {
       "id": "chart-series-order-and-stat-accent",
       "kind": "breaking",
       "area": "charts and stats",
@@ -547,6 +612,24 @@
       "docs": ["docs/migrating-v5-to-v6.md"]
     },
     {
+      "id": "chart-default-size-and-bounds",
+      "kind": "breaking",
+      "area": "charts and stats",
+      "currentContract": "Lumen 5.4 BarChart defaults to a 480 by 240 frame, and comparison, bullet and box plots compute their automatic bounds from the data extent.",
+      "replacement": "BarChart defaults to the 640 by 240 frame LineChart uses, and comparison, bullet and box plots share the readable tick engine, whose automatic bounds round outward (for example 0 to 83 becomes 0 to 100). Explicit domain bounds and observations are unchanged.",
+      "migration": "Set width={480} in Astro and React, width=\"480\" in Elements or width: 480.0 in Dioxus to keep the earlier BarChart proportions, and review visual baselines and paired chart layouts.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react",
+        "lumen-dioxus"
+      ],
+      "evidence": ["packages/react/CHANGELOG.md", "docs/data-visualization.md"],
+      "docs": ["docs/migrating-v5-to-v6.md", "docs/data-visualization.md"]
+    },
+    {
       "id": "tree-collapsed-branches",
       "kind": "breaking",
       "area": "component behavior",
@@ -565,12 +648,50 @@
       "docs": ["docs/migrating-v5-to-v6.md"]
     },
     {
+      "id": "table-layout-and-sticky-header",
+      "kind": "breaking",
+      "area": "component behavior",
+      "currentContract": "Lumen 5.4 records tables stack by viewport width, React sortable headers toggle between ascending and descending, tables inside a React DataTableView grow with their rows, a DataTable without rows renders nothing, and table avatars use their own size.",
+      "replacement": "Records and condensed tables stack by their own container width and set container-type: inline-size. React sortable headers cycle ascending, descending and back to unsorted, calling onSortChange(null). Tables in a React DataTableView default to stickyHeader, scrolling inside a 36rem focusable region named Table, with no empty row. Every DataTable adapter renders one No records row, or placeholder rows while loading, and avatars inside tables default to 2rem.",
+      "migration": "Give shrink-to-fit parents of records tables a definite width, accept null in onSortChange handlers, pass stickyHeader={false} or empty inside a DataTableView to keep the Lumen 5 frame, name sticky regions with aria-label, change the empty row with empty, the empty slot, emptyLabel or empty-label (empty={null} in React renders none), and use size=\"lg\" or --ui-avatar-size for larger table avatars. Update tests that count regions, tab stops or rows.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react",
+        "lumen-dioxus"
+      ],
+      "evidence": ["packages/react/CHANGELOG.md", "packages/lumen/styles.css"],
+      "docs": ["docs/migrating-v5-to-v6.md"]
+    },
+    {
+      "id": "web-markup-and-type-review",
+      "kind": "breaking",
+      "area": "component behavior",
+      "currentContract": "Lumen 5.4 lumen-button-link renders its own box, lumen-back-to-top wraps a native button, lumen-navigation-menu and lumen-sidebar have no landmark role, the Transfer empty state comes from the stylesheet, layout primitives inherit the body font, web fields are shorter than buttons, Grid and Stack lists keep browser bullets, and several components draw text glyphs.",
+      "replacement": "lumen-button-link wraps one native a href and gives it the button classes, lumen-back-to-top is a role=\"button\" host, lumen-navigation-menu and lumen-sidebar set navigation and complementary roles, authored lumen-transfer markup supplies its own data-ui-transfer-empty text, every component root including Container, Stack, Grid and Form sets font-family: var(--ui-font), fields match 40px buttons (44px on coarse pointers and phones), Grid and Stack lists drop bullets, and Calendar, Cascader, DatePicker, FileUpload, PageNav, WorldMap and ReorderableList chrome renders catalog icons with unchanged accessible names.",
+      "migration": "Remove native buttons nested in lumen-back-to-top and nav or aside wrappers around lumen-navigation-menu and lumen-sidebar, put one anchor inside lumen-button-link, add ui-transfer__empty paragraphs to authored lumen-transfer markup, set --ui-font when the app font is set only on body, review fixed-height field layouts, add role=\"list\" to Grid and Stack lists, and update tests and snapshots that matched text glyphs.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react"
+      ],
+      "evidence": [
+        "packages/elements/CHANGELOG.md",
+        "packages/lumen/CHANGELOG.md",
+        "packages/core/styles/foundation.css"
+      ],
+      "docs": ["docs/migrating-v5-to-v6.md"]
+    },
+    {
       "id": "button-native-disabled-class",
       "kind": "breaking",
       "area": "component behavior",
-      "currentContract": "Lumen 5 Astro and React Buttons add the ui-button--disabled class to a disabled native button.",
-      "replacement": "A Button that renders a native button no longer carries ui-button--disabled. Its disabled look comes from :disabled, so setting button.disabled from a script restyles it. React Button asChild and lumen-button keep the class.",
-      "migration": "Match :disabled instead of .ui-button--disabled in custom CSS, tests and scripts that target a native Lumen button.",
+      "currentContract": "Lumen 5 Astro and React Buttons add the ui-button--disabled class to a disabled native button. A loading Astro Button is natively disabled.",
+      "replacement": "A Button that renders a native button no longer carries ui-button--disabled. Its disabled look comes from :disabled, so setting button.disabled from a script restyles it. React Button asChild and lumen-button keep the class. A loading Button keeps keyboard focus and sets aria-busy and aria-disabled=\"true\" instead of disabled; React blocks activation itself, and Astro blocks it, including form submission, where UIPrimitives is mounted.",
+      "migration": "Match :disabled instead of .ui-button--disabled in custom CSS, tests and scripts that target a native Lumen button. Update tests and CSS that expect :disabled on a loading button, and pass disabled as well where the native state is required.",
       "packages": ["@santi020k/lumen-astro", "@santi020k/lumen-react"],
       "evidence": ["packages/astro/components/Button.astro", "packages/react/src/editorial-controls.tsx"],
       "docs": ["docs/migrating-v5-to-v6.md"]
