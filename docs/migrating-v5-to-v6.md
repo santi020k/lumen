@@ -26,6 +26,7 @@ This guide covers Lumen 6.0.0.
 | PhoneInput         | `countries` removed                                                                                                                                                                | Pass `countryOptions`                                                                                                         |
 | React Select       | An unselected control no longer submits the first option and fails `required` validation                                                                                           | Set an explicit initial selection when needed; see [React Select](#react-select)                                              |
 | React DataTable    | Selection uses React props; selected table rows no longer expose `aria-selected`                                                                                                   | Move DOM listeners and seeded attributes to [selection state](#react-datatable-selection)                                     |
+| Tables             | Records stack by the table's width; tables in a DataTableView stick their header in a 36rem region; React sorting cycles back to unsorted; empty rows; 2rem avatars                | Review [Tables](#tables)                                                                                                      |
 | React Popconfirm   | Interactive, with a stricter single-trigger contract                                                                                                                               | Review [React Popconfirm](#react-popconfirm)                                                                                  |
 | Theme toggle       | React and Elements toggles save under `lumen-theme` and dispatch `ui:theme-change`; `useThemeToggle` takes an options object                                                       | Keep saved choices with the `theme` storage key and rename listeners; see [Theme toggle](#theme-toggle)                       |
 | Core exports       | Color, date-locale and Figma aliases removed                                                                                                                                       | Use the [replacements](#core-exports)                                                                                         |
@@ -599,6 +600,30 @@ BarChart now defaults to a 640×240 frame, matching LineChart. To keep its earli
 proportions, set `width={480}` in Astro/React, `width="480"` in Elements, or `width: 480.0` in Dioxus.
 RangeChart and ComboChart accept explicit width and height while retaining their 640×320 defaults.
 See [chart sizing](data-visualization.md) when composing paired charts or updating visual baselines.
+
+### Tables
+
+Table and DataTable behave differently in ways your pages and tests may notice:
+
+- `layout="records"` stacks rows into cards when the table itself is narrower than 48rem, not the
+  viewport, so a table in a sidebar or split view stacks on a wide screen too.
+- Records and condensed wrappers set `container-type: inline-size`, so their width no longer comes
+  from the table's content. Inside a shrink-to-fit parent, such as an `inline-block`, a float or a
+  `max-content` grid column, the table can collapse; give the parent or the wrapper a definite width.
+- In React, a sortable header now cycles ascending, descending, then back to the original order, as
+  Astro and Elements already did; the third activation calls `onSortChange(null)`. With
+  `multiSort`, the primary column keeps toggling between ascending and descending.
+- Tables that a React `DataTableView` renders default to `stickyHeader`, so a DataTable there scrolls
+  inside a 36rem frame (`--ui-table-max-height`) with its header pinned; pass `stickyHeader={false}`
+  to opt out. That DataTable renders no empty row, because the view's status reports empty results;
+  pass `empty` to show one anyway.
+- A sticky-header wrapper is a focusable region named "Table". Name it with `aria-label` or
+  `aria-labelledby`, and update tests that count regions or tab stops.
+- With columns and no rows, every DataTable adapter renders one "No records" row, or placeholder
+  rows while `loading`. Change it with `empty` (React and Dioxus), the `empty` slot or `emptyLabel`
+  (Astro) or `empty-label` (Elements); `empty={null}` in React renders no row.
+- An avatar inside a table defaults to 2rem, including an explicit `size="md"`. Use `size="lg"` or
+  set `--ui-avatar-size` on the avatar to keep it larger.
 
 ### Native components
 
