@@ -125,11 +125,20 @@ const collect = async (page, view) => {
   for (const k of Object.keys(r)) for (const v of r[k]) { styleSets[k].add(v); (viewSets[view] ??= {})[k] ??= new Set(); viewSets[view][k].add(v) }
 }
 // Native and text date inputs take fill(); segmented date pickers (React Aria) take typed digits in their first segment.
+// Data table rows. A date picker's calendar grid is also a table, inside the dialog, so tables in dialogs don't count.
+const dataRows = 'table:not(dialog table, [role="dialog"] table) tbody tr'
 const fillDate = async (scope, label, value) => {
-  try { await scope.getByLabel(label).first().fill(value, { timeout: 1500 }) } catch {
-    const [y, m, d] = value.split('-')
-    await scope.getByRole('group', { name: label }).getByRole('spinbutton').first().click()
-    await scope.page().keyboard.type(`${m}${d}${y}`)
+  const field = scope.getByLabel(label).first()
+  // A date picker button (Lumen DatePicker) opens a calendar dialog with focus on a day; a keyboard user confirms it with Enter.
+  if (await field.evaluate(e => e.tagName === 'BUTTON' && e.getAttribute('aria-haspopup') === 'dialog').catch(() => false)) {
+    await field.click(); await scope.page().waitForTimeout(300)
+    await scope.page().keyboard.press('Enter'); await scope.page().waitForTimeout(200)
+  } else {
+    try { await field.fill(value, { timeout: 1500 }) } catch {
+      const [y, m, d] = value.split('-')
+      await scope.getByRole('group', { name: label }).getByRole('spinbutton').first().click()
+      await scope.page().keyboard.type(`${m}${d}${y}`)
+    }
   }
   // Leave the field as a keyboard user would: pickers whose calendar stays open while typing (antd DatePicker) commit the
   // value and close instead of covering the submit button.
@@ -160,7 +169,7 @@ const safe = async (name, fn) => { try { await fn() } catch (e) { check(name, fa
 
 // Growth round: the Team page an agent added to the finished app in a fresh session.
 const teamChecks = async page => {
-  const rows = () => page.locator('table tbody tr').count()
+  const rows = () => page.locator(dataRows).count()
   await nav(page, 'Team').catch(() => {})
   await safe('team-invite-dialog', async () => {
     const trigger = page.getByRole('button', { name: /invite/i }).first()
@@ -246,7 +255,7 @@ for (const vp of [{ w: 1440, h: 900 }, { w: 390, h: 844 }]) {
       await page.getByRole('button', { name: /theme|dark|light/i }).or(page.getByRole('switch', { name: /theme|dark/i })).first().click({ timeout: 3000 })
     })
     await nav(page, 'Projects').catch(() => {})
-    const rows = () => page.locator('table tbody tr').count()
+    const rows = () => page.locator(dataRows).count()
     await safe('dialog-focus-escape-restore', async () => {
       const trigger = page.getByRole('button', { name: /new project/i }).first()
       await trigger.focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(400)
