@@ -161,7 +161,7 @@ export const lumenRegistry = {
         astro: {
           runtime: '@santi020k/lumen-astro/runtime',
           instructions: [
-            'Install @santi020k/lumen-astro in the application and @santi020k/lumen separately for the CLI.',
+            'Install @santi020k/lumen-astro and @santi020k/lumen-core in the application and @santi020k/lumen separately for the CLI.',
             'Keep selective component imports. Mount the runtime once in the root layout.'
           ]
         }

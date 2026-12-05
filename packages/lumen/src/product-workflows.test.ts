@@ -7,12 +7,16 @@ import { describe, expect, test as it } from 'vitest'
 import { addLumenRegistryItem, loadLumenRegistry, lumenRegistry } from './index.js'
 
 describe('product workflow recipes', () => {
-  it.each(['code-example', 'share'])('installs %s with setup metadata and preserves consumer edits', async name => {
+  // The share recipe reads its share results with core's event names and readLumenShareResult.
+  it.each([
+    ['code-example', ['@santi020k/lumen-astro']],
+    ['share', ['@santi020k/lumen-astro', '@santi020k/lumen-core']]
+  ])('installs %s with setup metadata and preserves consumer edits', async (name, dependencies) => {
     const cwd = await mkdtemp(join(tmpdir(), 'lumen-workflow-'))
     try {
       const dryRun = await addLumenRegistryItem(name, { cwd, target: 'astro', dryRun: true })
       expect(dryRun.item).toMatchObject({
-        dependencies: ['@santi020k/lumen-astro'],
+        dependencies,
         setup: { astro: { runtime: '@santi020k/lumen-astro/runtime' } }
       })
       const result = await addLumenRegistryItem(name, { cwd, target: 'astro' })
