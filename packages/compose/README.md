@@ -248,7 +248,10 @@ you update:
   `LumenSheet` `actions`, `LumenStat` `graphic` or `LumenMenuItem` `onClick` positionally, or passed
   `LumenSchedule` `formatTime`, `LumenCascader` `formatDisclosure` or the `onSelectionChange` of
   `LumenBarChart`, `LumenPieChart`, `LumenScatterChart` or `LumenComboChart` as a trailing lambda:
-  new defaulted parameters now follow them.
+  new defaulted parameters now follow them. New parameters also come before the last slot of
+  `LumenAlert`, `LumenListRow`, `LumenDisclosure`, `LumenCarousel`, `LumenGauge`,
+  `LumenSettingsRow`, `LumenKanbanBoard`, `LumenKanbanColumn`, `LumenTreeGrid` and
+  `LumenAdaptiveNavigationScaffold`; name that slot when you pass it inside the parentheses.
 - `LumenNamedThemes.Field`, `LumenThemePreset.Studio` and `LumenPresetColors.StudioLight` /
   `StudioDark` are removed. See [Retired Field, Clay, KinJar and the Studio preset](#retired-field-clay-kinjar-and-the-studio-preset)
   for generated replacements and the new `LumenNamedThemes.Studio`.

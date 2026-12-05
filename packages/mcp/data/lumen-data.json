@@ -80193,7 +80193,7 @@
     }
   },
   "meta": {
-    "catalogHash": "3a6c1d5eaef6f90774766306cfc8c528c00b3945e1de00832cb4569d2ca54837",
+    "catalogHash": "3971962350738714d5395a911301ffc9d1d911321401504dbfdfaf07f017f1cd",
     "componentCount": 239,
     "nativeComponentCount": 172,
     "packages": [
@@ -81178,7 +81178,7 @@
         "id": "retired-legacy-migrations",
         "kind": "breaking",
         "area": "removed compatibility surfaces",
-        "currentContract": "The CLI provides lumen migrate v2, v3, and v4 with their migrateLumenV2* functions, formatLumenV2Migration and LumenV2* types, LumenMigrationVersion accepts v4 and v5, and lumen doctor runs the Lumen 1.x and 2.x rules deprecated-surface-glass, deprecated-datatable-event, removed-surface-glass, removed-datatable-event, and removed-root-export for UIPrimitives.",
+        "currentContract": "The CLI provides lumen migrate v2, v3, and v4 with their migrateLumenV2* functions, formatLumenV2Migration and LumenV2* types, LumenMigrationVersion accepts v3, v4 and v5, and lumen doctor runs the Lumen 1.x and 2.x rules deprecated-surface-glass, deprecated-datatable-event and removed-root-export for UIPrimitives.",
         "replacement": "The CLI keeps lumen migrate v5, and LumenMigrationVersion is v5 only; migrateLumenVersion rejects other versions at runtime. Earlier migrations and the Lumen 1.x and 2.x doctor rules remain available from the Lumen 5 CLI. Lumen 6 itself has no source migration.",
         "migration": "Before upgrading a project older than Lumen 5, run the Lumen 5 CLI migrations from its version in order (npx @santi020k/lumen@5 migrate v2, then v3, v4, and v5, each with --dry-run before --apply). Then upgrade to Lumen 6 and run lumen doctor and lumen audit-consumer . --version 6.0.0.",
         "packages": [
@@ -81662,7 +81662,7 @@
         "kind": "breaking",
         "area": "component behavior",
         "currentContract": "Lumen 5.4 records tables stack by viewport width, React sortable headers toggle between ascending and descending, tables inside a React DataTableView grow with their rows, a DataTable without rows renders nothing, and table avatars use their own size.",
-        "replacement": "Records and condensed tables stack by their own container width and set container-type: inline-size. React sortable headers cycle ascending, descending and back to unsorted, calling onSortChange(null). Tables in a React DataTableView default to stickyHeader, scrolling inside a 36rem focusable region named Table, with no empty row. Every DataTable adapter renders one No records row, or placeholder rows while loading, and avatars inside tables default to 2rem.",
+        "replacement": "Records and condensed tables stack by their own container width and set container-type: inline-size. React sortable headers cycle ascending, descending and back to unsorted, calling onSortChange(null) and onSortingChange([]). Tables in a React DataTableView default to stickyHeader, scrolling inside a 36rem focusable region named Table, with no empty row. Every DataTable outside a DataTableView renders one No records row, or placeholder rows while loading, and avatars inside tables default to 2rem.",
         "migration": "Give shrink-to-fit parents of records tables a definite width, accept null in onSortChange handlers, pass stickyHeader={false} or empty inside a DataTableView to keep the Lumen 5 frame, name sticky regions with aria-label, change the empty row with empty, the empty slot, emptyLabel or empty-label (empty={null} in React renders none), and use size=\"lg\" or --ui-avatar-size for larger table avatars. Update tests that count regions, tab stops or rows.",
         "packages": [
           "@santi020k/lumen",

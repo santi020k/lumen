@@ -323,8 +323,8 @@ Popconfirm, theme toggles, trees and chart tones:
 | `removed-theme-import`       | Imports of retired theme stylesheets and React Native subpaths |
 | `removed-theme-preset`       | Retired `data-lumen-preset` values and legacy Studio presets   |
 
-The Lumen 1.x and 2.x checks `deprecated-surface-glass`, `deprecated-datatable-event`,
-`removed-surface-glass`, `removed-datatable-event` and `removed-root-export` no longer run. See the
+The Lumen 1.x and 2.x checks `deprecated-surface-glass`, `deprecated-datatable-event` and
+`removed-root-export` no longer run. See the
 [v5-to-v6 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md)
 for every replacement, including native icon renames.
 

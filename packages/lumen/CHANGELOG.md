@@ -37,11 +37,12 @@
 
 - `lumen audit-consumer --version 6.0.0` adds advisory reviews for React and Elements theme toggles and
   `theme-change` listeners, React and Elements trees, React `DataTableView`, React DataTable
-  `onSortChange` handlers and Tour `hidden={false}`, and flags the removed `ui-button--disabled`,
-  `ui-toggle--pressed` and `data-ui-theme-hue` names in stylesheets, markup and scripts.
+  `onSortChange` and `onSortingChange` handlers and Tour `hidden` props. It flags
+  `ui-button--disabled`, which native buttons no longer get, and the removed `ui-toggle--pressed` and
+  `data-ui-theme-hue` names in stylesheets, markup and scripts.
 
-- `lumen doctor` drops the Lumen 1.0 `removed-surface-glass` and `removed-datatable-event` rules and the
-  Lumen 2.1 `removed-root-export` rule. It adds `removed-core-export` errors for the deprecated core aliases
+- `lumen doctor` drops the Lumen 1.x `deprecated-surface-glass` and `deprecated-datatable-event` rules and
+  the Lumen 2.1 `removed-root-export` rule. It adds `removed-core-export` errors for the deprecated core aliases
   (`lumenColors`, `lumenDarkColors`, `lumenChart`, `lumenDarkChart`, `lumenDateLocales`, `LumenDateLocale`,
   `resolveLumenDateLocale`, and `exportThemeFigmaVariables`) and `removed-icon-name` advisories for Lucide
   alias icon names that Lumen 6 no longer resolves, each with its canonical replacement.

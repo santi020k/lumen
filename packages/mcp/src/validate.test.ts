@@ -444,7 +444,7 @@ describe('Lumen 6 removals and icon names', () => {
       'Import resolveLumenLocale from @santi020k/lumen-core instead.',
       'Import lumenChartCssColorTokens from @santi020k/lumen-core/tokens and use lumenChartCssColorTokens.light instead.',
       expect.stringContaining('npx @santi020k/lumen@5 migrate v2'),
-      expect.stringContaining('lumen_get_migration'),
+      expect.stringContaining('lumen audit-consumer . --version 6.0.0'),
       'Import Trash from @santi020k/lumen-react/icons instead.',
       expect.stringContaining('Import exportLumenThemePackFigma from @santi020k/lumen-core instead.')
     ])

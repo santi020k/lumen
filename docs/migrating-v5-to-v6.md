@@ -56,7 +56,7 @@ pnpm add -D @santi020k/lumen@6
 Move `@santi020k/lumen-core` to 6 as well if you import it directly, as the PhoneInput and palette
 examples below do: `pnpm add @santi020k/lumen-core@6`.
 
-Native and Rust packages move to 6.0.0 the same way:
+Native packages move to 6.0.0 the same way, and the Rust crates make their first release at 6.0.0:
 
 ```swift
 .package(url: "https://github.com/santi020k/lumen", exact: "6.0.0")
@@ -104,20 +104,20 @@ review those by hand. It also doesn't check React Native, SwiftUI or Compose ico
 `@santi020k/lumen-react-native/icons/<name>` imports, React Native `LumenIcon name=` values and
 native `LumenIconName` members by hand from the [icon names](#icon-names) table.
 
-The Lumen 1.x and 2.x checks `deprecated-surface-glass`, `deprecated-datatable-event`,
-`removed-surface-glass`, `removed-datatable-event` and `removed-root-export` no longer run; remove
-them from any CI allowlist.
+The Lumen 1.x and 2.x checks `deprecated-surface-glass`, `deprecated-datatable-event` and
+`removed-root-export` no longer run; remove them from any CI allowlist.
 
 The v6 consumer audit includes these removal findings alongside the existing package, patch and CSS
 checks. It groups imported React Select, DataTable and Popconfirm components by the behavior to
 review, and flags chart and Stat imports across web adapters. It also flags React and Elements
 theme toggles and `theme-change` listeners, React and Elements trees, React `DataTableView`, React
-DataTable `onSortChange` handlers and Tour `hidden={false}`, plus the removed
-`ui-button--disabled`, `ui-toggle--pressed` and `data-ui-theme-hue` names in stylesheets, markup and
-scripts. Each advisory includes an example, a concrete interaction or visual check, and a section
-link. Imports and source text are review signals, including aliased and selective imports; they do
-not establish that your application is broken. Use `--json` to consume the same findings in tooling.
-Older release targets keep their own review behavior.
+DataTable `onSortChange` and `onSortingChange` handlers and Tour `hidden` props, plus
+`ui-button--disabled`, which native buttons no longer get, and the removed `ui-toggle--pressed` and
+`data-ui-theme-hue` names in stylesheets, markup and scripts. Each advisory includes an example, a
+concrete interaction or visual check, and a section link. Imports and source text are review
+signals, including aliased and selective imports; they do not establish that your application is
+broken. Use `--json` to consume the same findings in tooling. Older release targets keep their own
+review behavior.
 
 Theme detection covers static JavaScript imports, exports and literal dynamic imports; CSS
 `@import`, including `url(...)`; Astro front matter and literal markup presets; and HTML style/script
@@ -162,6 +162,8 @@ no submitted entry until an option is selected. This matches its visible placeho
 until the user chooses an option. If the first option is your intended default, set it explicitly:
 
 ```tsx
+import { Select } from '@santi020k/lumen-react'
+
 export const StatusField = () => (
   <Select
     name="status"
@@ -467,8 +469,9 @@ or if you pass any of these as a trailing lambda, because new defaulted paramete
 `LumenBarChart`, `LumenPieChart`, `LumenScatterChart` and `LumenComboChart`. New parameters also
 come before the last slot of `LumenAlert`, `LumenListRow`, `LumenDisclosure` and `LumenCarousel`
 (`content`), `LumenGauge` (`center`), `LumenSettingsRow` (`control`), `LumenKanbanBoard` and
-`LumenKanbanColumn` (`cardContent`) and `LumenTreeGrid` (`cellContent`). Trailing lambdas still
-compile there; name the slot when you pass it inside the parentheses.
+`LumenKanbanColumn` (`cardContent`) and `LumenTreeGrid` (`cellContent`), and `layout` now comes
+before the `LumenAdaptiveNavigationScaffold` `content` slot. Trailing lambdas still compile there;
+name the slot when you pass it inside the parentheses.
 
 Wear actions add `loading` and `loadingLabel`; `LumenWearTheme` adds a named `theme` option.
 Existing named-argument and trailing-content calls keep their defaults. Name a positional `content`
@@ -490,7 +493,7 @@ overloads.
 Other SwiftUI initializers gain defaulted parameters, such as the button `tone`, badge `variant`,
 divider `orientation`, chart `heading` and `description`, and toast `dismissLabel`. Ordinary calls
 compile unchanged; unapplied references need the same treatment. The contract's
-`swiftApiBreakages` list records every changed declaration against 5.4.0.
+`swiftApiBreakages` lists record every changed declaration against 5.4.0.
 
 The new custom-label `LumenDateField` overload requires `accessibilityLabel: LumenTextContent`,
 which names the native picker directly rather than relying on an arbitrary label view's text.
@@ -555,14 +558,14 @@ style. Review those properties when replacing a retired theme. Santi020k Mono re
 
 ### Retired tooling
 
-| Removed                                                                                                                                           | Replacement                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `lumen migrate v4`, its programmatic v4 exports (`LumenMigrationVersion` is now `'v5'`) and the `.lumen/migrations-v4.json` ledger                | Run `npx @santi020k/lumen@5 migrate v4` before upgrading a Lumen 3.x project. `lumen migrate v5` stays |
-| `lumen migrate v2`, `lumen migrate v3`, `migrateLumenV2*`, `formatLumenV2Migration` and `LumenV2*` exports                                        | Run `npx @santi020k/lumen@5 migrate v2`, then `v3`, `v4` and `v5`, before upgrading Lumen 1.x or 2.x   |
-| Doctor ids `deprecated-surface-glass`, `deprecated-datatable-event`, `removed-surface-glass`, `removed-datatable-event` and `removed-root-export` | None. These Lumen 1.x and 2.x checks are gone; remove them from doctor configuration and CI allowlists |
-| MCP `lumen_get_migration` with `targetVersion: "4.0.0"`                                                                                           | Request `"5.0.0"` or `"6.0.0"`. The default is `"6.0.0"`                                               |
-| The flat `components` list from MCP `lumen_list_components` and the flat list from `lumen_list_native_components`                                 | Read `categories[].names`, or pass `detail: "descriptions"` and read `categories[].components`         |
-| `migration.deprecatedExports` in the release manifest                                                                                             | None; it was always empty. Read `migration.removedExports`                                             |
+| Removed                                                                                                                            | Replacement                                                                                            |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `lumen migrate v4`, its programmatic v4 exports (`LumenMigrationVersion` is now `'v5'`) and the `.lumen/migrations-v4.json` ledger | Run `npx @santi020k/lumen@5 migrate v4` before upgrading a Lumen 3.x project. `lumen migrate v5` stays |
+| `lumen migrate v2`, `lumen migrate v3`, `migrateLumenV2*`, `formatLumenV2Migration` and `LumenV2*` exports                         | Run `npx @santi020k/lumen@5 migrate v2`, then `v3`, `v4` and `v5`, before upgrading Lumen 1.x or 2.x   |
+| Doctor ids `deprecated-surface-glass`, `deprecated-datatable-event` and `removed-root-export`                                      | None. These Lumen 1.x and 2.x checks are gone; remove them from doctor configuration and CI allowlists |
+| MCP `lumen_get_migration` with `targetVersion: "4.0.0"`                                                                            | Request `"5.0.0"` or `"6.0.0"`. The default is `"6.0.0"`                                               |
+| The flat `components` list from MCP `lumen_list_components` and the flat list from `lumen_list_native_components`                  | Read `categories[].names`, or pass `detail: "descriptions"` and read `categories[].components`         |
+| `migration.deprecatedExports` in the release manifest                                                                              | None; it was always empty. Read `migration.removedExports`                                             |
 
 The Lumen 6 CLI doesn't read `.lumen/migrations-v4.json`. Keep the file while you still run the
 Lumen 5 CLI's v4 migration for that project.
@@ -579,9 +582,9 @@ Lumen 5 CLI's v4 migration for that project.
   stays while an installed Lumen package is older than 6. Pass `--target all` or set
   `LUMEN_MCP_TARGET=all` to keep every tool, or name targets such as `--target react,swiftui`.
   Hosted servers read the same choice from `?target=`.
-- Programmatic callers pass `getTokens({ theme }, data)` instead of `getTokens(data)`, read
-  `loadLumenData().migrationV6` instead of `.migration`, and treat `lumen_validate` `ruleId` as a
-  closed set of values.
+- Programmatic callers pass `getTokens({ theme }, data)` instead of `getTokens(data)`. The
+  `loadLumenData().migration` field, the retired 4.0.0 contract, is gone; read `.migrationV5` or the
+  new `.migrationV6`.
 
 ## 4. Review the new default appearance
 
@@ -604,8 +607,9 @@ Field is removed, and Studio is now a denser product theme; see
 Review these areas before accepting new visual baselines:
 
 1. Product colors placed beside Lumen surfaces, such as logos, illustrations and charts.
-2. Custom `--brand` or `--ui-font` overrides that assumed the Lumen 5 values. Every component root,
-   including Container, Stack, Grid and Form, now sets `font-family: var(--ui-font)`; if your app
+2. Custom `--brand` or `--ui-font` overrides that assumed the Lumen 5 values. Every component root
+   except ChartMotion and SplitText, including Container, Stack, Grid and Form, now sets
+   `font-family: var(--ui-font)`; if your app
    sets its font only on `body`, set `--ui-font` too, or text inside these wrappers switches to the
    theme's `--ui-font` (Inter by default).
 3. Success and danger buttons inside nested custom themes; check the actual foreground/background
@@ -676,24 +680,30 @@ Table and DataTable behave differently in ways your pages and tests may notice:
   from the table's content. Inside a shrink-to-fit parent, such as an `inline-block`, a float or a
   `max-content` grid column, the table can collapse; give the parent or the wrapper a definite width.
 - In React, a sortable header now cycles ascending, descending, then back to the original order, as
-  Astro and Elements already did; the third activation calls `onSortChange(null)`. With
+  Astro and Elements already did; the third activation calls `onSortChange(null)` and
+  `onSortingChange([])`. With
   `multiSort`, the primary column keeps toggling between ascending and descending.
 - Tables that a React `DataTableView` renders default to `stickyHeader`, so a DataTable there scrolls
   inside a 36rem frame (`--ui-table-max-height`) with its header pinned; pass `stickyHeader={false}`
   to opt out. That DataTable renders no empty row, because the view's status reports empty results;
   pass `empty` to show one anyway.
 - A sticky-header wrapper is a focusable region named "Table". Name it with `aria-label` or
-  `aria-labelledby`, and update tests that count regions or tab stops. The Astro `ToastViewport`
-  is also a region, named "Notifications".
+  `aria-labelledby`, and update tests that count regions or tab stops.
 - Every DataTable renders a visually hidden `role="status"` element before its table, empty until
   `loading` fills it, and a `DataTableView` adds statuses of its own. Scope `getByRole('status')`
   and similar queries to the element you mean. With `scroll-cue`, `<lumen-table>` keeps
   `data-slot="table"` on its generated viewport only, so update selectors that match the host.
-- With columns and no rows, every DataTable adapter renders one "No records" row, or placeholder
-  rows while `loading`. Change it with `empty` (React and Dioxus), the `empty` slot or `emptyLabel`
-  (Astro) or `empty-label` (Elements); `empty={null}` in React renders no row.
+- With columns and no rows, every DataTable outside a `DataTableView` renders one "No records" row,
+  or placeholder rows while `loading`. Change it with `empty` (React and Dioxus), the `empty` slot
+  or `emptyLabel` (Astro) or `empty-label` (Elements); `empty={null}` in React renders no row.
 - An avatar inside a table defaults to 2rem, including an explicit `size="md"`. Use `size="lg"` or
   set `--ui-avatar-size` on the avatar to keep it larger.
+
+### Toast viewport
+
+The Astro `ToastViewport` is a region named "Notifications", and the viewport itself is no longer a
+live region (`aria-live="off"`); each toast announces itself. Update tests that count regions or
+find the viewport by its `aria-live` value.
 
 ### Native components
 

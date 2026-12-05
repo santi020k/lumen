@@ -323,6 +323,10 @@ recipes are covered by the [v6 web interaction additions](releases/v6.0.0.md#web
 - Strip ANSI escapes and newlines from user-controlled values that the CLI prints in its
   instructions.
 - Bound the output size of the MCP project and integration-diagnostics scanners.
+- Narrow the `lumen audit-consumer` text signals: skip copies of Lumen's own CSS and bundles (such as
+  in `public/`), scan `.scss`, `.less`, `.mdx`, `.vue`, `.svelte`, `.cjs`, `.mts` and `.cts`, rename
+  the markup-and-script `scriptsOnly` option, and give the v6 help line its own entry instead of
+  the `--dependencies` text.
 - Let `<lumen-table scroll-cue>` keep framework-rendered children in place instead of moving them
   into the generated viewport. `<lumen-data-table>` also prepends its status `<span>` to authored
   children, which a hydrating framework may remove.
@@ -333,8 +337,8 @@ recipes are covered by the [v6 web interaction additions](releases/v6.0.0.md#web
   re-rendering, as the React cue does with its `MutationObserver`.
 - Check in macOS Safari, where clicking a button doesn't focus it, that Escape closes the SiteHeader
   "Browse pages" panel and that cancelling a native share keeps focus on the share button. The
-  WebKit product-workflow tests assume Chromium's click focus and fail locally on macOS; CI runs
-  that suite on Chromium only.
+  WebKit product-workflow tests assume Chromium's click focus and fail locally on macOS. `ci.yml`
+  runs that suite on Chromium only; the release canary also runs it on Linux WebKit.
 
 ### Web delivery
 
