@@ -47,17 +47,21 @@ enum LumenSwitchMetrics {
 /// Switch colors from the web `.ui-switch`. A checked switch fills its track with brand-solid and
 /// carries an on-brand knob, so the knob stays visible in dark mode where brand-solid is near white.
 /// An unchecked switch rests on surface-strong: the default theme draws its edge in muted ink with a
-/// flat knob, while named themes keep the line edge and the raised knob.
+/// flat knob, while named themes keep the line edge and the raised knob. A theme's brand gradient
+/// fills the checked track edge to edge.
 struct LumenSwitchPalette: Equatable {
     let track: Color
     let border: Color
     let knob: Color
     let knobShadow: LumenResolvedShadow?
+    var gradient: LumenResolvedBrandGradient? = nil
 
     static func resolve(theme: LumenTheme, isOn: Bool) -> Self {
         let colors = theme.colors
         if isOn {
-            return Self(track: colors.brandSolid, border: colors.brandSolid, knob: colors.onBrand, knobShadow: nil)
+            let gradient = theme.brandGradient
+            return Self(track: colors.brandSolid, border: gradient == nil ? colors.brandSolid : .clear,
+                        knob: colors.onBrand, knobShadow: nil, gradient: gradient)
         }
         let defaultTreatment = theme.usesDefaultActionTreatment
         return Self(track: colors.surfaceStrong,
@@ -115,7 +119,7 @@ struct LumenSwitchTrack: View {
     var body: some View {
         let palette = LumenSwitchPalette.resolve(theme: theme, isOn: isOn)
         ZStack(alignment: isOn ? .trailing : .leading) {
-            Capsule().fill(palette.track)
+            LumenBrandFill(shape: Capsule(), solid: palette.track, gradient: palette.gradient)
             Capsule().strokeBorder(palette.border, lineWidth: theme.controlBorderWidth)
             Circle()
                 .fill(palette.knob)

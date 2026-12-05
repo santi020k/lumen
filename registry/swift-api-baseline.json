@@ -927,13 +927,31 @@
           "precise": "s:7LumenUI0A10NamedThemeV16overridingColorsyAcA0A12ColorPaletteVAF_AA0aG6SchemeOtXEF"
         },
         {
-          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable, flatCards: Bool = false)",
+          "declaration": "func overridingBrandGradient(_ brandGradient: LumenBrandGradient?) -> LumenNamedTheme",
+          "kind": "swift.method",
+          "path": [
+            "LumenNamedTheme",
+            "overridingBrandGradient(_:)"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV23overridingBrandGradientyAcA0afG0VSgF"
+        },
+        {
+          "declaration": "static let aura: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "aura"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV4auraACvpZ"
+        },
+        {
+          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable, flatCards: Bool = false, brandGradient: LumenBrandGradient? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenNamedTheme",
-            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:flatCards:)"
+            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:flatCards:brandGradient:)"
           ],
-          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7density9flatCardsAcA0A12ColorPaletteV_AvA0aD5RadiiVSgS2b05SwiftB05ColorVSgA1_A1_A1_A1_A1_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOSbtcfc"
+          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7density9flatCards13brandGradientAcA0A12ColorPaletteV_AwA0aD5RadiiVSgS2b05SwiftB05ColorVSgA2_A2_A2_A2_A2_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOSbAA0aM8GradientVSgtcfc"
         },
         {
           "declaration": "static let paper: LumenNamedTheme",
@@ -5629,6 +5647,68 @@
           "precise": "s:7LumenUI0A13BoxPlotLabelsV8outliersSSvp"
         },
         {
+          "declaration": "struct LumenBrandGradient",
+          "kind": "swift.struct",
+          "path": [
+            "LumenBrandGradient"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV"
+        },
+        {
+          "declaration": "func linearGradient(for scheme: LumenColorScheme, size: CGSize = CGSize(width: 1, height: 1)) -> LinearGradient",
+          "kind": "swift.method",
+          "path": [
+            "LumenBrandGradient",
+            "linearGradient(for:size:)"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV06linearD03for4size05SwiftB006LinearD0VAA0A11ColorSchemeO_So6CGSizeVtF"
+        },
+        {
+          "declaration": "let dark: [Color]",
+          "kind": "swift.property",
+          "path": [
+            "LumenBrandGradient",
+            "dark"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV4darkSay05SwiftB05ColorVGvp"
+        },
+        {
+          "declaration": "init(angle: Double, light: [Color], dark: [Color])",
+          "kind": "swift.init",
+          "path": [
+            "LumenBrandGradient",
+            "init(angle:light:dark:)"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5angle5light4darkACSd_Say05SwiftB05ColorVGAJtcfc"
+        },
+        {
+          "declaration": "let angle: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenBrandGradient",
+            "angle"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5angleSdvp"
+        },
+        {
+          "declaration": "let light: [Color]",
+          "kind": "swift.property",
+          "path": [
+            "LumenBrandGradient",
+            "light"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5lightSay05SwiftB05ColorVGvp"
+        },
+        {
+          "declaration": "func stops(for scheme: LumenColorScheme) -> [Color]",
+          "kind": "swift.method",
+          "path": [
+            "LumenBrandGradient",
+            "stops(for:)"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5stops3forSay05SwiftB05ColorVGAA0aH6SchemeO_tF"
+        },
+        {
           "declaration": "struct LumenButtonMetrics",
           "kind": "swift.struct",
           "path": [
@@ -7902,6 +7982,15 @@
             "LumenThemeElevation"
           ],
           "precise": "s:7LumenUI0A14ThemeElevationO"
+        },
+        {
+          "declaration": "case glow",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeElevation",
+            "glow"
+          ],
+          "precise": "s:7LumenUI0A14ThemeElevationO4glowyA2CmF"
         },
         {
           "declaration": "case ring",
@@ -40645,13 +40734,31 @@
           "precise": "s:7LumenUI0A10NamedThemeV16overridingColorsyAcA0A12ColorPaletteVAF_AA0aG6SchemeOtXEF"
         },
         {
-          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable, flatCards: Bool = false)",
+          "declaration": "func overridingBrandGradient(_ brandGradient: LumenBrandGradient?) -> LumenNamedTheme",
+          "kind": "swift.method",
+          "path": [
+            "LumenNamedTheme",
+            "overridingBrandGradient(_:)"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV23overridingBrandGradientyAcA0afG0VSgF"
+        },
+        {
+          "declaration": "static let aura: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "aura"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV4auraACvpZ"
+        },
+        {
+          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable, flatCards: Bool = false, brandGradient: LumenBrandGradient? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenNamedTheme",
-            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:flatCards:)"
+            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:flatCards:brandGradient:)"
           ],
-          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7density9flatCardsAcA0A12ColorPaletteV_AvA0aD5RadiiVSgS2b05SwiftB05ColorVSgA1_A1_A1_A1_A1_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOSbtcfc"
+          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7density9flatCards13brandGradientAcA0A12ColorPaletteV_AwA0aD5RadiiVSgS2b05SwiftB05ColorVSgA2_A2_A2_A2_A2_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOSbAA0aM8GradientVSgtcfc"
         },
         {
           "declaration": "static let paper: LumenNamedTheme",
@@ -45259,6 +45366,68 @@
           "precise": "s:7LumenUI0A13BoxPlotLabelsV8outliersSSvp"
         },
         {
+          "declaration": "struct LumenBrandGradient",
+          "kind": "swift.struct",
+          "path": [
+            "LumenBrandGradient"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV"
+        },
+        {
+          "declaration": "func linearGradient(for scheme: LumenColorScheme, size: CGSize = CGSize(width: 1, height: 1)) -> LinearGradient",
+          "kind": "swift.method",
+          "path": [
+            "LumenBrandGradient",
+            "linearGradient(for:size:)"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV06linearD03for4size05SwiftB006LinearD0VAA0A11ColorSchemeO_So6CGSizeVtF"
+        },
+        {
+          "declaration": "let dark: [Color]",
+          "kind": "swift.property",
+          "path": [
+            "LumenBrandGradient",
+            "dark"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV4darkSay05SwiftB05ColorVGvp"
+        },
+        {
+          "declaration": "init(angle: Double, light: [Color], dark: [Color])",
+          "kind": "swift.init",
+          "path": [
+            "LumenBrandGradient",
+            "init(angle:light:dark:)"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5angle5light4darkACSd_Say05SwiftB05ColorVGAJtcfc"
+        },
+        {
+          "declaration": "let angle: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenBrandGradient",
+            "angle"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5angleSdvp"
+        },
+        {
+          "declaration": "let light: [Color]",
+          "kind": "swift.property",
+          "path": [
+            "LumenBrandGradient",
+            "light"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5lightSay05SwiftB05ColorVGvp"
+        },
+        {
+          "declaration": "func stops(for scheme: LumenColorScheme) -> [Color]",
+          "kind": "swift.method",
+          "path": [
+            "LumenBrandGradient",
+            "stops(for:)"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5stops3forSay05SwiftB05ColorVGAA0aH6SchemeO_tF"
+        },
+        {
           "declaration": "struct LumenButtonMetrics",
           "kind": "swift.struct",
           "path": [
@@ -47664,6 +47833,15 @@
             "LumenThemeElevation"
           ],
           "precise": "s:7LumenUI0A14ThemeElevationO"
+        },
+        {
+          "declaration": "case glow",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeElevation",
+            "glow"
+          ],
+          "precise": "s:7LumenUI0A14ThemeElevationO4glowyA2CmF"
         },
         {
           "declaration": "case ring",
@@ -80116,13 +80294,31 @@
           "precise": "s:7LumenUI0A10NamedThemeV16overridingColorsyAcA0A12ColorPaletteVAF_AA0aG6SchemeOtXEF"
         },
         {
-          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable, flatCards: Bool = false)",
+          "declaration": "func overridingBrandGradient(_ brandGradient: LumenBrandGradient?) -> LumenNamedTheme",
+          "kind": "swift.method",
+          "path": [
+            "LumenNamedTheme",
+            "overridingBrandGradient(_:)"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV23overridingBrandGradientyAcA0afG0VSgF"
+        },
+        {
+          "declaration": "static let aura: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "aura"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV4auraACvpZ"
+        },
+        {
+          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable, flatCards: Bool = false, brandGradient: LumenBrandGradient? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenNamedTheme",
-            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:flatCards:)"
+            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:flatCards:brandGradient:)"
           ],
-          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7density9flatCardsAcA0A12ColorPaletteV_AvA0aD5RadiiVSgS2b05SwiftB05ColorVSgA1_A1_A1_A1_A1_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOSbtcfc"
+          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7density9flatCards13brandGradientAcA0A12ColorPaletteV_AwA0aD5RadiiVSgS2b05SwiftB05ColorVSgA2_A2_A2_A2_A2_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOSbAA0aM8GradientVSgtcfc"
         },
         {
           "declaration": "static let paper: LumenNamedTheme",
@@ -83429,6 +83625,68 @@
           "precise": "s:7LumenUI0A13BoxPlotLabelsV8outliersSSvp"
         },
         {
+          "declaration": "struct LumenBrandGradient",
+          "kind": "swift.struct",
+          "path": [
+            "LumenBrandGradient"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV"
+        },
+        {
+          "declaration": "func linearGradient(for scheme: LumenColorScheme, size: CGSize = CGSize(width: 1, height: 1)) -> LinearGradient",
+          "kind": "swift.method",
+          "path": [
+            "LumenBrandGradient",
+            "linearGradient(for:size:)"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV06linearD03for4size05SwiftB006LinearD0VAA0A11ColorSchemeO_So6CGSizeVtF"
+        },
+        {
+          "declaration": "let dark: [Color]",
+          "kind": "swift.property",
+          "path": [
+            "LumenBrandGradient",
+            "dark"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV4darkSay05SwiftB05ColorVGvp"
+        },
+        {
+          "declaration": "init(angle: Double, light: [Color], dark: [Color])",
+          "kind": "swift.init",
+          "path": [
+            "LumenBrandGradient",
+            "init(angle:light:dark:)"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5angle5light4darkACSd_Say05SwiftB05ColorVGAJtcfc"
+        },
+        {
+          "declaration": "let angle: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenBrandGradient",
+            "angle"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5angleSdvp"
+        },
+        {
+          "declaration": "let light: [Color]",
+          "kind": "swift.property",
+          "path": [
+            "LumenBrandGradient",
+            "light"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5lightSay05SwiftB05ColorVGvp"
+        },
+        {
+          "declaration": "func stops(for scheme: LumenColorScheme) -> [Color]",
+          "kind": "swift.method",
+          "path": [
+            "LumenBrandGradient",
+            "stops(for:)"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5stops3forSay05SwiftB05ColorVGAA0aH6SchemeO_tF"
+        },
+        {
           "declaration": "struct LumenButtonMetrics",
           "kind": "swift.struct",
           "path": [
@@ -85160,6 +85418,15 @@
             "LumenThemeElevation"
           ],
           "precise": "s:7LumenUI0A14ThemeElevationO"
+        },
+        {
+          "declaration": "case glow",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeElevation",
+            "glow"
+          ],
+          "precise": "s:7LumenUI0A14ThemeElevationO4glowyA2CmF"
         },
         {
           "declaration": "case ring",
@@ -115443,13 +115710,31 @@
           "precise": "s:7LumenUI0A10NamedThemeV16overridingColorsyAcA0A12ColorPaletteVAF_AA0aG6SchemeOtXEF"
         },
         {
-          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable, flatCards: Bool = false)",
+          "declaration": "func overridingBrandGradient(_ brandGradient: LumenBrandGradient?) -> LumenNamedTheme",
+          "kind": "swift.method",
+          "path": [
+            "LumenNamedTheme",
+            "overridingBrandGradient(_:)"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV23overridingBrandGradientyAcA0afG0VSgF"
+        },
+        {
+          "declaration": "static let aura: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "aura"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV4auraACvpZ"
+        },
+        {
+          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable, flatCards: Bool = false, brandGradient: LumenBrandGradient? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenNamedTheme",
-            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:flatCards:)"
+            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:flatCards:brandGradient:)"
           ],
-          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7density9flatCardsAcA0A12ColorPaletteV_AvA0aD5RadiiVSgS2b05SwiftB05ColorVSgA1_A1_A1_A1_A1_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOSbtcfc"
+          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7density9flatCards13brandGradientAcA0A12ColorPaletteV_AwA0aD5RadiiVSgS2b05SwiftB05ColorVSgA2_A2_A2_A2_A2_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOSbAA0aM8GradientVSgtcfc"
         },
         {
           "declaration": "static let paper: LumenNamedTheme",
@@ -120057,6 +120342,68 @@
           "precise": "s:7LumenUI0A13BoxPlotLabelsV8outliersSSvp"
         },
         {
+          "declaration": "struct LumenBrandGradient",
+          "kind": "swift.struct",
+          "path": [
+            "LumenBrandGradient"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV"
+        },
+        {
+          "declaration": "func linearGradient(for scheme: LumenColorScheme, size: CGSize = CGSize(width: 1, height: 1)) -> LinearGradient",
+          "kind": "swift.method",
+          "path": [
+            "LumenBrandGradient",
+            "linearGradient(for:size:)"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV06linearD03for4size05SwiftB006LinearD0VAA0A11ColorSchemeO_So6CGSizeVtF"
+        },
+        {
+          "declaration": "let dark: [Color]",
+          "kind": "swift.property",
+          "path": [
+            "LumenBrandGradient",
+            "dark"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV4darkSay05SwiftB05ColorVGvp"
+        },
+        {
+          "declaration": "init(angle: Double, light: [Color], dark: [Color])",
+          "kind": "swift.init",
+          "path": [
+            "LumenBrandGradient",
+            "init(angle:light:dark:)"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5angle5light4darkACSd_Say05SwiftB05ColorVGAJtcfc"
+        },
+        {
+          "declaration": "let angle: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenBrandGradient",
+            "angle"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5angleSdvp"
+        },
+        {
+          "declaration": "let light: [Color]",
+          "kind": "swift.property",
+          "path": [
+            "LumenBrandGradient",
+            "light"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5lightSay05SwiftB05ColorVGvp"
+        },
+        {
+          "declaration": "func stops(for scheme: LumenColorScheme) -> [Color]",
+          "kind": "swift.method",
+          "path": [
+            "LumenBrandGradient",
+            "stops(for:)"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5stops3forSay05SwiftB05ColorVGAA0aH6SchemeO_tF"
+        },
+        {
           "declaration": "struct LumenButtonMetrics",
           "kind": "swift.struct",
           "path": [
@@ -122462,6 +122809,15 @@
             "LumenThemeElevation"
           ],
           "precise": "s:7LumenUI0A14ThemeElevationO"
+        },
+        {
+          "declaration": "case glow",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeElevation",
+            "glow"
+          ],
+          "precise": "s:7LumenUI0A14ThemeElevationO4glowyA2CmF"
         },
         {
           "declaration": "case ring",
@@ -154914,13 +155270,31 @@
           "precise": "s:7LumenUI0A10NamedThemeV16overridingColorsyAcA0A12ColorPaletteVAF_AA0aG6SchemeOtXEF"
         },
         {
-          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable, flatCards: Bool = false)",
+          "declaration": "func overridingBrandGradient(_ brandGradient: LumenBrandGradient?) -> LumenNamedTheme",
+          "kind": "swift.method",
+          "path": [
+            "LumenNamedTheme",
+            "overridingBrandGradient(_:)"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV23overridingBrandGradientyAcA0afG0VSgF"
+        },
+        {
+          "declaration": "static let aura: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "aura"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV4auraACvpZ"
+        },
+        {
+          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable, flatCards: Bool = false, brandGradient: LumenBrandGradient? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenNamedTheme",
-            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:flatCards:)"
+            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:flatCards:brandGradient:)"
           ],
-          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7density9flatCardsAcA0A12ColorPaletteV_AvA0aD5RadiiVSgS2b05SwiftB05ColorVSgA1_A1_A1_A1_A1_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOSbtcfc"
+          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7density9flatCards13brandGradientAcA0A12ColorPaletteV_AwA0aD5RadiiVSgS2b05SwiftB05ColorVSgA2_A2_A2_A2_A2_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOSbAA0aM8GradientVSgtcfc"
         },
         {
           "declaration": "static let paper: LumenNamedTheme",
@@ -158417,6 +158791,68 @@
           "precise": "s:7LumenUI0A13BoxPlotLabelsV8outliersSSvp"
         },
         {
+          "declaration": "struct LumenBrandGradient",
+          "kind": "swift.struct",
+          "path": [
+            "LumenBrandGradient"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV"
+        },
+        {
+          "declaration": "func linearGradient(for scheme: LumenColorScheme, size: CGSize = CGSize(width: 1, height: 1)) -> LinearGradient",
+          "kind": "swift.method",
+          "path": [
+            "LumenBrandGradient",
+            "linearGradient(for:size:)"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV06linearD03for4size05SwiftB006LinearD0VAA0A11ColorSchemeO_So6CGSizeVtF"
+        },
+        {
+          "declaration": "let dark: [Color]",
+          "kind": "swift.property",
+          "path": [
+            "LumenBrandGradient",
+            "dark"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV4darkSay05SwiftB05ColorVGvp"
+        },
+        {
+          "declaration": "init(angle: Double, light: [Color], dark: [Color])",
+          "kind": "swift.init",
+          "path": [
+            "LumenBrandGradient",
+            "init(angle:light:dark:)"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5angle5light4darkACSd_Say05SwiftB05ColorVGAJtcfc"
+        },
+        {
+          "declaration": "let angle: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenBrandGradient",
+            "angle"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5angleSdvp"
+        },
+        {
+          "declaration": "let light: [Color]",
+          "kind": "swift.property",
+          "path": [
+            "LumenBrandGradient",
+            "light"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5lightSay05SwiftB05ColorVGvp"
+        },
+        {
+          "declaration": "func stops(for scheme: LumenColorScheme) -> [Color]",
+          "kind": "swift.method",
+          "path": [
+            "LumenBrandGradient",
+            "stops(for:)"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5stops3forSay05SwiftB05ColorVGAA0aH6SchemeO_tF"
+        },
+        {
           "declaration": "struct LumenButtonMetrics",
           "kind": "swift.struct",
           "path": [
@@ -160148,6 +160584,15 @@
             "LumenThemeElevation"
           ],
           "precise": "s:7LumenUI0A14ThemeElevationO"
+        },
+        {
+          "declaration": "case glow",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeElevation",
+            "glow"
+          ],
+          "precise": "s:7LumenUI0A14ThemeElevationO4glowyA2CmF"
         },
         {
           "declaration": "case ring",

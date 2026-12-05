@@ -1,4 +1,4 @@
-// cspell:words subheadline
+// cspell:words subheadline Insettable
 import CoreText
 import Foundation
 import os
@@ -61,6 +61,9 @@ public enum LumenThemeElevation: Equatable, Sendable {
     case ring
     /// A solid shadow without blur, offset in the line color.
     case offset
+    /// Brand-tinted light: a brand hairline around raised layers, a lit top edge in dark schemes, and
+    /// brand ambient light or bloom on menus, popovers and hovered actions.
+    case glow
 }
 
 /// The visual density of a named theme's controls. Hit targets are unchanged.
@@ -218,6 +221,20 @@ extension LumenShadowScale {
     }
 }
 
+/// The glow elevation at one depth step, from the web's `--ui-shadow-*` in glow themes. SwiftUI
+/// shadows have no spread or inset, so the brand hairline (`0 0 0 1px`) is a stroke just outside the
+/// edge and the dark lit top edge (`inset 0 1px 0`) is a fading stroke just inside the border.
+struct LumenGlowLayers: Equatable, Sendable {
+    /// The solid brand the hairline draws at `hairlineOpacity`.
+    let hairline: Color
+    let hairlineOpacity: Double
+    /// White opacity of the lit top edge, in dark schemes only.
+    let topEdgeOpacity: Double?
+    /// Drop shadows, each cast by its own copy of the surface so no layer shades another. Views that
+    /// cast a single shadow use the last one.
+    let shadows: [LumenResolvedShadow]
+}
+
 /// A SwiftUI shadow resolved from a token. SwiftUI draws a radius of half the CSS blur and has no spread.
 struct LumenResolvedShadow: Equatable, Sendable {
     let color: Color
@@ -251,12 +268,45 @@ extension LumenTheme {
     }
 
     /// Blurred depth for controls, alerts and floating surfaces. Ring and offset themes keep their
-    /// outline treatments instead, so they draw no blur here.
+    /// outline treatments instead, so they draw no blur here. Glow themes cast the last layer of the
+    /// step's glow, or the shared token at the small dark step, which has no drop shadow of its own.
     func depthShadow(_ level: LumenDepthLevel) -> LumenResolvedShadow? {
         switch elevation {
         case nil, .soft: tokenShadow(level)
         case .ring, .offset: nil
+        case .glow: glowLayers(level)?.shadows.last ?? tokenShadow(level)
         }
+    }
+
+    /// The glow elevation at one depth step, or nil when the theme doesn't glow. Light schemes pair the
+    /// brand hairline with a neutral contact shadow and brand ambient light; dark schemes add the lit
+    /// top edge, a centered brand bloom and a deep neutral shadow. SwiftUI radii are half the CSS blur,
+    /// and spreads have no SwiftUI equivalent.
+    func glowLayers(_ level: LumenDepthLevel) -> LumenGlowLayers? {
+        guard elevation == .glow else { return nil }
+        let brand = colors.brandSolid
+        if scheme == .dark {
+            // `0 12px 32px -12px` black, `0 0 24px -6px` and `0 0 48px -12px` brand.
+            let depth = LumenResolvedShadow(color: .black, opacity: 0.6, radius: 16, x: 0, y: 12)
+            let bloom = LumenResolvedShadow(color: brand, opacity: 0.35, radius: 12, x: 0, y: 0)
+            let wideBloom = LumenResolvedShadow(color: brand, opacity: 0.4, radius: 24, x: 0, y: 0)
+            let shadows: [LumenResolvedShadow] = switch level {
+            case .sm: []
+            case .md: [depth, bloom]
+            case .lg: [depth, bloom, wideBloom]
+            }
+            return LumenGlowLayers(hairline: brand, hairlineOpacity: 0.22, topEdgeOpacity: 0.08, shadows: shadows)
+        }
+        // `0 1px 2px` ink, `0 8px 24px -8px` and `0 24px 56px -16px` brand.
+        let contact = LumenResolvedShadow(color: colors.ink, opacity: 0.06, radius: 1, x: 0, y: 1)
+        let ambient = LumenResolvedShadow(color: brand, opacity: 0.22, radius: 12, x: 0, y: 8)
+        let wideAmbient = LumenResolvedShadow(color: brand, opacity: 0.28, radius: 28, x: 0, y: 24)
+        let shadows: [LumenResolvedShadow] = switch level {
+        case .sm: [contact]
+        case .md: [contact, ambient]
+        case .lg: [contact, ambient, wideAmbient]
+        }
+        return LumenGlowLayers(hairline: brand, hairlineOpacity: 0.1, topEdgeOpacity: nil, shadows: shadows)
     }
 
     /// Card depth. Soft themes tint light cards with the solid brand; a dark solid brand is near-white
@@ -307,6 +357,9 @@ struct LumenElevationEffect: ViewModifier {
                     shape.fill(theme.colors.line).offset(x: 2, y: 2)
                 }
             }
+        case .glow:
+            content.modifier(LumenGlowEffect(shape: shape, layers: theme.glowLayers(level), shadowFill: shadowFill,
+                                             borderWidth: theme.appearance.borderWidth, edgeHeight: cornerRadius))
         case nil, .soft:
             content.background {
                 if let shadowFill, let shadow = theme.cardShadow(level) {
@@ -314,6 +367,71 @@ struct LumenElevationEffect: ViewModifier {
                 }
             }
         }
+    }
+}
+
+/// Draws glow layers around a surface shape. Drop shadows come from opaque copies of the shape behind
+/// the content, so text inside never picks up a shadow; a nil `shadowFill` keeps only the strokes, as
+/// glass surfaces carry their own depth. The hairline sits just outside the edge, and the lit top edge
+/// sits inside the border and fades out within `edgeHeight`. Nil layers draw nothing, and the view
+/// keeps its identity either way.
+struct LumenGlowEffect<S: InsettableShape>: ViewModifier {
+    let shape: S
+    let layers: LumenGlowLayers?
+    let shadowFill: Color?
+    var borderWidth: CGFloat = 1
+    var edgeHeight: CGFloat = 12
+
+    func body(content: Content) -> some View {
+        content
+            .background {
+                if let layers, let shadowFill {
+                    ZStack {
+                        ForEach(Array(layers.shadows.enumerated()), id: \.offset) { _, shadow in
+                            shape.fill(shadowFill).lumenShadow(shadow)
+                        }
+                    }
+                }
+            }
+            .overlay {
+                if let layers {
+                    ZStack {
+                        if let edge = layers.topEdgeOpacity {
+                            shape.inset(by: borderWidth)
+                                .strokeBorder(Color.white.opacity(edge), lineWidth: 1)
+                                .mask(alignment: .top) {
+                                    LinearGradient(colors: [.white, .clear], startPoint: .top, endPoint: .bottom)
+                                        .frame(height: min(max(edgeHeight, 2), 24))
+                                }
+                        }
+                        shape.inset(by: -1)
+                            .strokeBorder(layers.hairline.opacity(layers.hairlineOpacity), lineWidth: 1)
+                    }
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                }
+            }
+    }
+}
+
+/// Casts a depth step behind an opaque surface: glow layers in glow themes, otherwise the theme's
+/// single depth shadow. A nil level keeps the surface flat.
+struct LumenSurfaceDepth<S: InsettableShape>: ViewModifier {
+    @Environment(\.lumenTheme) private var theme
+    let shape: S
+    let level: LumenDepthLevel?
+    let fill: Color
+    var borderWidth: CGFloat = 1
+    var edgeHeight: CGFloat = 12
+
+    func body(content: Content) -> some View {
+        let glow = level.flatMap { theme.glowLayers($0) }
+        content
+            .background {
+                shape.fill(fill).lumenShadow(glow == nil ? level.flatMap { theme.depthShadow($0) } : nil)
+            }
+            .modifier(LumenGlowEffect(shape: shape, layers: glow, shadowFill: fill,
+                                      borderWidth: borderWidth, edgeHeight: edgeHeight))
     }
 }
 
