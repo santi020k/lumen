@@ -1290,3 +1290,36 @@ test('generated theme wrappers expose exactly the declared public theme imports'
     assert.deepEqual(generated, declared, `${adapter} must not retain dangling retired theme wrappers`)
   }
 })
+
+test('stacked table records keep whole words and give row actions the first line', async () => {
+  const rules = styleRules(await read('packages/core/styles/parts/table.css'))
+  const body = selector => {
+    const rule = rules.find(candidate => candidate.selectors.includes(selector))
+    assert.ok(rule, `missing ${selector}`)
+
+    return rule.body
+  }
+
+  // A wrapping row lets a value too long to share a line, such as an email address, take its own line.
+  assert.match(body('.ui-table-wrap--records tbody tr'), /display: flex;[\s\S]*flex-wrap: wrap;/u)
+
+  // overflow-wrap: anywhere shrinks a cell's minimum width to one character and split "100%" across lines.
+  for (const cell of ['.ui-table-wrap--records tbody td', '.ui-table-wrap--records tbody th']) {
+    assert.match(body(cell), /overflow-wrap: break-word;/u)
+    assert.doesNotMatch(body(cell), /overflow-wrap: anywhere/u)
+  }
+
+  assert.match(body('.ui-table-wrap--records .ui-table__cell--wide'), /flex-basis: 100%;/u)
+  assert.match(
+    body('.ui-table-wrap--records tbody .ui-table__cell--actions'),
+    /order: -1;[\s\S]*margin-inline-start: auto;/u
+  )
+  assert.match(body('.ui-table-wrap--records .ui-table__cell--actions .ui-table__label'), /display: none;/u)
+  assert.match(
+    body(
+      '.ui-table-wrap--records tbody tr:has(> .ui-table__cell--actions) > :first-child:not(.ui-table__cell--actions)'
+    ),
+    /flex: 1 1 calc\(100% - 3\.75rem\);[\s\S]*order: -2;/u
+  )
+  assert.match(body(':is(.ui-table-wrap, .ui-data-table) .ui-table__cell--actions'), /text-align: end;/u)
+})

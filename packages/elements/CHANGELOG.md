@@ -31,6 +31,10 @@
 
 ### Minor Changes
 
+- Add `ui-table__cell--actions` for a table row's action buttons or menu trigger. The column hugs its
+  content at the row end; in `layout="records"` the cell moves to the end of the record's first line
+  and hides its label.
+
 - `lumen-site-header` adds `collapse="sheet"` and `close-label`.
 
 - Add `lumen-search-dialog`, with a typed `search` property, `*-label` attributes and
@@ -646,6 +650,10 @@
   now share semantic meaning without sharing visual weight.
 
 ### Patch Changes
+
+- Stacked `layout="records"` rows now wrap their cells in a flex row instead of a fixed grid, and cells
+  use `overflow-wrap: break-word`. A value too long to share a line, such as an email address, takes a
+  line of its own instead of breaking mid-word, and figures such as `100%` no longer split across lines.
 
 - Ship `AGENTS.md`, a guide of about 2,500 characters for coding agents. It covers setup,
   registration, tag names, where each element's attributes are documented, and listing components

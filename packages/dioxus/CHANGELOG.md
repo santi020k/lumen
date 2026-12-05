@@ -126,6 +126,10 @@ shares the Lumen major version; no earlier version was published to crates.io.
 
 ### Fixed
 
+- Stacked `layout="records"` table rows wrap their cells instead of using a fixed grid: a long value
+  such as an email address takes its own line instead of breaking mid-word, and `100%` stays whole.
+  `ui-table__cell--actions` places row actions at the end of the record's first line.
+
 - Give every component root in `assets/lumen.css` the theme font. 89 roots, including `Stat`,
   `DataTable`, the charts and the layout primitives, set no font, so without a `body` font they
   rendered in the browser's default font. Parts still inherit and code keeps its mono font.
