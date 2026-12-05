@@ -99,6 +99,9 @@ class NamedThemeTest {
         assertEquals(800, signal.typography?.headingWeight)
         assertEquals(LumenThemeElevation.Offset, signal.elevation)
         assertEquals(1.5.dp, lumenStructuralBorderWidth(signal, 1.dp))
+        assertEquals(1.5.dp, lumenDividerThickness(signal))
+        assertEquals(1.dp, lumenDividerThickness(LumenNamedThemes.Paper))
+        assertEquals(1.dp, lumenDividerThickness(null))
 
         val classic = LumenNamedThemes.Classic
         assertEquals("Montserrat", classic.typography?.family)

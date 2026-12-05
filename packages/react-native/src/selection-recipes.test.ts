@@ -5,6 +5,8 @@ import {
   lumenSegmentDisabledOpacity,
   resolveLumenCheckboxBox,
   resolveLumenSegmentAppearance,
+  resolveLumenSegmentedLayout,
+  resolveLumenSegmentedLayoutStyles,
   resolveLumenSelectionState,
   resolveLumenTabAppearance
 } from './selection-recipes.js'
@@ -73,6 +75,37 @@ describe('selection appearance', () => {
     expect(resolveLumenCheckboxBox(theme, true)).toEqual({
       backgroundColor: colors.brandSolid,
       borderColor: colors.brandSolid
+    })
+  })
+})
+
+describe('segmented control layout', () => {
+  it('hugs its segments unless the host stretches it or gives it a width', () => {
+    expect(resolveLumenSegmentedLayout(undefined)).toBe('hug')
+    expect(resolveLumenSegmentedLayout({ marginTop: 8 })).toBe('hug')
+    expect(resolveLumenSegmentedLayout({ alignSelf: 'center' })).toBe('hug')
+    expect(resolveLumenSegmentedLayout({ alignSelf: 'stretch' })).toBe('fill')
+    expect(resolveLumenSegmentedLayout({ width: '100%' })).toBe('fill')
+    expect(resolveLumenSegmentedLayout({ width: 280 })).toBe('fill')
+  })
+
+  it('reads nested style arrays, where later entries win, and ignores empty entries', () => {
+    expect(resolveLumenSegmentedLayout([{ alignSelf: 'stretch' }, false, null, [{ alignSelf: 'flex-start' }]])).toBe(
+      'hug'
+    )
+    expect(resolveLumenSegmentedLayout([undefined, [[{ alignSelf: 'stretch' }]]])).toBe('fill')
+  })
+
+  it('keeps label widths while hugging and shares a filled track equally', () => {
+    expect(resolveLumenSegmentedLayoutStyles('hug')).toEqual({
+      root: { alignSelf: 'flex-start', maxWidth: '100%' },
+      segment: { flexBasis: 'auto', flexGrow: 0, flexShrink: 1 },
+      track: { alignSelf: 'flex-start', maxWidth: '100%' }
+    })
+    expect(resolveLumenSegmentedLayoutStyles('fill')).toEqual({
+      root: {},
+      segment: { flexBasis: 0, flexGrow: 1, flexShrink: 1 },
+      track: { alignSelf: 'stretch' }
     })
   })
 })

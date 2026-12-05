@@ -1,0 +1,169 @@
+<h1 align="center">Lumen UI · gpui-ce</h1>
+
+<p align="center">Live themes · Lucide icons · Accessible buttons · Theme picker · AI workbench widgets for GPUI Community Edition</p>
+
+**Crate:** `lumen-gpui-ce` · **Builds on:** `gpui-ce` 0.3, `gpui_ce_elements` 0.3, and
+[`lumen-gpui-theme`](../gpui-theme/README.md)
+
+`lumen-gpui-ce` brings [Lumen UI](https://lumen.santi020k.com) to desktop apps built on
+[GPUI Community Edition](https://gpui-ce.github.io) (`gpui-ce`). It gives `gpui-ce` apps the same
+widgets as [`lumen-gpui`](../gpui/README.md), which can't run there: `gpui-kit` and
+`gpui-component` pin Zed's `gpui-pre`. This crate draws them with `gpui-ce`'s own elements, its
+accessibility tree, and `gpui_ce_elements`'s text area instead.
+
+- `init` registers Lumen's bundled fonts, installs the key bindings, and installs a preset.
+- `apply_preset`, `apply_palette`, `set_scheme`, and `toggle_scheme` switch themes live. Widgets
+  read the `LumenTheme` global through `cx.theme()`.
+- `LumenAssets` serves the Lucide catalog, and `LumenIcon` draws an icon from it.
+- `Button`, `Badge`, and `Spinner` are the primitives the widgets share, ready for your own views.
+- `LumenThemePicker` switches the seven presets and light or dark mode.
+- `Reasoning`, `ToolActivity`, `ApprovalCard`, `StreamMessage`, `PromptComposer`, and `Stat`
+  follow the same contracts as Lumen's web, Dioxus, `lumen-gpui`, and native components.
+
+Every control publishes its role, name, and state to the platform's accessibility API, works from
+the keyboard, and shows a focus ring during keyboard navigation.
+
+## Install
+
+Add it next to `gpui-ce`, which the crate and its examples call `gpui`:
+
+```toml
+[dependencies]
+gpui = { package = "gpui-ce", version = "0.3" }
+gpui_platform = { package = "gpui_ce_platform", version = "0.3" }
+lumen-gpui-ce = "6.0"
+```
+
+The `fonts` feature is on by default. Turn it off with `default-features = false` to leave the
+fonts out of the binary; the presets then fall back to the system font. The Lucide icons are always
+included, because the widgets draw them.
+
+## Usage
+
+```rust
+use gpui::{
+    AppContext as _, AsyncApp, Bounds, Context, IntoElement, ParentElement as _, Render, Window,
+    WindowBounds, WindowOptions, px, size,
+};
+use lumen_gpui_ce::prelude::*;
+
+struct Home;
+
+impl Render for Home {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        lumen_gpui_ce::root(cx)
+            .child(LumenThemePicker::new("theme"))
+            .child(Stat::new("Pass rate", "98.4%").trend("+2.1%", StatTrendTone::Success))
+    }
+}
+
+fn main() {
+    gpui_platform::application()
+        .with_assets(LumenAssets)
+        .run(|cx| {
+            lumen_gpui_ce::init_with(LumenGpuiOptions::new(LumenPreset::Studio), cx);
+            // gpui-ce 0.3.0 on macOS deadlocks when `run` opens a window directly, so open it
+            // from a task.
+            cx.spawn(async |cx: &mut AsyncApp| {
+                cx.update(|cx| {
+                    let bounds = Bounds::centered(None, size(px(960.), px(640.)), cx);
+                    cx.open_window(
+                        WindowOptions {
+                            window_bounds: Some(WindowBounds::Windowed(bounds)),
+                            ..WindowOptions::default()
+                        },
+                        |_, cx| cx.new(|_| Home),
+                    )
+                    .expect("the window opens");
+                });
+            })
+            .detach();
+        });
+}
+```
+
+`LumenGpuiOptions::new(preset)` follows the system's light or dark appearance; add
+`.scheme(LumenScheme::Dark)` to choose one.
+
+`lumen_gpui_ce::root(cx)` paints the theme's canvas, ink, font, and text size, and moves focus on
+Tab and Shift+Tab. Use it as the root of each window, or handle the `FocusNext` and
+`FocusPrevious` actions on your own root.
+
+An application with its own assets chains them with `LumenAssets::with_fallback(app_assets)`.
+
+## Themes at runtime
+
+```rust
+use lumen_gpui_ce::prelude::*;
+use lumen_gpui_theme::palette::starters;
+
+fn brand(cx: &mut gpui::App) {
+    let palette = create_palette(LumenPaletteSeeds::from_hex("#2563EB").unwrap_or(starters::studio()));
+    apply_palette("Acme", &palette, LumenPreset::Studio, LumenScheme::Light, cx);
+    toggle_scheme(cx);
+}
+```
+
+`current_theme(cx)` returns the preset, scheme, and custom palette name, for example to save the
+choice. Read colors, radii, typography, and control sizes from `cx.theme()`, which follows custom
+palettes too. `follow_system_appearance(Some(window), cx)` matches the window's appearance; call it
+from `window.observe_window_appearance` to keep following it.
+
+## AI workbench widgets
+
+The widgets show application-owned state; none of them calls a model or performs the requested
+operation. Each emits a typed request that the application must still authorize.
+
+| Widget           | Kind            | State it reports                                          |
+| ---------------- | --------------- | --------------------------------------------------------- |
+| `PromptComposer` | View (`Entity`) | `PromptComposerEvent::Submit`, `Stop`, `Change`           |
+| `StreamMessage`  | Element         | Status line, actions, and sources around streamed content |
+| `Reasoning`      | Element         | `on_toggle`; keep a `ReasoningDisclosure` in your view    |
+| `ToolActivity`   | Element         | `on_toggle` for its body                                  |
+| `ApprovalCard`   | Element         | `on_response` with an `ApprovalCardResponseDetail`        |
+| `Stat`           | Element         | None                                                      |
+
+`PromptComposer` sends on `Enter`, inserts a newline on `Shift+Enter`, and moves focus on `Tab`.
+It never sends a blank prompt or one over its limit (4000 UTF-16 code units by default, like the
+browser's `maxlength`). `StreamMessage` announces its status politely to screen readers.
+
+`ReasoningDisclosure` opens while the stream runs and closes once when it ends, unless the person
+opened or closed it themselves. `resolve_reasoning_open` gives the same answer as
+`resolveLumenReasoningOpen` in `@santi020k/lumen-core`. The state module is shared with
+`lumen-gpui` word for word, and CI checks that the copies match.
+
+Status text defaults to English. Pass localized text with `status_label`, `approve_label`,
+`reject_label`, `send_label`, `stop_label`, `PromptComposer::label`, and
+`LumenThemePicker::scheme_labels`.
+
+## Example
+
+Run the workbench, which uses every widget and streams a simulated reply. Pass a preset slug and
+`light` or `dark` to start in another theme:
+
+```sh
+CARGO_TARGET_DIR=/tmp/lumen-gpui-ce-target cargo run --example workbench --manifest-path packages/gpui-ce/Cargo.toml -- paper light
+```
+
+## Versioning
+
+`lumen-gpui-ce` shares Lumen's major version, like `lumen-gpui-theme` and `lumen-gpui`. Moving to a
+`gpui-ce` release with breaking changes waits for the next Lumen major.
+
+## Development
+
+`gpui-ce` 0.3 needs Rust 1.95 or later; CI builds on the latest stable. From `packages/gpui-ce`
+(keep `CARGO_TARGET_DIR` outside the repository):
+
+```sh
+CARGO_TARGET_DIR=/tmp/lumen-gpui-ce-target cargo test --all-features
+CARGO_TARGET_DIR=/tmp/lumen-gpui-ce-target cargo clippy --all-targets --all-features -- -D warnings
+```
+
+The tests render every widget in `gpui-ce`'s headless test windows, then press keys and perform
+accessibility actions to check the events and accessibility tree they report.
+
+## License
+
+MIT. Fonts and icons come from `lumen-gpui-theme`; see its notices. `gpui-ce` and
+`gpui_ce_elements` are Apache-2.0.

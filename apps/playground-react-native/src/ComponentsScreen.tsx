@@ -109,7 +109,7 @@ import {
   isComponentCategory
 } from './playground-model'
 import type { PlaygroundColorScheme, ThemePreset } from './playground-theme'
-import { AppBar, GroupedList, ScreenHeader, SectionTitle } from './playground-ui'
+import { AppBar, GroupedList, ScreenHeader } from './playground-ui'
 import { focusPlaygroundControl, useWideLayout } from './playground-ui.internal'
 import {
   getInitialComponentQuery,
@@ -275,6 +275,8 @@ const styles = StyleSheet.create({
   }
 })
 
+const demoAppearanceValues = ['System', 'Light', 'Dark'] as const
+
 const Visibility = ({ children, visible }: { children: ReactNode; visible: boolean }): ReactNode =>
   visible ? children : null
 
@@ -290,7 +292,7 @@ const ComponentSection = ({ children, description, title }: ComponentSectionProp
 
   return (
     <View style={styles.section}>
-      <SectionTitle subtitle={description} title={title} />
+      <LumenSectionHeader subtitle={description} title={title} />
       <LumenSurface padding="lg" style={{ gap: theme.spacing.lg }} tone="muted">
         {children}
       </LumenSurface>
@@ -774,7 +776,7 @@ const CatalogGroups = ({
 
         return (
           <View key={category.value} style={styles.section}>
-            <SectionTitle subtitle={category.description} title={category.label} />
+            <LumenSectionHeader subtitle={category.description} title={category.label} />
             <GroupedList
               accessibilityLabel={`${category.label} components`}
               columns={columns}
@@ -868,6 +870,8 @@ export const ComponentsScreen = ({
   const [speedRange, setSpeedRange] = useState<readonly [number, number]>([2_000, 4_000])
   const [minimumSpeed, setMinimumSpeed] = useState(2_400)
   const [density, setDensity] = useState('comfortable')
+  const [selectedListRow, setSelectedListRow] = useState('lumen')
+  const [appearanceIndex, setAppearanceIndex] = useState(0)
   const [detailsExpanded, setDetailsExpanded] = useState(true)
   const [showBanner, setShowBanner] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
@@ -1522,9 +1526,12 @@ export const ComponentsScreen = ({
                 />
                 <LumenSettingsRow
                   title="Appearance"
-                  description="Follows the device setting"
-                  control={<LumenText tone="muted">System</LumenText>}
+                  description="Navigation row: press to cycle the demo value"
+                  control={<LumenText tone="muted">{demoAppearanceValues[appearanceIndex]}</LumenText>}
                   graphic={<LumenIcon decorative name="sun-moon" size="md" />}
+                  onPress={() => {
+                    setAppearanceIndex(index => (index + 1) % demoAppearanceValues.length)
+                  }}
                 />
               </LumenSettingsGroup>
             </Visibility>
@@ -1961,6 +1968,10 @@ export const ComponentsScreen = ({
             <View testID="component-list-row">
               <LumenListRow
                 leading={<LumenIcon decorative name="folder" />}
+                onPress={() => {
+                  setSelectedListRow('lumen')
+                }}
+                selected={selectedListRow === 'lumen'}
                 trailing={<LumenBadge tone={saved ? 'success' : 'neutral'}>{saved ? 'Saved' : 'Draft'}</LumenBadge>}
               >
                 <LumenText variant="label">Lumen UI</LumenText>
@@ -1970,6 +1981,10 @@ export const ComponentsScreen = ({
               </LumenListRow>
               <LumenListRow
                 leading={<LumenAvatar label="Ana Ruiz" size="sm" source={art.portrait} />}
+                onPress={() => {
+                  setSelectedListRow('ana')
+                }}
+                selected={selectedListRow === 'ana'}
                 trailing={
                   <LumenText tone="muted" variant="caption">
                     2h
@@ -1983,9 +1998,19 @@ export const ComponentsScreen = ({
               </LumenListRow>
               <LumenListRow
                 leading={<LumenIcon decorative name="settings" />}
+                onPress={() => {
+                  setSelectedListRow('settings')
+                }}
+                selected={selectedListRow === 'settings'}
                 trailing={<LumenIcon decorative name="chevron-right" />}
               >
                 <LumenText variant="label">Workspace settings</LumenText>
+              </LumenListRow>
+              <LumenListRow leading={<LumenIcon decorative name="archive" />}>
+                <LumenText variant="label">Archived projects</LumenText>
+                <LumenText tone="muted" variant="caption">
+                  Static row: no press action
+                </LumenText>
               </LumenListRow>
             </View>
           </Visibility>

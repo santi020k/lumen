@@ -421,26 +421,61 @@ describe('checkbox', () => {
 })
 
 describe('segmented control', () => {
-  it('sizes segments from their labels before sharing the track, so long labels are not truncated', () => {
+  const densityOptions = [
+    { label: 'Compact', value: 'compact' },
+    { label: 'Comfortable', value: 'comfortable' }
+  ] as const
+
+  const trackOf = (root: Root): TestInstance => {
+    const track = root.container.queryAll(
+      instance => instance.type === 'View' && read(instance, 'accessibilityRole') === 'radiogroup'
+    )[0]
+
+    if (!track) throw new Error('Missing segmented track')
+
+    return track
+  }
+
+  it('hugs its labels by default, like the inline-flex web control, so segments keep their label widths', () => {
     const root = render(
       <LumenSegmentedControl
         label="Control density"
         onValueChange={vi.fn()}
-        options={[
-          { label: 'Compact', value: 'compact' },
-          { label: 'Comfortable', value: 'comfortable' }
-        ]}
+        options={densityOptions}
         value="comfortable"
       />
     )
 
+    expect(styleOf(trackOf(root))).toMatchObject({ alignSelf: 'flex-start' })
+
     for (const label of ['Compact', 'Comfortable']) {
       const style = styleOf(labelled(root, label))
 
-      expect(style).toMatchObject({ flexBasis: 'auto', flexGrow: 1, flexShrink: 1 })
+      expect(style).toMatchObject({ flexBasis: 'auto', flexGrow: 0, flexShrink: 1 })
       expect(style).not.toHaveProperty('flex')
     }
   })
+
+  it.each([{ alignSelf: 'stretch' }, { width: '100%' }] as const)(
+    'fills the width it is given (%o) and shares it equally between segments',
+    fill => {
+      const root = render(
+        <LumenSegmentedControl
+          label="Control density"
+          onValueChange={vi.fn()}
+          options={densityOptions}
+          style={[{ marginTop: 4 }, fill]}
+          value="comfortable"
+        />
+      )
+
+      expect(styleOf(trackOf(root))).toMatchObject({ alignSelf: 'stretch' })
+
+      for (const label of ['Compact', 'Comfortable']) {
+        expect(styleOf(labelled(root, label))).toMatchObject({ flexBasis: 0, flexGrow: 1, flexShrink: 1 })
+      }
+    }
+  )
 })
 
 describe('image comparison', () => {

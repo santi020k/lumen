@@ -1,5 +1,10 @@
 package com.santi020k.lumen
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,14 +33,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
 import java.text.DateFormat
 import java.util.Date
@@ -54,6 +62,16 @@ data class LumenSearchFieldState(val showClearAction: Boolean) {
 internal fun lumenSwitchUncheckedBorder(colors: LumenColorPalette, defaultTheme: Boolean): Color =
     if (defaultTheme) colors.inkMuted else colors.line
 
+/**
+ * A labeled switch row with one toggle target.
+ *
+ * TalkBack reads the visible [label] and [description] once. With [showLabel] off, [label] stays
+ * the row's accessible name.
+ *
+ * Pass localized [onLabel] and [offLabel] to expose the current state as text. TalkBack then
+ * announces each change while the row keeps focus; without them, it reads the platform's own
+ * on/off wording on focus but stays silent when the switch changes.
+ */
 @Composable
 fun LumenToggle(
     label: String,
@@ -62,10 +80,13 @@ fun LumenToggle(
     modifier: Modifier = Modifier,
     description: String? = null,
     showLabel: Boolean = true,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    onLabel: String? = null,
+    offLabel: String? = null
 ) {
     val colors = LocalLumenTheme.current.colors
     val widthModifier = if (showLabel) Modifier.fillMaxWidth() else Modifier
+    val stateLabel = if (checked) onLabel else offLabel
 
     Row(
         modifier = modifier
@@ -77,7 +98,12 @@ fun LumenToggle(
                 role = Role.Switch,
                 onValueChange = onCheckedChange
             )
-            .semantics(mergeDescendants = true) { contentDescription = label },
+            .semantics(mergeDescendants = true) {
+                // A visible label already names the row through its merged Text; repeating it as a
+                // content description makes TalkBack read the label twice.
+                if (!showLabel) contentDescription = label
+                if (stateLabel != null) stateDescription = stateLabel
+            },
         horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Lg),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -114,9 +140,14 @@ fun LumenToggle(
 
 /**
  * One settings row: an optional leading [graphic], a 15 sp semibold ink [title] over a 13 sp
- * muted [description], and a trailing [control]. Lumen icons and text in [graphic] take soft ink
- * unless they set their own color. Stack rows inside a framed group with hairlines between them, as
- * the web settings list does.
+ * muted [description], and an optional trailing [control]. Lumen icons and text in [graphic] take
+ * soft ink unless they set their own color. Stack rows inside a framed group with hairlines between
+ * them, as the web settings list does.
+ *
+ * An [onClick] makes the whole row one navigation button, named by its content, with a trailing
+ * chevron that mirrors in right-to-left layouts, a muted pressed fill and a brand focus ring. The
+ * fill reaches 12 dp past the content on each side, so the text never touches its edge. A navigation
+ * row's [control] should show a value, such as the current choice, rather than another control.
  */
 @Composable
 fun LumenSettingsRow(
@@ -124,14 +155,30 @@ fun LumenSettingsRow(
     modifier: Modifier = Modifier,
     description: String? = null,
     graphic: (@Composable () -> Unit)? = null,
-    control: @Composable () -> Unit
+    onClick: (() -> Unit)? = null,
+    control: (@Composable () -> Unit)? = null
 ) {
     val colors = LocalLumenTheme.current.colors
+    val shape = lumenScopedShape(LumenSurfaceRadius.Md)
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val focused by interaction.collectIsFocusedAsState()
+    val action = if (onClick == null) {
+        Modifier
+    } else {
+        Modifier
+            .lumenHorizontalOutset(LumenSettingsRowActionOutset)
+            .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
+            .background(lumenQuietFill(colors, selected = false, pressed = pressed), shape)
+            .lumenFocusRing(focused, colors.brand, shape)
+            .padding(horizontal = LumenSettingsRowActionOutset)
+    }
 
     Row(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = LumenSettingsRowMinHeight)
+            .then(action)
             .padding(vertical = LumenSpacing.Md),
         horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Lg),
         verticalAlignment = Alignment.CenterVertically
@@ -151,12 +198,32 @@ fun LumenSettingsRow(
                 Text(text = description, color = colors.inkMuted, style = lumenTextStyle(13.sp, lineHeight = 19.sp))
             }
         }
-        control()
+        control?.invoke()
+        if (onClick != null) {
+            LumenGlyph(LumenIconName.ChevronRight, LumenSettingsRowChevronSize, colors.inkMuted, mirrored = lumenIsRtl())
+        }
     }
 }
 
 /** A settings row is at least 56 dp tall, as the web's 3.5 rem. */
 internal val LumenSettingsRowMinHeight: Dp = 56.dp
+
+/** A navigation row's trailing chevron. */
+internal val LumenSettingsRowChevronSize: Dp = 16.dp
+
+/** How far a navigation row's pressed fill and focus ring reach past its content on each side. */
+internal val LumenSettingsRowActionOutset: Dp = LumenSpacing.Md
+
+/**
+ * Widens the following modifiers by [outset] on each side without changing this node's size, as a
+ * negative inline margin does on the web; pair it with an equal inner horizontal padding.
+ */
+internal fun Modifier.lumenHorizontalOutset(outset: Dp): Modifier = layout { measurable, constraints ->
+    val extra = outset.roundToPx()
+    val placeable = measurable.measure(constraints.offset(horizontal = extra * 2))
+    val width = (placeable.width - extra * 2).coerceIn(constraints.minWidth, constraints.maxWidth)
+    layout(width, placeable.height) { placeable.placeRelative(-extra, 0) }
+}
 
 /**
  * A search field: [prompt] shows as the placeholder and stays the field's accessible name once it

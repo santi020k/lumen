@@ -186,12 +186,9 @@ Renderer-independent number localization is included in the
   real events once Blitz reports mounted, pointer, and scroll events.
 - **P2: Blitz visual regression check.** Turn the Chrome and Blitz screenshot comparison of the
   gallery into a CI check with a per-component threshold.
-- **P1: Publish `lumen-gpui`.** The [crate](../packages/gpui/README.md) is `publish = false`.
-  Publishing it at the current major needs the steps `lumen-gpui-theme` took: a release-manifest
-  entry, a `check:package-majors` member, a version sync script, a Trusted Publishing workflow, and
-  a one-time manual bootstrap in the [GPUI release runbook](gpui-release.md).
-- **P2: More `lumen-gpui` widgets.** Port `MessageActions`, `PromptSuggestions`, and
-  `SourceCitation` from the Dioxus AI set.
+- **P2: More GPUI widgets.** Port `MessageActions`, `PromptSuggestions`, and `SourceCitation` from
+  the Dioxus AI set to both `lumen-gpui` and `lumen-gpui-ce`, keeping their shared
+  `src/ai/state.rs` identical.
 
 ### Consumer adoption tooling
 
@@ -330,9 +327,6 @@ recipes are covered by the [v6 web interaction additions](releases/v6.0.0.md#web
 The [gradient fills and Aura plan](gradient-fills-and-aura.md) holds the design, the registration
 checklist and the acceptance criteria.
 
-- **P1, before 6.0.0 ships: keep 6.1 additive.** The GPUI appearance enums are now
-  `#[non_exhaustive]`, and GPUI's preset and font lists are slices. Still to do: say in the contract
-  and native READMEs that theme enums can gain cases in minor releases.
 - **P2: Brand gradient fills.** Add an optional `brandGradient` to named themes and
   `createLumenPalette`, drawn on large filled brand surfaces, with `brandSolid` as the fallback.
   Existing themes must render unchanged.

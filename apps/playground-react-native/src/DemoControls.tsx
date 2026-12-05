@@ -88,7 +88,10 @@ interface DemoChoiceProps<Value extends string> {
   value: Value
 }
 
-/** A full-width segmented choice for an enumerated demo state, such as a status or a scale. */
+/**
+ * A segmented choice for an enumerated demo state, such as a status or a scale. It takes its own line in
+ * the wrapping controls row, and its segments hug their labels like the web control.
+ */
 export const DemoChoice = <Value extends string>({
   label,
   onValueChange,

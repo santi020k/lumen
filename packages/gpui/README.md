@@ -18,16 +18,15 @@ token crate; this crate adds the runtime pieces that need `gpui-kit`:
   follow the same contracts as Lumen's web, Dioxus, and native components.
 
 `gpui-kit` pins Zed's `gpui-pre`, so this crate does not run on GPUI Community Edition
-(`gpui-ce`). On `gpui-ce`, use `lumen-gpui-theme`'s tokens, fonts, and icons directly.
+(`gpui-ce`). On `gpui-ce`, use [`lumen-gpui-ce`](../gpui-ce/README.md), which draws the same
+widgets with `gpui-ce`'s own elements.
 
 ## Install
-
-`lumen-gpui` is not on crates.io yet. Depend on it from Git, pinned to a Lumen release tag:
 
 ```toml
 [dependencies]
 gpui-kit = "0.12"
-lumen-gpui = { git = "https://github.com/santi020k/lumen", tag = "v6.0.0" }
+lumen-gpui = "6.0"
 ```
 
 The `fonts` and `icons` features are on by default. Turn them off with
@@ -127,7 +126,8 @@ CARGO_TARGET_DIR=/tmp/lumen-gpui-target cargo run --example workbench --manifest
 ## Versioning
 
 `lumen-gpui` shares Lumen's major version, like `lumen-gpui-theme`. Moving to a `gpui-kit` release
-with breaking changes waits for the next Lumen major.
+with breaking changes waits for the next Lumen major. Releases publish to crates.io from GitHub
+Actions; see the [GPUI release runbook](../../docs/gpui-release.md).
 
 ## Development
 

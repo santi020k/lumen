@@ -881,46 +881,6 @@ struct PlaygroundPageHeading: View {
     }
 }
 
-/// Lumen's section header with VoiceOver heading semantics. `LumenSectionHeader` does not mark its
-/// title as a heading, so the title and description read as one heading element and the optional
-/// quiet action stays a separate button beside them.
-struct PlaygroundSectionHeader: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    private let action: (() -> Void)?
-    private let actionTitle: LocalizedStringKey?
-    private let description: LocalizedStringKey?
-    private let title: LocalizedStringKey
-
-    init(
-        _ title: LocalizedStringKey,
-        description: LocalizedStringKey? = nil,
-        actionTitle: LocalizedStringKey? = nil,
-        action: (() -> Void)? = nil
-    ) {
-        self.title = title
-        self.description = description
-        self.actionTitle = actionTitle
-        self.action = action
-    }
-
-    var body: some View {
-        // The same stacking LumenSectionHeader applies to its actions at accessibility text sizes.
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: LumenSpacing.md))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: LumenSpacing.lg))
-
-        layout {
-            LumenSectionHeader(title, subtitle: description)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(.isHeader)
-            if let actionTitle, let action {
-                LumenButton(actionTitle, intent: .quiet, size: .sm, action: action)
-            }
-        }
-    }
-}
-
 /// The installed application icon, reused as the in-app mark instead of redrawing it.
 /// Unbundled `swift run` builds have no icon and fall back to a neutral tile.
 struct PlaygroundAppMark: View {

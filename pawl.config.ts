@@ -93,6 +93,7 @@ export default definePolicy({
           skip: [
             'LumenText',
             'LumenButton',
+            'LumenLink',
             'LumenBadge',
             'LumenAlertTitle',
             'LumenAlertDescription',

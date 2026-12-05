@@ -48,6 +48,7 @@ vi.mock('react-native-svg', () => ({
 }))
 
 vi.mock('react-native', () => ({
+  Platform: { OS: 'ios' },
   Pressable: () => null,
   ScrollView: () => null,
   Text: () => null,

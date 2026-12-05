@@ -11,6 +11,7 @@ export interface GpuiFlavorRow {
   flavor: string
   themeSet: string
   tokens: string
+  widgets: string
 }
 
 export interface GpuiFeatureRow {
@@ -144,9 +145,14 @@ export const gpuiCeExampleCommand =
   'CARGO_TARGET_DIR=/tmp/lumen-gpui-ce-target cargo run --manifest-path packages/gpui-theme/examples/gpui-ce/Cargo.toml'
 
 export const gpuiFlavors: readonly GpuiFlavorRow[] = [
-  { flavor: 'gpui-kit / gpui-component 0.12 (gpui-pre)', themeSet: 'Yes', tokens: 'Yes' },
-  { flavor: 'Zed gpui', themeSet: 'Through gpui-component only', tokens: 'Yes' },
-  { flavor: 'gpui-ce 0.3', themeSet: 'No: gpui-component pins gpui-pre', tokens: 'Yes' }
+  { flavor: 'gpui-kit / gpui-component 0.12 (gpui-pre)', themeSet: 'Yes', tokens: 'Yes', widgets: 'lumen-gpui' },
+  {
+    flavor: 'Zed gpui',
+    themeSet: 'Through gpui-component only',
+    tokens: 'Yes',
+    widgets: 'Through lumen-gpui on gpui-kit only'
+  },
+  { flavor: 'gpui-ce 0.3', themeSet: 'No: gpui-component pins gpui-pre', tokens: 'Yes', widgets: 'lumen-gpui-ce' }
 ]
 
 export interface LumenGpuiWidgetRow {
@@ -155,9 +161,11 @@ export interface LumenGpuiWidgetRow {
   widget: string
 }
 
+const lumenGpuiRequirement = releaseManifest.release.gpui.version.split('.').slice(0, 2).join('.')
+
 export const lumenGpuiCargoToml = `[dependencies]
 gpui-kit = "0.12"
-lumen-gpui = { git = "https://github.com/santi020k/lumen", tag = "v${releaseManifest.release.version}" }`
+lumen-gpui = "${lumenGpuiRequirement}"`
 
 export const lumenGpuiInitSnippet = `use lumen_gpui::prelude::*;
 
@@ -183,6 +191,48 @@ export const lumenGpuiWidgets: readonly LumenGpuiWidgetRow[] = [
   { emits: 'on_change after a preset or scheme switch', kind: 'Element', widget: 'LumenThemePicker' },
   { emits: 'Nothing', kind: 'Element', widget: 'Stat' }
 ]
+
+export const lumenGpuiCe = {
+  msrv: '1.95',
+  name: 'lumen-gpui-ce',
+  readmeUrl: 'https://github.com/santi020k/lumen/tree/main/packages/gpui-ce'
+} as const
+
+const lumenGpuiCeRequirement = releaseManifest.release.gpuiCe.version.split('.').slice(0, 2).join('.')
+
+// lumen-gpui-ce and its examples name gpui-ce `gpui`.
+export const lumenGpuiCeCargoToml = `[dependencies]
+gpui = { package = "gpui-ce", version = "0.3" }
+gpui_platform = { package = "gpui_ce_platform", version = "0.3" }
+lumen-gpui-ce = "${lumenGpuiCeRequirement}"`
+
+export const lumenGpuiCeSnippet = `use gpui::{Context, IntoElement, ParentElement as _, Render, Window};
+use lumen_gpui_ce::prelude::*;
+
+struct Home;
+
+impl Render for Home {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        // Paints the theme's canvas and moves focus on Tab and Shift+Tab.
+        lumen_gpui_ce::root(cx)
+            .child(LumenThemePicker::new("theme"))
+            .child(Stat::new("Pass rate", "98.4%").trend("+2.1%", StatTrendTone::Success))
+    }
+}
+
+fn main() {
+    gpui_platform::application()
+        .with_assets(LumenAssets)
+        .run(|cx| {
+            // Registers Lumen's fonts, binds the keys, and installs Studio in the system scheme.
+            lumen_gpui_ce::init_with(LumenGpuiOptions::new(LumenPreset::Studio), cx);
+            // gpui-ce 0.3.0 deadlocks on macOS when this callback opens a window directly,
+            // so open the Home window from cx.spawn, as the crate README shows.
+        });
+}`
+
+export const lumenGpuiCeExampleCommand =
+  'CARGO_TARGET_DIR=/tmp/lumen-gpui-ce-target cargo run --example workbench --manifest-path packages/gpui-ce/Cargo.toml -- paper light'
 
 export const gpuiShowcaseCommand =
   'CARGO_TARGET_DIR=/tmp/lumen-gpui-showcase-target cargo run --manifest-path packages/gpui-theme/examples/showcase/Cargo.toml'

@@ -32,7 +32,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -262,7 +261,10 @@ internal fun PlaygroundGroupRow(
     )
 }
 
-/** A row that opens another destination or an external resource. */
+/**
+ * A row that opens another destination, as a Lumen navigation row with its own chevron, or an
+ * external resource, which keeps an external-link icon and a browser action label.
+ */
 @Composable
 internal fun PlaygroundLinkRow(
     title: String,
@@ -271,16 +273,26 @@ internal fun PlaygroundLinkRow(
     onClick: () -> Unit,
     external: Boolean = false
 ) {
+    if (!external) {
+        LumenSettingsRow(
+            title = title,
+            description = description,
+            modifier = Modifier.padding(horizontal = LumenSpacing.Lg),
+            graphic = { PlaygroundIconTile(icon) },
+            onClick = onClick
+        )
+        return
+    }
     LumenSettingsRow(
         title = title,
         description = description,
         modifier = Modifier
-            .clickable(onClickLabel = if (external) "Open in browser" else "Open", role = Role.Button, onClick = onClick)
+            .clickable(onClickLabel = "Open in browser", role = Role.Button, onClick = onClick)
             .padding(horizontal = LumenSpacing.Lg),
         graphic = { PlaygroundIconTile(icon) },
         control = {
             LumenIcon(
-                if (external) LumenIconName.ExternalLink else LumenIconName.ChevronRight,
+                LumenIconName.ExternalLink,
                 contentDescription = null,
                 size = LumenIconSize.Md,
                 tint = LocalLumenTheme.current.colors.inkMuted
@@ -315,12 +327,7 @@ internal fun PlaygroundFooter(modifier: Modifier = Modifier) {
         append("Built with lumen-compose by ")
         withLink(LinkAnnotation.Url("https://santi020k.com", linkStyles)) { append("santi020k") }
     }
-    Text(
-        text = credits,
-        modifier = modifier,
-        color = colors.inkMuted,
-        style = MaterialTheme.typography.bodySmall
-    )
+    LumenText(credits, modifier = modifier, variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
 }
 
 /** Horizontal scrolling swatches that bleed to the screen edges while aligning with content. */

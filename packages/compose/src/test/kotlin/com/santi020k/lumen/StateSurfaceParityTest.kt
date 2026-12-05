@@ -87,4 +87,13 @@ class StateSurfaceParityTest {
         assertEquals(56.dp, LumenDisclosureHeaderMinHeight)
         assertEquals(32.dp, LumenDisclosureIndicatorSize)
     }
+
+    @Test
+    fun unframedDisclosureUsesTheFlushInsetAndRowRadius() {
+        assertEquals(LumenSpacing.Lg, lumenDisclosureInset(LumenDisclosureVariant.Default))
+        assertEquals(LumenSurfaceRadius.Lg, lumenDisclosureHeaderRadius(LumenDisclosureVariant.Default))
+        // As the web flush accordion item: a 4 dp inset, so the pressed fill doesn't touch the title.
+        assertEquals(LumenSpacing.Xs, lumenDisclosureInset(LumenDisclosureVariant.Unframed))
+        assertEquals(LumenSurfaceRadius.Md, lumenDisclosureHeaderRadius(LumenDisclosureVariant.Unframed))
+    }
 }

@@ -542,6 +542,8 @@ publishes every member at exactly `X.0.0`. The family is:
 - the `lumen-dioxus` crate, versioned in the `[package]` table of `packages/dioxus/Cargo.toml`;
 - the `lumen-gpui-theme` crate, versioned in the `[package]` table of
   `packages/gpui-theme/Cargo.toml`;
+- the `lumen-gpui` crate, versioned in the `[package]` table of `packages/gpui/Cargo.toml`;
+- the `lumen-gpui-ce` crate, versioned in the `[package]` table of `packages/gpui-ce/Cargo.toml`;
 - the Swift package, tagged from `release.swift.tag` in `registry/release-manifest.json`.
 
 Private packages, such as the apps, `@santi020k/lumen-templates` and the ArkUI pilot, are outside
@@ -561,10 +563,23 @@ For a major release:
 
 1. Add a `major` changeset for every npm member. A package with no breaking change still takes the
    major; its changelog entry says it is version-aligned with no API changes.
-2. In the same change as `pnpm run version-packages`, bump `lumenComposeVersion`, the Dioxus crate
-   `version`, and the GPUI theme crate `version` to `X.0.0` by hand. Bump them first, because
+2. In the same change as `pnpm run version-packages`, bump `lumenComposeVersion` and the `version` of the
+   Dioxus, GPUI theme, `lumen-gpui`, and `lumen-gpui-ce` crates to `X.0.0` by hand. Bump them first, because
    `version-packages` regenerates the release manifest from those files. Then run
    `pnpm run sync:compose-version`, `node scripts/sync-dioxus-version.mjs`, and
    `node scripts/sync-gpui-version.mjs`.
 3. Leave the Swift tag to the tooling: `version-packages` regenerates the release manifest, whose tag
    follows the umbrella version, and runs `sync:swift-version`.
+
+### Growing theme types in minor releases
+
+Adding a named theme, or a new value for a theme field such as elevation, control shape, density or
+font, is a minor change. Every public type that lists those values must allow it:
+
+- Rust enums carry `#[non_exhaustive]`, and lists of presets or fonts are slices rather than
+  fixed-length arrays.
+- The Swift, Compose and React Native package READMEs tell consumers that these enums and unions can
+  grow, and how to keep their switches compiling.
+
+A new public enum or union of theme values follows the same rule. Removing or renaming a value is
+still a major change.

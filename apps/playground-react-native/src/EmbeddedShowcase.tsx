@@ -5,6 +5,7 @@ import {
   LumenFieldGroup,
   LumenLineChart,
   LumenProgress,
+  LumenSectionHeader,
   LumenSegmentedControl,
   LumenSurface,
   LumenText,
@@ -18,7 +19,7 @@ import { ScrollView, StyleSheet, View } from 'react-native'
 
 import { componentNames } from './playground-model'
 import type { PlaygroundColorScheme, ThemePreset } from './playground-theme'
-import { ScreenHeader, SectionTitle, StatGroup } from './playground-ui'
+import { ScreenHeader, StatGroup } from './playground-ui'
 import { ThemeSwatchPicker } from './ThemeSwatchPicker'
 
 const styles = StyleSheet.create({
@@ -59,7 +60,7 @@ const ShowcaseSection = ({
   title: string
 }): ReactElement => (
   <View style={styles.section}>
-    <SectionTitle subtitle={subtitle} title={title} />
+    <LumenSectionHeader subtitle={subtitle} title={title} />
     {children}
   </View>
 )

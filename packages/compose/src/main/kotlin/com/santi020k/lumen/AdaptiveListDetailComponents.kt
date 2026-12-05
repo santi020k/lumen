@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 
@@ -28,6 +29,9 @@ import androidx.compose.ui.semantics.semantics
  * At accessibility font scales of 2 or larger, shows one pane to retain readable content width.
  * Selection, back handling, data loading, and scroll containers belong to the host. The detail slot
  * receives whether its pane is alone, so the host can enable its system BackHandler consistently.
+ * A hidden detail pane isn't composed, so [emptyDetail] can hold framed content such as an empty
+ * state. A hidden list pane stays composed, keeping its scroll position and host state, but clips
+ * to its zero size so nothing draws.
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
@@ -51,10 +55,16 @@ fun LumenAdaptiveListDetailScaffold(
         ListDetailPaneScaffoldDefaults.adaptStrategies(), ThreePaneScaffoldDestinationItem(role, selectedKey),
         directive.maxVerticalPartitions)
     val detailOnly = value[ListDetailPaneScaffoldRole.List] != PaneAdaptedValue.Expanded
+    // The scaffold keeps a hidden pane in its layout at zero size, where unclipped content would draw.
+    val listHidden = value[ListDetailPaneScaffoldRole.List] == PaneAdaptedValue.Hidden
+    val detailHidden = value[ListDetailPaneScaffoldRole.Detail] == PaneAdaptedValue.Hidden
     ListDetailPaneScaffold(directive = directive, value = value, modifier = modifier,
-        listPane = { Box(Modifier.fillMaxSize().semantics { paneTitle = listLabel }) { listPane() } },
+        listPane = {
+            Box(Modifier.fillMaxSize().then(if (listHidden) Modifier.clipToBounds() else Modifier)
+                .semantics { paneTitle = listLabel }) { listPane() }
+        },
         detailPane = {
-            Column(Modifier.fillMaxSize().semantics { paneTitle = detailLabel }) {
+            if (!detailHidden) Column(Modifier.fillMaxSize().semantics { paneTitle = detailLabel }) {
                 if (selectedKey == null) emptyDetail() else {
                     if (detailOnly) LumenButton(onClick = onBack, intent = LumenButtonIntent.Quiet) {
                         Row(

@@ -1652,6 +1652,14 @@
       "symbol": "LumenEntrance"
     },
     {
+      "id": "text-link",
+      "adapter": "reactNative",
+      "platforms": ["iOS", "Android"],
+      "contract": "Theme-colored text link that opens an absolute http or https URL through React Native Linking or runs an application press handler, with a disabled state",
+      "accessibility": "Exposes the link role, visible label, disabled state, a 44-point touch target, and the Lumen focus ring on web",
+      "symbol": "LumenLink"
+    },
+    {
       "id": "navigation-bar-scroll-behavior",
       "adapter": "compose",
       "platforms": ["Android"],

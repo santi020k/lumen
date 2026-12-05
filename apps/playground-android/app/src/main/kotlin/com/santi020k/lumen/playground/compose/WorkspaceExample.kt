@@ -1,7 +1,7 @@
+// cspell:words abren
 package com.santi020k.lumen.playground.compose
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,8 +22,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import com.santi020k.lumen.LocalLumenTheme
 import com.santi020k.lumen.LumenAdaptiveListDetailScaffold
 import com.santi020k.lumen.LumenBarChart
@@ -116,8 +116,10 @@ internal fun WorkspaceExample(onBack: () -> Unit) {
                     }
                     val visible = if (state == "success") names.indices.filter { names[it].contains(query.trim(), ignoreCase = true) } else emptyList()
                     items(visible, key = { it }) { index ->
+                        // Two-pane layouts keep the list beside the detail, so the open record stays highlighted.
                         LumenListRow(
-                            modifier = Modifier.clickable(onClickLabel = text("Open record", "Abrir registro"), role = Role.Button) {
+                            selected = index == selected,
+                            onClick = {
                                 selected = index
                                 saved = false
                             },
@@ -138,9 +140,14 @@ internal fun WorkspaceExample(onBack: () -> Unit) {
                     }
                 }
             },
-            // Plain text: the scaffold keeps the hidden detail pane composed at zero size, where a
-            // framed empty state would still paint its border as a dot.
-            emptyDetail = { LumenText(text("Choose a record", "Elige un registro")) }
+            emptyDetail = {
+                Box(Modifier.fillMaxSize().padding(LumenSpacing.Md), contentAlignment = Alignment.Center) {
+                    LumenEmptyState(
+                        title = text("Choose a record", "Elige un registro"),
+                        description = text("Its details and activity open here.", "Sus detalles y actividad se abren aquí.")
+                    )
+                }
+            }
         ) { key, detailOnly ->
             val index = key.toInt()
             BackHandler(enabled = detailOnly && !editing) { selected = null }

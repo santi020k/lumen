@@ -1,8 +1,8 @@
 # Brand gradient fills and the Aura theme
 
-Status: proposed on 2026-12-04. Target: Lumen 6.1.0, an additive minor release. Nothing in this
-plan changes the 6.0.0 contract; the [before 6.0.0 ships](#before-600-ships) section lists the
-small changes that keep 6.1 additive.
+Status: proposed on 2026-12-04. Target: Lumen 6.1.0, an additive minor release. The
+[before 6.0.0 ships](#before-600-ships) section lists the small changes already made in 6.0 that
+keep 6.1 additive.
 
 This plan adds three things:
 
@@ -353,7 +353,7 @@ back cleanly on GPUI, Figma and ArkUI, and its docs, starter, templates and MCP 
 
 ## Before 6.0.0 ships
 
-These small changes keep 6.1 additive:
+These changes landed in 6.0 so that 6.1 stays additive:
 
 - **Done: GPUI appearance enums are non-exhaustive.** `LumenPreset` already had
   `#[non_exhaustive]`. `LumenControlShape`, `LumenElevation` and `LumenDensity` in
@@ -362,10 +362,9 @@ These small changes keep 6.1 additive:
 - **Done: GPUI preset and font lists are slices.** `LumenPreset::ALL` and `fonts::ALL` were
   fixed-length arrays (`[Self; 7]` and `[LumenFontFace; 4]`), so adding Aura and its font would
   have changed their types. They are now `&[LumenPreset]` and `&[LumenFontFace]`.
-- **Say that theme enums can grow.** In the 6.0 contract and the native READMEs, note that
-  elevation, font and preset enums can gain cases in minor releases, so consumers should include a
-  default branch. Swift and Kotlin consumers with exhaustive switches would otherwise break on a
-  minor release.
+- **Done: theme types can grow in minor releases.** The release contract, the 6.0 release notes,
+  the Swift, Compose and React Native READMEs, and `CONTRIBUTING.md` now say that minor releases can
+  add named themes and new theme values, and how consumers keep a `switch` or `when` compiling.
 
 ## Open questions
 

@@ -1,19 +1,20 @@
 // Checks that every published Lumen package shares the major version of @santi020k/lumen.
 //
 // The family is every public `@santi020k/lumen*` package under packages/, the Compose and Wear Maven
-// artifacts, the lumen-dioxus and lumen-gpui-theme crates, and the Swift package tag. Minor and patch versions may
-// differ, but a major release publishes every member at `X.0.0`. A second check rejects pending Changesets that give
-// only part of the npm family a major bump. See "Shared major versions" in CONTRIBUTING.md.
+// artifacts, the lumen-dioxus, lumen-gpui-theme, lumen-gpui and lumen-gpui-ce crates, and the Swift package tag.
+// Minor and patch versions may differ, but a major release publishes every member at `X.0.0`. A second check
+// rejects pending Changesets that give only part of the npm family a major bump. See "Shared major versions" in
+// CONTRIBUTING.md.
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
 import { readCrateVersion } from './sync-dioxus-version.mjs'
-import { readCrateVersion as readGpuiThemeVersion } from './sync-gpui-version.mjs'
+import { readCrateVersion as readGpuiCrateVersion } from './sync-gpui-version.mjs'
 
 /**
- * @typedef {'npm' | 'compose' | 'dioxus' | 'gpui-theme' | 'swift'} FamilyMemberKind
+ * @typedef {'npm' | 'compose' | 'dioxus' | 'gpui' | 'gpui-ce' | 'gpui-theme' | 'swift'} FamilyMemberKind
  * @typedef {{ kind: FamilyMemberKind, name: string, version: string }} FamilyMember
  * @typedef {'major' | 'minor' | 'patch' | 'none'} BumpType
  * @typedef {{ name: string, type: BumpType }} ChangesetRelease
@@ -23,6 +24,8 @@ import { readCrateVersion as readGpuiThemeVersion } from './sync-gpui-version.mj
 export const umbrellaPackageName = '@santi020k/lumen'
 export const composeMemberName = 'com.santi020k:lumen-compose and lumen-compose-wear'
 export const dioxusMemberName = 'lumen-dioxus'
+export const gpuiMemberName = 'lumen-gpui'
+export const gpuiCeMemberName = 'lumen-gpui-ce'
 export const gpuiThemeMemberName = 'lumen-gpui-theme'
 export const swiftMemberName = 'Swift package tag'
 
@@ -148,7 +151,9 @@ export const readSwiftTag = releaseManifest => {
  * @param {{
  *   composeVersion: string,
  *   dioxusVersion: string,
+ *   gpuiCeVersion: string,
  *   gpuiThemeVersion: string,
+ *   gpuiVersion: string,
  *   packageManifests: readonly unknown[],
  *   swiftTag: string
  * }} sources
@@ -157,7 +162,9 @@ export const readSwiftTag = releaseManifest => {
 export const collectFamilyMembers = ({
   composeVersion,
   dioxusVersion,
+  gpuiCeVersion,
   gpuiThemeVersion,
+  gpuiVersion,
   packageManifests,
   swiftTag
 }) => {
@@ -178,6 +185,8 @@ export const collectFamilyMembers = ({
     ...npmMembers,
     { kind: 'compose', name: composeMemberName, version: composeVersion },
     { kind: 'dioxus', name: dioxusMemberName, version: dioxusVersion },
+    { kind: 'gpui', name: gpuiMemberName, version: gpuiVersion },
+    { kind: 'gpui-ce', name: gpuiCeMemberName, version: gpuiCeVersion },
     { kind: 'gpui-theme', name: gpuiThemeMemberName, version: gpuiThemeVersion },
     { kind: 'swift', name: swiftMemberName, version: swiftTag }
   ]
@@ -352,7 +361,9 @@ export const analyzePendingChangesets = ({ changesets, npmFamilyNames }) => {
  *   changesets: readonly ChangesetSource[],
  *   composeVersion: string,
  *   dioxusVersion: string,
+ *   gpuiCeVersion: string,
  *   gpuiThemeVersion: string,
+ *   gpuiVersion: string,
  *   packageManifests: readonly unknown[],
  *   swiftTag: string
  * }} sources
@@ -366,7 +377,8 @@ export const checkPackageMajors = ({ changesets, ...versionSources }) => {
   const nextMajor = `${expectedMajor + 1}.0.0`
   const nativeReminder =
     `Changesets don't version the native artifacts: bump ${composeVersionKey} in packages/compose/gradle.properties ` +
-    `and the [package] version in packages/dioxus/Cargo.toml and packages/gpui-theme/Cargo.toml to ${nextMajor} by hand, then run ` +
+    'and the [package] version in packages/dioxus/Cargo.toml, packages/gpui-theme/Cargo.toml, ' +
+    `packages/gpui/Cargo.toml, and packages/gpui-ce/Cargo.toml to ${nextMajor} by hand, then run ` +
     '`pnpm run sync:compose-version`, `node scripts/sync-dioxus-version.mjs`, and `node scripts/sync-gpui-version.mjs`.'
 
   /** @type {string[]} */
@@ -443,21 +455,33 @@ const readChangesets = async () => {
 }
 
 const main = async () => {
-  const [packageManifests, gradleProperties, dioxusManifest, gpuiThemeManifest, releaseManifest, changesets] =
-    await Promise.all([
-      readPackageManifests(),
-      readFile(join(repositoryRoot, 'packages', 'compose', 'gradle.properties'), 'utf8'),
-      readFile(join(repositoryRoot, 'packages', 'dioxus', 'Cargo.toml'), 'utf8'),
-      readFile(join(repositoryRoot, 'packages', 'gpui-theme', 'Cargo.toml'), 'utf8'),
-      readFile(join(repositoryRoot, 'registry', 'release-manifest.json'), 'utf8'),
-      readChangesets()
-    ])
+  const [
+    packageManifests,
+    gradleProperties,
+    dioxusManifest,
+    gpuiManifest,
+    gpuiCeManifest,
+    gpuiThemeManifest,
+    releaseManifest,
+    changesets
+  ] = await Promise.all([
+    readPackageManifests(),
+    readFile(join(repositoryRoot, 'packages', 'compose', 'gradle.properties'), 'utf8'),
+    readFile(join(repositoryRoot, 'packages', 'dioxus', 'Cargo.toml'), 'utf8'),
+    readFile(join(repositoryRoot, 'packages', 'gpui', 'Cargo.toml'), 'utf8'),
+    readFile(join(repositoryRoot, 'packages', 'gpui-ce', 'Cargo.toml'), 'utf8'),
+    readFile(join(repositoryRoot, 'packages', 'gpui-theme', 'Cargo.toml'), 'utf8'),
+    readFile(join(repositoryRoot, 'registry', 'release-manifest.json'), 'utf8'),
+    readChangesets()
+  ])
 
   const { errors, notes, summary } = checkPackageMajors({
     changesets,
     composeVersion: readComposeVersion(gradleProperties),
     dioxusVersion: readCrateVersion(dioxusManifest),
-    gpuiThemeVersion: readGpuiThemeVersion(gpuiThemeManifest),
+    gpuiCeVersion: readGpuiCrateVersion(gpuiCeManifest, 'packages/gpui-ce/Cargo.toml'),
+    gpuiThemeVersion: readGpuiCrateVersion(gpuiThemeManifest, 'packages/gpui-theme/Cargo.toml'),
+    gpuiVersion: readGpuiCrateVersion(gpuiManifest, 'packages/gpui/Cargo.toml'),
     packageManifests,
     swiftTag: readSwiftTag(JSON.parse(releaseManifest))
   })
