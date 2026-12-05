@@ -331,6 +331,10 @@ recipes are covered by the [v6 web interaction additions](releases/v6.0.0.md#web
   Dioxus).
 - Re-measure the Dioxus table scroll cue when rows owned by a child component change without `Table`
   re-rendering, as the React cue does with its `MutationObserver`.
+- Check in macOS Safari, where clicking a button doesn't focus it, that Escape closes the SiteHeader
+  "Browse pages" panel and that cancelling a native share keeps focus on the share button. The
+  WebKit product-workflow tests assume Chromium's click focus and fail locally on macOS; CI runs
+  that suite on Chromium only.
 
 ### Web delivery
 
