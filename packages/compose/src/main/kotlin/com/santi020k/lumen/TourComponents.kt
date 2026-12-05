@@ -65,11 +65,13 @@ fun LumenTour(label: String, steps: List<LumenTourStep>, anchors: Map<String, Lu
     }) {
         Box(if (open) Modifier.clearAndSetSemantics {} else Modifier) { content() }
         if (open && viewport.width > 0 && viewport.height > 0) {
-            Popup(popupPositionProvider = TourPopupPosition, onDismissRequest = ::close,
-                properties = PopupProperties(focusable = true, dismissOnBackPress = true, dismissOnClickOutside = false)) {
-                TourOverlay(label, viewport, layout, step, status, locked, index, steps.size, closeLabel, previousLabel, nextLabel, finishLabel, unavailableLabel, formatProgress,
-                    moveLumenTourStep(steps, index, LumenTourDirection.Previous) != null, moveLumenTourStep(steps, index, LumenTourDirection.Next) != null,
-                    ::close, { navigate(LumenTourDirection.Previous) }, ::advance)
+            LumenOverlayScope {
+                Popup(popupPositionProvider = TourPopupPosition, onDismissRequest = ::close,
+                    properties = PopupProperties(focusable = true, dismissOnBackPress = true, dismissOnClickOutside = false)) {
+                    TourOverlay(label, viewport, layout, step, status, locked, index, steps.size, closeLabel, previousLabel, nextLabel, finishLabel, unavailableLabel, formatProgress,
+                        moveLumenTourStep(steps, index, LumenTourDirection.Previous) != null, moveLumenTourStep(steps, index, LumenTourDirection.Next) != null,
+                        ::close, { navigate(LumenTourDirection.Previous) }, ::advance)
+                }
             }
         }
     }

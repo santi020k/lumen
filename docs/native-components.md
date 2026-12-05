@@ -1711,3 +1711,29 @@ area. Floating badges are decorative by default, so include the count in the anc
 name. Speed dials close after an action, on an outside press, and on Back or Escape. Steps announce
 each title with its displayed number. A speed dial action or active filter that repeats an earlier
 value or id is left out on every platform; steps keep repeated ids.
+
+## Utilities, notifications and selection lists
+
+These contracts cover animated metrics, scheme and locale switches, toolbars, secrets, change
+reviews, toast hosts and inline option lists. The application owns the values, the scheme, the
+locale, secure storage and every action.
+
+| Contract        | React Native          | SwiftUI               | Compose               |
+| --------------- | --------------------- | --------------------- | --------------------- |
+| Animated number | `LumenAnimatedNumber` | `LumenAnimatedNumber` | `LumenAnimatedNumber` |
+| Theme toggle    | `LumenThemeToggle`    | `LumenThemeToggle`    | `LumenThemeToggle`    |
+| Language toggle | `LumenLanguageToggle` | `LumenLanguageToggle` | `LumenLanguageToggle` |
+| Toolbar         | `LumenToolbar`        | `LumenToolbar`        | `LumenToolbar`        |
+| Secret value    | `LumenSecretValue`    | `LumenSecretValue`    | `LumenSecretValue`    |
+| Change summary  | `LumenChangeSummary`  | `LumenChangeSummary`  | `LumenChangeSummary`  |
+| Toast viewport  | `LumenToastViewport`  | `LumenToastViewport`  | `LumenToastViewport`  |
+| List box        | `LumenListBox`        | `LumenListBox`        | `LumenListBox`        |
+
+Animated numbers animate once when they appear and expose only the final formatted value; reduced
+motion shows it at once. Theme and language toggles change nothing themselves: they report the next
+scheme or locale for the host to apply. Secret values never derive the mask from the value, drop the
+value when hidden unless `cacheOnHide` is set, and hide when the app leaves the foreground. React
+Native copies through the host's `onCopy`; SwiftUI and Compose mark the copied value as sensitive
+where the platform supports it. Render one toast viewport at the app root: it keeps three toasts
+visible by default, closes the oldest first, and pauses a toast while it is touched or focused. List
+boxes keep the first option for a repeated value; change summaries keep repeated rows.

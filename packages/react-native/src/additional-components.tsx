@@ -35,6 +35,7 @@ import { LumenXIconGraphic } from './static-icons/x.generated.js'
 import { resolveStatusText } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
 import { lumenControlMetrics } from './tokens.generated.js'
+import { lumenToolbarMetrics, useLumenToolbarScope } from './toolbar-context.js'
 
 const resolveOptional = <Value,>(value: Value | undefined, fallback: Value): Value => value ?? fallback
 
@@ -83,8 +84,30 @@ const LumenTextareaMessage = ({
   ) : null
 }
 
+/** How a toast reaches assistive technology: wait for a pause, interrupt, or stay silent. */
+export type LumenToastAnnouncement = 'assertive' | 'off' | 'polite'
+
+type LumenToastRoleProps = Pick<ViewProps, 'accessibilityLiveRegion' | 'accessibilityRole' | 'role'>
+
+/**
+ * Without `announce` a toast keeps its alert role and polite live region. With it, the web uses the matching
+ * ARIA role (status, alert, or a plain group when silent) and native platforms set the live region.
+ */
+const resolveLumenToastRole = (announce: LumenToastAnnouncement | undefined): LumenToastRoleProps => {
+  if (announce === undefined) return { accessibilityLiveRegion: 'polite', accessibilityRole: 'alert' }
+
+  if (announce === 'off') return { accessibilityLiveRegion: 'none', ...(Platform.OS === 'web' && { role: 'group' }) }
+
+  if (Platform.OS === 'web')
+    return { accessibilityLiveRegion: announce, role: announce === 'polite' ? 'status' : 'alert' }
+
+  return { accessibilityLiveRegion: announce, accessibilityRole: 'alert' }
+}
+
 export interface LumenToastProps extends ViewProps {
   action?: ReactNode
+  /** Announcement politeness. Omit it for the default polite alert; `off` makes the toast silent. */
+  announce?: LumenToastAnnouncement
   description?: string
   dismissLabel?: string
   onDismiss?: () => void
@@ -95,6 +118,7 @@ export interface LumenToastProps extends ViewProps {
 
 export const LumenToast = ({
   action,
+  announce,
   description,
   dismissLabel = 'Dismiss',
   onDismiss,
@@ -108,14 +132,13 @@ export const LumenToast = ({
   const colors = resolveLumenAlertColors(theme.colors, variant)
   const fontFamily = resolveLumenFontFamilyStyle(theme, Platform.OS)
 
-  useLumenAccessibilityAnnouncement([title, description].filter(Boolean).join('. '), 'polite')
+  useLumenAccessibilityAnnouncement([title, description].filter(Boolean).join('. '), announce ?? 'polite')
 
   return (
     <View
       ref={ref}
       {...props}
-      accessibilityLiveRegion="polite"
-      accessibilityRole="alert"
+      {...resolveLumenToastRole(announce)}
       style={[
         {
           alignItems: 'center',
@@ -479,6 +502,7 @@ export const LumenButtonGroup = ({
   ...props
 }: LumenButtonGroupProps): ReactElement => {
   const theme = useLumenTheme()
+  const toolbar = useLumenToolbarScope()
   const { fontScale } = useWindowDimensions()
   const horizontal = orientation === 'horizontal' && fontScale < 2
 
@@ -491,7 +515,8 @@ export const LumenButtonGroup = ({
           alignItems: horizontal ? 'center' : 'stretch',
           flexDirection: horizontal ? 'row' : 'column',
           flexWrap: horizontal ? 'wrap' : 'nowrap',
-          gap: theme.spacing.sm
+          // Inside a toolbar grouped controls sit 2pt apart like the rest of the toolbar.
+          gap: toolbar ? lumenToolbarMetrics.controlGap : theme.spacing.sm
         },
         style
       ]}

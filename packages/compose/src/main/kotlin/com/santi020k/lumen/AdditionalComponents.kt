@@ -67,15 +67,17 @@ fun LumenButtonGroup(
     orientation: LumenButtonGroupOrientation = LumenButtonGroupOrientation.Horizontal,
     content: @Composable () -> Unit
 ) {
+    // Inside a toolbar a group is a tight run of compact controls, 2 dp apart.
+    val gap = if (lumenInToolbar()) LumenToolbarMetrics.Gap else LumenSpacing.Sm
     if (orientation == LumenButtonGroupOrientation.Horizontal && LocalDensity.current.fontScale < 2f) {
         FlowRow(
             modifier = modifier,
-            horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
-            verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
+            horizontalArrangement = Arrangement.spacedBy(gap),
+            verticalArrangement = Arrangement.spacedBy(gap),
             itemVerticalAlignment = Alignment.CenterVertically
         ) { content() }
     } else {
-        Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
+        Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(gap)) {
             content()
         }
     }
@@ -241,6 +243,24 @@ fun LumenToast(
     onDismiss: (() -> Unit)? = null,
     action: (@Composable RowScope.() -> Unit)? = null
 ) {
+    LumenToastSurface(title, modifier, description, variant, dismissLabel, onDismiss, LiveRegionMode.Polite, action)
+}
+
+/**
+ * The toast surface, announced as [liveRegion] when it appears or changes, or silently when null.
+ * [LumenToast] is polite; [LumenToastViewport] picks per toast.
+ */
+@Composable
+internal fun LumenToastSurface(
+    title: String,
+    modifier: Modifier,
+    description: String?,
+    variant: LumenBannerVariant,
+    dismissLabel: String,
+    onDismiss: (() -> Unit)?,
+    liveRegion: LiveRegionMode?,
+    action: (@Composable RowScope.() -> Unit)?
+) {
     val theme = LocalLumenTheme.current
     val colors = theme.colors
     val palette = lumenBannerPalette(colors, variant)
@@ -250,7 +270,7 @@ fun LumenToast(
     Surface(
         modifier = modifier
             .lumenDepth(lumenScopedDepth(LumenToastShadowLevel), shape)
-            .semantics { liveRegion = LiveRegionMode.Polite },
+            .then(if (liveRegion != null) Modifier.semantics { this.liveRegion = liveRegion } else Modifier),
         color = palette.background,
         contentColor = colors.ink,
         shape = shape,

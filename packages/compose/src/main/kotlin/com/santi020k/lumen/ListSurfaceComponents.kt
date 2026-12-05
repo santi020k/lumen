@@ -150,21 +150,23 @@ internal fun LumenListMenu(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val style = lumenListSurfaceStyle()
-    DropdownMenu(
-        expanded = expanded,
-        onDismissRequest = onDismissRequest,
-        modifier = modifier
-            .then(if (width.isSpecified && width > 0.dp) Modifier.width(width) else Modifier)
-            .heightIn(max = LumenListMaxHeight),
-        offset = DpOffset(0.dp, LumenListOffset),
-        shape = style.shape,
-        containerColor = style.fill,
-        tonalElevation = 0.dp,
-        shadowElevation = LumenElevation.Raised,
-        border = BorderStroke(style.lineWidth, style.line)
-    ) {
-        // The rows inset inside the frame, as the web list box padding.
-        Column(Modifier.fillMaxWidth().padding(horizontal = LumenListSurfacePadding)) { content() }
+    LumenOverlayScope {
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = onDismissRequest,
+            modifier = modifier
+                .then(if (width.isSpecified && width > 0.dp) Modifier.width(width) else Modifier)
+                .heightIn(max = LumenListMaxHeight),
+            offset = DpOffset(0.dp, LumenListOffset),
+            shape = style.shape,
+            containerColor = style.fill,
+            tonalElevation = 0.dp,
+            shadowElevation = LumenElevation.Raised,
+            border = BorderStroke(style.lineWidth, style.line)
+        ) {
+            // The rows inset inside the frame, as the web list box padding.
+            Column(Modifier.fillMaxWidth().padding(horizontal = LumenListSurfacePadding)) { content() }
+        }
     }
 }
 
@@ -172,7 +174,8 @@ internal fun LumenListMenu(
  * One option row: start-aligned 14 sp ink text in a radius sm row with 10 × 12 dp padding inside a
  * 48 dp target, surface muted while pressed or [highlighted], brand soft with brand medium text
  * and a trailing check when [selected], faded when disabled. [checkable] rows expose a checkbox
- * role, their checked state, and their label as the accessible name; other rows expose [selected].
+ * role, their checked state, and their label as the accessible name; other rows expose [selected],
+ * as a radio button when [radio] is set.
  */
 @Composable
 internal fun LumenListOption(
@@ -183,7 +186,8 @@ internal fun LumenListOption(
     selected: Boolean = false,
     highlighted: Boolean = false,
     enabled: Boolean = true,
-    checkable: Boolean = false
+    checkable: Boolean = false,
+    radio: Boolean = false
 ) {
     val colors = LocalLumenTheme.current.colors
     val style = lumenListOptionStyle(colors, selected, highlighted, enabled)
@@ -202,7 +206,11 @@ internal fun LumenListOption(
         enabled = enabled,
         selected = selected && enabled,
         highlighted = highlighted,
-        role = if (checkable) Role.Checkbox else Role.Button,
+        role = when {
+            checkable -> Role.Checkbox
+            radio -> Role.RadioButton
+            else -> Role.Button
+        },
         visualMinHeight = LumenMinTouchTarget,
         contentPadding = LumenListOptionPadding,
         horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)

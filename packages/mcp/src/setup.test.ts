@@ -186,6 +186,25 @@ describe('lumen_get_setup package managers', () => {
   })
 })
 
+describe('lumen_get_setup appearance', () => {
+  it('states dark mode, the theme switch, presets and density for web targets', () => {
+    const react = setupFor({ target: 'react' }).appearance.join('\n')
+
+    expect(react).toContain('data-theme="dark"')
+    expect(react).toContain('prefers-color-scheme')
+    expect(react).toContain('useThemeToggle')
+    expect(react).toContain('data-lumen-preset')
+    expect(react).toContain('data-ui-density="compact"')
+    expect(setupFor({ target: 'astro' }).appearance.join('\n')).toContain('UIPrimitives')
+    expect(setupFor({ target: 'elements' }).appearance.join('\n')).toContain('<lumen-theme-toggle>')
+    expect(getSetup({ target: 'react' }).text).toContain('## Appearance')
+  })
+
+  it('leaves native targets to their own theme setup', () => {
+    expect(setupFor({ target: 'swiftui' }).appearance).toEqual([])
+  })
+})
+
 describe('lumen_get_setup themes', () => {
   it('imports a stylesheet theme from the selected web adapter and sets its preset', () => {
     const react = setupFor({ target: 'react', theme: 'paper' })

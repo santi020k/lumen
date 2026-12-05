@@ -114,7 +114,10 @@ never replaces it.
   error messages that need action.
 
 Use the optional `@santi020k/lumen/lu` player and the artwork exported under `lu/` so every
-surface shares one source. See the [integration guide](https://lumen.santi020k.com/docs/lu).
+surface shares one source. See the [integration guide](https://lumen.santi020k.com/docs/lu). For
+marketing, slides, and print, use the 1280 × 1408 transparent idle master in
+[`apps/docs/public/brand/`](../apps/docs/public/brand/README.md). It is AI-generated and carries
+C2PA provenance, so share it unchanged.
 
 ## Interface Principles
 

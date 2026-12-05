@@ -171,6 +171,7 @@ private struct LumenPopoverModifier<Panel: View>: ViewModifier {
             .accessibilityFocused($anchorFocused)
             .popover(isPresented: $isPresented, attachmentAnchor: .point(point), arrowEdge: top ? .bottom : .top) {
                 LumenPopoverPanel(content: panel)
+                    .lumenOutsideToolbar()
             }
             .lumenOnValueChange(of: isPresented) { open in
                 if !open { anchorFocused = true }

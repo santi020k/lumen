@@ -19,6 +19,7 @@
 		1FD33D9C49CD77D173073503 /* AgendaParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E7A36358D6E501DB29AA9C1 /* AgendaParityExample.swift */; };
 		200E63EC21A5A97F9FF9D1CC /* WatchControlsVoiceOverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FC2318471D1BF7EE60C2CE2 /* WatchControlsVoiceOverTests.swift */; };
 		2152E330D2F38DC10E5E5616 /* ScheduleParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EF89347B50B6EABEC242B28 /* ScheduleParityExample.swift */; };
+		2190E25A9E4F2F2E6B6EAEAD /* UtilityParityExamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7E116F81375699BEAAB4102 /* UtilityParityExamples.swift */; };
 		226AAB82E082BFACE85E0D71 /* TreeParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDC5BEEFE1A80AB3992E8138 /* TreeParityExample.swift */; };
 		2554BDCFE0E381C7AADAA3F7 /* TimelineParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AFA861238EAAF380F337102 /* TimelineParityExample.swift */; };
 		2A1662A587470DB05241B18D /* KanbanColumnParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A6EC8792199429B0A3C6F02 /* KanbanColumnParityExample.swift */; };
@@ -52,6 +53,7 @@
 		62BB5CE88AF95E32F3E9EFD1 /* KanbanColumnParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A6EC8792199429B0A3C6F02 /* KanbanColumnParityExample.swift */; };
 		6A5CF4725FEBCD3EC376D6C8 /* CascaderParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33D07C5D814B076CDF538E41 /* CascaderParityExample.swift */; };
 		6DBE1F8EBA5B6F1940CC680D /* LumenWidgetUI in Frameworks */ = {isa = PBXBuildFile; productRef = 49116D2CBE1F880540653F3E /* LumenWidgetUI */; };
+		6E3FF2F63AB06AA9F967AC21 /* UtilityParityExamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7E116F81375699BEAAB4102 /* UtilityParityExamples.swift */; };
 		75194820256C6494D85D146E /* KanbanBoardParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33722FDCBB7E6F155C53D08D /* KanbanBoardParityExample.swift */; };
 		7609CFB764156B0FF4EABFAF /* CarouselParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD50AF3AC7403C3CAC165F51 /* CarouselParityExample.swift */; };
 		79C1AE37F0029B77EC9381F7 /* DataTableParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0B29A8B858A3D7AC3B468CF /* DataTableParityExample.swift */; };
@@ -195,6 +197,7 @@
 		AB065D953EB7775096F372DB /* PlaygroundSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaygroundSettingsView.swift; sourceTree = "<group>"; };
 		B0DBEBDBF0FB5D511CFAD7DB /* RichTextParityExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RichTextParityExample.swift; sourceTree = "<group>"; };
 		B19CC216C8A44A82EF86293B /* PlaygroundHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaygroundHomeView.swift; sourceTree = "<group>"; };
+		B7E116F81375699BEAAB4102 /* UtilityParityExamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UtilityParityExamples.swift; sourceTree = "<group>"; };
 		BD50AF3AC7403C3CAC165F51 /* CarouselParityExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarouselParityExample.swift; sourceTree = "<group>"; };
 		C071B6F5EF2E4F4825BC28DC /* TransferParityExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferParityExample.swift; sourceTree = "<group>"; };
 		C951AD2FE174282B2B72440D /* PlaygroundMediaWorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaygroundMediaWorkspaceView.swift; sourceTree = "<group>"; };
@@ -369,6 +372,7 @@
 				3873A95F16EFE199CF8DE7CC /* TreeGridParityExample.swift */,
 				FDC5BEEFE1A80AB3992E8138 /* TreeParityExample.swift */,
 				2B137475D2B5E5290E2B7A32 /* TreeSelectParityExample.swift */,
+				B7E116F81375699BEAAB4102 /* UtilityParityExamples.swift */,
 				EE89AF8B037D40067DB2787E /* WorkflowParityExamples.swift */,
 			);
 			name = LumenApplePlayground;
@@ -633,6 +637,7 @@
 				9C0AADAE80963A40CF3F9D3D /* TreeGridParityExample.swift in Sources */,
 				CC49DC4F6F98D56B09B8E001 /* TreeParityExample.swift in Sources */,
 				601DDD093E4DF42D134ABE24 /* TreeSelectParityExample.swift in Sources */,
+				2190E25A9E4F2F2E6B6EAEAD /* UtilityParityExamples.swift in Sources */,
 				A805DBC79BD6DAF33A43B8EA /* WorkflowParityExamples.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -680,6 +685,7 @@
 				085D5763C1D14A246C896486 /* TreeGridParityExample.swift in Sources */,
 				226AAB82E082BFACE85E0D71 /* TreeParityExample.swift in Sources */,
 				0A78480519D1F79BCCB08A2B /* TreeSelectParityExample.swift in Sources */,
+				6E3FF2F63AB06AA9F967AC21 /* UtilityParityExamples.swift in Sources */,
 				F458470BFD67D93E6D9E857F /* WorkflowParityExamples.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

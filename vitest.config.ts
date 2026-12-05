@@ -27,6 +27,8 @@ const alias = {
   '@santi020k/lumen-core/character-count': fileURLToPath(
     new URL('./packages/core/src/character-count.ts', import.meta.url)
   ),
+  '@santi020k/lumen-core/odometer': fileURLToPath(new URL('./packages/core/src/odometer.ts', import.meta.url)),
+  '@santi020k/lumen-core/secret-value': fileURLToPath(new URL('./packages/core/src/secret-value.ts', import.meta.url)),
   '@santi020k/lumen-core/content-lists': fileURLToPath(
     new URL('./packages/core/src/content-lists.ts', import.meta.url)
   ),

@@ -1,10 +1,11 @@
-// cspell:words subheadline
+// cspell:words subheadline nspasteboard
 #if os(iOS) || os(macOS) || os(visionOS)
 import SwiftUI
 #if os(macOS)
 import AppKit
 #else
 import UIKit
+import UniformTypeIdentifiers
 #endif
 
 /// A catalog glyph in the color its enclosing AI button style resolved. Button labels do not pick
@@ -568,33 +569,42 @@ private struct LumenMessageActionButtonBody: View {
     }
 }
 
-/// The copy button's temporary result. `serial` restarts the reset timer on every copy.
-struct LumenCopyFeedback: Equatable {
-    enum Phase: Equatable {
-        case idle
-        case copied
-        case failed
-    }
-
-    var state: Phase
-    var serial: Int
-
-    static let idle = Self(state: .idle, serial: 0)
-}
-
 /// Writes plain text to the system pasteboard. UIKit gives no failure signal, so a write there
 /// always reports success; AppKit reports whether the pasteboard accepted the string.
+///
+/// `concealed` marks a sensitive value: UIKit keeps it on this device (no Universal Clipboard) and
+/// AppKit adds the `org.nspasteboard.ConcealedType` marker that clipboard managers skip.
 @MainActor
 enum LumenPasteboard {
-    static func write(_ value: String) -> Bool {
+    #if os(macOS)
+    /// The marker clipboard managers read as "don't record this item".
+    static let concealedType = NSPasteboard.PasteboardType("org.nspasteboard.ConcealedType")
+    #endif
+
+    static func write(_ value: String, concealed: Bool = false) -> Bool {
         #if os(macOS)
-        NSPasteboard.general.clearContents()
-        return NSPasteboard.general.setString(value, forType: .string)
+        write(value, concealed: concealed, to: .general)
         #else
-        UIPasteboard.general.string = value
+        if concealed {
+            UIPasteboard.general.setItems([[UTType.utf8PlainText.identifier: value]], options: [.localOnly: true])
+        } else {
+            UIPasteboard.general.string = value
+        }
         return true
         #endif
     }
+
+    #if os(macOS)
+    /// Writes to `pasteboard`, which tests replace with a private named pasteboard.
+    static func write(_ value: String, concealed: Bool, to pasteboard: NSPasteboard) -> Bool {
+        pasteboard.clearContents()
+        guard concealed else { return pasteboard.setString(value, forType: .string) }
+        let item = NSPasteboardItem()
+        item.setString(value, forType: .string)
+        item.setString("", forType: concealedType)
+        return pasteboard.writeObjects([item])
+    }
+    #endif
 }
 
 /// A compact row of actions under an assistant answer: Copy, Retry, then a good and bad rating,

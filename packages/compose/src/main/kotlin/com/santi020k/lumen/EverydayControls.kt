@@ -135,12 +135,19 @@ internal fun LumenSoftContentSlot(color: Color, style: TextStyle, content: @Comp
     ) { ProvideTextStyle(style, content) }
 }
 
-/** A pressed-state button, not an on/off switch. */
+/**
+ * A pressed-state button, not an on/off switch. Inside a [LumenToolbar] it takes the compact
+ * toolbar look: a 32 dp ghost control that fills brand soft with brand content while pressed.
+ */
 @Composable
 fun LumenToggleButton(
     label: String, pressed: Boolean, onPressedChange: (Boolean) -> Unit, modifier: Modifier = Modifier,
     icon: LumenIconName? = null, iconOnly: Boolean = false, disabled: Boolean = false
 ) {
+    if (lumenInToolbar()) {
+        LumenToolbarToggleButton(label, pressed, onPressedChange, modifier, icon, iconOnly, disabled)
+        return
+    }
     val colors = LocalLumenTheme.current.colors
     val interaction = remember { MutableInteractionSource() }
     val down by interaction.collectIsPressedAsState()
@@ -169,9 +176,12 @@ fun LumenToggleGroup(label: String, items: List<LumenToggleOption>, pressed: Set
     require(items.map { it.value }.distinct().size == items.size) { "Toggle values must be unique." }
     val colors = LocalLumenTheme.current.colors
     val shape = lumenScopedShape(LumenSurfaceRadius.Md)
-    FlowRow(modifier.background(colors.surface, shape).border(1.dp, colors.line, shape).padding(LumenSpacing.Xs)
+    // Inside a toolbar the group is spacing, not a box: it drops its frame and sits 2 dp apart.
+    val toolbar = lumenInToolbar()
+    val gap = if (toolbar) LumenToolbarMetrics.Gap else LumenSpacing.Xs
+    FlowRow(modifier.then(if (toolbar) Modifier else Modifier.background(colors.surface, shape).border(1.dp, colors.line, shape).padding(LumenSpacing.Xs))
         .semantics { contentDescription = label; isTraversalGroup = true },
-        horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Xs), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
+        horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(gap)) {
         items.forEach { item -> key(item.value) {
             LumenToggleButton(item.label, item.value in pressed, { onPressedChange(lumenToggleSelection(pressed, item.value)) }, icon = item.icon,
                 disabled = disabled || item.disabled)

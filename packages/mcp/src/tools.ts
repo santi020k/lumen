@@ -15,6 +15,7 @@ import {
   type LumenThemeNativeSnapshot,
   type LumenThemeSnapshot,
   loadLumenData,
+  lumenComponentFrameworks,
   lumenNativePlatforms
 } from './data.js'
 import { resolveImportStatements } from './imports.js'
@@ -37,6 +38,18 @@ export interface ComponentSummary {
   kebab: string
   name: string
   recipes: string[]
+}
+
+/** One lumen_list_components entry. frameworks appears only when the component is missing from some target. */
+export interface ComponentListEntry {
+  description: string
+  frameworks?: LumenComponentFramework[]
+  name: string
+}
+
+export interface ComponentCategoryGroup {
+  category: string
+  components: ComponentListEntry[]
 }
 
 export type FrameworkFilter = LumenFramework
@@ -518,6 +531,27 @@ const collectSearchResults = (
   ...(platform ? [] : collectReferenceSearchResults(terms, data))
 ]
 
+const componentListEntry = (component: LumenComponentSnapshot): ComponentListEntry => {
+  const frameworks = availableComponentFrameworks(component)
+
+  return {
+    description: component.description,
+    ...(frameworks.length < lumenComponentFrameworks.length ? { frameworks } : {}),
+    name: component.name
+  }
+}
+
+// Catalog order is kept within each category, and categories appear in the order they first occur.
+const groupByCategory = (components: readonly LumenComponentSnapshot[]): ComponentCategoryGroup[] => {
+  const groups = new Map<string, ComponentListEntry[]>()
+
+  for (const component of components) {
+    groups.set(component.category, [...(groups.get(component.category) ?? []), componentListEntry(component)])
+  }
+
+  return [...groups].map(([category, entries]) => ({ category, components: entries }))
+}
+
 export const listComponents = (
   args: {
     framework?: ComponentFrameworkFilter | undefined
@@ -525,7 +559,7 @@ export const listComponents = (
     recipe?: string | undefined
   } = {},
   data: LumenData = loadLumenData()
-): LumenToolResult<{ components: ComponentSummary[]; count: number }> => {
+): LumenToolResult<{ categories: ComponentCategoryGroup[]; count: number }> => {
   const query = args.query?.trim()
   const queryTerms = query ? meaningfulSearchTerms(query) : []
   const recipe = args.recipe ? resolveRecipe(args.recipe, data) : undefined
@@ -547,24 +581,29 @@ export const listComponents = (
     return true
   })
 
-  const summaries = matches.map(componentSummary)
-
-  if (summaries.length === 0) {
+  if (matches.length === 0) {
     return {
-      data: { components: [], count: 0 },
+      data: { categories: [], count: 0 },
       text: 'No components matched the given filters.'
     }
   }
 
-  const lines = summaries.map(component => {
-    const recipeNote = component.recipes.length > 0 ? ` [recipes: ${component.recipes.join(', ')}]` : ''
+  const categories = groupByCategory(matches)
 
-    return `${component.name} (${component.kebab}) — ${component.description} — ${component.frameworks.join(', ')}${recipeNote}`
-  })
+  const sections = categories.map(group =>
+    [
+      `## ${group.category}`,
+      ...group.components.map(entry => {
+        const frameworks = entry.frameworks ? ` (only ${entry.frameworks.join(', ')})` : ''
+
+        return `- ${entry.name} — ${entry.description}${frameworks}`
+      })
+    ].join('\n')
+  )
 
   return {
-    data: { components: summaries, count: summaries.length },
-    text: `${summaries.length} component(s):\n\n${lines.join('\n')}`
+    data: { categories, count: matches.length },
+    text: `${matches.length} component(s). Read one with lumen_get_component.\n\n${sections.join('\n\n')}`
   }
 }
 
@@ -751,6 +790,13 @@ const formatProps = (framework: Pick<LumenFrameworkSnapshot, 'attributes' | 'pro
   return `${header}\n${lines.join('\n')}`
 }
 
+const formatParts = (framework: Pick<LumenFrameworkSnapshot, 'parts'>): string[] =>
+  (framework.parts ?? []).flatMap(part => [
+    '',
+    `### ${part.name}`,
+    formatProps({ props: part.props, propsExtends: part.propsExtends })
+  ])
+
 const buildSummarySections = (
   component: LumenComponentSnapshot,
   frameworkName: LumenFramework,
@@ -835,7 +881,11 @@ const formatComponentUsage = (
 
   if (related.length > 0) sections.push(`Related components: ${related.join(', ')}`)
 
-  sections.push('', formatProps(framework), '', '## Example', `\`\`\`${framework.language}`, framework.example, '```')
+  sections.push('', formatProps(framework))
+
+  if (framework.parts && framework.parts.length > 0) sections.push('', '## Parts', ...formatParts(framework))
+
+  sections.push('', '## Example', `\`\`\`${framework.language}`, framework.example, '```')
 
   appendBehaviorSections(sections, framework.behavior)
 

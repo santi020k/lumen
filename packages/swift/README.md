@@ -1377,6 +1377,113 @@ LumenSpeedDial("Create", actions: [.init("New project", value: "project", icon: 
 }
 ```
 
+## Utility components
+
+Eight components cover metrics, review lists, compact controls, secrets, inline option lists and
+queued notifications. Their rules match the web: number formatting, locale cycling, masks, toast
+queue order and list box navigation. String properties are shown verbatim, so pass
+application-localized text.
+
+`LumenAnimatedNumber`, `LumenChangeSummary`, `LumenThemeToggle`, `LumenLanguageToggle`,
+`LumenSecretValue` and `LumenToastViewport` are available on every Apple platform. `LumenToolbar`
+and `LumenListBox` are available on iOS, iPadOS, macOS and visionOS.
+
+```swift
+LumenAnimatedNumber(1280, prefix: "$")
+    .font(.title.weight(.semibold))
+LumenAnimatedNumber(2014, grouping: false, variant: .odometer)
+
+LumenChangeSummary("Review changes", items: [
+    .init(id: "owner", label: "Owner", before: "Alice", after: "Bob", changed: true),
+    .init(id: "status", label: "Status", before: "Active", after: "Active", changed: false)
+], summary: "1 changed field")
+
+LumenToolbar("Text formatting") {
+    LumenButtonGroup {
+        LumenToggleButton("Italic", isPressed: $italic, icon: .italic, iconOnly: true)
+        LumenToggleButton("Inline code", isPressed: $code, icon: .code, iconOnly: true)
+    }
+    LumenDivider()
+    LumenIconButton(name: .link, label: "Insert link") { insertLink() }
+}
+
+LumenThemeToggle(scheme: $scheme)
+LumenLanguageToggle(value: $language)
+```
+
+- `LumenAnimatedNumber` counts from `from` (default 0), or rolls `odometer` reels, the first time it
+  appears, and animates later changes from what is on screen. It formats with exactly `decimals`
+  fraction digits, optional grouping, the environment or given `locale`, and `prefix` and `suffix`.
+  The number takes the surrounding font and color with tabular digits, stays left to right and is
+  read as its final value. Reduce Motion shows the final value at once.
+- `LumenChangeSummary` is a static before and after list. The host decides which rows `changed`
+  and supplies any `summary`; rows keep their order, repeated ids included. Lists 768 points wide
+  or more use three columns; narrower ones put the field above its two values.
+- `LumenToolbar` frames a wrapping row, or a column with `orientation: .vertical`, of compact
+  controls named `label`. Inside it `LumenButton`, `LumenIconButton` and `LumenToggleButton` take
+  the 32-point toolbar size, with a touch target that reaches halfway to each neighbor (44 points
+  across a column), `LumenButtonGroup` and `LumenToggleGroup` drop their frame, and `LumenDivider`
+  draws a 20-point hairline between groups. Lumen popovers, sheets, tooltips and tours opened from
+  the toolbar keep their usual sizes. A sheet or popover of your own inherits the toolbar look, so
+  attach it outside the toolbar.
+- `LumenThemeToggle` shows the sun in light mode and the moon in dark mode, and pressing switches
+  `scheme`; the host applies it. Dark reads as on to assistive technologies.
+- `LumenLanguageToggle` shows the next locale's label, and pressing selects it. Blank and repeated
+  locale values are dropped (the first wins), an empty list falls back to English and Spanish, and
+  `labelTemplate` names the action with `{current}` and `{next}`. Each locale label in the text and
+  the accessible name carries its language identifier, and Voice Control answers to the visible
+  label or the whole name.
+
+```swift
+LumenSecretValue("API key", value: apiKey, autoHideAfter: 30)
+LumenSecretValue("Recovery code", loadValue: { try await vault.recoveryCode() })
+
+LumenListBox("Assignee", selection: $assignee, options: [
+    LumenListBoxOption("Amina", value: "amina", section: "Design"),
+    LumenListBoxOption("Theo", value: "theo", section: "Engineering", description: "Lead")
+])
+
+@StateObject private var toasts = LumenToastQueue()
+
+ContentView()
+    .lumenToastViewport(toasts, placement: .bottomRight)
+
+toasts.show("Changes saved", variant: .success)
+toasts.show("Sync paused", variant: .warning, duration: 0,
+            action: LumenToastAction("Resume") { resumeSync() })
+```
+
+- `LumenSecretValue` masks a value behind Show and Hide. Pass the `value`, or `loadValue` to fetch
+  it on reveal. Any error the load throws, including your own cancellation or timeout, shows a retry
+  row and calls `onLoadError`; loads the view itself supersedes are dropped silently, and neither
+  the value nor the error is logged. `autoHideAfter` hides a revealed value after that many seconds
+  and announces it, and a loaded value is dropped on hide unless `cacheOnHide` is on. A nonblank
+  `mask` replaces the dots, which never reflect the value's length.
+- Unless `hidesWhenInactive` is false, a revealed value hides when the app leaves the foreground. A
+  load in progress, such as one behind a Face ID prompt, keeps running and shows its value once the
+  app is active again. The text can't be selected, so `copy: false` leaves no way to copy it; Copy
+  (iOS, iPadOS, macOS and visionOS) marks the pasteboard item local-only or concealed. `label`
+  identifies the source: changing it resets the view and drops a cached value. To switch sources
+  under the same label, give the view a new identity with `.id(source.id)`.
+- `LumenListBox` is an always-visible option list bound to one optional value (single selection,
+  which can't be cleared) or a set (multiple selection, which toggles). Consecutive options with
+  the same `section` share a header, disabled options can't be chosen, and repeated values keep the
+  first option. `loading` and an empty list show status rows. The list is as tall as its rows,
+  descriptions and Dynamic Type included, up to `maxHeight`, and scrolls inside it past that. With
+  a hardware keyboard (iPadOS 17 and macOS 14 or later) the list is one focus stop that takes keys
+  without Full Keyboard Access: arrow keys, Home and End move the highlight, Space or Return selects
+  it, and typing jumps to a matching label.
+- `LumenToastQueue` holds the toasts, oldest first. Keep one per window in a `@StateObject` and
+  call `show`, `update`, `dismiss` or `dismissAll` on the main actor. Showing a queued id replaces
+  that toast and moves it to the newest place; `update` changes it where it is. Both restart its
+  timer and announce it again. A `duration` of zero or less keeps a toast until it is dismissed.
+- `LumenToastViewport`, or `.lumenToastViewport(_:)`, stacks up to `maxCount` toasts (default 3)
+  16 points inside the safe area at `placement`, newest nearest the edge; the oldest close first.
+  Touching or hovering a toast, or moving keyboard, focus-engine or VoiceOver focus into it, pauses
+  its timer, and toasts with an action stay while VoiceOver runs. Destructive toasts are announced
+  assertively and the rest politely unless `announce` says otherwise. On compact widths, left and
+  right placements span the width.
+
 ## Resources
 
 | Guide                                                                                                | What you will find                                  |

@@ -55,18 +55,20 @@ const readOnlyAnnotations = {
 
 const hasCanonicalRecordKey = (key: string): boolean => key === key.trim()
 
-const componentSummarySchema = z.strictObject({
-  category: z.string().trim(),
-  collections: z.array(z.string().trim()),
-  description: z.string().trim(),
-  frameworks: z.array(z.enum(lumenComponentFrameworks)),
-  kebab: z.string().trim(),
-  name: z.string().trim(),
-  recipes: z.array(z.string().trim())
-})
-
 const listComponentsOutputSchema = z.strictObject({
-  components: z.array(componentSummarySchema),
+  categories: z.array(
+    z.strictObject({
+      category: z.string().trim(),
+      components: z.array(
+        z.strictObject({
+          description: z.string().trim(),
+          /** Present only when the component is missing from some web framework or Dioxus. */
+          frameworks: z.array(z.enum(lumenComponentFrameworks)).optional(),
+          name: z.string().trim()
+        })
+      )
+    })
+  ),
   count: z.int().min(0)
 })
 
@@ -379,8 +381,9 @@ export const createLumenServer = (): McpServer => {
     {
       annotations: { ...readOnlyAnnotations, title: 'List Lumen web and Dioxus components' },
       description:
-        'List Lumen components with descriptions, categories, framework availability, collections, ' +
-        'and recipes. Filter by framework, recipe, or a natural-language query. ' +
+        'List Lumen component names and one-line descriptions, grouped by category. An entry lists ' +
+        'frameworks only when the component is missing from some target. Filter by framework, recipe, ' +
+        'or a natural-language query; read one with lumen_get_component. ' +
         'framework dioxus lists components of the lumen-dioxus Rust crate.',
       inputSchema: z.strictObject({
         framework: z

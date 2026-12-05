@@ -79,16 +79,19 @@ fun LumenTooltip(
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
         tooltip = {
-            PlainTooltip(
-                maxWidth = LumenTooltipMaxWidth,
-                shape = shape,
-                contentColor = style.text,
-                containerColor = style.fill,
-                tonalElevation = 0.dp,
-                shadowElevation = LumenElevation.Raised
-            ) {
-                // Material pads the bubble 8 × 4 dp; the extra 2 dp makes the web's 6 × 8 dp inset.
-                Text(text, modifier = Modifier.padding(vertical = LumenTooltipExtraVerticalPadding), style = textStyle)
+            // The bubble leaves a toolbar's scope; the anchor [content] keeps it.
+            LumenOverlayScope {
+                PlainTooltip(
+                    maxWidth = LumenTooltipMaxWidth,
+                    shape = shape,
+                    contentColor = style.text,
+                    containerColor = style.fill,
+                    tonalElevation = 0.dp,
+                    shadowElevation = LumenElevation.Raised
+                ) {
+                    // Material pads the bubble 8 × 4 dp; the extra 2 dp makes the web's 6 × 8 dp inset.
+                    Text(text, modifier = Modifier.padding(vertical = LumenTooltipExtraVerticalPadding), style = textStyle)
+                }
             }
         },
         state = state.nativeState,

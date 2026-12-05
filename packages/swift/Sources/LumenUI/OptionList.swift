@@ -56,9 +56,15 @@ struct LumenOptionStyle: Equatable {
 struct LumenOptionButtonStyle: ButtonStyle {
     var selected = false
     var highlighted = false
+    /// Row padding; ListBox rows use the web `.ui-list-box__option` padding.
+    var padding = EdgeInsets(top: LumenOptionListMetrics.optionVerticalPadding,
+                             leading: LumenOptionListMetrics.optionHorizontalPadding,
+                             bottom: LumenOptionListMetrics.optionVerticalPadding,
+                             trailing: LumenOptionListMetrics.optionHorizontalPadding)
 
     func makeBody(configuration: Configuration) -> some View {
-        LumenOptionButtonBody(configuration: configuration, selected: selected, highlighted: highlighted)
+        LumenOptionButtonBody(configuration: configuration, selected: selected, highlighted: highlighted,
+                              padding: padding)
     }
 }
 
@@ -69,6 +75,7 @@ private struct LumenOptionButtonBody: View {
     let configuration: ButtonStyleConfiguration
     let selected: Bool
     let highlighted: Bool
+    let padding: EdgeInsets
 
     var body: some View {
         let style = LumenOptionStyle.resolve(theme: theme, selected: selected,
@@ -84,8 +91,7 @@ private struct LumenOptionButtonBody: View {
                 LumenGlyph(.check, size: LumenOptionListMetrics.checkSize, relativeTo: .callout, color: style.checkColor)
             }
         }
-        .padding(.vertical, LumenOptionListMetrics.optionVerticalPadding)
-        .padding(.horizontal, LumenOptionListMetrics.optionHorizontalPadding)
+        .padding(padding)
         .frame(maxWidth: .infinity, minHeight: LumenQuietControlMetrics.hitTarget, alignment: .leading)
         .background {
             RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous).fill(style.fill)
@@ -142,6 +148,7 @@ struct LumenOptionSectionHeader: View {
     @Environment(\.lumenTheme) private var theme
     @ScaledMetric(relativeTo: .caption) private var fontSize: CGFloat = 12
     let title: String
+    var horizontalPadding = LumenOptionListMetrics.optionHorizontalPadding
 
     var body: some View {
         Text(verbatim: title)
@@ -149,7 +156,7 @@ struct LumenOptionSectionHeader: View {
             .tracking(fontSize * LumenOptionListMetrics.headerTracking)
             .textCase(.uppercase)
             .foregroundStyle(theme.colors.inkMuted)
-            .padding(.horizontal, LumenOptionListMetrics.optionHorizontalPadding)
+            .padding(.horizontal, horizontalPadding)
             .padding(.top, LumenSpacing.sm)
             .padding(.bottom, LumenSpacing.xs)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -162,6 +169,7 @@ struct LumenOptionStatusRow: View {
     @Environment(\.lumenTheme) private var theme
     let text: String
     var loading = false
+    var horizontalPadding = LumenOptionListMetrics.optionHorizontalPadding
 
     var body: some View {
         HStack(spacing: LumenSpacing.sm) {
@@ -177,7 +185,7 @@ struct LumenOptionStatusRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.vertical, LumenOptionListMetrics.optionVerticalPadding)
-        .padding(.horizontal, LumenOptionListMetrics.optionHorizontalPadding)
+        .padding(.horizontal, horizontalPadding)
         .frame(maxWidth: .infinity, minHeight: LumenQuietControlMetrics.hitTarget, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
@@ -186,11 +194,15 @@ struct LumenOptionStatusRow: View {
 /// Lays children out in rows, wrapping to a new row when the next child would overflow.
 struct LumenFlowLayout: Layout {
     var spacing: CGFloat = LumenSpacing.sm
+    /// The gap between wrapped rows; `nil` uses `spacing`.
+    var lineSpacing: CGFloat? = nil
+
+    private var rowGap: CGFloat { lineSpacing ?? spacing }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let rows = arrange(width: proposal.width ?? .infinity, subviews: subviews)
         let width = rows.map(\.width).max() ?? 0
-        let height = rows.map(\.height).reduce(0, +) + spacing * CGFloat(max(rows.count - 1, 0))
+        let height = rows.map(\.height).reduce(0, +) + rowGap * CGFloat(max(rows.count - 1, 0))
         return CGSize(width: proposal.width.map { min($0, width) } ?? width, height: height)
     }
 
@@ -204,7 +216,7 @@ struct LumenFlowLayout: Layout {
                                       proposal: ProposedViewSize(width: min(size.width, bounds.width), height: size.height))
                 x += min(size.width, bounds.width) + spacing
             }
-            y += row.height + spacing
+            y += row.height + rowGap
         }
     }
 

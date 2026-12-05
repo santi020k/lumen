@@ -23,12 +23,14 @@ import {
   LumenTextarea,
   LumenTextField
 } from '@santi020k/lumen-react-native'
-import { type ReactElement, useRef, useState } from 'react'
-import { AccessibilityInfo, type HostInstance, Platform, View } from 'react-native'
+import { type ComponentRef, type ReactElement, useRef, useState } from 'react'
+import { AccessibilityInfo, Platform, type TextInput, View } from 'react-native'
 
 import { DemoAction, DemoActions, DemoCheckbox, DemoControls, DemoReadout } from './DemoControls'
 
-const focusField = (field: HostInstance | null): void => {
+type TextFieldInstance = ComponentRef<typeof TextInput>
+
+const focusField = (field: TextFieldInstance | null): void => {
   if (!field) return
 
   field.focus()
@@ -126,8 +128,8 @@ export const ErrorSummaryParityExample = (): ReactElement => {
   const [showErrors, setShowErrors] = useState(true)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const emailRef = useRef<HostInstance>(null)
-  const passwordRef = useRef<HostInstance>(null)
+  const emailRef = useRef<TextFieldInstance>(null)
+  const passwordRef = useRef<TextFieldInstance>(null)
 
   return (
     <View testID="error-summary-parity-example" style={{ gap: 16 }}>

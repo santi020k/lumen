@@ -6,9 +6,14 @@ import {
   createLumenHookToast,
   getNextLumenThemeScheme,
   type LumenHookSelectionOption,
+  type LumenHookToastAction,
   type LumenHookToastDetail,
   type LumenHookToastRecord,
+  lumenMaxTimerDelay,
+  nextLumenHookToastId,
   normalizeLumenHookSelectionOptions,
+  queueLumenHookToast,
+  resolveLumenHookToastRemaining,
   updateLumenHookToast
 } from './hook-recipes.js'
 
@@ -285,6 +290,7 @@ export const useThemeToggle = ({
   )
 }
 
+export type LumenToastAction = LumenHookToastAction
 export type LumenToastDetail = LumenHookToastDetail
 export type LumenToastRecord = LumenHookToastRecord
 
@@ -295,6 +301,7 @@ export interface LumenToastHookOptions {
 
 export interface LumenToastHookController {
   clear: () => void
+  /** Queues a toast and returns its id. Passing the id of a queued toast updates and reopens it. */
   create: (detail: LumenToastDetail) => string
   dismiss: (id: string) => void
   getToastProps: (toast: LumenToastRecord) => {
@@ -303,8 +310,17 @@ export interface LumenToastHookController {
     title: string
     variant: 'default' | 'destructive' | 'success' | 'warning'
   }
+  /** Stops a toast's dismiss timer, for example while it is touched or focused. Repeated calls are ignored. */
+  pause: (id: string) => void
+  /** Restarts a paused toast's timer with the time it had left. */
+  resume: (id: string) => void
   toasts: readonly LumenToastRecord[]
   update: (id: string, detail: Partial<LumenToastDetail>) => void
+}
+
+/** A paused toast; `remaining` is unknown while its timer is persistent or still being resolved. */
+interface LumenPausedToast {
+  remaining: number | undefined
 }
 
 /** Owns a native toast queue while LumenToast remains responsible for rendering. */
@@ -316,7 +332,17 @@ export const useToast = ({
   const nextIdRef = useRef(0)
   const timersRef = useRef(new Map<string, ReturnType<typeof setTimeout>>())
   const timeoutRequestsRef = useRef(new Map<string, symbol>())
+  const deadlinesRef = useRef(new Map<string, number>())
+  const pausedRef = useRef(new Map<string, LumenPausedToast>())
   const [toasts, setToasts] = useState<LumenToastRecord[]>([])
+  // The queue as of the latest change, so a generated id can be checked against ids queued in the same tick.
+  const queueRef = useRef<LumenToastRecord[]>([])
+
+  const commit = useCallback((next: LumenToastRecord[]) => {
+    queueRef.current = next
+
+    setToasts(next)
+  }, [])
 
   const clearTimer = useCallback((id: string) => {
     const timer = timersRef.current.get(id)
@@ -326,15 +352,35 @@ export const useToast = ({
     timersRef.current.delete(id)
 
     timeoutRequestsRef.current.delete(id)
+
+    deadlinesRef.current.delete(id)
   }, [])
 
   const dismiss = useCallback(
     (id: string) => {
       clearTimer(id)
 
-      setToasts(current => current.filter(toast => toast.id !== id))
+      pausedRef.current.delete(id)
+
+      commit(queueRef.current.filter(toast => toast.id !== id))
     },
-    [clearTimer]
+    [clearTimer, commit]
+  )
+
+  const runTimer = useCallback(
+    (id: string, duration: number) => {
+      const delay = Math.min(duration, lumenMaxTimerDelay)
+
+      deadlinesRef.current.set(id, Date.now() + delay)
+
+      timersRef.current.set(
+        id,
+        setTimeout(() => {
+          dismiss(id)
+        }, delay)
+      )
+    },
+    [dismiss]
   )
 
   const scheduleDismiss = useCallback(
@@ -342,6 +388,9 @@ export const useToast = ({
       const resolvedDuration = duration ?? defaultDuration
 
       clearTimer(id)
+
+      // A paused toast stays paused; the new timer starts when it resumes.
+      if (pausedRef.current.has(id)) pausedRef.current.set(id, { remaining: undefined })
 
       if (!Number.isFinite(resolvedDuration) || resolvedDuration <= 0) return
 
@@ -353,16 +402,12 @@ export const useToast = ({
         if (timeoutRequestsRef.current.get(id) !== request) return
 
         const accessibleDuration =
-          Number.isSafeInteger(recommendedDuration) && recommendedDuration <= 2_147_483_647
+          Number.isSafeInteger(recommendedDuration) && recommendedDuration <= lumenMaxTimerDelay
             ? Math.max(resolvedDuration, recommendedDuration)
             : resolvedDuration
 
-        timersRef.current.set(
-          id,
-          setTimeout(() => {
-            dismiss(id)
-          }, accessibleDuration)
-        )
+        if (pausedRef.current.has(id)) pausedRef.current.set(id, { remaining: accessibleDuration })
+        else runTimer(id, accessibleDuration)
       }
 
       if (Platform.OS === 'android') {
@@ -375,39 +420,81 @@ export const useToast = ({
         startTimer(resolvedDuration)
       }
     },
-    [clearTimer, defaultDuration, dismiss]
+    [clearTimer, defaultDuration, runTimer]
   )
 
   const create = useCallback(
     (detail: LumenToastDetail): string => {
-      nextIdRef.current += 1
+      let id = detail.id
 
-      const id = `lumen-native-toast-${instanceId}-${nextIdRef.current}`
-      const toast = createLumenHookToast(id, detail)
+      if (id === undefined) {
+        const generated = nextLumenHookToastId(`lumen-native-toast-${instanceId}`, nextIdRef.current, queueRef.current)
 
-      setToasts(current => [...current, toast].slice(-Math.max(1, maxCount)))
+        nextIdRef.current = generated.counter
+
+        id = generated.id
+      }
+
+      commit(queueLumenHookToast(queueRef.current, createLumenHookToast(id, detail), maxCount))
 
       scheduleDismiss(id, detail.duration)
 
       return id
     },
-    [instanceId, maxCount, scheduleDismiss]
+    [commit, instanceId, maxCount, scheduleDismiss]
   )
 
   const update = useCallback(
     (id: string, detail: Partial<LumenToastDetail>) => {
-      setToasts(current => current.map(toast => (toast.id === id ? updateLumenHookToast(toast, detail) : toast)))
+      commit(queueRef.current.map(toast => (toast.id === id ? updateLumenHookToast(toast, detail) : toast)))
 
       if (detail.duration !== undefined) scheduleDismiss(id, detail.duration)
     },
-    [scheduleDismiss]
+    [commit, scheduleDismiss]
+  )
+
+  const pause = useCallback((id: string) => {
+    // Only a queued toast can pause, so an early pause can't hold a toast created later with that id.
+    if (pausedRef.current.has(id) || !queueRef.current.some(toast => toast.id === id)) return
+
+    const timer = timersRef.current.get(id)
+    const deadline = deadlinesRef.current.get(id)
+    let remaining: number | undefined
+
+    if (timer !== undefined && deadline !== undefined) {
+      clearTimeout(timer)
+
+      timersRef.current.delete(id)
+
+      deadlinesRef.current.delete(id)
+
+      remaining = resolveLumenHookToastRemaining(deadline, Date.now())
+    }
+
+    pausedRef.current.set(id, { remaining })
+  }, [])
+
+  const resume = useCallback(
+    (id: string) => {
+      const paused = pausedRef.current.get(id)
+
+      if (!paused) return
+
+      pausedRef.current.delete(id)
+
+      // A timer that was still being resolved starts by itself once it resolves.
+      if (paused.remaining !== undefined && timeoutRequestsRef.current.has(id)) runTimer(id, paused.remaining)
+    },
+    [runTimer]
   )
 
   const clear = useCallback(() => {
     for (const id of timeoutRequestsRef.current.keys()) clearTimer(id)
 
-    setToasts([])
-  }, [clearTimer])
+    pausedRef.current.clear()
+
+    commit([])
+  }, [clearTimer, commit])
 
   useEffect(
     () => () => {
@@ -416,6 +503,10 @@ export const useToast = ({
       timersRef.current.clear()
 
       timeoutRequestsRef.current.clear()
+
+      deadlinesRef.current.clear()
+
+      pausedRef.current.clear()
     },
     []
   )
@@ -425,6 +516,10 @@ export const useToast = ({
 
     for (const id of timeoutRequestsRef.current.keys()) {
       if (!activeIds.has(id)) clearTimer(id)
+    }
+
+    for (const id of pausedRef.current.keys()) {
+      if (!activeIds.has(id)) pausedRef.current.delete(id)
     }
   }, [clearTimer, toasts])
 
@@ -446,9 +541,11 @@ export const useToast = ({
       create,
       dismiss,
       getToastProps,
+      pause,
+      resume,
       toasts,
       update
     }),
-    [clear, create, dismiss, getToastProps, toasts, update]
+    [clear, create, dismiss, getToastProps, pause, resume, toasts, update]
   )
 }

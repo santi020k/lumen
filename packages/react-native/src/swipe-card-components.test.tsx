@@ -1,4 +1,4 @@
-import { act, createElement, type ReactElement } from 'react'
+import { act, createElement, Fragment, type ReactElement } from 'react'
 
 import { createRoot, type Root, type TestInstance } from 'test-renderer'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -314,7 +314,7 @@ test.each(['android', 'ios'] as const)('%s announces before the callback removes
   completed.mockImplementation(() => {
     expect(native.announcements).toEqual(['Saved'])
 
-    root.render(null)
+    root.render(createElement(Fragment))
   })
 
   call(button(root, 'end'), 'onPress')

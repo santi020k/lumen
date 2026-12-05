@@ -92,6 +92,14 @@ const nativeElementComponents: Readonly<Record<string, string>> = {
   textarea: 'Textarea'
 }
 
+// Native children a Lumen wrapper's documented contract requires. Table renders a wrapper around a
+// native <table>; lumen-dialog and lumen-alert-dialog own a native <dialog> child.
+const nativeChildContracts: Readonly<Record<LumenFramework, Readonly<Record<string, string>>>> = {
+  astro: { Table: 'table' },
+  elements: { AlertDialog: 'dialog', Dialog: 'dialog', Table: 'table' },
+  react: { Table: 'table' }
+}
+
 const inputTypeComponents: Readonly<Record<string, string>> = {
   checkbox: 'Checkbox',
   email: 'Input',
@@ -121,6 +129,15 @@ interface CatalogIndex {
   byKebab: Map<string, LumenComponentSnapshot>
   byName: Map<string, LumenComponentSnapshot>
   byTagName: Map<string, LumenComponentSnapshot>
+  /** React compound parts such as DropdownMenuItem, keyed by export name, mapped to their component. */
+  reactParts: Map<string, LumenComponentSnapshot>
+}
+
+/** Where a wrapper's required native child may appear: from the wrapper's opening tag to its closing tag. */
+interface NativeChildScope {
+  child: string
+  end: number
+  start: number
 }
 
 interface ResolvedTag {
@@ -137,6 +154,7 @@ interface ValidationContext {
   iconSuggestions: Map<string, string[]>
   imports: ImportScan
   index: CatalogIndex
+  nativeChildScopes: NativeChildScope[]
   report: (offset: number, issue: IssueInput) => void
   usesElements: boolean
   usesRuntimeComponent: boolean
@@ -189,7 +207,13 @@ const catalogIndex = (data: LumenData): CatalogIndex => {
 
   if (cached) return cached
 
-  const index: CatalogIndex = { allowedValues: new Map(), byKebab: new Map(), byName: new Map(), byTagName: new Map() }
+  const index: CatalogIndex = {
+    allowedValues: new Map(),
+    byKebab: new Map(),
+    byName: new Map(),
+    byTagName: new Map(),
+    reactParts: new Map()
+  }
 
   for (const component of data.components) {
     const tagName = component.frameworkDetails.elements.tagName
@@ -199,6 +223,8 @@ const catalogIndex = (data: LumenData): CatalogIndex => {
     index.byKebab.set(component.kebab, component)
 
     if (tagName) index.byTagName.set(tagName, component)
+
+    for (const part of component.frameworkDetails.react.parts ?? []) index.reactParts.set(part.name, component)
   }
 
   indexCache.set(data, index)
@@ -304,7 +330,7 @@ const importedName = (context: ValidationContext, tagName: string): string | nul
   return source && isLumenSource(source) && imported !== 'default' ? imported : null
 }
 
-const resolveTag = (context: ValidationContext, tag: ScannedTag): ResolvedTag | 'unknown' | null => {
+const resolveTag = (context: ValidationContext, tag: ScannedTag): ResolvedTag | 'part' | 'unknown' | null => {
   const elements = context.framework === 'elements'
   const name = elements ? tag.name : importedName(context, tag.name)
 
@@ -312,8 +338,24 @@ const resolveTag = (context: ValidationContext, tag: ScannedTag): ResolvedTag | 
 
   const component = elements ? context.index.byTagName.get(name) : context.index.byName.get(name)
 
-  return component ? { component, detail: component.frameworkDetails[context.framework] } : 'unknown'
+  if (component) return { component, detail: component.frameworkDetails[context.framework] }
+
+  // Compound parts carry their own props; the catalog checks apply to the component, not its parts.
+  return context.framework === 'react' && context.index.reactParts.has(name) ? 'part' : 'unknown'
 }
+
+const openNativeChildScope = (context: ValidationContext, tag: ScannedTag, component: LumenComponentSnapshot): void => {
+  const child = nativeChildContracts[context.framework][component.name]
+
+  if (!child || tag.selfClosing) return
+
+  const close = context.code.indexOf(`</${tag.name}`, tag.openEnd)
+
+  context.nativeChildScopes.push({ child, end: close === -1 ? context.code.length : close, start: tag.openEnd })
+}
+
+const isRequiredNativeChild = (context: ValidationContext, tag: ScannedTag): boolean =>
+  context.nativeChildScopes.some(scope => scope.child === tag.name && tag.start >= scope.start && tag.start < scope.end)
 
 // --- Lumen 6 removals and icon names --------------------------------------------------------------
 // Data comes from the snapshot: icons (icons/lumen.icons.json plus the lumen doctor removal tables)
@@ -607,6 +649,8 @@ const checkNativeElement = (context: ValidationContext, tag: ScannedTag): void =
     return
   }
 
+  if (isRequiredNativeChild(context, tag)) return
+
   const component = nativeEquivalent(context, tag)
 
   if (!component) return
@@ -671,8 +715,11 @@ const checkTag = (context: ValidationContext, tag: ScannedTag): void => {
       severity: 'warning',
       suggestion: 'Search the catalog with lumen_search, or confirm the export in the installed package types.'
     })
-  } else if (resolved) checkComponentTag(context, tag, resolved)
-  else if (isNativeTag(tag)) checkNativeElement(context, tag)
+  } else if (resolved && resolved !== 'part') {
+    openNativeChildScope(context, tag, resolved.component)
+
+    checkComponentTag(context, tag, resolved)
+  } else if (!resolved && isNativeTag(tag)) checkNativeElement(context, tag)
 
   checkStyling(context, tag)
 }
@@ -731,6 +778,7 @@ export const validateCode = (
     iconSuggestions: new Map(),
     imports: scanImports(code),
     index: catalogIndex(data),
+    nativeChildScopes: [],
     report: (offset, issue) => {
       truncated ||= issues.length >= maxIssues
 

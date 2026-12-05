@@ -15,7 +15,12 @@ import { LumenThemeContext } from './theme-context.js'
 import { paperTheme } from './themes/paper.js'
 import { lumenControlMetrics } from './tokens.generated.js'
 
-const host = vi.hoisted(() => ({ OS: 'ios', openURL: vi.fn(() => Promise.resolve()), pressed: false, rtl: false }))
+const host = vi.hoisted(() => ({
+  OS: 'ios',
+  openURL: vi.fn<(url: string) => Promise<void>>(() => Promise.resolve()),
+  pressed: false,
+  rtl: false
+}))
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 vi.mock('react-native', () => {

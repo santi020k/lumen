@@ -104,6 +104,7 @@ private struct LumenSheetModifier<SheetContent: View, Actions: View>: ViewModifi
             }
             .modifier(LumenPresentationSurface(color: theme.colors.surface))
             .interactiveDismissDisabled(!dismissible)
+            .lumenOutsideToolbar()
         }
     }
 }

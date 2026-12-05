@@ -79,7 +79,8 @@ if (!selected.includes('.ui-button') || !selected.includes('.ui-data-table')) {
   throw new Error('Critical CSS generation omitted required component rules.')
 }
 
-if (selected.includes('.ui-animated-portrait')) {
+// The base layer names every component root for the theme font; only a portrait rule or part is non-critical.
+if (/\.ui-animated-portrait(?:__|\s*\{)/u.test(selected)) {
   throw new Error('Critical CSS generation included a non-critical component.')
 }
 

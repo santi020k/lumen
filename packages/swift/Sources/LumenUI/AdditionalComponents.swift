@@ -7,6 +7,7 @@ public enum LumenButtonGroupOrientation: Sendable {
 
 public struct LumenButtonGroup<Content: View>: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.lumenToolbarScope) private var toolbar
     private let content: Content
     private let orientation: LumenButtonGroupOrientation
 
@@ -20,7 +21,14 @@ public struct LumenButtonGroup<Content: View>: View {
 
     public var body: some View {
         Group {
-            if orientation == .horizontal && !dynamicTypeSize.isAccessibilitySize {
+            if let toolbar {
+                // Inside a toolbar the group is spacing, not a box, and follows the toolbar's direction.
+                if toolbar.vertical {
+                    VStack(alignment: .leading, spacing: LumenToolbarMetrics.gap) { content }
+                } else {
+                    HStack(spacing: LumenToolbarMetrics.gap) { content }
+                }
+            } else if orientation == .horizontal && !dynamicTypeSize.isAccessibilitySize {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: LumenSpacing.sm) { content }
                         .fixedSize(horizontal: true, vertical: false)
@@ -357,10 +365,14 @@ public struct LumenToast<Actions: View>: View {
         let surface = LumenStatusSurface.resolve(theme: theme, role: variant.toneRole, depth: .lg, tonedDepth: true)
 
         HStack(spacing: LumenSpacing.md) {
+            // Inside a toast viewport the focus tracking lets the viewport pause the timer while a
+            // part holds focus; a standalone toast tracks nothing.
             VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                 title.text.font(theme.font(.callout, weight: .semibold)).foregroundStyle(theme.colors.ink)
+                    .modifier(LumenToastFocusTracking(target: .title))
                 if let description {
                     description.text.font(theme.font(.caption, weight: .regular)).foregroundStyle(theme.colors.inkSoft)
+                        .modifier(LumenToastFocusTracking(target: .description))
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -373,6 +385,7 @@ public struct LumenToast<Actions: View>: View {
                     size: .sm,
                     action: onDismiss
                 )
+                .modifier(LumenToastFocusTracking(target: .dismiss))
             }
         }
         .padding(.horizontal, LumenSpacing.lg)

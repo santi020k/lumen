@@ -83,7 +83,15 @@ const phoneExampleSlugs = [
   'floating-badge',
   'stat-group',
   'steps',
-  'speed-dial'
+  'speed-dial',
+  'animated-number',
+  'change-summary',
+  'toolbar',
+  'theme-toggle',
+  'language-toggle',
+  'secret-value',
+  'list-box',
+  'toast-viewport'
 ]
 const baseURL = process.env.LUMEN_REACT_NATIVE_URL ?? 'http://127.0.0.1:8081/'
 const readOption = name => process.argv.find(argument => argument.startsWith(`--${name}=`))?.slice(`--${name}=`.length)
@@ -185,6 +193,16 @@ try {
         // The actions stagger in over about 400 ms; let them settle before the capture.
         await page.waitForTimeout(700)
       }
+
+      if (component.slug === 'secret-value') {
+        await page.getByRole('button', { name: 'Show Demo door PIN', exact: true }).click()
+        await page.getByText('0000', { exact: true }).waitFor()
+        // Move the pointer away so the Hide action is captured at rest, not hovered.
+        await page.mouse.move(0, 0)
+      }
+
+      // Counting, odometer reels and toast entrances run for up to about a second; capture their settled frame.
+      if (['animated-number', 'toast-viewport'].includes(component.slug)) await page.waitForTimeout(1500)
 
       if (component.slug === 'tour') {
         await page.getByRole('button', { name: 'Start tour', exact: true }).click()

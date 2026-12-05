@@ -167,41 +167,43 @@ fun LumenAlertDialog(
     val titleStyle = lumenOverlayTitleStyle()
     val descriptionStyle = lumenOverlayDescriptionStyle()
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        modifier = modifier,
-        title = {
-            LumenDialogScrim()
-            Row(verticalAlignment = Alignment.Top) {
-                Text(title, modifier = Modifier.weight(1f), style = titleStyle)
-                closeLabel?.let { LumenDismissButton(it, onDismiss) }
-            }
-        },
-        text = description?.let { value -> { Text(value, style = descriptionStyle) } },
-        confirmButton = {
-            LumenButton(
-                onClick = onConfirm,
-                intent = if (destructive) LumenButtonIntent.Danger else LumenButtonIntent.Primary,
-                loading = confirmLoading,
-                loadingLabel = confirmLoadingLabel,
-                enabled = confirmEnabled
-            ) {
-                Text(confirmLabel)
-            }
-        },
-        dismissButton = {
-            LumenButton(onClick = onDismiss, intent = LumenButtonIntent.Quiet) {
-                Text(cancelLabel)
-            }
-        },
-        shape = lumenScopedShape(LumenSurfaceRadius.Lg),
-        // Material's dialog container is surfaceContainerHigh, which maps to surfaceStrong, and its
-        // tonal elevation would tint the surface with brand.
-        containerColor = colors.surface,
-        titleContentColor = colors.ink,
-        textContentColor = colors.inkSoft,
-        tonalElevation = 0.dp
-    )
+    LumenOverlayScope {
+        AlertDialog(
+            onDismissRequest = onDismiss,
+            modifier = modifier,
+            title = {
+                LumenDialogScrim()
+                Row(verticalAlignment = Alignment.Top) {
+                    Text(title, modifier = Modifier.weight(1f), style = titleStyle)
+                    closeLabel?.let { LumenDismissButton(it, onDismiss) }
+                }
+            },
+            text = description?.let { value -> { Text(value, style = descriptionStyle) } },
+            confirmButton = {
+                LumenButton(
+                    onClick = onConfirm,
+                    intent = if (destructive) LumenButtonIntent.Danger else LumenButtonIntent.Primary,
+                    loading = confirmLoading,
+                    loadingLabel = confirmLoadingLabel,
+                    enabled = confirmEnabled
+                ) {
+                    Text(confirmLabel)
+                }
+            },
+            dismissButton = {
+                LumenButton(onClick = onDismiss, intent = LumenButtonIntent.Quiet) {
+                    Text(cancelLabel)
+                }
+            },
+            shape = lumenScopedShape(LumenSurfaceRadius.Lg),
+            // Material's dialog container is surfaceContainerHigh, which maps to surfaceStrong, and its
+            // tonal elevation would tint the surface with brand.
+            containerColor = colors.surface,
+            titleContentColor = colors.ink,
+            textContentColor = colors.inkSoft,
+            tonalElevation = 0.dp
+        )
+    }
 }
 
 /**
@@ -257,62 +259,64 @@ fun LumenSheet(
     val showClose = closeLabel != null && dismissible
     val hasHeader = title != null || description != null || showClose
 
-    ModalBottomSheet(
-        onDismissRequest = dismiss,
-        modifier = modifier,
-        sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = corner, topEnd = corner),
-        containerColor = colors.surface,
-        contentColor = colors.ink,
-        tonalElevation = 0.dp,
-        scrimColor = lumenScrimColor(theme.isDark)
-    ) {
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth().imePadding()) {
-            val scrollAll = scrollable && (LocalDensity.current.fontScale >= 2f || maxHeight < 480.dp)
-            val contentScrollState = rememberScrollState()
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .then(if (scrollAll) Modifier.verticalScroll(contentScrollState) else Modifier)
-                    .padding(horizontal = LumenSpacing.Xl)
-                    .padding(bottom = LumenSpacing.Xl),
-                verticalArrangement = Arrangement.spacedBy(sectionGap)
-            ) {
-                if (hasHeader) {
-                    Row(verticalAlignment = Alignment.Top) {
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LumenOverlayTitleGap)) {
-                            title?.let {
-                                Text(it, modifier = Modifier.semantics { heading() }, color = colors.ink, style = titleStyle)
-                            }
-                            description?.let { Text(it, color = colors.inkSoft, style = descriptionStyle) }
-                        }
-                        if (showClose) LumenDismissButton(closeLabel, dismiss)
-                    }
-                }
-
-                if (scrollable && !scrollAll) {
-                    Column(
-                        modifier = Modifier
-                            .weight(1f, fill = false)
-                            .lumenScrollEdgeDividers(
-                                state = contentScrollState,
-                                hasHeader = hasHeader,
-                                color = divider,
-                                width = dividerWidth,
-                                bleed = LumenSpacing.Xl,
-                                offset = sectionGap / 2
-                            )
-                            .verticalScroll(contentScrollState)
-                    ) { content() }
-                } else {
-                    content()
-                }
-
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm, Alignment.End)
+    LumenOverlayScope {
+        ModalBottomSheet(
+            onDismissRequest = dismiss,
+            modifier = modifier,
+            sheetState = sheetState,
+            shape = RoundedCornerShape(topStart = corner, topEnd = corner),
+            containerColor = colors.surface,
+            contentColor = colors.ink,
+            tonalElevation = 0.dp,
+            scrimColor = lumenScrimColor(theme.isDark)
+        ) {
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth().imePadding()) {
+                val scrollAll = scrollable && (LocalDensity.current.fontScale >= 2f || maxHeight < 480.dp)
+                val contentScrollState = rememberScrollState()
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(if (scrollAll) Modifier.verticalScroll(contentScrollState) else Modifier)
+                        .padding(horizontal = LumenSpacing.Xl)
+                        .padding(bottom = LumenSpacing.Xl),
+                    verticalArrangement = Arrangement.spacedBy(sectionGap)
                 ) {
-                    actions()
+                    if (hasHeader) {
+                        Row(verticalAlignment = Alignment.Top) {
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LumenOverlayTitleGap)) {
+                                title?.let {
+                                    Text(it, modifier = Modifier.semantics { heading() }, color = colors.ink, style = titleStyle)
+                                }
+                                description?.let { Text(it, color = colors.inkSoft, style = descriptionStyle) }
+                            }
+                            if (showClose) LumenDismissButton(closeLabel, dismiss)
+                        }
+                    }
+
+                    if (scrollable && !scrollAll) {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f, fill = false)
+                                .lumenScrollEdgeDividers(
+                                    state = contentScrollState,
+                                    hasHeader = hasHeader,
+                                    color = divider,
+                                    width = dividerWidth,
+                                    bleed = LumenSpacing.Xl,
+                                    offset = sectionGap / 2
+                                )
+                                .verticalScroll(contentScrollState)
+                        ) { content() }
+                    } else {
+                        content()
+                    }
+
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm, Alignment.End)
+                    ) {
+                        actions()
+                    }
                 }
             }
         }
@@ -394,53 +398,55 @@ fun LumenMenu(
     val panel = lumenListSurfaceStyle()
     val destructive = items.map { it.destructive }
 
-    DropdownMenu(
-        expanded = expanded,
-        onDismissRequest = onDismissRequest,
-        modifier = modifier.widthIn(min = LumenMenuMinWidth),
-        // A popup window clips drawing at its edge, so the panel uses a Material shadow instead of
-        // the token drop shadow, as the option list menu does.
-        shape = panel.shape,
-        containerColor = panel.fill,
-        tonalElevation = 0.dp,
-        shadowElevation = LumenElevation.Raised,
-        border = BorderStroke(panel.lineWidth, panel.line)
-    ) {
-        items.forEachIndexed { index, item ->
-            if (lumenMenuSeparatorBefore(destructive, index)) {
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = LumenSpacing.Xs)
-                        .height(panel.lineWidth)
-                        .background(colors.line)
-                )
-            }
-            val style = lumenMenuItemStyle(colors, item.destructive, item.enabled, statusText)
-            LumenQuietRow(
-                onClick = {
-                    onDismissRequest()
-                    item.onClick()
-                },
-                modifier = Modifier.padding(horizontal = LumenMenuInset).alpha(style.alpha),
-                enabled = item.enabled,
-                visualMinHeight = LumenMinTouchTarget,
-                contentPadding = LumenMenuItemPadding,
-                horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
-            ) {
-                val leadingIcon = item.leadingIcon
-                val leadingIconName = item.leadingIconName
-                if (leadingIcon != null) {
-                    LumenIcon(imageVector = leadingIcon, size = LumenIconSize.Sm, tint = style.icon)
-                } else if (leadingIconName != null) {
-                    LumenIcon(name = leadingIconName, size = LumenIconSize.Sm, tint = style.icon)
+    LumenOverlayScope {
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = onDismissRequest,
+            modifier = modifier.widthIn(min = LumenMenuMinWidth),
+            // A popup window clips drawing at its edge, so the panel uses a Material shadow instead of
+            // the token drop shadow, as the option list menu does.
+            shape = panel.shape,
+            containerColor = panel.fill,
+            tonalElevation = 0.dp,
+            shadowElevation = LumenElevation.Raised,
+            border = BorderStroke(panel.lineWidth, panel.line)
+        ) {
+            items.forEachIndexed { index, item ->
+                if (lumenMenuSeparatorBefore(destructive, index)) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = LumenSpacing.Xs)
+                            .height(panel.lineWidth)
+                            .background(colors.line)
+                    )
                 }
-                Text(
-                    text = item.label,
-                    modifier = Modifier.weight(1f),
-                    color = style.text,
-                    style = lumenTextStyle(LumenTypography.SmSize, lineHeight = 20.sp)
-                )
+                val style = lumenMenuItemStyle(colors, item.destructive, item.enabled, statusText)
+                LumenQuietRow(
+                    onClick = {
+                        onDismissRequest()
+                        item.onClick()
+                    },
+                    modifier = Modifier.padding(horizontal = LumenMenuInset).alpha(style.alpha),
+                    enabled = item.enabled,
+                    visualMinHeight = LumenMinTouchTarget,
+                    contentPadding = LumenMenuItemPadding,
+                    horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
+                ) {
+                    val leadingIcon = item.leadingIcon
+                    val leadingIconName = item.leadingIconName
+                    if (leadingIcon != null) {
+                        LumenIcon(imageVector = leadingIcon, size = LumenIconSize.Sm, tint = style.icon)
+                    } else if (leadingIconName != null) {
+                        LumenIcon(name = leadingIconName, size = LumenIconSize.Sm, tint = style.icon)
+                    }
+                    Text(
+                        text = item.label,
+                        modifier = Modifier.weight(1f),
+                        color = style.text,
+                        style = lumenTextStyle(LumenTypography.SmSize, lineHeight = 20.sp)
+                    )
+                }
             }
         }
     }

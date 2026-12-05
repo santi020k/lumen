@@ -710,6 +710,14 @@
 
 ### Patch Changes
 
+- Give every component root the theme font. 89 component roots, including `Stat`, `StatGroup`,
+  `DataTable`, `Breadcrumb`, `Toolbar`, the charts, the AI components and the layout primitives
+  `Container`, `Stack` and `Grid`, set no font, so in an app that styled no `body` they rendered in
+  the browser's default font next to components that did. The foundation stylesheet now sets
+  `var(--ui-font)` on them at zero specificity. Parts still inherit from their root and `Code` keeps
+  its mono font. Your own text inside a layout primitive now follows the theme font as well: if your
+  app sets a different font on `body`, set `--ui-font` to that font.
+
 - Stop `ThemeToggle`, `Calendar`, `Rating`, `Transfer`, `Cascader`, `FilterBar`, `DataTable`,
   `DateRangeCalendar`, `DateRangeInput` and `WorldMap` from bundling the whole icon catalog. Their
   built-in icons looked names up at runtime, so an app that rendered only a `ThemeToggle` shipped

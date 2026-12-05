@@ -70,6 +70,8 @@ interface LumenSetupComponent {
 }
 
 export interface LumenSetupDetails {
+  /** Web targets: how dark mode, the theme switch, named presets and density are applied. */
+  appearance: string[]
   availableThemes: string[]
   cli: null | {
     commands: { command: string; purpose: string }[]
@@ -110,6 +112,7 @@ export const lumenSetupOutputSchema = z.union([
   z.strictObject({
     found: z.literal(true),
     setup: z.strictObject({
+      appearance: textsSchema,
       availableThemes: textsSchema,
       cli: z
         .strictObject({
@@ -164,6 +167,25 @@ const isWebTarget = (target: LumenSetupTarget): target is WebTarget =>
   target === 'astro' || target === 'react' || target === 'elements'
 
 const isNativeTarget = (target: LumenSetupTarget): target is NativeTarget => target in lumenNativeSetupPlatforms
+
+const themeSwitchNotes: Record<WebTarget, string> = {
+  astro: 'For a theme switch, render <ThemeToggle /> with UIPrimitives mounted.',
+  elements: 'For a theme switch, render <lumen-theme-toggle> after registering ThemeToggle.',
+  react:
+    'For a theme switch, wire the hook: const { toggleTheme } = useThemeToggle(); <ThemeToggle onClick={toggleTheme} />. ThemeToggle alone only renders the button.'
+}
+
+// Verified against packages/core/styles/foundation.css, packages/core/src/theme-toggle.ts and the
+// density rules in packages/lumen/styles.css. Native targets theme through their own setup steps.
+const appearanceNotes = (target: LumenSetupTarget): string[] =>
+  isWebTarget(target)
+    ? [
+        'Light is the default. Dark mode is data-theme="dark" on <html>, or on a container to scope it. The CSS does not follow prefers-color-scheme: to match the system, set data-theme from matchMedia("(prefers-color-scheme: dark)") yourself.',
+        `${themeSwitchNotes[target]} It sets data-theme and the dark class on <html> and saves the choice in localStorage under "lumen-theme".`,
+        'Named presets add their stylesheet and data-lumen-preset="<id>" on <html> (pass theme for exact steps); they switch to dark with the same data-theme="dark", or data-lumen-scheme="dark".',
+        'Density: data-ui-density="compact", "comfortable" or "spacious" on <html> or any container sets control heights, padding and gaps, not text size. Unset keeps each component\'s default.'
+      ]
+    : []
 
 const unique = (values: readonly string[]): string[] => [...new Set(values)]
 
@@ -956,6 +978,7 @@ const buildDetails = (
   }
 
   return {
+    appearance: appearanceNotes(target),
     availableThemes: data.tokens.themes.filter(entry => themeAvailable(entry, target)).map(entry => entry.id),
     cli,
     components,
@@ -1025,6 +1048,8 @@ const formatSetup = (setup: LumenSetupDetails): string => {
   }
 
   sections.push(...setup.styles.notes, ...(setup.styles.pageBase ? fence(setup.styles.pageBase) : []))
+
+  if (setup.appearance.length > 0) sections.push('', '## Appearance', ...setup.appearance.map(line => `- ${line}`))
 
   sections.push(
     '',

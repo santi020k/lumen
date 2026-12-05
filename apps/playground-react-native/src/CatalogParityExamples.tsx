@@ -46,6 +46,16 @@ import { TreeGridParityExample } from './TreeGridParityExample'
 import { TreeParityExample } from './TreeParityExample'
 import { TreeSelectParityExample } from './TreeSelectParityExample'
 import {
+  AnimatedNumberParityExample,
+  ChangeSummaryParityExample,
+  LanguageToggleParityExample,
+  ListBoxParityExample,
+  SecretValueParityExample,
+  ThemeToggleParityExample,
+  ToastViewportParityExample,
+  ToolbarParityExample
+} from './UtilityParityExamples'
+import {
   AttachmentListParityExample,
   AttachmentParityExample,
   CharacterCountParityExample,
@@ -385,5 +395,53 @@ export const catalogParityExamples = [
     description: 'A floating action button that expands labeled actions.',
     name: 'Speed dial',
     slug: 'speed-dial'
+  },
+  {
+    Component: AnimatedNumberParityExample,
+    description: 'Headline metrics that count up or roll odometer reels the first time they appear.',
+    name: 'Animated number',
+    slug: 'animated-number'
+  },
+  {
+    Component: ChangeSummaryParityExample,
+    description: 'Before and after values for the fields the host reports as changed.',
+    name: 'Change summary',
+    slug: 'change-summary'
+  },
+  {
+    Component: ToolbarParityExample,
+    description: 'Compact toggles and actions in one framed row, split by separators.',
+    name: 'Toolbar',
+    slug: 'toolbar'
+  },
+  {
+    Component: ThemeToggleParityExample,
+    description: 'One round button that switches between the light and dark scheme.',
+    name: 'Theme toggle',
+    slug: 'theme-toggle'
+  },
+  {
+    Component: LanguageToggleParityExample,
+    description: 'A pill that cycles to the next locale and names it.',
+    name: 'Language toggle',
+    slug: 'language-toggle'
+  },
+  {
+    Component: SecretValueParityExample,
+    description: 'A masked value with show, hide, copy, loading on reveal, and auto-hide.',
+    name: 'Secret value',
+    slug: 'secret-value'
+  },
+  {
+    Component: ListBoxParityExample,
+    description: 'An always-visible list for one or more options, with sections.',
+    name: 'List box',
+    slug: 'list-box'
+  },
+  {
+    Component: ToastViewportParityExample,
+    description: 'Timed notifications stacked over the app inside the safe area.',
+    name: 'Toast viewport',
+    slug: 'toast-viewport'
   }
 ] as const

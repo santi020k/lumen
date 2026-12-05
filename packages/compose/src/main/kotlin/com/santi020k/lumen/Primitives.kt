@@ -307,45 +307,48 @@ fun LumenIconButton(
     val palette = lumenShownButtonPalette(
         buttonPalette(colors, intent, tone, pressed = pressed), colors, intent, enabled = enabled, loading = loading
     )
-    val metrics = LumenIconButtonMetrics.resolve(size)
+    val metrics = lumenIconButtonMetrics(size, lumenInToolbar())
     val named = LocalLumenNamedTheme.current
     val shape = lumenActionShape(named)
     val brush = lumenBrandBrush(lumenButtonBrandGradient(named, intent, tone, enabled = enabled, loading = loading))
     val border = lumenGradientBorder(palette.border, palette.background, gradient = brush != null)
 
-    IconButton(
-        onClick = onClick,
-        modifier = modifier
-            .size(metrics.touchTarget)
-            .semantics {
-                this.contentDescription = contentDescription
-                if (loading) stateDescription = loadingLabel
+    // Inside a toolbar the button keeps its compact layout and Compose extends its touch bounds.
+    LumenToolbarTouchScope {
+        IconButton(
+            onClick = onClick,
+            modifier = modifier
+                .size(metrics.touchTarget)
+                .semantics {
+                    this.contentDescription = contentDescription
+                    if (loading) stateDescription = loadingLabel
+                }
+                .lumenDepth(lumenButtonDepth(intent, enabled = enabled, loading = loading), shape)
+                .clip(shape)
+                .lumenFill(palette.background, brush, shape)
+                .border(lumenStructuralBorderWidth(named, 1.dp), border, shape),
+            enabled = enabled && !loading,
+            interactionSource = interactionSource,
+            colors = IconButtonDefaults.iconButtonColors(
+                containerColor = Color.Transparent,
+                contentColor = palette.foreground,
+                disabledContainerColor = Color.Transparent,
+                disabledContentColor = palette.foreground
+            )
+        ) {
+            if (loading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(metrics.iconSize.dimension).clearAndSetSemantics { },
+                    color = palette.foreground,
+                    strokeWidth = 2.dp
+                )
+            } else {
+                LumenIcon(
+                    imageVector = imageVector,
+                    size = metrics.iconSize,
+                    tint = palette.foreground
+                )
             }
-            .lumenDepth(lumenButtonDepth(intent, enabled = enabled, loading = loading), shape)
-            .clip(shape)
-            .lumenFill(palette.background, brush, shape)
-            .border(lumenStructuralBorderWidth(named, 1.dp), border, shape),
-        enabled = enabled && !loading,
-        interactionSource = interactionSource,
-        colors = IconButtonDefaults.iconButtonColors(
-            containerColor = Color.Transparent,
-            contentColor = palette.foreground,
-            disabledContainerColor = Color.Transparent,
-            disabledContentColor = palette.foreground
-        )
-    ) {
-        if (loading) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(metrics.iconSize.dimension).clearAndSetSemantics { },
-                color = palette.foreground,
-                strokeWidth = 2.dp
-            )
-        } else {
-            LumenIcon(
-                imageVector = imageVector,
-                size = metrics.iconSize,
-                tint = palette.foreground
-            )
         }
     }
 }
@@ -369,45 +372,48 @@ fun LumenIconButton(
     val palette = lumenShownButtonPalette(
         buttonPalette(colors, intent, tone, pressed = pressed), colors, intent, enabled = enabled, loading = loading
     )
-    val metrics = LumenIconButtonMetrics.resolve(size)
+    val metrics = lumenIconButtonMetrics(size, lumenInToolbar())
     val named = LocalLumenNamedTheme.current
     val shape = lumenActionShape(named)
     val brush = lumenBrandBrush(lumenButtonBrandGradient(named, intent, tone, enabled = enabled, loading = loading))
     val border = lumenGradientBorder(palette.border, palette.background, gradient = brush != null)
 
-    IconButton(
-        onClick = onClick,
-        modifier = modifier
-            .size(metrics.touchTarget)
-            .semantics {
-                this.contentDescription = contentDescription
-                if (loading) stateDescription = loadingLabel
+    // Inside a toolbar the button keeps its compact layout and Compose extends its touch bounds.
+    LumenToolbarTouchScope {
+        IconButton(
+            onClick = onClick,
+            modifier = modifier
+                .size(metrics.touchTarget)
+                .semantics {
+                    this.contentDescription = contentDescription
+                    if (loading) stateDescription = loadingLabel
+                }
+                .lumenDepth(lumenButtonDepth(intent, enabled = enabled, loading = loading), shape)
+                .clip(shape)
+                .lumenFill(palette.background, brush, shape)
+                .border(lumenStructuralBorderWidth(named, 1.dp), border, shape),
+            enabled = enabled && !loading,
+            interactionSource = interactionSource,
+            colors = IconButtonDefaults.iconButtonColors(
+                containerColor = Color.Transparent,
+                contentColor = palette.foreground,
+                disabledContainerColor = Color.Transparent,
+                disabledContentColor = palette.foreground
+            )
+        ) {
+            if (loading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(metrics.iconSize.dimension).clearAndSetSemantics { },
+                    color = palette.foreground,
+                    strokeWidth = 2.dp
+                )
+            } else {
+                LumenIcon(
+                    name = name,
+                    size = metrics.iconSize,
+                    tint = palette.foreground
+                )
             }
-            .lumenDepth(lumenButtonDepth(intent, enabled = enabled, loading = loading), shape)
-            .clip(shape)
-            .lumenFill(palette.background, brush, shape)
-            .border(lumenStructuralBorderWidth(named, 1.dp), border, shape),
-        enabled = enabled && !loading,
-        interactionSource = interactionSource,
-        colors = IconButtonDefaults.iconButtonColors(
-            containerColor = Color.Transparent,
-            contentColor = palette.foreground,
-            disabledContainerColor = Color.Transparent,
-            disabledContentColor = palette.foreground
-        )
-    ) {
-        if (loading) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(metrics.iconSize.dimension).clearAndSetSemantics { },
-                color = palette.foreground,
-                strokeWidth = 2.dp
-            )
-        } else {
-            LumenIcon(
-                name = name,
-                size = metrics.iconSize,
-                tint = palette.foreground
-            )
         }
     }
 }
@@ -600,7 +606,13 @@ fun LumenButton(
     )
     val named = LocalLumenNamedTheme.current
     val shape = lumenActionShape(named)
-    val metrics = lumenButtonMetrics(size, named?.density)
+    // Inside a toolbar every button takes the compact toolbar size.
+    val toolbar = lumenInToolbar()
+    val metrics = if (toolbar) {
+        LumenButtonMetrics(LumenToolbarMetrics.ControlPadding, LumenToolbarMetrics.ControlSize)
+    } else {
+        lumenButtonMetrics(size, named?.density)
+    }
     val semanticsModifier = if (loading) {
         Modifier.semantics { stateDescription = loadingLabel }
     } else {
@@ -608,9 +620,15 @@ fun LumenButton(
     }
     val brush = lumenBrandBrush(lumenButtonBrandGradient(named, intent, tone, enabled = enabled, loading = loading))
     // Gradient and glow themes reserve the touch slot here, so the fill and depth hug the visible button.
+    // A toolbar button keeps its compact layout and lets Compose extend its touch bounds instead.
     val touchTarget = LocalMinimumInteractiveComponentSize.current
-    val ownsTouchSlot = lumenButtonOwnsTouchSlot(named)
-    val materialTouchTarget = if (ownsTouchSlot) 0.dp else touchTarget
+    val ownsTouchSlot = lumenButtonOwnsTouchSlot(named) && !toolbar
+    val materialTouchTarget = if (ownsTouchSlot || toolbar) 0.dp else touchTarget
+    val labelStyle = if (toolbar) {
+        lumenToolbarLabelStyle(if (intent == LumenButtonIntent.Quiet) LumenTypography.MediumWeight else LumenTypography.SemiboldWeight)
+    } else {
+        TextStyle(fontWeight = LumenButtonLabelWeight)
+    }
 
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides materialTouchTarget) {
         Button(
@@ -621,7 +639,11 @@ fun LumenButton(
                 .lumenDepth(lumenButtonDepth(intent, enabled = enabled, loading = loading), shape)
                 .alpha(lumenButtonContentAlpha(loading))
                 .then(if (brush == null) Modifier else Modifier.background(brush, shape))
-                .defaultMinSize(minHeight = metrics.minHeight),
+                // A toolbar button's minimum width also replaces Material's wider default.
+                .defaultMinSize(
+                    minWidth = if (toolbar) LumenToolbarMetrics.ControlSize else Dp.Unspecified,
+                    minHeight = metrics.minHeight
+                ),
             enabled = enabled && !loading,
             interactionSource = interactionSource,
             shape = shape,
@@ -639,7 +661,7 @@ fun LumenButton(
             ),
             contentPadding = PaddingValues(
                 horizontal = metrics.horizontalPadding,
-                vertical = lumenButtonVerticalPadding(named?.density)
+                vertical = if (toolbar) 0.dp else lumenButtonVerticalPadding(named?.density)
             )
         ) {
             Row(
@@ -659,7 +681,7 @@ fun LumenButton(
                     LocalLumenControlInheritsContentColor provides true,
                     LocalLumenButtonLabel provides true
                 ) {
-                    ProvideTextStyle(TextStyle(fontWeight = LumenButtonLabelWeight)) {
+                    ProvideTextStyle(labelStyle) {
                         content()
                     }
                 }
@@ -870,6 +892,7 @@ internal fun lumenDividerThickness(theme: LumenNamedTheme?): Dp = lumenStructura
  * A line-colored rule, as the web separator, in the named theme's border width. A horizontal
  * divider spans the available width. A vertical divider spans the available height, at least 24 dp,
  * so give it a bounded row, for example one sized with `Modifier.height(IntrinsicSize.Min)`.
+ * Inside a [LumenToolbar], a divider is a 20 dp group separator across the toolbar's direction.
  * Dividers are decorative and hidden from accessibility services.
  */
 @Composable
@@ -877,6 +900,12 @@ fun LumenDivider(
     modifier: Modifier = Modifier,
     orientation: LumenDividerOrientation = LumenDividerOrientation.Horizontal
 ) {
+    // Inside a toolbar a divider separates groups across the toolbar's direction.
+    val toolbar = LocalLumenToolbar.current
+    if (toolbar != null) {
+        LumenToolbarSeparator(toolbar, modifier)
+        return
+    }
     val colors = LocalLumenTheme.current.colors
     val thickness = lumenDividerThickness(LocalLumenNamedTheme.current)
     val size = when (orientation) {

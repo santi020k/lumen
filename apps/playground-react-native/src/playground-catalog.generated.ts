@@ -46,6 +46,9 @@ export const componentCategories: readonly ComponentCategoryDefinition[] = [
       "Popover",
       "Selection bar",
       "Speed dial",
+      "Toolbar",
+      "Theme toggle",
+      "Language toggle",
       "Text link"
     ],
     value: 'actions'
@@ -88,7 +91,9 @@ export const componentCategories: readonly ComponentCategoryDefinition[] = [
       "Input group",
       "Character count",
       "Error summary",
-      "Filter bar"
+      "Filter bar",
+      "Secret value",
+      "List box"
     ],
     value: 'forms'
   },
@@ -111,6 +116,7 @@ export const componentCategories: readonly ComponentCategoryDefinition[] = [
       "Timer",
       "Status dot",
       "Floating badge",
+      "Toast viewport",
       "Refresh control"
     ],
     value: 'feedback'
@@ -164,7 +170,9 @@ export const componentCategories: readonly ComponentCategoryDefinition[] = [
       "Attachment",
       "Attachment list",
       "Stat group",
-      "Steps"
+      "Steps",
+      "Animated number",
+      "Change summary"
     ],
     value: 'data'
   },

@@ -5,7 +5,7 @@ import { LumenChip, LumenFieldGroup } from './additional-components.js'
 import type { LumenAutocompleteOption } from './advanced-form-components.js'
 import { LumenSearchField } from './form-components.js'
 import { LumenButton } from './foundation-primitives.js'
-import { LumenListBoxOption, LumenListBoxStatus } from './list-box.js'
+import { LumenListBoxOptionRow, LumenListBoxStatus } from './list-box.js'
 import { LumenSheet, type LumenSheetProps } from './overlay-components.js'
 import { resolveLumenKeyName } from './radio-keyboard.js'
 import { LumenChevronDownIconGraphic } from './static-icons/chevron-down.generated.js'
@@ -74,7 +74,7 @@ const ResultOption = ({ item, props }: ResultOptionProps): ReactElement => {
   }
 
   return (
-    <LumenListBoxOption
+    <LumenListBoxOptionRow
       accessibilityHint={item.description}
       accessibilityLabel={item.label}
       accessibilityRole="checkbox"

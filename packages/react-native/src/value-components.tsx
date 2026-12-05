@@ -14,7 +14,7 @@ import { Circle, Svg } from 'react-native-svg'
 
 import { type LumenFieldContextValue, useLumenFieldContext } from './field-context.js'
 import { resolveLumenGaugeArcs } from './gauge-recipes.js'
-import { LumenListBoxOption, LumenListBoxPanel } from './list-box.js'
+import { LumenListBoxOptionRow, LumenListBoxPanel } from './list-box.js'
 import { lumenListBoxMetrics } from './list-box-recipes.js'
 import type { LumenViewRef } from './native-ref-types.js'
 import { resolveLumenAriaInvalid, resolveLumenValidationHint } from './recipes.js'
@@ -109,7 +109,7 @@ const LumenPickerControl = <Value extends number | string>({
               const optionSelected = option.value === value
 
               return (
-                <LumenListBoxOption
+                <LumenListBoxOptionRow
                   accessibilityRole="menuitem"
                   accessibilityState={{ disabled: optionDisabled, selected: optionSelected }}
                   disabled={optionDisabled}

@@ -92,22 +92,24 @@ fun LumenPopover(expanded: Boolean, onDismissRequest: () -> Unit, anchor: @Compo
             val maxHeight = with(density) { available.toDp() }
             val maxWidth = with(density) { (window.width - padding * 2).coerceAtLeast(1).toDp() }
             val minWidth = minOf(288.dp, (maxWidth - 16.dp).coerceAtLeast(1.dp))
-            Popup(popupPositionProvider = provider, onDismissRequest = onDismissRequest,
-                properties = PopupProperties(focusable = true, dismissOnBackPress = true, dismissOnClickOutside = true)) {
-                LaunchedEffect(Unit) { panelFocus.requestFocus() }
-                Column(Modifier.widthIn(min = minWidth, max = maxWidth).heightIn(max = maxHeight)
-                    .graphicsLayer {
-                        alpha = progress.value
-                        scaleX = 0.98f + progress.value * 0.02f
-                        scaleY = scaleX
-                        translationY = with(density) { (-4).dp.toPx() } * (1f - progress.value)
+            LumenOverlayScope {
+                Popup(popupPositionProvider = provider, onDismissRequest = onDismissRequest,
+                    properties = PopupProperties(focusable = true, dismissOnBackPress = true, dismissOnClickOutside = true)) {
+                    LaunchedEffect(Unit) { panelFocus.requestFocus() }
+                    Column(Modifier.widthIn(min = minWidth, max = maxWidth).heightIn(max = maxHeight)
+                        .graphicsLayer {
+                            alpha = progress.value
+                            scaleX = 0.98f + progress.value * 0.02f
+                            scaleY = scaleX
+                            translationY = with(density) { (-4).dp.toPx() } * (1f - progress.value)
+                        }
+                        .lumenFramedSurface(LocalLumenTheme.current.colors, lumenScopedShape(LumenSurfaceRadius.Md), lumenScopedDepth(LumenShadowLevel.Lg), 1.dp)
+                        .focusRequester(panelFocus).focusable().semantics { paneTitle = label }
+                        .onPreviewKeyEvent { event ->
+                            if (event.type == KeyEventType.KeyDown && event.key == Key.Escape) { onDismissRequest(); true } else false
+                        }.verticalScroll(rememberScrollState()).padding(LumenSpacing.Lg)) {
+                        LumenSoftContentSlot(LocalLumenTheme.current.colors.inkSoft, lumenTextStyle(14.sp), content)
                     }
-                    .lumenFramedSurface(LocalLumenTheme.current.colors, lumenScopedShape(LumenSurfaceRadius.Md), lumenScopedDepth(LumenShadowLevel.Lg), 1.dp)
-                    .focusRequester(panelFocus).focusable().semantics { paneTitle = label }
-                    .onPreviewKeyEvent { event ->
-                        if (event.type == KeyEventType.KeyDown && event.key == Key.Escape) { onDismissRequest(); true } else false
-                    }.verticalScroll(rememberScrollState()).padding(LumenSpacing.Lg)) {
-                    LumenSoftContentSlot(LocalLumenTheme.current.colors.inkSoft, lumenTextStyle(14.sp), content)
                 }
             }
         }

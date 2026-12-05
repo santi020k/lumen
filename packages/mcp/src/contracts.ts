@@ -22,6 +22,8 @@ const behaviorRowSchema = z.strictObject({
   type: textSchema
 })
 
+const propSchema = z.strictObject({ name: textSchema, optional: z.boolean(), type: textSchema })
+
 const frameworkSchema = z.strictObject({
   attributes: stringsSchema.optional(),
   available: z.boolean(),
@@ -40,7 +42,11 @@ const frameworkSchema = z.strictObject({
   importStatement: textSchema.optional(),
   language: z.enum(['astro', 'html', 'tsx']).optional(),
   packageName: textSchema,
-  props: z.array(z.strictObject({ name: textSchema, optional: z.boolean(), type: textSchema })).optional(),
+  /** React compound parts, such as DropdownMenuItem for DropdownMenu, with their own props. */
+  parts: z
+    .array(z.strictObject({ name: textSchema, props: z.array(propSchema), propsExtends: textSchema.nullable() }))
+    .optional(),
+  props: z.array(propSchema).optional(),
   propsExtends: textSchema.nullish(),
   registration: textSchema.optional(),
   source: textSchema.optional(),

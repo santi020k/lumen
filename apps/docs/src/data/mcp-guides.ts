@@ -38,12 +38,12 @@ export const tools = [
   ],
   [
     'lumen_list_components',
-    'List every component with its framework availability and recipe membership. Filter by framework, recipe, or a name query.',
+    'List component names and one-line descriptions by category. Filter by framework, recipe, or a natural-language query.',
     'list'
   ],
   [
     'lumen_get_component',
-    'Return Astro, React, Elements, or Dioxus imports, styles, props or attributes, examples, accessibility behavior, events, and optional source.',
+    'Return Astro, React, Elements, or Dioxus imports, styles, props or attributes, compound parts, examples, accessibility behavior, events, and optional source.',
     'component'
   ],
   [

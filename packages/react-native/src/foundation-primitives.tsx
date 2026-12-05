@@ -39,6 +39,13 @@ import {
   resolveLumenTextStyle
 } from './recipes.js'
 import { useLumenTheme } from './theme-context.js'
+import {
+  resolveLumenToolbarButtonContainer,
+  resolveLumenToolbarButtonLabel,
+  resolveLumenToolbarHitSlop,
+  resolveLumenToolbarSeparatorStyle,
+  useLumenToolbarScope
+} from './toolbar-context.js'
 
 export type LumenTextTone = 'danger' | 'default' | 'muted' | 'soft' | 'success' | 'warning'
 export type LumenTextVariant = 'body' | 'caption' | 'label' | 'title'
@@ -165,23 +172,30 @@ export const LumenButton = ({
   accessibilityState,
   children,
   disabled = false,
+  hitSlop,
   intent = 'primary',
   loading = false,
   onPressIn,
   onPressOut,
   ref,
-  size = 'md',
+  size,
   style,
   tone,
   ...props
 }: LumenButtonProps): ReactElement => {
   const theme = useLumenTheme()
+  const toolbar = useLumenToolbarScope()
   const action = { disabled, intent, loading, tone }
   // The label follows the press so an outline action's label turns brand with its border.
   const isDisabled = disabled || loading
   const press = useLumenPressedContent(onPressIn, onPressOut, isDisabled)
   const colors = resolveLumenActionAppearance(theme, { ...action, pressed: press.pressed })
-  const dimensions = resolveLumenButtonSize(theme, size)
+  // Inside a toolbar, a button without an explicit size takes the compact toolbar size.
+  const compact = toolbar !== null && size === undefined
+
+  const dimensions = compact
+    ? { container: resolveLumenToolbarButtonContainer(), label: resolveLumenToolbarButtonLabel(intent === 'quiet') }
+    : resolveLumenButtonSize(theme, size ?? 'md')
   const borderWidth = resolveLumenControlBorderWidth(theme)
   // react-native-web reads `aria-busy`, not `accessibilityState`, so a loading action reports both.
   const busy = loading || (props['aria-busy'] ?? accessibilityState?.busy ?? false)
@@ -190,6 +204,7 @@ export const LumenButton = ({
     <Pressable
       ref={ref}
       {...props}
+      hitSlop={hitSlop ?? (compact ? resolveLumenToolbarHitSlop(Platform.OS, toolbar.orientation) : undefined)}
       onPressIn={press.onPressIn}
       onPressOut={press.onPressOut}
       accessibilityRole="button"
@@ -483,8 +498,16 @@ export interface LumenDividerProps extends ViewProps {
   ref?: LumenViewRef
 }
 
-export const LumenDivider = ({ orientation = 'horizontal', ref, style, ...props }: LumenDividerProps): ReactElement => {
+export const LumenDivider = ({
+  orientation: orientationProp,
+  ref,
+  style,
+  ...props
+}: LumenDividerProps): ReactElement => {
   const theme = useLumenTheme()
+  const toolbar = useLumenToolbarScope()
+  // Inside a toolbar a divider runs across the toolbar's axis by default, between groups of controls.
+  const orientation = orientationProp ?? (toolbar?.orientation === 'horizontal' ? 'vertical' : 'horizontal')
 
   return (
     <View
@@ -495,6 +518,7 @@ export const LumenDivider = ({ orientation = 'horizontal', ref, style, ...props 
       style={[
         { backgroundColor: theme.colors.line },
         orientation === 'vertical' ? { alignSelf: 'stretch', flexShrink: 0, width: 1 } : { height: 1 },
+        toolbar ? resolveLumenToolbarSeparatorStyle(toolbar.orientation, orientation) : null,
         style
       ]}
     />

@@ -10,7 +10,7 @@ import {
   type ViewProps
 } from 'react-native'
 
-import { LumenListBoxOption, LumenListBoxPanel } from './list-box.js'
+import { LumenListBoxOptionRow, LumenListBoxPanel } from './list-box.js'
 import {
   filterLumenMentionOptions,
   insertLumenMention,
@@ -279,7 +279,7 @@ const MentionsSuggestions = ({ state, label }: { state: MentionsState; label: st
   return (
     <LumenListBoxPanel accessibilityRole="menu" accessibilityLabel={label}>
       {state.matches.map(option => (
-        <LumenListBoxOption
+        <LumenListBoxOptionRow
           key={option.id}
           accessibilityRole="menuitem"
           accessibilityLabel={option.label}
