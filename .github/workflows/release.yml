@@ -484,3 +484,91 @@ jobs:
 
           # A tag pushed with GITHUB_TOKEN does not trigger another workflow run.
           gh workflow run publish-gpui-theme.yml --ref "$GPUI_TAG"
+
+      - name: Create and launch lumen-gpui release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(node -p "require('./packages/lumen/package.json').version")"
+
+          if ! git ls-remote --exit-code --tags origin "refs/tags/v${VERSION}" >/dev/null 2>&1; then
+            echo "Tag v${VERSION} is not published; skipping lumen-gpui release."
+            exit 0
+          fi
+
+          git fetch --force origin "refs/tags/v${VERSION}:refs/tags/v${VERSION}"
+          release_commit="$(git rev-list -n 1 "v${VERSION}")"
+
+          if [[ "$release_commit" != "$GITHUB_SHA" ]]; then
+            echo "Tag v${VERSION} belongs to ${release_commit}; no lumen-gpui release is pending at ${GITHUB_SHA}."
+            exit 0
+          fi
+
+          GPUI_CRATE_VERSION="$(node scripts/sync-gpui-version.mjs --print --crate lumen-gpui)"
+          GPUI_CRATE_TAG="gpui-v${GPUI_CRATE_VERSION}"
+          gpui_crate_status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            --user-agent 'lumen-release (https://github.com/santi020k/lumen)' \
+            "https://crates.io/api/v1/crates/lumen-gpui/${GPUI_CRATE_VERSION}")"
+
+          # An unchanged version that crates.io already serves needs no new tag or publication.
+          if [[ "$gpui_crate_status" == "200" ]]; then
+            echo "lumen-gpui ${GPUI_CRATE_VERSION} is already on crates.io; keeping its immutable tag and crate."
+            exit 0
+          fi
+
+          if [[ "$gpui_crate_status" != "404" ]]; then
+            echo "crates.io answered HTTP ${gpui_crate_status} for lumen-gpui ${GPUI_CRATE_VERSION}; rerun once it is reachable." >&2
+            exit 1
+          fi
+
+          gpui_crate_name_status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            --user-agent 'lumen-release (https://github.com/santi020k/lumen)' \
+            "https://crates.io/api/v1/crates/lumen-gpui")"
+
+          if [[ "$gpui_crate_name_status" != "200" && "$gpui_crate_name_status" != "404" ]]; then
+            echo "crates.io answered HTTP ${gpui_crate_name_status} for lumen-gpui; rerun once it is reachable." >&2
+            exit 1
+          fi
+
+          # Trusted Publishing only works for an existing crate; the first upload is a manual bootstrap.
+          if [[ "$gpui_crate_name_status" == "404" ]]; then
+            echo "lumen-gpui is not on crates.io yet; follow docs/gpui-release.md for the initial publication." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          if git ls-remote --exit-code --tags origin "refs/tags/${GPUI_CRATE_TAG}" >/dev/null 2>&1; then
+            git fetch --force origin "refs/tags/${GPUI_CRATE_TAG}:refs/tags/${GPUI_CRATE_TAG}"
+            existing_commit="$(git rev-list -n 1 "$GPUI_CRATE_TAG")"
+
+            if [[ "$existing_commit" != "$GITHUB_SHA" ]]; then
+              if git diff --quiet "$GPUI_CRATE_TAG" "$GITHUB_SHA" -- packages/gpui; then
+                echo "Tag ${GPUI_CRATE_TAG} contains the unchanged lumen-gpui source; checking publication status."
+              else
+                echo "Tag ${GPUI_CRATE_TAG} already exists at ${existing_commit}, not ${GITHUB_SHA}." >&2
+                exit 1
+              fi
+            fi
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git tag -a "$GPUI_CRATE_TAG" -m "Release ${GPUI_CRATE_TAG}"
+            git push origin "$GPUI_CRATE_TAG"
+          fi
+
+          active_runs="$(
+            gh run list \
+              --workflow publish-gpui.yml \
+              --branch "$GPUI_CRATE_TAG" \
+              --limit 20 \
+              --json status \
+              --jq '[.[] | select(.status != "completed")] | length'
+          )"
+
+          if [[ "$active_runs" != "0" ]]; then
+            echo "lumen-gpui publication already active for ${GPUI_CRATE_TAG}; skipping dispatch."
+            exit 0
+          fi
+
+          # A tag pushed with GITHUB_TOKEN does not trigger another workflow run.
+          # publish-gpui.yml waits until crates.io serves the lumen-gpui-theme version it depends on.
+          gh workflow run publish-gpui.yml --ref "$GPUI_CRATE_TAG"

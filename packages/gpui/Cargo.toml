@@ -12,8 +12,6 @@ documentation = "https://docs.rs/lumen-gpui"
 readme = "README.md"
 keywords = ["gpui", "gpui-component", "ui", "design-system", "lumen"]
 categories = ["gui"]
-# Not on crates.io yet: depend on it from Git until it joins the Lumen release.
-publish = false
 include = ["src/**", "examples/**", "tests/**", "README.md", "CHANGELOG.md", "LICENSE"]
 
 [dependencies]
