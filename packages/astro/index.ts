@@ -2,6 +2,9 @@ export type {
   LumenDataTableSort,
   LumenDataTableSortChangeDetail,
   LumenMediaViewportLabels,
+  LumenSearchDialogLabelInput,
+  LumenSearchProvider,
+  LumenSearchResult,
   LumenTabsChangeDetail,
   LumenTabsChangeEvent
 } from '@santi020k/lumen-core'
@@ -179,6 +182,8 @@ export { default as Schedule } from './components/Schedule.astro'
 export { default as ScrollArea } from './components/ScrollArea.astro'
 export { default as ScrollProgress } from './components/ScrollProgress.astro'
 export { default as ScrollReveal } from './components/ScrollReveal.astro'
+export { default as SearchDialog } from './components/SearchDialog.astro'
+export { default as SearchDialogTrigger } from './components/SearchDialogTrigger.astro'
 export { default as SearchField } from './components/SearchField.astro'
 export { default as SecretValue } from './components/SecretValue.astro'
 export { default as SectionHeader } from './components/SectionHeader.astro'

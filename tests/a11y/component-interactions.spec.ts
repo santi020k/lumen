@@ -675,6 +675,58 @@ behaviorTest(
   }
 )
 
+behaviorTest(
+  ['SearchDialog', 'SearchDialogTrigger'],
+  'SearchDialogTrigger opens a SearchDialog that searches, moves through results, and returns focus',
+  async ({ page }) => {
+    await openPreview(page, 'search-dialog')
+
+    const preview = page.locator('.component-doc-preview')
+    const trigger = preview.getByRole('button', { name: 'Search components', exact: true })
+    const dialog = preview.locator('dialog[data-ui-search-dialog]')
+    const field = dialog.getByRole('searchbox', { name: 'Search query', exact: true })
+    const status = dialog.getByRole('status')
+    const results = dialog.getByRole('link')
+
+    await expect(trigger).toHaveAttribute('href', '/docs/components')
+    await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog')
+    await expect(trigger).not.toHaveAttribute('aria-keyshortcuts')
+    await expect(dialog).toBeHidden()
+
+    await trigger.click()
+    await expect(dialog).toBeVisible()
+    await expect(field).toBeFocused()
+
+    await field.fill('dialog')
+    await expect(status).toHaveText('Results found: 2')
+    await expect(results).toHaveCount(2)
+    await expect(results.first()).toHaveAttribute('href', /\/docs\/components\/dialog$/)
+
+    await field.press('ArrowDown')
+    await expect(results.first()).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await expect(results.nth(1)).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await expect(results.first()).toBeFocused()
+
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(trigger).toBeFocused()
+
+    await trigger.press('Space')
+    await expect(dialog).toBeVisible()
+    await expect(status).toHaveText('Results found: 2')
+
+    await field.fill('missing')
+    await expect(status).toHaveText('No results found.')
+    await expect(results).toHaveCount(0)
+
+    await field.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(trigger).toBeFocused()
+  }
+)
+
 behaviorTest(['Popover'], 'Popover toggles and dismisses with Escape', async ({ page }) => {
   await openPreview(page, 'popover')
 

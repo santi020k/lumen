@@ -471,7 +471,7 @@ export class LumenScalarFormControlElement extends LumenElement {
   }
 }
 
-const dialogHostSelector = 'lumen-dialog, lumen-alert-dialog, lumen-drawer, lumen-sheet'
+const dialogHostSelector = 'lumen-dialog, lumen-alert-dialog, lumen-drawer, lumen-sheet, lumen-search-dialog'
 
 const dialogTriggerSelector = [
   '[data-ui-dialog-trigger]',

@@ -1,0 +1,56 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/search-dialog.css'
+
+import {
+  composeClassName,
+  type LumenSearchDialogLabelInput,
+  resolveLumenSearchDialogAttributes,
+  resolveLumenSearchDialogIds,
+  resolveLumenSearchDialogLabels
+} from '@santi020k/lumen-core'
+
+import Button from './Button.astro'
+import Dialog from './Dialog.astro'
+import DialogBody from './DialogBody.astro'
+import DialogClose from './DialogClose.astro'
+import DialogHeader from './DialogHeader.astro'
+import DialogTitle from './DialogTitle.astro'
+import Label from './Label.astro'
+import SearchField from './SearchField.astro'
+
+interface Props extends Omit<HTMLAttributes<'dialog'>, 'id'> {
+  class?: string | null
+  className?: string
+  /** Dialog id. SearchDialogTrigger `target` and `bindLumenSearchDialog` use it. */
+  id: string
+  /** Overrides any of the default title, field, status, close and retry labels. */
+  labels?: LumenSearchDialogLabelInput | undefined
+  /** Opens the dialog with Ctrl+K or Command+K outside text fields. */
+  shortcut?: boolean | undefined
+}
+
+const { class: classProp = '', className = '', id, labels: labelInput, shortcut = true, ...rest } = Astro.props
+
+const labels = resolveLumenSearchDialogLabels(labelInput)
+const ids = resolveLumenSearchDialogIds(id)
+const attributes = resolveLumenSearchDialogAttributes(id, labels, shortcut)
+---
+
+<Dialog {...rest} {...attributes} class={composeClassName('ui-search-dialog', classProp, className)} id={id}>
+  <DialogHeader>
+    <DialogTitle id={ids.title}>{labels.title}</DialogTitle>
+    <DialogClose variant="outline">{labels.close}</DialogClose>
+  </DialogHeader>
+  <DialogBody class="ui-search-dialog__body">
+    <Label for={ids.field}>{labels.field}</Label>
+    <SearchField autocomplete="off" autofocus data-slot="search-dialog-field" id={ids.field} />
+    <p class="ui-search-dialog__status" data-slot="search-dialog-status" role="status"></p>
+    <Button class="ui-search-dialog__retry" data-slot="search-dialog-retry" hidden variant="outline">
+      {labels.retry}
+    </Button>
+    <ol class="ui-search-dialog__results" data-slot="search-dialog-results"></ol>
+  </DialogBody>
+</Dialog>

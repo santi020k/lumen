@@ -455,6 +455,8 @@ const figmaNodeIdByComponent = {
   ScrollArea: '44:17',
   ScrollProgress: '496:32',
   ScrollReveal: '285:44',
+  SearchDialog: undefined,
+  SearchDialogTrigger: undefined,
   SearchField: '40:18',
   SecretValue: undefined,
   SectionHeader: undefined,
@@ -601,8 +603,17 @@ export const componentCollections: ComponentCollection[] = [
   },
   {
     title: 'Menus and commands',
-    description: 'Use application menus, contextual actions, navigation, or searchable commands.',
-    names: ['DropdownMenu', 'ContextMenu', 'Menubar', 'NavigationMenu', 'ContextNavigation', 'Command']
+    description: 'Use application menus, contextual actions, navigation, searchable commands, or site search.',
+    names: [
+      'DropdownMenu',
+      'ContextMenu',
+      'Menubar',
+      'NavigationMenu',
+      'ContextNavigation',
+      'Command',
+      'SearchDialog',
+      'SearchDialogTrigger'
+    ]
   },
   {
     title: 'Status and messaging',
@@ -1016,6 +1027,24 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
     ['Tab', 'Move to the visible action buttons below the card.'],
     ['Enter, Space on an action button', 'Choose that action, the same as swiping.']
   ),
+  SearchDialog: keyboardRows(
+    [
+      'Ctrl+K, Command+K',
+      'With shortcut on (the default), open the dialog unless focus is in a text field or another dialog is open. While it is open, move focus back to the search field.'
+    ],
+    ['Type in the search field', 'Search for the query. A newer query cancels the previous request.'],
+    [
+      'ArrowDown, ArrowUp',
+      'From the field, focus the first or last result. On a result, focus the next or previous one, wrapping at the ends.'
+    ],
+    ['Enter in the field', 'Follow the first result.'],
+    ['Enter on a result', 'Follow the link and close the dialog.'],
+    ['Escape', 'Close the dialog and return focus to the trigger, or to where it was before the shortcut.']
+  ),
+  SearchDialogTrigger: keyboardRows(
+    ['Enter, Space on the trigger', 'Open the search dialog. Before the dialog is ready, Enter follows the link.'],
+    ['Escape in the dialog', 'Close the dialog and return focus to the trigger.']
+  ),
   SidebarTrigger: keyboardRows(
     ['Enter, Space on the trigger', 'Open or close the collapsed sidebar below 48rem.'],
     ['Escape in the sidebar', 'Close the sidebar and return focus to the trigger.'],
@@ -1247,6 +1276,13 @@ export const runtimeEvents: RuntimeEventRow[] = [
     when: 'Fires when the Clipboard API is unavailable or rejects the write.'
   },
   {
+    detail:
+      'LumenSearchDialogRequestDetail: { query: string, signal: AbortSignal, respondWith(results: LumenSearchResults | Promise<LumenSearchResults>): void }',
+    name: 'ui:search-dialog-request',
+    target: 'SearchDialog dialog ([data-ui-search-dialog]) or lumen-search-dialog host',
+    when: 'Cancelable. Bubbles for each query when the dialog has no search provider; bindLumenSearchDialog answers it for you. Call respondWith synchronously; only the first response counts. A newer query, closing, or removing the dialog aborts signal. Without a response the dialog shows the failure status; preventDefault leaves it idle. React and Elements can pass a search provider instead.'
+  },
+  {
     detail: 'LumenSecretValueRequestDetail: { respondWith(value: Promise<string> | string): void }',
     name: 'ui:secret-value-request',
     target: 'SecretValue root ([data-ui-secret-value] or lumen-secret-value)',
@@ -1452,6 +1488,7 @@ const runtimeEventsByComponent: Partial<Record<string, readonly RuntimeEventRow[
   CopyButton: runtimeEvents.filter(event => event.name.startsWith('ui:copy-')),
   Popconfirm: runtimeEvents.filter(event => event.name.startsWith('ui:popconfirm-')),
   SecretValue: runtimeEvents.filter(event => event.name.startsWith('ui:secret-value-')),
+  SearchDialog: runtimeEvents.filter(event => event.name === 'ui:search-dialog-request'),
   MessageActions: runtimeEvents.filter(event => event.name.startsWith('ui:message-')),
   PromptSuggestions: runtimeEvents.filter(event => event.name === 'ui:prompt-suggestion'),
   ReorderableList: [
@@ -4414,6 +4451,83 @@ const apiReferenceByComponent = {
     apiRow('value', 'string | number', '-', 'Selects the matching option value.')
   ],
   Separator: [apiRow('orientation', '"horizontal" | "vertical"', '"horizontal"', 'Sets the separator direction.')],
+  SearchDialog: [
+    apiRow(
+      'id',
+      'string',
+      'required',
+      'Names the dialog. SearchDialogTrigger target and bindLumenSearchDialog use it, and the title and field ids derive from it.'
+    ),
+    apiRow(
+      'search',
+      '(query: string, signal: AbortSignal) => LumenSearchResults | Promise<LumenSearchResults>',
+      '-',
+      'Returns the results for the trimmed query. Pass signal to fetch: a newer query, closing, or removing the dialog aborts it, and late responses are ignored. Throwing or rejecting shows the failure status with a Retry search button. Keep it stable in React, for example with useCallback. In Elements, set the search property.',
+      ['react', 'elements']
+    ),
+    apiRow(
+      'bindLumenSearchDialog(id, search)',
+      '(id: string, search: LumenSearchProvider, root?: EventTarget) => () => void',
+      '-',
+      'Answers the ui:search-dialog-request events of the dialog with that id and returns a function that removes the listener. Call it before binding another provider for the same id. Import it from @santi020k/lumen-astro/search-dialog or @santi020k/lumen-elements/components/search-dialog.',
+      ['astro', 'elements']
+    ),
+    apiRow(
+      'LumenSearchResult',
+      '{ href: string, title: string, description?: string }',
+      '-',
+      'One result link. Relative links resolve against the page. Only http and https links without credentials render, results without a title are skipped, and a later result with an href already listed is dropped.'
+    ),
+    apiRow(
+      'labels',
+      'Partial<LumenSearchDialogLabels>',
+      'English defaults',
+      'Localizes title, field, close, loading, results, empty, failure, and retry. Keep the {count} placeholder in results ("Results found: {count}"). A blank label keeps its default.',
+      ['astro', 'react']
+    ),
+    apiRow(
+      'title-label, field-label, close-label, loading-label, results-label, empty-label, failure-label, retry-label',
+      'string attributes',
+      'English defaults',
+      'Localize the same copy as labels in Astro and React.',
+      ['elements']
+    ),
+    apiRow(
+      'shortcut',
+      'boolean',
+      'true',
+      'Opens the dialog with Ctrl+K or Command+K and shows the hint on its triggers. Set it to false when the page already uses the shortcut or has another SearchDialog. In Elements, set shortcut="false".'
+    )
+  ],
+  SearchDialogTrigger: [
+    apiRow(
+      'target',
+      'string',
+      'required',
+      'The id of the SearchDialog to open. Several triggers can open the same dialog.'
+    ),
+    apiRow(
+      'fallbackHref',
+      'string',
+      'required',
+      'Search page the link opens without JavaScript, before the dialog is ready, and on a modified click such as Ctrl+click.',
+      ['astro', 'react']
+    ),
+    apiRow(
+      'href / <a href> child',
+      'string',
+      'required',
+      'Search page the link opens without JavaScript, before the dialog is ready, and on a modified click. Author an <a href> child so the link works before the element upgrades, or set href on the host.',
+      ['elements']
+    ),
+    apiRow('label', 'string', '"Search"', 'Visible text when the trigger has no content of its own.'),
+    apiRow(
+      'children / default slot',
+      'Astro slot | ReactNode | link content',
+      '-',
+      'Replaces the text, for example with an Icon and a label. The shortcut hint stays after it.'
+    )
+  ],
   SearchField: [apiRow('type', 'HTML input type', '"search"', 'Sets the native input type.')],
   RichTextEditor: [
     apiRow(
@@ -6848,6 +6962,16 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction:
       'Use Drawer for navigation or filters that slide in, and Dialog for a centered task that demands focus.'
   },
+  SearchDialog: {
+    when: 'Use for site or documentation search opened from the header, where people type a query and follow a result to another page. Your app supplies the results from its own index or API; the dialog handles request order, cancellation, status announcements, and the keyboard model.',
+    distinction:
+      'Use Command for actions inside an app, Combobox to choose a value in a form, and SearchField on a search page that lists results in place. SearchDialog results are always links. Pair it with a SearchDialogTrigger so the search page stays reachable without JavaScript.'
+  },
+  SearchDialogTrigger: {
+    when: 'Use in a SiteHeader or AppHeader to open a SearchDialog. It renders a link to your search page and becomes a button once the dialog is ready.',
+    distinction:
+      'A modified click, such as Ctrl+click, still follows the link. To open any other dialog, use a Button that targets a Dialog.'
+  },
   Sidebar: {
     when: 'Use for app navigation beside the main content. Set collapse="sheet" and an id so a SidebarTrigger opens it as an off-canvas sheet below 48rem.',
     distinction:
@@ -7127,6 +7251,26 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
     {
       framework: 'React',
       text: 'Pass the trigger to AppHeader through its leading prop. A Sidebar with collapse="sheet" runs its own sheet behavior, so it needs no runtime mount.'
+    }
+  ],
+  SearchDialog: [
+    {
+      framework: 'React',
+      text: 'Pass the provider as search and keep it stable: define it outside the component or wrap it in useCallback, because a new function runs the open query again. React owns only the open state. Import from @santi020k/lumen-react or @santi020k/lumen-react/components/search-dialog.'
+    },
+    {
+      framework: 'Elements',
+      text: 'Author an empty <lumen-search-dialog id="site-search">; it renders its own dialog, field, status, Retry search button, and result list, and gives the inner dialog the host id plus "-dialog". Set element.search to the provider, or call bindLumenSearchDialog with the host id.'
+    }
+  ],
+  SearchDialogTrigger: [
+    {
+      framework: 'React',
+      text: 'The trigger is a plain link to fallbackHref until its SearchDialog mounts, and it may render before or after the dialog.'
+    },
+    {
+      framework: 'Elements',
+      text: 'Wrap an <a href> in <lumen-search-dialog-trigger target="site-search"> so the link works before the element upgrades, or set href and label on the host and let it create the link.'
     }
   ],
   AnimatedPortrait: [
@@ -8023,6 +8167,18 @@ export const componentDocs: ComponentDoc[] = (
       'Data display',
       'Displays calendar events across day, week, or resource grids.',
       '<Schedule><header><h2>Launch week</h2></header><div data-ui-schedule-grid><article data-ui-schedule-event>Planning</article><article data-ui-schedule-event>Ship</article></div></Schedule>'
+    ],
+    [
+      'SearchDialog',
+      'Overlays',
+      'Opens a modal site search with live status, keyboard navigation between results, and a retry after a failed request.',
+      '<SearchDialogTrigger fallbackHref="/search/" target="site-search" /><SearchDialog id="site-search" />'
+    ],
+    [
+      'SearchDialogTrigger',
+      'Overlays',
+      'Links to a search page and, once enhanced, opens a SearchDialog with a Ctrl K or Command K hint.',
+      '<SiteHeader><a slot="brand" href="/">Acme</a><SearchDialogTrigger slot="actions" fallbackHref="/search/" target="site-search" /></SiteHeader><SearchDialog id="site-search" />'
     ],
     [
       'SearchField',

@@ -952,6 +952,61 @@ export const Example = () => (
   </Stack>
 )
 `,
+  SearchDialog: `'use client'
+
+import { SearchDialog, SearchDialogTrigger } from '@santi020k/lumen-react'
+
+// Illustrative only: query your search index or API, and pass signal to fetch so stale requests stop.
+const pages = [
+  { description: 'Modal content for a focused task.', href: '/docs/components/dialog', title: 'Dialog' },
+  { description: 'Confirms a destructive action.', href: '/docs/components/alert-dialog', title: 'AlertDialog' },
+  { description: 'A palette of actions people can filter.', href: '/docs/components/command', title: 'Command' },
+  { description: 'Text entry that picks from a list.', href: '/docs/components/combobox', title: 'Combobox' },
+  { description: 'A native search input for forms.', href: '/docs/components/search-field', title: 'SearchField' },
+  { description: 'A side panel for secondary work.', href: '/docs/components/sheet', title: 'Sheet' }
+]
+
+// Defined outside the component, so the provider stays the same between renders.
+const searchComponents = (query: string) => {
+  const terms = query.toLowerCase()
+
+  return pages.filter(page => \`\${page.title} \${page.description}\`.toLowerCase().includes(terms))
+}
+
+export const Example = () => (
+  <>
+    <SearchDialogTrigger fallbackHref="/docs/components" label="Search components" target="component-search" />
+    <SearchDialog id="component-search" labels={{ title: 'Search components' }} search={searchComponents} />
+  </>
+)
+`,
+  SearchDialogTrigger: `'use client'
+
+import { Icon, SearchDialog, SearchDialogTrigger, Stack } from '@santi020k/lumen-react'
+
+// Illustrative only: query your own search index or API here.
+const guides = [
+  { href: '/guides/build-an-astro-starter', title: 'Build an Astro starter' },
+  { href: '/guides/build-an-editorial-article', title: 'Build an editorial article' },
+  { href: '/guides/ship-a-settings-screen', title: 'Ship a settings screen' }
+]
+
+const searchGuides = (query: string) =>
+  guides.filter(guide => guide.title.toLowerCase().includes(query.toLowerCase()))
+
+export const Example = () => (
+  <>
+    <Stack align="start" direction="horizontal" gap="related" wrap>
+      <SearchDialogTrigger fallbackHref="/guides" target="guide-search" />
+      <SearchDialogTrigger fallbackHref="/guides" target="guide-search">
+        <Icon decorative name="search" size="sm" />
+        Search guides
+      </SearchDialogTrigger>
+    </Stack>
+    <SearchDialog id="guide-search" labels={{ title: 'Search guides' }} search={searchGuides} />
+  </>
+)
+`,
   SecretValue: `import { SecretValue, Stack } from '@santi020k/lumen-react'
 
 // Illustrative only: request the value from your server when the user reveals it.
@@ -1553,6 +1608,47 @@ const elementsOverrides: Record<string, string> = {
     </lumen-sidebar-item>
   </nav>
 </lumen-sidebar>
+`,
+  SearchDialog: `${elementsHeader}
+
+<lumen-search-dialog-trigger target="component-search"><a href="/docs/components">Search components</a></lumen-search-dialog-trigger>
+<lumen-search-dialog id="component-search" title-label="Search components"></lumen-search-dialog>
+
+<script type="module">
+  // Illustrative only: query your search index or API, and pass signal to fetch so stale requests stop.
+  const pages = [
+    { description: 'Modal content for a focused task.', href: '/docs/components/dialog', title: 'Dialog' },
+    { description: 'Confirms a destructive action.', href: '/docs/components/alert-dialog', title: 'AlertDialog' },
+    { description: 'A palette of actions people can filter.', href: '/docs/components/command', title: 'Command' },
+    { description: 'Text entry that picks from a list.', href: '/docs/components/combobox', title: 'Combobox' },
+    { description: 'A native search input for forms.', href: '/docs/components/search-field', title: 'SearchField' },
+    { description: 'A side panel for secondary work.', href: '/docs/components/sheet', title: 'Sheet' }
+  ]
+
+  document.getElementById('component-search').search = query => {
+    const terms = query.toLowerCase()
+
+    return pages.filter(page => \`\${page.title} \${page.description}\`.toLowerCase().includes(terms))
+  }
+</script>
+`,
+  SearchDialogTrigger: `${elementsHeader}
+
+<lumen-search-dialog-trigger href="/guides" target="guide-search"></lumen-search-dialog-trigger>
+<lumen-search-dialog-trigger target="guide-search"><a href="/guides">Search guides</a></lumen-search-dialog-trigger>
+<lumen-search-dialog id="guide-search" title-label="Search guides"></lumen-search-dialog>
+
+<script type="module">
+  // Illustrative only: query your own search index or API here.
+  const guides = [
+    { href: '/guides/build-an-astro-starter', title: 'Build an Astro starter' },
+    { href: '/guides/build-an-editorial-article', title: 'Build an editorial article' },
+    { href: '/guides/ship-a-settings-screen', title: 'Ship a settings screen' }
+  ]
+
+  document.getElementById('guide-search').search = query =>
+    guides.filter(guide => guide.title.toLowerCase().includes(query.toLowerCase()))
+</script>
 `,
   SecretValue: `${elementsHeader}
 <lumen-secret-value id="demo-api-key" label="Sandbox API key" auto-hide-after="30000"></lumen-secret-value>

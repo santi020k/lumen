@@ -10,19 +10,22 @@ imports its selective component CSS and local CSS. The TypeScript entry requires
 with CSS import support. React applications also install the adapter's React peer dependencies.
 
 React recipes use named exports. `ArticleReading` accepts the Astro props plus `children`.
-`SiteSearchDialog` accepts `id`, `fallbackHref`, translated `labels`, optional `shortcut`, and
-a stable `search(query, signal)` provider returning `SiteSearchResult[]` synchronously or as a
-promise. `ImageViewer` accepts `id`, `href`, `title`, an `image` React node, optional `caption`,
-`ratio`, `locale`, and translated labels. Use these recipes within a React client boundary.
-Server rendering retains reading content and direct destination links, and modal controls
-activate after hydration.
+`SiteSearchDialog` renders a `SearchDialogTrigger` and a `SearchDialog`. It accepts `id`,
+`fallbackHref`, translated `labels` (the `SearchDialog` labels plus `open` for the trigger text),
+optional `shortcut`, and a stable `search(query, signal)` provider returning `SiteSearchResult[]`
+synchronously or as a promise. `ImageViewer` accepts `id`, `href`, `title`, an `image` React node,
+optional `caption`, `ratio`, `locale`, and translated labels. Use these recipes within a React
+client boundary. Server rendering retains reading content and direct destination links, and modal
+controls activate after hydration.
 
 Elements installs an HTML fragment and TypeScript entry per recipe. Adapt the IDs, content,
 labels, media, and fallback destinations before inserting the fragment. Import the entry once
-to register its required primitives and recipe element. After mounting search, call
-`setSiteSearchProvider('site-search', search)` from the copied `site-search-dialog.ts` entry.
-The provider receives an AbortSignal for each request. Provider replacement cancels an older
-request and refreshes the query when the dialog is open.
+to register its required primitives and any recipe element. The search fragment uses
+`lumen-search-dialog-trigger` and `lumen-search-dialog`. After mounting it, call
+`setSiteSearchProvider('site-search', search)` from the copied `site-search-dialog.ts` entry; it
+returns false when no search dialog with that id is on the page. The provider receives an
+AbortSignal for each request. Provider replacement cancels an older request and refreshes the
+query when the dialog is open.
 
 Both adapters cancel searches after dismissal, replacement, or unmount, and discard stale
 results from providers that ignore cancellation. The application owns requests, response
@@ -83,10 +86,17 @@ while the article is in view. Set `--article-reading-sticky-offset` to clear a s
 
 ## Site search dialog
 
-Give `SiteSearchDialog` a unique `id` and a `fallbackHref` for the full search or browse page.
-Then register the client provider. The function accepts a query and an abort signal, and returns
-results with a `title`, `href`, and optional `description`. An empty array shows the empty
-state. A thrown error or rejected promise offers a retry.
+The recipe composes the public `SearchDialogTrigger` and `SearchDialog` components, so the
+[SearchDialog reference](https://lumen.santi020k.com/docs/components/search-dialog) covers its
+behavior; use those components directly when you don't need an editable copy.
+
+Give `SiteSearchDialog` a unique `id` and a `fallbackHref` for the full search or browse page. The
+`id` becomes the `SearchDialog` id, and the trigger stays a link to `fallbackHref` until the dialog
+is ready and on a modified click. Then register the client provider with `setSiteSearchProvider`
+from the copied `site-search-provider.ts`, which wraps `bindLumenSearchDialog`. The function
+accepts a query and an abort signal, and returns results with a `title`, `href`, and optional
+`description`. An empty array shows the empty state. A thrown error or rejected promise offers a
+retry.
 
 ```astro
 ---
@@ -111,12 +121,17 @@ import SiteSearchDialog from '../lumen/site-search-dialog.astro'
 </script>
 ```
 
+Calling `setSiteSearchProvider` again for the same `id` replaces the previous provider, so the
+`astro:page-load` listener can register it again after each client-side navigation. It returns
+whether the dialog is on the page now; the provider also answers a dialog rendered later.
+
 Forward the abort signal to network requests. Keep indexing, ranking, data validation, and route
 state in your app. The dialog renders HTTP and HTTPS destinations as native links, including
-relative paths resolved against the page. Arrow keys move focus through results, Enter in the field
-opens the first result, and Escape closes the dialog. Set `shortcut={false}` for additional
-instances or if the app already owns the Control/Command+K shortcut. For translated result counts,
-keep the `{count}` placeholder in `labels.results`.
+relative paths resolved against the page, and drops duplicate links. ArrowDown and ArrowUp move from
+the field to the results and between them, Enter in the field opens the first result, and Escape
+closes the dialog and returns focus to the trigger. Set `shortcut={false}` for additional instances
+or if the app already owns the Control/Command+K shortcut. For translated result counts, keep the
+`{count}` placeholder in `labels.results`.
 
 ## Image viewer
 

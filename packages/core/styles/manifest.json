@@ -874,6 +874,37 @@
     "parts": ["motion-duration", "reveal-motion", "scroll-reveal"],
     "dependencies": []
   },
+  "SearchDialog": {
+    "stylesheet": "styles/components/search-dialog.css",
+    "parts": [
+      "button",
+      "spinner",
+      "input",
+      "label",
+      "dialog",
+      "dialog-header",
+      "dialog-title",
+      "dialog-body",
+      "dialog-close",
+      "search-dialog",
+      "search-field"
+    ],
+    "dependencies": [
+      "Button",
+      "Dialog",
+      "DialogBody",
+      "DialogClose",
+      "DialogHeader",
+      "DialogTitle",
+      "Label",
+      "SearchField"
+    ]
+  },
+  "SearchDialogTrigger": {
+    "stylesheet": "styles/components/search-dialog-trigger.css",
+    "parts": ["button", "spinner", "search-dialog-trigger", "kbd"],
+    "dependencies": ["Button", "Kbd"]
+  },
   "SearchField": {
     "stylesheet": "styles/components/search-field.css",
     "parts": ["input", "search-field"],

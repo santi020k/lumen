@@ -6127,6 +6127,12 @@ export const Sheet = ({ className, glass = false, side = 'end', ...props }: Shee
   />
 )
 
+export {
+  SearchDialog,
+  type SearchDialogProps,
+  SearchDialogTrigger,
+  type SearchDialogTriggerProps
+} from './search-dialog.js'
 export { Sidebar, type SidebarProps, SidebarTrigger, type SidebarTriggerProps } from './sidebar.js'
 
 export type SliderProps = ComponentPropsWithRef<'input'>
