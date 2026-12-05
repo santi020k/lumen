@@ -11,7 +11,10 @@ interface Props extends HTMLAttributes<'span'> {
   className?: string
   alt?: string
   fallback?: string
-  /** `md` is the default size; avatars inside tables shrink automatically when no size is set. */
+  /**
+   * `md` is the default size. Inside a table, `md`, set or by default, shrinks to 2rem; `sm` and
+   * `lg` keep their sizes.
+   */
   size?: 'sm' | 'md' | 'lg'
   src?: string
 }

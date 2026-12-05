@@ -23,12 +23,14 @@ const REACT_TABLE_SCROLL_CUE: &str = r#"<div class="ui-table-scroll" data-ui-scr
 /// `aria-labelledby`.
 const REACT_TABLE_CONDENSED_CUE: &str = r#"<div class="ui-table-scroll" data-ui-scroll-cue=""><div class="ui-scroll-cue" data-scroll-cue-message="" data-slot="scroll-cue" hidden="" id="_R_0_">{icon}<span>Swipe to compare</span></div><div aria-labelledby="plans" data-scroll-cue-viewport="" role="region" tabindex="0" class="ui-table-wrap ui-table-wrap--condensed ui-table-wrap--sticky-header" data-slot="table"><table><tbody><tr><td>Cell</td></tr></tbody></table></div></div>"#;
 
-/// lumen-react markup for a records `Table`: the scroll cue does not apply.
-const REACT_TABLE_RECORDS_CUE: &str = r#"<div class="ui-table-wrap ui-table-wrap--records ui-table-wrap--sticky-column ui-table-wrap--sticky-header" data-slot="table"><table><tbody><tr><td>Cell</td></tr></tbody></table></div>"#;
+/// lumen-react markup for a records `Table`: the scroll cue does not apply, and the sticky header
+/// makes the frame a focusable, named region.
+const REACT_TABLE_RECORDS_CUE: &str = r#"<div aria-label="Table" role="region" tabindex="0" class="ui-table-wrap ui-table-wrap--records ui-table-wrap--sticky-column ui-table-wrap--sticky-header" data-slot="table"><table><tbody><tr><td>Cell</td></tr></tbody></table></div>"#;
 
-/// lumen-react markup for a condensed `DataTable` with a sticky header, a default title column,
-/// two secondary columns folded under it (skipping an empty value), and a trailing column.
-const REACT_DATA_TABLE_SLOTS: &str = r#"<div class="ui-data-table ui-table-wrap--condensed ui-table-wrap--sticky-header" data-ui-datatable="true" data-ui-datatable-sort-mode="client"><table role="table"><thead role="rowgroup"><tr role="row"><th class="ui-table__cell--title" data-ui-datatable-sort-bound="true" role="columnheader" scope="col" data-numeric="false">Name</th><th class="ui-table__cell--secondary" data-ui-datatable-sort-bound="true" role="columnheader" scope="col" data-numeric="false">Email</th><th class="ui-table__cell--secondary" data-ui-datatable-sort-bound="true" role="columnheader" scope="col" data-numeric="false">Plan</th><th aria-sort="none" data-ui-datatable-sort-bound="true" data-ui-datatable-sort-type="number" data-ui-datatable-sortable="true" role="columnheader" scope="col" data-numeric="true"><button class="ui-data-table__sort" data-ui-datatable-sort="true" type="button">Seats</button></th></tr></thead><tbody role="rowgroup"><tr data-ui-datatable-row="true" data-value="ada" role="row"><td class="ui-table__cell--title" data-sort-value="Ada" role="cell" data-numeric="false"><div class="ui-table__value">Ada</div><span class="ui-table__meta ui-table__narrow"><span>ada@example.com</span><span>Pro</span></span></td><td class="ui-table__cell--secondary" role="cell" data-numeric="false"><div class="ui-table__value">ada@example.com</div></td><td class="ui-table__cell--secondary" role="cell" data-numeric="false"><div class="ui-table__value">Pro</div></td><td class="ui-table__cell--trailing" role="cell" data-numeric="true"><div class="ui-table__value">12</div></td></tr><tr data-ui-datatable-row="true" data-value="grace" role="row"><td class="ui-table__cell--title" data-sort-value="Grace" role="cell" data-numeric="false"><div class="ui-table__value">Grace</div><span class="ui-table__meta ui-table__narrow"><span>Team</span></span></td><td class="ui-table__cell--secondary" role="cell" data-numeric="false"><div class="ui-table__value"></div></td><td class="ui-table__cell--secondary" role="cell" data-numeric="false"><div class="ui-table__value">Team</div></td><td class="ui-table__cell--trailing" role="cell" data-numeric="true"><div class="ui-table__value">3</div></td></tr></tbody></table></div>"#;
+/// lumen-react markup for a condensed `DataTable` with a sticky header (so a focusable, named
+/// region), a default title column, two secondary columns folded under it (skipping an empty
+/// value), and a trailing column.
+const REACT_DATA_TABLE_SLOTS: &str = r#"<div class="ui-data-table ui-table-wrap--condensed ui-table-wrap--sticky-header" data-ui-datatable="true" data-ui-datatable-sort-mode="client" aria-label="Table" role="region" tabindex="0"><table role="table"><thead role="rowgroup"><tr role="row"><th class="ui-table__cell--title" data-ui-datatable-sort-bound="true" role="columnheader" scope="col" data-numeric="false">Name</th><th class="ui-table__cell--secondary" data-ui-datatable-sort-bound="true" role="columnheader" scope="col" data-numeric="false">Email</th><th class="ui-table__cell--secondary" data-ui-datatable-sort-bound="true" role="columnheader" scope="col" data-numeric="false">Plan</th><th aria-sort="none" data-ui-datatable-sort-bound="true" data-ui-datatable-sort-type="number" data-ui-datatable-sortable="true" role="columnheader" scope="col" data-numeric="true"><button class="ui-data-table__sort" data-ui-datatable-sort="true" type="button">Seats</button></th></tr></thead><tbody role="rowgroup"><tr data-ui-datatable-row="true" data-value="ada" role="row"><td class="ui-table__cell--title" data-sort-value="Ada" role="cell" data-numeric="false"><div class="ui-table__value">Ada</div><span class="ui-table__meta ui-table__narrow"><span>ada@example.com</span><span>Pro</span></span></td><td class="ui-table__cell--secondary" role="cell" data-numeric="false"><div class="ui-table__value">ada@example.com</div></td><td class="ui-table__cell--secondary" role="cell" data-numeric="false"><div class="ui-table__value">Pro</div></td><td class="ui-table__cell--trailing" role="cell" data-numeric="true"><div class="ui-table__value">12</div></td></tr><tr data-ui-datatable-row="true" data-value="grace" role="row"><td class="ui-table__cell--title" data-sort-value="Grace" role="cell" data-numeric="false"><div class="ui-table__value">Grace</div><span class="ui-table__meta ui-table__narrow"><span>Team</span></span></td><td class="ui-table__cell--secondary" role="cell" data-numeric="false"><div class="ui-table__value"></div></td><td class="ui-table__cell--secondary" role="cell" data-numeric="false"><div class="ui-table__value">Team</div></td><td class="ui-table__cell--trailing" role="cell" data-numeric="true"><div class="ui-table__value">3</div></td></tr></tbody></table></div>"#;
 
 /// lumen-react markup for a loading `DataTable` without rows: a status and placeholder rows whose
 /// cells carry their column's classes.
@@ -126,6 +128,15 @@ fn scroll_cue_frames_keep_the_apps_own_names_roles_and_tab_order() {
     );
     assert_eq!(html.matches("aria-label=").count(), 1, "{html}");
     assert_eq!(html.matches("role=").count(), 1, "{html}");
+    // A sticky-header frame keeps them too.
+    let sticky = render(rsx! {
+        Table { aria_label: "Plans", role: "group", sticky_header: true, tabindex: "-1", {cell_table()} }
+    });
+    let frame = &opening_tags(&sticky, "div")[0];
+    assert_eq!(attribute(frame, "aria-label").as_deref(), Some("Plans"));
+    assert_eq!(attribute(frame, "role").as_deref(), Some("group"));
+    assert_eq!(attribute(frame, "tabindex").as_deref(), Some("-1"));
+    assert_eq!(sticky.matches("role=").count(), 1, "{sticky}");
     // An empty label turns the cue off.
     let plain = render(rsx! {
         Table { scroll_cue: "", {cell_table()} }
@@ -438,4 +449,219 @@ fn views_stick_their_table_headers_and_mark_compact_density() {
         attribute(&opening_tags(&comfortable, "section")[0], "data-ui-density"),
         None
     );
+}
+
+#[test]
+fn sticky_headers_make_focusable_named_regions() {
+    let frame = |html: &str| opening_tags(html, "div")[0].clone();
+    let table = frame(&render(rsx! {
+        Table { sticky_header: true, {cell_table()} }
+    }));
+    let labelled = frame(&render(rsx! {
+        Table { aria_labelledby: "plans", sticky_header: true, {cell_table()} }
+    }));
+    let data = frame(&render(rsx! {
+        DataTable { columns: member_columns(), rows: member_rows(), sticky_header: true }
+    }));
+    let named_data = frame(&render(rsx! {
+        DataTable { aria_label: "Members", columns: member_columns(), rows: member_rows(), sticky_header: true }
+    }));
+    let plain = frame(&render(rsx! {
+        DataTable { columns: member_columns(), rows: member_rows() }
+    }));
+
+    for attributes in [&table, &data] {
+        assert_eq!(attribute(attributes, "role").as_deref(), Some("region"));
+        assert_eq!(attribute(attributes, "tabindex").as_deref(), Some("0"));
+        assert_eq!(
+            attribute(attributes, "aria-label").as_deref(),
+            Some("Table")
+        );
+    }
+    assert_eq!(attribute(&labelled, "aria-label"), None);
+    assert_eq!(attribute(&labelled, "role").as_deref(), Some("region"));
+    assert_eq!(
+        attribute(&named_data, "aria-label").as_deref(),
+        Some("Members")
+    );
+    assert_eq!(attribute(&plain, "role"), None);
+    assert_eq!(attribute(&plain, "tabindex"), None);
+}
+
+#[test]
+fn secondary_columns_stay_visible_without_a_title_and_only_the_first_title_counts() {
+    let untitled = render(rsx! {
+        DataTable {
+            columns: vec![
+                DataTableColumn::new("email", "Email").secondary(),
+                DataTableColumn::new("plan", "Plan").secondary(),
+            ],
+            rows: member_rows(),
+        }
+    });
+    let loading = render(rsx! {
+        DataTable {
+            columns: vec![DataTableColumn::new("email", "Email").secondary()],
+            loading: true,
+            rows: Vec::new(),
+        }
+    });
+
+    assert!(
+        !untitled.contains("ui-table__cell--secondary"),
+        "{untitled}"
+    );
+    assert!(!untitled.contains("ui-table__narrow"), "{untitled}");
+    assert!(!loading.contains("ui-table__cell--secondary"), "{loading}");
+
+    let duplicated = render(rsx! {
+        DataTable {
+            columns: vec![
+                DataTableColumn::new("name", "Name").record(TableRecordSlot::Title),
+                DataTableColumn::new("plan", "Plan").secondary().record(TableRecordSlot::Title),
+            ],
+            rows: member_rows(),
+        }
+    });
+
+    assert_eq!(
+        classes(&duplicated, "th"),
+        [
+            Some("ui-table__cell--title".to_string()),
+            Some("ui-table__cell--secondary".to_string()),
+        ]
+    );
+    assert_eq!(
+        duplicated.matches("ui-table__narrow").count(),
+        2,
+        "{duplicated}"
+    );
+}
+
+/// Render callbacks need a component scope, so the table renders inside one.
+#[component]
+fn ExpandableTable(columns: Vec<DataTableColumn>) -> Element {
+    rsx! {
+        DataTable {
+            columns,
+            default_expanded_row_ids: vec!["ada".to_string()],
+            render_details: move |row: DataTableRow| rsx! { p { "{row.text(\"name\")} details" } },
+            rows: member_rows(),
+        }
+    }
+}
+
+/// Whether each cell of the first record holds the expand toggle.
+fn toggles(html: &str) -> Vec<bool> {
+    let record = html
+        .split(r#"data-value="ada""#)
+        .nth(1)
+        .and_then(|rest| rest.split("</tr>").next())
+        .unwrap_or_default();
+
+    record
+        .split("<td")
+        .skip(1)
+        .map(|cell| cell.contains("ui-data-table__expand"))
+        .collect()
+}
+
+#[test]
+fn the_expand_toggle_never_sits_in_a_hidden_secondary_column() {
+    let first_secondary = render(rsx! {
+        ExpandableTable {
+            columns: vec![
+                DataTableColumn::new("email", "Email").secondary(),
+                DataTableColumn::new("name", "Name"),
+            ],
+        }
+    });
+    let untitled = render(rsx! {
+        ExpandableTable {
+            columns: vec![
+                DataTableColumn::new("email", "Email").secondary(),
+                DataTableColumn::new("name", "Name").record(TableRecordSlot::Meta),
+            ],
+        }
+    });
+    let titled_first = render(rsx! {
+        ExpandableTable { columns: member_columns() }
+    });
+
+    assert_eq!(
+        toggles(&first_secondary),
+        [false, true],
+        "{first_secondary}"
+    );
+    assert_eq!(toggles(&untitled), [false, true], "{untitled}");
+    assert_eq!(
+        toggles(&titled_first),
+        [true, false, false, false],
+        "{titled_first}"
+    );
+}
+
+#[component]
+fn ViewWithNestedTables() -> Element {
+    rsx! {
+        DataTableView {
+            columns: vec![DataTableViewColumn::new("name", "Name")],
+            label: "Members",
+            render: move |_view: DataTableViewResult| rsx! {
+                DataTable {
+                    columns: vec![
+                        DataTableColumn::new("name", "Name")
+                            .with_render(Callback::new(|_: (DataTableCell, DataTableRow)| rsx! {
+                                Table { id: "cell-table", {cell_table()} }
+                            })),
+                    ],
+                    default_expanded_row_ids: vec!["ada".to_string()],
+                    id: "view-table",
+                    render_details: move |_row: DataTableRow| rsx! {
+                        Table { id: "details-table", {cell_table()} }
+                        DataTable { columns: vec![DataTableColumn::new("note", "Note")], id: "details-data", rows: Vec::new() }
+                    },
+                    rows: vec![DataTableRow::new("ada").cell("name", "Ada")],
+                }
+                Table { id: "view-frame",
+                    table { tbody { tr { td { Table { id: "frame-cell-table", {cell_table()} } } } } }
+                }
+            },
+            rows: vec![DataTableRow::new("ada").cell("name", "Ada")],
+        }
+    }
+}
+
+#[test]
+fn tables_nested_in_a_views_table_keep_their_own_defaults() {
+    let html = render(rsx! { ViewWithNestedTables {} });
+    let class_of = |id: &str| {
+        opening_tags(&html, "div")
+            .into_iter()
+            .find(|attributes| attribute(attributes, "id").as_deref() == Some(id))
+            .and_then(|attributes| attribute(&attributes, "class"))
+            .unwrap_or_default()
+    };
+
+    assert!(
+        class_of("view-table").contains("ui-table-wrap--sticky-header"),
+        "{html}"
+    );
+    assert!(
+        class_of("view-frame").contains("ui-table-wrap--sticky-header"),
+        "{html}"
+    );
+
+    for id in [
+        "cell-table",
+        "details-table",
+        "details-data",
+        "frame-cell-table",
+    ] {
+        assert!(!class_of(id).is_empty(), "{id}: {html}");
+        assert!(!class_of(id).contains("sticky-header"), "{id}: {html}");
+    }
+
+    // Outside a view, the nested DataTable renders its own empty row.
+    assert!(html.contains("ui-table__empty"), "{html}");
 }

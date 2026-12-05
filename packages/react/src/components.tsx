@@ -200,6 +200,7 @@ import {
 } from './primitive-surface.js'
 import { hasSelectPlaceholderLabelChild, parseSelectChildren } from './select-children.js'
 import { Input, type InputProps, Label, Textarea } from './server-components.js'
+import { stickyTableRegionProps } from './table-region.js'
 import { useRovingGroup } from './toggle-group-roving.js'
 import {
   clampTourStep,
@@ -554,7 +555,10 @@ export interface AvatarProps extends ComponentPropsWithRef<'span'> {
   alt?: string
   /** Text shown when there is no image, usually initials. */
   fallback?: ReactNode
-  /** `md` is the default size; avatars inside tables shrink automatically when no size is set. */
+  /**
+   * `md` is the default size. Inside a table, `md`, set or by default, shrinks to 2rem; `sm` and
+   * `lg` keep their sizes.
+   */
   size?: 'lg' | 'md' | 'sm'
   src?: string
 }
@@ -6216,7 +6220,9 @@ export interface TableProps extends ComponentPropsWithoutRef<'div'> {
   stickyFirstColumn?: boolean
   /**
    * Keeps the header row visible while rows scroll inside the table; cap the height with
-   * `--ui-table-max-height`. Tables inside a DataTableView default to `true`.
+   * `--ui-table-max-height`. The scrolling wrapper becomes a focusable region named "Table" unless
+   * you pass `role`, `tabIndex`, `aria-label` or `aria-labelledby`. Tables inside a DataTableView
+   * default to `true`.
    */
   stickyHeader?: boolean
   glass?: LumenGlassProp
@@ -6327,6 +6333,7 @@ const TableScrollFrame = ({
 
 /** Styles the native `<table>` it wraps: `caption`, `thead`, `tbody` and `tfoot` children. */
 export const Table = ({
+  children,
   className,
   glass = false,
   layout = 'scroll',
@@ -6336,29 +6343,39 @@ export const Table = ({
   ...props
 }: TableProps) => {
   const viewDefaults = use(DataTableViewTableContext)
+  const sticky = (stickyHeader ?? viewDefaults?.stickyHeader) === true
   const wrapClassName = composeClassName(
     'ui-table-wrap',
     glassClass('ui-table-wrap', glass),
     layout === 'records' && 'ui-table-wrap--records',
     layout === 'condensed' && 'ui-table-wrap--condensed',
     stickyFirstColumn && 'ui-table-wrap--sticky-column',
-    (stickyHeader ?? viewDefaults?.stickyHeader) === true && 'ui-table-wrap--sticky-header',
+    sticky && 'ui-table-wrap--sticky-header',
     className
   )
+  // The view's defaults are this table's; a table nested in a cell starts fresh.
+  const content = <DataTableViewTableContext value={undefined}>{children}</DataTableViewTableContext>
 
   if (scrollCue !== false && scrollCue !== '' && (layout === 'scroll' || layout === 'condensed')) {
     const cueLabel = typeof scrollCue === 'string' ? scrollCue : lumenDataTableDefaults.scrollCueLabel
 
-    return <TableScrollFrame className={wrapClassName} cueLabel={cueLabel} data-slot="table" {...props} />
+    return (
+      <TableScrollFrame className={wrapClassName} cueLabel={cueLabel} data-slot="table" {...props}>
+        {content}
+      </TableScrollFrame>
+    )
   }
 
   return (
     <div
+      {...(sticky ? stickyTableRegionProps(props['aria-label'], props['aria-labelledby']) : undefined)}
       className={wrapClassName}
       data-slot="table"
       ref={layout === 'records' ? bindRecordTableRef : undefined}
       {...props}
-    />
+    >
+      {content}
+    </div>
   )
 }
 

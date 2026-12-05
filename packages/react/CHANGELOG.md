@@ -75,14 +75,15 @@
   at most 100) and `empty` (default "No records"; `null` renders no row). Columns take `record`
   (`'title' | 'meta' | 'trailing' | 'actions' | 'wide'`; `wide: true` stays an alias) and
   `secondary`, and a narrow table repeats secondary values under the title. Placeholder and empty
-  rows are never selected, sorted or counted. A sortable header now cycles ascending, descending,
-  then the original order, matching Astro and Elements; with `multiSort` it still toggles between
-  ascending and descending.
+  rows are never selected, sorted or counted. `stickyHeader` makes the `Table` or `DataTable` frame
+  a focusable region named "Table" unless authored props say otherwise. A sortable header now
+  cycles ascending, descending, then the original order, matching Astro and Elements; with
+  `multiSort` it still toggles between ascending and descending.
 
 - `DataTableView` gives the `Table` or `DataTable` it renders a sticky header by default (36rem
   cap), sets `data-ui-density="compact"` on its root for compact density, which also tightens its
   own search, filter and pagination controls, and reports empty results through its own status
-  instead of an inner empty row.
+  instead of an inner empty row. Tables nested in its cells or details rows keep their own defaults.
 
 - `Avatar` takes `size` (`'sm' | 'md' | 'lg'`). `Badge` takes `variant="info"` and `dot`.
   `Progress` takes `showValue` and `valueLabel`; `valueLabel` also sets `aria-valuetext`.

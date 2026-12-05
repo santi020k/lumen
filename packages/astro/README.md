@@ -1529,12 +1529,16 @@ pinning an unusually wide description column.
 48rem container width, `records` stacks each row into a card and `condensed` keeps the table but
 hides secondary columns. Set `stickyHeader` to keep column headers visible while rows scroll; the
 height cap comes from `--ui-table-max-height` (32rem by default), which you can set with `style`.
+The capped wrapper scrolls, so it becomes a focusable region named "Table"; pass `aria-label` or
+`aria-labelledby` to name it, or your own `role` and `tabindex`.
 
 In a plain `Table`, mark cells with `ui-table__cell--title`, `--trailing`, `--meta`, `--actions`,
 `--wide` and `--secondary`. Repeat a secondary value inside the title cell as
 `<span class="ui-table__meta ui-table__narrow">` so it stays readable when its column hides.
 `DataTable` does this for you: give a column `record: 'title' | 'meta' | 'trailing' | 'actions' |
-'wide'` and `secondary: true`. Without an explicit title, the first column becomes the title.
+'wide'` and `secondary: true`. Only the first `record: 'title'` column is the title. Without one,
+the first column that is not secondary and has no slot becomes the title. Without any title,
+nothing repeats secondary values, so secondary columns stay visible.
 
 ```astro
 <DataTable

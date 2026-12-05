@@ -66,7 +66,9 @@
   `condensed`. Records and condensed tables respond to the table's width (48rem), not the viewport.
   `DataTable` takes `layout`, `stickyHeader`, `loading`, `loadingLabel`, `loadingRows`, `emptyLabel`
   and an `empty` slot; columns take `record` (`'title' | 'meta' | 'trailing' | 'actions' | 'wide'`)
-  and `secondary`, and a narrow table repeats secondary values under the title. Every DataTable
+  and `secondary`, and a narrow table repeats secondary values under the title. With `stickyHeader`
+  the table frame becomes a focusable region named "Table" unless authored attributes say
+  otherwise. Every DataTable
   header, including the inserted select-all header, has `role="columnheader"`; select-all is disabled
   when there are no records.
 

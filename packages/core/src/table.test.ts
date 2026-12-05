@@ -7,6 +7,7 @@ import {
   getLumenTableHeaderClasses,
   parseLumenDataTableColumns,
   parseLumenDataTableRows,
+  resolveLumenTableDisclosureColumn,
   resolveLumenTableNumeric,
   resolveLumenTableRecordSlots
 } from './table.js'
@@ -83,6 +84,32 @@ describe('stacked record slots', () => {
     expect(resolveLumenTableRecordSlots([{ record: 'meta', wide: true }])).toEqual(['meta'])
   })
 
+  it('keeps only the first explicit title; later title columns resolve as if they set no record', () => {
+    expect(resolveLumenTableRecordSlots([{}, { record: 'title' }, { record: 'title' }])).toEqual([
+      undefined,
+      'title',
+      undefined
+    ])
+    // A duplicate title falls back to the wide alias, and never hands the title to another column.
+    expect(resolveLumenTableRecordSlots([{ record: 'title' }, { record: 'title', wide: true }, {}])).toEqual([
+      'title',
+      'wide',
+      undefined
+    ])
+  })
+
+  it('puts the expand toggle in the title, else the first column that is not secondary', () => {
+    const titled = [{ secondary: true }, {}, {}]
+    expect(resolveLumenTableDisclosureColumn(titled, resolveLumenTableRecordSlots(titled))).toBe(1)
+    const explicit = [{}, { record: 'title' as const }]
+    expect(resolveLumenTableDisclosureColumn(explicit, resolveLumenTableRecordSlots(explicit))).toBe(1)
+    const untitled = [{ secondary: true }, { record: 'meta' as const }]
+    expect(resolveLumenTableDisclosureColumn(untitled, resolveLumenTableRecordSlots(untitled))).toBe(1)
+    const allSecondary = [{ secondary: true }, { secondary: true }]
+    expect(resolveLumenTableDisclosureColumn(allSecondary, resolveLumenTableRecordSlots(allSecondary))).toBe(0)
+    expect(resolveLumenTableDisclosureColumn([], [])).toBe(0)
+  })
+
   it('leaves a table without a free column unchanged', () => {
     expect(resolveLumenTableRecordSlots([{ record: 'meta' }, { wide: true }])).toEqual(['meta', 'wide'])
     expect(resolveLumenTableRecordSlots([])).toEqual([])
@@ -96,6 +123,13 @@ describe('stacked record slots', () => {
     expect(getLumenTableCellClasses(undefined)).toEqual([])
     expect(getLumenTableHeaderClasses('title')).toEqual(['ui-table__cell--title'])
     expect(getLumenTableHeaderClasses('actions', true)).toEqual(['ui-table__cell--secondary'])
+  })
+
+  it('keeps secondary columns visible when no title repeats their values', () => {
+    expect(getLumenTableCellClasses(undefined, true, false)).toEqual([])
+    expect(getLumenTableCellClasses('meta', true, false)).toEqual(['ui-table__cell--meta'])
+    expect(getLumenTableHeaderClasses(undefined, true, false)).toEqual([])
+    expect(getLumenTableCellClasses(undefined, true, true)).toEqual(['ui-table__cell--secondary'])
   })
 
   it('validates record and secondary from JSON columns', () => {

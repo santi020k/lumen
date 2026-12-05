@@ -189,11 +189,11 @@ pub struct DataTableColumn {
     /// Gives the column extra room: an alias of `record: Some(TableRecordSlot::Wide)`, which
     /// `record` overrides.
     pub wide: bool,
-    /// The column's place in a stacked record card. Without any `Title` column, the first column
-    /// without a slot becomes the title.
+    /// The column's place in a stacked record card. Only the first `Title` column is the title.
+    /// Without one, the first column without a slot that isn't secondary becomes the title.
     pub record: Option<TableRecordSlot>,
     /// Hides the column while a `Records` or `Condensed` table is narrow; the title cell repeats
-    /// its value.
+    /// its value. A table without a title column keeps it visible.
     pub secondary: bool,
     /// Rich cell content; sorting still uses the cell value.
     pub render: Option<Callback<(DataTableCell, DataTableRow), Element>>,
@@ -344,12 +344,26 @@ impl DataTableSort {
     }
 }
 
-/// Each column's record slot after the default-title rule of
-/// [`resolve_table_record_slots`](crate::resolve_table_record_slots).
+/// Each column's record slot after the title rules of
+/// [`resolve_table_record_slots`](crate::resolve_table_record_slots). A `Title` column after the
+/// first resolves as if it had no `record`, so a `wide` one is `Wide`, like lumen-core.
 pub fn data_table_record_slots(columns: &[DataTableColumn]) -> Vec<Option<TableRecordSlot>> {
+    let first_title = columns
+        .iter()
+        .position(|column| column.record == Some(TableRecordSlot::Title));
     let slots: Vec<(Option<TableRecordSlot>, bool)> = columns
         .iter()
-        .map(|column| (column.record_slot(), column.secondary))
+        .enumerate()
+        .map(|(index, column)| {
+            let slot =
+                if column.record == Some(TableRecordSlot::Title) && Some(index) != first_title {
+                    column.wide.then_some(TableRecordSlot::Wide)
+                } else {
+                    column.record_slot()
+                };
+
+            (slot, column.secondary)
+        })
         .collect();
 
     resolve_table_record_slots(&slots)
@@ -1145,6 +1159,23 @@ mod tests {
         assert_eq!(
             data_table_record_slots(&titled),
             [None, Some(TableRecordSlot::Title)]
+        );
+
+        // A second title resolves as if it had no `record`: its `wide` alias, or nothing.
+        let duplicated = vec![
+            DataTableColumn::new("name", "Name").record(TableRecordSlot::Title),
+            DataTableColumn::new("team", "Team")
+                .wide()
+                .record(TableRecordSlot::Title),
+            DataTableColumn::new("role", "Role").record(TableRecordSlot::Title),
+        ];
+        assert_eq!(
+            data_table_record_slots(&duplicated),
+            [
+                Some(TableRecordSlot::Title),
+                Some(TableRecordSlot::Wide),
+                None
+            ]
         );
     }
 

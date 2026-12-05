@@ -169,6 +169,39 @@ describe('Table layouts', () => {
     expect(viewport.getAttribute('aria-label')).toBe('Table')
     expect(records.querySelector('[data-ui-scroll-cue]')).toBeNull()
   })
+
+  it('makes a sticky-header wrapper a focusable, named region whose authored attributes win', async () => {
+    const sticky = element(
+      await render('Table', { stickyHeader: true }, { default: '<table></table>' }),
+      '[data-slot="table"]'
+    )
+    const labelled = element(
+      await render('Table', { 'aria-labelledby': 'plans', stickyHeader: true }, { default: '<table></table>' }),
+      '[data-slot="table"]'
+    )
+    const named = element(
+      await render(
+        'Table',
+        { 'aria-label': 'Plans', role: 'group', stickyHeader: true, tabindex: -1 },
+        { default: '<table></table>' }
+      ),
+      '[data-slot="table"]'
+    )
+    const plain = element(await render('Table', {}, { default: '<table></table>' }), '[data-slot="table"]')
+
+    expect(sticky.getAttribute('role')).toBe('region')
+    expect(sticky.getAttribute('tabindex')).toBe('0')
+    expect(sticky.getAttribute('aria-label')).toBe('Table')
+    expect(labelled.getAttribute('aria-labelledby')).toBe('plans')
+    expect(labelled.hasAttribute('aria-label')).toBe(false)
+    expect(labelled.getAttribute('role')).toBe('region')
+    expect(named.getAttribute('aria-label')).toBe('Plans')
+    expect(named.getAttribute('role')).toBe('group')
+    expect(named.getAttribute('tabindex')).toBe('-1')
+    expect(plain.hasAttribute('role')).toBe(false)
+    expect(plain.hasAttribute('tabindex')).toBe(false)
+    expect(plain.hasAttribute('aria-label')).toBe(false)
+  })
 })
 
 const people = [
@@ -266,6 +299,72 @@ describe('DataTable record slots', () => {
     ])
   })
 
+  it('keeps only the first explicit title column', async () => {
+    const host = await render('DataTable', {
+      columns: [
+        { key: 'name', header: 'Name' },
+        { key: 'email', header: 'Email', record: 'title' },
+        { key: 'team', header: 'Team', record: 'title', secondary: true }
+      ],
+      rows: [ada]
+    })
+
+    expect(classesOf(host, 'thead th')).toEqual([[], ['ui-table__cell--title'], ['ui-table__cell--secondary']])
+    expect(classesOf(host, 'tbody td')).toEqual([[], ['ui-table__cell--title'], ['ui-table__cell--secondary']])
+    expect(element(host, 'tbody td.ui-table__cell--title .ui-table__narrow').textContent).toBe('Research')
+  })
+
+  it('keeps secondary columns visible when no title repeats their values', async () => {
+    const host = await render('DataTable', {
+      columns: [
+        { key: 'email', header: 'Email', secondary: true },
+        { key: 'team', header: 'Team', secondary: true },
+        { key: 'role', header: 'Role', record: 'meta' }
+      ],
+      rows: [ada]
+    })
+    const loading = await render('DataTable', {
+      columns: [{ key: 'email', header: 'Email', secondary: true }],
+      loading: true
+    })
+
+    expect(host.querySelector('.ui-table__cell--secondary, .ui-table__narrow')).toBeNull()
+    expect(classesOf(host, 'tbody td')).toEqual([[], [], ['ui-table__cell--meta']])
+    expect(loading.querySelector('.ui-table__cell--secondary')).toBeNull()
+  })
+
+  it.each([
+    [
+      'the title cell when the first column is secondary',
+      [
+        { key: 'email', header: 'Email', secondary: true },
+        { key: 'name', header: 'Name' }
+      ],
+      [false, true]
+    ],
+    [
+      'the first column that is not secondary when no column is the title',
+      [
+        { key: 'email', header: 'Email', secondary: true },
+        { key: 'role', header: 'Role', record: 'meta' }
+      ],
+      [false, true]
+    ],
+    [
+      'the first column when it is the title',
+      [
+        { key: 'name', header: 'Name' },
+        { key: 'email', header: 'Email', secondary: true }
+      ],
+      [true, false]
+    ]
+  ])('puts the expand toggle in %s', async (_case, columns, toggles) => {
+    const host = await render('DataTable', { columns, detailsKey: 'notes', rows: [ada] })
+    const cells = [...element(host, 'tbody tr[data-ui-datatable-row]').children]
+
+    expect(cells.map(cell => cell.querySelector('[data-ui-datatable-expand]') !== null)).toEqual(toggles)
+  })
+
   it('adds no fold or sort value when no column is secondary', async () => {
     const host = await render('DataTable', { columns: [{ key: 'name', header: 'Name' }], rows: [ada] })
     const title = element(host, 'tbody td')
@@ -300,6 +399,44 @@ describe('DataTable layout and sticky header', () => {
     const host = await render('DataTable', { columns: people, rows: [ada], stickyHeader: true })
 
     expect(element(host, '[data-ui-datatable]').classList.contains('ui-table-wrap--sticky-header')).toBe(true)
+  })
+
+  it('makes a sticky-header root a focusable, named region whose authored attributes win', async () => {
+    const sticky = element(
+      await render('DataTable', { columns: people, rows: [ada], stickyHeader: true }),
+      '[data-ui-datatable]'
+    )
+    const named = element(
+      await render('DataTable', {
+        'aria-label': 'Members',
+        columns: people,
+        role: 'group',
+        rows: [ada],
+        stickyHeader: true,
+        tabindex: -1
+      }),
+      '[data-ui-datatable]'
+    )
+    const labelled = element(
+      await render('DataTable', { 'aria-labelledby': 'members', columns: people, rows: [ada], stickyHeader: true }),
+      '[data-ui-datatable]'
+    )
+    const plain = element(await render('DataTable', { columns: people, rows: [ada] }), '[data-ui-datatable]')
+
+    expect([sticky.getAttribute('role'), sticky.getAttribute('tabindex'), sticky.getAttribute('aria-label')]).toEqual([
+      'region',
+      '0',
+      'Table'
+    ])
+    expect([named.getAttribute('role'), named.getAttribute('tabindex'), named.getAttribute('aria-label')]).toEqual([
+      'group',
+      '-1',
+      'Members'
+    ])
+    expect(labelled.hasAttribute('aria-label')).toBe(false)
+    expect(labelled.getAttribute('aria-labelledby')).toBe('members')
+    expect(plain.hasAttribute('role')).toBe(false)
+    expect(plain.hasAttribute('tabindex')).toBe(false)
   })
 })
 

@@ -310,8 +310,8 @@ follows the writing direction; the narrow records layout retains start alignment
 
 The narrow width is the table's own width, not the viewport's. Cap a sticky header's scroll
 height with the `--ui-table-max-height` custom property (default `32rem`) in `style`. With
-`scroll_cue`, the frame becomes a focusable `region` named `Table` unless you pass `aria_label`
-or `aria_labelledby`.
+`scroll_cue` or `sticky_header`, the frame scrolls, so it becomes a focusable `region` named
+`Table` unless you pass `aria_label` or `aria_labelledby`; your own `role` and `tabindex` win too.
 
 ```rust
 rsx! {
@@ -367,11 +367,14 @@ opts out without changing numeric comparison. Numeric markers render on each hea
 including when selection or expandable details are enabled.
 
 `.record(TableRecordSlot::Trailing)` places a column in the stacked record card (`Title`,
-`Trailing`, `Actions`, `Meta`, or `Wide`); without a `Title` column, the first non-secondary
-column without a slot becomes the title, and a title column is never hidden. `.wide()` stays an alias of `.record(TableRecordSlot::Wide)`. A
-`.secondary()` column hides while a records or condensed table is narrow, and the title cell
-repeats its non-empty value on a muted line. Placeholder and empty rows are never selectable,
-sortable, or counted.
+`Trailing`, `Actions`, `Meta`, or `Wide`). Only the first `Title` column is the title; without
+one, the first non-secondary column without a slot becomes the title, and a title column is never
+hidden. `.wide()` stays an alias of `.record(TableRecordSlot::Wide)`. A `.secondary()` column
+hides while a records or condensed table is narrow, and the title cell repeats its non-empty value
+on a muted line; without a title column nothing repeats it, so it stays visible. The expand
+toggle of `render_details` sits in the title cell, else in the first non-secondary column. A
+sticky-header root becomes a focusable `region` named `Table`, like `Table`. Placeholder and empty
+rows are never selectable, sortable, or counted.
 
 `DataTableSortControls` offers the same sort as a select and a direction button for toolbars.
 

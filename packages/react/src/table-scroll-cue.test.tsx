@@ -88,9 +88,40 @@ afterEach(async () => {
 describe('Table wrapper props', () => {
   it('maps the condensed layout and sticky header onto the wrapper', () => {
     expect(renderToStaticMarkup(<Table layout="condensed" stickyHeader />)).toBe(
-      '<div class="ui-table-wrap ui-table-wrap--condensed ui-table-wrap--sticky-header" data-slot="table"></div>'
+      '<div aria-label="Table" role="region" tabindex="0" class="ui-table-wrap ui-table-wrap--condensed ui-table-wrap--sticky-header" data-slot="table"></div>'
     )
     expect(renderToStaticMarkup(<Table />)).toBe('<div class="ui-table-wrap" data-slot="table"></div>')
+  })
+
+  it('makes a sticky-header scroll box a focusable, named region whose authored attributes win', () => {
+    const host = document.createElement('div')
+
+    host.innerHTML = renderToStaticMarkup(
+      <>
+        <Table stickyHeader aria-labelledby="invoices-heading" />
+        <Table stickyHeader aria-label="Invoices" role="group" tabIndex={-1} />
+        <DataTable stickyHeader columns={[{ key: 'name', header: 'Name' }]} rows={[]} />
+        <DataTable stickyHeader aria-label="Clients" columns={[{ key: 'name', header: 'Name' }]} rows={[]} />
+        <DataTable columns={[{ key: 'name', header: 'Name' }]} rows={[]} />
+      </>
+    )
+
+    const [labelled, named, data, namedData, plain] = [...host.children]
+
+    expect(labelled?.getAttribute('aria-labelledby')).toBe('invoices-heading')
+    expect(labelled?.hasAttribute('aria-label')).toBe(false)
+    expect(labelled?.getAttribute('role')).toBe('region')
+    expect(labelled?.getAttribute('tabindex')).toBe('0')
+    expect(named?.getAttribute('aria-label')).toBe('Invoices')
+    expect(named?.getAttribute('role')).toBe('group')
+    expect(named?.getAttribute('tabindex')).toBe('-1')
+    expect(data?.getAttribute('aria-label')).toBe('Table')
+    expect(data?.getAttribute('role')).toBe('region')
+    expect(data?.getAttribute('tabindex')).toBe('0')
+    expect(namedData?.getAttribute('aria-label')).toBe('Clients')
+    expect(plain?.hasAttribute('role')).toBe(false)
+    expect(plain?.hasAttribute('tabindex')).toBe(false)
+    expect(plain?.hasAttribute('aria-label')).toBe(false)
   })
 
   it('renders the Astro scroll-cue markup, hidden until measured', () => {
@@ -238,9 +269,66 @@ describe('Tables inside a DataTableView', () => {
     await render('comfortable')
 
     expect(element('[data-testid="table"]').classList.contains('ui-table-wrap--sticky-header')).toBe(true)
+    expect(element('[data-testid="table"]').getAttribute('role')).toBe('region')
     expect(element('[data-testid="data"]').classList.contains('ui-table-wrap--sticky-header')).toBe(true)
+    expect(element('[data-testid="data"]').getAttribute('tabindex')).toBe('0')
     expect(element('[data-testid="static"]').classList.contains('ui-table-wrap--sticky-header')).toBe(false)
+    expect(element('[data-testid="static"]').hasAttribute('role')).toBe(false)
     expect(renderToStaticMarkup(<Table />)).not.toContain('sticky-header')
+  })
+
+  it('leave tables nested in cells and details rows without the view defaults', async () => {
+    const nested = () => (
+      <>
+        <Table data-testid="nested-table">{sample}</Table>
+        <DataTable data-testid="nested-data" columns={[{ key: 'note', header: 'Note' }]} rows={[]} />
+      </>
+    )
+
+    await run(() => {
+      root.render(
+        <DataTableView
+          rows={rows}
+          columns={[{ key: 'name', label: 'Name', value: row => row.name }]}
+          getRowId={row => row.id}
+          label="Clients"
+        >
+          {view => (
+            <>
+              <DataTable
+                data-testid="data"
+                columns={[{ key: 'name', header: 'Name', render: () => <Table data-testid="cell-table" /> }]}
+                defaultExpandedRowIds={['1']}
+                renderDetails={nested}
+                rows={[...view.rows]}
+              />
+              <Table data-testid="table">
+                <table>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <Table data-testid="table-cell-table" />
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </Table>
+            </>
+          )}
+        </DataTableView>
+      )
+    })
+
+    expect(element('[data-testid="data"]').classList.contains('ui-table-wrap--sticky-header')).toBe(true)
+    expect(element('[data-testid="table"]').classList.contains('ui-table-wrap--sticky-header')).toBe(true)
+
+    for (const id of ['nested-table', 'nested-data', 'cell-table', 'table-cell-table']) {
+      expect(element(`[data-testid="${id}"]`).classList.contains('ui-table-wrap--sticky-header')).toBe(false)
+      expect(element(`[data-testid="${id}"]`).hasAttribute('role')).toBe(false)
+    }
+
+    // Outside a view, a DataTable renders its own empty row.
+    expect(element('[data-testid="nested-data"] .ui-table__empty').textContent).toBe('No records')
   })
 
   it('inherit compact density from the view root', async () => {

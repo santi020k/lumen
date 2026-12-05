@@ -67,6 +67,8 @@
   (default 3, at most 100) and `empty-label` (default "No records"). JSON columns take `record`
   (`'title' | 'meta' | 'trailing' | 'actions' | 'wide'`) and `secondary`, and a narrow table repeats
   secondary values under the title. Placeholder and empty rows are never selected, sorted or counted.
+  `sticky-header` makes either host a focusable region named "Table" unless authored attributes
+  say otherwise.
 
 - `lumen-avatar` accepts `size="sm" | "lg"`, `lumen-badge` accepts `variant="info"` and `dot`, and
   `lumen-progress` accepts `show-value` and `value-label`, which also sets `aria-valuetext`.

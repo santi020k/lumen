@@ -8125,6 +8125,42 @@ type TableViewportAttribute = (typeof tableViewportAttributes)[number]
 const isTableViewportAttribute = (name: string | undefined): name is TableViewportAttribute =>
   tableViewportAttributes.some(attribute => attribute === name)
 
+type StickyRegionAttribute = 'aria-label' | 'role' | 'tabindex'
+
+/** Whether `sticky-header` adds its class: present and empty or `"true"`, as the class map reads it. */
+const hasStickyHeader = (element: Element): boolean =>
+  element.hasAttribute('sticky-header') && (element.getAttribute('sticky-header') || 'true') === 'true'
+
+/**
+ * A sticky header caps the host's height and scrolls it, so the host takes the scroll-cue
+ * viewport's region defaults: `role="region"`, `tabindex="0"` and the name "Table" unless
+ * `aria-labelledby` names it. Authored values win. `added` records the defaults set here, so only
+ * those go when the header stops sticking; one the author has since changed is theirs.
+ */
+const syncStickyRegion = (host: HTMLElement, added: Map<StickyRegionAttribute, string>, active: boolean): void => {
+  for (const [name, value] of added) {
+    if (host.getAttribute(name) !== value) added.delete(name)
+  }
+
+  const labelled = Boolean(host.getAttribute('aria-labelledby')?.trim())
+  const defaults: readonly [StickyRegionAttribute, string | undefined][] = [
+    ['role', 'region'],
+    ['tabindex', '0'],
+    ['aria-label', labelled ? undefined : 'Table']
+  ]
+
+  for (const [name, value] of defaults) {
+    const wanted = active ? value : undefined
+
+    if (wanted === undefined) {
+      if (added.delete(name)) host.removeAttribute(name)
+    } else if (!host.hasAttribute(name)) {
+      host.setAttribute(name, wanted)
+      added.set(name, wanted)
+    }
+  }
+}
+
 const updateScrollCueDescription = (viewport: HTMLElement, id: string, visible: boolean): void => {
   const ids = new Set(viewport.getAttribute('aria-describedby')?.split(/\s+/u).filter(Boolean))
 
@@ -8141,7 +8177,9 @@ const updateScrollCueDescription = (viewport: HTMLElement, id: string, visible: 
  * unchanged, into a generated viewport. The viewport carries the table classes and the region
  * semantics the author set on the host (`role`, `tabindex`, `aria-label`, `aria-labelledby` and
  * `aria-describedby`); turning the cue off moves both back. `layout="records"` applies table roles
- * and column labels to the authored table, on connect and when `layout` changes.
+ * and column labels to the authored table, on connect and when `layout` changes. Without the cue,
+ * `sticky-header` makes the host itself a focusable region named "Table", unless the author set
+ * those attributes.
  */
 class LumenTableBehaviorElement extends LumenElement {
   static override config: LumenElementConfig = {
@@ -8154,6 +8192,7 @@ class LumenTableBehaviorElement extends LumenElement {
   #cueLabel: HTMLSpanElement | undefined
   #frame = 0
   readonly #moved = new Map<TableViewportAttribute, string>()
+  readonly #stickyRegion = new Map<StickyRegionAttribute, string>()
   #mutations: MutationObserver | undefined
   #parseWait: AbortController | undefined
   #releaseRecords: (() => void) | undefined
@@ -8207,7 +8246,11 @@ class LumenTableBehaviorElement extends LumenElement {
       this.#moveHostAttributes()
 
       this.#applyViewportAttributes()
+
+      return
     }
+
+    if (!this.#viewport && (name === 'sticky-header' || isTableViewportAttribute(name))) this.#syncStickyRegion()
   }
 
   #sync(): void {
@@ -8218,8 +8261,13 @@ class LumenTableBehaviorElement extends LumenElement {
     if (label === undefined || this.getAttribute('layout') === 'records') {
       this.#unwrap()
 
+      this.#syncStickyRegion()
+
       return
     }
+
+    // The viewport takes the region semantics, so the host's defaults must not move there as authored.
+    this.#syncStickyRegion(false)
 
     if (!this.#viewport) this.#wrap()
 
@@ -8230,6 +8278,16 @@ class LumenTableBehaviorElement extends LumenElement {
     this.#applyViewportAttributes()
 
     this.#bind()
+  }
+
+  #syncStickyRegion(active = hasStickyHeader(this)): void {
+    this.#syncing = true
+
+    try {
+      syncStickyRegion(this, this.#stickyRegion, active)
+    } finally {
+      this.#syncing = false
+    }
   }
 
   #syncRecords(): void {
@@ -8526,6 +8584,8 @@ class LumenDataTableBehaviorElement extends LumenElement {
   #columns: readonly LumenDataTableColumn[] | undefined
   #rows: readonly LumenDataTableRow[] | undefined
   #status: HTMLSpanElement | undefined
+  readonly #stickyRegion = new Map<StickyRegionAttribute, string>()
+  #syncingRegion = false
 
   get columns(): readonly LumenDataTableColumn[] {
     return this.#columns ?? parseLumenDataTableColumns(this.getAttribute('columns'))
@@ -8572,6 +8632,8 @@ class LumenDataTableBehaviorElement extends LumenElement {
     const rows = this.rows
     const slots = resolveLumenTableRecordSlots(columns)
     const titleIndex = slots.indexOf('title')
+    // Without a title nothing repeats secondary values, so secondary columns stay visible.
+    const hasTitle = titleIndex !== -1
     // The title cell repeats the other secondary values for narrow layouts, which hide those columns.
     const folded = columns.filter((column, index) => column.secondary === true && index !== titleIndex)
     const selected = new Set(
@@ -8586,7 +8648,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
     headRow.setAttribute('role', 'row')
     for (const [index, column] of columns.entries()) {
       const cell = this.ownerDocument.createElement('th')
-      cell.classList.add(...getLumenTableHeaderClasses(slots[index], column.secondary))
+      cell.classList.add(...getLumenTableHeaderClasses(slots[index], column.secondary, hasTitle))
       cell.scope = 'col'
       cell.setAttribute('role', 'columnheader')
       cell.textContent = getLumenDataTableColumnTitle(column)
@@ -8609,7 +8671,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
       if (selected.has(value)) record.dataset.state = 'selected'
       for (const [columnIndex, column] of columns.entries()) {
         const cell = record.insertCell()
-        cell.classList.add(...getLumenTableCellClasses(slots[columnIndex], column.secondary))
+        cell.classList.add(...getLumenTableCellClasses(slots[columnIndex], column.secondary, hasTitle))
         cell.setAttribute('role', 'cell')
         cell.dataset.numeric = String(resolveLumenTableNumeric(column.numeric, column.sort))
         const sortValue = getLumenDataTableCellSortValue(row[column.key])
@@ -8660,6 +8722,8 @@ class LumenDataTableBehaviorElement extends LumenElement {
     // The body is hidden from assistive technology, so its placeholder rows need no table roles.
     body.setAttribute('aria-hidden', 'true')
 
+    const hasTitle = slots.includes('title')
+
     for (let index = 0; index < readDataTableLoadingRows(this); index += 1) {
       const row = body.insertRow()
 
@@ -8669,7 +8733,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
 
       // Column classes keep each placeholder cell aligned with its header in every layout.
       for (const [columnIndex, column] of columns.entries()) {
-        this.#appendSkeletonCell(row, getLumenTableCellClasses(slots[columnIndex], column.secondary))
+        this.#appendSkeletonCell(row, getLumenTableCellClasses(slots[columnIndex], column.secondary, hasTitle))
       }
     }
   }
@@ -8726,6 +8790,11 @@ class LumenDataTableBehaviorElement extends LumenElement {
     super.attributeChangedCallback(name, previous, value)
 
     if (previous === value) return
+    if (name === 'sticky-header' || name === 'aria-label' || name === 'aria-labelledby') {
+      if (this.isConnected) this.#syncStickyRegion()
+
+      return
+    }
     if (name === 'loading' || name === 'loading-label' || name === 'loading-rows' || name === 'empty-label') {
       // Only an empty data-driven table renders placeholder rows; otherwise the status is enough.
       if (this.#isDataDriven && this.rows.length === 0) this.#refreshData()
@@ -8756,6 +8825,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
     this.abortController?.abort()
     this.#renderData()
     this.#syncLoading()
+    this.#syncStickyRegion()
 
     this.abortController = new AbortController()
 
@@ -8766,6 +8836,19 @@ class LumenDataTableBehaviorElement extends LumenElement {
     this.abortController?.abort()
 
     this.abortController = undefined
+  }
+
+  /** A sticky header makes the root a focusable, named region, as on `<lumen-table>`. */
+  #syncStickyRegion(): void {
+    if (this.#syncingRegion) return
+
+    this.#syncingRegion = true
+
+    try {
+      syncStickyRegion(this, this.#stickyRegion, hasStickyHeader(this))
+    } finally {
+      this.#syncingRegion = false
+    }
   }
 
   #setupDataTable(signal: AbortSignal): void {

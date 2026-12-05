@@ -15,8 +15,8 @@ use std::fmt::Write as _;
 use dioxus::prelude::*;
 
 use super::table::{
-    TableLayout, TableRecordSlot, table_cell_class, table_header_class, use_default_empty_row,
-    use_sticky_header,
+    TableLayout, TableRecordSlot, TableRegion, WithoutViewTableDefaults, table_cell_class,
+    table_header_class, use_default_empty_row, use_sticky_header,
 };
 use crate::class::{Glass, compose};
 use crate::data::has_content;
@@ -107,8 +107,9 @@ pub struct DataTableProps {
     #[props(default)]
     pub layout: TableLayout,
     /// Keeps the header row visible while rows scroll. Cap the height with the
-    /// `--ui-table-max-height` custom property (default `32rem`) in `style`. Defaults to `true`
-    /// inside a [`DataTableView`], otherwise `false`.
+    /// `--ui-table-max-height` custom property (default `32rem`) in `style`. The scrolling root
+    /// becomes a focusable `region` named `Table` unless you pass `role`, `tabindex`, `aria_label`
+    /// or `aria_labelledby`. Defaults to `true` inside a [`DataTableView`], otherwise `false`.
     pub sticky_header: Option<bool>,
     /// Marks the table busy and announces `loading_label`. Without rows, placeholder rows
     /// render instead of the empty row.
@@ -212,6 +213,17 @@ fn folded_values<'a>(
         .collect()
 }
 
+/// The column holding the expand toggle, like lumen-core's `resolveLumenTableDisclosureColumn`:
+/// the title, else the first column that isn't secondary, else the first column. A secondary
+/// column hides while narrow and would take the toggle with it.
+fn disclosure_column(columns: &[DataTableColumn], slots: &[Option<TableRecordSlot>]) -> usize {
+    slots
+        .iter()
+        .position(|slot| *slot == Some(TableRecordSlot::Title))
+        .or_else(|| columns.iter().position(|column| !column.secondary))
+        .unwrap_or(0)
+}
+
 /// `{details_id}-{hex code points of the row id joined by -}`, like lumen-react.
 fn detail_region_id(details_id: &str, row_id: &str) -> String {
     let mut id = details_id.to_string();
@@ -276,10 +288,13 @@ pub fn DataTable(props: DataTableProps) -> Element {
         .loading_label
         .clone()
         .unwrap_or_else(|| DEFAULT_LOADING_LABEL.to_string());
+    // A sticky header caps the root's height and scrolls it, so keyboard users must reach it.
+    let region = TableRegion::sticky(sticky_header, &props.attributes);
     let root = |body: Element| {
         rsx! {
             div {
                 aria_busy: loading.then_some("true"),
+                aria_label: region.aria_label,
                 class: class.clone(),
                 "data-ui-datatable": "true",
                 "data-ui-datatable-name": props.name.clone(),
@@ -287,11 +302,13 @@ pub fn DataTable(props: DataTableProps) -> Element {
                 "data-ui-datatable-selection-bound": props.selectable.then_some("true"),
                 "data-ui-datatable-sort-mode": props.sort_mode.as_str(),
                 "data-ui-glass-track": (props.glass != Glass::Off).then_some("true"),
+                role: region.role,
+                tabindex: region.tabindex,
                 ..props.attributes.clone(),
                 if loading {
                     span { class: "ui-sr-only", role: "status", "{loading_label}" }
                 }
-                {body}
+                WithoutViewTableDefaults { {body} }
             }
         }
     };
@@ -323,6 +340,9 @@ pub fn DataTable(props: DataTableProps) -> Element {
     let on_sort_change = props.on_sort_change;
     let records = props.layout == TableLayout::Records;
     let slots = data_table_record_slots(&columns);
+    // Secondary columns hide while narrow only when a title cell repeats their values.
+    let titled = slots.contains(&Some(TableRecordSlot::Title));
+    let disclosure = disclosure_column(&columns, &slots);
     // The title cell repeats the other secondary columns while narrow; never itself.
     let secondary: Vec<&DataTableColumn> = columns
         .iter()
@@ -396,7 +416,7 @@ pub fn DataTable(props: DataTableProps) -> Element {
                                 th {
                                     key: "{column.key}",
                                     aria_sort: header.aria_sort,
-                                    class: table_header_class(slot, column.secondary),
+                                    class: table_header_class(slot, column.secondary && titled),
                                     "data-numeric": column.is_numeric().to_string(),
                                     "data-ui-datatable-sort-bound": "true",
                                     "data-ui-datatable-sort-direction": header.active.map(|sort| sort.direction.as_str()),
@@ -449,7 +469,7 @@ pub fn DataTable(props: DataTableProps) -> Element {
                             for (column, slot) in columns.iter().zip(slots.iter().copied()) {
                                 td {
                                     key: "{column.key}",
-                                    class: table_cell_class(slot, column.secondary),
+                                    class: table_cell_class(slot, column.secondary && titled),
                                     span { class: "ui-skeleton ui-skeleton--text" }
                                 }
                             }
@@ -513,7 +533,7 @@ pub fn DataTable(props: DataTableProps) -> Element {
                                         rsx! {
                                             td {
                                                 key: "{column.key}",
-                                                class: table_cell_class(slot, column.secondary),
+                                                class: table_cell_class(slot, column.secondary && titled),
                                                 "data-numeric": column.is_numeric().to_string(),
                                                 // A folded title cell also holds secondary values, so it carries its own value for DOM sorting.
                                                 "data-sort-value": cell
@@ -524,7 +544,7 @@ pub fn DataTable(props: DataTableProps) -> Element {
                                                     span { aria_hidden: "true", class: "ui-table__label", "{column.title()}" }
                                                 }
                                                 div { class: "ui-table__value",
-                                                    if column_index == 0 && props.render_details.is_some() {
+                                                    if column_index == disclosure && props.render_details.is_some() {
                                                         Button {
                                                             aria_controls: open.then(|| region.clone()),
                                                             aria_expanded: if open { "true" } else { "false" },

@@ -26,7 +26,11 @@ interface Props extends HTMLAttributes<'div'> {
   /** Available with the `scroll` and `condensed` layouts. */
   scrollCue?: boolean | string
   stickyFirstColumn?: boolean
-  /** Keeps the header visible while rows scroll; cap the height with `--ui-table-max-height`. */
+  /**
+   * Keeps the header visible while rows scroll; cap the height with `--ui-table-max-height`. The
+   * scrolling wrapper becomes a focusable region named "Table" unless you pass `role`, `tabindex`,
+   * `aria-label` or `aria-labelledby`.
+   */
   stickyHeader?: boolean
 }
 
@@ -46,6 +50,8 @@ const {
 
 const showCue = Boolean(scrollCue) && (layout === 'scroll' || layout === 'condensed')
 const cueLabel = typeof scrollCue === 'string' ? scrollCue : lumenDataTableDefaults.scrollCueLabel
+// The scroll-cue viewport and a sticky-header wrapper scroll, so both are named, focusable regions.
+const regionLabel = Astro.props['aria-labelledby'] ? undefined : 'Table'
 
 const { classList, passthrough } = resolveLumenAstroProps(
   rest,
@@ -74,7 +80,7 @@ const { classList, passthrough } = resolveLumenAstroProps(
       data-slot="table"
       role={role ?? 'region'}
       tabindex={tabindex ?? 0}
-      aria-label={ariaLabel ?? (Astro.props['aria-labelledby'] ? undefined : 'Table')}
+      aria-label={ariaLabel ?? regionLabel}
       {...passthrough}
     >
       <slot />
@@ -83,9 +89,9 @@ const { classList, passthrough } = resolveLumenAstroProps(
 ) :
 (
   <div
-    aria-label={ariaLabel}
-    role={role}
-    tabindex={tabindex}
+    aria-label={ariaLabel ?? (stickyHeader ? regionLabel : undefined)}
+    role={role ?? (stickyHeader ? 'region' : undefined)}
+    tabindex={tabindex ?? (stickyHeader ? 0 : undefined)}
     class:list={classList}
     data-slot="table"
     data-ui-record-table={layout === 'records' || undefined}

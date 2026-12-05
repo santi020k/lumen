@@ -89,10 +89,14 @@
 
 - Add `LumenDataTableColumn.record` (`'title' | 'meta' | 'trailing' | 'actions' | 'wide'`) and
   `secondary`, validated by `parseLumenDataTableColumns`, plus `resolveLumenTableRecordSlots`,
-  `getLumenTableCellClasses`, `getLumenTableHeaderClasses` and `lumenDataTableDefaults` so every
-  adapter places columns the same way. Without an explicit title, the first non-secondary column
-  without a slot is the title, and a title cell never hides as secondary. `getLumenDataTableRecordRows` now skips loading and empty-state rows
-  (`isLumenDataTablePlaceholderRow`), so sorting, expansion and selection ignore them.
+  `resolveLumenTableDisclosureColumn`, `getLumenTableCellClasses`, `getLumenTableHeaderClasses` and
+  `lumenDataTableDefaults` so every adapter places columns the same way. Only the first
+  `record: 'title'` column is the title. Without one, the first non-secondary column without a slot
+  is the title, and a title cell never hides as secondary. A table with no title keeps its secondary
+  columns visible (pass `hasTitle: false` to the class helpers), and the expand toggle sits in the
+  title cell or the first non-secondary column. `getLumenDataTableRecordRows` now skips loading and
+  empty-state rows (`isLumenDataTablePlaceholderRow`), so sorting, expansion and selection ignore
+  them.
 
 - The scroll cue styles (`ui-scroll-cue`, `ui-table-scroll`) moved from the Astro runtime stylesheet
   into the Table and Code component styles, so every adapter's Table can show the cue. The frame now

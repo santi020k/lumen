@@ -1804,7 +1804,7 @@ const apiReferenceByComponent = {
       'size',
       '"sm" | "md" | "lg"',
       '"md"',
-      'Sets the diameter: 2rem, 2.5rem or 3rem. Initials scale with it. Inside a table an avatar without a size drops to 2rem to sit beside a name.'
+      'Sets the diameter: 2rem, 2.5rem or 3rem. Initials scale with it. Inside a table, md (set or by default) drops to 2rem to sit beside a name; sm and lg keep their sizes.'
     ),
     apiRow(
       '--ui-avatar-size',
@@ -2472,13 +2472,13 @@ const apiReferenceByComponent = {
       'column.record',
       '"title" | "trailing" | "actions" | "meta" | "wide"',
       'first column is the title',
-      'Places the column in a stacked card, as the Table ui-table__cell--* classes do. Without a title column, the first non-secondary column with no record of its own is the title, and a title column is never hidden. React also accepts wide: true as an alias of record: "wide"; record wins.'
+      'Places the column in a stacked card, as the Table ui-table__cell--* classes do. Only the first record: "title" column is the title; later ones act as if they had no record. Without a title column, the first non-secondary column with no record of its own is the title, and a title column is never hidden. The expand toggle of row details sits in the title cell. React also accepts wide: true as an alias of record: "wide"; record wins.'
     ),
     apiRow(
       'column.secondary',
       'boolean',
       'false',
-      'Hides the column while a records or condensed table is narrow, and repeats its non-empty values on a muted line under the title.'
+      'Hides the column while a records or condensed table is narrow, and repeats its non-empty values on a muted line under the title. Without a title column nothing repeats them, so the column stays visible.'
     ),
     apiRow(
       'column.numeric',
@@ -2490,7 +2490,7 @@ const apiReferenceByComponent = {
       'stickyHeader / sticky-header',
       'boolean',
       'false; true in a React or Dioxus DataTableView',
-      'Keeps the header row visible while rows scroll inside the table, up to --ui-table-max-height (32rem). On viewports 40rem wide or narrower, or 48rem for a records table, the page scrolls instead. A records table that stacks inside a narrow container on a wider screen keeps the cap, because a container cannot query its own width.'
+      'Keeps the header row visible while rows scroll inside the table, up to --ui-table-max-height (32rem). The scrolling root becomes a focusable region named "Table" unless you set role, tabindex, aria-label or aria-labelledby. On viewports 40rem wide or narrower, or 48rem for a records table, the page scrolls instead. A records table that stacks inside a narrow container on a wider screen keeps the cap, because a container cannot query its own width.'
     ),
     apiRow(
       'loading, loadingLabel, loadingRows',
@@ -5254,7 +5254,7 @@ const apiReferenceByComponent = {
       'stickyHeader / sticky-header',
       'boolean',
       'false; true in a React or Dioxus DataTableView',
-      'Keeps the header row visible while rows scroll inside the table. The table scrolls vertically once it reaches --ui-table-max-height. On viewports 40rem wide or narrower (48rem for a records table), and in print, the cap is dropped and the page scrolls instead. A records table that stacks inside a narrow container on a wider screen keeps the cap, because a container cannot query its own width.'
+      'Keeps the header row visible while rows scroll inside the table. The table scrolls vertically once it reaches --ui-table-max-height, so the wrapper becomes a focusable region named "Table" unless you set role, tabindex, aria-label or aria-labelledby. On viewports 40rem wide or narrower (48rem for a records table), and in print, the cap is dropped and the page scrolls instead. A records table that stacks inside a narrow container on a wider screen keeps the cap, because a container cannot query its own width.'
     ),
     apiRow(
       '--ui-table-max-height',

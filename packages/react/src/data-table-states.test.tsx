@@ -180,7 +180,41 @@ describe('DataTable record slots', () => {
     })
     expect(container.querySelector('.ui-table__cell--title')).toBeNull()
     expect(container.querySelector('.ui-table__narrow')).toBeNull()
-    expect(classesOf('[data-value="b"] td:nth-child(2)')).toEqual(['ui-table__cell--wide', 'ui-table__cell--secondary'])
+    // Nothing repeats the secondary value, so the column stays visible.
+    expect(classesOf('[data-value="b"] td:nth-child(2)')).toEqual(['ui-table__cell--wide'])
+  })
+
+  it('keeps secondary columns visible when every free column is secondary, so no data disappears', async () => {
+    const secondaryOnly: DataTableColumn[] = [
+      { key: 'name', header: 'Client', secondary: true },
+      { key: 'email', header: 'Email', secondary: true }
+    ]
+
+    await render({ columns: secondaryOnly })
+    expect(container.querySelector('.ui-table__cell--secondary')).toBeNull()
+    expect(container.querySelector('.ui-table__narrow')).toBeNull()
+    expect(element('[data-value="b"] td:nth-child(2)').textContent).toBe('beta@example.com')
+
+    await render({ columns: secondaryOnly, rows: [], loading: true })
+    expect(container.querySelector('.ui-table__cell--secondary')).toBeNull()
+  })
+
+  it('keeps only the first explicit title column', async () => {
+    await render({
+      columns: [
+        { key: 'name', header: 'Client' },
+        { key: 'email', header: 'Email', record: 'title' },
+        { key: 'plan', header: 'Plan', record: 'title', secondary: true }
+      ]
+    })
+
+    expect(container.querySelectorAll('thead .ui-table__cell--title')).toHaveLength(1)
+    expect(classesOf('thead th:nth-child(2)')).toEqual(['ui-table__cell--title'])
+    expect(element('[data-value="b"] td:nth-child(1)').hasAttribute('class')).toBe(false)
+    expect(classesOf('[data-value="b"] td:nth-child(2)')).toEqual(['ui-table__cell--title'])
+    // The later title resolves as a plain secondary column that folds under the real title.
+    expect(classesOf('[data-value="b"] td:nth-child(3)')).toEqual(['ui-table__cell--secondary'])
+    expect(element('[data-value="b"] td:nth-child(2) .ui-table__narrow').textContent).toBe('Team')
   })
 
   it.each([{ record: 'heading' }, { record: 1 }, { secondary: 'yes' }])(
@@ -351,5 +385,43 @@ describe('DataTable sorting cycle', () => {
 
     expect(order()).toEqual(['a', 'b'])
     expect(element('thead th:first-child').getAttribute('aria-sort')).toBe('ascending')
+  })
+})
+
+describe('DataTable expand toggle', () => {
+  const renderDetails = () => <p>Details</p>
+  const togglesIn = () =>
+    [...(bodyRows()[0]?.cells ?? [])].map(cell => cell.querySelector('.ui-data-table__expand') !== null)
+
+  it('sits in the title cell when the first column is secondary', async () => {
+    await render({
+      columns: [
+        { key: 'email', header: 'Email', secondary: true },
+        { key: 'name', header: 'Client' }
+      ],
+      renderDetails
+    })
+
+    expect(togglesIn()).toEqual([false, true])
+    expect(element('[data-value="b"] td:nth-child(2)').className).toBe('ui-table__cell--title')
+  })
+
+  it('sits in the first column that is not secondary when no column is the title', async () => {
+    await render({
+      columns: [
+        { key: 'email', header: 'Email', secondary: true },
+        { key: 'name', header: 'Client', record: 'meta' }
+      ],
+      renderDetails
+    })
+
+    expect(togglesIn()).toEqual([false, true])
+  })
+
+  it('stays in the first column when it is the title', async () => {
+    await render({ renderDetails })
+
+    expect(togglesIn()).toEqual([true, false, false, false])
+    expect(element('.ui-data-table__expand').getAttribute('aria-label')).toBe('Expand record: Beta')
   })
 })

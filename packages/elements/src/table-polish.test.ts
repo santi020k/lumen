@@ -97,6 +97,62 @@ describe('lumen-table layout attributes', () => {
     expect(element.classList.contains('ui-table-wrap--records')).toBe(true)
   })
 
+  it('makes a sticky-header host a focusable, named region and removes only its own defaults', () => {
+    const { element } = createTable({ 'sticky-header': '' })
+
+    expect(element.getAttribute('role')).toBe('region')
+    expect(element.getAttribute('tabindex')).toBe('0')
+    expect(element.getAttribute('aria-label')).toBe('Table')
+
+    element.setAttribute('aria-labelledby', 'plans-title')
+    expect(element.hasAttribute('aria-label')).toBe(false)
+
+    element.setAttribute('tabindex', '-1')
+    element.setAttribute('sticky-header', 'false')
+
+    expect(element.hasAttribute('role')).toBe(false)
+    expect(element.getAttribute('tabindex')).toBe('-1')
+    expect(element.getAttribute('aria-labelledby')).toBe('plans-title')
+
+    const authored = createTable({ 'aria-label': 'Plans', role: 'group', 'sticky-header': 'true' }).element
+
+    expect(authored.getAttribute('aria-label')).toBe('Plans')
+    expect(authored.getAttribute('role')).toBe('group')
+    expect(authored.getAttribute('tabindex')).toBe('0')
+
+    const plain = createTable().element
+
+    expect(plain.hasAttribute('role')).toBe(false)
+    expect(plain.hasAttribute('tabindex')).toBe(false)
+  })
+
+  it('hands the sticky-header region to the scroll-cue viewport and takes it back', () => {
+    const { element } = createTable({ 'scroll-cue': '', 'sticky-header': '' })
+    const viewport = required(element.querySelector<HTMLElement>('[data-scroll-cue-viewport]'))
+
+    expect(element.hasAttribute('role')).toBe(false)
+    expect(element.hasAttribute('aria-label')).toBe(false)
+    expect(viewport.getAttribute('role')).toBe('region')
+    expect(viewport.getAttribute('aria-label')).toBe('Table')
+    expect(viewport.classList.contains('ui-table-wrap--sticky-header')).toBe(true)
+
+    element.setAttribute('scroll-cue', 'false')
+
+    expect(element.getAttribute('role')).toBe('region')
+    expect(element.getAttribute('tabindex')).toBe('0')
+    expect(element.getAttribute('aria-label')).toBe('Table')
+
+    element.setAttribute('scroll-cue', '')
+
+    // The defaults were never authored, so the viewport doesn't keep them after the cue turns off.
+    expect(element.hasAttribute('role')).toBe(false)
+    expect(required(element.querySelector('[data-scroll-cue-viewport]')).getAttribute('role')).toBe('region')
+    element.removeAttribute('sticky-header')
+    element.removeAttribute('scroll-cue')
+    expect(element.hasAttribute('role')).toBe(false)
+    expect(element.hasAttribute('aria-label')).toBe(false)
+  })
+
   it('leaves the authored table in place without scroll-cue', () => {
     const { element, table } = createTable({ 'scroll-cue': 'false' })
 
@@ -360,6 +416,63 @@ describe('lumen-data-table records', () => {
     expect(cells[1]?.querySelector('.ui-table__meta')?.textContent).toBe('r1')
     expect(cells[1]?.getAttribute('data-sort-value')).toBe('Report')
     expect(cells[0]?.querySelector('.ui-table__meta')).toBeNull()
+  })
+
+  it('keeps only the first explicit title column', () => {
+    const element = new LumenDataTableElement()
+
+    element.columns = [
+      { key: 'name', label: 'Name', record: 'title' },
+      { key: 'email', label: 'Email', record: 'title', secondary: true }
+    ]
+    element.rows = [{ email: 'ada@example.com', id: 'a', name: 'Ada' }]
+    document.body.append(element)
+
+    const cells = [...required(element.querySelector<HTMLTableRowElement>('tbody tr')).cells]
+
+    expect(cells.map(cell => cell.className)).toEqual(['ui-table__cell--title', 'ui-table__cell--secondary'])
+    expect(cells[0]?.querySelector('.ui-table__meta')?.textContent).toBe('ada@example.com')
+    expect(element.querySelectorAll('thead .ui-table__cell--title')).toHaveLength(1)
+  })
+
+  it('keeps secondary columns visible when no title repeats their values', () => {
+    const element = new LumenDataTableElement()
+
+    element.columns = [
+      { key: 'email', label: 'Email', secondary: true },
+      { key: 'team', label: 'Team', secondary: true }
+    ]
+    element.rows = [{ email: 'ada@example.com', id: 'a', team: 'Core' }]
+    document.body.append(element)
+
+    expect(element.querySelector('.ui-table__cell--secondary, .ui-table__narrow')).toBeNull()
+
+    element.rows = []
+    element.setAttribute('loading', '')
+
+    expect(element.querySelectorAll('.ui-table__skeleton-row')).toHaveLength(3)
+    expect(element.querySelector('.ui-table__cell--secondary')).toBeNull()
+  })
+
+  it('makes a sticky-header root a focusable, named region whose authored attributes win', () => {
+    const element = createDataTable({ 'sticky-header': '' })
+
+    expect(element.getAttribute('role')).toBe('region')
+    expect(element.getAttribute('tabindex')).toBe('0')
+    expect(element.getAttribute('aria-label')).toBe('Table')
+
+    element.setAttribute('aria-label', 'Members')
+    element.setAttribute('sticky-header', 'false')
+
+    expect(element.getAttribute('aria-label')).toBe('Members')
+    expect(element.hasAttribute('role')).toBe(false)
+    expect(element.hasAttribute('tabindex')).toBe(false)
+
+    const labelled = createDataTable({ 'aria-labelledby': 'members', 'sticky-header': '' })
+
+    expect(labelled.hasAttribute('aria-label')).toBe(false)
+    expect(labelled.getAttribute('role')).toBe('region')
+    expect(createDataTable().hasAttribute('role')).toBe(false)
   })
 
   it('maps condensed and sticky-header to root classes and labels only records cells', () => {

@@ -36,9 +36,12 @@ export interface LumenDataTableColumn {
   label?: string
   /** End-aligned tabular figures, independent of sorting. */
   numeric?: boolean
-  /** The column's place in a stacked record card. */
+  /** The column's place in a stacked record card. Only the first `title` column is the title. */
   record?: LumenTableRecordSlot
-  /** Hidden while the table is narrow; DataTable repeats its value under the title. */
+  /**
+   * Hidden while the table is narrow; DataTable repeats its value under the title. A table without
+   * a title column keeps it visible.
+   */
   secondary?: boolean
   sort?: 'number' | 'string'
   sortable?: boolean
@@ -136,26 +139,64 @@ interface LumenTableRecordColumn {
 }
 
 /**
- * Each column's record slot. Without an explicit `record: 'title'`, the first column that has no
- * slot of its own and is not secondary becomes the title, so every stacked card gets a heading line.
+ * Each column's record slot. Only the first `record: 'title'` column is the title; later ones
+ * resolve as if they set no `record`. Without an explicit title, the first column that has no slot of
+ * its own and is not secondary becomes the title, so every stacked card gets a heading line.
  */
 export const resolveLumenTableRecordSlots = (
   columns: readonly LumenTableRecordColumn[]
 ): (LumenTableRecordSlot | undefined)[] => {
-  const slots = columns.map(column => column.record ?? (column.wide ? 'wide' : undefined))
-  if (slots.includes('title')) return slots
+  const explicitTitle = columns.findIndex(column => column.record === 'title')
+  const slots = columns.map((column, index) => {
+    const record = column.record === 'title' && index !== explicitTitle ? undefined : column.record
+
+    return record ?? (column.wide ? 'wide' : undefined)
+  })
+  if (explicitTitle !== -1) return slots
   const index = slots.findIndex((slot, current) => slot === undefined && columns[current]?.secondary !== true)
   return index === -1 ? slots : slots.map((slot, current) => (current === index ? 'title' : slot))
 }
 
-/** Body cell classes for a column's record slot and secondary flag; a title is never hidden. */
-export const getLumenTableCellClasses = (slot: LumenTableRecordSlot | undefined, secondary = false): string[] => [
+/**
+ * The column that holds a row's expand toggle: the title, else the first column that isn't
+ * secondary, else the first column. A hidden secondary column would take the toggle with it.
+ */
+export const resolveLumenTableDisclosureColumn = (
+  columns: readonly LumenTableRecordColumn[],
+  slots: readonly (LumenTableRecordSlot | undefined)[]
+): number => {
+  const title = slots.indexOf('title')
+  if (title !== -1) return title
+  const visible = columns.findIndex(column => column.secondary !== true)
+  return visible === -1 ? 0 : visible
+}
+
+/**
+ * Whether a secondary column hides while narrow: only when a title cell repeats its value. Without
+ * a title nothing repeats it, so it stays visible. A title is never hidden.
+ */
+const hidesSecondary = (slot: LumenTableRecordSlot | undefined, secondary: boolean, hasTitle: boolean): boolean =>
+  secondary && hasTitle && slot !== 'title'
+
+/**
+ * Body cell classes for a column's record slot and secondary flag. Pass `hasTitle: false` when no
+ * column resolved to the title, so secondary cells stay visible.
+ */
+export const getLumenTableCellClasses = (
+  slot: LumenTableRecordSlot | undefined,
+  secondary = false,
+  hasTitle = true
+): string[] => [
   ...(slot ? [`ui-table__cell--${slot}`] : []),
-  ...(secondary && slot !== 'title' ? ['ui-table__cell--secondary'] : [])
+  ...(hidesSecondary(slot, secondary, hasTitle) ? ['ui-table__cell--secondary'] : [])
 ]
 
 /** Header cell classes: only the title and secondary markers apply to `th`. */
-export const getLumenTableHeaderClasses = (slot: LumenTableRecordSlot | undefined, secondary = false): string[] => [
+export const getLumenTableHeaderClasses = (
+  slot: LumenTableRecordSlot | undefined,
+  secondary = false,
+  hasTitle = true
+): string[] => [
   ...(slot === 'title' ? ['ui-table__cell--title'] : []),
-  ...(secondary && slot !== 'title' ? ['ui-table__cell--secondary'] : [])
+  ...(hidesSecondary(slot, secondary, hasTitle) ? ['ui-table__cell--secondary'] : [])
 ]

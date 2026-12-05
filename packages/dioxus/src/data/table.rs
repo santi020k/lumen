@@ -90,15 +90,24 @@ impl TableRecordSlot {
 }
 
 /// Each column's record slot, like lumen-core's `resolveLumenTableRecordSlots`, from each column's
-/// `(slot, secondary)` pair: when no column is the title, the first column without a slot of its
-/// own that isn't secondary becomes it, so every card gets a heading that stays visible.
+/// `(slot, secondary)` pair. Only the first `Title` is the title; later ones get no slot. When no
+/// column is the title, the first column without a slot of its own that isn't secondary becomes
+/// it, so every card gets a heading that stays visible.
 pub fn resolve_table_record_slots(
     columns: &[(Option<TableRecordSlot>, bool)],
 ) -> Vec<Option<TableRecordSlot>> {
-    let mut resolved: Vec<Option<TableRecordSlot>> =
-        columns.iter().map(|(slot, _)| *slot).collect();
+    let first_title = columns
+        .iter()
+        .position(|(slot, _)| *slot == Some(TableRecordSlot::Title));
+    let mut resolved: Vec<Option<TableRecordSlot>> = columns
+        .iter()
+        .enumerate()
+        .map(|(index, (slot, _))| {
+            slot.filter(|kind| *kind != TableRecordSlot::Title || Some(index) == first_title)
+        })
+        .collect();
 
-    if !resolved.contains(&Some(TableRecordSlot::Title))
+    if first_title.is_none()
         && let Some(index) = columns
             .iter()
             .position(|(slot, secondary)| slot.is_none() && !secondary)
@@ -112,6 +121,9 @@ pub fn resolve_table_record_slots(
 
 /// The classes of a column's body cells, like lumen-core's `getLumenTableCellClasses`: the slot
 /// class, then `ui-table__cell--secondary`, which a title never gets. `None` when there are none.
+///
+/// Pass `secondary` only when a title column repeats the value while the table is narrow; without
+/// a title nothing repeats it, so the column must stay visible.
 pub fn table_cell_class(slot: Option<TableRecordSlot>, secondary: bool) -> Option<String> {
     let hidden = secondary && slot != Some(TableRecordSlot::Title);
     let class = compose([
@@ -204,6 +216,51 @@ pub(crate) fn use_default_empty_row() -> bool {
     try_use_context::<DataTableViewTableDefaults>().is_none_or(|defaults| defaults.empty_row)
 }
 
+/// Gives `children` the defaults of a table outside any view, like lumen-react's tables
+/// re-providing an empty `DataTableViewTableContext`: the view's defaults are for the table its
+/// `render` callback returns, not a table nested in one of its cells or details rows.
+#[component]
+pub(crate) fn WithoutViewTableDefaults(children: Element) -> Element {
+    use_context_provider(|| DataTableViewTableDefaults {
+        sticky_header: false,
+        empty_row: true,
+    });
+
+    children
+}
+
+/// The `role`, `tabindex` and `aria-label` a scrolling table frame takes unless its attributes
+/// set them: a focusable `region` named `Table`, or by `aria_labelledby`. The scroll-cue viewport
+/// and a sticky-header frame, whose capped height scrolls, both use them.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) struct TableRegion {
+    pub(crate) role: Option<&'static str>,
+    pub(crate) tabindex: Option<&'static str>,
+    pub(crate) aria_label: Option<&'static str>,
+}
+
+impl TableRegion {
+    /// The defaults the attributes leave unset.
+    pub(crate) fn defaults(attributes: &[Attribute]) -> Self {
+        let named = |name: &str| attributes.iter().any(|attribute| attribute.name == name);
+
+        Self {
+            role: (!named("role")).then_some("region"),
+            tabindex: (!named("tabindex")).then_some("0"),
+            aria_label: (!named("aria-label") && !named("aria-labelledby")).then_some("Table"),
+        }
+    }
+
+    /// [`TableRegion::defaults`] for a sticky header, else nothing.
+    pub(crate) fn sticky(sticky_header: bool, attributes: &[Attribute]) -> Self {
+        if sticky_header {
+            Self::defaults(attributes)
+        } else {
+            Self::default()
+        }
+    }
+}
+
 /// Whether a viewport scrolls horizontally, like the Lumen web runtime's scroll cue controller:
 /// a measured width, and content more than one pixel wider.
 fn table_overflows(client_width: f64, scroll_width: f64) -> bool {
@@ -248,9 +305,10 @@ pub struct TableProps {
 /// children with `"data-numeric": "true"` for logical end alignment and tabular figures without
 /// sorting.
 ///
-/// With `scroll_cue`, the frame becomes a focusable, named `region` (`Table` unless you pass
-/// `aria_label` or `aria_labelledby`), and the cue appears while the table overflows. Renderers
-/// that report element sizes (`onresize`) show it; elsewhere it stays hidden.
+/// With `scroll_cue` or `sticky_header`, the frame becomes a focusable, named `region` (`Table`
+/// unless you pass `aria_label` or `aria_labelledby`; your `role` and `tabindex` win too). The cue
+/// appears while the table overflows. Renderers that report element sizes (`onresize`) show it;
+/// elsewhere it stays hidden.
 #[component]
 pub fn Table(mut props: TableProps) -> Element {
     let message_id = use_unique_id();
@@ -276,8 +334,19 @@ pub fn Table(mut props: TableProps) -> Element {
         .flatten();
 
     let Some(label) = cue else {
+        // A sticky header caps the frame's height and scrolls it, so keyboard users must reach it.
+        let region = TableRegion::sticky(sticky_header, &props.attributes);
+
         return rsx! {
-            div { class, "data-slot": "table", ..props.attributes, {props.children} }
+            div {
+                aria_label: region.aria_label,
+                class,
+                "data-slot": "table",
+                role: region.role,
+                tabindex: region.tabindex,
+                ..props.attributes,
+                WithoutViewTableDefaults { {props.children} }
+            }
         };
     };
 
@@ -306,15 +375,7 @@ pub fn Table(mut props: TableProps) -> Element {
         });
     };
     let visible = overflowing();
-    let named = |name: &str| {
-        props
-            .attributes
-            .iter()
-            .any(|attribute| attribute.name == name)
-    };
-    let role = (!named("role")).then_some("region");
-    let tabindex = (!named("tabindex")).then_some("0");
-    let aria_label = (!named("aria-label") && !named("aria-labelledby")).then_some("Table");
+    let region = TableRegion::defaults(&props.attributes);
     let described_by = visible
         .then(|| merge_described_by(&mut props.attributes, Some(&message_id)))
         .flatten();
@@ -332,12 +393,12 @@ pub fn Table(mut props: TableProps) -> Element {
             }
             div {
                 aria_describedby: described_by,
-                aria_label,
+                aria_label: region.aria_label,
                 class,
                 "data-scroll-cue-viewport": "",
                 "data-slot": "table",
-                role,
-                tabindex,
+                role: region.role,
+                tabindex: region.tabindex,
                 onmounted: move |event| {
                     viewport.set(Some(event.data()));
                     measure();
@@ -350,7 +411,7 @@ pub fn Table(mut props: TableProps) -> Element {
                     measure();
                 },
                 ..props.attributes,
-                {props.children}
+                WithoutViewTableDefaults { {props.children} }
             }
         }
     }
@@ -408,6 +469,11 @@ mod tests {
         assert_eq!(
             resolve_table_record_slots(&[(None, true), (None, true)]),
             [None, None]
+        );
+        // Only the first explicit title counts; a later one gets no slot and no default title.
+        assert_eq!(
+            resolve_table_record_slots(&[(None, false), (Some(Title), false), (Some(Title), true)]),
+            [None, Some(Title), None]
         );
         assert_eq!(
             resolve_table_record_slots(&[]),

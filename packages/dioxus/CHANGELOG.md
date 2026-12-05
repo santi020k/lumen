@@ -23,7 +23,9 @@ shares the Lumen major version; no earlier version was published to crates.io.
   sorted or counted. A sortable header cycles ascending, descending, then the original order
   (`cycle_data_table_sorting`); with `multi_sort` it toggles between ascending and descending.
   `DataTableView` gives its tables a sticky header by default and sets `data-ui-density="compact"`
-  for compact density.
+  for compact density; tables nested in their cells or details keep their own defaults. A sticky
+  header makes the table frame a focusable region named "Table" unless authored attributes say
+  otherwise.
 - `AvatarSize` and `AvatarProps.size`, `BadgeVariant::Info` and `BadgeProps.dot`, and
   `ProgressProps.show_value` and `value_label`.
 

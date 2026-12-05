@@ -17,6 +17,7 @@ import {
   lumenDataTableDefaults,
   parseLumenDataTableSorting,
   resolveLumenAstroProps,
+  resolveLumenTableDisclosureColumn,
   resolveLumenTableNumeric,
   resolveLumenTableRecordSlots
 } from '@santi020k/lumen-core'
@@ -32,7 +33,11 @@ interface Props extends HTMLAttributes<'div'> {
   columns?: DataTableColumn[]
   /** `records` stacks rows into cards and `condensed` hides secondary columns below 48rem. */
   layout?: 'condensed' | 'records' | 'scroll'
-  /** Keeps the header visible while rows scroll; cap the height with `--ui-table-max-height`. */
+  /**
+   * Keeps the header visible while rows scroll; cap the height with `--ui-table-max-height`. The
+   * scrolling root becomes a focusable region named "Table" unless you pass `role`, `tabindex`,
+   * `aria-label` or `aria-labelledby`.
+   */
   stickyHeader?: boolean
   /** Marks the table busy; without rows it shows `loadingRows` placeholder rows. */
   loading?: boolean
@@ -63,6 +68,9 @@ interface Props extends HTMLAttributes<'div'> {
 }
 
 const {
+  'aria-label': ariaLabel,
+  role,
+  tabindex,
   class: classProp = '',
   className = '',
   columns = [],
@@ -107,15 +115,22 @@ const { classList, passthrough } = resolveLumenAstroProps(
   className
 )
 
+// A sticky header caps the root's height and scrolls it, so keyboard users need to reach and name it.
+const regionLabel = Astro.props['aria-labelledby'] ? undefined : 'Table'
+
 const recordSlots = resolveLumenTableRecordSlots(columns)
+// Without a title nothing repeats secondary values, so secondary columns stay visible.
+const hasTitle = recordSlots.includes('title')
+// The expand toggle never sits in a secondary column that hides while narrow.
+const disclosureColumn = resolveLumenTableDisclosureColumn(columns, recordSlots)
 const columnViews = columns.map((column, index) => {
   const slot = recordSlots[index]
   const secondary = column.secondary === true
 
   return {
-    cellClasses: getLumenTableCellClasses(slot, secondary),
+    cellClasses: getLumenTableCellClasses(slot, secondary, hasTitle),
     column,
-    headerClasses: getLumenTableHeaderClasses(slot, secondary),
+    headerClasses: getLumenTableHeaderClasses(slot, secondary, hasTitle),
     title: slot === 'title'
   }
 })
@@ -168,6 +183,9 @@ const records = rows.map((row, rowIndex) => {
 ---
 
 <div
+  aria-label={ariaLabel ?? (stickyHeader ? regionLabel : undefined)}
+  role={role ?? (stickyHeader ? 'region' : undefined)}
+  tabindex={tabindex ?? (stickyHeader ? 0 : undefined)}
   class:list={classList}
   data-ui-datatable
   data-ui-datatable-name={name}
@@ -217,7 +235,7 @@ const records = rows.map((row, rowIndex) => {
                   >
                     {layout === 'records' && <span class="ui-table__label" aria-hidden="true">{columnTitle(column)}</span>}
                     <div class="ui-table__value">
-                      {columnIndex === 0 && record.details !== '' && (
+                      {columnIndex === disclosureColumn && record.details !== '' && (
                         <Button
                           variant="ghost"
                           size="icon"

@@ -901,6 +901,7 @@ export {
   parseLumenDataTableColumns,
   parseLumenDataTableRows,
   resolveLumenDataTableRecordValue,
+  resolveLumenTableDisclosureColumn,
   resolveLumenTableNumeric,
   resolveLumenTableRecordSlots
 } from './table.js'
