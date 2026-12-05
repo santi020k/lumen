@@ -274,6 +274,7 @@ export {
   LumenKanbanModel,
   type LumenKanbanMoveDetail
 } from './kanban-recipes.js'
+export { LumenLink, type LumenLinkProps } from './link-components.js'
 export {
   LumenImage,
   type LumenImageFit,

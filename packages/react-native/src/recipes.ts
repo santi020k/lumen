@@ -81,6 +81,15 @@ export const resolveLumenFontFamilyStyle = (theme: LumenTheme, platform: Platfor
   return { fontFamily: resolveLumenWebFontStack(fontFamily, theme.fontFamilies.sans) }
 }
 
+/**
+ * The heading face: Paper's serif headings use Georgia on iOS and the platform serif elsewhere, and every
+ * other theme keeps its own family, as web headings follow `--ui-font-heading`.
+ */
+export const resolveLumenHeadingFontFamilyStyle = (theme: LumenTheme, platform: PlatformOSType): TextStyle =>
+  theme.appearance?.serifHeadings
+    ? { fontFamily: platform === 'ios' ? 'Georgia' : 'serif' }
+    : resolveLumenFontFamilyStyle(theme, platform)
+
 /** Heading weight and tracking; tracking is in em, so it scales with the heading size. */
 const resolveLumenHeadingStyle = (theme: LumenTheme, fontSize: number): TextStyle => {
   const weight = theme.appearance?.headingWeight ?? theme.fontWeights.bold

@@ -1,5 +1,14 @@
-import type { ReactElement, ReactNode } from 'react'
-import { Platform, Text, type TextStyle, View, type ViewProps } from 'react-native'
+import { type ReactElement, type ReactNode, useState } from 'react'
+import {
+  Platform,
+  Pressable,
+  type PressableProps,
+  Text,
+  type TextStyle,
+  View,
+  type ViewProps,
+  type ViewStyle
+} from 'react-native'
 
 import { useLumenAccessibilityAnnouncement } from './accessibility-announcement.js'
 import { LumenIllustration } from './content-components.js'
@@ -9,6 +18,8 @@ import { LumenGlyphIcon } from './glyph-icon.js'
 import { LumenStaticIconButton } from './icon-primitives.js'
 import type { LumenIconName } from './icons.generated.js'
 import type { LumenViewRef } from './native-ref-types.js'
+import { resolveLumenFocusRingStyle } from './overlay-recipes.js'
+import { adaptLumenViewKeyDown, useLumenPressableInteraction } from './pressable-interaction.js'
 import { LumenIcon } from './primitives.js'
 import {
   mixLumenColors,
@@ -31,12 +42,15 @@ import {
   resolveLumenErrorStateLiveRegion,
   resolveLumenErrorStatePanel,
   resolveLumenErrorStateToneColor,
+  resolveLumenListRowBackground,
   resolveLumenMetricColor,
+  resolveLumenSectionTitleStyle,
   resolveLumenStatColors,
   resolveLumenStatusBarIconName
 } from './structured-recipes.js'
+import type { LumenTheme } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
-import { lumenControlHeights } from './tokens.generated.js'
+import { lumenControlHeights, lumenControlMetrics } from './tokens.generated.js'
 
 export interface LumenEmptyStateProps extends ViewProps {
   actions?: ReactNode
@@ -261,45 +275,171 @@ const listRowPaddingVertical = 10
 export interface LumenListRowProps extends ViewProps {
   children: ReactNode
   leading?: ReactNode
+  /**
+   * Makes the leading graphic and content one button, named by that content, and runs the same action for a
+   * press anywhere else on the row. Controls in `trailing` keep their own presses and semantics. The row
+   * fills while pressed or hovered and draws the Lumen focus ring on web. Accessibility props, `ref` and
+   * key handlers reach the button; `style` stays on the row.
+   */
+  onPress?: PressableProps['onPress']
   ref?: LumenViewRef
+  /** Fills the row with brand-soft, as web selected rows do, and reports the selected state. */
+  selected?: boolean
   trailing?: ReactNode
 }
 
-export const LumenListRow = ({
+const LumenListRowLeading = ({ leading }: { leading: ReactNode }): ReactNode =>
+  leading ? <View style={{ alignItems: 'center', flexShrink: 0, justifyContent: 'center' }}>{leading}</View> : null
+
+const LumenListRowTrailing = ({ trailing }: { trailing: ReactNode }): ReactNode =>
+  trailing ? <View style={{ flexShrink: 1, maxWidth: '45%' }}>{trailing}</View> : null
+
+// Web `.ui-item`: a compact, transparent row (about 10×12 padding, 12pt gap) with a centered leading
+// icon or avatar; native keeps the 44pt minimum height for a comfortable touch row.
+const resolveListRowFrame = (theme: LumenTheme): ViewStyle => ({
+  alignItems: 'center',
+  borderRadius: theme.radii.md,
+  flexDirection: 'row',
+  gap: theme.spacing.md,
+  minHeight: lumenControlHeights.md,
+  paddingHorizontal: theme.spacing.md,
+  paddingVertical: listRowPaddingVertical
+})
+
+type LumenPressableListRowProps = Omit<LumenListRowProps, 'onPress' | 'ref' | 'selected'> & {
+  onPress: NonNullable<PressableProps['onPress']>
+  ref: LumenViewRef | undefined
+  selected: boolean
+}
+
+const LumenPressableListRow = ({
+  accessibilityRole = 'button',
+  accessibilityState,
   children,
   leading,
+  onBlur,
+  onFocus,
+  onKeyDown,
+  onPress,
   ref,
+  selected,
+  style,
+  trailing,
+  ...props
+}: LumenPressableListRowProps): ReactElement => {
+  const theme = useLumenTheme()
+  const interaction = useLumenPressableInteraction({ onBlur, onFocus }, false)
+  const [buttonPressed, setButtonPressed] = useState(false)
+  // react-native-web contains hover within nested Pressable elements, so the button reports its own hover.
+  const [buttonHovered, setButtonHovered] = useState(false)
+
+  // The row surface runs the action for a press outside the button and its trailing controls. It is neither
+  // an accessibility element nor a tab stop: the inner button carries the role, name and state, and the
+  // nested responders keep a press on the button or a trailing control from reaching the surface.
+  return (
+    <Pressable
+      accessible={false}
+      focusable={false}
+      onHoverIn={interaction.onHoverIn}
+      onHoverOut={interaction.onHoverOut}
+      onPress={onPress}
+      tabIndex={-1}
+      style={({ pressed }) => [
+        resolveListRowFrame(theme),
+        {
+          backgroundColor: resolveLumenListRowBackground(theme.colors, {
+            active: pressed || buttonPressed || buttonHovered || interaction.hovered,
+            selected
+          })
+        },
+        // The ring wraps the whole row, inside its edge as on web list options, so a clipping list frame
+        // keeps it visible.
+        resolveLumenFocusRingStyle(theme, interaction.focusVisible, -lumenControlMetrics.focusRingWidth),
+        style
+      ]}
+    >
+      <Pressable
+        ref={ref}
+        {...props}
+        {...adaptLumenViewKeyDown(onKeyDown)}
+        accessibilityRole={accessibilityRole}
+        accessibilityState={{ ...accessibilityState, selected }}
+        // `aria-selected` is not valid on a button, so react-native-web reports the selected row as current.
+        aria-current={selected || undefined}
+        onBlur={interaction.onBlur}
+        onFocus={interaction.onFocus}
+        onHoverIn={() => {
+          setButtonHovered(true)
+        }}
+        onHoverOut={() => {
+          setButtonHovered(false)
+        }}
+        onPress={onPress}
+        onPressIn={() => {
+          setButtonPressed(true)
+        }}
+        onPressOut={() => {
+          setButtonPressed(false)
+        }}
+        style={[
+          { alignItems: 'center', flex: 1, flexDirection: 'row', gap: theme.spacing.md, minWidth: 0 },
+          // The row draws the ring, so the button suppresses the browser's own outline.
+          resolveLumenFocusRingStyle(theme, false)
+        ]}
+      >
+        <LumenListRowLeading leading={leading} />
+        <View style={{ flex: 1, minWidth: 0 }}>{children}</View>
+      </Pressable>
+      <LumenListRowTrailing trailing={trailing} />
+    </Pressable>
+  )
+}
+
+export const LumenListRow = ({
+  accessibilityState,
+  children,
+  leading,
+  onPress,
+  ref,
+  selected = false,
   style,
   trailing,
   ...props
 }: LumenListRowProps): ReactElement => {
   const theme = useLumenTheme()
 
-  // Web `.ui-item`: a compact, transparent row (about 10×12 padding, 12pt gap) with a centered leading
-  // icon or avatar; native keeps the 44pt minimum height for a comfortable touch row.
+  if (onPress) {
+    return (
+      <LumenPressableListRow
+        ref={ref}
+        {...props}
+        {...(accessibilityState && { accessibilityState })}
+        leading={leading}
+        onPress={onPress}
+        selected={selected}
+        style={style}
+        trailing={trailing}
+      >
+        {children}
+      </LumenPressableListRow>
+    )
+  }
+
   return (
     <View
       ref={ref}
       {...props}
+      accessibilityState={selected ? { ...accessibilityState, selected } : accessibilityState}
+      aria-current={selected || undefined}
       style={[
-        {
-          alignItems: 'center',
-          backgroundColor: 'transparent',
-          borderRadius: theme.radii.md,
-          flexDirection: 'row',
-          gap: theme.spacing.md,
-          minHeight: lumenControlHeights.md,
-          paddingHorizontal: theme.spacing.md,
-          paddingVertical: listRowPaddingVertical
-        },
+        resolveListRowFrame(theme),
+        { backgroundColor: resolveLumenListRowBackground(theme.colors, { active: false, selected }) },
         style
       ]}
     >
-      {leading ? (
-        <View style={{ alignItems: 'center', flexShrink: 0, justifyContent: 'center' }}>{leading}</View>
-      ) : null}
+      <LumenListRowLeading leading={leading} />
       <View style={{ flex: 1, minWidth: 0 }}>{children}</View>
-      {trailing ? <View style={{ flexShrink: 1, maxWidth: '45%' }}>{trailing}</View> : null}
+      <LumenListRowTrailing trailing={trailing} />
     </View>
   )
 }
@@ -560,10 +700,6 @@ export const LumenStat = ({
   )
 }
 
-// Web `.ui-section-header__title`: an 18pt bold title at 1.25 with -0.01em tracking unless the theme sets its own.
-const sectionTitleSize = 18
-const defaultSectionTitleTracking = -0.01
-
 export interface LumenSectionHeaderProps extends ViewProps {
   actions?: ReactNode
   count?: string
@@ -607,15 +743,7 @@ export const LumenSectionHeader = ({
         >
           <Text
             accessibilityRole="header"
-            style={{
-              color: theme.colors.ink,
-              flexShrink: 1,
-              fontSize: sectionTitleSize,
-              fontWeight: String(theme.fontWeights.bold) as TextStyle['fontWeight'],
-              letterSpacing: (theme.appearance?.headingTracking ?? defaultSectionTitleTracking) * sectionTitleSize,
-              lineHeight: sectionTitleSize * 1.25,
-              ...fontFamily
-            }}
+            style={[resolveLumenSectionTitleStyle(theme, Platform.OS), { flexShrink: 1 }]}
           >
             {title}
           </Text>

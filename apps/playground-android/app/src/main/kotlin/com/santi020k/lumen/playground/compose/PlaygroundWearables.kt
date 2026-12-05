@@ -105,7 +105,8 @@ internal fun PlaygroundComponentSections(
                         keyboardController?.hide()
                         section = PlaygroundComponentSection.valueOf(value)
                     },
-                    modifier = Modifier.padding(horizontal = gutter, vertical = LumenSpacing.Sm),
+                    // The top-level section switch spans the content column; segments share it equally.
+                    modifier = Modifier.padding(horizontal = gutter, vertical = LumenSpacing.Sm).fillMaxWidth(),
                     showLabel = false
                 )
             }

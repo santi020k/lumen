@@ -854,9 +854,13 @@ const sharedDefinitions: ComponentDefinition[] = [
     properties: [
       property(
         { android: 'text', apple: 'content', 'react-native': 'children' },
-        'String / native text content',
+        {
+          android: 'String or AnnotatedString',
+          apple: 'String / native text content',
+          'react-native': 'String / native text content'
+        },
         'Required',
-        'The text content.'
+        'The text content. On Compose an AnnotatedString keeps inline styles and LinkAnnotation links.'
       ),
       property('variant', 'body · caption · label · title', 'body', 'Selects the shared typography role.'),
       property(
@@ -1823,7 +1827,7 @@ export function WorkspaceIdField() {
       'react-native': 'LumenDivider'
     },
     guidance:
-      'Use a divider only when spacing and grouping are insufficient to communicate a boundary. React Native supports orientation="vertical" inside a row with a defined or content-driven height; horizontal remains the default. SwiftUI, Compose, and ArkUI expose horizontal dividers. The ArkUI divider fills its parent width and uses the theme line color. Avoid creating dense grids of lines.',
+      'Use a divider only when spacing and grouping are insufficient to communicate a boundary. React Native and Compose support a vertical orientation inside a row with a defined or content-driven height; horizontal remains the default. SwiftUI and ArkUI expose horizontal dividers. The ArkUI divider fills its parent width and uses the theme line color. Avoid creating dense grids of lines.',
     name: 'Divider',
     properties: [
       property(
@@ -1836,7 +1840,13 @@ export function WorkspaceIdField() {
         '—',
         'Controls placement and length.'
       ),
-      property('color', 'Semantic line role', 'line', 'Uses the generated divider color.')
+      property('color', 'Semantic line role', 'line', 'Uses the generated divider color.'),
+      property(
+        { android: 'orientation', 'react-native': 'orientation' },
+        { android: 'LumenDividerOrientation', 'react-native': "'horizontal' | 'vertical'" },
+        { android: 'Horizontal', 'react-native': "'horizontal'" },
+        'Draws a vertical separator between items in a row.'
+      )
     ],
     platformProperties: { harmonyos: [] },
     slug: 'divider',
@@ -2595,6 +2605,12 @@ export function PaymentAlert() {
         'Native content',
         'Required',
         'Provides content that is mounted only while expanded.'
+      ),
+      property(
+        { android: 'variant' },
+        { android: 'LumenDisclosureVariant' },
+        { android: 'Default' },
+        'Unframed drops the surface and border so a disclosure can sit inside a card.'
       )
     ],
     slug: 'disclosure',
@@ -3576,7 +3592,7 @@ export function ManagedToggle() {
       'react-native': 'LumenSettingsRow'
     },
     guidance:
-      'Use to align repeated settings rows. The trailing content should be a compact native control rather than unrelated actions.',
+      'Use to align repeated settings rows. The trailing content should be a compact native control rather than unrelated actions. Add a press action for a navigation row: the whole row becomes one button with a trailing chevron.',
     name: 'Settings row',
     properties: [
       property(
@@ -3622,12 +3638,18 @@ export function ManagedToggle() {
       property(
         'control',
         {
-          android: '@Composable () -> Unit',
+          android: '(@Composable () -> Unit)?',
           apple: '@ViewBuilder () -> Control',
           'react-native': 'ReactNode'
         },
-        'Required',
-        'Provides the trailing native control.'
+        { android: 'null', apple: 'Required unless action', 'react-native': 'undefined' },
+        'Provides the trailing native control, or a passive value beside the chevron of a navigation row.'
+      ),
+      property(
+        { android: 'onClick', apple: 'action', 'react-native': 'onPress' },
+        { android: '(() -> Unit)?', apple: '(() -> Void)?', 'react-native': '() => void' },
+        { android: 'null', apple: 'nil', 'react-native': 'undefined' },
+        'Makes the row a navigation button with a trailing chevron that mirrors in right-to-left layouts.'
       )
     ],
     slug: 'settings-row',
@@ -4947,7 +4969,7 @@ export function DensityControl() {
       'react-native': 'LumenSegmentedControl'
     },
     guidance:
-      'Use for two to four short peer options that fit comfortably on one row. Use Radio group for longer labels, descriptions, or larger sets.',
+      'Use for two to four short peer options that fit comfortably on one row. Like the web control, it sizes to its segments; stretch it to the available width when a form needs it, and the segments share the width equally. Use Radio group for longer labels, descriptions, or larger sets.',
     name: 'Segmented control',
     properties: [
       property('label', 'String', 'Required', 'Names the single-selection group.'),
@@ -5743,9 +5765,21 @@ export function MemberRow() {
       'react-native': 'LumenListRow'
     },
     guidance:
-      'Use for repeated rows with a stable leading/content/trailing structure. Continue using native collection components for scrolling, selection, and navigation.',
+      'Use for repeated rows with a stable leading/content/trailing structure. Add a press action for navigation rows and the selected state for the current item; keep native collection components for scrolling.',
     name: 'List row',
     properties: [
+      property(
+        { android: 'onClick', apple: 'action', 'react-native': 'onPress' },
+        { android: '(() -> Unit)?', apple: '(() -> Void)?', 'react-native': '() => void' },
+        { android: 'null', apple: 'nil', 'react-native': 'undefined' },
+        'Makes the row one button with pressed, hover and focus fills; trailing controls keep their own actions.'
+      ),
+      property(
+        { android: 'selected', apple: 'isSelected', 'react-native': 'selected' },
+        { android: 'Boolean', apple: 'Bool', 'react-native': 'boolean' },
+        'false',
+        'Fills the row with brand-soft and exposes the selected state.'
+      ),
       property(
         'leading',
         {
@@ -6924,6 +6958,33 @@ Scaffold(
     ],
     slug: 'link',
     summary: 'Open an Apple URL using native SwiftUI behavior and Lumen semantic styling.'
+  },
+  {
+    accessibility:
+      'Exposes the link role, the visible label, a disabled state and a 44-point touch target. React Native Web adds the Lumen focus ring.',
+    category: 'Actions',
+    examples: {
+      'react-native': `<LumenLink href="https://lumen.santi020k.com/docs">
+  Read the documentation
+</LumenLink>`
+    },
+    exports: { 'react-native': 'LumenLink' },
+    guidance:
+      'Use for inline or standalone links. Pass onPress for in-app navigation or an in-app browser; href opens only absolute http or https URLs through Linking.',
+    name: 'Text link',
+    properties: [
+      property('children', 'ReactNode', 'Required', 'Provides the visible label in the theme link color.'),
+      property(
+        'href',
+        'string',
+        'None',
+        'Opens an absolute http or https URL without credentials; other schemes and relative paths never open.'
+      ),
+      property('onPress', '(event) => void', 'None', 'Replaces opening href, for example with in-app navigation.'),
+      property('disabled', 'boolean', 'false', 'Disables the link; a link without a safe href or onPress is disabled.')
+    ],
+    slug: 'text-link',
+    summary: 'Open a safe URL or run an in-app action from a React Native text link in the theme link color.'
   },
   {
     accessibility:

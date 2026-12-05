@@ -130,6 +130,7 @@ struct ComponentsCatalogView: View {
     @State private var selectedDensity = "Comfortable"
     @State private var selectedProfile = "balanced"
     @State private var selectedLayout = "comfortable"
+    @State private var selectedListRow = "Overview"
     @State private var selectedTab = "overview"
     @State private var selectedSymbol = "sparkles"
     #if os(macOS)
@@ -300,7 +301,7 @@ struct ComponentsCatalogView: View {
             let names = componentNames.filter { category.contains($0) && isVisible($0) }
             if !names.isEmpty {
                 VStack(alignment: .leading, spacing: LumenSpacing.md) {
-                    PlaygroundSectionHeader(LocalizedStringKey(category.title))
+                    LumenSectionHeader(LocalizedStringKey(category.title))
                     LumenCard(padding: .none, radius: .lg) {
                         LazyVGrid(
                             columns: Array(repeating: GridItem(.flexible(minimum: 0), spacing: 0), count: columns),
@@ -308,18 +309,13 @@ struct ComponentsCatalogView: View {
                             spacing: 0
                         ) {
                             ForEach(Array(names.enumerated()), id: \.element) { index, name in
-                                Button {
-                                    focusedComponent = name
-                                } label: {
-                                    LumenListRow {
-                                        EmptyView()
-                                    } content: {
-                                        LumenText(.verbatim(name), variant: .label)
-                                    } trailing: {
-                                        LumenIcon(name: .chevronRight, size: .sm, color: theme.colors.inkMuted)
-                                    }
+                                LumenListRow(action: { focusedComponent = name }) {
+                                    EmptyView()
+                                } content: {
+                                    LumenText(.verbatim(name), variant: .label)
+                                } trailing: {
+                                    LumenIcon(name: .chevronRight, size: .sm, color: theme.colors.inkMuted)
                                 }
-                                .playgroundInteractionStyle(cornerRadius: LumenRadius.sm * theme.appearance.radiusScale)
                                 .accessibilityLabel(Text(verbatim: name))
                                 .accessibilityHint("Opens an interactive example")
                                 .accessibilityIdentifier("component-entry-" + PlaygroundComponentSearch.normalized(name))
@@ -794,21 +790,29 @@ struct ComponentsCatalogView: View {
                         LumenPhoneInput("Read-only phone number", value: .constant(phoneNumber), readOnly: true)
                     }
                     if matches("Settings row") {
-                      LumenSettingsGroup {
-                        LumenSettingsRow(
-                            "Demo notification preference",
-                            description: "Example state only. The playground does not register for notifications.",
-                            icon: .bell
-                        ) {
-                            LumenToggle(isOn: $notificationsEnabled) {
-                                Text("Demo notification preference")
+                        LumenSettingsGroup {
+                            LumenSettingsRow(
+                                "Demo notification preference",
+                                description: "Example state only. The playground does not register for notifications.",
+                                icon: .bell
+                            ) {
+                                LumenToggle(isOn: $notificationsEnabled) {
+                                    Text("Demo notification preference")
+                                }
+                                .labelsHidden()
                             }
-                            .labelsHidden()
+                            LumenSettingsRow("Accessibility review", description: "Review progress for this session.",
+                                             icon: .accessibility) {
+                                LumenToggle("Accessibility review", isOn: $accessibilityReviewed).labelsHidden()
+                            }
+                            // An action row: the whole row is one button with a trailing chevron.
+                            LumenSettingsRow("Control density", description: "Switches between compact and comfortable.",
+                                             icon: .slidersHorizontal, action: {
+                                                 selectedDensity = selectedDensity == "Compact" ? "Comfortable" : "Compact"
+                                             }) {
+                                LumenText(LocalizedStringKey(selectedDensity), variant: .caption, tone: .soft)
+                            }
                         }
-                        LumenSettingsRow("Accessibility review", description: "Review progress for this session.", icon: .accessibility) {
-                            LumenToggle("Accessibility review", isOn: $accessibilityReviewed).labelsHidden()
-                        }
-                      }
                     }
                     if matches("Toggle") {
                         LumenToggle("Demo notification preference", isOn: $notificationsEnabled)
@@ -1300,6 +1304,23 @@ struct ComponentsCatalogView: View {
                             }
                         }
                     }
+                    if matches("List row") {
+                        // Pressable rows: the selected row takes the brand-soft fill and selected trait.
+                        LumenCard(padding: .sm, radius: .lg) {
+                            VStack(spacing: LumenSpacing.xs) {
+                                ForEach(["Overview", "Activity"], id: \.self) { item in
+                                    LumenListRow(isSelected: selectedListRow == item, action: { selectedListRow = item }) {
+                                        LumenIcon(name: item == "Overview" ? .layoutDashboard : .activity, size: .sm,
+                                                  color: theme.colors.inkSoft)
+                                    } content: {
+                                        LumenText(LocalizedStringKey(item), variant: .label)
+                                    } trailing: {
+                                        LumenIcon(name: .chevronRight, size: .sm, color: theme.colors.inkMuted)
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -1430,7 +1451,7 @@ struct PlaygroundSection<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.md) {
-            PlaygroundSectionHeader(title, description: description)
+            LumenSectionHeader(title, subtitle: description)
             LumenCard(padding: .lg, radius: .lg) {
                 VStack(alignment: .leading, spacing: LumenSpacing.lg) {
                     content

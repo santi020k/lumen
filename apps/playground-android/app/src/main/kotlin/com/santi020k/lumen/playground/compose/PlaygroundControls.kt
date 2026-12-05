@@ -1,32 +1,25 @@
 package com.santi020k.lumen.playground.compose
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import com.santi020k.lumen.LumenButton
 import com.santi020k.lumen.LumenButtonGroup
 import com.santi020k.lumen.LumenButtonIntent
 import com.santi020k.lumen.LumenControlSize
+import com.santi020k.lumen.LumenDisclosure
+import com.santi020k.lumen.LumenDisclosureVariant
 import com.santi020k.lumen.LumenDivider
-import com.santi020k.lumen.LumenIcon
-import com.santi020k.lumen.LumenIconName
-import com.santi020k.lumen.LumenIconSize
-import com.santi020k.lumen.LumenSpacing
 
 /**
- * Demo state controls behind a quiet, collapsed "Test controls" disclosure under a hairline, so a
- * demo shows the component first and keeps its debugging switches out of the way.
+ * Demo state controls behind a collapsed, unframed "Test controls" disclosure under a hairline, so
+ * a demo shows the component first and keeps its debugging switches out of the way without nesting
+ * a second frame inside the demo card.
  */
 @Composable
 internal fun PlaygroundTestControls(
@@ -34,23 +27,16 @@ internal fun PlaygroundTestControls(
     content: @Composable ColumnScope.() -> Unit
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
-    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
+    Column {
         LumenDivider()
-        LumenButton(
-            onClick = { expanded = !expanded },
-            intent = LumenButtonIntent.Quiet,
-            size = LumenControlSize.Sm,
-            modifier = Modifier.semantics { stateDescription = if (expanded) "Expanded" else "Collapsed" }
+        LumenDisclosure(
+            title = label,
+            expanded = expanded,
+            onExpandedChange = { expanded = it },
+            variant = LumenDisclosureVariant.Unframed
         ) {
-            Text(label)
-            Spacer(Modifier.width(LumenSpacing.Xs))
-            LumenIcon(
-                if (expanded) LumenIconName.ChevronUp else LumenIconName.ChevronDown,
-                contentDescription = null,
-                size = LumenIconSize.Sm
-            )
+            Column(content = content)
         }
-        if (expanded) Column(content = content)
     }
 }
 

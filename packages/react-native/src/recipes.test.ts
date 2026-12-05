@@ -15,6 +15,7 @@ import {
   resolveLumenFieldChrome,
   resolveLumenFontFamilyStyle,
   resolveLumenGradientImage,
+  resolveLumenHeadingFontFamilyStyle,
   resolveLumenIconButtonSize,
   resolveLumenIconSize,
   resolveLumenOverlayShadowStyle,
@@ -27,6 +28,7 @@ import {
 import { createLumenTheme, lumenDarkTheme, lumenLightTheme } from './theme.js'
 import { auraTheme } from './themes/aura.js'
 import { luminousTheme } from './themes/luminous.js'
+import { paperTheme } from './themes/paper.js'
 import { signalTheme } from './themes/signal.js'
 import { studioTheme } from './themes/studio.js'
 import { voltageTheme } from './themes/voltage.js'
@@ -660,5 +662,21 @@ describe('Lumen React Native brand gradients', () => {
     expect(
       resolveLumenGradientImage({ angle: Number.POSITIVE_INFINITY, stops: ['#111111', '#222222'] })
     ).toBeUndefined()
+  })
+})
+
+describe('heading font family', () => {
+  it("uses Paper's serif headings and every other theme's own family", () => {
+    const paper = createLumenTheme('light', { definition: paperTheme })
+
+    expect(resolveLumenHeadingFontFamilyStyle(paper, 'ios')).toEqual({ fontFamily: 'Georgia' })
+    expect(resolveLumenHeadingFontFamilyStyle(paper, 'android')).toEqual({ fontFamily: 'serif' })
+    expect(resolveLumenHeadingFontFamilyStyle(paper, 'web')).toEqual({ fontFamily: 'serif' })
+    expect(resolveLumenHeadingFontFamilyStyle(lumenLightTheme, 'ios')).toEqual(
+      resolveLumenFontFamilyStyle(lumenLightTheme, 'ios')
+    )
+    expect(resolveLumenHeadingFontFamilyStyle(lumenLightTheme, 'web')).toEqual(
+      resolveLumenFontFamilyStyle(lumenLightTheme, 'web')
+    )
   })
 })

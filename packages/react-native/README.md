@@ -251,9 +251,51 @@ compact and inverted: 12pt medium canvas copy on ink, at most 256pt wide.
 
 The selected `LumenNavigationBar` destination sits on a brand-soft pill with a brand icon and an
 ink label; other destinations stay muted, and the bar draws a surface-line hairline along its top.
-`LumenSectionHeader` titles sections in 18pt bold with a muted count pill, `LumenSettingsRow` uses a
-15pt semibold label over a 13pt muted description, and `LumenSkeleton` pulses its strong-surface
-fill between full and 55% opacity, holding still when reduce motion is on.
+`LumenSectionHeader` titles sections at 18pt in the theme's heading face, weight and tracking (bold
+by default, serif in Paper) with a muted count pill, `LumenSettingsRow` uses a 15pt semibold label
+over a 13pt muted description, and `LumenSkeleton` pulses its strong-surface fill between full and
+55% opacity, holding still when reduce motion is on.
+
+## Rows, links and segmented controls
+
+`LumenListRow` stays a transparent container by default, so controls inside it keep their own
+semantics. Pass `onPress` to make the leading graphic and content one button named by that content;
+a press anywhere else on the row runs the same action, while controls in `trailing` keep their own
+presses and semantics. The row takes a light ink fill while pressed or hovered and the Lumen focus
+ring on web. Accessibility props, `ref` and key handlers reach the button, and `style` stays on the
+row. `selected` fills the row with brand-soft, like web selected rows, and reports the selected
+state (`aria-current` on web, where a button cannot be `aria-selected`).
+
+Inside `LumenSettingsGroup`, each `LumenSettingsRow` after the first draws its hairline inset to its
+text, past the leading graphic; other children keep a full-width hairline. Grouped rows pad
+themselves, so a pressed fill reaches the group's edges; put vertical spacing in the row content
+rather than on the row. `control` is optional, and `onPress` turns a row into a navigation button
+with a trailing chevron that flips in right-to-left layouts. Give a navigation row a value, not
+another control.
+
+`LumenLink` is a React Native text link in the theme link color (brand, 600 weight) with the link
+role, a 44-point touch target and the Lumen focus ring on web. It opens an absolute `http` or
+`https` `href` through `Linking`; relative paths, credentials and other schemes never open, and a
+link with neither a safe `href` nor `onPress` renders disabled. `onPress` replaces opening the URL,
+for in-app navigation or an in-app browser. Web links stay underlined; native links underline while
+pressed. Plain text takes body metrics, and nested `LumenText` keeps its own size in the link color.
+
+`LumenSegmentedControl` hugs its segments like the inline-flex web control. Give it
+`alignSelf: 'stretch'` or a width to fill that space; segments then share it equally and a label
+that no longer fits truncates. `LumenButton` reports `loading` as busy through both
+`accessibilityState` and `aria-busy`, which react-native-web reads.
+
+```tsx
+<LumenListRow leading={<LumenIcon decorative name="folder" />} onPress={openProject} selected={isOpen}>
+  <LumenText variant="label">Lumen UI</LumenText>
+</LumenListRow>
+<LumenSettingsGroup>
+  <LumenSettingsRow title="Notifications" control={notificationControl} />
+  <LumenSettingsRow title="Language" control={<LumenText tone="muted">English</LumenText>} onPress={openLanguage} />
+</LumenSettingsGroup>
+<LumenLink href="https://lumen.santi020k.com/privacy">Privacy policy</LumenLink>
+<LumenSegmentedControl label="Density" options={densities} value={density} onValueChange={setDensity} style={{ alignSelf: 'stretch' }} />
+```
 
 `LumenAgenda` and `LumenSchedule` render in one framed surface panel with ghost chevron navigation.
 Agenda rows lead with the event title, end with a muted tabular time and divide with hairlines.
@@ -289,7 +331,8 @@ SettingsRow, SearchField, DateField, DateRangeField, Checkbox, RadioGroup, Segme
 Illustration, and Disclosure implementations.
 The structured tier also includes EmptyState, ErrorState, ListRow, Banner, Stat, SectionHeader, StatusBar, and a
 controlled NavigationBar for common product layouts without giving up native composition. `LumenRefreshControl` adds a
-React Native-specific pull-to-refresh indicator using the active semantic theme.
+React Native-specific pull-to-refresh indicator using the active semantic theme, and `LumenLink` a themed text link that
+opens only safe web URLs.
 Navigation destination labels wrap within their available width at accessibility text sizes
 (font scale 2 or greater), preserving their complete spoken names and native text scaling.
 `useLumenNavigationBarVisibility` and `LumenCollapsibleNavigationBar` add an optional scroll-
@@ -1308,8 +1351,8 @@ light warning is slightly darkened to meet AA text contrast on Classic surfaces.
 Existing calls keep their controls and layout. Add a localized `trend` to `LumenStat`,
 `closeLabel` to `LumenSheet`, `LumenAdaptiveModal` or `LumenAlertDialog`, a `now` marker to
 `LumenSchedule`, and `meta` text to `LumenKanbanCard` when those details are available.
-`LumenSettingsGroup` frames adjacent rows with hairline separators. Menu actions accept
-`separatorBefore`; the first action never receives a leading separator.
+`LumenSettingsGroup` frames adjacent rows with hairline separators inset to their text. Menu actions
+accept `separatorBefore`; the first action never receives a leading separator.
 
 Other optional details match the web treatments:
 

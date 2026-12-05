@@ -11,9 +11,11 @@ import {
   LumenFieldGroup,
   LumenIcon,
   type LumenIconName,
+  LumenLink,
   LumenListRow,
   LumenNavigationBar,
   LumenProvider,
+  LumenSectionHeader,
   LumenSegmentedControl,
   LumenSettingsGroup,
   LumenSettingsRow,
@@ -38,7 +40,6 @@ import {
   Linking,
   PixelRatio,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   useColorScheme,
@@ -73,7 +74,7 @@ import {
   type ThemePreset,
   themePresetOptions
 } from './playground-theme'
-import { GroupedList, IconTile, ScreenHeader, SectionTitle, StatGroup } from './playground-ui'
+import { GroupedList, IconTile, ScreenHeader, StatGroup } from './playground-ui'
 import { PlaygroundContentWidthContext, toFontWeight, useWideLayout } from './playground-ui.internal'
 import {
   getInitialComponentQuery,
@@ -221,8 +222,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center'
   },
   footerLink: {
-    justifyContent: 'center',
-    minHeight: 44,
     paddingHorizontal: 4
   },
   footnote: {
@@ -362,7 +361,10 @@ const ExampleStatePreview = ({
 
   return (
     <View style={styles.section}>
-      <SectionTitle subtitle="Inspect explicit loading, empty, error, and success outcomes." title="State preview" />
+      <LumenSectionHeader
+        subtitle="Inspect explicit loading, empty, error, and success outcomes."
+        title="State preview"
+      />
       <LumenSegmentedControl
         label="Reference state"
         onValueChange={value => {
@@ -491,7 +493,7 @@ const ExamplesScreen = ({
         {pattern === 'release' && (
           <View style={styles.patternStack}>
             <View style={styles.section}>
-              <SectionTitle
+              <LumenSectionHeader
                 subtitle="Prepare a local package review with explicit validation and completion feedback."
                 title="Release checklist"
               />
@@ -523,7 +525,7 @@ const ExamplesScreen = ({
         {pattern === 'health' && (
           <View style={styles.patternStack}>
             <View style={styles.section}>
-              <SectionTitle subtitle="The current public React Native catalog." title="Catalog health" />
+              <LumenSectionHeader subtitle="The current public React Native catalog." title="Catalog health" />
               <StatGroup
                 items={[
                   { label: 'Components', value: String(componentNames.length) },
@@ -552,7 +554,7 @@ const ExamplesScreen = ({
 
         {pattern === 'profile' && (
           <View style={styles.section}>
-            <SectionTitle
+            <LumenSectionHeader
               subtitle="Profile details and local preferences remain editable and recoverable."
               title="Contributor onboarding"
             />
@@ -623,7 +625,7 @@ const ExamplesScreen = ({
 // Every row carries a leading icon tile, so settings and resource groups share one text column.
 type SettingsGroupRow = Omit<LumenSettingsRowProps, 'graphic'> & { icon: LumenIconName; key: string }
 
-/** One contained group of settings rows divided by inset hairlines. */
+/** One contained group of settings rows; Lumen insets the hairlines between them to the text. */
 const SettingsGroup = ({ rows }: { rows: readonly SettingsGroupRow[] }): ReactElement => {
   const theme = useLumenTheme()
 
@@ -635,7 +637,7 @@ const SettingsGroup = ({ rows }: { rows: readonly SettingsGroupRow[] }): ReactEl
           graphic={<IconTile name={icon} />}
           key={key}
           // The grouped list rows' icon-to-text gap, so both kinds of group align on screen.
-          style={{ gap: theme.spacing.md, paddingVertical: theme.spacing.md }}
+          style={{ gap: theme.spacing.md }}
         />
       ))}
     </LumenSettingsGroup>
@@ -672,7 +674,7 @@ const SettingsScreen = ({
       />
 
       <View style={styles.section}>
-        <SectionTitle subtitle="Applies to the whole playground and stays on this device." title="Appearance" />
+        <LumenSectionHeader subtitle="Applies to the whole playground and stays on this device." title="Appearance" />
         <View style={{ gap: theme.spacing.lg }}>
           <ThemeSwatchPicker
             layout="grid"
@@ -703,7 +705,7 @@ const SettingsScreen = ({
       </View>
 
       <View style={styles.section}>
-        <SectionTitle
+        <LumenSectionHeader
           subtitle="Read-only values from React Native that update when device settings change."
           title="Accessibility"
         />
@@ -747,7 +749,7 @@ const SettingsScreen = ({
       </View>
 
       <View style={styles.section}>
-        <SectionTitle
+        <LumenSectionHeader
           subtitle="Switch application-owned copy while the controls remain mounted."
           title="Runtime localization"
         />
@@ -790,7 +792,7 @@ const SettingsScreen = ({
       </View>
 
       <View style={styles.section}>
-        <SectionTitle subtitle="Build details for support and review checks." title="App and platform" />
+        <LumenSectionHeader subtitle="Build details for support and review checks." title="App and platform" />
         <SettingsGroup
           rows={[
             {
@@ -826,7 +828,7 @@ const SettingsScreen = ({
       </View>
 
       <View style={styles.section}>
-        <SectionTitle subtitle="Documentation, source, support, and policies." title="Privacy and resources" />
+        <LumenSectionHeader subtitle="Documentation, source, support, and policies." title="Privacy and resources" />
         <GroupedList
           rows={[
             {
@@ -889,18 +891,9 @@ const SettingsScreen = ({
         <LumenText tone="muted" variant="caption">
           Lumen UI · React Native playground · Created by
         </LumenText>
-        <Pressable
-          accessibilityHint="Opens santi020k.com"
-          accessibilityRole="link"
-          onPress={() => {
-            openExternalURL('https://santi020k.com')
-          }}
-          style={styles.footerLink}
-        >
-          <LumenText style={{ color: theme.colors.brand, fontWeight: semibold }} variant="caption">
-            Santiago Molina
-          </LumenText>
-        </Pressable>
+        <LumenLink accessibilityHint="Opens santi020k.com" href="https://santi020k.com" style={styles.footerLink}>
+          <LumenText variant="caption">Santiago Molina</LumenText>
+        </LumenLink>
       </View>
     </ScreenScroll>
   )

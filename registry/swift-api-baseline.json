@@ -3138,22 +3138,22 @@
           "precise": "s:7LumenUI0A11SettingsRowV"
         },
         {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil, systemName: String? = nil, @ViewBuilder control: () -> Control)",
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil, systemName: String? = nil, action: (() -> Void)? = nil, @ViewBuilder control: () -> Control)",
           "kind": "swift.init",
           "path": [
             "LumenSettingsRow",
-            "init(_:description:systemName:control:)"
+            "init(_:description:systemName:action:control:)"
           ],
-          "precise": "s:7LumenUI0A11SettingsRowV_11description10systemName7controlACyxG05SwiftB018LocalizedStringKeyV_AJSgSSSgxyXEtcfc"
+          "precise": "s:7LumenUI0A11SettingsRowV_11description10systemName6action7controlACyxG05SwiftB018LocalizedStringKeyV_AKSgSSSgyycSgxyXEtcfc"
         },
         {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil, icon: LumenIconName, @ViewBuilder control: () -> Control)",
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil, icon: LumenIconName, action: (() -> Void)? = nil, @ViewBuilder control: () -> Control)",
           "kind": "swift.init",
           "path": [
             "LumenSettingsRow",
-            "init(_:description:icon:control:)"
+            "init(_:description:icon:action:control:)"
           ],
-          "precise": "s:7LumenUI0A11SettingsRowV_11description4icon7controlACyxG05SwiftB018LocalizedStringKeyV_AJSgAA0A8IconNameOxyXEtcfc"
+          "precise": "s:7LumenUI0A11SettingsRowV_11description4icon6action7controlACyxG05SwiftB018LocalizedStringKeyV_AKSgAA0A8IconNameOyycSgxyXEtcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -3163,6 +3163,24 @@
             "body"
           ],
           "precise": "s:7LumenUI0A11SettingsRowV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil, systemName: String? = nil, action: @escaping () -> Void)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSettingsRow",
+            "init(_:description:systemName:action:)"
+          ],
+          "precise": "s:7LumenUI0A11SettingsRowVAA05SwiftB09EmptyViewVRszrlE_11description10systemName6actionACyAFGAD18LocalizedStringKeyV_ALSgSSSgyyctcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil, icon: LumenIconName, action: @escaping () -> Void)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSettingsRow",
+            "init(_:description:icon:action:)"
+          ],
+          "precise": "s:7LumenUI0A11SettingsRowVAA05SwiftB09EmptyViewVRszrlE_11description4icon6actionACyAFGAD18LocalizedStringKeyV_ALSgAA0A8IconNameOyyctcfc"
         },
         {
           "declaration": "struct LumenShadowScale",
@@ -12619,6 +12637,15 @@
           "precise": "s:7LumenUI0A7ListRowV"
         },
         {
+          "declaration": "@MainActor init(isSelected: Bool = false, action: (() -> Void)? = nil, @ViewBuilder leading: () -> Leading, @ViewBuilder content: () -> Content, @ViewBuilder trailing: () -> Trailing)",
+          "kind": "swift.init",
+          "path": [
+            "LumenListRow",
+            "init(isSelected:action:leading:content:trailing:)"
+          ],
+          "precise": "s:7LumenUI0A7ListRowV10isSelected6action7leading7content8trailingACyxq_q0_GSb_yycSgxyXEq_yXEq0_yXEtcfc"
+        },
+        {
           "declaration": "@MainActor var body: some View { get }",
           "kind": "swift.property",
           "path": [
@@ -12628,22 +12655,13 @@
           "precise": "s:7LumenUI0A7ListRowV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init(@ViewBuilder leading: () -> Leading, @ViewBuilder content: () -> Content, @ViewBuilder trailing: () -> Trailing)",
+          "declaration": "@MainActor init(isSelected: Bool = false, action: (() -> Void)? = nil, @ViewBuilder leading: () -> Leading, @ViewBuilder content: () -> Content)",
           "kind": "swift.init",
           "path": [
             "LumenListRow",
-            "init(leading:content:trailing:)"
+            "init(isSelected:action:leading:content:)"
           ],
-          "precise": "s:7LumenUI0A7ListRowV7leading7content8trailingACyxq_q0_GxyXE_q_yXEq0_yXEtcfc"
-        },
-        {
-          "declaration": "@MainActor init(@ViewBuilder leading: () -> Leading, @ViewBuilder content: () -> Content)",
-          "kind": "swift.init",
-          "path": [
-            "LumenListRow",
-            "init(leading:content:)"
-          ],
-          "precise": "s:7LumenUI0A7ListRowVAA05SwiftB09EmptyViewVRs0_rlE7leading7contentACyxq_AFGxyXE_q_yXEtcfc"
+          "precise": "s:7LumenUI0A7ListRowVAA05SwiftB09EmptyViewVRs0_rlE10isSelected6action7leading7contentACyxq_AFGSb_yycSgxyXEq_yXEtcfc"
         },
         {
           "declaration": "@MainActor struct LumenMessage<Content, Avatar> where Content : View, Avatar : View",
@@ -42945,22 +42963,22 @@
           "precise": "s:7LumenUI0A11SettingsRowV"
         },
         {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil, systemName: String? = nil, @ViewBuilder control: () -> Control)",
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil, systemName: String? = nil, action: (() -> Void)? = nil, @ViewBuilder control: () -> Control)",
           "kind": "swift.init",
           "path": [
             "LumenSettingsRow",
-            "init(_:description:systemName:control:)"
+            "init(_:description:systemName:action:control:)"
           ],
-          "precise": "s:7LumenUI0A11SettingsRowV_11description10systemName7controlACyxG05SwiftB018LocalizedStringKeyV_AJSgSSSgxyXEtcfc"
+          "precise": "s:7LumenUI0A11SettingsRowV_11description10systemName6action7controlACyxG05SwiftB018LocalizedStringKeyV_AKSgSSSgyycSgxyXEtcfc"
         },
         {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil, icon: LumenIconName, @ViewBuilder control: () -> Control)",
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil, icon: LumenIconName, action: (() -> Void)? = nil, @ViewBuilder control: () -> Control)",
           "kind": "swift.init",
           "path": [
             "LumenSettingsRow",
-            "init(_:description:icon:control:)"
+            "init(_:description:icon:action:control:)"
           ],
-          "precise": "s:7LumenUI0A11SettingsRowV_11description4icon7controlACyxG05SwiftB018LocalizedStringKeyV_AJSgAA0A8IconNameOxyXEtcfc"
+          "precise": "s:7LumenUI0A11SettingsRowV_11description4icon6action7controlACyxG05SwiftB018LocalizedStringKeyV_AKSgAA0A8IconNameOyycSgxyXEtcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -42970,6 +42988,24 @@
             "body"
           ],
           "precise": "s:7LumenUI0A11SettingsRowV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil, systemName: String? = nil, action: @escaping () -> Void)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSettingsRow",
+            "init(_:description:systemName:action:)"
+          ],
+          "precise": "s:7LumenUI0A11SettingsRowVAA05SwiftB09EmptyViewVRszrlE_11description10systemName6actionACyAFGAD18LocalizedStringKeyV_ALSgSSSgyyctcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil, icon: LumenIconName, action: @escaping () -> Void)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSettingsRow",
+            "init(_:description:icon:action:)"
+          ],
+          "precise": "s:7LumenUI0A11SettingsRowVAA05SwiftB09EmptyViewVRszrlE_11description4icon6actionACyAFGAD18LocalizedStringKeyV_ALSgAA0A8IconNameOyyctcfc"
         },
         {
           "declaration": "struct LumenShadowScale",
@@ -52418,6 +52454,15 @@
           "precise": "s:7LumenUI0A7ListRowV"
         },
         {
+          "declaration": "@MainActor init(isSelected: Bool = false, action: (() -> Void)? = nil, @ViewBuilder leading: () -> Leading, @ViewBuilder content: () -> Content, @ViewBuilder trailing: () -> Trailing)",
+          "kind": "swift.init",
+          "path": [
+            "LumenListRow",
+            "init(isSelected:action:leading:content:trailing:)"
+          ],
+          "precise": "s:7LumenUI0A7ListRowV10isSelected6action7leading7content8trailingACyxq_q0_GSb_yycSgxyXEq_yXEq0_yXEtcfc"
+        },
+        {
           "declaration": "@MainActor var body: some View { get }",
           "kind": "swift.property",
           "path": [
@@ -52427,22 +52472,13 @@
           "precise": "s:7LumenUI0A7ListRowV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init(@ViewBuilder leading: () -> Leading, @ViewBuilder content: () -> Content, @ViewBuilder trailing: () -> Trailing)",
+          "declaration": "@MainActor init(isSelected: Bool = false, action: (() -> Void)? = nil, @ViewBuilder leading: () -> Leading, @ViewBuilder content: () -> Content)",
           "kind": "swift.init",
           "path": [
             "LumenListRow",
-            "init(leading:content:trailing:)"
+            "init(isSelected:action:leading:content:)"
           ],
-          "precise": "s:7LumenUI0A7ListRowV7leading7content8trailingACyxq_q0_GxyXE_q_yXEq0_yXEtcfc"
-        },
-        {
-          "declaration": "@MainActor init(@ViewBuilder leading: () -> Leading, @ViewBuilder content: () -> Content)",
-          "kind": "swift.init",
-          "path": [
-            "LumenListRow",
-            "init(leading:content:)"
-          ],
-          "precise": "s:7LumenUI0A7ListRowVAA05SwiftB09EmptyViewVRs0_rlE7leading7contentACyxq_AFGxyXE_q_yXEtcfc"
+          "precise": "s:7LumenUI0A7ListRowVAA05SwiftB09EmptyViewVRs0_rlE10isSelected6action7leading7contentACyxq_AFGSb_yycSgxyXEq_yXEtcfc"
         },
         {
           "declaration": "@MainActor struct LumenMessage<Content, Avatar> where Content : View, Avatar : View",
@@ -88513,6 +88549,15 @@
           "precise": "s:7LumenUI0A7ListRowV"
         },
         {
+          "declaration": "@MainActor init(isSelected: Bool = false, action: (() -> Void)? = nil, @ViewBuilder leading: () -> Leading, @ViewBuilder content: () -> Content, @ViewBuilder trailing: () -> Trailing)",
+          "kind": "swift.init",
+          "path": [
+            "LumenListRow",
+            "init(isSelected:action:leading:content:trailing:)"
+          ],
+          "precise": "s:7LumenUI0A7ListRowV10isSelected6action7leading7content8trailingACyxq_q0_GSb_yycSgxyXEq_yXEq0_yXEtcfc"
+        },
+        {
           "declaration": "@MainActor var body: some View { get }",
           "kind": "swift.property",
           "path": [
@@ -88522,22 +88567,13 @@
           "precise": "s:7LumenUI0A7ListRowV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init(@ViewBuilder leading: () -> Leading, @ViewBuilder content: () -> Content, @ViewBuilder trailing: () -> Trailing)",
+          "declaration": "@MainActor init(isSelected: Bool = false, action: (() -> Void)? = nil, @ViewBuilder leading: () -> Leading, @ViewBuilder content: () -> Content)",
           "kind": "swift.init",
           "path": [
             "LumenListRow",
-            "init(leading:content:trailing:)"
+            "init(isSelected:action:leading:content:)"
           ],
-          "precise": "s:7LumenUI0A7ListRowV7leading7content8trailingACyxq_q0_GxyXE_q_yXEq0_yXEtcfc"
-        },
-        {
-          "declaration": "@MainActor init(@ViewBuilder leading: () -> Leading, @ViewBuilder content: () -> Content)",
-          "kind": "swift.init",
-          "path": [
-            "LumenListRow",
-            "init(leading:content:)"
-          ],
-          "precise": "s:7LumenUI0A7ListRowVAA05SwiftB09EmptyViewVRs0_rlE7leading7contentACyxq_AFGxyXE_q_yXEtcfc"
+          "precise": "s:7LumenUI0A7ListRowVAA05SwiftB09EmptyViewVRs0_rlE10isSelected6action7leading7contentACyxq_AFGSb_yycSgxyXEq_yXEtcfc"
         },
         {
           "declaration": "@MainActor struct LumenMessage<Content, Avatar> where Content : View, Avatar : View",
@@ -117921,22 +117957,22 @@
           "precise": "s:7LumenUI0A11SettingsRowV"
         },
         {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil, systemName: String? = nil, @ViewBuilder control: () -> Control)",
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil, systemName: String? = nil, action: (() -> Void)? = nil, @ViewBuilder control: () -> Control)",
           "kind": "swift.init",
           "path": [
             "LumenSettingsRow",
-            "init(_:description:systemName:control:)"
+            "init(_:description:systemName:action:control:)"
           ],
-          "precise": "s:7LumenUI0A11SettingsRowV_11description10systemName7controlACyxG05SwiftB018LocalizedStringKeyV_AJSgSSSgxyXEtcfc"
+          "precise": "s:7LumenUI0A11SettingsRowV_11description10systemName6action7controlACyxG05SwiftB018LocalizedStringKeyV_AKSgSSSgyycSgxyXEtcfc"
         },
         {
-          "declaration": "@MainActor init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil, icon: LumenIconName, @ViewBuilder control: () -> Control)",
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil, icon: LumenIconName, action: (() -> Void)? = nil, @ViewBuilder control: () -> Control)",
           "kind": "swift.init",
           "path": [
             "LumenSettingsRow",
-            "init(_:description:icon:control:)"
+            "init(_:description:icon:action:control:)"
           ],
-          "precise": "s:7LumenUI0A11SettingsRowV_11description4icon7controlACyxG05SwiftB018LocalizedStringKeyV_AJSgAA0A8IconNameOxyXEtcfc"
+          "precise": "s:7LumenUI0A11SettingsRowV_11description4icon6action7controlACyxG05SwiftB018LocalizedStringKeyV_AKSgAA0A8IconNameOyycSgxyXEtcfc"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -117946,6 +117982,24 @@
             "body"
           ],
           "precise": "s:7LumenUI0A11SettingsRowV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil, systemName: String? = nil, action: @escaping () -> Void)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSettingsRow",
+            "init(_:description:systemName:action:)"
+          ],
+          "precise": "s:7LumenUI0A11SettingsRowVAA05SwiftB09EmptyViewVRszrlE_11description10systemName6actionACyAFGAD18LocalizedStringKeyV_ALSgSSSgyyctcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil, icon: LumenIconName, action: @escaping () -> Void)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSettingsRow",
+            "init(_:description:icon:action:)"
+          ],
+          "precise": "s:7LumenUI0A11SettingsRowVAA05SwiftB09EmptyViewVRszrlE_11description4icon6actionACyAFGAD18LocalizedStringKeyV_ALSgAA0A8IconNameOyyctcfc"
         },
         {
           "declaration": "struct LumenShadowScale",
@@ -127394,6 +127448,15 @@
           "precise": "s:7LumenUI0A7ListRowV"
         },
         {
+          "declaration": "@MainActor init(isSelected: Bool = false, action: (() -> Void)? = nil, @ViewBuilder leading: () -> Leading, @ViewBuilder content: () -> Content, @ViewBuilder trailing: () -> Trailing)",
+          "kind": "swift.init",
+          "path": [
+            "LumenListRow",
+            "init(isSelected:action:leading:content:trailing:)"
+          ],
+          "precise": "s:7LumenUI0A7ListRowV10isSelected6action7leading7content8trailingACyxq_q0_GSb_yycSgxyXEq_yXEq0_yXEtcfc"
+        },
+        {
           "declaration": "@MainActor var body: some View { get }",
           "kind": "swift.property",
           "path": [
@@ -127403,22 +127466,13 @@
           "precise": "s:7LumenUI0A7ListRowV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init(@ViewBuilder leading: () -> Leading, @ViewBuilder content: () -> Content, @ViewBuilder trailing: () -> Trailing)",
+          "declaration": "@MainActor init(isSelected: Bool = false, action: (() -> Void)? = nil, @ViewBuilder leading: () -> Leading, @ViewBuilder content: () -> Content)",
           "kind": "swift.init",
           "path": [
             "LumenListRow",
-            "init(leading:content:trailing:)"
+            "init(isSelected:action:leading:content:)"
           ],
-          "precise": "s:7LumenUI0A7ListRowV7leading7content8trailingACyxq_q0_GxyXE_q_yXEq0_yXEtcfc"
-        },
-        {
-          "declaration": "@MainActor init(@ViewBuilder leading: () -> Leading, @ViewBuilder content: () -> Content)",
-          "kind": "swift.init",
-          "path": [
-            "LumenListRow",
-            "init(leading:content:)"
-          ],
-          "precise": "s:7LumenUI0A7ListRowVAA05SwiftB09EmptyViewVRs0_rlE7leading7contentACyxq_AFGxyXE_q_yXEtcfc"
+          "precise": "s:7LumenUI0A7ListRowVAA05SwiftB09EmptyViewVRs0_rlE10isSelected6action7leading7contentACyxq_AFGSb_yycSgxyXEq_yXEtcfc"
         },
         {
           "declaration": "@MainActor struct LumenMessage<Content, Avatar> where Content : View, Avatar : View",
@@ -157404,6 +157458,15 @@
           "precise": "s:7LumenUI0A11WatchStatusV_10systemName4toneAC05SwiftB018LocalizedStringKeyV_SSSgAA0aC4ToneOtcfc"
         },
         {
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, icon: LumenIconName, tone: LumenWatchTone = .neutral)",
+          "kind": "swift.init",
+          "path": [
+            "LumenWatchStatus",
+            "init(_:icon:tone:)"
+          ],
+          "precise": "s:7LumenUI0A11WatchStatusV_4icon4toneAC05SwiftB018LocalizedStringKeyV_AA0A8IconNameOAA0aC4ToneOtcfc"
+        },
+        {
           "declaration": "@MainActor var body: some View { get }",
           "kind": "swift.property",
           "path": [
@@ -163775,6 +163838,15 @@
           "precise": "s:7LumenUI0A7ListRowV"
         },
         {
+          "declaration": "@MainActor init(isSelected: Bool = false, action: (() -> Void)? = nil, @ViewBuilder leading: () -> Leading, @ViewBuilder content: () -> Content, @ViewBuilder trailing: () -> Trailing)",
+          "kind": "swift.init",
+          "path": [
+            "LumenListRow",
+            "init(isSelected:action:leading:content:trailing:)"
+          ],
+          "precise": "s:7LumenUI0A7ListRowV10isSelected6action7leading7content8trailingACyxq_q0_GSb_yycSgxyXEq_yXEq0_yXEtcfc"
+        },
+        {
           "declaration": "@MainActor var body: some View { get }",
           "kind": "swift.property",
           "path": [
@@ -163784,22 +163856,13 @@
           "precise": "s:7LumenUI0A7ListRowV4bodyQrvp"
         },
         {
-          "declaration": "@MainActor init(@ViewBuilder leading: () -> Leading, @ViewBuilder content: () -> Content, @ViewBuilder trailing: () -> Trailing)",
+          "declaration": "@MainActor init(isSelected: Bool = false, action: (() -> Void)? = nil, @ViewBuilder leading: () -> Leading, @ViewBuilder content: () -> Content)",
           "kind": "swift.init",
           "path": [
             "LumenListRow",
-            "init(leading:content:trailing:)"
+            "init(isSelected:action:leading:content:)"
           ],
-          "precise": "s:7LumenUI0A7ListRowV7leading7content8trailingACyxq_q0_GxyXE_q_yXEq0_yXEtcfc"
-        },
-        {
-          "declaration": "@MainActor init(@ViewBuilder leading: () -> Leading, @ViewBuilder content: () -> Content)",
-          "kind": "swift.init",
-          "path": [
-            "LumenListRow",
-            "init(leading:content:)"
-          ],
-          "precise": "s:7LumenUI0A7ListRowVAA05SwiftB09EmptyViewVRs0_rlE7leading7contentACyxq_AFGxyXE_q_yXEtcfc"
+          "precise": "s:7LumenUI0A7ListRowVAA05SwiftB09EmptyViewVRs0_rlE10isSelected6action7leading7contentACyxq_AFGSb_yycSgxyXEq_yXEtcfc"
         },
         {
           "declaration": "@MainActor struct LumenMessage<Content, Avatar> where Content : View, Avatar : View",

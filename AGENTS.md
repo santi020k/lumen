@@ -45,6 +45,13 @@ the other packages adapt or expose shared pieces.
   `pnpm run sync:gpui-version` after changing `packages/gpui/Cargo.toml`; releases follow
   [docs/gpui-release.md](docs/gpui-release.md). Its tests run in `gpui-kit`'s headless test
   windows; build and test it with `CARGO_TARGET_DIR` outside the repository.
+- `packages/gpui-ce` holds the `lumen-gpui-ce` Rust crate: the `lumen-gpui` setup, theme picker,
+  and AI workbench widgets for GPUI Community Edition (`gpui-ce` 0.3), drawn without
+  `gpui-component`. Keep `src/ai/state.rs` identical to `packages/gpui/src/ai/state.rs`; CI and
+  the publish workflow compare them. Run `pnpm run sync:gpui-version` after changing its
+  `Cargo.toml`; releases follow [docs/gpui-release.md](docs/gpui-release.md). Its tests run in
+  `gpui-ce`'s headless test windows; build and test it with `CARGO_TARGET_DIR` outside the
+  repository.
 - `packages/lumen` is the umbrella package and public package map.
 - `apps/docs` is the Astro documentation and demo site.
 

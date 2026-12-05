@@ -42,6 +42,7 @@ import {
   resolveLumenOverlayDividers,
   resolveLumenScrimColor
 } from './overlay-recipes.js'
+import { isLumenFocusVisible } from './pressable-interaction.js'
 import { LumenButton } from './primitives.js'
 import {
   resolveLumenBorderWidth,
@@ -53,26 +54,6 @@ import { LumenShareIconGraphic } from './static-icons/share.generated.js'
 import { LumenXIconGraphic } from './static-icons/x.generated.js'
 import type { LumenTheme } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
-
-/**
- * Matches the browser's `:focus-visible` heuristic on react-native-web, so a pointer press does not draw
- * the ring while keyboard and programmatic focus do. Native platforms only focus from a keyboard or
- * assistive technology, so focus there is always visible.
- */
-const isFocusVisible = (): boolean => {
-  if (Platform.OS !== 'web' || typeof document === 'undefined') return true
-
-  const active = document.activeElement
-
-  if (!active) return true
-
-  try {
-    return active.matches(':focus-visible')
-  } catch {
-    // Browsers without `:focus-visible` keep the ring for every focus.
-    return true
-  }
-}
 
 interface OverlayCloseButtonProps {
   accessibilityLabel: string
@@ -100,7 +81,7 @@ const OverlayCloseButton = ({ accessibilityLabel, disabled, onPress }: OverlayCl
         setFocusVisible(false)
       }}
       onFocus={() => {
-        setFocusVisible(isFocusVisible())
+        setFocusVisible(isLumenFocusVisible())
       }}
       onPress={onPress}
       style={({ pressed }) => [

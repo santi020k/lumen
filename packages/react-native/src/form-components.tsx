@@ -1,7 +1,9 @@
-import { Children, type ReactElement, type ReactNode } from 'react'
+import { Children, createContext, isValidElement, type ReactElement, type ReactNode, use } from 'react'
 import {
+  I18nManager,
   Platform,
   Pressable,
+  type PressableProps,
   StyleSheet,
   Switch,
   type SwitchProps,
@@ -10,7 +12,8 @@ import {
   type TextInputProps,
   type TextStyle,
   View,
-  type ViewProps
+  type ViewProps,
+  type ViewStyle
 } from 'react-native'
 
 import { LumenBrandGradientFill } from './brand-fill.js'
@@ -19,6 +22,8 @@ import { lumenSwitchMetrics, resolveLumenSearchFieldState, resolveLumenSwitchCol
 import { LumenGlyphIcon } from './glyph-icon.js'
 import { LumenStaticIconButton } from './icon-primitives.js'
 import type { LumenSwitchRef, LumenTextInputRef, LumenViewRef } from './native-ref-types.js'
+import { resolveLumenFocusRingStyle } from './overlay-recipes.js'
+import { adaptLumenViewKeyDown, useLumenPressableInteraction } from './pressable-interaction.js'
 import {
   resolveLumenBorderWidth,
   resolveLumenCardBorderColor,
@@ -27,8 +32,11 @@ import {
   resolveLumenFontFamilyStyle,
   resolveLumenShadowStyle
 } from './recipes.js'
+import { LumenChevronRightIconGraphic } from './static-icons/chevron-right.generated.js'
 import { LumenSearchIconGraphic } from './static-icons/search.generated.js'
 import { LumenXIconGraphic } from './static-icons/x.generated.js'
+import { resolveLumenListRowBackground } from './structured-recipes.js'
+import type { LumenTheme } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
 import { lumenControlMetrics } from './tokens.generated.js'
 
@@ -192,50 +200,24 @@ export const LumenToggle = ({
   )
 }
 
-export interface LumenSettingsGroupProps extends ViewProps {
-  children: ReactNode
-  ref?: LumenViewRef
+/** Present while a row renders inside a settings group; `divided` rows draw the hairline above them. */
+interface LumenSettingsRowPlacement {
+  divided: boolean
 }
 
-/** Optional frame for settings rows; each control keeps its own accessible label and focus. */
-export const LumenSettingsGroup = ({ children, ref, style, ...props }: LumenSettingsGroupProps): ReactElement => {
-  const theme = useLumenTheme()
-
-  return (
-    <View
-      ref={ref}
-      {...props}
-      style={[
-        {
-          backgroundColor: theme.colors.surface,
-          borderColor: resolveLumenCardBorderColor(theme),
-          borderRadius: theme.radii.lg,
-          borderWidth: resolveLumenBorderWidth(theme),
-          overflow: 'hidden',
-          paddingHorizontal: theme.spacing.lg
-        },
-        style
-      ]}
-    >
-      {Children.map(Children.toArray(children), (child, index) => (
-        <View
-          style={
-            index > 0
-              ? { borderTopColor: resolveLumenCardBorderColor(theme), borderTopWidth: StyleSheet.hairlineWidth }
-              : undefined
-          }
-        >
-          {child}
-        </View>
-      ))}
-    </View>
-  )
-}
+const LumenSettingsRowPlacementContext = createContext<LumenSettingsRowPlacement | null>(null)
 
 export interface LumenSettingsRowProps extends ViewProps {
-  control: ReactNode
+  /** A trailing control, or a short value such as the current choice of a navigation row. */
+  control?: ReactNode
   description?: string
   graphic?: ReactNode
+  /**
+   * Makes the row one navigation button, such as one that opens a detail screen, with a trailing chevron,
+   * pressed and hover fills, and the Lumen focus ring on web. Its control should then be a value, not
+   * another control.
+   */
+  onPress?: PressableProps['onPress']
   ref?: LumenViewRef
   title: string
 }
@@ -244,18 +226,213 @@ export interface LumenSettingsRowProps extends ViewProps {
 // row at least 56pt tall with 12pt vertical padding.
 const settingsLabelSize = 15
 const settingsDescriptionSize = 13
+const settingsRowMinHeight = 56
+const settingsChevronSize = 16
+
+interface LumenSettingsRowContentProps {
+  control: ReactNode
+  description: string | undefined
+  divided: boolean
+  graphic: ReactNode
+  navigates: boolean
+  title: string
+}
+
+/**
+ * The leading graphic sits beside a body that carries the copy, the control and, between grouped rows, the
+ * hairline. Starting the hairline at the body insets it to the text, past the graphic, as native grouped
+ * lists do.
+ */
+const LumenSettingsRowContent = ({
+  control,
+  description,
+  divided,
+  graphic,
+  navigates,
+  title
+}: LumenSettingsRowContentProps): ReactElement => {
+  const theme = useLumenTheme()
+  const fontFamily = resolveLumenFontFamilyStyle(theme, Platform.OS)
+
+  return (
+    <>
+      {graphic ? <View style={{ justifyContent: 'center' }}>{graphic}</View> : null}
+      <View
+        style={[
+          {
+            alignItems: 'center',
+            flex: 1,
+            flexDirection: 'row',
+            gap: theme.spacing.lg,
+            minHeight: settingsRowMinHeight,
+            paddingVertical: theme.spacing.md
+          },
+          divided
+            ? { borderTopColor: resolveLumenCardBorderColor(theme), borderTopWidth: StyleSheet.hairlineWidth }
+            : null
+        ]}
+      >
+        <View style={{ flex: 1, gap: theme.spacing.xs }}>
+          <Text
+            style={{
+              color: theme.colors.ink,
+              fontSize: settingsLabelSize,
+              fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
+              lineHeight: Math.round(settingsLabelSize * 1.4),
+              ...fontFamily
+            }}
+          >
+            {title}
+          </Text>
+          {description ? (
+            <Text
+              style={{
+                color: theme.colors.inkMuted,
+                fontSize: settingsDescriptionSize,
+                lineHeight: Math.round(settingsDescriptionSize * 1.45),
+                ...fontFamily
+              }}
+            >
+              {description}
+            </Text>
+          ) : null}
+        </View>
+        {control ? <View>{control}</View> : null}
+        {navigates ? (
+          <LumenGlyphIcon
+            color={theme.colors.inkMuted}
+            icon={LumenChevronRightIconGraphic}
+            size={settingsChevronSize}
+            style={I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined}
+          />
+        ) : null}
+      </View>
+    </>
+  )
+}
+
+// Grouped rows pad themselves, so a pressed fill reaches the group's edges; a standalone row keeps the
+// surrounding layout's inset and rounds its fill instead.
+const resolveSettingsRowFrame = (theme: LumenTheme, grouped: boolean): ViewStyle => ({
+  alignItems: 'stretch',
+  borderRadius: grouped ? 0 : theme.radii.md,
+  flexDirection: 'row',
+  gap: theme.spacing.lg,
+  paddingHorizontal: grouped ? theme.spacing.lg : 0
+})
+
+type LumenPressableSettingsRowProps = Omit<LumenSettingsRowProps, 'onPress' | 'ref'> & {
+  onPress: NonNullable<PressableProps['onPress']>
+  placement: LumenSettingsRowPlacement | null
+  ref: LumenViewRef | undefined
+}
+
+const LumenPressableSettingsRow = ({
+  accessibilityRole = 'button',
+  control,
+  description,
+  graphic,
+  onBlur,
+  onFocus,
+  onKeyDown,
+  placement,
+  ref,
+  style,
+  title,
+  ...props
+}: LumenPressableSettingsRowProps): ReactElement => {
+  const theme = useLumenTheme()
+  const interaction = useLumenPressableInteraction({ onBlur, onFocus }, false)
+
+  return (
+    <Pressable
+      ref={ref}
+      {...props}
+      {...adaptLumenViewKeyDown(onKeyDown)}
+      accessibilityRole={accessibilityRole}
+      onBlur={interaction.onBlur}
+      onFocus={interaction.onFocus}
+      onHoverIn={interaction.onHoverIn}
+      onHoverOut={interaction.onHoverOut}
+      style={({ pressed }) => [
+        resolveSettingsRowFrame(theme, placement !== null),
+        {
+          backgroundColor: resolveLumenListRowBackground(theme.colors, {
+            active: pressed || interaction.hovered,
+            selected: false
+          })
+        },
+        resolveLumenFocusRingStyle(theme, interaction.focusVisible, -lumenControlMetrics.focusRingWidth),
+        style
+      ]}
+    >
+      <LumenSettingsRowContent
+        control={control}
+        description={description}
+        divided={placement?.divided ?? false}
+        graphic={graphic}
+        navigates
+        title={title}
+      />
+    </Pressable>
+  )
+}
 
 export const LumenSettingsRow = ({
   control,
   description,
   graphic,
+  onPress,
   ref,
   style,
   title,
   ...props
 }: LumenSettingsRowProps): ReactElement => {
   const theme = useLumenTheme()
-  const fontFamily = resolveLumenFontFamilyStyle(theme, Platform.OS)
+  const placement = use(LumenSettingsRowPlacementContext)
+
+  if (onPress) {
+    return (
+      <LumenPressableSettingsRow
+        ref={ref}
+        {...props}
+        control={control}
+        {...(description !== undefined && { description })}
+        graphic={graphic}
+        onPress={onPress}
+        placement={placement}
+        style={style}
+        title={title}
+      />
+    )
+  }
+
+  return (
+    <View ref={ref} {...props} style={[resolveSettingsRowFrame(theme, placement !== null), style]}>
+      <LumenSettingsRowContent
+        control={control}
+        description={description}
+        divided={placement?.divided ?? false}
+        graphic={graphic}
+        navigates={false}
+        title={title}
+      />
+    </View>
+  )
+}
+
+export interface LumenSettingsGroupProps extends ViewProps {
+  children: ReactNode
+  ref?: LumenViewRef
+}
+
+/**
+ * Optional frame for settings rows; each control keeps its own accessible label and focus. Settings rows
+ * draw the hairline between them, inset to their text; any other child gets a full-width hairline.
+ */
+export const LumenSettingsGroup = ({ children, ref, style, ...props }: LumenSettingsGroupProps): ReactElement => {
+  const theme = useLumenTheme()
+  const line = resolveLumenCardBorderColor(theme)
 
   return (
     <View
@@ -263,42 +440,32 @@ export const LumenSettingsRow = ({
       {...props}
       style={[
         {
-          alignItems: 'center',
-          flexDirection: 'row',
-          gap: theme.spacing.lg,
-          minHeight: 56,
-          paddingVertical: theme.spacing.md
+          backgroundColor: theme.colors.surface,
+          borderColor: line,
+          borderRadius: theme.radii.lg,
+          borderWidth: resolveLumenBorderWidth(theme),
+          overflow: 'hidden'
         },
         style
       ]}
     >
-      {graphic ? <View>{graphic}</View> : null}
-      <View style={{ flex: 1, gap: theme.spacing.xs }}>
-        <Text
-          style={{
-            color: theme.colors.ink,
-            fontSize: settingsLabelSize,
-            fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
-            lineHeight: Math.round(settingsLabelSize * 1.4),
-            ...fontFamily
-          }}
-        >
-          {title}
-        </Text>
-        {description ? (
-          <Text
-            style={{
-              color: theme.colors.inkMuted,
-              fontSize: settingsDescriptionSize,
-              lineHeight: Math.round(settingsDescriptionSize * 1.45),
-              ...fontFamily
-            }}
+      {Children.toArray(children).map((child, index) =>
+        isValidElement(child) && child.type === LumenSettingsRow ? (
+          <LumenSettingsRowPlacementContext key={child.key ?? index} value={{ divided: index > 0 }}>
+            {child}
+          </LumenSettingsRowPlacementContext>
+        ) : (
+          <View
+            key={isValidElement(child) ? (child.key ?? index) : index}
+            style={[
+              { paddingHorizontal: theme.spacing.lg },
+              index > 0 ? { borderTopColor: line, borderTopWidth: StyleSheet.hairlineWidth } : null
+            ]}
           >
-            {description}
-          </Text>
-        ) : null}
-      </View>
-      <View>{control}</View>
+            {child}
+          </View>
+        )
+      )}
     </View>
   )
 }

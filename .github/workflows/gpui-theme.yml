@@ -5,10 +5,12 @@ on:
     branches: [main, "release/**"]
     paths:
       - .github/workflows/gpui-theme.yml
+      - .github/workflows/publish-gpui-ce.yml
       - .github/workflows/publish-gpui-theme.yml
       - .github/workflows/publish-gpui.yml
       - packages/gpui-theme/**
       - packages/gpui/**
+      - packages/gpui-ce/**
       - tokens/**
       - fonts/**
       - icons/**
@@ -24,10 +26,12 @@ on:
     branches: [main]
     paths:
       - .github/workflows/gpui-theme.yml
+      - .github/workflows/publish-gpui-ce.yml
       - .github/workflows/publish-gpui-theme.yml
       - .github/workflows/publish-gpui.yml
       - packages/gpui-theme/**
       - packages/gpui/**
+      - packages/gpui-ce/**
       - tokens/**
       - fonts/**
       - icons/**
@@ -210,3 +214,51 @@ jobs:
         env:
           RUSTDOCFLAGS: -D warnings
         run: cargo doc --no-deps --locked
+
+  gpui-ce:
+    name: lumen-gpui-ce crate
+    # lumen-gpui-ce builds on gpui-ce and runs its widget tests in gpui-ce's headless test windows.
+    runs-on: macos-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: packages/gpui-ce
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the stable Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          rustup default stable
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            packages/gpui-ce/target
+          key: lumen-gpui-ce-${{ runner.os }}-${{ hashFiles('packages/gpui-ce/Cargo.lock') }}
+
+      # The AI widget state is framework-independent and shared with lumen-gpui word for word.
+      - name: Check the shared widget state matches lumen-gpui
+        working-directory: .
+        run: cmp packages/gpui/src/ai/state.rs packages/gpui-ce/src/ai/state.rs
+
+      - name: Check formatting
+        run: cargo fmt --check
+
+      - name: Lint
+        run: |
+          cargo clippy --all-targets --all-features --locked -- -D warnings
+          cargo clippy --lib --no-default-features --locked -- -D warnings
+
+      - name: Test
+        run: cargo test --all-features --locked
+
+      - name: Build the API documentation
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc --no-deps --locked --all-features

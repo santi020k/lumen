@@ -189,7 +189,7 @@ private struct WatchAppearanceView: View {
                     }
                 }
                 LumenWatchToggle("Dark appearance", isOn: $dark)
-                LumenWatchStatus("Ready to explore", systemName: "checkmark", tone: .success)
+                LumenWatchStatus("Ready to explore", icon: .check, tone: .success)
                 LumenWatchMetric("Preview", value: "42", detail: "Every screen uses this theme", tone: .brand)
                 LumenText("Your choice is saved on this watch.", variant: .caption, tone: .soft)
             }
@@ -218,7 +218,7 @@ private struct WatchSessionView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: LumenSpacing.md) {
-                LumenWatchStatus(status, systemName: complete ? "checkmark" : "timer", tone: complete ? .success : .brand)
+                LumenWatchStatus(status, icon: complete ? .check : .timer, tone: complete ? .success : .brand)
                 LumenWatchProgressRing(value: Double(minutes), maximum: Double(goal), tone: complete ? .success : .brand) {
                     LumenWatchActionButton(
                         .verbatim(complete ? "Session complete" : actionTitle),
@@ -314,7 +314,7 @@ private struct WatchComponentView: View {
             .frame(width: min(progressDimension, 144), height: min(progressDimension, 144))
         case .status?:
             LumenWatchStatus(ready ? "Phone connected" : "Phone unavailable",
-                             systemName: ready ? "checkmark" : "iphone.slash", tone: ready ? .success : .warning)
+                             icon: ready ? .check : .unplug, tone: ready ? .success : .warning)
         case .metric?:
             LumenWatchMetric("Duration", value: "\(minutes):08", detail: "Personal best", tone: .brand)
         case .row?:

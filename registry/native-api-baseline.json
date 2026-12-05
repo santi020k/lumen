@@ -192,6 +192,8 @@
         "LumenLanguageToggleOptions",
         "LumenLineChart",
         "LumenLineChartProps",
+        "LumenLink",
+        "LumenLinkProps",
         "LumenListRow",
         "LumenListRowProps",
         "LumenLollipopChart",

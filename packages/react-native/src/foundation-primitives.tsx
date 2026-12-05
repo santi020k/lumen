@@ -32,6 +32,7 @@ import {
   resolveLumenControlRadius,
   resolveLumenFieldChrome,
   resolveLumenFontFamilyStyle,
+  resolveLumenHeadingFontFamilyStyle,
   resolveLumenPressableStyle,
   resolveLumenSurfaceColor,
   resolveLumenTextColor,
@@ -70,8 +71,7 @@ export const LumenText = ({
       style={[
         { color },
         resolveLumenTextStyle(theme, variant, Platform.OS),
-        variant === 'title' &&
-          theme.appearance?.serifHeadings && { fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif' },
+        variant === 'title' && resolveLumenHeadingFontFamilyStyle(theme, Platform.OS),
         style
       ]}
     />
@@ -183,6 +183,8 @@ export const LumenButton = ({
   const colors = resolveLumenActionAppearance(theme, { ...action, pressed: press.pressed })
   const dimensions = resolveLumenButtonSize(theme, size)
   const borderWidth = resolveLumenControlBorderWidth(theme)
+  // react-native-web reads `aria-busy`, not `accessibilityState`, so a loading action reports both.
+  const busy = loading || (props['aria-busy'] ?? accessibilityState?.busy ?? false)
 
   return (
     <Pressable
@@ -193,9 +195,10 @@ export const LumenButton = ({
       accessibilityRole="button"
       accessibilityState={{
         ...accessibilityState,
-        busy: loading,
+        busy,
         disabled: isDisabled
       }}
+      aria-busy={busy || undefined}
       disabled={isDisabled}
       style={state => {
         const appearance = resolveLumenActionAppearance(theme, { ...action, pressed: state.pressed })

@@ -547,48 +547,116 @@ public extension LumenErrorState where Graphic == LumenIllustration, Actions == 
 
 public struct LumenListRow<Leading: View, Content: View, Trailing: View>: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.lumenTheme) private var theme
+    @FocusState private var focused: Bool
+    @State private var hovering = false
+    @State private var pressed = false
+    private let action: (() -> Void)?
     private let content: Content
+    private let isSelected: Bool
     private let leading: Leading
     private let trailing: Trailing
 
+    /// A row with leading identity, flexible content and trailing accessories.
+    ///
+    /// With `action`, the leading and content area becomes one button and a tap anywhere else on
+    /// the row runs the same action, while controls in `trailing` keep their own taps and
+    /// accessibility. `isSelected` draws the selected fill and adds the selected trait.
     public init(
+        isSelected: Bool = false,
+        action: (() -> Void)? = nil,
         @ViewBuilder leading: () -> Leading,
         @ViewBuilder content: () -> Content,
         @ViewBuilder trailing: () -> Trailing
     ) {
+        self.isSelected = isSelected
+        self.action = action
         self.leading = leading()
         self.content = content()
         self.trailing = trailing()
     }
 
     public var body: some View {
-        let layout = dynamicTypeSize.isAccessibilitySize
+        let stacked = dynamicTypeSize.isAccessibilitySize
+        let layout = stacked
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: LumenSpacing.md))
             : AnyLayout(HStackLayout(alignment: .center, spacing: LumenSpacing.md))
+        let interactive = action != nil && isEnabled
+        let fill = LumenRowFill.resolve(theme: theme, selected: isSelected,
+                                        highlighted: interactive && (pressed || hovering || focused))
 
-        layout {
+        let row = layout {
+            primary(layout)
+
+            trailing
+                .fixedSize(horizontal: !stacked, vertical: false)
+        }
+        .padding(.horizontal, LumenSpacing.lg)
+        .padding(.vertical, LumenSpacing.md)
+        .background {
+            RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous).fill(fill)
+        }
+        .contentShape(Rectangle())
+
+        if let action {
+            // The row stays a plain group, so modifiers applied to it reach the row button.
+            row
+                .onTapGesture { if isEnabled { action() } }
+                .opacity(isEnabled ? 1 : LumenControlMetrics.disabledOpacity)
+                .lumenHover($hovering)
+        } else {
+            row.accessibilityElement(children: .contain)
+        }
+    }
+
+    /// Leading identity and content: the row button when the row has an action, or one selected
+    /// element when only selected.
+    @ViewBuilder
+    private func primary(_ layout: AnyLayout) -> some View {
+        let area = layout {
             leading
                 .fixedSize()
 
             content
                 .frame(maxWidth: .infinity, alignment: .leading)
-
-            trailing
-                .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: false)
         }
-        .padding(.horizontal, LumenSpacing.lg)
-        .padding(.vertical, LumenSpacing.md)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .contain)
+
+        if let action {
+            Button(action: action) {
+                area.contentShape(Rectangle())
+            }
+            .buttonStyle(LumenListRowButtonStyle(pressed: $pressed))
+            .focused($focused)
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
+        } else if isSelected {
+            area
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isSelected)
+        } else {
+            area
+        }
+    }
+}
+
+/// Reports the row button's pressed state so the whole row, trailing slot included, takes the fill.
+private struct LumenListRowButtonStyle: ButtonStyle {
+    @Binding var pressed: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .lumenOnValueChange(of: configuration.isPressed) { pressed = $0 }
     }
 }
 
 public extension LumenListRow where Trailing == EmptyView {
     init(
+        isSelected: Bool = false,
+        action: (() -> Void)? = nil,
         @ViewBuilder leading: () -> Leading,
         @ViewBuilder content: () -> Content
     ) {
-        self.init(leading: leading, content: content) {
+        self.init(isSelected: isSelected, action: action, leading: leading, content: content) {
             EmptyView()
         }
     }
@@ -1131,14 +1199,20 @@ public struct LumenSectionHeader<Actions: View>: View {
             VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                 HStack(alignment: .firstTextBaseline, spacing: LumenSpacing.sm) {
                     if let leading { leading.accessibilityHidden(true) }
-                    title.text
-                        .lumenFont(size: LumenSectionHeaderMetrics.titleSize, weight: .bold, relativeTo: .title3,
-                                   tracking: LumenSectionHeaderMetrics.titleTracking)
-                        .foregroundStyle(theme.colors.ink)
+                    HStack(alignment: .firstTextBaseline, spacing: LumenSpacing.sm) {
+                        title.text
+                            .lumenFont(size: LumenSectionHeaderMetrics.titleSize, weight: .bold, relativeTo: .title3,
+                                       tracking: LumenSectionHeaderMetrics.titleTracking)
+                            .foregroundStyle(theme.colors.ink)
 
-                    if let count {
-                        LumenCountPill(text: count)
+                        if let count {
+                            LumenCountPill(text: count)
+                        }
                     }
+                    // The title and count read as one heading for the VoiceOver headings rotor; the
+                    // description and actions stay separate elements after it.
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(LumenSectionHeaderMetrics.titleTraits)
                 }
 
                 if let subtitle {
@@ -1165,6 +1239,8 @@ enum LumenSectionHeaderMetrics {
     static let titleTracking: CGFloat = -0.01
     /// `0.875rem`.
     static let descriptionSize: CGFloat = 14
+    /// The title is the section's heading, as the web header's heading element.
+    static let titleTraits: AccessibilityTraits = .isHeader
 }
 
 public extension LumenSectionHeader where Actions == EmptyView {

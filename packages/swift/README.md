@@ -433,7 +433,7 @@ namespaced Font Awesome Free brands used by web, React Native, and Compose. Use
 `LumenIcon(name: .search)`, `LumenIcon(name: .brandGithub)`, or
 `LumenIconButton(name: .settings, ...)` for cross-platform product interfaces. `LumenEmptyState`,
 `LumenBanner`, `LumenStat`, `LumenGauge`, `LumenStatusBar`, `LumenSettingsRow`, `LumenMenuItem`,
-and `LumenNavigationItem` (with `selectedIcon:`) also take `icon: LumenIconName`, and
+`LumenWatchStatus`, and `LumenNavigationItem` (with `selectedIcon:`) also take `icon: LumenIconName`, and
 `Image(lumenIcon: .house)` returns a template image for native `tabItem`, `Menu`, `Label`, and
 toolbar content. Banner and status bar tones default to the same catalog icons as Compose and React
 Native. The existing `systemName` initializers remain available for platform-specific controls
@@ -577,6 +577,19 @@ application-owned layout change. Supply localized `loadingAccessibilityValue` wh
 Use `.lumenControlDensity(.regular)` or `.lumenControlDensity(.compact)` on a view hierarchy only
 when a project intentionally needs to override the platform default.
 
+`LumenToggle` respects `.labelsHidden()` where SwiftUI exposes `labelsVisibility` (iOS 18, macOS 15,
+visionOS 2). Inside a `LumenSettingsRow` the row title is the visible label, so the switch draws only
+its track on every supported system; its own label still names it for VoiceOver. Apply
+`.labelsVisibility(.visible)` to keep that label beside the track. Pass `action:` to make a settings
+row one navigation button with a trailing catalog chevron; its control slot then shows a passive
+value, such as the current choice.
+
+`LumenListRow(isSelected:action:)` adds the brand-soft selected fill and the selected trait, and an
+`action` makes the leading and content area a button with pressed, hover and focus feedback across
+the row. A tap elsewhere on the row runs the same action, while controls in `trailing` keep their
+own taps and VoiceOver elements. `LumenSectionHeader` exposes its title and count as one heading for
+the VoiceOver headings rotor; the description and actions follow as separate elements.
+
 ```swift
 LumenSettingsRow(
     "Automatic updates",
@@ -585,6 +598,18 @@ LumenSettingsRow(
 ) {
     LumenToggle("Automatic updates", isOn: $automaticUpdates)
         .labelsHidden()
+}
+
+LumenSettingsRow("Language", icon: .languages, action: showLanguages) {
+    Text("English")
+}
+
+LumenListRow(isSelected: selection == project.id, action: { selection = project.id }) {
+    LumenIcon(name: .folder)
+} content: {
+    Text(project.name)
+} trailing: {
+    LumenIcon(name: .chevronRight, size: .sm)
 }
 
 LumenEmptyState(

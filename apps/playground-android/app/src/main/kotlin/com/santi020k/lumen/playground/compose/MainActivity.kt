@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -86,7 +87,9 @@ import com.santi020k.lumen.LumenDateField
 import com.santi020k.lumen.LumenDateRangeField
 import com.santi020k.lumen.LumenDateRangeSelection
 import com.santi020k.lumen.LumenDivider
+import com.santi020k.lumen.LumenDividerOrientation
 import com.santi020k.lumen.LumenDisclosure
+import com.santi020k.lumen.LumenDisclosureVariant
 import com.santi020k.lumen.LumenEmptyState
 import com.santi020k.lumen.LumenErrorState
 import com.santi020k.lumen.LumenErrorStateKind
@@ -501,6 +504,7 @@ private fun PlaygroundContent(
                                     LumenText("Workspace settings")
                                     LumenDivider()
                                     LumenText("Account preferences")
+                                    VerticalDividerExample()
                                 }
                             } else if (component == "Empty state") {
                                 FeedbackStatesExample(component)
@@ -1191,15 +1195,43 @@ private fun FeedbackStatesExample(visibleName: String? = null) {
     }
 }
 
+/** Inline links separated by vertical rules, which fill the row's intrinsic height. */
+@Composable
+private fun VerticalDividerExample() {
+    Row(
+        modifier = Modifier.height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        LumenText("Docs", tone = LumenTextTone.Soft)
+        LumenDivider(orientation = LumenDividerOrientation.Vertical)
+        LumenText("Support", tone = LumenTextTone.Soft)
+        LumenDivider(orientation = LumenDividerOrientation.Vertical)
+        LumenText("Privacy", tone = LumenTextTone.Soft)
+    }
+}
+
 @Composable
 private fun DisclosureExample(expanded: Boolean, onExpandedChange: (Boolean) -> Unit) {
-    LumenDisclosure(
-        title = "Implementation notes",
-        description = "Tap the header to verify native expanded state.",
-        expanded = expanded,
-        onExpandedChange = onExpandedChange
-    ) {
-        LumenText("Each adapter owns its native rendering and focus behavior.", tone = LumenTextTone.Soft)
+    var unframedExpanded by rememberSaveable { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
+        LumenDisclosure(
+            title = "Implementation notes",
+            description = "Tap the header to verify native expanded state.",
+            expanded = expanded,
+            onExpandedChange = onExpandedChange
+        ) {
+            LumenText("Each adapter owns its native rendering and focus behavior.", tone = LumenTextTone.Soft)
+        }
+        LumenDisclosure(
+            title = "Release notes",
+            description = "Unframed, for a disclosure inside a card.",
+            expanded = unframedExpanded,
+            onExpandedChange = { unframedExpanded = it },
+            variant = LumenDisclosureVariant.Unframed
+        ) {
+            LumenText("The card keeps the only frame, so nothing nests.", tone = LumenTextTone.Soft)
+        }
     }
 }
 
@@ -1624,9 +1656,13 @@ private fun DataExample(saved: Boolean, onToggleSaved: () -> Unit, visibleName: 
             }
         }
         if (visibleName == null || visibleName == "List row") Column {
+            // Tapping a row selects it, as a list beside its open detail.
+            var selectedRow by rememberSaveable { mutableStateOf("docs") }
             LumenListRow(
                 leading = { LumenIcon(LumenIconName.FileText, contentDescription = null, tint = LocalLumenTheme.current.colors.inkSoft) },
-                trailing = { LumenBadge("Live", tone = LumenBadgeTone.Success) }
+                trailing = { LumenBadge("Live", tone = LumenBadgeTone.Success) },
+                selected = selectedRow == "docs",
+                onClick = { selectedRow = "docs" }
             ) {
                 Column {
                     LumenText("Production docs", variant = LumenTextVariant.Label)
@@ -1641,7 +1677,9 @@ private fun DataExample(saved: Boolean, onToggleSaved: () -> Unit, visibleName: 
                         if (saved) "Saved" else "Draft",
                         tone = if (saved) LumenBadgeTone.Success else LumenBadgeTone.Neutral
                     )
-                }
+                },
+                selected = selectedRow == "lumen",
+                onClick = { selectedRow = "lumen" }
             ) {
                 Column {
                     LumenText("Lumen UI", variant = LumenTextVariant.Label)

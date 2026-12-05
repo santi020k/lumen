@@ -1,0 +1,39 @@
+[package]
+name = "lumen-gpui-ce"
+version = "6.0.0"
+edition = "2024"
+rust-version = "1.95"
+description = "Lumen UI for GPUI Community Edition (gpui-ce) apps: themes, Lucide icons, accessible buttons, a theme picker, and AI workbench widgets without gpui-component."
+license = "MIT"
+authors = ["Santiago Molina (https://santi020k.com)"]
+repository = "https://github.com/santi020k/lumen"
+homepage = "https://lumen.santi020k.com/docs/frameworks/gpui"
+documentation = "https://docs.rs/lumen-gpui-ce"
+readme = "README.md"
+keywords = ["gpui", "gpui-ce", "ui", "design-system", "lumen"]
+categories = ["gui"]
+include = ["src/**", "examples/**", "tests/**", "README.md", "CHANGELOG.md", "LICENSE"]
+
+[dependencies]
+gpui = { package = "gpui-ce", version = "0.3" }
+gpui_ce_elements = "0.3"
+lumen-gpui-theme = { version = "6.0", path = "../gpui-theme", features = ["icons"] }
+log = "0.4"
+
+[dev-dependencies]
+gpui = { package = "gpui-ce", version = "0.3", features = ["test-support"] }
+gpui_platform = { package = "gpui_ce_platform", version = "0.3" }
+
+[features]
+default = ["fonts"]
+# Registers Lumen's four bundled variable fonts in `init`.
+fonts = ["lumen-gpui-theme/fonts"]
+
+[lints.rust]
+missing_docs = "warn"
+unsafe_code = "forbid"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+must_use_candidate = "allow"

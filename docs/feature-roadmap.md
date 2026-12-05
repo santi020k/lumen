@@ -186,8 +186,9 @@ Renderer-independent number localization is included in the
   real events once Blitz reports mounted, pointer, and scroll events.
 - **P2: Blitz visual regression check.** Turn the Chrome and Blitz screenshot comparison of the
   gallery into a CI check with a per-component threshold.
-- **P2: More `lumen-gpui` widgets.** Port `MessageActions`, `PromptSuggestions`, and
-  `SourceCitation` from the Dioxus AI set.
+- **P2: More GPUI widgets.** Port `MessageActions`, `PromptSuggestions`, and `SourceCitation` from
+  the Dioxus AI set to both `lumen-gpui` and `lumen-gpui-ce`, keeping their shared
+  `src/ai/state.rs` identical.
 
 ### Consumer adoption tooling
 

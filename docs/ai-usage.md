@@ -659,8 +659,11 @@ light and dark modes, 100+ `gpui-component` `ThemeConfigColors` tokens + harmoni
 syntax highlighting (`preset.theme_set_json()`), pure-Rust WCAG AA/AAA custom palettes
 (`create_palette`), optional bundled variable TrueType fonts (`fonts` feature), and optional Lucide
 SVG assets (`icons` feature). For `gpui-kit` 0.12 apps, the companion `lumen-gpui` crate adds
-one-line setup, live theme switching, a theme picker, and the AI workbench widgets. Call
-`lumen_get_setup(target: "gpui")` when Lumen MCP is connected.
+one-line setup, live theme switching, a theme picker, and the AI workbench widgets. `gpui-kit`
+pins Zed's `gpui-pre`, so GPUI Community Edition (`gpui-ce` 0.3) apps use `lumen-gpui-ce` for the
+same widgets instead: add `lumen-gpui-ce = "6.0"` next to `gpui-ce`, as its
+[README](../packages/gpui-ce/README.md) shows. Call `lumen_get_setup(target: "gpui")` when Lumen
+MCP is connected.
 
 ## Component Selection
 
