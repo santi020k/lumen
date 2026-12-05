@@ -409,7 +409,10 @@ mod tests {
             resolve_table_record_slots(&[(None, true), (None, true)]),
             [None, None]
         );
-        assert!(resolve_table_record_slots(&[]).is_empty());
+        assert_eq!(
+            resolve_table_record_slots(&[]),
+            [] as [Option<TableRecordSlot>; 0]
+        );
     }
 
     #[test]

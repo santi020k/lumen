@@ -1089,7 +1089,10 @@ mod tests {
         assert_eq!(descending, [DataTableSort::descending("name")]);
 
         // The third activation restores the original order.
-        assert!(cycle_data_table_sorting(&descending, "name").is_empty());
+        assert_eq!(
+            cycle_data_table_sorting(&descending, "name"),
+            [] as [DataTableSort; 0]
+        );
         assert_eq!(
             cycle_data_table_sorting(&descending, "seats"),
             [DataTableSort::ascending("seats")]
@@ -1104,7 +1107,10 @@ mod tests {
             cycle_data_table_sorting(&both, "seats"),
             [DataTableSort::ascending("seats")]
         );
-        assert!(cycle_data_table_sorting(&both, "name").is_empty());
+        assert_eq!(
+            cycle_data_table_sorting(&both, "name"),
+            [] as [DataTableSort; 0]
+        );
     }
 
     #[test]
