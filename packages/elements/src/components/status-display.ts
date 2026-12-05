@@ -380,7 +380,3 @@ export class LumenStatElement extends LumenElement {
     if (label) this.prepend(label)
   }
 }
-
-export const defineLumenStat = (registry?: LumenCustomElementRegistry): void => {
-  defineLumenElement(lumenStatElementConfig, LumenStatElement, registry)
-}

@@ -1,7 +1,7 @@
 // The app-scale pilot in examples/ai-benchmark. Keep these numbers identical to
 // examples/ai-benchmark/results.json; that file holds the full evidence and provenance.
 
-export interface PilotArm {
+interface PilotArm {
   /** Behavior checks passed out of `aiBuildPilot.checksTotal`. */
   checksPassed: number
   /** Hand-written CSS lines. */

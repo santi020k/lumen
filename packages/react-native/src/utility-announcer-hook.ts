@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { AccessibilityInfo, Platform } from 'react-native'
 
-export type LumenAnnouncementPoliteness = 'assertive' | 'polite'
+type LumenAnnouncementPoliteness = 'assertive' | 'polite'
 
 export interface LumenAnnouncement {
   /** Increments on every announcement, so the same message can be announced again. */

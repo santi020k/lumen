@@ -17,7 +17,7 @@ export const finishes = [
 
 export const categories = ['Lighting', 'Furniture', 'Ceramics'] as const
 
-export type ProductCategory = (typeof categories)[number]
+type ProductCategory = (typeof categories)[number]
 
 export interface Product {
   /** Saved in the bag. Keep ids stable once customers have items in their bags. */

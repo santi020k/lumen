@@ -88,10 +88,14 @@ describe('theme catalog coverage', () => {
 
   it('web-only mono previews match its actual root declarations', () => {
     const stylesheet = readFileSync(new URL('../../../../packages/lumen/styles.css', import.meta.url), 'utf8')
+    const lines = stylesheet.split('\n').map(line => line.trim())
     const roles = ['canvas', 'surface', 'brand', 'accent', 'ink']
 
     for (const scheme of ['light', 'dark'] as const) {
-      const block = stylesheet.split(`:root[data-theme="santi020k-mono-${scheme}"] {`)[1]?.split('}')[0]
+      // Lumen 6 theme rules match any `[data-theme]` element, not only `:root`.
+      const start = lines.indexOf(`[data-theme="santi020k-mono-${scheme}"] {`)
+      const end = lines.indexOf('}', start)
+      const block = start === -1 || end === -1 ? undefined : lines.slice(start + 1, end).join('\n')
 
       expect(block).toBeDefined()
 

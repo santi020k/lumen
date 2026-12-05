@@ -12,8 +12,6 @@ export interface RustDesktopComparisonRow {
   tradeoffs: string
 }
 
-export const tauriGuideHref = '/docs/frameworks/tauri'
-
 export const tauriSummary =
   'Pair a compiled Rust backend with Lumen React, Web Components, or Dioxus in Tauri v2, or adopt Lumen tokens and presets in native GPUI desktop tools via the lumen-gpui-theme pilot.'
 
@@ -70,38 +68,6 @@ export const tauriDioxusSetup = `# Cargo.toml (frontend compiled to WASM inside 
 [dependencies]
 dioxus = { version = "0.7", features = ["web"] }
 lumen-dioxus = "6.0"`
-
-export const gpuiThemeUsage = `use std::rc::Rc;
-
-use gpui::App;
-use gpui_component::{Theme, ThemeSet};
-use lumen_gpui_theme::{LumenPreset, LumenScheme, gpui_component_theme_name};
-
-pub fn apply_lumen_theme(preset: LumenPreset, scheme: LumenScheme, cx: &mut App) {
-    let set: ThemeSet = serde_json::from_str(preset.theme_set_json())
-        .expect("embedded Lumen ThemeSet JSON is valid");
-    let target = gpui_component_theme_name(preset, scheme);
-
-    if let Some(config) = set.themes.into_iter().find(|theme| theme.name.as_ref() == target) {
-        Theme::update(cx, |theme| theme.apply_config(&Rc::new(config)));
-    }
-}`
-
-export const gpuiRawUsage = `use gpui::{div, prelude::*, px, rgb};
-use lumen_gpui_theme::prelude::*;
-
-fn studio_surface() -> impl IntoElement {
-    let theme = LumenPreset::Studio.dark();
-
-    div()
-        .bg(rgb(theme.palette.surface.to_u32_rgb()))
-        .text_color(rgb(theme.palette.ink.to_u32_rgb()))
-        .border_1()
-        .border_color(rgb(theme.palette.line.to_u32_rgb()))
-        .rounded(px(theme.radii.md))
-        .p(px(theme.spacing().md))
-        .child("Lumen Studio on GPUI")
-}`
 
 export const tauriStackOptions: readonly TauriStackOption[] = [
   {
