@@ -66,7 +66,7 @@ const thumbnail = createSatoriRenderer({
     renderTemplate(`
     <div style="display:flex;position:relative;flex-direction:column;width:100%;height:100%;padding:64px 88px;background:${palette.canvas};color:${palette.ink};font-family:Inter;">
       <img src="listing-artwork" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;" />
-      ${header('Lumen for Figma · v6 preview')}
+      ${header('Lumen for Figma · Lumen 6')}
       <div style="display:flex;flex-direction:column;justify-content:center;flex:1;width:1000px;padding-bottom:28px;">
         <span style="font-size:22px;letter-spacing:3px;color:${palette.brand};font-weight:600;">DESIGN TO DEVELOPMENT</span>
         <div style="display:flex;flex-direction:column;font-size:104px;line-height:1.04;letter-spacing:-5px;font-weight:700;margin-top:28px;">
@@ -128,7 +128,7 @@ const workflowRenderer = createSatoriRenderer({
     return renderTemplate(
       `
       <div style="display:flex;flex-direction:column;width:100%;height:100%;padding:64px 88px;background:${palette.canvas};color:${palette.ink};font-family:Inter;">
-        ${header('Lumen for Figma · v6 preview')}
+        ${header('Lumen for Figma · Lumen 6')}
         <div style="display:flex;flex:1;align-items:center;justify-content:space-between;gap:70px;">
           <div style="display:flex;flex-direction:column;width:680px;">
             <div style="display:flex;flex-direction:column;font-size:80px;line-height:1.06;letter-spacing:-3.6px;font-weight:700;"><span>See the match.</span><span>Keep the context.</span></div>

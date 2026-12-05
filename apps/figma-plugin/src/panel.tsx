@@ -5,6 +5,7 @@ import '@santi020k/lumen-react/styles/components/badge.css'
 import '@santi020k/lumen-react/styles/components/button.css'
 import '@santi020k/lumen-react/styles/components/card.css'
 import '@santi020k/lumen-react/styles/components/code-tabs.css'
+import '@santi020k/lumen-react/styles/components/color-picker.css'
 import '@santi020k/lumen-react/styles/components/label.css'
 import '@santi020k/lumen-react/styles/components/select.css'
 import '@santi020k/lumen-react/styles/components/stack.css'
@@ -36,8 +37,17 @@ import pluginLogo from '../../docs/public/logo.svg'
 import { DesignReview, ProjectHandoff } from './export-result.js'
 import { ExportSettings } from './export-settings.js'
 import type { PluginBridge, PluginResult } from './model.js'
+import { paletteLabel } from './palette.js'
 import { SelectionArt } from './selection-art.js'
-import { appearancesFor, defaultTarget, type ExportTarget, isBrandMode, isNativeTarget, platforms } from './targets.js'
+import {
+  appearancesFor,
+  brandFamilyLabel,
+  brandFamilyOf,
+  defaultTarget,
+  type ExportTarget,
+  isNativeTarget,
+  platforms
+} from './targets.js'
 
 const stages = ['Setup', 'Review', 'Handoff']
 
@@ -55,13 +65,16 @@ interface SelectionSummaryProps {
 }
 
 const appearanceName = (target: ExportTarget) => {
-  if (isBrandMode(target.appearance)) return `santi020k ${target.appearance === 'santi020k-dark' ? 'Dark' : 'Light'}`
+  const family = brandFamilyOf(target.appearance)
+
+  if (family) return `${brandFamilyLabel(family)} ${target.appearance.endsWith('-dark') ? 'Dark' : 'Light'}`
 
   if (isNativeTarget(target)) return 'Project appearance'
 
   const label = appearancesFor(target.version).find(option => option.value === target.appearance)?.label
+  const scheme = target.scheme ? ` · ${target.scheme === 'dark' ? 'Dark' : 'Light'}` : ''
 
-  return target.scheme ? `${label} · ${target.scheme === 'dark' ? 'Dark' : 'Light'}` : label
+  return `${label}${scheme}${target.palette ? ` · ${paletteLabel(target.palette)}` : ''}`
 }
 
 const SelectionSummary = ({ step, selection, target }: SelectionSummaryProps) => {

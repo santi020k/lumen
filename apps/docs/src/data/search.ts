@@ -355,7 +355,7 @@ const recipeItems: DocsSearchItem[] = [
       'Connect the Lumen MCP catalog to Codex, Claude, Cursor, VS Code, Devin Desktop, Zed, Gemini CLI, Cline, or Continue, locally or through the hosted endpoint.',
     href: '/docs/mcp/clients#setup-title',
     keywords: normalizeKeywords(
-      'mcp client setup configuration cursor vscode visual studio code copilot windsurf devin zed gemini cline continue hosted endpoint streamable http one click install'
+      'mcp client setup configuration cursor vscode visual studio code copilot windsurf devin zed gemini cline continue hosted endpoint streamable http one click install target scoped tools'
     ),
     title: 'Connect Lumen to your coding agent',
     type: 'Recipe'

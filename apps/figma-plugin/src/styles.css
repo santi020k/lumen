@@ -189,7 +189,7 @@ h2:focus-visible {
   line-height: 1.5;
 }
 
-.release-note {
+.palette-note {
   grid-column: 1 / -1;
   margin: 0;
   padding: var(--ui-space-sm) var(--ui-space-md);
@@ -200,13 +200,13 @@ h2:focus-visible {
   font-size: 0.73rem;
   line-height: 1.5;
 }
-.release-note .ui-note__label {
+.palette-note .ui-note__label {
   margin-bottom: 0;
   color: hsl(var(--brand));
   font-size: inherit;
   font-weight: 600;
 }
-.release-note .ui-note__content {
+.palette-note .ui-note__content {
   color: inherit;
   font-size: inherit;
   line-height: inherit;
@@ -484,7 +484,7 @@ h2:focus-visible {
   .settings-fields {
     gap: var(--ui-space-sm);
   }
-  .release-note {
+  .palette-note {
     padding-block: var(--ui-space-xs);
   }
   .starting-mode {
@@ -505,4 +505,14 @@ h2:focus-visible {
   *::after {
     scroll-behavior: auto;
   }
+}
+.brand-color-control {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-sm);
+}
+.brand-color-control output {
+  color: hsl(var(--ink-soft));
+  font-family: var(--ui-font-mono);
+  font-size: 0.78rem;
 }

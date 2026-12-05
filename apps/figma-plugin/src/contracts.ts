@@ -1,3 +1,4 @@
+import { type CatalogName, catalogFormerKeys, catalogPresentationKeys, libraryCatalog } from './library-catalog.js'
 import type { DesignNode } from './model.js'
 import { presentationName } from './presentations.js'
 
@@ -173,6 +174,58 @@ export const identifyComponent = (node: DesignNode): ComponentName | null => {
   const [content] = node.children
 
   return node.children.length === 1 && content && originalComponent(content) === presentation ? presentation : null
+}
+
+const isCatalogName = (value: string): value is CatalogName => Object.hasOwn(libraryCatalog, value)
+
+const keyIndex = (...records: readonly Readonly<Record<string, string>>[]) => {
+  const index = new Map<string, CatalogName>()
+
+  for (const record of records)
+    for (const [name, key] of Object.entries(record)) if (isCatalogName(name)) index.set(key, name)
+
+  return index
+}
+
+const catalogOwners = keyIndex(libraryCatalog, catalogFormerKeys)
+const catalogWrappers = keyIndex(catalogPresentationKeys)
+
+const catalogOwner = (node: DesignNode): CatalogName | null => {
+  if (!node.component) return null
+
+  const { key, setKey } = node.component
+
+  return catalogOwners.get(key) ?? (setKey ? catalogOwners.get(setKey) : undefined) ?? null
+}
+
+// Fallback identity for public library components that have no renderer. Like identifyComponent, it
+// matches observed keys, never layer names, and leaves the rendered presentation sets to that function.
+export const identifyCatalogComponent = (node: DesignNode): CatalogName | null => {
+  if (!node.component || presentationName(node)) return null
+
+  const wrapped = node.component.setKey ? catalogWrappers.get(node.component.setKey) : undefined
+
+  if (!wrapped) return catalogOwner(node)
+
+  const [content] = node.children
+
+  return node.children.length === 1 && content && catalogOwner(content) === wrapped ? wrapped : null
+}
+
+export const catalogMatchMessage = (name: CatalogName) =>
+  `${name} matches the canonical Lumen library. This exporter has no property mapping for it.`
+
+/**
+ * The library tracks the current release, so an older target may predate a recognized component.
+ * `omission` says what the starter did with it; both arguments come from validated constants.
+ */
+export const catalogReviewMessage = (name: CatalogName, version: string, omission: string) => {
+  const availability =
+    version === '6.0.0'
+      ? `Check that the target adapter provides ${name}, then implement it with the public ${name} contract`
+      : `The library tracks Lumen 6, and Lumen ${version} may not provide ${name}: check the installed adapter, then implement its public contract or build it from the design`
+
+  return `${omission} ${availability}, mapping its properties, content and behavior from the design context.`
 }
 
 export const withPresentationContent = (node: DesignNode): DesignNode => {

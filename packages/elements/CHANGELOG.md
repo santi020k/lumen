@@ -678,6 +678,11 @@
   `wrap`, ErrorState `kind`, Image `fit`, `radius` or `invert-on-dark`, or Resizable `data-orientation`
   after connection left the old classes in place.
 
+- Ship `AGENTS.md`, a guide of about 2,500 characters for coding agents. It covers setup,
+  registration, tag names, where each element's attributes are documented, and listing components
+  with `ls`, so an agent doesn't need to read the 100,000-character README. The README links to it
+  near the top.
+
 - Give every component root the theme font. 89 component roots, including `Stat`, `StatGroup`,
   `DataTable`, `Breadcrumb`, `Toolbar`, the charts, the AI components and the layout primitives
   `Container`, `Stack` and `Grid`, set no font, so in an app that styled no `body` they rendered in

@@ -1,3 +1,5 @@
+import { isPalette, type Palette, paletteCss, paletteName } from './palette.js'
+
 export const versions = ['6.0.0', '5.0.0', '4.4.0'] as const
 export type LumenVersion = (typeof versions)[number]
 
@@ -15,14 +17,34 @@ const appearanceOptions = {
   glass: 'Glass'
 } as const
 
-type BrandMode = 'santi020k-light' | 'santi020k-dark'
-
-export type Appearance = keyof typeof appearanceOptions | BrandMode
 export type ColorScheme = 'light' | 'dark'
 const isColorScheme = (value: unknown): value is ColorScheme => value === 'light' || value === 'dark'
 
+// The santi020k website palettes pair a light and a dark data-theme. Mono ships in Lumen 6.
+const brandFamilies = { santi020k: 'santi020k', 'santi020k-mono': 'santi020k Mono' } as const
+
+export type BrandFamily = keyof typeof brandFamilies
+type BrandMode = `${BrandFamily}-${ColorScheme}`
+
+export type Appearance = keyof typeof appearanceOptions | BrandMode
+
+export const isBrandFamily = (value: unknown): value is BrandFamily =>
+  typeof value === 'string' && Object.hasOwn(brandFamilies, value)
+
 export const isBrandMode = (value: unknown): value is BrandMode =>
-  value === 'santi020k-light' || value === 'santi020k-dark'
+  typeof value === 'string' &&
+  (value.endsWith('-light') || value.endsWith('-dark')) &&
+  isBrandFamily(value.slice(0, value.lastIndexOf('-')))
+
+export const brandMode = (family: BrandFamily, scheme: ColorScheme): BrandMode => `${family}-${scheme}`
+
+export const brandFamilyOf = (appearance: Appearance): BrandFamily | null => {
+  if (!isBrandMode(appearance)) return null
+
+  return appearance.startsWith('santi020k-mono-') ? 'santi020k-mono' : 'santi020k'
+}
+
+export const brandFamilyLabel = (family: BrandFamily) => brandFamilies[family]
 
 export type WebPlatform = 'astro' | 'react' | 'elements'
 export const isWebPlatform = (value: unknown): value is WebPlatform =>
@@ -35,6 +57,7 @@ export interface WebTarget {
   version: LumenVersion
   appearance: Appearance
   scheme?: ColorScheme
+  palette?: Palette
 }
 
 export const defaultTarget: WebTarget = { platform: 'astro', version: versions[0], appearance: 'project' }
@@ -81,9 +104,6 @@ export const defaultFor = (platform: Platform): ExportTarget => {
 // Every Lumen 6 adapter, web and native, shares the 6.0.0 release version.
 export const isV6Target = (target: ExportTarget) => target.version === '6.0.0'
 
-export const v6ReleaseNotice =
-  'Lumen 6 release candidate: this bundled contract does not establish package publication. Confirm the matching package is available or use the release workspace before installing.'
-
 export const nativeBaseline = {
   'react-native': 'iOS 15.1+ and Android API 24+',
   compose: 'Android API 23+',
@@ -101,16 +121,12 @@ const nativeSetup = {
     `Link the LumenUI Swift package product (v${version} contract, Swift tools 6.0) to the Mac app target, macOS 13+. Present LumenSelection() under the existing app theme.`
 } satisfies Record<NativePlatform, (version: string) => string>
 
-export const nativeSetupFor = (target: NativeTarget) => {
-  const setup = nativeSetup[target.platform](target.version)
-
-  return isV6Target(target) ? `${v6ReleaseNotice}\n\n${setup}` : setup
-}
+export const nativeSetupFor = (target: NativeTarget) => nativeSetup[target.platform](target.version)
 
 export const isVersion = (value: unknown): value is LumenVersion => versions.some(version => version === value)
 
 export const supportsAppearance = (version: LumenVersion, value: unknown): value is Appearance => {
-  if (isBrandMode(value)) return true
+  if (isBrandMode(value)) return version === '6.0.0' || brandFamilyOf(value) === 'santi020k'
 
   if (typeof value !== 'string' || !Object.hasOwn(appearanceOptions, value)) return false
 
@@ -124,11 +140,16 @@ export const supportsAppearance = (version: LumenVersion, value: unknown): value
   return version === '5.0.0' || (value !== 'paper' && value !== 'field')
 }
 
+/** Generated palettes need the Lumen 6 web contract and recolor named presets, not the fixed santi020k themes. */
+export const supportsPalette = (version: LumenVersion, appearance: Appearance) =>
+  version === '6.0.0' && !isBrandMode(appearance)
+
 export const readTarget = (
   platform: unknown,
   version: unknown,
   appearance: unknown,
-  scheme?: unknown
+  scheme?: unknown,
+  palette?: unknown
 ): ExportTarget | null => {
   const web = platform === undefined ? 'astro' : platform
 
@@ -137,12 +158,20 @@ export const readTarget = (
 
     if (scheme !== undefined && (version !== '6.0.0' || isBrandMode(appearance) || !isColorScheme(scheme))) return null
 
-    return { platform: web, version, appearance, ...(isColorScheme(scheme) ? { scheme } : {}) }
+    if (palette !== undefined && (!supportsPalette(version, appearance) || !isPalette(palette))) return null
+
+    return {
+      platform: web,
+      version,
+      appearance,
+      ...(isColorScheme(scheme) ? { scheme } : {}),
+      ...(isPalette(palette) ? { palette } : {})
+    }
   }
 
   if (!isPlatform(platform)) return null
 
-  if (appearance !== 'project' || scheme !== undefined) return null
+  if (appearance !== 'project' || scheme !== undefined || palette !== undefined) return null
 
   if ((platform === 'react-native' || platform === 'compose') && (version === '6.0.0' || version === '4.1.0'))
     return { platform, version, appearance }
@@ -157,7 +186,9 @@ export const appearancesFor = (version: LumenVersion) => [
   ...Object.entries(appearanceOptions)
     .filter(([value]) => supportsAppearance(version, value))
     .map(([value, label]) => ({ value, label })),
-  { value: 'santi020k', label: 'santi020k' }
+  ...Object.entries(brandFamilies)
+    .filter(([family]) => supportsAppearance(version, `${family}-light`))
+    .map(([value, label]) => ({ value, label }))
 ]
 
 export const needsGlassEffect = (target: WebTarget, used: boolean) =>
@@ -170,24 +201,25 @@ export const appearanceStylesheet = (appearance: Appearance) => {
 }
 
 export const startingModeFor = (target: WebTarget): ColorScheme | 'project' => {
-  if (isBrandMode(target.appearance)) return target.appearance === 'santi020k-dark' ? 'dark' : 'light'
+  if (isBrandMode(target.appearance)) return target.appearance.endsWith('-dark') ? 'dark' : 'light'
 
   return target.scheme ?? 'project'
 }
 
-export const rootThemeAttributes = ({ appearance, scheme }: WebTarget): [string, string][] => {
+export const rootThemeAttributes = ({ appearance, scheme, palette }: WebTarget): [string, string][] => {
   if (isBrandMode(appearance)) return [['data-theme', appearance]]
 
   const attributes: [string, string][] = []
 
   if (appearance !== 'project') attributes.push(['data-lumen-preset', appearance === 'lumen' ? 'default' : appearance])
   if (scheme) attributes.push(['data-theme', scheme])
+  if (palette) attributes.push(['data-lumen-palette', paletteName(palette)])
 
   return attributes
 }
 
 export const layoutFor = (target: WebTarget, usesGlass = false, runtime = true) => {
-  const { appearance, version } = target
+  const { appearance, version, palette } = target
   const imports = runtime ? ["import UIPrimitives from '@santi020k/lumen-astro/runtime'"] : []
   const attribute = rootThemeAttributes(target)
     .map(([name, value]) => ` ${name}="${value}"`)
@@ -203,5 +235,10 @@ export const layoutFor = (target: WebTarget, usesGlass = false, runtime = true) 
 
   if (needsGlassEffect(target, usesGlass)) imports.push("import '@santi020k/lumen-astro/styles/effects/glass.css'")
 
-  return `---\n${imports.join('\n')}\n\ninterface Props { title: string }\n---\n<html lang="en"${attribute}>\n  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>{Astro.props.title}</title></head>\n  <body><slot />${runtime ? '<UIPrimitives />' : ''}</body>\n</html>\n`
+  // Astro leaves inline style contents unparsed, so the generated palette needs no escaping.
+  const paletteBlock = palette
+    ? ['', '    <style is:inline>', paletteCss(palette), '    </style>', '  '].join('\n')
+    : ''
+
+  return `---\n${imports.join('\n')}\n\ninterface Props { title: string }\n---\n<html lang="en"${attribute}>\n  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>{Astro.props.title}</title>${paletteBlock}</head>\n  <body><slot />${runtime ? '<UIPrimitives />' : ''}</body>\n</html>\n`
 }

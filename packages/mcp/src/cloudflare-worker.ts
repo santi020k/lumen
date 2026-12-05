@@ -3,6 +3,7 @@ import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/
 import snapshot from '../data/lumen-data.json' with { type: 'json' }
 
 import { type LumenData, setLumenData } from './data.js'
+import { scopeFromSearchParams } from './scope.js'
 import { createLumenServer } from './server.js'
 
 interface RateLimitBinding {
@@ -56,12 +57,17 @@ const methodNotAllowedBody = {
   jsonrpc: '2.0'
 } as const
 
-const handleMcpRequest = async (request: Request): Promise<Response> => {
+const handleMcpRequest = async (request: Request, url: URL): Promise<Response> => {
   if (request.method !== 'POST') {
     return jsonResponse(methodNotAllowedBody, 405, { allow: 'POST' })
   }
 
-  const server = createLumenServer()
+  // `/mcp?target=react` registers only the tools a React project uses; no target keeps every tool.
+  const requested = scopeFromSearchParams(url.searchParams)
+
+  if ('error' in requested) return jsonResponse(requested, 400)
+
+  const server = createLumenServer({ scope: requested.scope })
   const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true })
 
   try {
@@ -133,6 +139,6 @@ export default {
 
     if (rateLimitResponse) return rateLimitResponse
 
-    return handleMcpRequest(request)
+    return handleMcpRequest(request, url)
   }
 }

@@ -6,7 +6,7 @@ import test from 'node:test'
 import { webConsumerAdapters } from './verify-web-consumers.mjs'
 
 for (const platform of ['react', 'elements']) {
-  test(`${platform} verifies the v6 candidate against its exact workspace adapter`, async () => {
+  test(`${platform} verifies the v6 contract against its exact workspace adapter`, async () => {
     const adapters = await webConsumerAdapters(platform, '6.0.0')
 
     assert.deepEqual(
@@ -21,7 +21,7 @@ for (const platform of ['react', 'elements']) {
     assert.equal(installed.version, '6.0.0')
   })
 
-  test(`${platform} verifies the advertised v5 baseline separately from the workspace candidate`, async () => {
+  test(`${platform} verifies the advertised v5 baseline separately from the workspace adapter`, async () => {
     const adapters = await webConsumerAdapters(platform, '5.0.0')
     const workspace = JSON.parse(
       await readFile(new URL(`../../../packages/${platform}/package.json`, import.meta.url), 'utf8')

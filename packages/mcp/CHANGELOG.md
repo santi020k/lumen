@@ -19,15 +19,42 @@
   descriptions. Clients that read the flat `components` array should iterate
   `categories[].components` and pass `detail: "descriptions"` when they need descriptions.
 
+- `lumen_list_native_components` also lists names only by default, grouped by category in
+  `categories[].names`: about 2.5 KB for SwiftUI, where every entry with its availability was
+  53,395 characters and went past Claude Code's 50,000-character tool-result limit. A query or
+  `detail: "descriptions"` returns the full entries.
+
 ### Minor Changes
 
 - The stdio server registers only the tools the project in its working directory uses, detected
   from `package.json`, `Cargo.toml`, `Package.swift` or an Xcode project, Compose Gradle files, and
   `oh-package.json5`, and defaults `framework` or `platform` to that project. A React project gets
-  11 of the 18 tools, which keeps about 3,000 characters of tool definitions out of every model
-  request. `--target <list>` or `LUMEN_MCP_TARGET` chooses the targets, and `--target all`, or a
+  11 of the 19 tools, which keeps about 3,000 characters of tool definitions out of every model
+  request. Scoped servers also narrow each `framework` or `platform` enum and description to their
+  targets and list only the components and recipes their targets use as resources: 294 entries for
+  React instead of 475. `--target <list>` or `LUMEN_MCP_TARGET` chooses the targets, and `--target all`, or a
   directory with no recognized manifest, keeps every tool. `createLumenServer({ scope })`,
   `parseScopeTargets`, `detectLumenScope` and `resolveLumenScope` expose the same choice.
+
+- The hosted server and the Streamable HTTP transport read targets from the URL: `/mcp?target=react`,
+  or a list such as `?target=react,swiftui`, registers only those targets' tools (12 for React, which
+  keeps `lumen_get_migration` because a URL can't show the installed version). No target, an empty
+  one, or `all` keeps every tool, and an unknown target returns `400` with `validTargets`.
+  `LumenServerScope.source` adds `'url'`.
+
+- Add `lumen_get_native_components`, which reads up to 30 native contracts for one platform in one
+  call. Each package's install and setup, the imports, and API rows several components share are
+  listed once, unknown names are in `missing`, and names past about 40,000 characters are in
+  `deferred`. Eight SwiftUI contracts at `usage` detail take 17,913 characters, where eight
+  `lumen_get_native_component` calls returned 24,918. The native build and review prompts use it.
+
+- `lumen_get_component` and `lumen_get_components` accept names from other libraries. An
+  unambiguous one, such as `Modal`, `Snackbar`, `SegmentedControl` or `EmptyState`, resolves to the
+  Lumen component and is reported in `requested` (one component) or `resolved` (a batch), and
+  another spelling such as `TextArea` or `list_box` finds `Textarea` or `ListBox`. A name that could
+  mean several components, such as `Navbar` or `Chip`, or a name Lumen doesn't have, returns up to
+  three close Lumen names in `suggestions`, so an agent can ask for what it needs without listing
+  the catalog first.
 
 - Add `lumen_get_components`, which reads up to 30 component contracts in one call. It returns each
   contract at `summary` or `usage` detail, one merged import block limited to the requested

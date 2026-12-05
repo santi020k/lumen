@@ -93,7 +93,7 @@ describe('Lumen workflow prompts', () => {
   it('routes native targets to native contracts and off the web validator', () => {
     const text = buildPromptText({ request: 'A settings list', target: 'swiftui' })
 
-    expect(text).toContain('lumen_get_native_component')
+    expect(text).toContain('one lumen_get_native_components call')
     expect(text).not.toContain('lumen_get_component at detail')
     expect(text).toContain('lumen_validate checks Astro, React, and Elements only')
     expect(reviewPromptText({ scope: 'Settings.swift', target: 'compose' })).toContain(

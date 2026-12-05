@@ -206,6 +206,12 @@ export const lumenComponentFrameworks = [
   'dioxus'
 ] as const satisfies readonly LumenComponentFramework[]
 
+/** Whether a component ships for a web framework or, for `dioxus`, in the lumen-dioxus crate. */
+export const hasComponentFramework = (
+  component: LumenComponentSnapshot,
+  framework: LumenComponentFramework
+): boolean => (framework === 'dioxus' ? component.dioxus?.available === true : component.frameworks[framework])
+
 /** One row of a component's props table in packages/dioxus/docs/components. */
 export interface LumenDioxusProp {
   default: string

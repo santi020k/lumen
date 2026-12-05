@@ -1,6 +1,6 @@
 # Figma listing artwork sources
 
-These are source assets for the prepared v6 preview listing. They do not establish publication.
+These are source assets for the prepared Lumen for Figma 1.2.0 (Lumen 6) listing. They do not establish publication.
 
 ## Shared foundations
 
@@ -25,15 +25,15 @@ Generation prompt:
 
 ## Plugin captures
 
-`plugin-inspector-light.png` and `plugin-inspector-dark.png` were captured on December 2, 2026
-from the plugin's local Vite preview at `http://127.0.0.1:4349/`, using Chrome computer use.
-The viewport and screenshot output were 480 × 800 pixels. The captured JPEGs were converted
-to PNG without resizing. Reduced motion was enabled. The preview used the current release
-workspace, with 6/10/12px foundation radii and the rounded 6px Badge; both states were checked
-for horizontal overflow.
+`plugin-inspector-light.png` and `plugin-inspector-dark.png` were captured on December 5, 2026
+from the plugin's local Vite preview at `http://127.0.0.1:4349/` with Playwright and Chrome.
+The viewport and PNG output were 480 × 800 pixels at a device scale factor of 1. Reduced motion
+was enabled and the light or dark color scheme was emulated. The preview used the Lumen 6 release
+workspace; both states were checked for horizontal overflow.
 
-The light capture shows Setup with the v6 Project/Light/Dark starting-mode selector.
-The dark capture shows Design review after **Inspect selection**.
+The light capture shows Setup with the v6 Project/Light/Dark starting-mode selector and
+**Brand palette → Custom color** set to `#0f766e`, with no field focused.
+The dark capture shows Design review after **Inspect selection** with the default settings.
 Both use the unmodified `settingsFixture` in `apps/figma-plugin/src/fixtures.ts`, named
 “Workspace settings” by the preview. The visible preview footer identifies this illustrative data.
 No Figma file is connected, no private design data is shown, and these captures do not establish

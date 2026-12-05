@@ -179,6 +179,22 @@ describe('Figma host lifecycle', () => {
     expect(message.result.handoff).toContain('"scheme": "dark"')
   })
 
+  it('validates the v6 brand palette before inspecting and exports its CSS', async () => {
+    const app = host([node()])
+    for (const palette of ['studio', '#FFFFFF', 'url(evil)', null]) {
+      await app.send({ type: 'analyze', platform: 'react', version: '6.0.0', appearance: 'aura', palette })
+      expect(app.messages.at(-1)?.type).toBe('error')
+    }
+    await app.send({ type: 'analyze', platform: 'react', version: '5.0.0', appearance: 'paper', palette: 'field' })
+    expect(app.messages.at(-1)?.type).toBe('error')
+    await app.send({ type: 'analyze', platform: 'react', version: '6.0.0', appearance: 'aura', palette: '#be185d' })
+    const message = app.messages.at(-1)
+    if (message?.type !== 'result') throw new Error('Expected a v6 Aura export with a brand palette.')
+    expect(message.result.layout).toContain("setAttribute('data-lumen-palette', 'brand-be185d')")
+    expect(message.result.layout).toContain('[data-lumen-palette=\\"brand\\"]')
+    expect(message.result.handoff).toContain('"brand": "#be185d"')
+  })
+
   it('normalizes property suffixes and recognizes canonical instances', async () => {
     const key = componentKeys.Button[0]
     if (!key) throw new Error('Missing Button key.')

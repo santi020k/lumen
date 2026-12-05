@@ -9,10 +9,11 @@ Review the requested surface and return actionable findings with file locations,
 consequences, and suggested fixes. Preserve the user's explicit review scope. A review request
 does not authorize edits or dependency upgrades.
 
-Identify the framework and resolved installed Lumen versions. Compare them with `lumen_get_meta`
-and `lumen_check_compatibility` when MCP is connected. Read installed public types and documentation
+Identify the framework and resolved installed Lumen versions. Compare them with
+`lumen_check_compatibility` when MCP is connected. Read installed public types and documentation
 when versions differ; a healthy server is not proof that its catalog matches the application.
-Without MCP, use installed types and package READMEs; `lumen show <component>` covers the web catalog.
+Without MCP, use installed types: the Astro, React, Elements, and React Native packages ship an
+`AGENTS.md` that says where each component's API lives. `lumen show <component>` covers the web catalog.
 
 Inspect public component imports and props, theme/style ownership, and the framework's setup:
 Astro runtime once, React hooks/controllers, Elements registration, Dioxus `LumenStyles` and

@@ -489,6 +489,10 @@
 
 ### Patch Changes
 
+- Ship `AGENTS.md`, a guide of about 2,100 characters for coding agents. It covers setup, the
+  provider and fonts, and finding one component's props type in `dist/*.d.ts`, so an agent doesn't
+  need to read the 95,000-character README. The README links to it near the top.
+
 - Tune the default Lumen status and chart colors to the brand palette. Danger, success, and warning
   now meet 4.5:1 as text on light surfaces, destructive buttons use white text on a deeper red, and
   chart series 3–8 are less saturated while keeping 3:1 against surfaces.

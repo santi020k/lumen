@@ -95,6 +95,7 @@
   "files": [
     "dist",
     "fonts",
+    "AGENTS.md",
     "README.md",
     "LICENSE",
     "PHONE_FLAG_LICENSE.txt",

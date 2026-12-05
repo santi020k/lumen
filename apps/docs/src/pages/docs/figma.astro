@@ -87,8 +87,8 @@ const workflow = [
       description="Design and implementation share one semantic language. Explore variables, component variants, and handoff patterns that map directly to Lumen code."
       eyebrow="Design handoff"
       stats={[
-        { label: 'Plugin version', value: '1.1.0' },
-        { label: 'Web / native components', value: '21 / 12' },
+        { label: 'Plugin version', value: '1.2.0' },
+        { label: 'Recognized components', value: 239 },
         { label: 'Export targets', value: 7 }
       ]}
       title="One system from canvas to code."
@@ -135,10 +135,10 @@ const workflow = [
           <strong>Local v6 handoff and Community files have separate versions.</strong>
           <p>
             The Community library linked below is the recorded v5 edition, whose look is available as{' '}
-            <Link href="/docs/classic">Lumen Classic</Link>. The local plugin now defaults to v6 preview
+            <Link href="/docs/classic">Lumen Classic</Link>. The local plugin now defaults to v6
             exports, and the editable library and companion sources have v6 updates. See the{' '}
             <Link href="https://github.com/santi020k/lumen/blob/main/docs/figma-ai-working-guide.md#v6-working-source-update" newTab>working-source record</Link>{' '}
-            for their separate publication and synchronization status. Source updates and preview contracts
+            for their separate publication and synchronization status. Source updates and plugin exports
             do not establish a refreshed public Community release.
           </p>
         </div>
@@ -176,13 +176,16 @@ const workflow = [
         properties, semantic color references, and items that need review.
       </p>
       <p>
-        Web export recognizes 21 components by their canonical library keys, including form controls,
-        CodeTabs, Prose, Timeline and RevealGroup. Detached components and custom layers appear in the review findings.
+        Every public component in the canonical library is recognized by its library key. Form controls, CodeTabs,
+        Prose, Timeline and RevealGroup export with their properties; other components become named placeholders for
+        the agent to implement. Detached components and custom layers appear in the review findings.
       </p>
       <p>
-        Choose your framework and Lumen release. The local build defaults to the Lumen 6.0.0 preview
+        Choose your framework and Lumen release. The local build defaults to Lumen 6.0.0
         for Astro, React and Web Components, with selective styles and named appearances including
-        Classic, Paper, Luminous, Voltage, Signal, Studio, Aura and Glass. Starting mode selects Project, Light or Dark.
+        Classic, Paper, Luminous, Voltage, Signal, Studio, Aura, Glass and santi020k Mono. Starting mode selects Project, Light or Dark.
+        Brand palette recolors the chosen appearance with a <Link href="/docs/palettes">generated palette</Link>:
+        start from Field, Clay or KinJar, or pick a brand color, and the export includes the contrast-checked CSS.
         Figma variables can't hold a gradient, so Aura's brand stays its solid color inside Figma; the
         exported code draws the gradient from the Aura stylesheet.
         Lumen 5.0.0 remains available with its existing appearances; Lumen 4.4.0 uses the full stylesheet
@@ -190,13 +193,13 @@ const workflow = [
         review the <Link href="/docs/migrations/v5-to-v6">v6 migration guide</Link> for existing applications.
       </p>
       <p>
-        Native previews target React Native 6.0.0, Android Compose 6.0.0 and SwiftUI v6.0.0 for
+        Native exports target React Native 6.0.0, Android Compose 6.0.0 and SwiftUI v6.0.0 for
         iPhone or Mac. Earlier React Native/Compose 4.1.0 and SwiftUI v5.0.0 targets remain available.
         All four targets support twelve components, including labeled inputs, checkboxes, progress
         and nested layouts. They use the app’s theme and list unsupported layers in the handoff.
-        V6 preview contracts preserve independent Button danger/success tone alongside prominence.
-        Bundled contracts do not establish publication: check npm, Maven or Swift tag availability
-        before installing a target version.
+        The v6 contracts preserve independent Button danger/success tone alongside prominence.
+        The handoff asks your agent to check the installed npm, Maven or Swift version against the
+        bundled contract.
       </p>
       <CodeTabs
         ariaLabel="Build the Figma plugin"

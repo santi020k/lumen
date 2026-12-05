@@ -127,7 +127,32 @@ The final source inventory confirms 303 top-level assets, including 61 private d
 893 variables. Its 816 component nodes include variants within 142 component sets; do not count
 those variants as additional public assets. The earlier property audit covered 294 assets without
 unused properties or missing descriptions; it remains historical evidence. Rerun that audit before
-recording a new property count. Catalog coverage does not establish complete runtime behavior parity.
+recording a new property count.
+
+The December 5 working-source inventory has 247 public assets: all 239 registry families, the seven
+presentation sets and Legacy/Sonner. It also has 63 private dependencies (310 top-level assets),
+967 component nodes in 151 component sets, 1,123 variables and 12 effect styles. The property audit
+found no unused properties and no missing public descriptions. Eight public assets have no component
+properties by design: `ColorPicker`, `Slider`, `GradientDivider`, and the `CardFooter`, `DialogBody`,
+`DialogFooter`, `DescriptionDetail` and `StatIcon` slot parts. Sheet (`Side=End|Start`) and
+SectionHeader (`Size=Md|Sm`) became component sets. Their original components are the first
+variants and keep their keys, which the plugin's `catalogFormerKeys` still resolves. The Card and
+Dialog presentation sets now expose `Glass=False|True|Subtle|Strong`, and the plugin reads both that
+axis and the older shapes.
+
+A follow-up pass added the remaining v6 variant axes without removing variants or changing keys:
+Graphic `Tone` and `Size`, Illustration and Backdrop `Tone`, LineChart `Dash`, and DeviceFrame
+`Laptop`, `Android`, `Desktop` and `Tablet` devices with `Orientation` and `Tone`. DeviceFrame now
+defaults to Laptop, Landscape and Dark, matching the code. Graphic and Backdrop gradients bind to the
+brand or accent role, line chart areas fade from 20% of the series color, and the Backdrop sample
+cards lost a raw teal overlay. Select, Combobox, Cascader, TreeSelect, DatePicker and
+DateRangePicker triggers use the `color/line` border and `radius/sm`, and the open Select, Combobox,
+Cascader and TreeSelect states add the brand focus ring. NativeSelect's default size is 40px, like
+Input. Remaining Inter labels bind `font/body`; code, terminal and secret values keep the fixed mono
+face. Figma's plugin API cannot reorder variant values or set OpenType features. Set DataTable
+tabular figures, and the option order of Stack Gap, Card Variant, ButtonLink Variant and DeviceFrame
+Device and Tone, by hand in the Figma UI. Catalog coverage does not establish complete runtime
+behavior parity.
 
 The December 2 v6 team library was published, including chart palettes and axis gutters, surface-line and
 Alert/Toast roles, and the latest radius, Badge and native-control alignment. Templates and
@@ -137,12 +162,21 @@ performed for this update. Keep the published v5 Community evidence above separa
 team-library and working-file state.
 
 The December 3 working update retains the Themes specimen frame (`600:3`) on page `600:2` with
-ten paired Light/Dark rows and 40 linked Button/Card instances. Studio follows the current product
+ten paired Light/Dark rows and 40 linked Button/Card instances (eleven rows and 44 instances after
+the December 5 Aura row). Studio follows the current product
 theme and Santi020k Mono has a new extension mode. Field, Clay and KinJar retain their identities
 under Legacy modes and the separate migration reference (`811:604`). This working update is not
 yet published or accepted by companion files. Use the collection selectors described below. Main-theme
 variable IDs and the pinned santi020k Color modes remain intact. Update existing variables in place
 and keep linked instances and theme font bindings; do not recreate the library to refresh its look.
+
+The December 5 working update re-resolved every Theme and Theme extension value from the release
+CSS and corrected the drifted ones, including the Glass font (Inter). Two deviations are deliberate:
+Lumen dark `on-danger` keeps the token-document value because the CSS override is a library bug, and
+Paper's reading-heading weight keeps its declared 500 because of a `paper.css` specificity bug. The
+update adds the Aura extension mode, the multi-layer elevation and brand-fill variables described
+below, an Aura row and an Aura brand-fill/Shadow row in the Themes frame, and the component changes
+from the v6 catalog audit. It is not yet published or accepted by companion files.
 
 The Library, Templates and Playgrounds covers use the canonical Open light vector logo, Inter
 typography and the shared decorative artwork. Their navigation remains editable. Both companion
@@ -151,17 +185,20 @@ historical staging and does not need removal. Templates and Playgrounds retain t
 component references. All six template families have refreshed editable desktop and mobile
 compositions. Both companions have accepted the current published library update.
 
-The working library exposes ten appearances, including the optional Glass effect. The December 3
-native Playgrounds working-file update aligns menus with Lumen, Classic, Glass, Paper, Luminous,
-Voltage, Signal, Studio and santi020k. The legacy Field mode remains a migration reference. This
-menu reconciliation is complete in the working file and is not published. All published adapters
-share major 6; preview labels must still match their actual source revision.
+The working library exposes eleven appearances, including Aura and the optional Glass effect. The
+native Playgrounds working file aligns menus with Lumen, Classic, Glass, Paper, Luminous, Voltage,
+Signal, Studio, Aura and santi020k. On December 5 the native Theme mode `55:7` (formerly Legacy /
+Field) was renamed Aura and re-pointed to new `Aura/*` palette variables; the unused `Legacy / Field/*`
+palette variables remain. `native/color/actionFillStart|End` and `progressFillStart|End` drive a
+135° gradient layer on primary actions and progress bars, equal to the solid fill outside Aura;
+disabled actions stay solid. This is complete in the working file and is not published. All
+published adapters share major 6; preview labels must still match their actual source revision.
 
 Native Home and Settings, plus all six Examples and Components (Catalog) screens across React
 Native, SwiftUI and Compose, are rebuilt editable source previews, not runtime captures. Catalog
 previews include discovery controls and initial source sections; remaining component demonstrations
 stay in the apps. Preview modes do not execute system appearance, platform actions, screen-reader
-behavior or Dynamic Type. Theme typography follows the declared Inter, Montserrat, Manrope and
+behavior or Dynamic Type. Theme typography follows the declared Inter, Geist, Montserrat, Manrope and
 Bricolage Grotesque assignments, with Paper's Tinos heading substitute preserved. No Apple font spans remain: unused SF Symbols text placeholders
 were removed while their visible editable Lumen vector substitutes stayed intact. Android keeps its
 source font roles, and Compose uses documented Lumen icon substitutes. These design-preview choices
@@ -207,7 +244,8 @@ Use:
 - `Cover` for release identity and high-level status.
 - `Getting Started` for consumption instructions and theme guidance.
 - `Foundations` for color, radius, effect and typography references.
-- `Themes` for the ten supported paired appearance specimens using linked Button and Card instances.
+- `Themes` for the eleven supported paired appearance specimens using linked Button and Card
+  instances, plus the Aura brand-fill and Shadow specimen row.
 - `Icons` for the public icon specimen and icon guidance.
 - Category pages for canonical component assets and their nearby specimens.
 - `Utilities` for cross-cutting and helper primitives.
@@ -220,8 +258,8 @@ Use:
   **Theme extension**. The two original santi020k modes retain their stored values for older designs.
 - **Theme** retains ten identities: Lumen, Studio, Paper, Legacy / Field, santi020k, Glass, Classic,
   Legacy / Clay, Luminous and Voltage. Studio now matches the v6 product theme.
-- **Theme extension** contains Inherit, Signal, Legacy / KinJar and santi020k Mono. Inherit remains
-  the default alias to **Theme**. Public Light/Dark colors and shared font/radius roles use it.
+- **Theme extension** contains Inherit, Signal, Legacy / KinJar, santi020k Mono and Aura. Inherit
+  remains the default alias to **Theme**. Public Light/Dark colors and shared font/radius roles use it.
 - **Button tone** contains Default, Danger and Success. Its public paint roles forward through the
   selected appearance and color scheme. `Button / Tone` exposes a canonical nested Button; keep its
   prominence, size and content controls independent from the tone.
@@ -230,23 +268,35 @@ Use:
   the matching web code syntax on every variable.
 
 The current workspace enforces ten modes per collection. Preserve the ten existing **Theme** modes
-and use **Theme extension** for Signal and santi020k Mono; do not delete or repurpose a main mode to make
-space. Keep Inherit as the extension's default and preserve its aliases to the main collection.
-This is the observed limit for this workspace, not a claim about every Figma plan.
+and use **Theme extension** for Signal, santi020k Mono and Aura; do not delete or repurpose a main mode
+to make space. Keep Inherit as the extension's default and preserve its aliases to the main
+collection. This is the observed limit for this workspace, not a claim about every Figma plan.
 
-The Aura product theme has no mode yet. Because **Theme** is full, add Aura as a **Theme extension**
-mode, like Signal and santi020k Mono, when the library is next refreshed. Bind its filled brand
-surfaces to `brand-solid`: COLOR variables can't hold Aura's violet-to-blue gradient, and the plugin
-writes no paint styles. Take its values from the `aura` reading theme in
-[`tokens/lumen.tokens.json`](../tokens/lumen.tokens.json) and approximate its `glow` elevation with
-brand-tinted effect values.
+Aura is a **Theme extension** mode whose values were resolved from the release CSS
+(`styles/themes/aura.css`). Its brand gradient can't live in a COLOR variable, so filled brand
+surfaces use two fills: the solid bound fill, then a `GRADIENT_LINEAR` paint at 135° whose three
+stops bind `color/brand-fill/start|mid|end` (Button variants bind `button/default/fill-*`, which is
+transparent in the Danger and Success tones). The stops are transparent outside Aura. Apply the same
+pair to any new brand-filled surface, compute the transform for the node's size, and keep the solid
+fill first. Disabled specimens keep the gradient; the CSS turns it off only for high contrast and
+forced colors.
+
+Elevation variables mirror each CSS shadow layer. Slot `1` reuses the original `sm`, `md`, `lg`,
+`card` and `primary` variables (with shared `offsetX` and themeable `spread` added); further outer
+layers are `sm-2`, `md-2`, `md-3`, `lg-2`, `lg-3`, `lg-4`, `card-secondary` and `primary-2`, and the
+inset highlights are `sm-inset`, `md-inset`, `lg-inset`, `card-inset` and `primary-inset-1|2|3`
+(color only; geometry is fixed in the style). Each slot has Theme and Theme extension Light/Dark
+values, public `color/shadow/<slot>` and hidden `scheme/effect/shadow/<slot>/*` Color variables, and
+`effect/shadow/<slot>/*` Foundations aliases. Unused layers are transparent with zero geometry. Bind
+new effects to these layers or apply the `Shadow/*` styles; `Shadow/overlay` stacks sm and lg for
+floating surfaces.
 
 For a supported main appearance, set **Theme** to that appearance, **Theme extension** to
-Inherit, and **Color** to Light or Dark. For Signal or santi020k Mono, select that extension mode and use
-**Color** for its scheme. Children inherit these choices. A nested main appearance must explicitly
-select Inherit to stop an inherited Signal or santi020k Mono extension masking its **Theme** choice.
+Inherit, and **Color** to Light or Dark. For Signal, santi020k Mono or Aura, select that extension
+mode and use **Color** for its scheme. Children inherit these choices. A nested main appearance must
+explicitly select Inherit to stop an inherited extension mode masking its **Theme** choice.
 
-Test both schemes for all ten supported appearances on real instances, including nested overrides and
+Test both schemes for all eleven supported appearances on real instances, including nested overrides and
 editable component properties. Check the two pinned website colors separately. For new branded
 frames use Theme=santi020k, Theme extension=Inherit, and Color=Light/Dark. See
 [the file guide](figma.md#design-files) for designer instructions.
@@ -365,8 +415,8 @@ For any theme or shared component change:
 
 1. Create a temporary QA page or frame.
 2. Place actual component instances, not reconstructed lookalikes.
-3. Render the same grid in both schemes across all ten supported appearances: eight main Theme modes with
-   Theme extension=Inherit, then Signal and santi020k Mono extension modes. Check nested mode resets and
+3. Render the same grid in both schemes across all eleven supported appearances: eight main Theme modes
+   with Theme extension=Inherit, then the Signal, santi020k Mono and Aura extension modes. Check nested mode resets and
    historical pinned colors separately.
 4. Compare backgrounds, borders, primary text, muted text, brand actions, status colors, and danger
    surfaces.

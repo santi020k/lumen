@@ -1,9 +1,13 @@
 import { describe, expect, test as it } from 'vitest'
 
+import { lumenSetupTargets } from '../../../../packages/mcp/src/data'
+
 import {
   createCursorInstallLink,
   cursorInstallLinks,
   hostedEndpoint,
+  hostedScopedEndpoint,
+  hostedTargets,
   mcpClients,
   packageName,
   serverName
@@ -49,18 +53,23 @@ describe('MCP client configurations', () => {
   )
 
   const hostedExpectations: Record<string, Record<string, unknown>> = {
-    cline: { type: 'streamableHttp', url: hostedEndpoint },
-    cursor: { url: hostedEndpoint },
-    devin: { url: hostedEndpoint, transport: 'http' },
-    gemini: { httpUrl: hostedEndpoint },
-    vscode: { type: 'http', url: hostedEndpoint },
-    zed: { url: hostedEndpoint }
+    cline: { type: 'streamableHttp', url: hostedScopedEndpoint },
+    cursor: { url: hostedScopedEndpoint },
+    devin: { url: hostedScopedEndpoint, transport: 'http' },
+    gemini: { httpUrl: hostedScopedEndpoint },
+    vscode: { type: 'http', url: hostedScopedEndpoint },
+    zed: { url: hostedScopedEndpoint }
   }
 
   const hostedJsonClients = jsonClients.flatMap(({ id, hosted }) => (hosted === null ? [] : [[id, hosted] as const]))
 
   it('covers every hosted JSON configuration with an expectation', () => {
     expect(hostedJsonClients.map(([id]) => id).sort()).toEqual(Object.keys(hostedExpectations).sort())
+  })
+
+  it('scopes the hosted examples with a target the server accepts', () => {
+    expect(hostedScopedEndpoint).toBe(`${hostedEndpoint}?target=react`)
+    expect(hostedTargets).toEqual(lumenSetupTargets)
   })
 
   it.each(hostedJsonClients)('points the %s hosted configuration at the public endpoint', (id, hosted) => {
@@ -77,9 +86,9 @@ describe('MCP client configurations', () => {
 
     expect(codex?.local).toContain(`[mcp_servers.${serverName}]`)
     expect(codex?.local).toContain(`args = ["-y", "${packageName}"]`)
-    expect(codex?.hosted).toContain(`url = "${hostedEndpoint}"`)
+    expect(codex?.hosted).toContain(`url = "${hostedScopedEndpoint}"`)
     expect(continueClient?.local).toContain(`  - name: ${serverName}\n    type: stdio`)
-    expect(continueClient?.hosted).toContain(`type: streamable-http\n    url: ${hostedEndpoint}`)
+    expect(continueClient?.hosted).toContain(`type: streamable-http\n    url: ${hostedScopedEndpoint}`)
   })
 })
 

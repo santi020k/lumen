@@ -26,6 +26,11 @@
   <a href="https://github.com/santi020k/lumen/issues">Issues</a>
 </p>
 
+> **For AI agents:** don't read this whole README. Read the short [AGENTS.md](AGENTS.md) for setup,
+> then each component's API in `dist/types/<kebab-name>.d.ts`, about 1 KB each (`ls dist/types` lists
+> them). The Lumen MCP server (`npx -y @santi020k/lumen-mcp`) and the `lumen-ui` skill give usage
+> contracts.
+
 **Package:** `@santi020k/lumen-react`
 
 **On this page:** [Install](#install) · [Usage](#usage) · [Appearance presets](#appearance-presets) · [Resources](#resources)
@@ -172,15 +177,8 @@ These entries use the same implementation and types as root imports. Interactive
 smaller final bundle: a bundler can already remove unused root exports. Run the repository's
 `pnpm run measure:selective-imports` benchmark for the measured comparison.
 
-Each public component also ships a small declaration file at
-`node_modules/@santi020k/lumen-react/dist/types/<component>.d.ts`, such as `dist/types/dialog.d.ts`.
-It holds the component, its parts and their props with JSDoc, and starts with the import line and
-stylesheets to load. It also includes the `@santi020k/lumen-core` types it uses, so it reads on its
-own when pnpm doesn't place lumen-core in the app's `node_modules`; a lumen-core type that needs
-another package's types stays an import. `dist/types/index.json` lists every component's file,
-exports, entry and CSS.
-AI coding agents should read these files to check props instead of searching the bundles or
-`dist/components.d.ts`.
+Each public component also ships a small declaration file at `dist/types/<kebab-name>.d.ts` with its
+props, import line and stylesheets; [AGENTS.md](AGENTS.md) describes them.
 
 ## Public styling parts
 

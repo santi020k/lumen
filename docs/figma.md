@@ -12,9 +12,9 @@ AI agents maintaining the library itself should follow the reusable
 
 ## Figma plugin
 
-Lumen for Figma 1.1.0 exports an Astro component, React TSX component or Web Components HTML fragment with its app setup and structured handoff. The default **6.0.0 preview** adds the current named appearances and independent Button tones. Select retained **5.0.0** for its selective styles and appearances or **4.4.0** for full adapter CSS. The 4.4.0 release uses Astro 4.4.0 and the published React and Elements 4.3.0 adapters. The plugin matches 21 components by library key, including controls, editorial content, timelines and reveal groups. Review detached instances, custom layers, responsive behavior and application actions before integration.
+Lumen for Figma 1.2.0 exports an Astro component, React TSX component or Web Components HTML fragment with its app setup and structured handoff. The default **6.0.0** target adds the current named appearances, santi020k Mono, generated brand palettes and independent Button tones. Select retained **5.0.0** for its selective styles and appearances or **4.4.0** for full adapter CSS. The 4.4.0 release uses Astro 4.4.0 and the published React and Elements 4.3.0 adapters. The plugin recognizes all 239 public component families of the canonical library by key and maps the properties of its supported controls, editorial content, timelines and reveal groups. Other recognized components become named placeholders in the starter. Review detached instances, custom layers, responsive behavior and application actions before integration.
 
-Native previews use React Native **6.0.0**, Android Compose **6.0.0** and Swift **v6.0.0** for iPhone or Mac. The selector also retains React Native and Compose 4.1.0 and Swift v5.0.0. Candidate labels describe bundled APIs, not public artifact availability.
+Native targets use React Native **6.0.0**, Android Compose **6.0.0** and Swift **v6.0.0** for iPhone or Mac. The selector also retains React Native and Compose 4.1.0 and Swift v5.0.0. Each handoff asks the agent to check the installed version against the bundled contract.
 Native packages share the Lumen major with the web packages, so the Lumen 6 targets are all 6.0.0; see [shared major versions](../CONTRIBUTING.md#shared-major-versions).
 Native exports support linked components including labels and checkboxes, text and nested layouts. Unmapped components and
 custom layers stay in the handoff with review findings.
@@ -26,8 +26,8 @@ alongside the starter. Changing the selection or export settings clears the prev
 The plugin runs offline; review selected text before sharing it with an agent. See
 [setup, component coverage and version compatibility](../apps/figma-plugin/README.md).
 
-Plugin 1.1.0 remains a local candidate. Its bundled version choices do not establish npm, Maven or
-Swift tag availability. The design files, Figma plugin, AI plugin and framework packages have
+Plugin 1.2.0 remains a local build until its Community submission is approved. Its bundled version
+choices do not establish npm, Maven or Swift tag availability. The design files, Figma plugin, AI plugin and framework packages have
 separate publication steps; the [AI client guide](https://lumen.santi020k.com/docs/mcp/clients)
 covers the ChatGPT, Codex and Claude Code plugin.
 
@@ -46,9 +46,16 @@ Open a Community listing to get your own copy, or use the working file to inspec
 The [Community artwork](../apps/docs/src/assets/figma-community/README.md) contains each cover and its four gallery screenshots.
 
 The working library source uses the v6 foundation values and Inter text styles while preserving
-existing component and variable IDs. Its 242 public assets cover all 234 registry component families,
-including 38 new families, plus seven presentation sets and the preserved legacy Sonner asset.
-The source has 303 top-level assets in total, including 61 private dependencies, and 893 variables.
+existing component and variable IDs. Its 247 public assets cover all 239 registry component families,
+plus seven presentation sets and the preserved legacy Sonner asset. The December 5 update added
+SearchDialog, SearchDialogTrigger, DialogForm, InlineEdit and SidebarTrigger. The source has 310
+top-level assets in total, including 63 private dependencies, and 1,123 variables. Sheet and
+SectionHeader are now component sets with Side and Size axes. Glass treatments use a `Glass` variant
+axis on Attachment, Empty, Calendar, Sidebar and the Card and Dialog presentations, replacing the
+earlier `Surface` axis and Card's combined Glass variants. Instance overrides keyed on the old names
+need review after the library update. Graphic, Illustration, Backdrop and DeviceFrame have `Tone`
+axes, DeviceFrame adds Laptop, Android, Desktop and Tablet devices with an `Orientation` axis, and
+LineChart has a `Dash` axis.
 Catalog presence does not imply that every runtime interaction is reproduced in Figma. Motion,
 timers, route loading and platform actions use documented static states.
 
@@ -58,14 +65,21 @@ Playgrounds accepted all-page library updates and show no pending updates. All t
 twelve gallery images were exported on December 2, 2026. Community publication is separate: the
 v5 listing above remains the last recorded public release. The December 3 theme reconciliation
 is a newer working-file update: Studio now matches the product theme, Santi020k Mono is available,
-and retired theme specimens are separated into a legacy migration reference. Publishing this
-update and accepting it in the companion files remain pending.
+and retired theme specimens are separated into a legacy migration reference.
 
-The working library theme sheet supports ten appearances, including Glass as an optional effect.
-The December 3 native Playgrounds working-file update aligns preview foundations and controls with
-the nine playground themes: Lumen, Classic, Glass, Paper, Luminous, Voltage, Signal, Studio and
-santi020k. It preserves the legacy Field mode for migration references; this update has not been
-published. This describes the preview controls, not the full native adapter theme API.
+The December 5 working-file update brings the library to the Lumen 6 release design: an Aura
+appearance, multi-layer elevation styles, the Aura brand gradient on filled brand surfaces, theme
+values re-resolved from the release CSS, and the component changes from the v6 catalog audit.
+Publishing the December 3 and December 5 updates and accepting them in the companion files remain
+pending.
+
+The working library theme sheet supports eleven appearances, including Aura and Glass as an
+optional effect. The native Playgrounds working file previews ten playground themes: Lumen,
+Classic, Glass, Paper, Luminous, Voltage, Signal, Studio, Aura and santi020k. On December 5 the
+legacy Field mode became Aura, with Geist type, its palette, and gradient-filled primary actions and
+progress bars; the unused Legacy / Field palette variables remain for migration references. This
+update has not been published. This describes the preview controls, not the full native adapter
+theme API.
 Home and Settings, plus all six Examples and Components (Catalog) screens across React Native,
 SwiftUI and Compose, are rebuilt editable source previews, not device captures. Figma Light/Dark
 preview modes do not execute the app's System/Light/Dark preference, accessibility settings or
@@ -73,7 +87,7 @@ platform interactions. See the [native theme APIs](appearance-presets.md#named-t
 for adapter-specific configuration.
 
 Native preview typography follows the React Native, SwiftUI and Compose theme font assignments,
-using Inter, Montserrat, Manrope and Bricolage Grotesque. Paper retains Tinos as a Figma heading
+using Inter, Geist, Montserrat, Manrope and Bricolage Grotesque. Paper retains Tinos as a Figma heading
 substitute, and editable Lumen vector icons stand in for native symbol glyphs. Those substitutions
 do not change runtime font registration or platform icons. Native elevation remains a design-reference
 approximation; the previews do not establish equivalent runtime shadows or material behavior.
@@ -90,10 +104,11 @@ The current Figma workspace allows ten modes per collection, so appearances use 
 | Lumen, Studio, Paper, santi020k, Glass, Classic, Luminous or Voltage | Choose that appearance                    | Inherit         |
 | Signal                                                               | Keep the underlying Theme, normally Lumen | Signal          |
 | santi020k Mono                                                       | Keep the underlying Theme, normally Lumen | santi020k Mono  |
+| Aura                                                                 | Keep the underlying Theme, normally Lumen | Aura            |
 
 Set **Color** to Light or Dark independently. **Theme extension → Inherit** is the default and
-forwards values from **Theme**. Signal and santi020k Mono override that underlying appearance. Child
-instances inherit the selectors; when nesting a main theme inside Signal or santi020k Mono,
+forwards values from **Theme**. Signal, santi020k Mono and Aura override that underlying appearance.
+Child instances inherit the selectors; when nesting a main theme inside an extension appearance,
 explicitly set **Theme extension → Inherit** on the nested frame as well as its **Theme**.
 Public Light/Dark colors and shared font and radius variables resolve through this extension.
 
@@ -104,20 +119,30 @@ The retired Field, Clay and KinJar modes are labelled **Legacy** and their speci
 [legacy migration reference](https://www.figma.com/design/luQW2pTQ3jGGxSFPAAsfa9?node-id=811-604).
 They are not supported v6 named themes; use their palette starters when migrating.
 
-The **Aura** product theme (`data-lumen-preset="aura"`) has no library mode yet. Figma COLOR
-variables can't hold a gradient and the plugin writes no paint styles, so Figma represents Aura's
-filled brand surfaces with the solid `brandSolid` color, the middle of its violet-to-blue gradient.
-Until a mode exists, compare Aura frames with the `aura` reading theme in the canonical token
-document and `styles/themes/aura.css`: Geist, 8/12/20px radii, rounded controls and brand-tinted
-`glow` elevation. Gradient paint and effect styles are later work.
+The **Aura** product theme (`data-lumen-preset="aura"`) is the **Theme extension → Aura** mode:
+Geist, 8/12/20px radii, violet surfaces and brand-tinted glow elevation, resolved from
+`styles/themes/aura.css`. Figma COLOR variables can't hold a gradient, so each filled brand surface
+keeps its solid fill and adds a 135° linear gradient layer whose three stops bind
+`color/brand-fill/start`, `mid` and `end`, matching `--ui-brand-fill`. The stops are transparent in
+every other appearance, so the solid fill shows. Button variants bind `button/default/fill-*`
+instead: the brand fill in the Default tone, transparent for Danger and Success. The release CSS
+turns the gradient off for high contrast and forced colors; Figma has no such switch.
+
+Shadow styles mirror the release elevation tokens layer for layer. `Shadow/sm`, `Shadow/md` and
+`Shadow/lg` hold up to two, three and four outer layers plus the dark-scheme inset highlight.
+`Shadow/card` and `Shadow/primary-button`, the solid Button bevel, follow the same rule, and
+`Shadow/overlay` stacks the sm and lg layers for dialogs, sheets, popovers and menus. Every layer
+binds theme variables, so a layer an appearance doesn't use resolves transparent; Signal's offset
+shadow binds `offsetX`. The pinned santi020k Color modes keep their original single-layer values.
 
 The existing santi020k Light and Dark **Color** modes retain their pinned values for older designs.
 For a new branded frame, use **Theme → santi020k**, **Theme extension → Inherit**, and
 **Color → Light** or **Dark** to change its colors, type and corner treatments together.
 
 The [Themes specimen](https://www.figma.com/design/luQW2pTQ3jGGxSFPAAsfa9?node-id=600-3)
-contains ten appearance rows, each paired in Light and Dark, with 40 linked Button and Card
-instances. Use these instances to compare the source update and check inherited or nested modes.
+contains eleven appearance rows, each paired in Light and Dark, with 44 linked Button and Card
+instances, and an Aura row of brand-filled controls and Shadow samples. Use these instances to
+compare the source update and check inherited or nested modes.
 
 **Button tone** is independent of the appearance and color scheme. Use the
 [Button / Tone presentation](https://www.figma.com/design/luQW2pTQ3jGGxSFPAAsfa9?node-id=748-375)

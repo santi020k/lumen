@@ -1,5 +1,8 @@
 import {
   type ComponentName,
+  catalogMatchMessage,
+  catalogReviewMessage,
+  identifyCatalogComponent,
   identifyComponent,
   isComponentBoundary,
   isLayoutLayer,
@@ -468,6 +471,15 @@ export const nativeDesign = (selection: DesignNode, target: NativeTarget, { issu
     }
 
     if (isComponentBoundary(node)) {
+      const cataloged = identifyCatalogComponent(node)
+
+      if (cataloged) {
+        issue(node, catalogMatchMessage(cataloged), 'verified')
+        issue(node, catalogReviewMessage(cataloged, target.version, `The native starter omits ${cataloged}.`))
+
+        return null
+      }
+
       issue(node, 'Unverified library identity. The component and its internals were omitted.', 'unsupported')
 
       return null

@@ -62,7 +62,7 @@ Code Connect templates for Button, Input, Field, Card, Tabs and Dialog live in t
 
 ## The plugin's review step
 
-Lumen for Figma turns a selected frame or instance into a starter for Astro, React, Web Components, React Native, Jetpack Compose or SwiftUI on iPhone and Mac. Its flow has three steps: **Setup**, **Design review** and **Handoff**. In Setup you choose the target, the Lumen release your project uses and, for web targets, a project appearance. The default is the Lumen 6.0.0 preview contract, with 5.0.0 and 4.4.0 retained for web. **Use project appearance** keeps your own palette.
+Lumen for Figma turns a selected frame or instance into a starter for Astro, React, Web Components, React Native, Jetpack Compose or SwiftUI on iPhone and Mac. Its flow has three steps: **Setup**, **Design review** and **Handoff**. In Setup you choose the target, the Lumen release your project uses and, for web targets, a project appearance. The default is Lumen 6.0.0, with 5.0.0 and 4.4.0 retained for web. **Use project appearance** keeps your own palette.
 
 Design review is where a second palette gets caught. The plugin matches components by their library keys, never by layer name alone, so a renamed instance still matches and a detached copy is flagged for review. It reports every visible solid paint that isn't bound to a variable, and every color variable it doesn't recognize, across the whole selection. Custom layers stay in the handoff and are explicitly left out of the starter. Image and gradient fills don't need a solid-color binding.
 

@@ -52,6 +52,31 @@ describe('canonical v5 Figma presentations', () => {
     expect(result.code).toContain('Customer override')
   })
 
+  it.each([
+    [{ Variant: 'Default', Glass: 'Subtle', Density: 'Compact' }, '<Card glass="subtle" density="compact">'],
+    [{ Variant: 'Default', Glass: 'True', Density: 'Comfortable' }, '<Card glass>'],
+    [{ Variant: 'Default', Glass: 'False', Density: 'Spacious' }, '<Card density="spacious">'],
+    [{ Variant: 'Muted', Glass: 'False', Density: 'Comfortable' }, '<Card variant="muted">']
+  ])('maps the v6 card Variant and Glass axes %o', (props, expected) => {
+    expect(analyzeSelection(outer('Card', props)).code).toContain(expected)
+  })
+
+  it('maps the v6 dialog Glass axis and keeps responsive layouts to Lumen 6 targets', () => {
+    const dialog = outer('Dialog', { Layout: 'Responsive', Glass: 'True' })
+    expect(analyzeSelection(dialog).code).toContain('layout="responsive" glass ')
+    expect(analyzeSelection(outer('Dialog', { Layout: 'Centered', Glass: 'Strong' })).code).toContain('glass="strong"')
+    expect(analyzeSelection(outer('Dialog', { Layout: 'Centered', Glass: 'False' })).code).not.toMatch(
+      /<Dialog[^>]* glass/u
+    )
+
+    const older = analyzeSelection(dialog, { platform: 'astro', version: '5.0.0', appearance: 'project' })
+    expect(older.code).not.toContain('layout="responsive"')
+    expect(older.code).toContain(' glass ')
+    expect(older.findings.map(finding => finding.message)).toContain(
+      'Lumen 5.0.0 has no responsive Dialog layout. The starter keeps the centered dialog.'
+    )
+  })
+
   it('maps fullscreen dialog properties while rejecting substituted content', () => {
     const result = analyzeSelection(outer('Dialog', { Layout: 'Fullscreen', Surface: 'Strong' }))
     expect(result.code).toContain('layout="fullscreen" glass="strong"')

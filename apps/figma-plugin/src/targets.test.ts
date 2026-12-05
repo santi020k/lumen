@@ -65,7 +65,7 @@ test('offers the explicit Lumen foundation and independent starting modes only i
   expect(readTarget('astro', '6.0.0', 'santi020k-light', 'dark')).toBeNull()
 })
 
-test('offers current and retained native targets with matching setup and candidate labels', () => {
+test('offers current and retained native targets with matching setup', () => {
   for (const platform of ['react-native', 'compose', 'swiftui-ios', 'swiftui-macos'] as const) {
     const available = nativeVersionsFor(platform)
     // Native adapters share the Lumen major, so their current target matches the web release.
@@ -79,7 +79,7 @@ test('offers current and retained native targets with matching setup and candida
       const setup = nativeSetupFor(target)
       expect(setup).toContain(version)
       expect(isV6Target(target)).toBe(version === available[0])
-      expect(setup.includes('release candidate')).toBe(version === available[0])
+      expect(setup).not.toContain('release candidate')
     }
   }
 })
@@ -100,5 +100,50 @@ test('rejects unknown releases and unavailable appearances at the message bounda
     ['swiftui-ios', '6.0.0', 'signal']
   ]) {
     expect(readTarget(platform, version, appearance)).toBeNull()
+  }
+})
+
+test('offers santi020k Mono only in the v6 web contract', () => {
+  for (const platform of ['astro', 'react', 'elements'] as const) {
+    for (const appearance of ['santi020k-mono-light', 'santi020k-mono-dark'] as const) {
+      expect(readTarget(platform, '6.0.0', appearance)).toEqual({ platform, version: '6.0.0', appearance })
+      expect(readTarget(platform, '5.0.0', appearance)).toBeNull()
+      expect(readTarget(platform, '4.4.0', appearance)).toBeNull()
+      expect(readTarget(platform, '6.0.0', appearance, 'dark')).toBeNull()
+    }
+    for (const appearance of ['santi020k-mono', 'santi020k-mono-system', 'santi020k-sepia-dark', 'mono-dark']) {
+      expect(readTarget(platform, '6.0.0', appearance)).toBeNull()
+    }
+  }
+  expect(appearancesFor('6.0.0').find(option => option.value === 'santi020k-mono')?.label).toBe('santi020k Mono')
+  expect(readTarget('compose', '6.0.0', 'santi020k-mono-dark')).toBeNull()
+})
+
+test('validates generated palettes at the message boundary', () => {
+  for (const platform of ['astro', 'react', 'elements'] as const) {
+    for (const palette of ['field', 'clay', 'kinjar', '#00aa55'] as const) {
+      expect(readTarget(platform, '6.0.0', 'luminous', 'dark', palette)).toEqual({
+        platform,
+        version: '6.0.0',
+        appearance: 'luminous',
+        scheme: 'dark',
+        palette
+      })
+      expect(readTarget(platform, '6.0.0', 'project', undefined, palette)).toEqual({
+        platform,
+        version: '6.0.0',
+        appearance: 'project',
+        palette
+      })
+      expect(readTarget(platform, '5.0.0', 'paper', undefined, palette)).toBeNull()
+      expect(readTarget(platform, '6.0.0', 'santi020k-light', undefined, palette)).toBeNull()
+      expect(readTarget(platform, '6.0.0', 'santi020k-mono-dark', undefined, palette)).toBeNull()
+    }
+    for (const palette of ['studio', 'brand', '#00AA55', '#0a5', '00aa55', '#00aa55;}', 'red', '', null, 1]) {
+      expect(readTarget(platform, '6.0.0', 'project', undefined, palette)).toBeNull()
+    }
+  }
+  for (const platform of ['react-native', 'compose', 'swiftui-ios', 'swiftui-macos'] as const) {
+    expect(readTarget(platform, '6.0.0', 'project', undefined, 'field')).toBeNull()
   }
 })

@@ -1,4 +1,6 @@
+import { ambiguousComponentCandidates, resolveComponentAlias } from './aliases.js'
 import {
+  hasComponentFramework,
   type LumenCatalogManifest,
   type LumenComponentFramework,
   type LumenComponentSnapshot,
@@ -53,7 +55,7 @@ export interface ComponentCategoryGroup {
   components: ComponentListEntry[]
 }
 
-/** A lumen_list_components category at names detail. */
+/** A lumen_list_components or lumen_list_native_components category at names detail. */
 export interface ComponentNameGroup {
   category: string
   names: string[]
@@ -86,6 +88,31 @@ export interface NativeComponentSummary {
   summary: string
   tier: string
 }
+
+/** One lumen_list_native_components entry at descriptions detail; its category is the group's. */
+export interface NativeComponentListEntry {
+  accessibility: string
+  id: string
+  name: string
+  /** Present only without a platform filter, and only when the component is missing from some platform. */
+  platforms?: LumenNativePlatform[]
+  summary: string
+  supportedPlatforms?: string[]
+  tier: string
+}
+
+export interface NativeComponentCategoryGroup {
+  category: string
+  components: NativeComponentListEntry[]
+}
+
+/**
+ * names, the default without a query, lists one platform's catalog in about 2 KB; descriptions adds
+ * each summary, accessibility note, tier and supported operating systems.
+ */
+export type NativeComponentListing =
+  | { categories: ComponentNameGroup[]; count: number; detail: 'names' }
+  | { categories: NativeComponentCategoryGroup[]; count: number; detail: 'descriptions' }
 
 export interface LumenToolResult<Data = unknown> {
   data: Data
@@ -187,9 +214,6 @@ const availableFrameworks = (component: LumenComponentSnapshot): LumenFramework[
 // Dioxus availability comes from the separate lumen-dioxus contract, after the web frameworks.
 const availableComponentFrameworks = (component: LumenComponentSnapshot): LumenComponentFramework[] =>
   component.dioxus?.available ? [...availableFrameworks(component), 'dioxus'] : availableFrameworks(component)
-
-const hasComponentFramework = (component: LumenComponentSnapshot, framework: LumenComponentFramework): boolean =>
-  framework === 'dioxus' ? component.dioxus?.available === true : component.frameworks[framework]
 
 const componentSummary = (component: LumenComponentSnapshot): ComponentSummary => ({
   category: component.category,
@@ -550,6 +574,50 @@ const collectSearchResults = (
   ...(platform ? [] : collectReferenceSearchResults(terms, data))
 ]
 
+/** A component found for a requested name, and that name when it came from another library or spelling. */
+interface FoundComponent {
+  component: LumenComponentSnapshot
+  requested?: string
+}
+
+const findComponent = (name: string, data: LumenData): FoundComponent | undefined => {
+  const component = resolveComponent(name, data)
+
+  if (component) return { component }
+
+  const alias = resolveComponentAlias(name, data)
+
+  return alias ? { component: alias, requested: name } : undefined
+}
+
+// An unknown name costs the agent another call, so its result names the closest components instead.
+const maxNameSuggestions = 3
+
+// Candidates for a name that could mean several components come first, then the best search matches.
+const suggestComponentNames = (name: string, data: LumenData, framework?: LumenComponentFramework): string[] => {
+  const candidates = ambiguousComponentCandidates(name).filter(candidate => {
+    const component = resolveComponent(candidate, data)
+
+    return component !== undefined && (!framework || hasComponentFramework(component, framework))
+  })
+  const matches = collectComponentSearchResults(meaningfulSearchTerms(name), data, framework, undefined, 'component')
+    .filter(result => result.kind === 'component')
+    .sort((left, right) => right.score - left.score || left.name.localeCompare(right.name))
+    .map(result => result.name)
+
+  return [...new Set([...candidates, ...matches])].slice(0, maxNameSuggestions)
+}
+
+const unknownComponent = (name: string, data: LumenData, framework?: LumenComponentFramework) => {
+  const suggestions = suggestComponentNames(name, data, framework)
+  const closest = suggestions.length > 0 ? ` Closest Lumen components: ${suggestions.join(', ')}.` : ''
+
+  return {
+    message: `Unknown component "${name}".${closest} Use lumen_list_components to see available names.`,
+    suggestions
+  }
+}
+
 const componentListEntry = (component: LumenComponentSnapshot): ComponentListEntry => {
   const frameworks = availableComponentFrameworks(component)
 
@@ -561,14 +629,14 @@ const componentListEntry = (component: LumenComponentSnapshot): ComponentListEnt
 }
 
 // Catalog order is kept within each category, and categories appear in the order they first occur.
-const groupByCategory = <Entry>(
-  components: readonly LumenComponentSnapshot[],
-  toEntry: (component: LumenComponentSnapshot) => Entry
+const groupByCategory = <Item extends { category: string }, Entry>(
+  items: readonly Item[],
+  toEntry: (item: Item) => Entry
 ): [string, Entry[]][] => {
   const groups = new Map<string, Entry[]>()
 
-  for (const component of components) {
-    groups.set(component.category, [...(groups.get(component.category) ?? []), toEntry(component)])
+  for (const item of items) {
+    groups.set(item.category, [...(groups.get(item.category) ?? []), toEntry(item)])
   }
 
   return [...groups]
@@ -1175,31 +1243,28 @@ const getDioxusComponent = (component: LumenComponentSnapshot, detail: Component
   }
 }
 
-export const getComponent = (
-  args: {
-    detail?: ComponentDetailLevel | undefined
-    framework?: ComponentFrameworkFilter | undefined
-    includeSource?: boolean | undefined
-    name: string
-  },
-  data: LumenData = loadLumenData()
-): LumenToolResult<{
+type ComponentLookup = LumenToolResult<{
   component?: ReturnType<typeof componentDetail> | ReturnType<typeof dioxusComponentDetail>
   found: boolean
   message?: string
-}> => {
-  const component = resolveComponent(args.name, data)
+  /** The name asked for when it was another library's name or spelling, such as Modal for Dialog. */
+  requested?: string
+  /** The closest component names for an unknown name. */
+  suggestions?: string[]
+}>
 
-  if (!component) {
-    const message = `Unknown component "${args.name}". Use lumen_list_components to see available names.`
+interface ComponentLookupArgs {
+  detail?: ComponentDetailLevel | undefined
+  framework?: ComponentFrameworkFilter | undefined
+  includeSource?: boolean | undefined
+  name: string
+}
 
-    return {
-      data: { found: false, message },
-      isError: true,
-      text: message
-    }
-  }
-
+const getFoundComponent = (
+  component: LumenComponentSnapshot,
+  args: ComponentLookupArgs,
+  data: LumenData
+): ComponentLookup => {
   const framework = args.framework ?? 'astro'
   const detail = args.detail ?? (args.includeSource ? 'source' : 'usage')
 
@@ -1231,6 +1296,30 @@ export const getComponent = (
       found: true
     },
     text: formatComponentUsage(scopedComponent, framework, frameworkDetail, detail, related)
+  }
+}
+
+export const getComponent = (args: ComponentLookupArgs, data: LumenData = loadLumenData()): ComponentLookup => {
+  const found = findComponent(args.name, data)
+
+  if (!found) {
+    const { message, suggestions } = unknownComponent(args.name, data, args.framework)
+
+    return {
+      data: { found: false, message, ...(suggestions.length > 0 ? { suggestions } : {}) },
+      isError: true,
+      text: message
+    }
+  }
+
+  const result = getFoundComponent(found.component, args, data)
+
+  if (!(found.requested && result.data.found)) return result
+
+  return {
+    ...result,
+    data: { ...result.data, requested: found.requested },
+    text: `"${found.requested}" is Lumen's ${found.component.name}.\n\n${result.text}`
   }
 }
 
@@ -1467,27 +1556,39 @@ const batchDioxusComponent = (
   return sharedGroup ? { entry, group: sharedGroup } : { entry }
 }
 
-const apiRowKey = (row: ApiReferenceRow): string => JSON.stringify(row)
-
 /**
- * Attribute rows that two or more components repeat word for word, such as `glass`, move to one
- * shared list. An attribute whose rows differ between components stays with each component.
+ * Whether two or more batch entries repeat a row word for word, such as a web `glass` attribute or a
+ * native `isDisabled` parameter, and no entry words that name differently. Shared rows move to one
+ * list in the result; a name whose rows differ between entries stays with each entry.
  */
-const hoistSharedAttributes = (
-  entries: readonly BatchWebComponent[]
-): { components: BatchWebComponent[]; sharedApiReference: ApiReferenceRow[] } => {
+const sharedRowPredicate = <Row>(
+  rowLists: readonly (readonly Row[])[],
+  rowName: (row: Row) => string
+): ((row: Row) => boolean) => {
   const counts = new Map<string, number>()
   const variants = new Map<string, Set<string>>()
 
-  for (const row of entries.flatMap(entry => entry.apiReference ?? [])) {
-    const key = apiRowKey(row)
+  for (const rows of rowLists) {
+    for (const row of rows) {
+      const key = JSON.stringify(row)
+      const name = rowName(row)
 
-    counts.set(key, (counts.get(key) ?? 0) + 1)
-    variants.set(row.attribute, (variants.get(row.attribute) ?? new Set<string>()).add(key))
+      counts.set(key, (counts.get(key) ?? 0) + 1)
+      variants.set(name, (variants.get(name) ?? new Set<string>()).add(key))
+    }
   }
 
-  const isShared = (row: ApiReferenceRow): boolean =>
-    (counts.get(apiRowKey(row)) ?? 0) > 1 && variants.get(row.attribute)?.size === 1
+  return row => (counts.get(JSON.stringify(row)) ?? 0) > 1 && variants.get(rowName(row))?.size === 1
+}
+
+/** Attribute rows that several components repeat word for word move to the result's sharedApiReference. */
+const hoistSharedAttributes = (
+  entries: readonly BatchWebComponent[]
+): { components: BatchWebComponent[]; sharedApiReference: ApiReferenceRow[] } => {
+  const isShared = sharedRowPredicate(
+    entries.map(entry => entry.apiReference ?? []),
+    row => row.attribute
+  )
 
   const shared = new Map<string, ApiReferenceRow>()
 
@@ -1590,8 +1691,10 @@ interface BatchSummary {
   groups?: LumenDioxusGroup[]
   hooks?: Record<string, BatchHook>
   imports: string[]
-  missing: { message: string; name: string }[]
+  missing: { message: string; name: string; suggestions?: string[] }[]
   recipes: BatchRecipeSuggestion[]
+  /** Names resolved from another library's name or spelling, such as Modal to Dialog. */
+  resolved?: { name: string; requested: string }[]
   setup?: string
   sharedApiReference?: ApiReferenceRow[]
   styleNote?: string
@@ -1728,6 +1831,9 @@ const formatBatchText = (framework: ComponentFrameworkFilter, summary: BatchSumm
           ...summary.recipes.map(recipe => `- ${recipe.name} (${recipe.matches.join(', ')}): \`${recipe.install}\``)
         ]
       : []),
+    ...(summary.resolved
+      ? ['', '## Lumen names', ...summary.resolved.map(entry => `- ${entry.requested} is ${entry.name}`)]
+      : []),
     ...(summary.missing.length > 0 ? ['', '## Not found', ...summary.missing.map(entry => `- ${entry.message}`)] : []),
     ...(summary.deferred.length > 0
       ? [
@@ -1758,9 +1864,10 @@ export const getComponents = (
 ): LumenToolResult<BatchSummary & { components: BatchComponent[]; framework: ComponentFrameworkFilter }> => {
   const framework = args.framework ?? 'astro'
   const detail = args.detail ?? 'usage'
-  const missing: { message: string; name: string }[] = []
+  const missing: { message: string; name: string; suggestions?: string[] }[] = []
   const deferred: string[] = []
   const resolved = new Set<string>()
+  const renamed: { name: string; requested: string }[] = []
   const included = new Set<string>()
   const webEntries: BatchWebComponent[] = []
   const dioxusEntries: BatchDioxusComponent[] = []
@@ -1773,19 +1880,26 @@ export const getComponents = (
   let used = 0
 
   for (const name of args.names.slice(0, maxBatchComponents)) {
-    const component = resolveComponent(name, data)
+    const found = findComponent(name, data)
+    const component = found?.component
 
     if (component && resolved.has(component.name)) continue
 
     if (!component || !hasComponentFramework(component, framework)) {
-      const { message } = getComponent({ detail: 'summary', framework, name }, data).data
+      const { message, suggestions } = getComponent({ detail: 'summary', framework, name }, data).data
 
-      missing.push({ message: message ?? `Unknown component "${name}".`, name })
+      missing.push({
+        message: message ?? `Unknown component "${name}".`,
+        name,
+        ...(suggestions && suggestions.length > 0 ? { suggestions } : {})
+      })
 
       continue
     }
 
     resolved.add(component.name)
+
+    if (found.requested) renamed.push({ name: component.name, requested: found.requested })
 
     const web = framework === 'dioxus' ? undefined : batchWebComponent(component, framework, detail, data)
     const dioxusEntry =
@@ -1849,6 +1963,7 @@ export const getComponents = (
     imports: mergeImportStatements(importLines, batchNameFilter(included, importHooks, packages)),
     missing,
     recipes: suggestRecipes(resolved, framework, data),
+    ...(renamed.length > 0 ? { resolved: renamed } : {}),
     ...(setup ? { setup } : {}),
     ...(shared.sharedApiReference.length > 0 ? { sharedApiReference: shared.sharedApiReference } : {}),
     ...batchStyles(framework, styleImports, data)
@@ -1866,31 +1981,96 @@ export const getComponents = (
   }
 }
 
+// With a platform filter every entry has that platform; without one, a component on every platform needs no list.
+const nativeComponentListEntry =
+  (platform: LumenNativePlatform | undefined) =>
+  (component: LumenNativeComponentSnapshot): NativeComponentListEntry => {
+    const platforms = availableNativePlatforms(component)
+
+    return {
+      accessibility: component.accessibility,
+      id: component.id,
+      name: component.name,
+      ...(!platform && platforms.length < lumenNativePlatforms.length ? { platforms } : {}),
+      summary: component.summary,
+      ...(component.supportedPlatforms ? { supportedPlatforms: component.supportedPlatforms } : {}),
+      tier: component.tier
+    }
+  }
+
+const nativeListingText = (listing: NativeComponentListing, platform: LumenNativePlatform | undefined): string => {
+  const target = platform ? ` for ${platform}` : ''
+
+  if (listing.detail === 'names') {
+    const sections = listing.categories.map(group => `## ${group.category}\n${group.names.join(', ')}`)
+
+    return `${listing.count} native component(s)${target} by category. For summaries and accessibility notes, pass a query or detail "descriptions". Read contracts with lumen_get_native_components.\n\n${sections.join('\n\n')}`
+  }
+
+  const sections = listing.categories.map(group =>
+    [
+      `## ${group.category}`,
+      ...group.components.map(entry =>
+        [
+          `- ${entry.name} (${entry.id}) — ${entry.summary}`,
+          entry.platforms ? ` (only ${entry.platforms.join(', ')})` : '',
+          entry.supportedPlatforms ? ` — OS: ${entry.supportedPlatforms.join(', ')}` : ''
+        ].join('')
+      )
+    ].join('\n')
+  )
+
+  return `${listing.count} native component(s)${target}. Read contracts with lumen_get_native_components.\n\n${sections.join('\n\n')}`
+}
+
+/**
+ * Native components by category, like listComponents: names by default, and with a query or detail
+ * "descriptions" each summary, accessibility note, tier and supported operating systems.
+ */
 export const listNativeComponents = (
   args: {
+    detail?: ComponentListDetail | undefined
     platform?: NativePlatformFilter | undefined
     query?: string | undefined
   } = {},
   data: LumenData = loadLumenData()
-): LumenToolResult<{ components: NativeComponentSummary[]; count: number }> => {
+): LumenToolResult<NativeComponentListing> => {
   const query = args.query?.trim()
+  const detail = args.detail ?? (query ? 'descriptions' : 'names')
   const terms = query ? meaningfulSearchTerms(query) : []
 
-  const components = data.nativeComponents
-    .filter(
-      component =>
-        (!args.platform || Boolean(component.implementations[args.platform])) &&
-        (!query || scoreCandidate(terms, nativeComponentSearchText(component, args.platform), component.name).score > 0)
-    )
-    .map(nativeComponentSummary)
+  const matches = data.nativeComponents.filter(
+    component =>
+      (!args.platform || Boolean(component.implementations[args.platform])) &&
+      (!query || scoreCandidate(terms, nativeComponentSearchText(component, args.platform), component.name).score > 0)
+  )
 
-  return {
-    data: { components, count: components.length },
-    text:
-      components.length === 0
-        ? 'No native components matched the given filters.'
-        : `${components.length} native component(s):\n\n${components.map(component => `${component.name} (${component.id}) — ${component.summary} — ${component.platforms.join(', ')}${component.supportedPlatforms ? ` — OS: ${component.supportedPlatforms.join(', ')}` : ''}`).join('\n')}`
+  if (matches.length === 0) {
+    return {
+      data: { categories: [], count: 0, detail },
+      text: 'No native components matched the given filters.'
+    }
   }
+
+  const listing: NativeComponentListing =
+    detail === 'names'
+      ? {
+          categories: groupByCategory(matches, component => component.name).map(([category, names]) => ({
+            category,
+            names
+          })),
+          count: matches.length,
+          detail
+        }
+      : {
+          categories: groupByCategory(matches, nativeComponentListEntry(args.platform)).map(
+            ([category, components]) => ({ category, components })
+          ),
+          count: matches.length,
+          detail
+        }
+
+  return { data: listing, text: nativeListingText(listing, args.platform) }
 }
 
 const nativeComponentDetail = (
@@ -1931,6 +2111,39 @@ const nativeComponentDetail = (
     : usage
 }
 
+type NativeApiRow = LumenNativeImplementationSnapshot['api'][number]
+type NativeExample = LumenNativeImplementationSnapshot['examples'][number]
+
+const formatNativeApiRow = (row: NativeApiRow): string =>
+  `- \`${row.name}\` ${row.values} (default: ${row.defaultValue}) — ${row.description}`
+
+const nativeApiSections = (rows: readonly NativeApiRow[]): string[] =>
+  rows.length > 0 ? ['', '## API', ...rows.map(formatNativeApiRow)] : []
+
+/** Every named example when there are several, otherwise the one example. */
+const nativeExampleSections = (
+  examples: readonly NativeExample[],
+  example: string | undefined,
+  language: string
+): string[] => {
+  if (examples.length > 1) {
+    return [
+      '',
+      '## Examples',
+      ...examples.flatMap(entry => [
+        '',
+        `### ${entry.label}`,
+        ...(entry.description ? [entry.description] : []),
+        `\`\`\`${language}`,
+        entry.code,
+        '```'
+      ])
+    ]
+  }
+
+  return example === undefined ? [] : ['', '## Example', `\`\`\`${language}`, example, '```']
+}
+
 const formatNativeComponent = (
   component: LumenNativeComponentSnapshot,
   platform: LumenNativePlatform,
@@ -1969,29 +2182,10 @@ const formatNativeComponent = (
 
   if (detail === 'summary') return sections.join('\n')
 
-  if (implementation.api.length > 0) {
-    sections.push(
-      '',
-      '## API',
-      ...implementation.api.map(
-        row => `- \`${row.name}\` ${row.values} (default: ${row.defaultValue}) — ${row.description}`
-      )
-    )
-  }
-
-  if (implementation.examples.length > 1) {
-    sections.push('', '## Examples')
-
-    for (const example of implementation.examples) {
-      sections.push('', `### ${example.label}`)
-
-      if (example.description) sections.push(example.description)
-
-      sections.push(`\`\`\`${implementation.language}`, example.code, '```')
-    }
-  } else {
-    sections.push('', '## Example', `\`\`\`${implementation.language}`, implementation.example, '```')
-  }
+  sections.push(
+    ...nativeApiSections(implementation.api),
+    ...nativeExampleSections(implementation.examples, implementation.example, implementation.language)
+  )
 
   if (detail === 'source') {
     sections.push(
@@ -2040,6 +2234,236 @@ export const getNativeComponent = (
       found: true
     },
     text: formatNativeComponent(component, args.platform, detail, data)
+  }
+}
+
+/** A package that lumen_get_native_components lists once, however many requested components it ships. */
+export interface NativeBatchPackage {
+  install: string
+  maturity: LumenNativeImplementationSnapshot['maturity']
+  packageName: string
+  setup: string
+}
+
+/**
+ * A native component in a batch, for the selected platform. Install, setup and imports are listed
+ * once in the result, as are API rows that several requested components repeat.
+ */
+export interface NativeBatchComponent {
+  accessibility: string
+  /** This component's own API rows; rows it shares with others are in the result's `sharedApi`. */
+  api?: NativeApiRow[]
+  contract: string
+  /** The usage example of a component with one; a component with several has `examples` instead. */
+  example?: string
+  examples?: NativeExample[]
+  /** Only when it differs from `symbol`, such as the SwiftUI `.lumenTheme` modifier. */
+  exportName?: string
+  guidance: string
+  name: string
+  /** Key into the result's `packages`, present only when the result lists more than one. */
+  packageName?: string
+  /** Names of the result's `sharedApi` rows that this component also takes. */
+  sharedApiNames?: string[]
+  summary: string
+  supportedPlatforms?: string[]
+  symbol: string
+}
+
+export interface NativeBatchResult {
+  components: NativeBatchComponent[]
+  deferred: string[]
+  imports: string[]
+  missing: { message: string; name: string }[]
+  packages: NativeBatchPackage[]
+  platform: LumenNativePlatform
+  sharedApi?: NativeApiRow[]
+}
+
+const nativeBatchComponent = (
+  component: LumenNativeComponentSnapshot,
+  implementation: LumenNativeImplementationSnapshot,
+  detail: BatchDetailLevel
+): NativeBatchComponent => {
+  const base: NativeBatchComponent = {
+    accessibility: component.accessibility,
+    contract: component.contract,
+    ...(implementation.exportName === implementation.symbol ? {} : { exportName: implementation.exportName }),
+    guidance: component.guidance,
+    name: component.name,
+    packageName: implementation.packageName,
+    summary: component.summary,
+    ...(component.supportedPlatforms ? { supportedPlatforms: component.supportedPlatforms } : {}),
+    symbol: implementation.symbol
+  }
+
+  if (detail === 'summary') return base
+
+  return {
+    ...base,
+    ...(implementation.api.length > 0 ? { api: implementation.api } : {}),
+    ...(implementation.examples.length > 1
+      ? { examples: implementation.examples }
+      : { example: implementation.example })
+  }
+}
+
+/** Moves rows several components repeat to `sharedApi`, and keeps `packageName` only when packages differ. */
+const compactNativeBatch = (
+  entries: readonly NativeBatchComponent[],
+  packageCount: number
+): { components: NativeBatchComponent[]; sharedApi: NativeApiRow[] } => {
+  const isShared = sharedRowPredicate(
+    entries.map(entry => entry.api ?? []),
+    row => row.name
+  )
+
+  const shared = new Map<string, NativeApiRow>()
+
+  const components = entries.map((entry): NativeBatchComponent => {
+    const { api, packageName, ...rest } = entry
+    const common = (api ?? []).filter(isShared)
+    const own = (api ?? []).filter(row => !isShared(row))
+
+    for (const row of common) shared.set(row.name, row)
+
+    return {
+      ...rest,
+      ...(own.length > 0 ? { api: own } : {}),
+      ...(packageCount > 1 && packageName !== undefined ? { packageName } : {}),
+      ...(common.length > 0 ? { sharedApiNames: common.map(row => row.name) } : {})
+    }
+  })
+
+  return { components, sharedApi: [...shared.values()] }
+}
+
+const formatNativeBatchComponent = (entry: NativeBatchComponent, language: string): string =>
+  [
+    `# ${entry.name}`,
+    entry.summary,
+    `Symbol: ${entry.symbol}${entry.exportName ? ` (export ${entry.exportName})` : ''}`,
+    ...(entry.packageName ? [`Package: ${entry.packageName}`] : []),
+    ...(entry.supportedPlatforms ? [`Supported operating systems: ${entry.supportedPlatforms.join(', ')}`] : []),
+    '',
+    '## Accessibility',
+    entry.accessibility,
+    '',
+    '## Contract',
+    entry.contract,
+    '',
+    '## Guidance',
+    entry.guidance,
+    ...nativeApiSections(entry.api ?? []),
+    ...(entry.sharedApiNames ? [`Shared API: ${entry.sharedApiNames.join(', ')} (rows under Shared API)`] : []),
+    ...nativeExampleSections(entry.examples ?? [], entry.example, language)
+  ].join('\n')
+
+const formatNativeBatchText = (result: NativeBatchResult, language: string): string =>
+  [
+    `# ${result.components.length} Lumen native component contract(s) for ${result.platform}`,
+    ...result.packages.flatMap(entry => [
+      '',
+      `## Package ${entry.packageName}`,
+      `Install: ${entry.install}`,
+      `Setup: ${entry.setup}`,
+      ...(entry.maturity === 'Supported' ? [] : [`Maturity: ${entry.maturity}`])
+    ]),
+    ...(result.imports.length > 0 ? ['', '## Imports', `\`\`\`${language}`, ...result.imports, '```'] : []),
+    ...(result.missing.length > 0 ? ['', '## Not found', ...result.missing.map(entry => `- ${entry.message}`)] : []),
+    ...(result.deferred.length > 0
+      ? [
+          '',
+          '## Deferred',
+          `These did not fit in one result. Call lumen_get_native_components again with: ${result.deferred.join(', ')}.`
+        ]
+      : []),
+    ...(result.sharedApi ? ['', '## Shared API', ...result.sharedApi.map(formatNativeApiRow)] : []),
+    ...result.components.flatMap(entry => ['', '---', '', formatNativeBatchComponent(entry, language)])
+  ].join('\n')
+
+/**
+ * Several native contracts for one platform in one call, like getComponents: each component at
+ * summary or usage detail, each package's install and setup once, one merged import block, and API
+ * rows several components repeat once. Components past `maxBatchCharacters` are named in `deferred`.
+ */
+export const getNativeComponents = (
+  args: {
+    detail?: BatchDetailLevel | undefined
+    names: readonly string[]
+    platform: NativePlatformFilter
+  },
+  data: LumenData = loadLumenData()
+): LumenToolResult<NativeBatchResult> => {
+  const { platform } = args
+  const detail = args.detail ?? 'usage'
+  const missing: { message: string; name: string }[] = []
+  const deferred: string[] = []
+  const resolved = new Set<string>()
+  const entries: NativeBatchComponent[] = []
+  const packages = new Map<string, NativeBatchPackage>()
+  const importLines: string[] = []
+  let language: string = platform
+  let used = 0
+
+  for (const name of args.names.slice(0, maxBatchComponents)) {
+    const component = resolveNativeComponent(name, data)
+
+    if (component && resolved.has(component.id)) continue
+
+    const implementation = component?.implementations[platform]
+
+    if (!component || !implementation) {
+      const { message } = getNativeComponent({ detail: 'summary', name, platform }, data).data
+
+      missing.push({ message: message ?? `Unknown native component "${name}".`, name })
+
+      continue
+    }
+
+    resolved.add(component.id)
+
+    const entry = nativeBatchComponent(component, implementation, detail)
+    const added: NativeBatchPackage | undefined = packages.has(implementation.packageName)
+      ? undefined
+      : {
+          install: implementation.install,
+          maturity: implementation.maturity,
+          packageName: implementation.packageName,
+          setup: implementation.setup
+        }
+    const size = jsonLength(entry) + (added ? jsonLength(added) : 0)
+
+    if (entries.length > 0 && used + size > maxBatchCharacters) {
+      deferred.push(component.name)
+
+      continue
+    }
+
+    used += size
+    entries.push(entry)
+    importLines.push(implementation.importStatement)
+    language = implementation.language
+
+    if (added) packages.set(added.packageName, added)
+  }
+
+  const { components, sharedApi } = compactNativeBatch(entries, packages.size)
+
+  const result: NativeBatchResult = {
+    components,
+    deferred,
+    imports: mergeImportStatements(importLines),
+    missing,
+    packages: [...packages.values()],
+    platform,
+    ...(sharedApi.length > 0 ? { sharedApi } : {})
+  }
+
+  return {
+    data: result,
+    ...(components.length === 0 ? { isError: true } : {}),
+    text: formatNativeBatchText(result, language)
   }
 }
 
