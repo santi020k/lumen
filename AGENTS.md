@@ -32,7 +32,7 @@ the other packages adapt or expose shared pieces.
   committing: a large `packages/dioxus/target` exceeds `pawl check`'s directory scan limit.
 - `packages/gpui-theme` holds the stable, zero-dependency `lumen-gpui-theme` Rust crate for Zed's
   GPUI and `gpui-component`: typed tokens, complete `gpui-component` `ThemeSet` JSONs (100+ color
-  keys + Zed-compatible syntax highlighting) for all seven presets, pure-Rust runtime custom
+  keys + Zed-compatible syntax highlighting) for all eight presets, pure-Rust runtime custom
   palettes (`create_palette`), optional bundled OFL variable fonts (`fonts` feature), and optional
   Lucide SVG icon assets (`icons` feature). Run `pnpm run generate:platform-fonts` after changing
   fonts, `pnpm run generate:gpui-theme` after changing `tokens/lumen.tokens.json` or

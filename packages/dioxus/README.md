@@ -320,9 +320,9 @@ with Dioxus Native 0.7, has these limits:
 - **Rendering.** Placeholders do not show, text truncation clips without an ellipsis, glass
   (`glass`) needs `backdrop-filter`, which Blitz draws only with its Skia renderer, and tab list
   borders, checkbox marks, and switch thumbs need the newer Blitz on the Dioxus 0.8 line.
-- **Brand gradients.** Blitz draws linear gradients, but the style engine in Blitz 0.2 doesn't parse
-  the `in oklab` color space that Aura's gradient uses. Primary buttons and the other brand fills
-  show the solid brand color. Aura's glow elevation is made of box shadows, which Blitz draws.
+- **Brand gradients.** Aura's gradient is a plain three-stop `linear-gradient`, and its glow
+  elevation is made of box shadows; Blitz draws both. A renderer that can't draw the gradient shows
+  the solid brand color underneath.
 
 Each component's reference lists its renderer notes.
 

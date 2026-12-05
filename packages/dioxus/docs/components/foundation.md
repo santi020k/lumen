@@ -422,6 +422,5 @@ rsx! {
 `Aura` paints primary buttons, checked switches, progress bars, and other large brand fills with a
 violet-to-blue gradient, layered over the solid brand color.
 
-Renderer notes: Dioxus Native doesn't draw the Aura gradient. Its style engine doesn't parse the
-gradient's `in oklab` color space, so the fill falls back to the solid brand color. Webviews
-without `in oklab` support fall back the same way.
+Renderer notes: the Aura gradient is a plain three-stop `linear-gradient` layered over the solid
+brand color. Dioxus Native and webviews draw it; a renderer that can't shows the solid brand color.

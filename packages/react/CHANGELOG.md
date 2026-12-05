@@ -582,12 +582,12 @@
   developer tools and launch pages. All three are opt-in; existing themes and palettes render as before.
 
   - **Brand gradient fills:** a theme or palette sets `--ui-brand-fill`, unset by default, to a full
-    `<image>`, normally `linear-gradient(in oklab …)`. Filled brand surfaces keep
+    `<image>`, normally a three-stop `linear-gradient(…)`. Filled brand surfaces keep
     `hsl(var(--brand-solid))` as their background color and layer the gradient on top: primary and
     default Button, the default Badge, a checked Switch, the Progress bar, the Meter value,
     ScrollProgress, RouteProgress, the SpeedDial trigger and selected Calendar and RangeCalendar days.
-    Fills don't change on hover. `prefers-contrast: more`, forced colors and browsers without
-    `in oklab` support show the solid fill, and the ScrollProgress and RouteProgress color hooks
+    Fills don't change on hover. `prefers-contrast: more` and forced colors show the solid
+    fill, and the ScrollProgress and RouteProgress color hooks
     replace the gradient when set.
   - **Glow elevation:** a brand-tinted 1px hairline and a neutral contact shadow, plus brand-tinted
     ambient light on larger layers in light mode, or a lit top edge and a centered brand bloom in dark

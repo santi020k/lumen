@@ -54,9 +54,9 @@ shares the Lumen major version; no earlier version was published to crates.io.
   bordered surfaces; and 32px controls with 13px control text on fine pointers.
 - `LumenPreset::Aura`, a bright preset for AI products and developer tools: a violet-to-blue
   gradient on primary buttons, checked switches, progress bars, and other large brand fills;
-  brand-tinted glow elevation; Geist type; and 8, 12, and 20px radii. The gradient is layered
-  over the solid brand color, which Dioxus Native shows instead because its style engine doesn't
-  parse the gradient's `in oklab` color space.
+  brand-tinted glow elevation; Geist type; and 8, 12, and 20px radii. The gradient is a plain
+  three-stop `linear-gradient` layered over the solid brand color, so Dioxus Native draws it too, and
+  any renderer that can't shows the solid fill.
 - The complete Lucide icon catalog as constants in `icons::lucide`, runtime name resolution with
   `icons::icon`, and Font Awesome Free brand icons behind the `brand-icons` feature.
 - An `icon-names` default feature for runtime icon names; turn it off to link only the icon

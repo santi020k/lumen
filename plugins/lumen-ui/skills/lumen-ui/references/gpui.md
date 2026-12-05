@@ -11,8 +11,8 @@ lumen-gpui-theme = "6.0"
 
 Optional Cargo features:
 
-- `fonts`: bundles Lumen's four SIL OFL 1.1 variable TrueType faces (`Inter`, `Manrope`,
-  `Bricolage Grotesque`, `Montserrat`) via `lumen_gpui_theme::fonts::all_font_bytes()` for
+- `fonts`: bundles Lumen's five SIL OFL 1.1 variable TrueType faces (`Inter`, `Manrope`,
+  `Bricolage Grotesque`, `Montserrat`, `Geist`) via `lumen_gpui_theme::fonts::all_font_bytes()` for
   `cx.text_system().add_fonts(...)`.
 - `icons`: bundles the canonical Lucide interface SVG catalog (`icons::lucide::*`) and
   `icons::load_asset_path("icons/lumen/<name>.svg")` for GPUI's `AssetSource`.

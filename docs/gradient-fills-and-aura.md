@@ -67,7 +67,7 @@ two or three `H S% L%` stops per scheme.
 ### Web
 
 One public custom property, unset by default: `--ui-brand-fill`, a full `<image>`, normally
-`linear-gradient(in oklab <angle>deg, …)`. Each surface that takes it keeps its solid color and
+`linear-gradient(<angle>deg, …)`. Each surface that takes it keeps its solid color and
 layers the image:
 
 ```css
@@ -83,7 +83,10 @@ layers the image:
   the shorthand resets `background-image`.
 - Primary and default buttons now have a transparent border over the fill, so solid and gradient
   fills reach the edge. Solid fills look the same as before.
-- A browser that doesn't support `in oklab` drops the declaration and shows the solid color.
+- Gradients carry no interpolation space. The generators already insert the Oklab midpoint as an
+  explicit stop, so sRGB interpolation draws nearly the same path, and older browsers and Dioxus
+  Native, which drop a gradient that names `in oklab`, still draw it. A renderer that can't draw the
+  image shows the solid color.
 - `--ui-scroll-progress-color` and `--ui-route-progress-color` are colors, not images. When one is
   set, it also invalidates the gradient layer, so the hook replaces the gradient.
 - SpeedDial's trigger icon now uses `on-brand` instead of white, so the light dark-scheme fills stay

@@ -144,7 +144,7 @@ A brand gradient is a capability, not a theme. Aura and [generated palettes](#cu
 paint filled brand surfaces with one; the default look and every other theme keep solid fills.
 
 The web contract is one public custom property, `--ui-brand-fill`. It holds a full `<image>`,
-normally `linear-gradient(in oklab <angle>deg, …)`, and is unset by default. Filled brand surfaces
+normally `linear-gradient(<angle>deg, …)`, and is unset by default. Filled brand surfaces
 keep `background-color: hsl(var(--brand-solid))` and layer the property as their
 `background-image`, so with nothing set they render exactly as before. `--brand-solid` remains the
 single brand color: focus rings, borders, links, text and charts keep using it, and it should sit
@@ -157,7 +157,7 @@ both schemes.
 
 ```css
 .launch-hero {
-  --ui-brand-fill: linear-gradient(in oklab 135deg, hsl(262 72% 52%), hsl(245 67% 55%), hsl(222 82% 46%));
+  --ui-brand-fill: linear-gradient(135deg, hsl(262 72% 52%), hsl(245 67% 55%), hsl(222 82% 46%));
 }
 ```
 
@@ -173,13 +173,12 @@ These surfaces take the gradient:
 - Selected days in Calendar and RangeCalendar.
 
 Checkbox, Radio, Slider (its native `accent-color` only takes a color), Pill, the Tabs indicator and
-other thin marks stay solid. Disabled and loading states keep their existing treatment, and danger,
-success and other status tones stay solid. Fills don't change on hover; the elevation step gives
+other thin marks stay solid. Disabled buttons keep their flat neutral fill, loading buttons keep the
+gradient, and danger, success and other status tones stay solid. Fills don't change on hover; the elevation step gives
 hover feedback.
 
 The solid fill returns automatically when the visitor asks for more contrast
-(`prefers-contrast: more`), in forced-colors mode, and in browsers that don't support `in oklab`
-interpolation. Keep `--on-brand` readable along the whole gradient, not only at its ends: Aura's
+(`prefers-contrast: more`), in forced-colors mode, and in any renderer that can't draw the image. Keep `--on-brand` readable along the whole gradient, not only at its ends: Aura's
 label is checked at five points on each segment, in both Oklab and sRGB interpolation, and stays at
 or above 4.5:1.
 

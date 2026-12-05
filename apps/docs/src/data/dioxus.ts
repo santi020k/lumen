@@ -234,7 +234,7 @@ export const dioxusRendererNotes: DioxusRendererNote[] = [
   },
   {
     description:
-      'Dioxus Native’s style engine does not parse the in oklab color space of the Aura brand gradient, so primary buttons and other brand fills show the solid brand color there. The glow elevation is made of box shadows, which Dioxus Native draws.',
+      'The Aura brand gradient is a plain three-stop linear-gradient layered over the solid brand color, and the glow elevation is made of box shadows. Dioxus Native draws both; a renderer that cannot draw the gradient shows the solid brand color.',
     title: 'Brand gradients'
   },
   {
