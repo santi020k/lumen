@@ -92,7 +92,7 @@ private fun ChangeSummaryExample() {
         items = listOf(
             LumenChangeSummaryItem("plan", "Plan", "Starter", "Team", changed = true),
             LumenChangeSummaryItem("seats", "Seats", "5", "12", changed = true),
-            LumenChangeSummaryItem("billing", "Billing cycle", "Monthly", "Monthly", changed = false),
+            LumenChangeSummaryItem("sync", "Sync schedule", "Hourly", "Hourly", changed = false),
             LumenChangeSummaryItem("region", "Data region", "EU West", "EU West", changed = false)
         ),
         label = "Review changes",
