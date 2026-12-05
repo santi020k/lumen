@@ -5739,14 +5739,20 @@
     margin-block-start: 1.5rem;
   }
 
-  /* Compound dialogs keep actions visible while the task body scrolls. */
-  .ui-dialog:has(> [data-slot="dialog-body"]) {
+  /* Compound dialogs keep actions visible while the task body scrolls. A DialogForm between the
+     surface and its parts counts as compound too. */
+  .ui-dialog:has(> [data-slot="dialog-body"]),
+  .ui-dialog:has(> .ui-dialog-form > [data-slot="dialog-body"]),
+  .ui-dialog:has(> lumen-dialog-form > .ui-dialog-form > [data-slot="dialog-body"]) {
     padding: 0;
     overflow: hidden;
   }
 
   .ui-dialog[open]:has(> [data-slot="dialog-body"]),
-  lumen-dialog.ui-dialog:not([hidden]):has(> [data-slot="dialog-body"]) {
+  .ui-dialog[open]:has(> .ui-dialog-form > [data-slot="dialog-body"]),
+  .ui-dialog[open]:has(> lumen-dialog-form > .ui-dialog-form > [data-slot="dialog-body"]),
+  lumen-dialog.ui-dialog:not([hidden]):has(> [data-slot="dialog-body"]),
+  lumen-dialog.ui-dialog:not([hidden]):has(> lumen-dialog-form > .ui-dialog-form > [data-slot="dialog-body"]) {
     display: flex;
     flex-direction: column;
   }
@@ -5888,6 +5894,21 @@
 
   lumen-dialog-close {
     display: inline-flex;
+  }
+
+  /* DialogForm wraps the compound parts in the dialog's form, which takes over the surface's column:
+     the header and footer stay put while the body scrolls. */
+  .ui-dialog-form:has(> [data-slot="dialog-body"]) {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0;
+    min-height: 0;
+  }
+
+  /* The native form child carries the classes; the Elements host draws no box of its own. */
+  lumen-dialog-form:has(> form) {
+    display: contents;
   }
 
   /* An icon close is a 2rem ghost target; in a header it aligns with the title's first line. */

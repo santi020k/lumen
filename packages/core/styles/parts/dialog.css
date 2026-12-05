@@ -320,6 +320,20 @@
 }
 
 @layer lumen.components {
+  .ui-dialog:has(> .ui-dialog-form > [data-slot="dialog-body"]) {
+    padding: 0;
+    overflow: hidden;
+  }
+}
+
+@layer lumen.components {
+  .ui-dialog:has(> lumen-dialog-form > .ui-dialog-form > [data-slot="dialog-body"]) {
+    padding: 0;
+    overflow: hidden;
+  }
+}
+
+@layer lumen.components {
   .ui-dialog[open]:has(> [data-slot="dialog-body"]) {
     display: flex;
     flex-direction: column;
@@ -327,7 +341,28 @@
 }
 
 @layer lumen.components {
+  .ui-dialog[open]:has(> .ui-dialog-form > [data-slot="dialog-body"]) {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@layer lumen.components {
+  .ui-dialog[open]:has(> lumen-dialog-form > .ui-dialog-form > [data-slot="dialog-body"]) {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@layer lumen.components {
   lumen-dialog.ui-dialog:not([hidden]):has(> [data-slot="dialog-body"]) {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@layer lumen.components {
+  lumen-dialog.ui-dialog:not([hidden]):has(> lumen-dialog-form > .ui-dialog-form > [data-slot="dialog-body"]) {
     display: flex;
     flex-direction: column;
   }

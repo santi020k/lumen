@@ -1089,6 +1089,77 @@ export const Example = () => (
   DialogBody: compoundDialogReactExample,
   DialogFooter: compoundDialogReactExample,
   DialogClose: compoundDialogReactExample,
+  DialogForm: `'use client'
+
+import { useState } from 'react'
+import {
+  Button,
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogFooter,
+  DialogForm,
+  DialogHeader,
+  DialogTitle,
+  ErrorSummary,
+  Field,
+  FieldError,
+  Input,
+  Label
+} from '@santi020k/lumen-react'
+
+const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
+
+// Illustrative only: a real app sends the values to its server.
+async function renameProject(values: FormData) {
+  await wait(800)
+
+  return values.get('name') === 'taken'
+    ? [{ controlId: 'project-name', message: 'That name is taken.', name: 'name' }]
+    : undefined
+}
+
+export function Example() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Rename project</Button>
+      <Dialog open={open} onOpenChange={setOpen} aria-labelledby="rename-title">
+        <DialogForm failureMessage="The project was not renamed. Try again." submit={renameProject}>
+          {({ errors, pending }) => {
+            const error = errors.fields.find(item => item.name === 'name')?.message
+
+            return (
+              <>
+                <DialogHeader><DialogTitle id="rename-title">Rename project</DialogTitle></DialogHeader>
+                <DialogBody>
+                  <ErrorSummary errors={errors} heading="Check these fields" id="rename-errors" />
+                  <Field invalid={Boolean(error)}>
+                    <Label htmlFor="project-name">Project name</Label>
+                    <Input
+                      aria-describedby="project-name-error"
+                      aria-invalid={Boolean(error)}
+                      id="project-name"
+                      name="name"
+                      required
+                    />
+                    <FieldError id="project-name-error" message={error} />
+                  </Field>
+                </DialogBody>
+                <DialogFooter>
+                  <DialogClose variant="outline">Cancel</DialogClose>
+                  <Button type="submit" loading={pending}>Rename</Button>
+                </DialogFooter>
+              </>
+            )
+          }}
+        </DialogForm>
+      </Dialog>
+    </>
+  )
+}
+`,
 
   VirtualList: `'use client'
 
@@ -1785,6 +1856,52 @@ if (chart instanceof LumenBulletChartElement) {
   DialogBody: compoundDialogElementsExample,
   DialogFooter: compoundDialogElementsExample,
   DialogClose: compoundDialogElementsExample,
+  DialogForm: `<script type="module">
+  import { defineLumenElements } from '@santi020k/lumen-elements/define'
+
+  defineLumenElements([
+    'Button', 'Dialog', 'DialogBody', 'DialogClose', 'DialogFooter', 'DialogForm', 'DialogHeader', 'DialogTitle',
+    'ErrorSummary', 'Field', 'FieldError', 'Input', 'Label'
+  ])
+</script>
+
+<lumen-button data-ui-dialog-trigger="rename-dialog">Rename project</lumen-button>
+<lumen-dialog id="rename-dialog">
+  <dialog aria-labelledby="rename-title">
+    <lumen-dialog-form failure-message="The project was not renamed. Try again.">
+      <form data-ui-form id="rename-form" method="dialog">
+        <lumen-dialog-header><lumen-dialog-title><h2 id="rename-title">Rename project</h2></lumen-dialog-title></lumen-dialog-header>
+        <lumen-dialog-body>
+          <lumen-error-summary hidden aria-labelledby="rename-errors-heading"><h2 id="rename-errors-heading">Check these fields</h2><ul></ul></lumen-error-summary>
+          <lumen-field>
+            <lumen-label id="project-name-label">Project name</lumen-label>
+            <lumen-input aria-labelledby="project-name-label" data-error-required="Enter a project name." id="project-name" name="name" required></lumen-input>
+            <lumen-field-error hidden></lumen-field-error>
+          </lumen-field>
+        </lumen-dialog-body>
+        <lumen-dialog-footer>
+          <lumen-dialog-close><button type="button">Cancel</button></lumen-dialog-close>
+          <lumen-button type="submit">Rename</lumen-button>
+        </lumen-dialog-footer>
+      </form>
+    </lumen-dialog-form>
+  </dialog>
+</lumen-dialog>
+
+<script type="module">
+  // Illustrative only: send the values to your server.
+  document.getElementById('rename-form')?.addEventListener('ui:dialog-form-submit', event => {
+    const name = event.detail.values.get('name')
+
+    // Call waitUntil before the listener returns, so the dialog stays open while the request runs.
+    event.detail.waitUntil(new Promise(resolve => {
+      setTimeout(() => resolve(name === 'taken'
+        ? [{ controlId: 'project-name', message: 'That name is taken.', name: 'name' }]
+        : undefined), 800)
+    }))
+  })
+</script>
+`,
 
   ChangeSummary: `<lumen-change-summary id="review" label="Review changes" summary="1 changed field"></lumen-change-summary>
 <script type="module">

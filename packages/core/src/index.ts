@@ -285,6 +285,20 @@ export {
   resolveLumenDeviceFrame,
   resolveLumenDeviceFrameColor
 } from './device-frame.js'
+export {
+  createLumenDialogFormController,
+  isLumenDialogDismissLocked,
+  type LumenDialogFormController,
+  type LumenDialogFormControllerOptions,
+  type LumenDialogFormSubmitDetail,
+  lumenDialogDismissLockAttribute,
+  lumenDialogFormFailureMessage,
+  lumenDialogFormSubmitEventName,
+  readLumenDialogFormSubmitDetail,
+  readLumenFormValidationErrors,
+  resolveLumenFormErrorFocusTarget,
+  setLumenDialogDismissLock
+} from './dialog-form.js'
 export { getLumenDirectionalKey } from './direction.js'
 export {
   type LumenErrorStateAnnouncement,

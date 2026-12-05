@@ -1090,6 +1090,60 @@ a pointer press starts and ends on its backdrop; interior padding and drags out 
 preserve the task. Alert dialogs require an explicit dismissal action. `lumen-file-upload` accepts
 `selected-files-label` containing `{count}` for localized multiple-file feedback.
 
+### Dialog forms
+
+Register `DialogForm` and `ErrorSummary` with the dialog parts to run a form inside
+`lumen-dialog` or `lumen-alert-dialog`. Put a native `<form data-ui-form>` inside
+`lumen-dialog-form`, and put both inside the native `dialog`. The host adds the `ui-form` and
+`ui-dialog-form` classes, `data-slot`, and `data-ui-dialog-form` to the form and runs its behavior.
+
+```html
+<lumen-dialog id="rename-dialog">
+  <dialog aria-labelledby="rename-title">
+    <lumen-dialog-form failure-message="The project was not renamed. Try again.">
+      <form data-ui-form id="rename-form" method="dialog">
+        <lumen-dialog-header>
+          <lumen-dialog-title><h2 id="rename-title">Rename project</h2></lumen-dialog-title>
+        </lumen-dialog-header>
+        <lumen-dialog-body>
+          <lumen-error-summary hidden aria-labelledby="rename-errors-heading">
+            <h2 id="rename-errors-heading">Check these fields</h2>
+            <ul></ul>
+          </lumen-error-summary>
+          <lumen-field>
+            <lumen-label id="project-name-label">Project name</lumen-label>
+            <lumen-input aria-labelledby="project-name-label" id="project-name" name="name" required></lumen-input>
+            <lumen-field-error hidden></lumen-field-error>
+          </lumen-field>
+        </lumen-dialog-body>
+        <lumen-dialog-footer>
+          <lumen-dialog-close><button type="button">Cancel</button></lumen-dialog-close>
+          <lumen-button type="submit">Rename</lumen-button>
+        </lumen-dialog-footer>
+      </form>
+    </lumen-dialog-form>
+  </dialog>
+</lumen-dialog>
+```
+
+```js
+document.getElementById('rename-form').addEventListener('ui:dialog-form-submit', event => {
+  // Resolve with field or form errors, or undefined to close the dialog.
+  event.detail.waitUntil(renameProject(event.detail.values))
+})
+```
+
+- On submit, invalid fields fill the error summary, and focus moves to the first one.
+- A valid submit dispatches the cancelable `ui:dialog-form-submit` event with `form`, `submitter`,
+  `values`, and `waitUntil(promise)`. Call `waitUntil` before the listener returns. If no listener
+  calls it, the form submits natively; `preventDefault()` cancels that.
+- While the promise is pending, Escape, outside presses, and close actions can't close the dialog.
+  The native dialog has `data-dismiss-locked`, close buttons are disabled, and submit buttons show
+  loading.
+- Resolved errors fill the summary and focus the first error that has a `controlId`. A rejection
+  shows the `failure-message` text and keeps every value. Success closes the dialog and returns
+  focus to the opener. Closing the dialog clears the errors.
+
 ### Rich description rows
 
 Register `Descriptions`, `DescriptionItem`, `DescriptionTerm`, and `DescriptionDetail`

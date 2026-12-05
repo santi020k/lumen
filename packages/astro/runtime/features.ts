@@ -718,6 +718,17 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
       }))
   },
   {
+    name: 'dialog-form',
+    selector: 'form[data-ui-dialog-form]',
+    load: () =>
+      import('./features/dialog-form.js').then(m => ({
+        init: scope => {
+          m.initDialogForms(scope)
+        },
+        cleanup: m.cleanupDialogForms
+      }))
+  },
+  {
     name: 'document-navigation',
     selector: '[data-ui-anchor], [data-ui-scroll-progress]',
     load: () =>

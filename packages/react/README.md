@@ -1264,6 +1264,50 @@ FileUpload keeps its native file input uncontrolled: `value` and `defaultValue` 
 Reset feedback follows the current native form owner, including replaced external forms.
 Accepted native form resets clear selected-file feedback; cancelled resets preserve it.
 
+### Dialog forms
+
+Put `DialogForm` inside `Dialog` or `AlertDialog` to run a form in the dialog. It renders the
+dialog's native form, so place `DialogHeader`, `DialogBody`, and `DialogFooter` inside it. Its
+children can be a function that receives `errors` and `pending`.
+
+```tsx
+;<Dialog open={open} onOpenChange={setOpen} aria-labelledby="rename-title">
+  <DialogForm failureMessage="The project was not renamed. Try again." submit={renameProject}>
+    {({ errors, pending }) => (
+      <>
+        <DialogHeader>
+          <DialogTitle id="rename-title">Rename project</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <ErrorSummary errors={errors} heading="Check these fields" />
+          <Field>
+            <Label htmlFor="project-name">Project name</Label>
+            <Input id="project-name" name="name" required />
+          </Field>
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose variant="outline">Cancel</DialogClose>
+          <Button type="submit" loading={pending}>
+            Rename
+          </Button>
+        </DialogFooter>
+      </>
+    )}
+  </DialogForm>
+</Dialog>
+```
+
+- Client validation runs first. Invalid fields fill the `ErrorSummary`, and focus moves to the
+  first one.
+- `submit` receives the `FormData`. Resolve with field or form errors to keep the dialog open and
+  focus the first error that has a `controlId`. Resolve with `undefined` to close the dialog, return
+  focus to the opener, and call `onSuccess`.
+- While `submit` is pending, Escape, outside presses, and `DialogClose` can't close the dialog. You
+  don't need `dismissOn*` props. The form sets `aria-busy`, and `DialogClose` disables itself.
+- A rejected `submit` shows `failureMessage` in the summary and keeps every value. Closing the
+  dialog clears the errors.
+- Without `submit`, a valid form submits natively with `method="dialog"`, the default.
+
 ### Rich description rows
 
 `DescriptionItem`, `DescriptionTerm`, and `DescriptionDetail` accept native props

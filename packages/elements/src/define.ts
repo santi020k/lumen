@@ -202,6 +202,10 @@ import {
   lumenDeviceFrameElementConfig
 } from './components/device-frame.js'
 import {
+  LumenDialogFormElement as GranularLumenDialogFormElement,
+  lumenDialogFormElementConfig
+} from './components/dialog-form.js'
+import {
   LumenCardContentElement as GranularLumenCardContentElement,
   LumenCardDescriptionElement as GranularLumenCardDescriptionElement,
   LumenCardFooterElement as GranularLumenCardFooterElement,
@@ -834,6 +838,7 @@ const elementConfigs = {
   DialogBody: lumenDialogBodyElementConfig,
   DialogFooter: lumenDialogFooterElementConfig,
   DialogClose: lumenDialogCloseElementConfig,
+  DialogForm: lumenDialogFormElementConfig,
   Dialog: lumenDialogElementConfig,
   Direction: lumenDirectionElementConfig,
   Drawer: {
@@ -13895,6 +13900,7 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   DialogFooter: LumenDialogFooterElement,
   DialogTitle: LumenDialogTitleElement,
   DialogClose: LumenDialogCloseElement,
+  DialogForm: GranularLumenDialogFormElement,
   Anchor: LumenAnchorElement,
   ScrollProgress: LumenScrollProgressElement,
   SearchField: LumenSearchFieldElement,
@@ -14295,6 +14301,7 @@ export const LumenSplitTextElement = elementClasses.SplitText
 export {
   GranularLumenAppHeaderElement as LumenAppHeaderElement,
   GranularLumenCharacterCountElement as LumenCharacterCountElement,
+  GranularLumenDialogFormElement as LumenDialogFormElement,
   GranularLumenFeatureGridElement as LumenFeatureGridElement,
   GranularLumenFormattedNumberElement as LumenFormattedNumberElement,
   GranularLumenHeadingAnchorElement as LumenHeadingAnchorElement,
