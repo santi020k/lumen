@@ -1,5 +1,6 @@
 'use client'
 
+import { Minus, Plus } from '@santi020k/lumen-core/icon-data'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
 import {
   createLumenWorldMapSelectDetail,
@@ -22,19 +23,20 @@ import {
 } from '@santi020k/lumen-core/world-map-zoom'
 import { type ComponentPropsWithoutRef, type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react'
 
-import { Button, Icon } from './components.js'
+import { Button } from './components.js'
+import { IconView } from './icon-view.js'
 
 const ZoomControls = ({ enabled, labels }: { enabled: boolean; labels: LumenWorldMapZoomLabels }) =>
   enabled && (
     <div data-slot="world-map-zoom-controls" className="ui-world-map__zoom-controls">
       <Button aria-label={labels.zoomOut} data-ui-world-map-zoom="out" disabled size="icon" variant="outline">
-        <Icon name="minus" />
+        <IconView icon={Minus} />
       </Button>
       <output aria-label={labels.level} aria-live="polite" data-ui-world-map-zoom-status>
         100%
       </output>
       <Button aria-label={labels.zoomIn} data-ui-world-map-zoom="in" disabled size="icon" variant="outline">
-        <Icon name="plus" />
+        <IconView icon={Plus} />
       </Button>
       <Button data-ui-world-map-zoom="fit" disabled size="sm" variant="outline">
         {labels.fit}

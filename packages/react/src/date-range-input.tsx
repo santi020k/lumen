@@ -5,11 +5,13 @@ import {
   parseLumenDate as parseCalendarDate,
   resolveLumenDateLabels as resolveDateControlLabels
 } from '@santi020k/lumen-core'
+import { Calendar, ChevronDown } from '@santi020k/lumen-core/icon-data'
 import { type ReactNode, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 
-import { Button, Icon } from './components.js'
+import { Button } from './components.js'
 import { type CalendarRange, DateRangeCalendar, type DateRangeCalendarProps } from './date-range-calendar.js'
 import { usePopover } from './hooks.js'
+import { IconView } from './icon-view.js'
 
 const viewportBounds = (view: Window) => {
   const viewport = view.visualViewport
@@ -363,12 +365,12 @@ export const DateRangeInput = ({
         trigger={
           <>
             <span className="ui-range-input__value">
-              <Icon name="calendar" size="sm" />
+              <IconView icon={Calendar} size="sm" />
               <span>
                 {displayRangeDate(value.start, formatDate)} – {displayRangeDate(value.end, formatDate)}
               </span>
             </span>
-            <Icon name="chevron-down" size="sm" />
+            <IconView icon={ChevronDown} size="sm" />
           </>
         }
       >

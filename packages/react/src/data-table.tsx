@@ -1,9 +1,10 @@
 'use client'
 
 import { composeClassName, resolveLumenTableNumeric } from '@santi020k/lumen-core'
+import { ArrowDown, ArrowUp, ChevronRight } from '@santi020k/lumen-core/icon-data'
 import { type ComponentPropsWithoutRef, type ReactNode, useId, useMemo, useState } from 'react'
 
-import { Button, Checkbox, Field, Icon, Label, type LumenGlassProp, NativeSelect } from './components.js'
+import { Button, Checkbox, Field, Label, type LumenGlassProp, NativeSelect } from './components.js'
 import {
   type DataTableSort,
   nextDataTableSorting,
@@ -13,6 +14,7 @@ import {
   validDataTableSort,
   validDataTableSorting
 } from './data-table-model.js'
+import { IconView } from './icon-view.js'
 
 export type DataTableCell =
   | boolean
@@ -277,7 +279,7 @@ const renderToggle = (ctx: DataTableRecordContext, rowId: string, open: boolean,
         toggleDetails(rowId)
       }}
     >
-      <Icon name="chevron-right" />
+      <IconView icon={ChevronRight} />
     </Button>
   )
 }
@@ -718,7 +720,7 @@ export const DataTableSortControls = ({
             onSortChange({ key: selected.key, direction: sort?.direction === 'ascending' ? 'descending' : 'ascending' })
         }}
       >
-        <Icon name={descending ? 'arrow-down' : 'arrow-up'} />
+        <IconView icon={descending ? ArrowDown : ArrowUp} />
         {directionText}
       </Button>
     </div>
