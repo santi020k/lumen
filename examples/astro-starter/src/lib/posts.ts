@@ -4,8 +4,15 @@ import type { MarkdownHeading } from 'astro'
 import { type BlogPostData, blogSchema } from '../content.config'
 import { site } from '../site'
 
-/** The entry Astro's `render()` accepts. `astro dev` and `astro sync` generate its exact type. */
-type BlogEntry = Parameters<typeof render>[0]
+type IsAny<Value> = 0 extends 1 & Value ? true : false
+
+type RenderEntry = Parameters<typeof render>[0]
+
+/**
+ * The entry Astro's `render()` accepts. `astro dev` and `astro sync` generate its exact type; until they run,
+ * `render()` takes `any`, so a blog-entry object stands in and keeps `any` out of these helpers.
+ */
+type BlogEntry = IsAny<RenderEntry> extends true ? { readonly collection: 'blog' } : RenderEntry
 
 /** A published post: its id, Markdown body, validated front matter, and the entry to `render()`. */
 export interface BlogPost {

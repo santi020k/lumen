@@ -104,7 +104,7 @@ export const GpuiThemePlayground = () => {
               key={entry.id}
               size="sm"
               type="button"
-              variant={entry.id === selected.id ? 'primary' : 'outline'}
+              variant={entry.id === selected.id ? 'default' : 'outline'}
               onClick={() => {
                 setPresetId(entry.id)
                 setCopied(false)

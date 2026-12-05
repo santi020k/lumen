@@ -29,7 +29,7 @@ export const KanbanFeedbackAudit = () => {
           >
             <h3>{value === 'planned' ? 'Pendiente' : 'Publicado'}</h3>
             {column === value && (
-              <Card {...board.getItemProps('react-release')} data-ui-kanban-item-label="Notas de versión">
+              <Card as="article" {...board.getItemProps('react-release')} data-ui-kanban-item-label="Notas de versión">
                 <Stack gap="sm">
                   <strong>Release notes</strong>
                   <Button

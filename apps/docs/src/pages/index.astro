@@ -292,7 +292,7 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
             {playgroundLinks.map(link => (
               <li>
                 <ButtonLink
-                  ariaLabel={link.ariaLabel}
+                  {...(link.ariaLabel === undefined ? {} : { ariaLabel: link.ariaLabel })}
                   href={link.href}
                   newTab={link.newTab}
                   variant="secondary"
