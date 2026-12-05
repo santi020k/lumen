@@ -88,7 +88,7 @@ afterEach(async () => {
 describe('Table wrapper props', () => {
   it('maps the condensed layout and sticky header onto the wrapper', () => {
     expect(renderToStaticMarkup(<Table layout="condensed" stickyHeader />)).toBe(
-      '<div aria-label="Table" role="region" tabindex="0" class="ui-table-wrap ui-table-wrap--condensed ui-table-wrap--sticky-header" data-slot="table"></div>'
+      '<div class="ui-table-wrap ui-table-wrap--condensed ui-table-wrap--sticky-header" data-slot="table" aria-label="Table" role="region" tabindex="0"></div>'
     )
     expect(renderToStaticMarkup(<Table />)).toBe('<div class="ui-table-wrap" data-slot="table"></div>')
   })
