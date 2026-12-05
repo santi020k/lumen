@@ -111,6 +111,29 @@ class WearControlsAccessibilityTest {
     }
 
     @Test
+    fun toggleStateLabelsDescribeAndFollowTheCurrentState() {
+        composeRule.setContent {
+            var checked by remember { mutableStateOf(false) }
+            LumenWearTheme {
+                LumenWearToggle("Reminders", checked, { checked = it }, onLabel = "Reminders on", offLabel = "Reminders off")
+            }
+        }
+        composeRule.onNodeWithText("Reminders")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Reminders off"))
+            .performClick()
+            .assertIsOn()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Reminders on"))
+    }
+
+    @Test
+    fun toggleWithoutStateLabelsLeavesStateWordingToThePlatform() {
+        composeRule.setContent { LumenWearTheme { LumenWearToggle("Reminders", true, {}) } }
+        composeRule.onNodeWithText("Reminders")
+            .assertIsOn()
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
+    }
+
+    @Test
     fun disabledTogglePreservesStateAndDoesNotInvokeItsCallback() {
         var changes = 0
         composeRule.setContent {
