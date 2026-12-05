@@ -799,11 +799,10 @@ export const DataTable = ({
       {...(stickyHeader ? stickyTableRegionProps(props['aria-label'], props['aria-labelledby']) : undefined)}
       {...props}
     >
-      {loading && (
-        <span className="ui-sr-only" role="status">
-          {loadingLabel}
-        </span>
-      )}
+      {/* Mounted even when idle: assistive technology may skip a live region inserted with its text. */}
+      <span className="ui-sr-only" role="status">
+        {loading ? loadingLabel : null}
+      </span>
       {/* The view's defaults are this table's; a table nested in a cell or details row starts fresh. */}
       <DataTableViewTableContext value={undefined}>
         {columns.length > 0 ? (

@@ -9,6 +9,9 @@
 
 mod support;
 
+use std::cell::Cell;
+
+use dioxus::core::Mutation;
 use dioxus::prelude::*;
 use lumen_dioxus::prelude::*;
 use support::{Token, attribute, normalize_generated_ids, opening_tags, render, tokenize};
@@ -30,14 +33,15 @@ const REACT_TABLE_RECORDS_CUE: &str = r#"<div aria-label="Table" role="region" t
 /// lumen-react markup for a condensed `DataTable` with a sticky header (so a focusable, named
 /// region), a default title column, two secondary columns folded under it (skipping an empty
 /// value), and a trailing column.
-const REACT_DATA_TABLE_SLOTS: &str = r#"<div class="ui-data-table ui-table-wrap--condensed ui-table-wrap--sticky-header" data-ui-datatable="true" data-ui-datatable-sort-mode="client" aria-label="Table" role="region" tabindex="0"><table role="table"><thead role="rowgroup"><tr role="row"><th class="ui-table__cell--title" data-ui-datatable-sort-bound="true" role="columnheader" scope="col" data-numeric="false">Name</th><th class="ui-table__cell--secondary" data-ui-datatable-sort-bound="true" role="columnheader" scope="col" data-numeric="false">Email</th><th class="ui-table__cell--secondary" data-ui-datatable-sort-bound="true" role="columnheader" scope="col" data-numeric="false">Plan</th><th aria-sort="none" data-ui-datatable-sort-bound="true" data-ui-datatable-sort-type="number" data-ui-datatable-sortable="true" role="columnheader" scope="col" data-numeric="true"><button class="ui-data-table__sort" data-ui-datatable-sort="true" type="button">Seats</button></th></tr></thead><tbody role="rowgroup"><tr data-ui-datatable-row="true" data-value="ada" role="row"><td class="ui-table__cell--title" data-sort-value="Ada" role="cell" data-numeric="false"><div class="ui-table__value">Ada</div><span class="ui-table__meta ui-table__narrow"><span>ada@example.com</span><span>Pro</span></span></td><td class="ui-table__cell--secondary" role="cell" data-numeric="false"><div class="ui-table__value">ada@example.com</div></td><td class="ui-table__cell--secondary" role="cell" data-numeric="false"><div class="ui-table__value">Pro</div></td><td class="ui-table__cell--trailing" role="cell" data-numeric="true"><div class="ui-table__value">12</div></td></tr><tr data-ui-datatable-row="true" data-value="grace" role="row"><td class="ui-table__cell--title" data-sort-value="Grace" role="cell" data-numeric="false"><div class="ui-table__value">Grace</div><span class="ui-table__meta ui-table__narrow"><span>Team</span></span></td><td class="ui-table__cell--secondary" role="cell" data-numeric="false"><div class="ui-table__value"></div></td><td class="ui-table__cell--secondary" role="cell" data-numeric="false"><div class="ui-table__value">Team</div></td><td class="ui-table__cell--trailing" role="cell" data-numeric="true"><div class="ui-table__value">3</div></td></tr></tbody></table></div>"#;
+const REACT_DATA_TABLE_SLOTS: &str = r#"<div class="ui-data-table ui-table-wrap--condensed ui-table-wrap--sticky-header" data-ui-datatable="true" data-ui-datatable-sort-mode="client" aria-label="Table" role="region" tabindex="0"><span class="ui-sr-only" role="status"></span><table role="table"><thead role="rowgroup"><tr role="row"><th class="ui-table__cell--title" data-ui-datatable-sort-bound="true" role="columnheader" scope="col" data-numeric="false">Name</th><th class="ui-table__cell--secondary" data-ui-datatable-sort-bound="true" role="columnheader" scope="col" data-numeric="false">Email</th><th class="ui-table__cell--secondary" data-ui-datatable-sort-bound="true" role="columnheader" scope="col" data-numeric="false">Plan</th><th aria-sort="none" data-ui-datatable-sort-bound="true" data-ui-datatable-sort-type="number" data-ui-datatable-sortable="true" role="columnheader" scope="col" data-numeric="true"><button class="ui-data-table__sort" data-ui-datatable-sort="true" type="button">Seats</button></th></tr></thead><tbody role="rowgroup"><tr data-ui-datatable-row="true" data-value="ada" role="row"><td class="ui-table__cell--title" data-sort-value="Ada" role="cell" data-numeric="false"><div class="ui-table__value">Ada</div><span class="ui-table__meta ui-table__narrow"><span>ada@example.com</span><span>Pro</span></span></td><td class="ui-table__cell--secondary" role="cell" data-numeric="false"><div class="ui-table__value">ada@example.com</div></td><td class="ui-table__cell--secondary" role="cell" data-numeric="false"><div class="ui-table__value">Pro</div></td><td class="ui-table__cell--trailing" role="cell" data-numeric="true"><div class="ui-table__value">12</div></td></tr><tr data-ui-datatable-row="true" data-value="grace" role="row"><td class="ui-table__cell--title" data-sort-value="Grace" role="cell" data-numeric="false"><div class="ui-table__value">Grace</div><span class="ui-table__meta ui-table__narrow"><span>Team</span></span></td><td class="ui-table__cell--secondary" role="cell" data-numeric="false"><div class="ui-table__value"></div></td><td class="ui-table__cell--secondary" role="cell" data-numeric="false"><div class="ui-table__value">Team</div></td><td class="ui-table__cell--trailing" role="cell" data-numeric="true"><div class="ui-table__value">3</div></td></tr></tbody></table></div>"#;
 
-/// lumen-react markup for a loading `DataTable` without rows: a status and placeholder rows whose
-/// cells carry their column's classes.
+/// lumen-react markup for a loading `DataTable` without rows: the status text and placeholder rows
+/// whose cells carry their column's classes.
 const REACT_DATA_TABLE_LOADING: &str = r#"<div class="ui-data-table" data-ui-datatable="true" data-ui-datatable-sort-mode="client" aria-busy="true"><span class="ui-sr-only" role="status">Loading members</span><table role="table"><thead role="rowgroup"><tr role="row"><th class="ui-table__cell--title" data-ui-datatable-sort-bound="true" role="columnheader" scope="col" data-numeric="false">Name</th><th class="ui-table__cell--secondary" data-ui-datatable-sort-bound="true" role="columnheader" scope="col" data-numeric="false">Email</th></tr></thead><tbody aria-hidden="true" role="rowgroup"><tr class="ui-table__skeleton-row"><td class="ui-table__cell--title"><span class="ui-skeleton ui-skeleton--text"></span></td><td class="ui-table__cell--secondary"><span class="ui-skeleton ui-skeleton--text"></span></td></tr><tr class="ui-table__skeleton-row"><td class="ui-table__cell--title"><span class="ui-skeleton ui-skeleton--text"></span></td><td class="ui-table__cell--secondary"><span class="ui-skeleton ui-skeleton--text"></span></td></tr></tbody></table></div>"#;
 
-/// lumen-react markup for a `DataTable` without rows and without loading: the default empty row.
-const REACT_DATA_TABLE_EMPTY: &str = r#"<div class="ui-data-table" data-ui-datatable="true" data-ui-datatable-sort-mode="client"><table role="table"><thead role="rowgroup"><tr role="row"><th class="ui-table__cell--title" data-ui-datatable-sort-bound="true" role="columnheader" scope="col" data-numeric="false">Name</th></tr></thead><tbody role="rowgroup"><tr role="row"><td class="ui-table__empty" colSpan="1" role="cell">No records</td></tr></tbody></table></div>"#;
+/// lumen-react markup for a `DataTable` without rows and without loading: an empty status region
+/// and the default empty row.
+const REACT_DATA_TABLE_EMPTY: &str = r#"<div class="ui-data-table" data-ui-datatable="true" data-ui-datatable-sort-mode="client"><span class="ui-sr-only" role="status"></span><table role="table"><thead role="rowgroup"><tr role="row"><th class="ui-table__cell--title" data-ui-datatable-sort-bound="true" role="columnheader" scope="col" data-numeric="false">Name</th></tr></thead><tbody role="rowgroup"><tr role="row"><td class="ui-table__empty" colSpan="1" role="cell">No records</td></tr></tbody></table></div>"#;
 
 fn tokens(html: &str) -> Vec<Token> {
     tokenize(&normalize_generated_ids(html))
@@ -263,6 +267,141 @@ fn loading_tables_keep_their_rows_and_placeholders_are_never_records() {
             Some("ui-table__cell--trailing".to_string()),
         ]
     );
+}
+
+/// Whether `html` starts with a `DataTable` root, and the tokens of the root's first child up to
+/// its closing `span`.
+fn first_child(html: &str) -> (bool, Vec<Token>) {
+    let tokens = tokens(html);
+    let root = matches!(
+        tokens.first(),
+        Some(Token::Open(name, attributes))
+            if name == "div" && attribute(attributes, "data-ui-datatable").as_deref() == Some("true")
+    );
+    let child = tokens
+        .into_iter()
+        .skip(1)
+        .take_while(|token| !matches!(token, Token::Close(name) if name == "span"))
+        .collect();
+
+    (root, child)
+}
+
+#[test]
+fn every_data_table_starts_with_its_status_region() {
+    let status = |text: &str| {
+        let mut expected = vec![Token::Open(
+            "span".to_string(),
+            vec![
+                ("class".to_string(), "ui-sr-only".to_string()),
+                ("role".to_string(), "status".to_string()),
+            ],
+        )];
+
+        if !text.is_empty() {
+            expected.push(Token::Text(text.to_string()));
+        }
+
+        (true, expected)
+    };
+
+    assert_eq!(
+        first_child(&render(rsx! {
+            DataTable { columns: member_columns(), rows: member_rows() }
+        })),
+        status("")
+    );
+    // Without columns the authored children render, after the same region.
+    assert_eq!(
+        first_child(&render(rsx! {
+            DataTable { {cell_table()} }
+        })),
+        status("")
+    );
+    assert_eq!(
+        first_child(&render(rsx! {
+            DataTable { loading: true, {cell_table()} }
+        })),
+        status("Loading rows")
+    );
+    assert_eq!(
+        first_child(&render(rsx! {
+            DataTable { columns: member_columns(), loading: true, loading_label: "Syncing", rows: member_rows() }
+        })),
+        status("Syncing")
+    );
+}
+
+thread_local! {
+    static LOADING: Cell<Option<Signal<bool>>> = const { Cell::new(None) };
+}
+
+/// A table whose `loading` the test turns on and off from outside.
+#[component]
+fn LoadingToggle() -> Element {
+    let loading = use_signal(|| false);
+    LOADING.with(|cell| cell.set(Some(loading)));
+
+    rsx! {
+        DataTable { columns: member_columns(), loading: loading(), rows: member_rows() }
+    }
+}
+
+#[test]
+fn the_status_region_stays_mounted_and_only_its_text_changes() {
+    let mut dom = VirtualDom::new(LoadingToggle);
+    dom.rebuild_in_place();
+
+    let mut set_loading = |value: bool| {
+        let Some(mut loading) = LOADING.with(Cell::get) else {
+            panic!("LoadingToggle stores its signal on its first render");
+        };
+
+        dom.in_runtime(|| loading.set(value));
+        let edits = dom.render_immediate_to_vec().edits;
+
+        (edits, dioxus_ssr::render(&dom))
+    };
+    // Screen readers can miss a live region inserted with its text, so turning loading on or off
+    // only rewrites the mounted region's text: no node is created, replaced, moved, or removed.
+    let texts = |edits: &[Mutation]| {
+        edits
+            .iter()
+            .filter_map(|edit| match edit {
+                Mutation::SetText { value, .. } => Some(value.clone()),
+                _ => None,
+            })
+            .collect::<Vec<_>>()
+    };
+    let changes_nodes = |edits: &[Mutation]| {
+        edits.iter().any(|edit| {
+            matches!(
+                edit,
+                Mutation::AppendChildren { .. }
+                    | Mutation::CreatePlaceholder { .. }
+                    | Mutation::CreateTextNode { .. }
+                    | Mutation::InsertAfter { .. }
+                    | Mutation::InsertBefore { .. }
+                    | Mutation::LoadTemplate { .. }
+                    | Mutation::Remove { .. }
+                    | Mutation::ReplaceWith { .. }
+            )
+        })
+    };
+
+    let (on, loading) = set_loading(true);
+    assert_eq!(texts(&on), ["Loading rows"], "{on:?}");
+    assert!(!changes_nodes(&on), "{on:?}");
+    assert_eq!(
+        first_child(&loading).1.last(),
+        Some(&Token::Text("Loading rows".to_string())),
+        "{loading}"
+    );
+
+    let (off, idle) = set_loading(false);
+    assert_eq!(texts(&off), [""], "{off:?}");
+    assert!(!changes_nodes(&off), "{off:?}");
+    assert_eq!(first_child(&idle).1.len(), 1, "{idle}");
 }
 
 #[test]

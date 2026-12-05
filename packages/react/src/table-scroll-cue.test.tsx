@@ -11,6 +11,7 @@ class ResizeObserverStub {
   static instances: ResizeObserverStub[] = []
   readonly notify: () => void
   readonly observed: Element[] = []
+  readonly unobserved: Element[] = []
   disconnected = false
 
   constructor(notify: () => void) {
@@ -20,6 +21,10 @@ class ResizeObserverStub {
 
   observe(target: Element) {
     this.observed.push(target)
+  }
+
+  unobserve(target: Element) {
+    this.unobserved.push(target)
   }
 
   disconnect() {
@@ -224,6 +229,47 @@ describe('Table scroll cue visibility', () => {
       root.render(<Table />)
     })
     expect(observer?.disconnected).toBe(true)
+  })
+
+  it('follows a replaced table and remeasures without a viewport resize', async () => {
+    await run(() => {
+      root.render(<Table scrollCue>{sample}</Table>)
+    })
+
+    const cue = element('[data-scroll-cue-message]')
+    const viewport = element('[data-scroll-cue-viewport]')
+    const observer = ResizeObserverStub.instances[0]
+    const first = element('table')
+    const widths = { client: 320, scroll: 320 }
+
+    setWidths(viewport, widths)
+    await flushFrames()
+    expect(cue.hidden).toBe(true)
+
+    // New data arrives as a wider table; the viewport itself keeps its size.
+    widths.scroll = 960
+    await run(() => {
+      root.render(
+        <Table scrollCue>
+          <table key="wide">
+            <tbody>
+              <tr>
+                <td>Invoice</td>
+                <td>Due date</td>
+              </tr>
+            </tbody>
+          </table>
+        </Table>
+      )
+    })
+    await flushFrames()
+
+    const second = element('table')
+
+    expect(second).not.toBe(first)
+    expect(observer?.unobserved).toEqual([first])
+    expect(observer?.observed).toEqual([viewport, first, second])
+    expect(cue.hidden).toBe(false)
   })
 
   it('batches repeated resize notifications into one measurement per frame', async () => {

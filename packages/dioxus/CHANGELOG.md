@@ -14,7 +14,8 @@ shares the Lumen major version; no earlier version was published to crates.io.
 - Tables: `TableLayout::Condensed`, `TableProps.sticky_header` and `TableProps.scroll_cue`
   (`TableScrollCue`, from `bool`, `&str` or `String`), which wraps the table in a keyboard scroll
   region with a hint shown while it overflows; renderers that don't report element sizes keep the hint
-  hidden. Records and condensed tables respond to the table's width (48rem), not the viewport.
+  hidden. The hint re-measures after every render, so rows or columns that arrive through props
+  update it. Records and condensed tables respond to the table's width (48rem), not the viewport.
   `TableRecordSlot`, `resolve_table_record_slots`, `table_cell_class` and `table_header_class` place
   columns in stacked record cards.
 - `DataTable` takes `layout`, `sticky_header`, `loading`, `loading_label`, `loading_rows` (default 3,
@@ -25,7 +26,8 @@ shares the Lumen major version; no earlier version was published to crates.io.
   `DataTableView` gives its tables a sticky header by default and sets `data-ui-density="compact"`
   for compact density; tables nested in their cells or details keep their own defaults. A sticky
   header makes the table frame a focusable region named "Table" unless authored attributes say
-  otherwise.
+  otherwise. The loading `role="status"` is always rendered and filled only while loading, so
+  screen readers announce it.
 - `AvatarSize` and `AvatarProps.size`, `BadgeVariant::Info` and `BadgeProps.dot`, and
   `ProgressProps.show_value` and `value_label`.
 

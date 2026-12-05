@@ -151,6 +151,7 @@ describe('lumen-table layout attributes', () => {
     element.removeAttribute('scroll-cue')
     expect(element.hasAttribute('role')).toBe(false)
     expect(element.hasAttribute('aria-label')).toBe(false)
+    expect(element.getAttribute('data-slot')).toBe('table')
   })
 
   it('leaves the authored table in place without scroll-cue', () => {
@@ -170,6 +171,8 @@ describe('lumen-table scroll cue', () => {
     expect(element.classList.contains('ui-table-scroll')).toBe(true)
     expect(element.hasAttribute('data-ui-scroll-cue')).toBe(true)
     expect(element.classList.contains('ui-table-wrap')).toBe(false)
+    // Only the viewport is the table slot, as in the Astro and React markup.
+    expect(element.hasAttribute('data-slot')).toBe(false)
     expect(cue?.className).toBe('ui-scroll-cue')
     expect(cue?.hasAttribute('data-scroll-cue-message')).toBe(true)
     expect(cue?.getAttribute('data-slot')).toBe('scroll-cue')
@@ -588,9 +591,10 @@ describe('lumen-data-table loading and empty states', () => {
     element.removeAttribute('loading')
 
     const empty = required(element.querySelector<HTMLTableCellElement>('tbody td.ui-table__empty'))
+    const status = required(element.querySelector('[role="status"]'))
 
     expect(element.hasAttribute('aria-busy')).toBe(false)
-    expect(element.querySelector('[role="status"]')).toBeNull()
+    expect(status.textContent).toBe('')
     expect(element.querySelectorAll('tbody tr')).toHaveLength(1)
     expect(empty.getAttribute('role')).toBe('cell')
     expect(empty.parentElement?.getAttribute('role')).toBe('row')
@@ -606,7 +610,10 @@ describe('lumen-data-table loading and empty states', () => {
     element.setAttribute('loading', 'true')
 
     expect(element.getAttribute('aria-busy')).toBe('true')
-    expect(element.querySelector('[role="status"]')).not.toBeNull()
+    // Re-rendering rows keeps the same live region in place.
+    expect(element.querySelector('[role="status"]')).toBe(status)
+    expect(element.firstElementChild).toBe(status)
+    expect(status.textContent).toBe('Loading rows')
     expect(element.querySelectorAll('.ui-table__skeleton-row, .ui-table__empty')).toHaveLength(0)
     expect(element.querySelectorAll('tbody tr[data-ui-datatable-row]')).toHaveLength(1)
   })
@@ -626,7 +633,8 @@ describe('lumen-data-table loading and empty states', () => {
 
     element.removeAttribute('loading')
 
-    expect(element.querySelector('[role="status"]')).toBeNull()
+    expect(element.querySelectorAll('[role="status"]')).toHaveLength(1)
+    expect(element.querySelector('[role="status"]')?.textContent).toBe('')
     expect(element.hasAttribute('aria-busy')).toBe(false)
     expect(element.querySelectorAll('tbody tr')).toHaveLength(1)
   })

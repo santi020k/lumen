@@ -68,7 +68,8 @@
   and an `empty` slot; columns take `record` (`'title' | 'meta' | 'trailing' | 'actions' | 'wide'`)
   and `secondary`, and a narrow table repeats secondary values under the title. With `stickyHeader`
   the table frame becomes a focusable region named "Table" unless authored attributes say
-  otherwise. Every DataTable
+  otherwise. The loading `role="status"` is always rendered and filled only while loading, so
+  screen readers announce it. Every DataTable
   header, including the inserted select-all header, has `role="columnheader"`; select-all is disabled
   when there are no records.
 

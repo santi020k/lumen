@@ -115,7 +115,9 @@ pub struct DataTableProps {
     /// render instead of the empty row.
     #[props(default)]
     pub loading: bool,
-    /// Status text announced while loading. Defaults to `Loading rows`.
+    /// Text of the table's status region while loading. The region stays mounted and empty
+    /// otherwise, because screen readers can miss a live region inserted with its text. Defaults
+    /// to `Loading rows`.
     #[props(into)]
     pub loading_label: Option<String>,
     /// Placeholder rows while loading without rows, up to 100. Defaults to 3.
@@ -244,6 +246,9 @@ fn detail_region_id(details_id: &str, row_id: &str) -> String {
 /// narrow and repeat under the title. Placeholder and empty rows are never selectable, sortable,
 /// or counted.
 ///
+/// The root always starts with a visually hidden `role="status"` region, with or without
+/// columns. It holds `loading_label` while `loading` and is empty otherwise.
+///
 /// Selection checkboxes are lumen-dioxus [`Checkbox`]es (`<button role="checkbox">`) instead of
 /// native inputs, so they render the same on Dioxus Native.
 #[component]
@@ -284,10 +289,16 @@ pub fn DataTable(props: DataTableProps) -> Element {
     ]);
     let columns = valid_data_table_columns(&props.columns).to_vec();
     let loading = props.loading;
-    let loading_label = props
-        .loading_label
-        .clone()
-        .unwrap_or_else(|| DEFAULT_LOADING_LABEL.to_string());
+    // Screen readers can miss a live region inserted with its text, so the status region is
+    // always mounted and only its text changes.
+    let status = if loading {
+        props
+            .loading_label
+            .clone()
+            .unwrap_or_else(|| DEFAULT_LOADING_LABEL.to_string())
+    } else {
+        String::new()
+    };
     // A sticky header caps the root's height and scrolls it, so keyboard users must reach it.
     let region = TableRegion::sticky(sticky_header, &props.attributes);
     let root = |body: Element| {
@@ -305,9 +316,7 @@ pub fn DataTable(props: DataTableProps) -> Element {
                 role: region.role,
                 tabindex: region.tabindex,
                 ..props.attributes.clone(),
-                if loading {
-                    span { class: "ui-sr-only", role: "status", "{loading_label}" }
-                }
+                span { class: "ui-sr-only", role: "status", "{status}" }
                 WithoutViewTableDefaults { {body} }
             }
         }

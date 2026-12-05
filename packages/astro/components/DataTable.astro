@@ -201,7 +201,8 @@ const records = rows.map((row, rowIndex) => {
   aria-busy={loading ? 'true' : undefined}
   {...passthrough}
 >
-  {loading && <span class="ui-sr-only" role="status">{loadingLabel}</span>}
+  {/* Mounted even when idle: assistive technology may skip a live region inserted with its text. */}
+  <span class="ui-sr-only" role="status">{loading ? loadingLabel : null}</span>
   {hasData ?
     (
       <table class="ui-table" data-layout={layout} role="table">

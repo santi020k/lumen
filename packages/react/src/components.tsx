@@ -6281,16 +6281,35 @@ const useScrollCueVisibility = () => {
     }
 
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : undefined
-    const content = viewport.querySelector('table')
+    let content: HTMLTableElement | null = null
+
+    // A table can grow, or be replaced, without the viewport resizing: follow the current one.
+    const observeContent = () => {
+      const next = viewport.querySelector('table')
+
+      if (next !== content) {
+        if (content) observer?.unobserve(content)
+
+        if (next) observer?.observe(next)
+
+        content = next
+      }
+
+      schedule()
+    }
+
+    const mutations = typeof MutationObserver === 'function' ? new MutationObserver(observeContent) : undefined
 
     observer?.observe(viewport)
 
-    if (content) observer?.observe(content)
+    mutations?.observe(viewport, { childList: true, subtree: true })
 
-    schedule()
+    observeContent()
 
     return () => {
       observer?.disconnect()
+
+      mutations?.disconnect()
 
       if (frame !== undefined) view.cancelAnimationFrame(frame)
     }

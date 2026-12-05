@@ -252,7 +252,7 @@ describe('DataTable loading and empty states', () => {
     expect(cell.textContent).toBe('No records')
     expect(container.querySelector('[data-ui-datatable-row]')).toBeNull()
     expect(element('.ui-data-table').hasAttribute('aria-busy')).toBe(false)
-    expect(container.querySelector('[role="status"]')).toBeNull()
+    expect(element('[role="status"]').textContent).toBe('')
     expect(element('[data-ui-datatable-select-all]').hasAttribute('disabled')).toBe(true)
   })
 
@@ -294,7 +294,7 @@ describe('DataTable loading and empty states', () => {
     expect(element('[data-ui-datatable-select-all]').hasAttribute('disabled')).toBe(true)
   })
 
-  it('announces a visually hidden status before the table only while loading', async () => {
+  it('keeps a visually hidden status before the table and fills it only while loading', async () => {
     await render({ loading: true, loadingLabel: 'Fetching clients' })
 
     const status = element('.ui-data-table > [role="status"]')
@@ -305,12 +305,15 @@ describe('DataTable loading and empty states', () => {
     expect(bodyRows().map(row => row.dataset.value)).toEqual(['b', 'a'])
     expect(container.querySelector('.ui-table__skeleton-row')).toBeNull()
 
+    // The same live region stays mounted, so assistive technology hears the next change.
     await render({ loading: false })
-    expect(container.querySelector('[role="status"]')).toBeNull()
+    expect(element('[role="status"]')).toBe(status)
+    expect(status.textContent).toBe('')
     expect(element('.ui-data-table').hasAttribute('aria-busy')).toBe(false)
 
     await render({ rows: [], loading: true })
-    expect(element('[role="status"]').textContent).toBe('Loading rows')
+    expect(element('[role="status"]')).toBe(status)
+    expect(status.textContent).toBe('Loading rows')
   })
 
   it.each([
@@ -345,6 +348,9 @@ describe('DataTable loading and empty states', () => {
 
     expect(markup).toContain('aria-busy="true"')
     expect(markup).toContain('<span class="ui-sr-only" role="status">Loading rows</span><table role="table">')
+    expect(renderToStaticMarkup(<DataTable columns={columns} rows={[]} />)).toContain(
+      '<span class="ui-sr-only" role="status"></span><table role="table">'
+    )
     expect(markup).toContain(
       '<tbody aria-hidden="true" role="rowgroup"><tr class="ui-table__skeleton-row"><td class="ui-table__cell--title"><span class="ui-skeleton ui-skeleton--text"></span></td>'
     )

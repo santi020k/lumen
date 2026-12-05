@@ -510,7 +510,8 @@ describe('DataTable loading and empty states', () => {
     expect(cell.getAttribute('colspan')).toBe(String(people.length))
     expect(cell.textContent.trim()).toBe('No records')
     expect(element(host, '[data-ui-datatable]').hasAttribute('aria-busy')).toBe(false)
-    expect(host.querySelector('[role="status"]')).toBeNull()
+    // The status stays mounted and empty while idle, so a later loading state is announced.
+    expect(element(host, '.ui-sr-only[role="status"]').textContent).toBe('')
   })
 
   it('uses emptyLabel or the empty slot for the empty row', async () => {

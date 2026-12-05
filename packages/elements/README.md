@@ -713,8 +713,8 @@ links, badges, and expandable detail rows.
 
 `layout` accepts `scroll` (default), `records` or `condensed`, and `sticky-header` keeps the header
 row visible while the table scrolls within `--ui-table-max-height` (default 32rem). `loading` sets
-`aria-busy="true"` and a visually hidden `role="status"` with `loading-label` (default
-`Loading rows`). With no rows, a loading table renders `loading-rows` skeleton rows (default 3, at
+`aria-busy="true"` and fills a visually hidden `role="status"` with `loading-label` (default
+`Loading rows`); the status stays mounted, empty, while idle so screen readers announce the change. With no rows, a loading table renders `loading-rows` skeleton rows (default 3, at
 most 100); otherwise it renders one row with `empty-label` (default `No records`). Skeleton and
 empty rows are never selected, sorted or counted.
 

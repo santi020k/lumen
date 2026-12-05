@@ -69,6 +69,7 @@
 
 - `Table` takes `layout="condensed"`, `stickyHeader` and `scrollCue` (`true` or a label), which
   adds the keyboard scroll region and an overflow-only hint for the `scroll` and `condensed` layouts.
+  The hint re-measures when the table grows or is replaced, not only when the region resizes.
   Records and condensed tables respond to the table's width (48rem), not the viewport.
 
 - `DataTable` takes `layout`, `stickyHeader`, `loading`, `loadingLabel`, `loadingRows` (default 3,
@@ -78,7 +79,8 @@
   rows are never selected, sorted or counted. `stickyHeader` makes the `Table` or `DataTable` frame
   a focusable region named "Table" unless authored props say otherwise. A sortable header now
   cycles ascending, descending, then the original order, matching Astro and Elements; with
-  `multiSort` it still toggles between ascending and descending.
+  `multiSort` it still toggles between ascending and descending. The loading `role="status"` is
+  always rendered and filled only while loading, so screen readers announce it.
 
 - `DataTableView` gives the `Table` or `DataTable` it renders a sticky header by default (36rem
   cap), sets `data-ui-density="compact"` on its root for compact density, which also tightens its

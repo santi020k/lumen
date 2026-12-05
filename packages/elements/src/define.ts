@@ -8271,6 +8271,9 @@ class LumenTableBehaviorElement extends LumenElement {
 
     if (!this.#viewport) this.#wrap()
 
+    // The viewport is the table slot while the cue is on, as in the Astro and React markup.
+    if (this.dataset.slot === 'table') delete this.dataset.slot
+
     if (this.#cueLabel && this.#cueLabel.textContent !== label) this.#cueLabel.textContent = label
 
     this.#moveHostAttributes()
@@ -8350,6 +8353,8 @@ class LumenTableBehaviorElement extends LumenElement {
     this.append(...nodes)
     this.classList.remove('ui-table-scroll')
     delete this.dataset.uiScrollCue
+
+    if (!this.hasAttribute('data-slot')) this.dataset.slot = 'table'
 
     this.#cue = undefined
     this.#cueLabel = undefined
@@ -8692,7 +8697,9 @@ class LumenDataTableBehaviorElement extends LumenElement {
       }
     }
     if (!rows.length && columns.length) this.#renderPlaceholderRows(body, columns, slots)
-    this.replaceChildren(table)
+    // The status region stays mounted across renders; only the table is replaced.
+    for (const child of [...this.childNodes]) if (child !== this.#status) child.remove()
+    this.append(table)
   }
 
   /**
@@ -8747,7 +8754,11 @@ class LumenDataTableBehaviorElement extends LumenElement {
     cell.append(skeleton)
   }
 
-  /** `loading` sets `aria-busy` and keeps a visually hidden status before the table. */
+  /**
+   * `loading` sets `aria-busy` and fills the visually hidden status before the table. The status
+   * stays mounted while idle, because assistive technology may skip a live region inserted with
+   * its text.
+   */
   #syncLoading(): void {
     const loading = isAttributeEnabled(this, 'loading')
 
@@ -8756,16 +8767,8 @@ class LumenDataTableBehaviorElement extends LumenElement {
 
     this.#busy = loading
 
-    if (!loading) {
-      this.#status?.remove()
-
-      this.#status = undefined
-
-      return
-    }
-
     const status = this.#status ?? this.ownerDocument.createElement('span')
-    const label = readLumenTextAttribute(this, 'loading-label') ?? lumenDataTableDefaults.loadingLabel
+    const label = loading ? (readLumenTextAttribute(this, 'loading-label') ?? lumenDataTableDefaults.loadingLabel) : ''
 
     status.className = 'ui-sr-only'
     status.setAttribute('role', 'status')

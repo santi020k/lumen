@@ -313,16 +313,18 @@ component.
 Web multi-sort parity, localized Kanban feedback, and installable changelog and notification
 recipes are covered by the [v6 web interaction additions](releases/v6.0.0.md#web-sorting-feedback-and-recipe-starters).
 
-### Table follow-ups (6.0.1)
+### Release follow-ups (6.0.1)
 
-- Keep each DataTable's loading `role="status"` region mounted and change only its text, so screen
-  readers that skip live regions inserted with content still announce loading. This changes the
-  markup of every DataTable, so regenerate the Dioxus fixtures with it.
-- Re-measure the React and Dioxus table scroll cue when the table element is replaced or grows
-  without its viewport resizing.
+- Scope the Compose publish workflow's signing and Maven Central secrets to the steps that need
+  them. Today one combined Gradle command receives them all.
+- Confirm that docs.rs builds `lumen-gpui` and `lumen-gpui-ce` after the first publish, and add
+  `[package.metadata.docs.rs]` settings if it doesn't.
+- Add `rust-version` to `packages/gpui/Cargo.toml` and an MSRV check for `lumen-gpui-ce` in CI.
+- Strip ANSI escapes and newlines from user-controlled values that the CLI prints in its
+  instructions.
+- Bound the output size of the MCP project and integration-diagnostics scanners.
 - Let `<lumen-table scroll-cue>` keep framework-rendered children in place instead of moving them
-  into the generated viewport, and keep `data-slot="table"` on the viewport only, as Astro and
-  React do; today the host keeps it too.
+  into the generated viewport.
 
 ### Web delivery
 
