@@ -121,8 +121,11 @@ export const checkAppearanceDelivery = async (browser, repo) => {
   assert.doesNotMatch(base + branded + glass, new RegExp(`--_(?:${readingPattern})-`, 'u'))
 
   // The foundation bundles the default Inter faces; every other theme font loads only with its theme.
-  const fontFaces = [...(base + branded + glass).matchAll(/@font-face\s*\{[^}]*font-family:\s*"([^"]+)"/gu)]
+  const sharedSheets = base + branded + glass
+  const fontFaces = [...sharedSheets.matchAll(/@font-face\s*\{[^}]*?font-family:\s*["']?([^"';}]+?)["']?\s*[;}]/gu)]
 
+  // Every face must name its family, so an unquoted or unexpected family cannot slip past the check.
+  assert.equal(fontFaces.length, [...sharedSheets.matchAll(/@font-face\s*\{/gu)].length)
   assert.deepEqual([...new Set(fontFaces.map(([, family]) => family))], ['Lumen Inter'])
 
   assertIsolatedReadings(readings)
