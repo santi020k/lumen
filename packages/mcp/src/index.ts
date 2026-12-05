@@ -6,6 +6,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/server/stdio'
 import type { Request as ExpressRequest, Response as ExpressResponse, NextFunction } from 'express'
 
 import { loadLumenData } from './data.js'
+import { resolveLumenScope } from './scope.js'
 import { createLumenServer } from './server.js'
 
 export { checkCompatibility, type LumenCompatibilityReport, type LumenVersionCheck } from './compatibility.js'
@@ -20,7 +21,17 @@ export {
 } from './icons.js'
 export { getMigration } from './migration.js'
 export { lumenPromptTargets, registerLumenPrompts } from './prompts.js'
-export { createLumenServer } from './server.js'
+export {
+  detectLumenScope,
+  type LumenServerScope,
+  lumenScopeAll,
+  parseScopeTargets,
+  resolveLumenScope,
+  type ScopeFileSystem,
+  scopeFrameworks,
+  scopePlatforms
+} from './scope.js'
+export { createLumenServer, type LumenServerOptions } from './server.js'
 export {
   getSetup,
   type LumenPackageManager,
@@ -31,9 +42,29 @@ export {
 } from './setup.js'
 export * from './tools.js'
 
-/** Start the Lumen MCP server over stdio. Called by the `lumen-mcp` bin. */
-export const startLumenMcp = async (): Promise<void> => {
-  const server = createLumenServer()
+export interface LumenMcpStdioOptions {
+  /** Command-line arguments; `--target react` scopes the tools, `--target all` keeps every one. */
+  argv?: readonly string[] | undefined
+  /** The project directory whose manifests decide the scope when no target is given. */
+  cwd?: string | undefined
+  /** A target list used when argv has no `--target`; the `lumen-mcp` bin passes LUMEN_MCP_TARGET. */
+  envTarget?: string | undefined
+}
+
+/**
+ * Start the Lumen MCP server over stdio. Called by the `lumen-mcp` bin. The server registers only
+ * the tools the project in the working directory uses, unless `--target` or `envTarget` says
+ * otherwise.
+ */
+export const startLumenMcp = async (options: LumenMcpStdioOptions = {}): Promise<void> => {
+  const data = loadLumenData()
+  const scope = resolveLumenScope({
+    argv: options.argv ?? process.argv.slice(2),
+    currentMajor: Number.parseInt(data.meta.serverVersion, 10),
+    cwd: options.cwd ?? process.cwd(),
+    envTarget: options.envTarget
+  })
+  const server = createLumenServer({ scope })
   const transport = new StdioServerTransport()
 
   await server.connect(transport)

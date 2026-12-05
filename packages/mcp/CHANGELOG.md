@@ -18,6 +18,14 @@
 
 ### Minor Changes
 
+- The stdio server registers only the tools the project in its working directory uses, detected
+  from `package.json`, `Cargo.toml`, `Package.swift` or an Xcode project, Compose Gradle files, and
+  `oh-package.json5`, and defaults `framework` or `platform` to that project. A React project gets
+  11 of the 18 tools, which keeps about 3,000 characters of tool definitions out of every model
+  request. `--target <list>` or `LUMEN_MCP_TARGET` chooses the targets, and `--target all`, or a
+  directory with no recognized manifest, keeps every tool. `createLumenServer({ scope })`,
+  `parseScopeTargets`, `detectLumenScope` and `resolveLumenScope` expose the same choice.
+
 - Add `lumen_get_components`, which reads up to 30 component contracts in one call. It returns each
   contract at `summary` or `usage` detail, one merged import block limited to the requested
   components, their parts and hooks, the stylesheets with the foundation first, unknown names, and
