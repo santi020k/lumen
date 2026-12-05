@@ -13,7 +13,7 @@ export const siteNavigationItems: readonly SiteNavigationItem[] = [
   {
     href: '/guides',
     label: 'Guides',
-    matches: ['/guides']
+    matches: ['/guides', '/benchmark']
   },
   {
     href: '/templates',

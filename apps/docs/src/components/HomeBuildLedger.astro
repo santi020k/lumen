@@ -1,5 +1,5 @@
 ---
-import { ButtonLink, Card, Meter, SectionHeader, Stat, StatGroup } from '@santi020k/lumen-astro'
+import { ButtonLink, Card, Link, Meter, SectionHeader, Stat, StatGroup } from '@santi020k/lumen-astro'
 
 import { aiBuildLedger, clientTotal, compactCount } from '../data/ai-build-ledger'
 
@@ -56,7 +56,8 @@ const shares = clients.map((client, index) => ({
     <p class="home-ledger__note">
       Logs from one Mac, {formatDate(git.firstCommit)} to {formatDate(aiBuildLedger.measuredOn)}, so a
       lower bound. Most tokens are cached input and lines include generated sources: it measures our
-      work, not your cost.
+      work, not your cost.{' '}
+      <Link href="/benchmark">See how five UI libraries compared with the same agent</Link>.
     </p>
   </Card>
 </div>

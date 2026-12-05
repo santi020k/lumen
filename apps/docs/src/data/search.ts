@@ -429,6 +429,17 @@ const recipeItems: DocsSearchItem[] = [
     type: 'Recipe'
   },
   {
+    category: 'Adoption',
+    description:
+      'Five React UI libraries with their agent skills and MCP servers, three runs each: tokens, time, cost, checks and axe results.',
+    href: '/benchmark',
+    keywords: normalizeKeywords(
+      'benchmark ai agent claude code tokens cost comparison shadcn material ui mui ant design antd mantine mcp skill accessibility axe'
+    ),
+    title: 'UI library benchmark for AI coding agents',
+    type: 'Recipe'
+  },
+  {
     category: 'Foundations',
     description: 'Browse the full Lucide icon set available through the Lumen Icon component and copy icon names.',
     href: '/docs/icons',
