@@ -1,0 +1,20 @@
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  color: var(--mantine-color-bright);
+  text-decoration: none;
+  border-radius: var(--mantine-radius-sm);
+}
+
+.brandName {
+  font-family: var(--mantine-font-family-headings);
+  font-size: var(--mantine-font-size-lg);
+  font-weight: var(--mantine-font-weight-bold);
+}
+
+.content {
+  max-width: 1200px;
+  margin-inline: auto;
+  min-width: 0;
+}

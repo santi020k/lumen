@@ -1,0 +1,5 @@
+.content {
+  max-width: 1200px;
+  margin-inline: auto;
+  min-width: 0;
+}

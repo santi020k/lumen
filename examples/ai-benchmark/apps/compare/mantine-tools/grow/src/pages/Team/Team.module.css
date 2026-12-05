@@ -1,0 +1,61 @@
+.toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mantine-spacing-sm);
+  align-items: start;
+
+  @media (min-width: $mantine-breakpoint-sm) {
+    grid-template-columns: minmax(12.5rem, 2fr) minmax(0, 1fr);
+  }
+}
+
+.tablePaper {
+  overflow: hidden;
+}
+
+.nameCell {
+  font-weight: inherit;
+}
+
+.memberName {
+  margin: 0;
+  font-weight: var(--mantine-font-weight-medium);
+  color: var(--mantine-color-bright);
+  overflow-wrap: anywhere;
+}
+
+.email {
+  overflow-wrap: anywhere;
+}
+
+.memberTexts {
+  flex: 1;
+  min-width: 0;
+}
+
+.count {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.actionsCell {
+  width: 1%;
+  text-align: end;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.cardList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mantine-spacing-sm);
+
+  @media (min-width: $mantine-breakpoint-sm) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

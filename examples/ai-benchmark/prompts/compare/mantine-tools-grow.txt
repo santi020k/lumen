@@ -1,0 +1,13 @@
+Fieldnote, a project tracker with Dashboard, Projects and Settings pages, is already built in this Vite + React 19 + TypeScript project. Add a fourth page, Team. Dependencies are already installed; do not add, remove or upgrade dependencies, and do not edit package.json, pnpm-workspace.yaml, tsconfig.json, vite.config.ts, index.html or src/data.ts. Seed data is in src/data.ts; keep all state in memory (no backend).
+
+UI approach: Use Mantine, the installed @mantine/core, @mantine/hooks and @mantine/notifications packages, for every UI element they provide; write your own CSS only for page layout. Use the Mantine skills and the Mantine MCP tools for component guidance. Do not use any other UI library or CSS framework. Load the Mantine skills that apply before you start. In this session, get the documentation for every Mantine component you use from the Mantine MCP tools or skill before you write code with it, even if you already know Mantine; do not write Mantine APIs from memory.
+
+Requirements:
+1. Add Team to the primary navigation and the mobile navigation drawer, after Projects.
+2. Team page: a members table with an avatar (initials), name, job role and the number of projects each member owns, plus a text search and a job-role filter.
+3. An "Invite member" button opens a modal dialog form: email (required, validated), access level (Admin, Editor or Viewer; Viewer by default) and an optional message. Show inline validation messages, keep focus inside the dialog, close on Escape, and return focus to the trigger. Sending adds the person to the table as a pending member and shows a toast "Invitation sent".
+4. Each row has an actions menu with Change access (a dialog with the access-level choice; toast "Access updated") and Remove (confirmation dialog; toast "Member removed").
+5. The Team page must look and behave like part of the same app: reuse the app's existing components, styles, spacing and patterns instead of introducing new ones, and do not change how the existing pages look or behave. Quality: semantic HTML, an accessible name for every control, visible keyboard focus, full keyboard operation of menus, tabs and dialogs, WCAG 2.2 AA color contrast in both themes, no horizontal scrolling at 390px wide.
+6. Strict TypeScript: no any, no non-null assertions, no ts-ignore or ts-expect-error.
+
+Done means pnpm run build passes with zero errors. You may run pnpm run build and pnpm run typecheck. Do not start a dev server. Work only inside this folder. When finished, reply with a short summary of the files you created or changed.

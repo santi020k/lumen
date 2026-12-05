@@ -1,0 +1,72 @@
+/*
+ * Page layout only. All component styling comes from Material UI.
+ * Gaps derive from --mui-spacing so they follow the density setting.
+ */
+.fn-app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.fn-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: calc(var(--mui-spacing, 8px) * 4) calc(var(--mui-spacing, 8px) * 3);
+  min-width: 0;
+}
+
+@media (max-width: 599.95px) {
+  .fn-main {
+    padding: calc(var(--mui-spacing, 8px) * 3) 16px;
+  }
+}
+
+.fn-section {
+  margin-bottom: calc(var(--mui-spacing, 8px) * 3);
+}
+
+.fn-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: calc(var(--mui-spacing, 8px) * 2);
+}
+
+.fn-dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--mui-spacing, 8px) * 2);
+}
+
+@media (min-width: 960px) {
+  .fn-dashboard-grid {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+.fn-filter-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--mui-spacing, 8px) * 2);
+}
+
+@media (min-width: 768px) {
+  .fn-filter-grid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+/* Skip link: off-screen until it receives keyboard focus. */
+.fn-skip-link {
+  position: absolute !important;
+  left: 8px;
+  top: 8px;
+  z-index: 2000;
+  transform: translateY(-200%);
+}
+
+.fn-skip-link:focus,
+.fn-skip-link:focus-visible {
+  transform: none;
+}
