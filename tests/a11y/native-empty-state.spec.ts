@@ -9,8 +9,15 @@ for (const width of [390, 1440]) {
     it('fills and resets the sample project example', async ({ page }) => {
       await page.goto('/docs/react-native/components/empty-state')
 
+      // Component pages show a capture until the reader asks for the Expo web preview.
+      const load = page.getByRole('button', { name: 'Load interactive preview of Empty state', exact: true })
+
+      await load.scrollIntoViewIfNeeded()
+      await load.click()
+
       const iframe = page.locator(`iframe[title="${previewTitle}"]`)
 
+      await expect(iframe).toBeFocused()
       await iframe.scrollIntoViewIfNeeded()
       await expect(iframe).toBeVisible()
 

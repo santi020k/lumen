@@ -64,7 +64,16 @@ for (const width of [390, 1440]) {
       await expect(cell).toHaveCSS('display', width < 640 ? 'block' : 'table-cell')
     }
     const sort = table.locator('[data-ui-datatable-sort-key="name"]')
-    await sort.locator('button').click()
+    const sortButton = sort.locator('button')
+
+    if (width < 640) {
+      // Record cards hide the column header row until a sort control takes keyboard focus.
+      await sortButton.focus()
+      await expect(table.locator('thead')).toHaveCSS('clip-path', 'none')
+      await sortButton.press('Enter')
+    } else {
+      await sortButton.click()
+    }
     await expect(sort).toHaveAttribute('aria-sort', 'ascending')
     await sort.locator('button').press('Enter')
     await expect(sort).toHaveAttribute('aria-sort', 'descending')

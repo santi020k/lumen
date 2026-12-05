@@ -39,6 +39,10 @@ for (const framework of frameworks) {
 
           if (width < 768) {
             await expect(button).toBeVisible()
+            // The focused skip link from the Tab above overlays the top-left trigger, as skip links do,
+            // until focus moves on.
+            await button.focus()
+            await expect(page.getByRole('link', { name: 'Skip to main content' })).not.toBeFocused()
             await button.click()
             const sheet = page.locator(`#${(await button.getAttribute('aria-controls')) ?? ''}`)
             await expect(sheet).toHaveAttribute('popover', 'auto')

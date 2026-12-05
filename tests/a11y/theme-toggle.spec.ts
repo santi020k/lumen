@@ -96,7 +96,8 @@ for (const { label, light, dark } of palettes) {
     await page.reload()
     await expectCurrentTheme(page, label)
     await expect(root).toHaveCSS('--canvas', dark)
-    if (label === 'Glass') await expect(toggle).toHaveCSS('border-top-left-radius', '16.8px')
+    // Glass scales the default 10px base radius by 1.4.
+    if (label === 'Glass') await expect(toggle).toHaveCSS('border-top-left-radius', '14px')
     // Studio uses a 6px base radius instead of the default 10px.
     if (label === 'Studio') await expect(toggle).toHaveCSS('border-top-left-radius', '6px')
     // Aura uses a 12px base radius.
