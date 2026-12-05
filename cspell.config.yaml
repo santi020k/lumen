@@ -71,6 +71,8 @@ words:
   - serde
   - gpui
   - GPUI
+  - Disableable
+  - xsmall
   - tauri
   - Tauri
   - hsla

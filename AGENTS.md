@@ -40,6 +40,10 @@ the other packages adapt or expose shared pieces.
   and `pnpm run sync:gpui-version` after changing `packages/gpui-theme/Cargo.toml`. Releases follow
   [docs/gpui-release.md](docs/gpui-release.md). Build or test it with `CARGO_TARGET_DIR` outside
   the repository.
+- `packages/gpui` holds the `lumen-gpui` Rust crate on `gpui-kit` 0.12: `init`, live preset and
+  palette switching, `LumenAssets`, `LumenThemePicker`, and the AI workbench widgets. It is not on
+  crates.io yet (`publish = false`). Its tests run in `gpui-kit`'s headless test windows; build
+  and test it with `CARGO_TARGET_DIR` outside the repository.
 - `packages/lumen` is the umbrella package and public package map.
 - `apps/docs` is the Astro documentation and demo site.
 
