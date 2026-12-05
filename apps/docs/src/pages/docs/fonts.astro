@@ -12,17 +12,18 @@ const themeUse = {
   inter: 'Lumen default · Glass · Voltage · Studio · santi020k',
   manrope: 'Luminous',
   'bricolage-grotesque': 'Signal',
-  montserrat: 'Lumen Classic'
+  montserrat: 'Lumen Classic',
+  geist: 'Aura'
 } satisfies Record<keyof typeof fontCatalog.fonts, string>
 
-const fontIds = ['inter', 'manrope', 'bricolage-grotesque', 'montserrat'] as const
+const fontIds = ['inter', 'manrope', 'bricolage-grotesque', 'montserrat', 'geist'] as const
 const families = fontIds.map(id => ({ id, ...fontCatalog.fonts[id], themes: themeUse[id] }))
 const subsetNames = Object.keys(fontCatalog.subsets).join(' and ')
 ---
 
 <DocsLayout
   breadcrumbs={[{ href: '/docs/foundations', label: 'Foundations' }]}
-  description="Use Lumen's self-hosted Inter, compare four variable font families, change typography with one CSS token, and set up SwiftUI, Compose, and React Native fonts."
+  description="Use Lumen's self-hosted Inter, compare five variable font families, change typography with one CSS token, and set up SwiftUI, Compose, and React Native fonts."
   title="Fonts & Typography: Self-Hosted Variable Fonts - Lumen UI"
 >
   <DocsGuideContent>
@@ -48,7 +49,7 @@ const subsetNames = Object.keys(fontCatalog.subsets).join(' and ')
     </section>
 
     <section aria-labelledby="font-families">
-      <h2 id="font-families">Four families, rendered here</h2>
+      <h2 id="font-families">Five families, rendered here</h2>
       <p>These are live text and components using the bundled faces. Each family supports a continuous weight range, with {subsetNames} WOFF2 files on the web. The theme names below describe existing defaults; choosing a font alone does not change colors or spacing.</p>
       <div class="font-specimens" data-docs-toc-ignore>
         {families.map(font => (
@@ -81,14 +82,14 @@ const subsetNames = Object.keys(fontCatalog.subsets).join(' and ')
       <h2 id="font-customization">One token, your choice</h2>
       <p>Import a family stylesheet from <code>@santi020k/lumen/fonts/</code> or <code>@santi020k/lumen-core/fonts/</code> when you want that font independently of its theme. These optional imports register faces only. Set <code>--ui-font</code> in your application CSS to select one; importing a font never changes the active theme.</p>
       <CodeTabs ariaLabel="Choose interface and code fonts" items={customFontExamples} />
-      <p>A theme stylesheet already registers the font it uses. Keep that existing import when choosing Luminous, Voltage, Studio, Signal, or Classic; a separate family import is unnecessary. To customize only part of a page, put the token on that container.</p>
+      <p>A theme stylesheet already registers the font it uses. Keep that existing import when choosing Luminous, Voltage, Studio, Aura, Signal, or Classic; a separate family import is unnecessary. To customize only part of a page, put the token on that container.</p>
       <Code code={fontScopeExample} language="css" variant="block" copy codeLabel="Scope typography to a product region" />
       <p><Link href="/docs/components/typography">Typography</Link> adds heading and paragraph rhythm to semantic HTML. <Link href="/docs/components/prose">Prose</Link> adds a readable measure for articles and rendered content. Keep heading levels meaningful, use relative sizes, and preserve browser zoom. Code surfaces use <code>--ui-font-mono</code> independently; it defaults to a system monospace stack.</p>
     </section>
 
     <section aria-labelledby="font-loading">
       <h2 id="font-loading">Load only what you use</h2>
-      <p>Every bundled web face uses <code>font-display: swap</code>. Text remains visible in a fallback while the font loads, and the browser requests a subset when rendered text needs its characters. This comparison page uses all four families; a normal page does not download every registered face.</p>
+      <p>Every bundled web face uses <code>font-display: swap</code>. Text remains visible in a fallback while the font loads, and the browser requests a subset when rendered text needs its characters. This comparison page uses all five families; a normal page does not download every registered face.</p>
       <p>Preload only a face used in the first screen when you have measured a benefit. Astro and Vite can resolve the exported asset URL below. Use the same URL as the stylesheet, keep <code>crossorigin</code>, and remove this preload if your page uses another font.</p>
       <Code code={fontPreloadExample} language="astro" variant="block" copy codeLabel="Optional Astro font preload" />
       <p>The adapter foundation styles resolve fonts from <code>@santi020k/lumen-core</code>. Add it as a direct dependency when importing its assets. If you use the umbrella <code>@santi020k/lumen/styles.css</code> or its font-only stylesheets, preload from <code>@santi020k/lumen/fonts/</code> instead. Match the package that owns your font declaration to avoid fetching duplicate URLs.</p>

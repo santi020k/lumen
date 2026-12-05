@@ -42,4 +42,13 @@ describe('template appearance preferences', () => {
       rootTheme: 'lumen-dark'
     })
   })
+
+  it('offers Aura as a named preset on the Lumen root theme', () => {
+    expect(resolveTemplateTheme('aura-dark', 'light')).toMatchObject({
+      family: { label: 'Aura', preset: 'aura' },
+      key: 'aura-dark',
+      mode: 'dark',
+      rootTheme: 'lumen-dark'
+    })
+  })
 })
