@@ -5173,7 +5173,7 @@ const apiReferenceByComponent = {
       'layout',
       '"scroll" | "records"',
       '"scroll"',
-      'Opt into labeled records below 48rem. Supply aria-hidden ui-table__label spans from the same column labels and preserve explicit table roles; see the responsive table recipe.'
+      'Opt into labeled records below 48rem. The stacked display drops native table semantics, so set role="table", "rowgroup", "row", "columnheader" and "cell" explicitly, and start each body cell with an aria-hidden span of class ui-table__label holding its column label.'
     ),
     apiRow(
       'children',
@@ -7169,7 +7169,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
       'Use RadioGroup for form choices, Select when space is limited, or ToggleGroup when multiple options may be active.'
   },
   Select: {
-    when: 'Use for choosing one value from a controlled list with Lumen’s enhanced presentation. The option list opens below the field inside the nearest scrolling ancestor: in a Dialog it extends the dialog’s scroll area, and an ancestor with overflow: hidden clips it.',
+    when: 'Use for choosing one value from a controlled list with Lumen’s enhanced presentation. Name it like a native select, with a label whose for matches its id or with aria-label; the enhanced trigger and list reuse that name. The option list opens below the field inside the nearest scrolling ancestor: in a Dialog it extends the dialog’s scroll area, and an ancestor with overflow: hidden clips it.',
     distinction: 'Use NativeSelect for platform-native behavior and Combobox when the option list needs text search.'
   },
   SettingsRow: {

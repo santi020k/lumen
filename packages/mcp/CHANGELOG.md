@@ -18,6 +18,14 @@
 
 ### Minor Changes
 
+- The stdio server registers only the tools the project in its working directory uses, detected
+  from `package.json`, `Cargo.toml`, `Package.swift` or an Xcode project, Compose Gradle files, and
+  `oh-package.json5`, and defaults `framework` or `platform` to that project. A React project gets
+  11 of the 18 tools, which keeps about 3,000 characters of tool definitions out of every model
+  request. `--target <list>` or `LUMEN_MCP_TARGET` chooses the targets, and `--target all`, or a
+  directory with no recognized manifest, keeps every tool. `createLumenServer({ scope })`,
+  `parseScopeTargets`, `detectLumenScope` and `resolveLumenScope` expose the same choice.
+
 - Add `lumen_get_components`, which reads up to 30 component contracts in one call. It returns each
   contract at `summary` or `usage` detail, one merged import block limited to the requested
   components, their parts and hooks, the stylesheets with the foundation first, unknown names, and
@@ -179,6 +187,18 @@
     canvas, ink, and `--ui-font` tokens, with a matching verification step.
 
 ### Patch Changes
+
+- React examples for `AppHeader`, `ContextNavigation`, `Hero`, `PageHeader`, `SectionHeader`,
+  `SiteFooter` and `SiteHeader` pass named content as props such as `actions` and `brand`. They used Astro `slot` attributes, which React renders in the wrong place. The `Table`
+  `layout="records"` row now names the explicit roles and the `ui-table__label` span each cell needs.
+
+- The React `Select` example uses the `Select` component with a `Label` instead of building a listbox
+  from `useSelect`, and its guidance says a label for its `id`, or `aria-label`, also names the
+  enhanced trigger and list.
+
+- The React `ThemeToggle` contract now pairs the button with `useThemeToggle`, which reads, applies
+  and saves the theme, and hook options and controller values print their defaults, such as
+  `storageKey = "lumen-theme"`.
 
 - `lumen_get_setup` and `lumen_get_component` return complete import statements for multi-line
   examples such as `DropdownMenu`, which previously came back as `import {`. React and Elements

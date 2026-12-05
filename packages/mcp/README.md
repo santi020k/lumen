@@ -150,6 +150,31 @@ Use the equivalent of this generic configuration:
 Client configuration envelopes differ, but the command and arguments remain
 the same.
 
+### Tools for your kind of project
+
+Every tool definition goes out with every model request, so the stdio server registers only the
+tools the project in its working directory uses. It reads `package.json` (Lumen adapters first, then
+`react`, `astro`, `react-native` or `expo`), `Cargo.toml` (Dioxus), `Package.swift` or an Xcode
+project (SwiftUI), Gradle files that use Compose, and `oh-package.json5` (ArkUI). A React project gets
+11 of the 18 tools, and `framework` defaults to `react` wherever a tool takes one. The catalog
+manifest, diff, metadata and diagnostics tools stay out of a scoped server, and
+`lumen_get_migration` stays only while a Lumen package is on an older major or `package.json` is
+missing. A range without a version, such as `workspace:*` or `catalog:`, uses the installed package's
+version.
+
+Choose the targets yourself with `--target`, or `LUMEN_MCP_TARGET`, as a comma-separated list of
+`lumen_get_setup` targets such as `react` or `react,swiftui`. `--target all`, or a directory with
+no recognized manifest, keeps every tool:
+
+```json
+{
+  "command": "npx",
+  "args": ["-y", "@santi020k/lumen-mcp", "--target", "react"]
+}
+```
+
+The Streamable HTTP transport and the hosted server always register every tool.
+
 ### Streamable HTTP
 
 For local network clients or a self-hosted deployment, start the included
@@ -338,7 +363,8 @@ pnpm --filter @santi020k/lumen-mcp local
 
 The local launcher builds the MCP package when `dist` is missing or older than
 the TypeScript source, then starts the server without writing build logs to the
-MCP stdout channel.
+MCP stdout channel. It keeps every tool, because the repository root installs several adapters;
+set `LUMEN_MCP_TARGET` to try a scoped server.
 
 Useful development commands:
 
@@ -383,9 +409,11 @@ const recipe = getRecipe({
 You can also embed the server:
 
 ```ts
-import { createLumenServer } from '@santi020k/lumen-mcp'
+import { createLumenServer, parseScopeTargets } from '@santi020k/lumen-mcp'
 
 const server = createLumenServer()
+// Only the tools a React project uses, with framework defaulting to react.
+const reactServer = createLumenServer({ scope: parseScopeTargets('react') })
 ```
 
 Since Lumen 4, the server uses the stable MCP TypeScript SDK v2. The embedded server is an

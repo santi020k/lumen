@@ -83,7 +83,8 @@ individually. Keep foreground/background contrast valid in both light and dark m
   Reading blocks trim outer child margins. Card allows overlays and focus to extend beyond its
   border; use AspectRatio to clip media. Wire recipe actions and replace sample IDs for repeats.
 
-- Retrieve spacing and spacingRoles through `lumen_get_tokens` before choosing layout values.
+- Retrieve spacing and spacingRoles through `lumen_get_tokens` before choosing layout values; omit
+  its `theme` unless you are applying one.
 - Stack and Grid own sibling gaps; surfaces own padding; Field owns label/control/feedback spacing.
   Do not add child margins on top of a gap. Use related for closely related controls, group for
   separate groups and section for major sections. The default is group (16px).

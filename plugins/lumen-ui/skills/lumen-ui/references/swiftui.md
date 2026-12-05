@@ -24,8 +24,10 @@ struct AppRoot: View {
 ```
 
 Preserve SwiftUI navigation, bindings, environment values, Dynamic Type, VoiceOver, and SF Symbols.
-Do not reproduce DOM props or CSS concepts. Confirm whether a component is shared across Apple
-platforms or limited to macOS before using it.
+Do not reproduce DOM props or CSS concepts. Use `LumenIcon(name: .search)` for catalog icons and
+`LumenIcon(systemName:)` for an SF Symbol; check each component's icon parameters before passing app
+graphics. Confirm whether a component is shared across Apple platforms or limited to macOS before
+using it.
 
 ## Target availability
 

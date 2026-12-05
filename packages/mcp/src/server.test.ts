@@ -5,7 +5,8 @@ import { describe, expect, test as it } from 'vitest'
 
 import { loadLumenData } from './data.js'
 import { iconSearchOutputSchema } from './icons.js'
-import { createLumenServer } from './server.js'
+import { parseScopeTargets } from './scope.js'
+import { createLumenServer, type LumenServerOptions } from './server.js'
 
 const isTextContent = (item: unknown): item is { text: string; type: 'text' } =>
   typeof item === 'object' &&
@@ -40,10 +41,13 @@ const resultStructuredContent = (result: unknown): Record<string, unknown> => {
   return result.structuredContent as Record<string, unknown>
 }
 
-const withClient = async (callback: (client: Client, server: McpServer) => Promise<void> | void) => {
+const withClient = async (
+  callback: (client: Client, server: McpServer) => Promise<void> | void,
+  options: LumenServerOptions = {}
+) => {
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
   const client = new Client({ name: 'lumen-mcp-tests', version: '1.0.0' })
-  const server = createLumenServer()
+  const server = createLumenServer(options)
 
   await Promise.all([server.connect(serverTransport), client.connect(clientTransport)])
 
@@ -735,6 +739,73 @@ describe('Lumen MCP protocol server', () => {
       expect(parseResource(malformedComponent)).toMatchObject({ found: false })
       expect(parseResource(malformedNative)).toMatchObject({ found: false })
       expect(parseResource(malformedRecipe)).toMatchObject({ found: false })
+    })
+  })
+})
+
+describe('a server scoped to one kind of project', () => {
+  const toolNames = async (client: Client) => (await client.listTools()).tools.map(tool => tool.name).sort()
+
+  it('registers only the tools a React project uses and defaults to react', async () => {
+    await withClient(
+      async client => {
+        expect(await toolNames(client)).toEqual([
+          'lumen_check_compatibility',
+          'lumen_get_component',
+          'lumen_get_components',
+          'lumen_get_recipe',
+          'lumen_get_rules',
+          'lumen_get_setup',
+          'lumen_get_tokens',
+          'lumen_list_components',
+          'lumen_search',
+          'lumen_search_icons',
+          'lumen_validate'
+        ])
+        expect(client.getInstructions()).toContain('This server is scoped to react (set by --target)')
+
+        const batch = await client.callTool({ arguments: { names: ['Dialog'] }, name: 'lumen_get_components' })
+        const setup = await client.callTool({ arguments: {}, name: 'lumen_get_setup' })
+        const validation = await client.callTool({
+          arguments: {
+            code: "import { Button } from '@santi020k/lumen-react'\nexport const A = () => <Button>Go</Button>"
+          },
+          name: 'lumen_validate'
+        })
+        const icons = await client.callTool({ arguments: { limit: 1, query: 'menu' }, name: 'lumen_search_icons' })
+
+        expect(resultStructuredContent(batch)).toMatchObject({ framework: 'react' })
+        expect(resultStructuredContent(setup)).toMatchObject({ setup: { target: 'react' } })
+        expect(resultStructuredContent(validation)).toMatchObject({ framework: 'react' })
+        expect(resultText(icons)).toContain('@santi020k/lumen-react')
+      },
+      { scope: parseScopeTargets('react', false) }
+    )
+  })
+
+  it('registers native tools for a SwiftUI project and defaults the platform', async () => {
+    await withClient(
+      async client => {
+        const names = await toolNames(client)
+
+        expect(names).toContain('lumen_get_native_component')
+        expect(names).toContain('lumen_get_migration')
+        expect(names).not.toContain('lumen_get_components')
+        expect(names).not.toContain('lumen_validate')
+
+        const button = await client.callTool({ arguments: { name: 'button' }, name: 'lumen_get_native_component' })
+
+        expect(button.isError).toBe(false)
+        expect(resultText(button)).toContain('SwiftUI')
+      },
+      { scope: { migration: true, source: 'detected', targets: ['swiftui'] } }
+    )
+  })
+
+  it('keeps every tool without a scope', async () => {
+    await withClient(async client => {
+      expect(await toolNames(client)).toHaveLength(18)
+      expect(client.getInstructions()).not.toContain('scoped to')
     })
   })
 })

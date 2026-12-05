@@ -36,6 +36,9 @@ benchmark or a device accessibility pass.
   supplemental surface closes, unless the requested product behavior intentionally resets them.
 - Navigation and selection: verify keyboard activation, active/selected announcements, and
   the destination or application callback. Check pointer and touch paths where supported.
+- Web `Select`: with the framework runtime enabled, verify the enhanced list, keyboard paths,
+  focus, mobile layout, and the native fallback. A missing runtime is not a reason to switch to
+  `NativeSelect`.
 - Async content: verify the relevant loading, empty, error, and recovery states. Keep retry,
   persistence, and authorization policy in the consumer.
 - Charts: verify real zeros, missing values, unique identities, readable exact values, and

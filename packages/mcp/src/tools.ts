@@ -850,10 +850,15 @@ const buildSummarySections = (
   ].filter(Boolean)
 
 interface BehaviorTextRow {
+  defaultValue?: string | undefined
   description: string
   name: string
   type: string
 }
+
+/** One hook option or controller line; a default other than `-` follows the type. */
+const behaviorRowLine = (row: BehaviorTextRow): string =>
+  `- ${row.name}: ${row.type}${row.defaultValue && row.defaultValue !== '-' ? ` = ${row.defaultValue}` : ''} — ${row.description}`
 
 /** A framework behavior or batch hook, as far as its text needs. */
 interface BehaviorText {
@@ -869,18 +874,10 @@ const behaviorDetailLines = (behavior: BehaviorText): string[] => [
   ...(behavior.hook ? [`Hook: ${behavior.hook}`] : []),
   ...(behavior.description ? [behavior.description] : []),
   ...(behavior.options && behavior.options.length > 0
-    ? [
-        '',
-        'Hook options:',
-        ...behavior.options.map(option => `- ${option.name}: ${option.type} — ${option.description}`)
-      ]
+    ? ['', 'Hook options:', ...behavior.options.map(behaviorRowLine)]
     : []),
   ...(behavior.controller && behavior.controller.length > 0
-    ? [
-        '',
-        'Controller values:',
-        ...behavior.controller.map(value => `- ${value.name}: ${value.type} — ${value.description}`)
-      ]
+    ? ['', 'Controller values:', ...behavior.controller.map(behaviorRowLine)]
     : [])
 ]
 

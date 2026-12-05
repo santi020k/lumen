@@ -10,7 +10,10 @@ import {
   recipeOutputSchema
 } from './contracts.js'
 import {
+  type LumenComponentFramework,
+  type LumenFramework,
   type LumenNativePlatform,
+  type LumenSetupTarget,
   loadLumenData,
   lumenComponentFrameworks,
   lumenIconPacks,
@@ -22,6 +25,7 @@ import { iconSearchOutputSchema, lumenIconFrameworks, maxIconQueryLength, search
 import { getMigration, lumenMigrationTargets } from './migration.js'
 import { normalize } from './normalize.js'
 import { registerLumenPrompts } from './prompts.js'
+import { type LumenServerScope, scopeFrameworks, scopeInstructions, scopePlatforms } from './scope.js'
 import {
   getSetup,
   lumenPackageManagers,
@@ -362,8 +366,34 @@ const resolveNativeResourcePlatform = (
   return 'react-native'
 }
 
-export const createLumenServer = (): McpServer => {
+export interface LumenServerOptions {
+  /** Register only the tools these kinds of project use and default to their framework; omit for every tool. */
+  scope?: LumenServerScope | undefined
+}
+
+const isWebFramework = (framework: LumenComponentFramework): framework is LumenFramework => framework !== 'dioxus'
+
+const isIconFramework = (target: LumenSetupTarget): target is (typeof lumenIconFrameworks)[number] =>
+  lumenIconFrameworks.some(framework => framework === target)
+
+/** The one value of a list, or undefined when it has none or several. */
+const single = <T>(values: readonly T[]): T | undefined => (values.length === 1 ? values[0] : undefined)
+
+export const createLumenServer = (options: LumenServerOptions = {}): McpServer => {
   const data = loadLumenData()
+  const { scope } = options
+  const frameworks: LumenComponentFramework[] = scope ? scopeFrameworks(scope) : [...lumenComponentFrameworks]
+  const webFrameworks = frameworks.filter(isWebFramework)
+  const platforms: LumenNativePlatform[] = scope ? scopePlatforms(scope) : [...lumenNativePlatforms]
+  // A scoped server answers in its project's terms: one framework or platform becomes the default argument.
+  const scopedFramework = scope ? single(frameworks) : undefined
+  const scopedPlatform = scope && frameworks.length === 0 ? single(platforms) : undefined
+  const scopedTarget = scope ? single(scope.targets) : undefined
+  const scopedIconTarget = scopedTarget && isIconFramework(scopedTarget) ? scopedTarget : undefined
+  const componentDefault: LumenComponentFramework = scopedFramework ?? 'astro'
+  const webDefault: LumenFramework = scopedFramework && isWebFramework(scopedFramework) ? scopedFramework : 'astro'
+  const scopedWebFramework = scope ? single(webFrameworks) : undefined
+  const defaultNote = (value: string | undefined) => (value ? ` Defaults to ${value} in this project.` : '')
 
   const server = new McpServer(
     { name: '@santi020k/lumen-mcp', version: data.meta.serverVersion },
@@ -375,153 +405,173 @@ export const createLumenServer = (): McpServer => {
         'then inspect the selected web, Dioxus, or native component for the target framework or platform at usage detail before requesting source. ' +
         'Use lumen_get_setup for install, style and theme steps, lumen_get_tokens for token names and theme summaries (pass theme only to apply one), ' +
         'and lumen_search_icons with framework for icon names and target snippets. ' +
-        'Check generated web code with lumen_validate and fix reported errors. The lumen-build, lumen-review, and lumen-migrate prompts run these workflows.'
+        'Check generated web code with lumen_validate and fix reported errors. The lumen-build, lumen-review, and lumen-migrate prompts run these workflows.' +
+        (scope ? ` ${scopeInstructions(scope)}` : '')
     }
   )
 
-  server.registerTool(
-    'lumen_list_components',
-    {
-      annotations: { ...readOnlyAnnotations, title: 'List Lumen web and Dioxus components' },
-      description:
-        'List Lumen component names and one-line descriptions, grouped by category. An entry lists ' +
-        'frameworks only when the component is missing from some target. Filter by framework, recipe, ' +
-        'or a natural-language query; read one with lumen_get_component. ' +
-        'framework dioxus lists components of the lumen-dioxus Rust crate.',
-      inputSchema: z.strictObject({
-        framework: z
-          .enum(lumenComponentFrameworks)
-          .optional()
-          .meta({ description: 'Only list components available for this framework or the dioxus crate.' }),
-        query: z
-          .string()
-          .trim()
-          .min(1)
-          .optional()
-          .meta({ description: 'Natural-language component or use-case query.' }),
-        recipe: z
-          .string()
-          .trim()
-          .min(1)
-          .optional()
-          .meta({ description: 'Only list components that belong to this recipe.' })
-      }),
-      outputSchema: listComponentsOutputSchema
-    },
-    args => toMcpResult(listComponents(args))
-  )
+  const hasWeb = frameworks.length > 0
+  const hasWebFramework = webFrameworks.length > 0
+  const hasNative = platforms.length > 0
+  // Catalog caching and integrity tools serve clients that track releases, not a project build.
+  const hasCatalogTools = !scope
+  const hasMigration = !scope || scope.migration
 
-  server.registerTool(
-    'lumen_get_component',
-    {
-      annotations: { ...readOnlyAnnotations, title: 'Read a Lumen web or Dioxus component' },
-      description:
-        'Get framework-specific Lumen component usage: description, imports, styles, typed props or ' +
-        'attributes, examples, guidance, accessibility, events, and optional reference source. ' +
-        'framework dioxus returns the lumen-dioxus Rust contract: crate setup, props, a Rust example, ' +
-        'renderer notes, and, at source detail, the declaring crate file.',
-      inputSchema: z.strictObject({
-        detail: z.enum(['summary', 'usage', 'source']).default('usage').meta({
-          description: 'summary is compact; usage adds contracts and examples; source adds implementation.'
+  if (hasWeb)
+    server.registerTool(
+      'lumen_list_components',
+      {
+        annotations: { ...readOnlyAnnotations, title: 'List Lumen web and Dioxus components' },
+        description:
+          'List Lumen component names and one-line descriptions, grouped by category. An entry lists ' +
+          'frameworks only when the component is missing from some target. Filter by framework, recipe, ' +
+          'or a natural-language query; read one with lumen_get_component. ' +
+          'framework dioxus lists components of the lumen-dioxus Rust crate.',
+        inputSchema: z.strictObject({
+          framework: z
+            .enum(lumenComponentFrameworks)
+            .optional()
+            .meta({
+              description: `Only list components available for this framework or the dioxus crate.${defaultNote(scopedFramework)}`
+            }),
+          query: z
+            .string()
+            .trim()
+            .min(1)
+            .optional()
+            .meta({ description: 'Natural-language component or use-case query.' }),
+          recipe: z
+            .string()
+            .trim()
+            .min(1)
+            .optional()
+            .meta({ description: 'Only list components that belong to this recipe.' })
         }),
-        framework: z
-          .enum(lumenComponentFrameworks)
-          .default('astro')
-          .meta({ description: 'Framework contract to return; dioxus is the lumen-dioxus Rust crate.' }),
-        name: z.string().trim().min(1).meta({ description: 'Component name, for example "Button" or "data-table".' })
-      }),
-      outputSchema: componentOutputSchema
-    },
-    args => toMcpResult(getComponent(args))
-  )
+        outputSchema: listComponentsOutputSchema
+      },
+      args => toMcpResult(listComponents({ ...args, framework: args.framework ?? scopedFramework }))
+    )
 
-  server.registerTool(
-    'lumen_get_components',
-    {
-      annotations: { ...readOnlyAnnotations, title: 'Read several Lumen component contracts' },
-      description:
-        'Read every component a screen needs in one call: each contract scoped to the framework, with props, ' +
-        'parts, keyboard support and an example, plus one merged import block with stylesheets in load ' +
-        'order, each shared hook once, and recipes that already compose the set. Names past the size ' +
-        'limit come back in deferred; request them later. Prefer it to repeated lumen_get_component calls.',
-      inputSchema: z.strictObject({
-        detail: z
-          .enum(['summary', 'usage'])
-          .default('usage')
-          .meta({ description: 'summary is compact; usage adds props, parts, examples and behavior.' }),
-        framework: z
-          .enum(lumenComponentFrameworks)
-          .default('astro')
-          .meta({ description: 'Framework contract to return; dioxus is the lumen-dioxus Rust crate.' }),
-        names: z.array(z.string().trim().min(1).max(80)).min(1).max(maxBatchComponents).meta({
-          description: 'Component names, for example ["Dialog", "Select", "Toast"]. Parts come with their component.'
-        })
-      }),
-      outputSchema: componentsOutputSchema
-    },
-    args => toMcpResult(getComponents(args))
-  )
-
-  server.registerTool(
-    'lumen_list_native_components',
-    {
-      annotations: { ...readOnlyAnnotations, title: 'List Lumen native components' },
-      description:
-        'List native Lumen components with platform availability, accessibility, category, and shared contract tier.',
-      inputSchema: z.strictObject({
-        platform: nativePlatformSchema.optional().meta({
-          description:
-            'Only list components available for this native platform. harmonyos is the ArkUI pilot and covers part of the catalog.'
+  if (hasWeb)
+    server.registerTool(
+      'lumen_get_component',
+      {
+        annotations: { ...readOnlyAnnotations, title: 'Read a Lumen web or Dioxus component' },
+        description:
+          'Get framework-specific Lumen component usage: description, imports, styles, typed props or ' +
+          'attributes, examples, guidance, accessibility, events, and optional reference source. ' +
+          'framework dioxus returns the lumen-dioxus Rust contract: crate setup, props, a Rust example, ' +
+          'renderer notes, and, at source detail, the declaring crate file.',
+        inputSchema: z.strictObject({
+          detail: z.enum(['summary', 'usage', 'source']).default('usage').meta({
+            description: 'summary is compact; usage adds contracts and examples; source adds implementation.'
+          }),
+          framework: z
+            .enum(lumenComponentFrameworks)
+            .default(componentDefault)
+            .meta({ description: 'Framework contract to return; dioxus is the lumen-dioxus Rust crate.' }),
+          name: z.string().trim().min(1).meta({ description: 'Component name, for example "Button" or "data-table".' })
         }),
-        query: z
-          .string()
-          .trim()
-          .min(1)
-          .optional()
-          .meta({ description: 'Natural-language component or native use-case query.' })
-      }),
-      outputSchema: listNativeComponentsOutputSchema
-    },
-    args => toMcpResult(listNativeComponents(args))
-  )
+        outputSchema: componentOutputSchema
+      },
+      args => toMcpResult(getComponent(args))
+    )
 
-  server.registerTool(
-    'lumen_get_native_component',
-    {
-      annotations: { ...readOnlyAnnotations, title: 'Read a Lumen native component' },
-      description:
-        'Get install steps, imports, setup, API, accessible usage example, and optional reference source for React Native, SwiftUI, Compose, or ArkUI (pilot; the harmonyos platform covers part of the catalog).',
-      inputSchema: z.strictObject({
-        detail: z.enum(['summary', 'usage', 'source']).default('usage'),
-        name: z.string().trim().min(1).meta({ description: 'Native component name, id, export, or symbol.' }),
-        platform: nativePlatformSchema.meta({ description: 'Native implementation contract to return.' })
-      }),
-      outputSchema: nativeComponentOutputSchema
-    },
-    args => toMcpResult(getNativeComponent(args))
-  )
-
-  server.registerTool(
-    'lumen_get_recipe',
-    {
-      annotations: { ...readOnlyAnnotations, title: 'Read a Lumen recipe' },
-      description:
-        'Get a Lumen recipe or component set with its purpose, categories, components, files, and ' +
-        'framework-specific install command.',
-      inputSchema: z.strictObject({
-        framework: z.enum(lumenComponentFrameworks).default('astro').meta({
-          description: 'Framework used for the install command. Recipes are web-only; dioxus returns an error.'
+  if (hasWeb)
+    server.registerTool(
+      'lumen_get_components',
+      {
+        annotations: { ...readOnlyAnnotations, title: 'Read several Lumen component contracts' },
+        description:
+          'Read every component a screen needs in one call: each contract scoped to the framework, with props, ' +
+          'parts, keyboard support and an example, plus one merged import block with stylesheets in load ' +
+          'order, each shared hook once, and recipes that already compose the set. Names past the size ' +
+          'limit come back in deferred; request them later. Prefer it to repeated lumen_get_component calls.',
+        inputSchema: z.strictObject({
+          detail: z
+            .enum(['summary', 'usage'])
+            .default('usage')
+            .meta({ description: 'summary is compact; usage adds props, parts, examples and behavior.' }),
+          framework: z
+            .enum(lumenComponentFrameworks)
+            .default(componentDefault)
+            .meta({ description: 'Framework contract to return; dioxus is the lumen-dioxus Rust crate.' }),
+          names: z.array(z.string().trim().min(1).max(80)).min(1).max(maxBatchComponents).meta({
+            description: 'Component names, for example ["Dialog", "Select", "Toast"]. Parts come with their component.'
+          })
         }),
-        name: z
-          .string()
-          .trim()
-          .min(1)
-          .meta({ description: 'Recipe name, for example "scheduler" or "advanced-fields".' })
-      }),
-      outputSchema: recipeOutputSchema
-    },
-    args => toMcpResult(getRecipe(args))
-  )
+        outputSchema: componentsOutputSchema
+      },
+      args => toMcpResult(getComponents(args))
+    )
+
+  if (hasNative)
+    server.registerTool(
+      'lumen_list_native_components',
+      {
+        annotations: { ...readOnlyAnnotations, title: 'List Lumen native components' },
+        description:
+          'List native Lumen components with platform availability, accessibility, category, and shared contract tier.',
+        inputSchema: z.strictObject({
+          platform: nativePlatformSchema.optional().meta({
+            description:
+              'Only list components available for this native platform. harmonyos is the ArkUI pilot and covers part of the catalog.'
+          }),
+          query: z
+            .string()
+            .trim()
+            .min(1)
+            .optional()
+            .meta({ description: 'Natural-language component or native use-case query.' })
+        }),
+        outputSchema: listNativeComponentsOutputSchema
+      },
+      args => toMcpResult(listNativeComponents({ ...args, platform: args.platform ?? scopedPlatform }))
+    )
+
+  if (hasNative)
+    server.registerTool(
+      'lumen_get_native_component',
+      {
+        annotations: { ...readOnlyAnnotations, title: 'Read a Lumen native component' },
+        description:
+          'Get install steps, imports, setup, API, accessible usage example, and optional reference source for React Native, SwiftUI, Compose, or ArkUI (pilot; the harmonyos platform covers part of the catalog).',
+        inputSchema: z.strictObject({
+          detail: z.enum(['summary', 'usage', 'source']).default('usage'),
+          name: z.string().trim().min(1).meta({ description: 'Native component name, id, export, or symbol.' }),
+          platform: scopedPlatform
+            ? nativePlatformSchema
+                .default(scopedPlatform)
+                .meta({ description: 'Native implementation contract to return.' })
+            : nativePlatformSchema.meta({ description: 'Native implementation contract to return.' })
+        }),
+        outputSchema: nativeComponentOutputSchema
+      },
+      args => toMcpResult(getNativeComponent(args))
+    )
+
+  if (hasWebFramework)
+    server.registerTool(
+      'lumen_get_recipe',
+      {
+        annotations: { ...readOnlyAnnotations, title: 'Read a Lumen recipe' },
+        description:
+          'Get a Lumen recipe or component set with its purpose, categories, components, files, and ' +
+          'framework-specific install command.',
+        inputSchema: z.strictObject({
+          framework: z.enum(lumenComponentFrameworks).default(webDefault).meta({
+            description: 'Framework used for the install command. Recipes are web-only; dioxus returns an error.'
+          }),
+          name: z
+            .string()
+            .trim()
+            .min(1)
+            .meta({ description: 'Recipe name, for example "scheduler" or "advanced-fields".' })
+        }),
+        outputSchema: recipeOutputSchema
+      },
+      args => toMcpResult(getRecipe(args))
+    )
 
   server.registerTool(
     'lumen_get_setup',
@@ -530,7 +580,8 @@ export const createLumenServer = (): McpServer => {
       description:
         'Get install commands with exact package versions, optional lumen CLI commands, global style imports, ' +
         'the one-time runtime setup, theme application and a verification checklist for one web, Rust or native target. ' +
-        'Optionally resolves components to their imports and CSS, a recipe to its lumen add command, and a theme id.',
+        'Optionally resolves components to their imports and CSS, a recipe to its lumen add command, and a theme id. ' +
+        'lumen_get_components already merges component imports and styles; pass components here only without it.',
       inputSchema: z.strictObject({
         components: z
           .array(z.string().trim().min(1).max(maxSetupNameLength))
@@ -550,7 +601,9 @@ export const createLumenServer = (): McpServer => {
           .max(maxSetupNameLength)
           .optional()
           .meta({ description: 'Recipe name for its lumen add command; web targets only.' }),
-        target: z.enum(lumenSetupTargets).meta({ description: 'Framework or platform to set up.' }),
+        target: scopedTarget
+          ? z.enum(lumenSetupTargets).default(scopedTarget).meta({ description: 'Framework or platform to set up.' })
+          : z.enum(lumenSetupTargets).meta({ description: 'Framework or platform to set up.' }),
         theme: z
           .string()
           .trim()
@@ -574,10 +627,12 @@ export const createLumenServer = (): McpServer => {
         'Rank natural-language matches across descriptions, categories, curated collections, ' +
         'framework contracts, props, attributes, recipes, tokens, and agent rules.',
       inputSchema: z.strictObject({
-        framework: z.enum(lumenComponentFrameworks).optional().meta({
-          description:
-            'Only search framework-specific component contracts for this target; dioxus searches lumen-dioxus contracts and skips recipes.'
-        }),
+        framework: z
+          .enum(lumenComponentFrameworks)
+          .optional()
+          .meta({
+            description: `Only search framework-specific component contracts for this target; dioxus searches lumen-dioxus contracts and skips recipes.${defaultNote(scopedFramework)}`
+          }),
         kind: z
           .enum(['component', 'native-component', 'recipe', 'rule', 'token'])
           .optional()
@@ -588,14 +643,17 @@ export const createLumenServer = (): McpServer => {
           .max(100)
           .optional()
           .meta({ description: 'Maximum results to return (1-100, default 20).' }),
-        platform: nativePlatformSchema
-          .optional()
-          .meta({ description: 'Only search native component contracts for this platform.' }),
+        platform: nativePlatformSchema.optional().meta({
+          description: `Only search native component contracts for this platform.${defaultNote(scopedPlatform)}`
+        }),
         query: z.string().trim().min(1).meta({ description: 'Keyword or natural-language use-case to search for.' })
       }),
       outputSchema: searchOutputSchema
     },
-    args => toMcpResult(search(args))
+    args =>
+      toMcpResult(
+        search({ ...args, framework: args.framework ?? scopedFramework, platform: args.platform ?? scopedPlatform })
+      )
   )
 
   server.registerTool(
@@ -624,95 +682,100 @@ export const createLumenServer = (): McpServer => {
     args => toMcpResult(checkCompatibility(args))
   )
 
-  server.registerTool(
-    'lumen_get_migration',
-    {
-      annotations: { ...readOnlyAnnotations, title: 'Read Lumen migration guidance' },
-      description:
-        'Read the v5 or v6 target contract (default: the latest, 6.0.0), affected packages, compatibility reviews and optional adoption. Bundled guidance does not prove consumer compatibility or publication availability.',
-      inputSchema: z.strictObject({
-        packageName: z.string().trim().min(1).max(160).optional(),
-        targetVersion: z.enum(lumenMigrationTargets).optional()
-      }),
-      outputSchema: z.strictObject({
-        changes: z.array(
-          z.strictObject({
-            classification: z.enum(['compatibility-review', 'adoption-opportunity']),
-            currentContract: z.string().trim(),
-            docs: z.array(z.string().trim()),
-            id: z.string().trim(),
-            migration: z.string().trim(),
-            packages: z.array(z.string().trim()),
-            replacement: z.string().trim()
-          })
-        ),
-        contractSource: z.string().trim(),
-        publication: z.string().trim().optional(),
-        status: z.string().trim(),
-        targetVersion: z.string().trim()
-      })
-    },
-    args => toMcpResult(getMigration(args))
-  )
-
-  server.registerTool(
-    'lumen_get_meta',
-    {
-      annotations: { ...readOnlyAnnotations, title: 'Read Lumen catalog metadata' },
-      description:
-        'Return snapshot provenance: server and package versions, schema version, component count, ' +
-        'and a deterministic catalog hash for freshness checks.',
-      inputSchema: z.strictObject({}),
-      outputSchema: metaOutputSchema
-    },
-    () => toMcpResult(getMeta())
-  )
-
-  server.registerTool(
-    'lumen_get_catalog_manifest',
-    {
-      annotations: { ...readOnlyAnnotations, title: 'Read the Lumen catalog manifest' },
-      description:
-        'Return stable per-component and per-recipe fingerprints that a client can retain for later change detection.',
-      inputSchema: z.strictObject({}),
-      outputSchema: catalogManifestOutputSchema
-    },
-    () => toMcpResult(getCatalogManifest())
-  )
-
-  server.registerTool(
-    'lumen_diff_catalog',
-    {
-      annotations: { ...readOnlyAnnotations, title: 'Compare Lumen catalog versions' },
-      description:
-        'Compare a previously retained Lumen catalog manifest with the current snapshot and report added, changed, removed, and unchanged entries.',
-      inputSchema: z.strictObject({
-        baseline: catalogManifestSchema.meta({
-          description: 'Manifest previously returned by lumen_get_catalog_manifest.'
+  if (hasMigration)
+    server.registerTool(
+      'lumen_get_migration',
+      {
+        annotations: { ...readOnlyAnnotations, title: 'Read Lumen migration guidance' },
+        description:
+          'Read the v5 or v6 target contract (default: the latest, 6.0.0), affected packages, compatibility reviews and optional adoption. Bundled guidance does not prove consumer compatibility or publication availability.',
+        inputSchema: z.strictObject({
+          packageName: z.string().trim().min(1).max(160).optional(),
+          targetVersion: z.enum(lumenMigrationTargets).optional()
         }),
-        baselineCatalogHash: z
-          .string()
-          .trim()
-          .regex(/^[a-f0-9]{64}$/)
-          .optional()
-          .meta({ description: 'Optional previous catalog hash for a fast unchanged check.' })
-      }),
-      outputSchema: catalogDiffOutputSchema
-    },
-    args => toMcpResult(diffCatalog(args))
-  )
+        outputSchema: z.strictObject({
+          changes: z.array(
+            z.strictObject({
+              classification: z.enum(['compatibility-review', 'adoption-opportunity']),
+              currentContract: z.string().trim(),
+              docs: z.array(z.string().trim()),
+              id: z.string().trim(),
+              migration: z.string().trim(),
+              packages: z.array(z.string().trim()),
+              replacement: z.string().trim()
+            })
+          ),
+          contractSource: z.string().trim(),
+          publication: z.string().trim().optional(),
+          status: z.string().trim(),
+          targetVersion: z.string().trim()
+        })
+      },
+      args => toMcpResult(getMigration(args))
+    )
 
-  server.registerTool(
-    'lumen_diagnose',
-    {
-      annotations: { ...readOnlyAnnotations, title: 'Check Lumen catalog integrity' },
-      description:
-        'Run deterministic snapshot integrity checks and report web framework, Dioxus, and native platform coverage. Useful when testing a new MCP connection.',
-      inputSchema: z.strictObject({}),
-      outputSchema: diagnosticsOutputSchema
-    },
-    () => toMcpResult(diagnose())
-  )
+  if (hasCatalogTools)
+    server.registerTool(
+      'lumen_get_meta',
+      {
+        annotations: { ...readOnlyAnnotations, title: 'Read Lumen catalog metadata' },
+        description:
+          'Return snapshot provenance: server and package versions, schema version, component count, ' +
+          'and a deterministic catalog hash for freshness checks.',
+        inputSchema: z.strictObject({}),
+        outputSchema: metaOutputSchema
+      },
+      () => toMcpResult(getMeta())
+    )
+
+  if (hasCatalogTools)
+    server.registerTool(
+      'lumen_get_catalog_manifest',
+      {
+        annotations: { ...readOnlyAnnotations, title: 'Read the Lumen catalog manifest' },
+        description:
+          'Return stable per-component and per-recipe fingerprints that a client can retain for later change detection.',
+        inputSchema: z.strictObject({}),
+        outputSchema: catalogManifestOutputSchema
+      },
+      () => toMcpResult(getCatalogManifest())
+    )
+
+  if (hasCatalogTools)
+    server.registerTool(
+      'lumen_diff_catalog',
+      {
+        annotations: { ...readOnlyAnnotations, title: 'Compare Lumen catalog versions' },
+        description:
+          'Compare a previously retained Lumen catalog manifest with the current snapshot and report added, changed, removed, and unchanged entries.',
+        inputSchema: z.strictObject({
+          baseline: catalogManifestSchema.meta({
+            description: 'Manifest previously returned by lumen_get_catalog_manifest.'
+          }),
+          baselineCatalogHash: z
+            .string()
+            .trim()
+            .regex(/^[a-f0-9]{64}$/)
+            .optional()
+            .meta({ description: 'Optional previous catalog hash for a fast unchanged check.' })
+        }),
+        outputSchema: catalogDiffOutputSchema
+      },
+      args => toMcpResult(diffCatalog(args))
+    )
+
+  if (hasCatalogTools)
+    server.registerTool(
+      'lumen_diagnose',
+      {
+        annotations: { ...readOnlyAnnotations, title: 'Check Lumen catalog integrity' },
+        description:
+          'Run deterministic snapshot integrity checks and report web framework, Dioxus, and native platform coverage. Useful when testing a new MCP connection.',
+        inputSchema: z.strictObject({}),
+        outputSchema: diagnosticsOutputSchema
+      },
+      () => toMcpResult(diagnose())
+    )
 
   server.registerTool(
     'lumen_get_tokens',
@@ -748,10 +811,12 @@ export const createLumenServer = (): McpServer => {
         'without it each match lists usage for every web, Dioxus and native target, with WidgetKit marked unsupported. ' +
         'Returns the replacement for names Lumen 6 removed, such as trash-2 or brand:x.',
       inputSchema: z.strictObject({
-        framework: z.enum(lumenIconFrameworks).optional().meta({
-          description:
-            'Target framework or platform. Each match then returns only its code for that target and the notes shrink to it. Omit for every target.'
-        }),
+        framework: z
+          .enum(lumenIconFrameworks)
+          .optional()
+          .meta({
+            description: `Target framework or platform. Each match then returns only its code for that target and the notes shrink to it. Omit for every target.${defaultNote(scopedIconTarget)}`
+          }),
         limit: z
           .int()
           .min(1)
@@ -771,32 +836,38 @@ export const createLumenServer = (): McpServer => {
       }),
       outputSchema: iconSearchOutputSchema
     },
-    args => toMcpResult(searchIcons(args))
+    args => toMcpResult(searchIcons({ ...args, framework: args.framework ?? scopedIconTarget }))
   )
 
-  server.registerTool(
-    'lumen_validate',
-    {
-      annotations: { ...readOnlyAnnotations, title: 'Validate Lumen code' },
-      description:
-        'Statically check an Astro, React or Web Components snippet against the bundled Lumen contracts: ' +
-        'recreated components, unsupported prop values, missing required props, accessible names and alt text, ' +
-        'raw colors, wrong-framework imports, missing runtime setup, Lumen 6 removed APIs and unknown icon names. ' +
-        'Run it on generated code before handing it off. ' +
-        'Does not read files, render markup, or prove installed-version compatibility.',
-      inputSchema: z.strictObject({
-        code: z
-          .string()
-          .trim()
-          .min(1)
-          .max(maxValidationCodeLength)
-          .meta({ description: 'The component, page or snippet source to check.' }),
-        framework: z.enum(['astro', 'react', 'elements']).meta({ description: 'Target framework of the snippet.' })
-      }),
-      outputSchema: validationOutputSchema
-    },
-    args => toMcpResult(validateCode(args))
-  )
+  if (hasWebFramework)
+    server.registerTool(
+      'lumen_validate',
+      {
+        annotations: { ...readOnlyAnnotations, title: 'Validate Lumen code' },
+        description:
+          'Statically check an Astro, React or Web Components snippet against the bundled Lumen contracts: ' +
+          'recreated components, unsupported prop values, missing required props, accessible names and alt text, ' +
+          'raw colors, wrong-framework imports, missing runtime setup, Lumen 6 removed APIs and unknown icon names. ' +
+          'Run it on generated code before handing it off. ' +
+          'Does not read files, render markup, or prove installed-version compatibility.',
+        inputSchema: z.strictObject({
+          code: z
+            .string()
+            .trim()
+            .min(1)
+            .max(maxValidationCodeLength)
+            .meta({ description: 'The component, page or snippet source to check.' }),
+          framework: scopedWebFramework
+            ? z
+                .enum(['astro', 'react', 'elements'])
+                .default(scopedWebFramework)
+                .meta({ description: 'Target framework of the snippet.' })
+            : z.enum(['astro', 'react', 'elements']).meta({ description: 'Target framework of the snippet.' })
+        }),
+        outputSchema: validationOutputSchema
+      },
+      args => toMcpResult(validateCode(args))
+    )
 
   server.registerTool(
     'lumen_get_rules',

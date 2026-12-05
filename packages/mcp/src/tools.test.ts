@@ -113,6 +113,38 @@ describe('lumen-mcp data snapshot', () => {
     )
   })
 
+  it('passes named React content as props instead of slot attributes', () => {
+    const slotted = loadLumenData()
+      .components.filter(
+        component =>
+          component.frameworkDetails.react.available && /\sslot="/u.test(component.frameworkDetails.react.example ?? '')
+      )
+      .map(component => component.name)
+    const header = resolveComponent('AppHeader', loadLumenData())?.frameworkDetails.react.example
+
+    expect(slotted).toEqual([])
+    expect(header).toContain('leading={<SidebarTrigger')
+    expect(header).toContain('actions={<Button>Invite</Button>}')
+  })
+
+  it('shows the React Select component with a label rather than a hand-built hook', () => {
+    const select = getComponents({ framework: 'react', names: ['Select'] })
+
+    expect(select.text).toContain('<Label htmlFor="country">Country</Label>')
+    expect(select.text).toContain('<Select id="country"')
+    expect(select.text).not.toContain('select.triggerProps')
+    expect(select.text).toContain('the enhanced trigger and list reuse that name')
+  })
+
+  it('wires the React ThemeToggle through useThemeToggle and prints hook defaults', () => {
+    const batch = getComponents({ framework: 'react', names: ['ThemeToggle'] })
+
+    expect(batch.data.hooks?.useThemeToggle).toBeDefined()
+    expect(batch.text).toContain('onClick={toggleTheme}')
+    expect(batch.text).toContain('- storageKey: string = "lumen-theme" — ')
+    expect(batch.text).toContain('- theme: string — The root theme.')
+  })
+
   it.each(['Sidebar', 'SidebarTrigger'])('discovers %s contracts from the dedicated adapter modules', name => {
     const component = resolveComponent(name, loadLumenData())
 
@@ -1546,7 +1578,8 @@ describe('getComponents', () => {
 
   it('folds a prop API reference row into the prop with its allowed values', () => {
     const [badge] = getComponents({ framework: 'react', names: ['Badge'] }).data.components
-    const variant = badge && 'props' in badge ? badge.props?.find(prop => prop.name === 'variant') : undefined
+    // typesFile is React-only, so it narrows the entry to a web component and its props to BatchProp.
+    const variant = badge && 'typesFile' in badge ? badge.props?.find(prop => prop.name === 'variant') : undefined
 
     expect(variant).toMatchObject({ defaultValue: '"default"', type: 'BadgeVariant' })
     expect(variant?.values).toContain('"secondary"')
