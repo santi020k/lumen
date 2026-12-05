@@ -1,0 +1,47 @@
+.brand {
+  white-space: nowrap;
+}
+
+.page {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+}
+
+.warning {
+  border-inline-start: 0.25rem solid var(--mantine-color-yellow-6);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.danger {
+  color: var(--mantine-color-red-9);
+}
+
+:global([data-mantine-color-scheme='dark']) .danger {
+  color: var(--mantine-color-red-4);
+}
+
+.filters {
+  display: grid;
+  gap: var(--mantine-spacing-sm);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 48em) {
+  .filters {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.minw {
+  min-width: 0;
+}

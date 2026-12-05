@@ -1,0 +1,126 @@
+{
+ "app": "ledger",
+ "checks": {
+  "theme-toggle": {
+   "ok": true,
+   "note": "rgb(255, 255, 255) -> rgb(36, 36, 36)"
+  },
+  "dialog-focus-trap": {
+   "ok": true,
+   "note": ""
+  },
+  "dialog-escape-closes": {
+   "ok": true,
+   "note": ""
+  },
+  "dialog-focus-restored": {
+   "ok": true,
+   "note": ""
+  },
+  "dialog-validation": {
+   "ok": true,
+   "note": "aria-invalid=3"
+  },
+  "create-invoice": {
+   "ok": true,
+   "note": "rows 7->8 toast=true"
+  },
+  "search-empty-clear": {
+   "ok": true,
+   "note": "clear=true rows=8/8"
+  }
+ },
+ "axe": {
+  "1440-Invoices-light": [],
+  "1440-Invoices-dark": [],
+  "390-Invoices-light": []
+ },
+ "overflow": {
+  "1440-Invoices": 0,
+  "390-Invoices": 0
+ },
+ "errors": [],
+ "build": "pass",
+ "code": {
+  "files": 10,
+  "tsLines": 505,
+  "cssLines": 42,
+  "totalLines": 547
+ },
+ "bundle": {
+  "jsGzipBytes": 159440,
+  "cssGzipBytes": 39303
+ },
+ "consistency": {
+  "colors": 3,
+  "backgrounds": 6,
+  "fontSizes": 6,
+  "fontWeights": 5,
+  "radii": 2,
+  "shadows": 0,
+  "spacing": 9,
+  "buttons": 2,
+  "fields": 1
+ },
+ "consistencyValues": {
+  "colors": [
+   "rgb(0, 0, 0)",
+   "rgb(73, 80, 87)",
+   "rgb(255, 255, 255)"
+  ],
+  "backgrounds": [
+   "rgb(255, 255, 255)",
+   "rgb(66, 99, 235)",
+   "rgb(255, 135, 135)",
+   "rgb(105, 219, 124)",
+   "rgb(145, 167, 255)",
+   "rgb(206, 212, 218)"
+  ],
+  "fontSizes": [
+   "20px",
+   "26px",
+   "14px",
+   "19.5px",
+   "30px",
+   "11px"
+  ],
+  "fontWeights": [
+   "800",
+   "700",
+   "400",
+   "600",
+   "500"
+  ],
+  "radii": [
+   "8px",
+   "1000px"
+  ],
+  "shadows": [],
+  "spacing": [
+   "16px",
+   "80px",
+   "32px",
+   "4px",
+   "12px",
+   "20px",
+   "6px",
+   "34px",
+   "10px"
+  ],
+  "buttons": [
+   "rgb(255, 255, 255)|rgb(0, 0, 0)|8px|34|16px|400|0px",
+   "rgb(66, 99, 235)|rgb(255, 255, 255)|8px|36|14px|600|12px"
+  ],
+  "fields": [
+   "8px|36|14px|rgb(206, 212, 218)|rgb(255, 255, 255)"
+  ]
+ },
+ "summary": {
+  "checksPassed": 7,
+  "checksTotal": 7,
+  "axeViolationRules": [],
+  "axeViolationNodes": 0,
+  "maxOverflowPx": 0,
+  "runtimeErrors": 0
+ }
+}

@@ -1,0 +1,142 @@
+{
+ "app": "ledger",
+ "checks": {
+  "theme-toggle": {
+   "ok": true,
+   "note": "rgb(249, 249, 251) -> rgb(16, 16, 20)"
+  },
+  "dialog-focus-trap": {
+   "ok": true,
+   "note": ""
+  },
+  "dialog-escape-closes": {
+   "ok": true,
+   "note": ""
+  },
+  "dialog-focus-restored": {
+   "ok": true,
+   "note": ""
+  },
+  "dialog-validation": {
+   "ok": true,
+   "note": "aria-invalid=4"
+  },
+  "create-invoice": {
+   "ok": true,
+   "note": "rows 7->8 toast=true"
+  },
+  "search-empty-clear": {
+   "ok": true,
+   "note": "clear=true rows=8/8"
+  }
+ },
+ "axe": {
+  "1440-Invoices-light": [],
+  "1440-Invoices-dark": [],
+  "390-Invoices-light": []
+ },
+ "overflow": {
+  "1440-Invoices": 0,
+  "390-Invoices": 0
+ },
+ "errors": [],
+ "build": "pass",
+ "code": {
+  "files": 8,
+  "tsLines": 360,
+  "cssLines": 179,
+  "totalLines": 539
+ },
+ "bundle": {
+  "jsGzipBytes": 81388,
+  "cssGzipBytes": 15890
+ },
+ "consistency": {
+  "colors": 7,
+  "backgrounds": 7,
+  "fontSizes": 7,
+  "fontWeights": 6,
+  "radii": 4,
+  "shadows": 3,
+  "spacing": 11,
+  "buttons": 3,
+  "fields": 1
+ },
+ "consistencyValues": {
+  "colors": [
+   "rgb(26, 26, 35)",
+   "rgb(75, 75, 88)",
+   "rgb(98, 98, 111)",
+   "rgb(255, 255, 255)",
+   "rgba(26, 26, 35, 0.75)",
+   "rgb(191, 42, 34)",
+   "color(srgb 0.10197 0.31959 0.238728)"
+  ],
+  "backgrounds": [
+   "rgb(249, 249, 251)",
+   "rgba(255, 255, 255, 0.68)",
+   "rgb(255, 255, 255)",
+   "rgb(26, 26, 35)",
+   "rgba(191, 42, 34, 0.1)",
+   "rgba(26, 112, 75, 0.1)",
+   "rgb(240, 240, 244)"
+  ],
+  "fontSizes": [
+   "20px",
+   "13.3333px",
+   "13px",
+   "28px",
+   "24px",
+   "14px",
+   "12px"
+  ],
+  "fontWeights": [
+   "700",
+   "400",
+   "500",
+   "600",
+   "550",
+   "650"
+  ],
+  "radii": [
+   "9999px",
+   "12px",
+   "6px",
+   "999px"
+  ],
+  "shadows": [
+   "rgba(255, 255, 255, 0.12) 0px 1px 0px 0px inset",
+   "rgba(255, 255, 255, 0.14) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.16) 0px -1px 0px 0px inset, rgba(26, 26, 35, 0.05) 0px 1px 2px 0px, rgba(26, 26, 35, 0.06) 0px 1px 3px -1px",
+   "rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+  ],
+  "spacing": [
+   "12px",
+   "24px",
+   "16px",
+   "8px",
+   "1px",
+   "6px",
+   "20px",
+   "4px",
+   "10px",
+   "3.2px",
+   "9.6px"
+  ],
+  "buttons": [
+   "rgba(255, 255, 255, 0.68)|rgb(75, 75, 88)|9999px|44|13.3333px|400|6px",
+   "rgb(26, 26, 35)|rgb(255, 255, 255)|6px|40|14px|550|16px",
+   "rgb(255, 255, 255)|rgb(26, 26, 35)|6px|40|14px|400|12px"
+  ],
+  "fields": [
+   "6px|40|14px|color(srgb 0.51146 0.51146 0.55454)|rgb(255, 255, 255)"
+  ]
+ },
+ "summary": {
+  "checksPassed": 7,
+  "checksTotal": 7,
+  "axeViolationRules": [],
+  "axeViolationNodes": 0,
+  "maxOverflowPx": 0,
+  "runtimeErrors": 0
+ }
+}

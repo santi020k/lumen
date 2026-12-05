@@ -1,0 +1,132 @@
+{
+ "app": "ledger",
+ "checks": {
+  "theme-toggle": {
+   "ok": true,
+   "note": "rgb(245, 246, 250) -> rgb(15, 18, 32)"
+  },
+  "dialog-focus-trap": {
+   "ok": true,
+   "note": ""
+  },
+  "dialog-escape-closes": {
+   "ok": true,
+   "note": ""
+  },
+  "dialog-focus-restored": {
+   "ok": true,
+   "note": ""
+  },
+  "dialog-validation": {
+   "ok": true,
+   "note": "aria-invalid=4"
+  },
+  "create-invoice": {
+   "ok": true,
+   "note": "rows 7->8 toast=true"
+  },
+  "search-empty-clear": {
+   "ok": true,
+   "note": "clear=true rows=8/8"
+  }
+ },
+ "axe": {
+  "1440-Invoices-light": [],
+  "1440-Invoices-dark": [],
+  "390-Invoices-light": []
+ },
+ "overflow": {
+  "1440-Invoices": 0,
+  "390-Invoices": 0
+ },
+ "errors": [],
+ "build": "pass",
+ "code": {
+  "files": 6,
+  "tsLines": 525,
+  "cssLines": 10,
+  "totalLines": 535
+ },
+ "bundle": {
+  "jsGzipBytes": 152942,
+  "cssGzipBytes": 16792
+ },
+ "consistency": {
+  "colors": 6,
+  "backgrounds": 2,
+  "fontSizes": 7,
+  "fontWeights": 4,
+  "radii": 3,
+  "shadows": 1,
+  "spacing": 12,
+  "buttons": 2,
+  "fields": 2
+ },
+ "consistencyValues": {
+  "colors": [
+   "rgba(0, 0, 0, 0.87)",
+   "rgb(255, 255, 255)",
+   "rgba(0, 0, 0, 0.6)",
+   "rgb(198, 40, 40)",
+   "rgb(27, 110, 47)",
+   "rgb(1, 87, 155)"
+  ],
+  "backgrounds": [
+   "rgb(255, 255, 255)",
+   "rgb(29, 78, 216)"
+  ],
+  "fontSizes": [
+   "16px",
+   "20px",
+   "28px",
+   "14px",
+   "34px",
+   "12px",
+   "13px"
+  ],
+  "fontWeights": [
+   "400",
+   "700",
+   "600",
+   "500"
+  ],
+  "radii": [
+   "10px",
+   "50%",
+   "16px"
+  ],
+  "shadows": [
+   "rgba(0, 0, 0, 0.2) 0px 3px 1px -2px, rgba(0, 0, 0, 0.14) 0px 2px 2px 0px, rgba(0, 0, 0, 0.12) 0px 1px 5px 0px"
+  ],
+  "spacing": [
+   "8px",
+   "24px",
+   "32px",
+   "16px",
+   "6px",
+   "20px",
+   "14px",
+   "16.5px",
+   "5px",
+   "1px",
+   "2px",
+   "7px"
+  ],
+  "buttons": [
+   "rgba(0, 0, 0, 0)|rgba(0, 0, 0, 0.54)|50%|40|24px|400|8px",
+   "rgb(29, 78, 216)|rgb(255, 255, 255)|10px|37|14px|600|16px"
+  ],
+  "fields": [
+   "0px|56|16px|rgba(0, 0, 0, 0.87)|rgba(0, 0, 0, 0)",
+   "0px|21|13.3333px|rgb(118, 118, 118)|rgb(255, 255, 255)"
+  ]
+ },
+ "summary": {
+  "checksPassed": 7,
+  "checksTotal": 7,
+  "axeViolationRules": [],
+  "axeViolationNodes": 0,
+  "maxOverflowPx": 0,
+  "runtimeErrors": 0
+ }
+}

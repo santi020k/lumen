@@ -1,0 +1,51 @@
+/* Page layout only. The overrides below lift Mantine's default secondary and placeholder
+   greys to WCAG 2.2 AA contrast (4.5:1) in both schemes. */
+:root[data-mantine-color-scheme='light'] {
+  --mantine-color-dimmed: #495057;
+  --mantine-color-placeholder: #5c6670;
+}
+
+:root[data-mantine-color-scheme='dark'] {
+  --mantine-color-dimmed: #b0b3b8;
+  --mantine-color-placeholder: #9a9da3;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.page-title:focus {
+  outline: none;
+}
+
+.page-title:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 4px;
+}
+
+.shrinkable {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.toolbar-search {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.toolbar-select {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nowrap {
+  white-space: nowrap;
+}

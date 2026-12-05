@@ -510,6 +510,95 @@ Ledgers add colored summary values and a badge variant Fieldnote doesn't use, an
   initials render off center. Check whether `Avatar` should accept text children or say what it
   expects.
 
+## Replicate round: three runs of the tools-required approaches
+
+The comparison round ran each session once. This round repeats the five `-tools` approaches three
+times each, after Lumen took up that round's follow-ups. It ran on 5 December 2026 with Claude Code
+2.1.326 and Claude Sonnet 5.5 at medium effort, a cheaper setting than the comparison round's, so
+its numbers don't compare with the tables above. Each run is the same three sessions with the same
+`-tools` prompts from [prompts/compare/](prompts/compare/); 45 sessions in all. The five approaches
+of a run ran side by side.
+
+The library setups and vendored skills are the comparison round's. The Lumen packages and MCP
+server were built from `f80e8d3e9`, which includes the `records` layout fix for `Table`, density
+guidance in the skill, `Avatar` naming its picture, React contracts with every part's props and
+referenced types, the validator's label-content rule, and `lumen_get_project`, which hands a later
+session the existing app's setup.
+
+### Replicate results
+
+| Median (lowest–highest)      | lumen-tools         | shadcn-tools        | mui-tools           | antd-tools          | mantine-tools       |
+| ---------------------------- | ------------------- | ------------------- | ------------------- | ------------------- | ------------------- |
+| Total tokens                 | 2.27M (1.96M–2.53M) | 2.35M (2.33M–3.30M) | 3.03M (2.87M–3.65M) | 3.89M (2.22M–4.41M) | 3.60M (3.19M–4.40M) |
+| Fieldnote tokens             | 1.01M (0.78M–1.33M) | 1.31M (0.93M–1.75M) | 1.59M (1.46M–2.33M) | 3.12M (1.42M–3.33M) | 1.56M (1.51M–2.10M) |
+| Team page tokens             | 0.51M (0.41M–0.66M) | 0.47M (0.36M–0.56M) | 0.72M (0.50M–0.81M) | 0.44M (0.44M–0.47M) | 1.05M (0.83M–1.10M) |
+| Ledger tokens                | 0.75M (0.52M–0.79M) | 0.93M (0.68M–0.99M) | 0.76M (0.56M–0.83M) | 0.34M (0.34M–0.64M) | 0.68M (0.62M–1.74M) |
+| Model requests               | 40 (36–43)          | 47 (45–57)          | 54 (49–55)          | 39 (32–46)          | 45 (40–48)          |
+| Agent minutes                | 8.2 (8.0–8.8)       | 17.9 (15.5–18.6)    | 11.2 (9.0–12.8)     | 13.3 (8.3–13.4)     | 12.4 (11.7–12.8)    |
+| CLI cost estimate            | $1.58 ($1.56–$1.62) | $1.67 ($1.65–$1.86) | $1.94 ($1.88–$2.27) | $2.09 ($1.81–$2.42) | $2.24 ($2.15–$2.61) |
+| Peak context                 | 90K (87K–93K)       | 90K (88K–107K)      | 101K (91K–130K)     | 163K (113K–179K)    | 153K (137K–156K)    |
+| MCP calls                    | 13 (12–15)          | 14 (14–17)          | 10 (9–11)           | 60 (59–73)          | 53 (51–66)          |
+| MCP result characters        | 179K (163K–184K)    | 15K (8K–47K)        | 139K (82K–171K)     | 431K (360K–450K)    | 327K (247K–467K)    |
+| Package file reads           | 4 (3–7)             | 2 (1–2)             | 6 (4–8)             | 11 (7–12)           | 8 (3–11)            |
+| Checks passed (of 48)        | 48 (48–48)          | 48 (48–48)          | 48 (48–48)          | 48 (46–48)          | 48 (47–48)          |
+| axe violation nodes          | 0 (0–0)             | 0 (0–1)             | 12 (0–12)           | 12 (0–12)           | 0 (0–0)             |
+| Team-only style values       | 2 (2–2)             | 1 (0–2)             | 2 (0–2)             | 0 (0–1)             | 0 (0–1)             |
+| Ledger categories below 1.00 | 0 (0–2)             | 0 (0–0)             | 0 (0–1)             | 0 (0–0)             | 0 (0–1)             |
+| Source lines (no CLI copies) | 2671 (2598–2939)    | 3426 (3215–3526)    | 3668 (3414–3827)    | 2694 (2182–2871)    | 3051 (2703–3249)    |
+| Fieldnote JS, gzip           | 90K (90K–254K)      | 168K (167K–168K)    | 177K (177K–187K)    | 351K (350K–389K)    | 177K (176K–183K)    |
+
+Rows that name no session are a run's total across its three sessions; peak context is the largest
+prompt in any of them. The CLI cost estimate is Claude Code's figure at API prices,
+not a bill. Agent minutes are wall-clock time with five approaches running at once.
+
+| Approach      | r1                   | r2                   | r3                   |
+| ------------- | -------------------- | -------------------- | -------------------- |
+| lumen-tools   | 1.96M, 48/48, axe 0  | 2.53M, 48/48, axe 0  | 2.27M, 48/48, axe 0  |
+| shadcn-tools  | 2.35M, 48/48, axe 0  | 3.30M, 48/48, axe 1  | 2.33M, 48/48, axe 0  |
+| mui-tools     | 2.87M, 48/48, axe 0  | 3.03M, 48/48, axe 12 | 3.65M, 48/48, axe 12 |
+| antd-tools    | 2.22M, 48/48, axe 12 | 4.41M, 48/48, axe 12 | 3.89M, 46/48, axe 0  |
+| mantine-tools | 3.19M, 47/48, axe 0  | 3.60M, 48/48, axe 0  | 4.40M, 48/48, axe 0  |
+
+### Replicate findings
+
+- **Checks and axe.** All three `lumen-tools` runs passed all 48 checks, axe found nothing, and no
+  page overflowed. `shadcn-tools` passed every check; axe found one scrollable region without
+  keyboard-focusable content in one Ledger. `mui-tools` passed every check; axe found text at
+  1.73:1 contrast on its Team page in two runs, and in two runs its Projects and Team pages were
+  wider than the viewport at 1440 and 390 pixels. `antd-tools` failed the create-project check in one run (the
+  toast appeared and no row was added), and axe found red text on white at 3.26:1 in two runs.
+  `mantine-tools` didn't return focus to the button that opened a Ledger dialog in one run, and its
+  Projects and Team pages were 229 pixels wider than a 390-pixel viewport in another.
+- **Cost and tokens.** The highest `lumen-tools` cost estimate, $1.62, is lower than every other
+  approach's lowest; the closest is $1.65 for `shadcn-tools`. The token ranges overlap: `lumen-tools` used
+  1.96M to 2.53M tokens a run, `shadcn-tools` 2.33M to 3.30M and `antd-tools` 2.22M to 4.41M.
+- **Where the approaches differ.** Fieldnote, built from an empty project, has the widest spread.
+  In the later sessions `shadcn-tools` and `antd-tools` had lower Team page medians than
+  `lumen-tools`, and `antd-tools` and `mantine-tools` lower Ledger medians.
+- **Lookup size.** `antd-tools` and `mantine-tools` made 53 to 60 MCP calls a run (medians) that
+  returned 327K to 431K characters, and their peak context reached 153K to 163K tokens.
+  `lumen-tools` made 13 calls that returned 179K characters with a 90K peak; `shadcn-tools` made 14
+  that returned 15K.
+- **Lumen's project tool.** Every `lumen-tools` Team page session called `lumen_get_project` and read
+  no installed package files. No Ledger session called it; they read Fieldnote's source instead.
+  In r3, Ledger's colors (0.67) and backgrounds (0.86) didn't all appear in Fieldnote. In all three
+  runs the Team page added one background and one button style that no other page uses.
+- **Bundle size.** In r3 the agent used `DatePicker`, and Fieldnote shipped 254K of gzipped
+  JavaScript instead of about 90K: the React `DatePicker` pulled in the whole icon catalog. That was
+  fixed after these runs, in `51ad98540`.
+
+### Limitations of this round
+
+- Three runs show the spread, not a statistical difference; the token ranges overlap.
+- One model at one effort level, and the five `-tools` approaches only. The plain library
+  approaches and `vanilla` weren't repeated.
+- Lumen's tooling from before the comparison round's follow-ups wasn't run with this model, so the
+  change since that round can't be credited to the follow-ups alone.
+- The Lumen packages are unpublished builds from `f80e8d3e9`. The published 6.0.0 has later
+  changes, including the `DatePicker` fix.
+- In r2 the MUI MCP server failed to connect in the Team page and Ledger sessions. Both sessions ran
+  again with the server connected; the failed attempts aren't in the tables.
+
 ## Limitations
 
 - One run per approach. Agent runs vary; repeat each approach at least three times before treating
@@ -562,16 +651,38 @@ To reproduce the comparison round:
 4. `node harness/summarize-compare.mjs <approaches…> > compare-results.json`, then
    `node harness/compare-tables.mjs compare-results.json` prints the tables above.
 
+To reproduce the replicate round:
+
+1. Prepare a folder per run, such as `$BENCH_ROOT/r1`, as in the comparison round's steps 1 and 2,
+   with the Lumen tarballs and MCP server built from the commit in
+   [replicate-results.json](replicate-results.json).
+2. `BENCH_ROOT=… LUMEN_REPO=… BENCH_VENDOR=… harness/run-replicate.sh r1` prepares and runs the five
+   `-tools` approaches of that run side by side with Claude Sonnet 5.5 at medium effort. Repeat for
+   each run, and check that every session reports its MCP server as `connected`.
+3. In each run folder: `BENCH_DIR=$BENCH_ROOT/r1 node harness/summarize-compare.mjs lumen-tools
+   shadcn-tools mui-tools antd-tools mantine-tools > $BENCH_ROOT/r1/results.json`.
+4. `node harness/export-replicates.mjs $BENCH_ROOT <provenance.json> r1 r2 r3` writes
+   `replicate-results.json` and `apps/replicates/`, and
+   `node harness/replicate-tables.mjs replicate-results.json` prints the tables above.
+   `BENCH_ROOT=… node harness/replicate-screenshots.mjs r1 r2 r3` writes the screenshots, and
+   `node harness/replicate-page-data.mjs <folder>` writes the datasets of a comparison page.
+
 ## Files
 
 - [apps/](apps/) holds each agent's final source, unedited, except that the Lumen apps' tarball
   dependency is replaced by `^6.0.0`. The repository's lint and spelling checks skip it.
 - [apps/compare/](apps/compare/) holds the comparison round's apps: each approach's Fieldnote,
   Fieldnote with the Team page, and Ledger, unedited apart from the same Lumen dependency change.
+- [apps/replicates/](apps/replicates/) holds the replicate round's apps for each run, unedited apart
+  from the same Lumen dependency change, each session's verification as
+  `verify-<approach>-<session>.json`, and the first screen of five views of each run's apps in
+  `screenshots/`.
 - [prompts/](prompts/) holds the exact prompts; [prompts/compare/](prompts/compare/) holds the
   comparison round's, with the benchmark folder written as `<BENCH_DIR>`.
 - [compare-results.json](compare-results.json) holds the comparison round's usage, tool use, checks,
   style values, screenshot review scores and provenance.
+- [replicate-results.json](replicate-results.json) holds the replicate round's usage, tool use,
+  checks, style values and provenance for each run.
 - [results.json](results.json) holds per-run usage, checks, sizes, consistency counts and
   provenance.
 - [harness/](harness/) holds the fixture, runner, metrics, verifier and summary scripts.
