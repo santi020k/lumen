@@ -5,6 +5,7 @@ const projectRoot = __dirname
 const workspaceRoot = path.resolve(projectRoot, '../..')
 const expoStatusBarShim = path.join(projectRoot, 'src', 'expo-status-bar.tsx')
 const expoFontShim = path.join(projectRoot, 'src', 'expo-font.ts')
+const expoSystemUiShim = path.join(projectRoot, 'src', 'expo-system-ui.ts')
 
 const harmonyConfig = createHarmonyMetroConfig({
   reactNativeHarmonyPackageName: '@react-native-oh/react-native-harmony'
@@ -25,6 +26,7 @@ const config = {
     resolveRequest: (context, moduleName, platform) => {
       if (moduleName === 'expo-status-bar') return { filePath: expoStatusBarShim, type: 'sourceFile' }
       if (moduleName === 'expo-font') return { filePath: expoFontShim, type: 'sourceFile' }
+      if (moduleName === 'expo-system-ui') return { filePath: expoSystemUiShim, type: 'sourceFile' }
 
       return resolveHarmonyRequest(context, moduleName, platform)
     }
