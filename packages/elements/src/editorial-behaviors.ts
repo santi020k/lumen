@@ -579,6 +579,11 @@ export class LumenDialogBehaviorElement extends LumenElement {
     return this.#nativeDialog ?? this
   }
 
+  /** A native dialog child is the modal surface, so it carries the classes, layout and glass included. */
+  protected override get classNameTarget(): HTMLElement {
+    return this.#dialogRoot
+  }
+
   #setupDialog(signal: AbortSignal): void {
     const dialog = this.#dialogRoot
 

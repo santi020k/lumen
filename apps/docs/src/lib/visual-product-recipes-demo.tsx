@@ -58,7 +58,10 @@ export const VisualProductRecipesDemo = () => {
         <p>Open a dialog or sheet with a real button. Close it or press Escape to return focus to that button.</p>
       </Typography>
       <Grid minItemWidth="17rem" gap="group">
-        <CardDetailRecipe title="Release overview" summary="Review the scope and evidence in a centered dialog.">
+        <CardDetailRecipe
+          title="Release overview"
+          summary="Review the scope and evidence in a dialog that docks to the bottom on phones."
+        >
           <Typography>
             <p>
               This fictional release contains three completed features. The compact card and expanded view share their

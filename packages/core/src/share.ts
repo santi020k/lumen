@@ -172,7 +172,10 @@ export interface LumenNativeShareNavigator {
   share?: (data?: ShareData) => Promise<void>
 }
 
-export type LumenNativeShareResult = 'aborted' | 'failed' | 'shared' | 'unsupported'
+/** Every outcome a native share resolves to. */
+export const lumenNativeShareResults = ['aborted', 'failed', 'shared', 'unsupported'] as const
+
+export type LumenNativeShareResult = (typeof lumenNativeShareResults)[number]
 
 export const canLumenShareNatively = (navigatorLike: LumenNativeShareNavigator | null | undefined): boolean =>
   typeof navigatorLike?.share === 'function'
@@ -210,4 +213,45 @@ export const requestLumenNativeShare = async (
   } catch (error) {
     return isAbortError(error) ? 'aborted' : 'failed'
   }
+}
+
+/** Dispatched, bubbling, when a native share begins. A press on a pending share dispatches nothing. */
+export const lumenShareStartEventName = 'ui:share-start'
+
+/** Dispatched, bubbling, when a native share settles. Read its outcome with readLumenShareResult. */
+export const lumenShareResultEventName = 'ui:share-result'
+
+export interface LumenShareResultDetail {
+  result: LumenNativeShareResult
+}
+
+const nativeShareResultSet: ReadonlySet<string> = new Set(lumenNativeShareResults)
+
+const isLumenNativeShareResult = (value: unknown): value is LumenNativeShareResult =>
+  typeof value === 'string' && nativeShareResultSet.has(value)
+
+/** Returns the outcome a `ui:share-result` event carries, or undefined for any other event or detail. */
+export const readLumenShareResult = (event: Event): LumenNativeShareResult | undefined => {
+  // CustomEvent defines `detail`. Checking the property, not the constructor, also accepts events from other frames.
+  if (!('detail' in event)) return undefined
+
+  const detail: unknown = event.detail
+
+  if (typeof detail !== 'object' || detail === null || !('result' in detail)) return undefined
+
+  return isLumenNativeShareResult(detail.result) ? detail.result : undefined
+}
+
+/**
+ * Returns focus to the native share button when the share sheet left nothing focused. Focus the
+ * visitor moved to another element stays there, and hidden or detached buttons are skipped.
+ */
+export const restoreLumenShareFocus = (button: HTMLElement): void => {
+  if (!button.isConnected || button.closest('[hidden]') !== null) return
+
+  const { activeElement, body } = button.ownerDocument
+
+  if (activeElement !== null && activeElement !== body) return
+
+  button.focus({ preventScroll: true })
 }

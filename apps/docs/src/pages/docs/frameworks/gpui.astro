@@ -8,9 +8,13 @@ import {
   gpuiAssetSourceSnippet,
   gpuiCargoAllFeaturesToml,
   gpuiCargoToml,
+  gpuiCeCargoToml,
+  gpuiCeExampleCommand,
+  gpuiCeSnippet,
   gpuiCrate,
   gpuiCustomPaletteSnippet,
   gpuiFeatures,
+  gpuiFlavors,
   gpuiInstallCommand,
   gpuiKitApplySnippet,
   gpuiPresets,
@@ -27,7 +31,7 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
     { href: '/docs/web', label: 'Web' },
     { href: '/docs/frameworks/gpui', label: 'GPUI' }
   ]}
-  description="Bring Lumen UI tokens, 100+ gpui-component colors, Zed-compatible syntax highlighting, custom palettes, bundled OFL fonts, and Lucide SVGs to Rust GPUI desktop apps."
+  description="Bring Lumen UI tokens, 100+ gpui-component colors, Zed-compatible syntax highlighting, custom palettes, OFL fonts, and Lucide SVGs to Rust GPUI desktop apps."
   pageNavigation={[
     { id: 'playground-title', label: 'Interactive preview' },
     { id: 'install-title', label: 'Installation' },
@@ -35,6 +39,7 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
     { id: 'presets-title', label: 'Presets & syntax themes' },
     { id: 'custom-palette-title', label: 'Custom palettes' },
     { id: 'raw-gpui-title', label: 'Raw GPUI & Lucide icons' },
+    { id: 'gpui-ce-title', label: 'GPUI Community Edition' },
     { id: 'showcase-title', label: 'Native desktop showcase' }
   ]}
   title="GPUI (Rust Native Desktop): Themes, Tokens & Icons - Lumen UI"
@@ -208,6 +213,50 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
         <Card variant="muted" class="space-y-2">
           <p class="text-xs font-black tracking-[0.14em] text-ink-muted uppercase">Lucide AssetSource (icons feature)</p>
           <CodeBlock code={gpuiAssetSourceSnippet} lang="rust" />
+        </Card>
+      </div>
+    </section>
+
+    <section class="docs-section space-y-4" aria-labelledby="gpui-ce-title">
+      <div class="docs-section-heading">
+        <h2 id="gpui-ce-title" class="text-xl font-bold text-ink">GPUI Community Edition (gpui-ce)</h2>
+        <p class="text-sm/6 text-ink-soft">
+          <Link href="https://gpui-ce.github.io" rel="noopener noreferrer" target="_blank">gpui-ce</Link>
+          is a community fork of Zed's GPUI. The crate has no GPUI dependency, so its typed tokens,
+          bundled fonts, and Lucide icons work there unchanged. The <code>ThemeSet</code> JSON needs
+          <code>gpui-component</code>, which pins Zed's <code>gpui-pre</code>.
+        </p>
+      </div>
+      <Table>
+        <thead>
+          <tr>
+            <th>GPUI flavor</th>
+            <th>Tokens, fonts &amp; icons</th>
+            <th>ThemeSet JSON</th>
+          </tr>
+        </thead>
+        <tbody>
+          {gpuiFlavors.map(row => (
+            <tr>
+              <td><code>{row.flavor}</code></td>
+              <td>{row.tokens}</td>
+              <td>{row.themeSet}</td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+      <div class="grid gap-4">
+        <Card variant="muted" class="space-y-2">
+          <p class="text-xs font-black tracking-[0.14em] text-ink-muted uppercase">Cargo.toml</p>
+          <CodeBlock code={gpuiCeCargoToml} lang="toml" />
+        </Card>
+        <Card variant="muted" class="space-y-2">
+          <p class="text-xs font-black tracking-[0.14em] text-ink-muted uppercase">Fonts, colors &amp; window launch</p>
+          <CodeBlock code={gpuiCeSnippet} lang="rust" />
+        </Card>
+        <Card variant="muted" class="space-y-2">
+          <p class="text-xs font-black tracking-[0.14em] text-ink-muted uppercase">Run the gpui-ce example</p>
+          <CodeBlock code={gpuiCeExampleCommand} lang="bash" />
         </Card>
       </div>
     </section>

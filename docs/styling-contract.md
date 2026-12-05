@@ -43,7 +43,7 @@ focus treatment does not replace public Link or ButtonLink geometry.
 | Sidebar           | `--ui-sidebar-gap`, `--ui-sidebar-padding`, `--ui-sidebar-width`                                                                             |
 | Stat              | `--ui-stat-gap`, `--ui-stat-padding`                                                                                                         |
 | Table             | `--ui-table-cell-padding`                                                                                                                    |
-| ThemeToggle       | `--ui-theme-toggle-size`, `--ui-theme-toggle-icon-size`                                                                                      |
+| ThemeToggle       | `--ui-theme-toggle-size`, `--ui-theme-toggle-icon-size`, `--ui-theme-toggle-glow-color`                                                      |
 
 `CopyButton` exposes stable `copy-idle`, `copy-copied`, and `copy-error` parts
 for visible state presentation. `Code` also exposes its documented color variables, including `--ui-code-bg`, `--ui-code-border`,

@@ -11,8 +11,9 @@
 **Crate:** `lumen-gpui-theme` · **Rust:** 1.88 or later · **Dependencies:** none (zero runtime crates)
 
 `lumen-gpui-theme` brings [Lumen UI](https://lumen.santi020k.com)'s design system to native
-[GPUI](https://www.gpui.rs/) and [`gpui-kit` / `gpui-component`](https://gpui-kit.com) desktop
-applications without locking your app to a specific pre-1.0 GPUI revision.
+[GPUI](https://www.gpui.rs/), [`gpui-ce`](https://gpui-ce.github.io), and
+[`gpui-kit` / `gpui-component`](https://gpui-kit.com) desktop applications without locking your
+app to a specific pre-1.0 GPUI revision.
 
 ## Install
 
@@ -124,6 +125,49 @@ fn panel() -> impl IntoElement {
 }
 ```
 
+## Usage with GPUI Community Edition (`gpui-ce`)
+
+[`gpui-ce`](https://gpui-ce.github.io) is a community-maintained fork of Zed's GPUI. Because this
+crate has no GPUI dependency, its tokens, fonts, and icons work there unchanged:
+
+| GPUI flavor                                     | Tokens (`rgb`/`rgba`/`hsla`) | Fonts and icons | `ThemeSet` JSON                      |
+| ----------------------------------------------- | ---------------------------- | --------------- | ------------------------------------ |
+| `gpui-kit` / `gpui-component` 0.12 (`gpui-pre`) | Yes                          | Yes             | Yes                                  |
+| Zed `gpui`                                      | Yes                          | Yes             | Only through `gpui-component`        |
+| `gpui-ce` 0.3                                   | Yes                          | Yes             | No: `gpui-component` pins `gpui-pre` |
+
+On `gpui-ce`, style plain elements with the typed tokens:
+
+```toml
+[dependencies]
+gpui = { package = "gpui-ce", version = "0.3" }
+gpui_platform = { package = "gpui_ce_platform", version = "0.3" }
+lumen-gpui-theme = { version = "6.0", features = ["fonts", "icons"] }
+```
+
+```rust
+use gpui::{App, Rgba, rgba};
+use lumen_gpui_theme::prelude::*;
+
+fn color(token: LumenColor) -> Rgba {
+    rgba(token.to_u32_rgba())
+}
+
+fn register_fonts(cx: &App) -> gpui::Result<()> {
+    cx.text_system().add_fonts(lumen_gpui_theme::fonts::all_font_bytes())
+}
+```
+
+Serve the Lucide icons with the same `AssetSource` shown below, and pass it to
+`gpui_platform::application().with_assets(...)`.
+
+On macOS, `gpui-ce` 0.3.0 deadlocks when the `run` callback opens a window directly. Open it on
+the next main-thread turn instead, as `examples/gpui-ce` does:
+
+```rust
+cx.spawn(async |cx: &mut gpui::AsyncApp| cx.update(open_window)).detach();
+```
+
 ## Optional Lucide icons (`icons` feature)
 
 Delegate `"icons/lumen/*.svg"` paths inside your GPUI `AssetSource::load`:
@@ -165,6 +209,13 @@ Run the standalone native desktop showcase (with `gpui-kit 0.12`):
 
 ```sh
 CARGO_TARGET_DIR=/tmp/lumen-gpui-showcase-target cargo run --manifest-path packages/gpui-theme/examples/showcase/Cargo.toml
+```
+
+Run the plain `gpui-ce` example, and its headless font and asset tests:
+
+```sh
+CARGO_TARGET_DIR=/tmp/lumen-gpui-ce-target cargo run --manifest-path packages/gpui-theme/examples/gpui-ce/Cargo.toml
+CARGO_TARGET_DIR=/tmp/lumen-gpui-ce-target cargo test --manifest-path packages/gpui-theme/examples/gpui-ce/Cargo.toml
 ```
 
 ## License

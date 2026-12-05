@@ -88,6 +88,7 @@ const structuredData = JSON.stringify(
         datePublished: article.publishedTime.toISOString(),
         dateModified: (article.modifiedTime ?? article.publishedTime).toISOString(),
         author: { '@type': 'Person', name: article.author },
+        image: socialImage,
         keywords: article.tags.join(', ') || undefined,
         url: canonical,
         inLanguage: site.locale

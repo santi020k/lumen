@@ -12,24 +12,84 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
-test('pricing mount is idempotent, switches amounts, emits a selection, and releases listeners', () => {
-  document.body.innerHTML =
-    '<section data-product-block="pricing"><button data-billing="annual">Annual</button><p data-monthly="10" data-annual="96">$10 / month</p><button data-plan="starter">Choose starter</button><p data-block-status></p></section>'
-  const root = required(document.querySelector<HTMLElement>('section'))
+// Mirrors the installed pricing markup: a Segmented of native radios, both periods' prices, a free plan
+// without a period, a plan button, and a status that carries each period's wording.
+const renderPricing = () => {
+  document.body.innerHTML = `<section data-product-block="pricing">
+    <div aria-label="Billing period" data-billing-control role="group">
+      <label><input checked name="billing" type="radio" value="monthly">Monthly</label>
+      <label><input name="billing" type="radio" value="annual">Annual</label>
+    </div>
+    <p data-free-price>$0 / month, free forever</p>
+    <p data-billing-period="monthly">$12 / month, billed monthly</p>
+    <p data-billing-period="annual" hidden>$10 / month, billed annually at $120</p>
+    <button data-plan="pro" data-plan-name="Pro" type="button">Choose Pro</button>
+    <p data-block-status data-status-annual="Showing annual prices." data-status-monthly="Showing monthly prices." role="status">Showing monthly prices.</p>
+  </section>`
+  const root = required(document.querySelector<HTMLElement>('[data-product-block]'))
+  return {
+    annual: required(root.querySelector<HTMLElement>('[data-billing-period="annual"]')),
+    button: required(root.querySelector<HTMLButtonElement>('[data-plan]')),
+    free: required(root.querySelector<HTMLElement>('[data-free-price]')),
+    monthly: required(root.querySelector<HTMLElement>('[data-billing-period="monthly"]')),
+    root,
+    status: required(root.querySelector<HTMLElement>('[data-block-status]'))
+  }
+}
+
+// A Segmented reports a choice through the native radio `change` event, for pointer and keyboard input alike.
+const chooseBilling = (root: HTMLElement, value: string): void => {
+  const input = required(root.querySelector<HTMLInputElement>(`[data-billing-control] input[value="${value}"]`))
+  input.checked = true
+  input.dispatchEvent(new Event('change', { bubbles: true }))
+}
+
+test('pricing mount is idempotent, switches billing periods, announces them, emits a selection, and releases listeners', () => {
+  const { annual, button, free, monthly, root, status } = renderPricing()
   const select = vi.fn()
   root.addEventListener('ui:plan-select', select)
   const cleanup = mountProductBlocks(document)
   const repeatedCleanup = mountProductBlocks(document)
-  required(root.querySelector<HTMLButtonElement>('[data-billing]')).click()
-  expect(required(root.querySelector('[data-monthly]')).textContent).toBe('$96 / year')
-  const button = required(root.querySelector<HTMLButtonElement>('[data-plan]'))
+  expect(monthly.hidden).toBe(false)
+  expect(annual.hidden).toBe(true)
+  expect(status.textContent).toBe('Showing monthly prices.')
+  chooseBilling(root, 'annual')
+  expect(annual.hidden).toBe(false)
+  expect(monthly.hidden).toBe(true)
+  expect(free.hidden).toBe(false)
+  expect(status.textContent).toBe('Showing annual prices.')
   button.click()
   expect(select).toHaveBeenCalledOnce()
-  expect(select).toHaveBeenCalledWith(expect.objectContaining({ detail: { billing: 'annual', plan: 'starter' } }))
+  expect(select).toHaveBeenCalledWith(expect.objectContaining({ detail: { billing: 'annual', plan: 'pro' } }))
+  expect(status.textContent).toBe('Selected Pro with annual billing.')
+  chooseBilling(root, 'monthly')
+  expect(monthly.hidden).toBe(false)
+  expect(annual.hidden).toBe(true)
+  expect(status.textContent).toBe('Showing monthly prices.')
   repeatedCleanup()
   cleanup()
+  chooseBilling(root, 'annual')
+  expect(annual.hidden).toBe(true)
+  expect(status.textContent).toBe('Showing monthly prices.')
   button.click()
   expect(select).toHaveBeenCalledOnce()
+})
+
+test('pricing starts from a restored billing period and leaves the status to a canceled selection', () => {
+  const { annual, button, monthly, root, status } = renderPricing()
+  required(root.querySelector<HTMLInputElement>('input[value="annual"]')).checked = true
+  const cancel = vi.fn((event: Event) => {
+    event.preventDefault()
+  })
+  root.addEventListener('ui:plan-select', cancel)
+  const cleanup = mountProductBlocks(document)
+  expect(annual.hidden).toBe(false)
+  expect(monthly.hidden).toBe(true)
+  expect(status.textContent).toBe('Showing annual prices.')
+  button.click()
+  expect(cancel).toHaveBeenCalledWith(expect.objectContaining({ detail: { billing: 'annual', plan: 'pro' } }))
+  expect(status.textContent).toBe('Showing annual prices.')
+  cleanup()
 })
 
 test('onboarding retains its draft, validates, and waits when application completion is canceled', () => {

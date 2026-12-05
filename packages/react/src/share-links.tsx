@@ -9,7 +9,8 @@ import {
   type LumenShareLink,
   type LumenShareTarget,
   requestLumenNativeShare,
-  resolveLumenShareUrl
+  resolveLumenShareUrl,
+  restoreLumenShareFocus
 } from '@santi020k/lumen-core'
 import { type ComponentPropsWithoutRef, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
@@ -25,7 +26,10 @@ export interface ShareLinksProps extends Omit<ComponentPropsWithoutRef<'div'>, '
   nativeShare?: boolean
   nativeShareLabel?: string
   newTabLabel?: string
+  /** Called with the native share outcome, after focus returns to the button if the share sheet dropped it. */
   onShareResult?: (result: LumenNativeShareResult) => void
+  /** Called when a native share begins. A press on a pending share does not call it. */
+  onShareStart?: () => void
   recoveryLabel?: string
   targets?: readonly LumenShareTarget[]
   text?: string
@@ -47,9 +51,10 @@ interface NativeShareItemProps {
   input: LumenShareInput
   label: string
   onShareResult: ((result: LumenNativeShareResult) => void) | undefined
+  onShareStart: (() => void) | undefined
 }
 
-const NativeShareItem = ({ input, label, onShareResult }: NativeShareItemProps) => {
+const NativeShareItem = ({ input, label, onShareResult, onShareStart }: NativeShareItemProps) => {
   const supported = useNativeShareSupport()
   const [busy, setBusy] = useState(false)
   const busyRef = useRef(false)
@@ -63,13 +68,7 @@ const NativeShareItem = ({ input, label, onShareResult }: NativeShareItemProps) 
     }
   }, [])
 
-  const share = async (): Promise<void> => {
-    if (busyRef.current) return
-
-    busyRef.current = true
-
-    setBusy(true)
-
+  const settle = async (button: HTMLElement): Promise<void> => {
     // requestLumenNativeShare resolves every outcome, so the busy state always clears.
     const result = await requestLumenNativeShare(navigator, input)
 
@@ -79,7 +78,25 @@ const NativeShareItem = ({ input, label, onShareResult }: NativeShareItemProps) 
 
     setBusy(false)
 
+    restoreLumenShareFocus(button)
+
     onShareResult?.(result)
+  }
+
+  const share = (button: HTMLElement): void => {
+    if (busyRef.current) return
+
+    busyRef.current = true
+
+    setBusy(true)
+
+    try {
+      onShareStart?.()
+    } finally {
+      // Like a throwing DOM listener, a throwing onShareStart still reports its error without
+      // cancelling the share or leaving the button busy.
+      settle(button).catch(() => undefined)
+    }
   }
 
   return (
@@ -90,8 +107,8 @@ const NativeShareItem = ({ input, label, onShareResult }: NativeShareItemProps) 
         data-ui-owner="react"
         data-ui-share-native=""
         hidden={!supported}
-        onClick={() => {
-          share().catch(() => undefined)
+        onClick={event => {
+          share(event.currentTarget)
         }}
         variant="outline"
       >
@@ -160,6 +177,7 @@ export const ShareLinks = ({
   nativeShareLabel = 'Share',
   newTabLabel = '(opens in a new tab)',
   onShareResult,
+  onShareStart,
   recoveryLabel,
   targets,
   text,
@@ -195,7 +213,14 @@ export const ShareLinks = ({
             url={shareUrl}
           />
         )}
-        {nativeShare && <NativeShareItem input={input} label={nativeShareLabel} onShareResult={onShareResult} />}
+        {nativeShare && (
+          <NativeShareItem
+            input={input}
+            label={nativeShareLabel}
+            onShareResult={onShareResult}
+            onShareStart={onShareStart}
+          />
+        )}
         {createLumenShareLinks(input, targets, labels).map(link => (
           <ShareLinkItem key={link.target} link={link} newTabLabel={newTabLabel} />
         ))}

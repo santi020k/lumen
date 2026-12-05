@@ -39,6 +39,7 @@ import {
 import { type CSSProperties, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 
+import '../../../../packages/lumen/templates/shared/interactive-pricing/src/lumen/interactive-pricing.css'
 import { CommandCenterRecipe } from '../../../../packages/lumen/templates/react/command-center/src/lumen/command-center'
 import { FeaturePreviewRecipe } from '../../../../packages/lumen/templates/react/feature-preview/src/lumen/feature-preview'
 import { GuidedOnboardingRecipe } from '../../../../packages/lumen/templates/react/guided-onboarding/src/lumen/guided-onboarding'

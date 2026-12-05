@@ -4,18 +4,3 @@
 .adaptive-elements-owner:has(.adaptive-elements-trigger:defined) .adaptive-elements-fallback {
   display: none;
 }
-
-/* The native dialog child is the modal surface; the lumen-dialog host only owns behavior. */
-lumen-dialog[data-native-dialog] {
-  display: contents;
-}
-
-/* Zero specificity keeps the shared phone bottom-sheet corners and safe-area padding in charge. */
-:where(lumen-dialog[data-native-dialog] > dialog.adaptive-overlay) {
-  border: var(--ui-border-width, 1px) solid hsl(var(--line));
-  border-radius: var(--ui-radius-lg);
-  background: hsl(var(--surface));
-  color: hsl(var(--ink));
-  box-shadow: var(--ui-shadow-sm), var(--ui-shadow-lg);
-  padding: 0;
-}

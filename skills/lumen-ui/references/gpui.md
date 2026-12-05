@@ -49,5 +49,10 @@ pub fn apply_lumen_theme(preset: LumenPreset, scheme: LumenScheme, cx: &mut App)
   AAA themes at runtime.
 - For raw GPUI elements without `gpui-component`, pack colors directly with
   `LumenColor::to_u32_rgb()`, `to_u32_rgba()`, or `to_hsla()`.
+- On GPUI Community Edition (`gpui = { package = "gpui-ce", version = "0.3" }`), use the token,
+  font, and icon path only: `gpui-component` pins Zed's `gpui-pre`, so its `ThemeSet` JSON does not
+  apply. On macOS, `gpui-ce` 0.3.0 deadlocks when the `run` callback opens a window directly; open
+  it from `cx.spawn(async |cx| cx.update(open_window)).detach()`. See
+  `packages/gpui-theme/examples/gpui-ce`.
 - When Lumen MCP is connected, call `lumen_get_setup` with `target: "gpui"` (omit `components`,
   because `lumen-gpui-theme` provides tokens, themes, fonts, and icons rather than GPUI widgets).
