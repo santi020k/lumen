@@ -1,6 +1,6 @@
 import { type ReactElement, useState } from 'react'
 import { I18nManager, Platform, Pressable, ScrollView, Text, type TextStyle, View, type ViewProps } from 'react-native'
-
+import { LumenBrandGradientFill } from './brand-fill.js'
 import {
   addLumenCalendarMonths,
   formatLumenCalendarMonth,
@@ -107,6 +107,9 @@ const CalendarDayCell = ({ accessibilityLabel, onPress, state, text, theme }: Ca
             width: dayCellSize
           }}
         >
+          {appearance.brandGradient ? (
+            <LumenBrandGradientFill gradient={appearance.brandGradient} radius={theme.radii.sm} />
+          ) : null}
           <Text
             style={{
               color: appearance.color,

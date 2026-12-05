@@ -102,6 +102,7 @@ try {
     access(join(installedPackageDirectory, 'FONT_NOTICES.md')),
     access(join(installedPackageDirectory, 'dist', 'fonts.js')),
     access(join(installedPackageDirectory, 'fonts', 'BricolageGrotesque.ttf')),
+    access(join(installedPackageDirectory, 'fonts', 'Geist.ttf')),
     access(join(installedPackageDirectory, 'fonts', 'Inter.ttf')),
     access(join(installedPackageDirectory, 'fonts', 'Manrope.ttf')),
     access(join(installedPackageDirectory, 'fonts', 'Montserrat.ttf'))
@@ -110,7 +111,7 @@ try {
   // Metro resolves the font assets relative to the compiled module, so the packed layout must keep them reachable.
   const packedFonts = await readFile(join(installedPackageDirectory, 'dist', 'theme-fonts.js'), 'utf8')
 
-  for (const file of ['BricolageGrotesque.ttf', 'Inter.ttf', 'Manrope.ttf', 'Montserrat.ttf']) {
+  for (const file of ['BricolageGrotesque.ttf', 'Geist.ttf', 'Inter.ttf', 'Manrope.ttf', 'Montserrat.ttf']) {
     assert.ok(packedFonts.includes(`'../fonts/${file}'`), `dist/theme-fonts.js must reference ../fonts/${file}`)
   }
 
@@ -155,7 +156,9 @@ import {
   LumenSurface,
   LumenText,
   LumenTextField,
-  LumenToggle
+  LumenToggle,
+  type LumenThemeBrandGradient,
+  type LumenThemeElevation
 } from '@santi020k/lumen-react-native'
 import { type LumenDateRangeValue } from '@santi020k/lumen-react-native/datetime'
 import { LumenButton as FoundationButton } from '@santi020k/lumen-react-native/foundations'
@@ -168,13 +171,17 @@ import { classicTheme } from '@santi020k/lumen-react-native/themes/classic'
 import { luminousTheme } from '@santi020k/lumen-react-native/themes/luminous'
 import { signalTheme } from '@santi020k/lumen-react-native/themes/signal'
 import { studioTheme } from '@santi020k/lumen-react-native/themes/studio'
+import { auraTheme } from '@santi020k/lumen-react-native/themes/aura'
 import { voltageTheme } from '@santi020k/lumen-react-native/themes/voltage'
 import { type LumenFontAsset, lumenThemeFonts, lumenThemeFontSources } from '@santi020k/lumen-react-native/fonts'
 import { santi020kTheme } from '@santi020k/lumen-react-native/themes/santi020k'
 
 const SearchGraphic = ({ size }: LumenIconGraphicProps): ReactElement => <LumenText>{size}</LumenText>
-const themeFonts: Record<string, LumenFontAsset> = lumenThemeFontSources(luminousTheme, voltageTheme, signalTheme, studioTheme)
+const themeFonts: Record<string, LumenFontAsset> = lumenThemeFontSources(luminousTheme, voltageTheme, signalTheme, studioTheme, auraTheme)
 const studioFlatCards: true = studioTheme.flatCards
+const auraElevation: LumenThemeElevation = auraTheme.elevation
+const auraGradient: LumenThemeBrandGradient = auraTheme.brandGradient
+const geistWeights: readonly [number, number] = lumenThemeFonts.geist.weights
 const manropeWeights: readonly [number, number] = lumenThemeFonts.manrope.weights
 
 export function PackedConsumer(): ReactElement {
@@ -201,6 +208,11 @@ export function PackedConsumer(): ReactElement {
       </LumenThemeScope>
       <LumenThemeScope definition={studioTheme} scheme={enabled ? 'dark' : 'light'}>
         <LumenButton onPress={() => setEnabled(studioFlatCards)}>Ink action</LumenButton>
+      </LumenThemeScope>
+      <LumenThemeScope definition={enabled ? auraTheme : { ...auraTheme, brandGradient: null }} scheme="dark">
+        <LumenButton onPress={() => setEnabled(auraGradient.angle > 0)}>
+          Gradient action {auraElevation} {geistWeights[0]}
+        </LumenButton>
       </LumenThemeScope>
       <LumenSurface padding="md">
         <LumenText variant="title">Packed consumer {range.start?.toISOString()}</LumenText>

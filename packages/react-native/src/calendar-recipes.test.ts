@@ -15,6 +15,7 @@ import {
   resolveLumenCalendarDayAppearance
 } from './calendar-recipes.js'
 import { createLumenTheme } from './theme.js'
+import { auraTheme } from './themes/aura.js'
 
 const march = { year: 2026, month: 3, day: 8 }
 test('ignores malformed decoded event rows and collections', () => {
@@ -131,6 +132,25 @@ describe('calendar day appearance', () => {
     expect(resolveLumenCalendarDayAppearance(theme, { ...rest, pressed: true, selected: true }).backgroundColor).toBe(
       colors.brandSolid
     )
+  })
+
+  it('draws a gradient theme over available selected days and keeps unavailable ones solid', () => {
+    const aura = createLumenTheme('dark', { definition: auraTheme })
+    const gradient = { angle: 135, stops: auraTheme.brandGradient.dark }
+
+    expect(resolveLumenCalendarDayAppearance(aura, { ...rest, selected: true })).toMatchObject({
+      backgroundColor: aura.colors.brandSolid,
+      brandGradient: gradient,
+      color: aura.colors.onBrand
+    })
+    expect(resolveLumenCalendarDayAppearance(aura, { ...rest, selected: true, pressed: true }).brandGradient).toEqual(
+      gradient
+    )
+    expect(resolveLumenCalendarDayAppearance(aura, { ...rest, selected: true, disabled: true })).not.toHaveProperty(
+      'brandGradient'
+    )
+    expect(resolveLumenCalendarDayAppearance(aura, { ...rest, today: true })).not.toHaveProperty('brandGradient')
+    expect(resolveLumenCalendarDayAppearance(theme, { ...rest, selected: true })).not.toHaveProperty('brandGradient')
   })
 
   it('dots event days in muted ink while today keeps its brand dot', () => {

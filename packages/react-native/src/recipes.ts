@@ -19,7 +19,7 @@ import type {
   LumenTextTone,
   LumenTextVariant
 } from './primitives.js'
-import type { LumenTheme } from './theme.js'
+import type { LumenBrandGradient, LumenTheme } from './theme.js'
 import {
   type LumenColorScheme,
   lumenColorMix,
@@ -357,6 +357,55 @@ const softShadows = (theme: LumenTheme): Record<LumenShadowLevel, BoxShadowValue
   }
 }
 
+/**
+ * Web `glow` (`shadowRecipes.glow`): every level draws a brand hairline. Light schemes add a neutral
+ * contact shadow and brand ambient light below the larger levels; dark schemes add a lit top edge, a
+ * brand bloom with no vertical offset and a dark depth shadow.
+ */
+const glowShadows = (theme: LumenTheme): Record<LumenShadowLevel, BoxShadowValue[]> => {
+  const { brandSolid, ink } = theme.colors
+
+  const hairline = (alpha: number): BoxShadowValue => ({
+    offsetX: 0,
+    offsetY: 0,
+    blurRadius: 0,
+    spreadDistance: 1,
+    color: withAlpha(brandSolid, alpha)
+  })
+
+  if (theme.scheme === 'dark') {
+    const sm: BoxShadowValue[] = [
+      hairline(0.22),
+      { offsetX: 0, offsetY: 1, blurRadius: 0, color: 'rgba(255, 255, 255, 0.08)', inset: true }
+    ]
+
+    const md: BoxShadowValue[] = [
+      ...sm,
+      { offsetX: 0, offsetY: 0, blurRadius: 24, spreadDistance: -6, color: withAlpha(brandSolid, 0.35) },
+      { offsetX: 0, offsetY: 12, blurRadius: 32, spreadDistance: -12, color: 'rgba(0, 0, 0, 0.6)' }
+    ]
+
+    return {
+      sm,
+      md,
+      lg: [...md, { offsetX: 0, offsetY: 0, blurRadius: 48, spreadDistance: -12, color: withAlpha(brandSolid, 0.4) }]
+    }
+  }
+
+  const sm: BoxShadowValue[] = [hairline(0.1), { offsetX: 0, offsetY: 1, blurRadius: 2, color: withAlpha(ink, 0.06) }]
+
+  const md: BoxShadowValue[] = [
+    ...sm,
+    { offsetX: 0, offsetY: 8, blurRadius: 24, spreadDistance: -8, color: withAlpha(brandSolid, 0.22) }
+  ]
+
+  return {
+    sm,
+    md,
+    lg: [...md, { offsetX: 0, offsetY: 24, blurRadius: 56, spreadDistance: -16, color: withAlpha(brandSolid, 0.28) }]
+  }
+}
+
 const ringShadows = (theme: LumenTheme): Record<LumenShadowLevel, BoxShadowValue[]> => {
   const ring = (alpha: number): BoxShadowValue => ({
     offsetX: 0,
@@ -384,6 +433,8 @@ const resolveLumenShadowLayers = (theme: LumenTheme, level: LumenShadowLevel): B
 
   if (elevation === 'ring') return ringShadows(theme)[level]
 
+  if (elevation === 'glow') return glowShadows(theme)[level]
+
   if (elevation === 'offset') {
     const distance = offsetDistances[level]
 
@@ -404,14 +455,14 @@ export const resolveLumenShadowStyle = (theme: LumenTheme, level: LumenShadowLev
 }
 
 /**
- * Floating overlays (menus, dialogs and sheets) layer the small and large depth. Ring and offset
+ * Floating overlays (menus, dialogs and sheets) layer the small and large depth. Ring, offset and glow
  * treatments draw their edge at every level, so overlays use only their large level.
  */
 export const resolveLumenOverlayShadowStyle = (theme: LumenTheme): ViewStyle => {
   const elevation = theme.appearance?.elevation
 
   const layers =
-    elevation === 'ring' || elevation === 'offset'
+    elevation === 'ring' || elevation === 'offset' || elevation === 'glow'
       ? resolveLumenShadowLayers(theme, 'lg')
       : [...resolveLumenShadowLayers(theme, 'sm'), ...resolveLumenShadowLayers(theme, 'lg')]
 
@@ -633,6 +684,11 @@ export interface LumenActionState {
 }
 
 export interface LumenActionAppearance extends LumenButtonColors {
+  /**
+   * The brand gradient drawn over `backgroundColor`. Only enabled, idle primary actions without a tone
+   * or ink fill take it; their border turns transparent so the gradient reaches the outer edge.
+   */
+  brandGradient?: LumenBrandGradient
   opacity: number
   shadow: ViewStyle
 }
@@ -686,6 +742,30 @@ const resolveLumenEnabledActionColors = (
   return { ...base, pressedColors: false }
 }
 
+/**
+ * The brand gradient an action draws over its fill: enabled, idle primary actions without a tone or an
+ * ink fill, in a theme with a brand gradient. Disabled and loading actions keep their solid fill, and
+ * pressing keeps the gradient.
+ */
+export const resolveLumenActionBrandGradient = (
+  theme: LumenTheme,
+  state: Pick<LumenActionState, 'disabled' | 'intent' | 'loading' | 'tone'>
+): LumenBrandGradient | undefined => {
+  if (state.intent !== 'primary' || state.disabled || state.loading || state.tone) return undefined
+
+  return theme.appearance?.inkActions ? undefined : theme.appearance?.brandGradient
+}
+
+const resolveLumenActionBorderColor = (
+  border: string,
+  edge: { gradient: boolean; outline: string | undefined }
+): string => {
+  if (edge.outline !== undefined) return edge.outline
+
+  // Like web `background-origin: border-box`, the gradient runs under a transparent border.
+  return edge.gradient ? 'transparent' : border
+}
+
 export const resolveLumenActionAppearance = (theme: LumenTheme, state: LumenActionState): LumenActionAppearance => {
   const neutral = state.disabled && !state.loading
 
@@ -695,15 +775,66 @@ export const resolveLumenActionAppearance = (theme: LumenTheme, state: LumenActi
 
   const outlined = theme.appearance?.elevation === 'offset' && state.intent !== 'quiet'
   const raised = !neutral && (outlined ? !state.pressed : state.intent === 'primary')
+  const brandGradient = resolveLumenActionBrandGradient(theme, state)
 
   return {
     ...colors,
-    borderColor: outlined && !(pressedColors && state.pressed) ? theme.colors.line : colors.borderColor,
+    borderColor: resolveLumenActionBorderColor(colors.borderColor, {
+      gradient: brandGradient !== undefined,
+      outline: outlined && !(pressedColors && state.pressed) ? theme.colors.line : undefined
+    }),
+    ...(brandGradient && { brandGradient }),
     // Actions with their own pressed colors skip the press fade, so the label stays at full contrast.
     opacity: state.loading ? loadingActionOpacity : resolveLumenButtonOpacity(false, state.pressed && !pressedColors),
     shadow: raised ? resolveLumenShadowStyle(theme, 'sm') : {}
   }
 }
+
+/** Solid neutral badges, the web `.ui-badge--default`, take the theme's brand gradient. */
+export const resolveLumenBadgeBrandGradient = (
+  theme: LumenTheme,
+  tone: LumenBadgeTone,
+  variant: LumenBadgeVariant = 'soft'
+): LumenBrandGradient | undefined =>
+  variant === 'solid' && tone === 'neutral' ? theme.appearance?.brandGradient : undefined
+
+export interface LumenGradientLine {
+  x1: number
+  y1: number
+  x2: number
+  y2: number
+}
+
+/**
+ * The CSS `linear-gradient` line for an angle across a `width` by `height` box: it passes through the
+ * center, and its ends sit where perpendicular lines touch the nearest corners, so 135 degrees starts
+ * at the top-left corner and ends at the bottom-right one. Coordinates share the box's units.
+ */
+export const resolveLumenGradientLine = (angle: number, width: number, height: number): LumenGradientLine => {
+  const radians = (angle * Math.PI) / 180
+  const directionX = Math.sin(radians)
+  const directionY = -Math.cos(radians)
+  const half = (Math.abs(width * directionX) + Math.abs(height * directionY)) / 2
+  const centerX = width / 2
+  const centerY = height / 2
+
+  return {
+    x1: centerX - directionX * half,
+    y1: centerY - directionY * half,
+    x2: centerX + directionX * half,
+    y2: centerY + directionY * half
+  }
+}
+
+/** Gradient stops spread evenly from 0 to 1, like CSS stops without positions. */
+export const resolveLumenGradientStops = (
+  stops: readonly string[]
+): readonly { color: string; key: string; offset: number }[] =>
+  stops.map((color, index) => ({
+    color,
+    key: `${index}-${color}`,
+    offset: stops.length > 1 ? index / (stops.length - 1) : 0
+  }))
 
 export const resolveLumenAriaInvalid = (error: boolean | string | undefined): true | undefined =>
   error ? true : undefined

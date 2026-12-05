@@ -6,10 +6,12 @@ import {
   resolveLumenControlBorderWidth,
   resolveLumenControlPaddingVertical,
   resolveLumenControlRadius,
+  resolveLumenOverlayShadowStyle,
   resolveLumenShadowStyle,
   resolveLumenTextStyle
 } from './recipes.js'
 import { createLumenTheme } from './theme.js'
+import { auraTheme } from './themes/aura.js'
 import { classicTheme } from './themes/classic.js'
 import { luminousTheme } from './themes/luminous.js'
 import { paperTheme } from './themes/paper.js'
@@ -144,7 +146,8 @@ describe('product theme appearance', () => {
     { name: 'luminous', definition: luminousTheme },
     { name: 'voltage', definition: voltageTheme },
     { name: 'signal', definition: signalTheme },
-    { name: 'studio', definition: studioTheme }
+    { name: 'studio', definition: studioTheme },
+    { name: 'aura', definition: auraTheme }
   ] as const
 
   it.each(['light', 'dark'] as const)(
@@ -410,5 +413,141 @@ describe('Lumen Studio', () => {
     expect(resolveLumenTextStyle(theme, 'body', 'android')).not.toHaveProperty('fontFamily')
     expect(lumenThemeFontSources(studioTheme)).toEqual({ Inter: lumenThemeFonts.inter.source })
     expect(lumenThemeFontSources(voltageTheme, studioTheme)).toEqual({ Inter: lumenThemeFonts.inter.source })
+  })
+})
+
+describe('Lumen Aura', () => {
+  const glow = {
+    light: {
+      sm: [
+        { offsetX: 0, offsetY: 0, blurRadius: 0, spreadDistance: 1, color: 'rgba(76, 63, 217, 0.1)' },
+        { offsetX: 0, offsetY: 1, blurRadius: 2, color: 'rgba(23, 21, 40, 0.06)' }
+      ],
+      md: { offsetX: 0, offsetY: 8, blurRadius: 24, spreadDistance: -8, color: 'rgba(76, 63, 217, 0.22)' },
+      lg: { offsetX: 0, offsetY: 24, blurRadius: 56, spreadDistance: -16, color: 'rgba(76, 63, 217, 0.28)' }
+    },
+    dark: {
+      sm: [
+        { offsetX: 0, offsetY: 0, blurRadius: 0, spreadDistance: 1, color: 'rgba(147, 145, 247, 0.22)' },
+        { offsetX: 0, offsetY: 1, blurRadius: 0, color: 'rgba(255, 255, 255, 0.08)', inset: true }
+      ],
+      md: [
+        { offsetX: 0, offsetY: 0, blurRadius: 24, spreadDistance: -6, color: 'rgba(147, 145, 247, 0.35)' },
+        { offsetX: 0, offsetY: 12, blurRadius: 32, spreadDistance: -12, color: 'rgba(0, 0, 0, 0.6)' }
+      ],
+      lg: { offsetX: 0, offsetY: 0, blurRadius: 48, spreadDistance: -12, color: 'rgba(147, 145, 247, 0.4)' }
+    }
+  } as const
+
+  it.each(['light', 'dark'] as const)('resolves Geist, glow depth and the %s brand gradient', scheme => {
+    const theme = createLumenTheme(scheme, { definition: auraTheme })
+
+    expect(theme.colors).toEqual(auraTheme[scheme])
+    expect(theme.radii).toMatchObject({ sm: 8, md: 12, lg: 20 })
+    expect(theme.appearance).toMatchObject({
+      borderWidth: 1,
+      brandGradient: { angle: 135, stops: auraTheme.brandGradient[scheme] },
+      controlBorderWidth: 1,
+      controlShape: 'rounded',
+      density: 'comfortable',
+      elevation: 'glow',
+      fontFamily: 'Geist',
+      headingTracking: -0.03,
+      headingWeight: 600,
+      inkActions: false
+    })
+    expect(theme.appearance?.flatCards).toBeUndefined()
+    expect(resolveLumenControlRadius(theme)).toBe(8)
+    expect(resolveLumenControlPaddingVertical(theme)).toBe(theme.spacing.sm)
+    expect(resolveLumenCardBorderColor(theme)).toBe(theme.colors.line)
+  })
+
+  it.each(['light', 'dark'] as const)('keeps brand-solid as the middle stop and the solid fallback in %s', scheme => {
+    const theme = createLumenTheme(scheme, { definition: auraTheme })
+    const stops = auraTheme.brandGradient[scheme]
+
+    expect(stops).toHaveLength(3)
+    expect(stops[1]).toBe(theme.colors.brandSolid)
+    expect(theme.colors.brand).toBe(theme.colors.brandSolid)
+    expect(resolveLumenButtonColors(theme.colors, 'primary', theme.appearance)).toEqual({
+      backgroundColor: theme.colors.brandSolid,
+      borderColor: theme.colors.brandSolid,
+      color: theme.colors.onBrand
+    })
+  })
+
+  it('pairs a white label in light with a dark label on the lighter dark-scheme gradient', () => {
+    expect(auraTheme.light.onBrand).toBe('#FFFFFF')
+    expect(auraTheme.dark.onBrand).toBe('#130F2E')
+  })
+
+  it('gives no other appearance a brand gradient', () => {
+    const others = [
+      createLumenTheme('light'),
+      createLumenTheme('dark', { preset: 'glass' }),
+      ...[classicTheme, luminousTheme, paperTheme, santi020kTheme, signalTheme, studioTheme, voltageTheme].flatMap(
+        definition => [createLumenTheme('light', { definition }), createLumenTheme('dark', { definition })]
+      )
+    ]
+
+    for (const theme of others) expect(theme.appearance).not.toHaveProperty('brandGradient')
+  })
+
+  it('keeps the solid fill when an application removes the gradient or passes an invalid one', () => {
+    const removed = createLumenTheme('light', { definition: { ...auraTheme, brandGradient: null } })
+
+    const oneStop = createLumenTheme('dark', {
+      definition: { ...auraTheme, brandGradient: { angle: 90, light: ['#000000', '#FFFFFF'], dark: ['#FFFFFF'] } }
+    })
+
+    const badAngle = createLumenTheme('light', {
+      definition: { ...auraTheme, brandGradient: { ...auraTheme.brandGradient, angle: Number.NaN } }
+    })
+
+    expect(removed.appearance).not.toHaveProperty('brandGradient')
+    expect(removed.appearance?.elevation).toBe('glow')
+    expect(oneStop.appearance).not.toHaveProperty('brandGradient')
+    expect(badAngle.appearance).not.toHaveProperty('brandGradient')
+    expect(
+      createLumenTheme('light', {
+        definition: { light: {}, dark: {}, brandGradient: { angle: 90, light: ['#112233', '#445566'], dark: [] } }
+      }).appearance?.brandGradient
+    ).toEqual({ angle: 90, stops: ['#112233', '#445566'] })
+  })
+
+  it('lights each level with a brand hairline, light ambient shadows and a dark bloom', () => {
+    const light = createLumenTheme('light', { definition: auraTheme })
+    const dark = createLumenTheme('dark', { definition: auraTheme })
+
+    expect(resolveLumenShadowStyle(light, 'sm')).toEqual({ boxShadow: glow.light.sm })
+    expect(resolveLumenShadowStyle(light, 'md')).toEqual({ boxShadow: [...glow.light.sm, glow.light.md] })
+    expect(resolveLumenShadowStyle(light, 'lg')).toEqual({
+      boxShadow: [...glow.light.sm, glow.light.md, glow.light.lg]
+    })
+    expect(resolveLumenShadowStyle(dark, 'sm')).toEqual({ boxShadow: glow.dark.sm })
+    expect(resolveLumenShadowStyle(dark, 'md')).toEqual({ boxShadow: [...glow.dark.sm, ...glow.dark.md] })
+    expect(resolveLumenShadowStyle(dark, 'lg')).toEqual({
+      boxShadow: [...glow.dark.sm, ...glow.dark.md, glow.dark.lg]
+    })
+  })
+
+  it('gives overlays the large glow once instead of repeating the hairline', () => {
+    for (const scheme of ['light', 'dark'] as const) {
+      const theme = createLumenTheme(scheme, { definition: auraTheme })
+
+      expect(resolveLumenOverlayShadowStyle(theme)).toEqual(resolveLumenShadowStyle(theme, 'lg'))
+    }
+  })
+
+  it('renders Geist with 600 headings and bundles its variable font', () => {
+    const theme = createLumenTheme('light', { definition: auraTheme })
+    const title = resolveLumenTextStyle(theme, 'title', 'ios')
+
+    expect(title).toMatchObject({ fontFamily: 'Geist', fontWeight: '600' })
+    expect(title.letterSpacing).toBeCloseTo(-0.03 * theme.fontSizes['2xl'])
+    expect(resolveLumenTextStyle(theme, 'body', 'android')).not.toHaveProperty('fontFamily')
+    expect(lumenThemeFonts.geist).toMatchObject({ family: 'Geist', file: 'Geist.ttf', weights: [100, 900] })
+    expect(lumenThemeFontSources(auraTheme)).toEqual({ Geist: lumenThemeFonts.geist.source })
+    expect(Object.keys(lumenThemeFontSources(auraTheme, studioTheme)).sort()).toEqual(['Geist', 'Inter'])
   })
 })

@@ -3,6 +3,8 @@ import { describe, expect, test as it } from 'vitest'
 import {
   mixLumenColors,
   resolveLumenActionAppearance,
+  resolveLumenActionBrandGradient,
+  resolveLumenBadgeBrandGradient,
   resolveLumenBadgeColors,
   resolveLumenButtonColors,
   resolveLumenButtonOpacity,
@@ -12,6 +14,8 @@ import {
   resolveLumenDisabledButtonColors,
   resolveLumenFieldChrome,
   resolveLumenFontFamilyStyle,
+  resolveLumenGradientLine,
+  resolveLumenGradientStops,
   resolveLumenIconButtonSize,
   resolveLumenIconSize,
   resolveLumenOverlayShadowStyle,
@@ -22,6 +26,7 @@ import {
   withLumenAlpha
 } from './recipes.js'
 import { createLumenTheme, lumenDarkTheme, lumenLightTheme } from './theme.js'
+import { auraTheme } from './themes/aura.js'
 import { luminousTheme } from './themes/luminous.js'
 import { signalTheme } from './themes/signal.js'
 import { studioTheme } from './themes/studio.js'
@@ -533,5 +538,130 @@ describe('Lumen React Native primitive recipes', () => {
 
     expect(appearance?.fontFamily).toBe('Inter')
     expect(resolveLumenFontFamilyStyle(systemFontTheme, 'web')).toEqual({})
+  })
+})
+
+describe('Lumen React Native brand gradients', () => {
+  const aura = createLumenTheme('light', { definition: auraTheme })
+  const auraDark = createLumenTheme('dark', { definition: auraTheme })
+  const gradient = { angle: 135, stops: auraTheme.brandGradient.light }
+  const primary = { disabled: false, intent: 'primary', loading: false, pressed: false } as const
+
+  it('fills only enabled, idle primary actions without a tone or ink fill', () => {
+    expect(resolveLumenActionBrandGradient(aura, primary)).toEqual(gradient)
+    expect(resolveLumenActionBrandGradient(auraDark, primary)).toEqual({
+      angle: 135,
+      stops: auraTheme.brandGradient.dark
+    })
+
+    for (const intent of ['secondary', 'outline', 'quiet', 'danger', 'success'] as const) {
+      expect(resolveLumenActionBrandGradient(aura, { ...primary, intent })).toBeUndefined()
+    }
+
+    expect(resolveLumenActionBrandGradient(aura, { ...primary, disabled: true })).toBeUndefined()
+    expect(resolveLumenActionBrandGradient(aura, { ...primary, loading: true })).toBeUndefined()
+    expect(resolveLumenActionBrandGradient(aura, { ...primary, tone: 'danger' })).toBeUndefined()
+    expect(resolveLumenActionBrandGradient(aura, { ...primary, tone: 'success' })).toBeUndefined()
+    expect(
+      resolveLumenActionBrandGradient(
+        createLumenTheme('light', { definition: { ...auraTheme, inkActions: true } }),
+        primary
+      )
+    ).toBeUndefined()
+    expect(resolveLumenActionBrandGradient(lumenLightTheme, primary)).toBeUndefined()
+  })
+
+  it('runs the gradient under a transparent border and keeps it while pressed', () => {
+    const resting = resolveLumenActionAppearance(aura, primary)
+
+    expect(resting).toMatchObject({
+      backgroundColor: aura.colors.brandSolid,
+      borderColor: 'transparent',
+      brandGradient: gradient,
+      color: aura.colors.onBrand,
+      opacity: 1,
+      shadow: resolveLumenShadowStyle(aura, 'sm')
+    })
+    expect(resolveLumenActionAppearance(aura, { ...primary, pressed: true })).toMatchObject({
+      backgroundColor: aura.colors.brandSolid,
+      borderColor: 'transparent',
+      brandGradient: gradient
+    })
+  })
+
+  it('keeps disabled, loading, tone and secondary actions on their solid palettes', () => {
+    const loading = resolveLumenActionAppearance(aura, { ...primary, disabled: true, loading: true })
+    const disabled = resolveLumenActionAppearance(aura, { ...primary, disabled: true })
+    const danger = resolveLumenActionAppearance(aura, { ...primary, tone: 'danger' })
+    const secondary = resolveLumenActionAppearance(aura, { ...primary, intent: 'secondary' })
+
+    expect(loading).toMatchObject({ backgroundColor: aura.colors.brandSolid, borderColor: aura.colors.brandSolid })
+    expect(disabled).toMatchObject({ backgroundColor: aura.colors.surfaceMuted, borderColor: aura.colors.line })
+    expect(danger).toMatchObject({ backgroundColor: aura.colors.danger, borderColor: aura.colors.danger })
+
+    for (const appearance of [loading, disabled, danger, secondary]) {
+      expect(appearance).not.toHaveProperty('brandGradient')
+    }
+
+    expect(resolveLumenActionAppearance(lumenLightTheme, primary)).not.toHaveProperty('brandGradient')
+  })
+
+  it('keeps an offset outline visible over a gradient fill', () => {
+    const outlined = createLumenTheme('light', {
+      definition: { ...signalTheme, brandGradient: auraTheme.brandGradient }
+    })
+    const appearance = resolveLumenActionAppearance(outlined, primary)
+
+    expect(appearance.borderColor).toBe(outlined.colors.line)
+    expect(appearance.brandGradient).toEqual(gradient)
+  })
+
+  it('fills only solid neutral badges', () => {
+    expect(resolveLumenBadgeBrandGradient(aura, 'neutral', 'solid')).toEqual(gradient)
+    expect(resolveLumenBadgeBrandGradient(aura, 'neutral')).toBeUndefined()
+    expect(resolveLumenBadgeBrandGradient(aura, 'neutral', 'outline')).toBeUndefined()
+
+    for (const tone of ['accent', 'danger', 'success', 'warning'] as const) {
+      expect(resolveLumenBadgeBrandGradient(aura, tone, 'solid')).toBeUndefined()
+    }
+
+    expect(resolveLumenBadgeBrandGradient(lumenLightTheme, 'neutral', 'solid')).toBeUndefined()
+  })
+
+  it('follows the CSS angle convention across the measured box', () => {
+    const close = (line: ReturnType<typeof resolveLumenGradientLine>, expected: [number, number, number, number]) => {
+      expect(line.x1).toBeCloseTo(expected[0])
+      expect(line.y1).toBeCloseTo(expected[1])
+      expect(line.x2).toBeCloseTo(expected[2])
+      expect(line.y2).toBeCloseTo(expected[3])
+    }
+
+    // 0 degrees points up, 90 right, 180 down and 270 left.
+    close(resolveLumenGradientLine(0, 120, 40), [60, 40, 60, 0])
+    close(resolveLumenGradientLine(90, 120, 40), [0, 20, 120, 20])
+    close(resolveLumenGradientLine(180, 120, 40), [60, 0, 60, 40])
+    close(resolveLumenGradientLine(270, 120, 40), [120, 20, 0, 20])
+    // 135 degrees runs corner to corner in a square.
+    close(resolveLumenGradientLine(135, 1, 1), [0, 0, 1, 1])
+
+    // In a wide box the line keeps its 135 degree direction; its ends project onto the corners.
+    const wide = resolveLumenGradientLine(135, 120, 40)
+    const half = (120 + 40) / 4
+
+    close(wide, [60 - half, 20 - half, 60 + half, 20 + half])
+    expect(wide.x2 - wide.x1).toBeCloseTo(wide.y2 - wide.y1)
+    // The perpendiculars through the ends touch the top-left and bottom-right corners.
+    expect(wide.x1 + wide.y1).toBeCloseTo(0)
+    expect(120 - wide.x2 + (40 - wide.y2)).toBeCloseTo(0)
+  })
+
+  it('spreads stops evenly with stable keys', () => {
+    expect(resolveLumenGradientStops(['#111111', '#222222', '#333333'])).toEqual([
+      { color: '#111111', key: '0-#111111', offset: 0 },
+      { color: '#222222', key: '1-#222222', offset: 0.5 },
+      { color: '#333333', key: '2-#333333', offset: 1 }
+    ])
+    expect(resolveLumenGradientStops(['#111111', '#111111']).map(stop => stop.key)).toEqual(['0-#111111', '1-#111111'])
+    expect(resolveLumenGradientStops(['#111111'])).toEqual([{ color: '#111111', key: '0-#111111', offset: 0 }])
   })
 })

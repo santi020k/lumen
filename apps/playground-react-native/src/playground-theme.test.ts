@@ -1,3 +1,4 @@
+import { auraTheme } from '@santi020k/lumen-react-native/themes/aura'
 import { santi020kTheme } from '@santi020k/lumen-react-native/themes/santi020k'
 import { studioTheme } from '@santi020k/lumen-react-native/themes/studio'
 import { describe, expect, test as it, test, vi } from 'vitest'
@@ -22,11 +23,13 @@ describe('playground appearance', () => {
       'Voltage',
       'Signal',
       'Studio',
+      'Aura',
       'santi020k'
     ])
     for (const option of themePresetOptions) expect(isThemePreset(option.value)).toBe(true)
     expect(isThemePreset('unknown')).toBe(false)
     expect(isThemePreset('studio')).toBe(true)
+    expect(isThemePreset('aura')).toBe(true)
     expect(isThemePreset('field')).toBe(false)
     expect(isThemePreset('clay')).toBe(false)
     expect(isThemePreset('kinjar')).toBe(false)
@@ -83,4 +86,24 @@ test('Studio keeps flat compact cards, ink actions and a blue chart brand in bot
     expect(studio.colors.brandSolid).toBe(studio.colors.ink)
     expect(studio.chartColors.series1).toBe(studioTheme.chartBrand[scheme])
   }
+})
+
+test('Aura keeps Geist, glow elevation and a violet-to-blue action gradient in both schemes', () => {
+  for (const scheme of ['light', 'dark'] as const) {
+    const aura = createPlaygroundTheme('aura', scheme)
+
+    expect(aura.colors).toEqual(auraTheme[scheme])
+    expect(aura.appearance).toMatchObject({ elevation: 'glow', fontFamily: 'Geist' })
+    expect(aura.appearance?.brandGradient).toEqual({
+      angle: auraTheme.brandGradient.angle,
+      stops: auraTheme.brandGradient[scheme]
+    })
+    expect(aura.appearance?.brandGradient?.stops[1]).toBe(aura.colors.brandSolid)
+  }
+
+  // The bundled font fallback keeps the gradient: it only drops the unregistered family.
+  const loading = createPlaygroundTheme('aura', 'light', { fontsLoaded: false })
+
+  expect(loading.appearance?.fontFamily).toBeUndefined()
+  expect(loading.appearance?.brandGradient?.stops).toEqual(auraTheme.brandGradient.light)
 })

@@ -1,4 +1,4 @@
-import type { LumenTheme } from './theme.js'
+import type { LumenBrandGradient, LumenTheme } from './theme.js'
 
 export interface LumenCalendarDay {
   year: number
@@ -231,6 +231,8 @@ export interface LumenCalendarDayState {
 
 export interface LumenCalendarDayAppearance {
   backgroundColor: string
+  /** The theme's brand gradient over an available selected day's `brandSolid` fill. */
+  brandGradient?: LumenBrandGradient
   color: string
   fontWeight: number
   /** The 4pt dot under the numeral: brand for today, muted for event days, `null` for none. */
@@ -261,7 +263,8 @@ const calendarDayMarker = (theme: LumenTheme, state: LumenCalendarDayState): str
  * Day cell colors (styles.css `.ui-calendar td`): ink numerals, muted days outside the month, a
  * semibold today with a brand dot, a solid brand fill for the selection with on-brand text and dot,
  * the muted surface while pressed and a 42% fade for unavailable days. Event days reuse the dot in
- * muted ink; today's brand dot takes precedence, and events stay in the accessible name.
+ * muted ink; today's brand dot takes precedence, and events stay in the accessible name. A theme with
+ * a brand gradient draws it over an available selected day; an unavailable selection stays solid.
  */
 export const resolveLumenCalendarDayAppearance = (
   theme: LumenTheme,
@@ -272,8 +275,11 @@ export const resolveLumenCalendarDayAppearance = (
   if (state.selected) backgroundColor = theme.colors.brandSolid
   else if (state.pressed && !state.disabled) backgroundColor = theme.colors.surfaceMuted
 
+  const brandGradient = state.selected && !state.disabled ? theme.appearance?.brandGradient : undefined
+
   return {
     backgroundColor,
+    ...(brandGradient && { brandGradient }),
     color: calendarDayColor(theme, state),
     fontWeight: state.selected || state.today ? theme.fontWeights.semibold : theme.fontWeights.regular,
     markerColor: calendarDayMarker(theme, state),

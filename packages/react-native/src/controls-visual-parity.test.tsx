@@ -12,6 +12,7 @@ import { LumenBadge, LumenButton } from './foundation-primitives.js'
 import { LumenCheckbox, LumenSegmentedControl } from './selection-components.js'
 import { createLumenTheme, type LumenTheme } from './theme.js'
 import { LumenThemeContext } from './theme-context.js'
+import { auraTheme } from './themes/aura.js'
 import { luminousTheme } from './themes/luminous.js'
 import { LumenSlider } from './value-components.js'
 
@@ -195,6 +196,30 @@ describe('switch', () => {
     expect(trackStyle).toMatchObject({ height: 22, justifyContent: 'flex-end', width: 40 })
     expect(styleOf(knob)).toMatchObject({ backgroundColor: light.colors.onBrand, height: 16, width: 16 })
     expect(Number(styleOf(knob).height)).toBeLessThan(Number(trackStyle.height))
+  })
+
+  it('runs a gradient theme under the checked web track and keeps unchecked and disabled tracks solid', () => {
+    platform.OS = 'web'
+
+    const aura = createLumenTheme('light', { definition: auraTheme })
+
+    const gradients = (root: Root): TestInstance[] =>
+      root.container.queryAll(instance => instance.type === 'LinearGradient')
+
+    const checked = render(<LumenToggle label="Updates" onValueChange={vi.fn()} value />, aura)
+    const [track] = views(checked, style => style.backgroundColor === aura.colors.brandSolid)
+
+    if (!track) throw new Error('Missing switch track')
+
+    expect(styleOf(track)).toMatchObject({ borderColor: 'transparent', borderRadius: aura.radii.full })
+    expect(track.queryAll(instance => instance.type === 'LinearGradient')).toHaveLength(1)
+    expect(track.queryAll(instance => instance.type === 'Stop').map(stop => read(stop, 'stopColor'))).toEqual(
+      auraTheme.brandGradient.light
+    )
+    expect(gradients(render(<LumenToggle label="Off" onValueChange={vi.fn()} value={false} />, aura))).toHaveLength(0)
+    expect(gradients(render(<LumenToggle disabled label="Locked" onValueChange={vi.fn()} value />, aura))).toHaveLength(
+      0
+    )
   })
 
   it('preserves web Switch identity and ref while exposing only the outer switch action', () => {

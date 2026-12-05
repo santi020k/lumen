@@ -23,14 +23,17 @@ type NumberTokens<T> = { [Name in keyof T]: number }
 /** Action geometry: `pill` fully rounds buttons; `rounded` keeps the radius scale. */
 export type LumenControlShape = 'pill' | 'rounded'
 
-/** Surface depth: diffuse `soft` shadows, hairline `ring` outlines or hard `offset` shadows. */
-export type LumenThemeElevation = 'offset' | 'ring' | 'soft'
+/**
+ * Surface depth: diffuse `soft` shadows, hairline `ring` outlines, hard `offset` shadows or `glow`,
+ * which lights raised layers with a brand hairline and brand-tinted light.
+ */
+export type LumenThemeElevation = 'glow' | 'offset' | 'ring' | 'soft'
 
 /** Control rhythm. `compact` tightens vertical padding without shrinking touch targets. */
 export type LumenThemeDensity = 'comfortable' | 'compact'
 
 /** A font bundled with `@santi020k/lumen-react-native/fonts`. */
-export type LumenThemeFontId = 'bricolage-grotesque' | 'inter' | 'manrope' | 'montserrat'
+export type LumenThemeFontId = 'bricolage-grotesque' | 'geist' | 'inter' | 'manrope' | 'montserrat'
 
 /**
  * Named-theme typography. `family` is the `fontFamily` the app registers, for example with
@@ -54,8 +57,30 @@ export interface LumenThemeTypography {
   headingTracking?: number
 }
 
+/**
+ * A named theme's brand gradient for large filled brand surfaces. The angle follows CSS
+ * `linear-gradient`: 0 points up, 90 right and 135 runs from the top-left to the bottom-right corner.
+ * Each scheme lists its stops in order; `brandSolid` stays the solid fill wherever no gradient is drawn.
+ */
+export interface LumenThemeBrandGradient {
+  readonly angle: number
+  readonly light: readonly string[]
+  readonly dark: readonly string[]
+}
+
+/** A brand gradient resolved for one scheme. */
+export interface LumenBrandGradient {
+  readonly angle: number
+  readonly stops: readonly string[]
+}
+
 export interface LumenAppearance {
   borderWidth: number
+  /**
+   * The resolved brand gradient. Primary buttons and icon buttons, solid neutral badges, progress
+   * fills, selected calendar days and the web switch track draw it over their `brandSolid` fill.
+   */
+  brandGradient?: LumenBrandGradient
   material: LumenSurfaceMaterial
   onSuccess?: string
   statusText?: string
@@ -119,6 +144,11 @@ export interface LumenThemeDefinition {
   elevation?: LumenThemeElevation
   borderWidth?: number
   density?: LumenThemeDensity
+  /**
+   * Fills primary actions and other large brand surfaces with a gradient. Needs at least two stops in
+   * a scheme; set to `null` to keep the solid `brandSolid` fill.
+   */
+  brandGradient?: LumenThemeBrandGradient | null
 }
 
 export interface LumenThemeOptions {
@@ -173,6 +203,16 @@ const definitionTypographyAppearance = (
   }
 }
 
+// A gradient needs two stops and a finite angle; anything else keeps the solid brand fill.
+const definitionGradientAppearance = (
+  gradient: LumenThemeBrandGradient | null | undefined,
+  scheme: LumenColorScheme
+): Partial<LumenAppearance> => {
+  if (!gradient || !Number.isFinite(gradient.angle) || gradient[scheme].length < 2) return {}
+
+  return { brandGradient: { angle: gradient.angle, stops: gradient[scheme] } }
+}
+
 const definitionAppearance = (
   definition: LumenThemeDefinition | undefined,
   scheme: LumenColorScheme
@@ -184,7 +224,8 @@ const definitionAppearance = (
     serifHeadings: definition.serifHeadings ?? false,
     ...definitionStatusAppearance(definition, scheme),
     ...definitionStructureAppearance(definition),
-    ...definitionTypographyAppearance(definition.typography)
+    ...definitionTypographyAppearance(definition.typography),
+    ...definitionGradientAppearance(definition.brandGradient, scheme)
   }
 }
 

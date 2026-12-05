@@ -3,11 +3,13 @@ import { act, type ReactElement } from 'react'
 import { createRoot, type Root, type TestInstance } from 'test-renderer'
 import { afterEach, describe, expect, test as it, vi } from 'vitest'
 import { LumenBadge, LumenButton, LumenText, LumenTextField } from './foundation-primitives.js'
+import { LumenStaticIconButton } from './icon-primitives.js'
 import { LumenProvider } from './provider.js'
-import { mixLumenColors, resolveLumenShadowStyle } from './recipes.js'
+import { mixLumenColors, resolveLumenGradientLine, resolveLumenShadowStyle } from './recipes.js'
 import { LumenRadioGroup, LumenSegmentedControl } from './selection-components.js'
-import { LumenAlert, LumenCard } from './shared-components.js'
+import { LumenAlert, LumenCard, LumenProgress } from './shared-components.js'
 import { createLumenTheme, type LumenTheme, type LumenThemeDefinition } from './theme.js'
+import { auraTheme } from './themes/aura.js'
 import { luminousTheme } from './themes/luminous.js'
 import { signalTheme } from './themes/signal.js'
 import { studioTheme } from './themes/studio.js'
@@ -18,6 +20,13 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 const nativePlatform = vi.hoisted(() => ({ OS: 'ios' }))
 
+// The platform contrast setting and its change listeners, shared with the AccessibilityInfo mock.
+const contrast = vi.hoisted(() => {
+  const listeners: ((enabled: boolean) => void)[] = []
+
+  return { enabled: false, listeners }
+})
+
 vi.mock('react-native', async () => {
   const { createElement } = await import('react')
   const host =
@@ -26,6 +35,19 @@ vi.mock('react-native', async () => {
       createElement(name, props)
 
   return {
+    AccessibilityInfo: {
+      addEventListener: (_event: string, listener: (enabled: boolean) => void) => {
+        contrast.listeners.push(listener)
+
+        return {
+          remove: () => {
+            contrast.listeners.splice(contrast.listeners.indexOf(listener), 1)
+          }
+        }
+      },
+      isDarkerSystemColorsEnabled: () => Promise.resolve(contrast.enabled),
+      isHighTextContrastEnabled: () => Promise.resolve(contrast.enabled)
+    },
     ActivityIndicator: host('ActivityIndicator'),
     Image: host('Image'),
     Platform: nativePlatform,
@@ -45,7 +67,9 @@ vi.mock('react-native-svg', async () => {
       createElement(name, props)
 
   return Object.fromEntries(
-    ['Circle', 'G', 'Line', 'Path', 'Polygon', 'Polyline', 'Rect', 'Svg'].map(name => [name, host(name)])
+    ['Circle', 'Defs', 'G', 'Line', 'LinearGradient', 'Path', 'Polygon', 'Polyline', 'Rect', 'Stop', 'Svg'].map(
+      name => [name, host(name)]
+    )
   )
 })
 
@@ -60,6 +84,8 @@ afterEach(() => {
 
   mountedRoots.length = 0
   nativePlatform.OS = 'ios'
+  contrast.enabled = false
+  contrast.listeners.length = 0
 })
 
 const isStyle = (value: unknown): value is Style => typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -391,5 +417,247 @@ describe('text field states', () => {
       color: lightTheme.colors.inkMuted
     })
     expect(styleOf(disabled)).not.toHaveProperty('opacity')
+  })
+})
+
+// A decorative icon for the static icon button checks.
+const Glyph = (): ReactElement | null => null
+
+describe('aura brand gradient fills', () => {
+  const aura = createLumenTheme('light', { definition: auraTheme })
+  const stops = auraTheme.brandGradient.light
+
+  const propOf = (instance: TestInstance, name: string): unknown => {
+    const props: Record<string, unknown> = instance.props
+
+    return props[name]
+  }
+
+  const within = (instance: TestInstance, type: string): TestInstance[] =>
+    instance.queryAll(candidate => candidate.type === type)
+
+  const pressableNodes = (root: Root): TestInstance[] => within(root.container, 'Pressable')
+
+  const fillOf = (host: TestInstance): TestInstance => {
+    const fill = within(host, 'View').find(view => propOf(view, 'pointerEvents') === 'none')
+
+    if (!fill) throw new Error('Expected a gradient fill')
+
+    return fill
+  }
+
+  it('fills enabled primary actions with the gradient under a transparent edge', () => {
+    const root = render(auraTheme, <LumenButton onPress={vi.fn()}>Save</LumenButton>)
+    const [button] = pressableNodes(root)
+
+    if (!button) throw new Error('Expected a button')
+
+    const fill = fillOf(button)
+    const gradient = first(root, 'LinearGradient')
+
+    expect(styleOf(button)).toMatchObject({
+      backgroundColor: aura.colors.brandSolid,
+      borderColor: 'transparent',
+      borderRadius: 8,
+      borderWidth: 1,
+      boxShadow: resolveLumenShadowStyle(aura, 'sm').boxShadow
+    })
+    // The fill reaches the outer edge, like web `background-origin: border-box`, and stays out of the way.
+    expect(styleOf(fill)).toMatchObject({
+      borderRadius: 8,
+      bottom: -1,
+      left: -1,
+      overflow: 'hidden',
+      position: 'absolute',
+      right: -1,
+      top: -1
+    })
+    expect(propOf(fill, 'aria-hidden')).toBe(true)
+    expect(propOf(fill, 'importantForAccessibility')).toBe('no-hide-descendants')
+    expect(within(button, 'View')[0]).toBe(fill)
+    expect(within(root.container, 'Stop').map(stop => propOf(stop, 'stopColor'))).toEqual(stops)
+    expect(within(root.container, 'Stop').map(stop => propOf(stop, 'offset'))).toEqual([0, 0.5, 1])
+    expect(propOf(gradient, 'gradientUnits')).toBe('objectBoundingBox')
+    expect(propOf(first(root, 'Rect'), 'fill')).toBe(`url(#${String(propOf(gradient, 'id'))})`)
+    expect(styleOf(first(root, 'Text'))).toMatchObject({ color: aura.colors.onBrand, fontFamily: 'Geist' })
+  })
+
+  it('follows the CSS angle across the measured size once the fill lays out', () => {
+    const root = render(auraTheme, <LumenButton onPress={vi.fn()}>Save</LumenButton>)
+    const [button] = pressableNodes(root)
+
+    if (!button) throw new Error('Expected a button')
+
+    const onLayout = propOf(fillOf(button), 'onLayout')
+
+    if (typeof onLayout !== 'function') throw new Error('Expected a layout handler')
+
+    act(() => {
+      Reflect.apply(onLayout, undefined, [{ nativeEvent: { layout: { height: 46, width: 122, x: -1, y: -1 } } }])
+    })
+
+    const gradient = first(root, 'LinearGradient')
+    const line = resolveLumenGradientLine(135, 122, 46)
+
+    expect(propOf(gradient, 'gradientUnits')).toBe('userSpaceOnUse')
+    expect(propOf(gradient, 'x1')).toBeCloseTo(line.x1)
+    expect(propOf(gradient, 'y1')).toBeCloseTo(line.y1)
+    expect(propOf(gradient, 'x2')).toBeCloseTo(line.x2)
+    expect(propOf(gradient, 'y2')).toBeCloseTo(line.y2)
+  })
+
+  it('keeps secondary, disabled, loading and tone actions on solid fills', () => {
+    const root = render(
+      auraTheme,
+      <>
+        <LumenButton intent="secondary" onPress={vi.fn()}>
+          Cancel
+        </LumenButton>
+        <LumenButton disabled onPress={vi.fn()}>
+          Locked
+        </LumenButton>
+        <LumenButton loading onPress={vi.fn()}>
+          Saving
+        </LumenButton>
+        <LumenButton onPress={vi.fn()} tone="danger">
+          Delete
+        </LumenButton>
+        <LumenButton intent="success" onPress={vi.fn()}>
+          Approve
+        </LumenButton>
+      </>
+    )
+
+    expect(within(root.container, 'LinearGradient')).toHaveLength(0)
+
+    const [, , loading] = pressableNodes(root)
+
+    if (!loading) throw new Error('Expected the loading button')
+
+    expect(styleOf(loading)).toMatchObject({
+      backgroundColor: aura.colors.brandSolid,
+      borderColor: aura.colors.brandSolid,
+      opacity: 0.8
+    })
+  })
+
+  it('fills primary icon actions and solid neutral badges, but not soft badges', () => {
+    const root = render(
+      auraTheme,
+      <>
+        <LumenStaticIconButton icon={Glyph} intent="primary" label="Add" onPress={vi.fn()} />
+        <LumenStaticIconButton icon={Glyph} label="More" onPress={vi.fn()} />
+        <LumenBadge variant="solid">New</LumenBadge>
+        <LumenBadge>Draft</LumenBadge>
+        <LumenBadge tone="danger" variant="solid">
+          Failed
+        </LumenBadge>
+      </>
+    )
+    const [primary, quiet] = pressableNodes(root)
+
+    if (!primary || !quiet) throw new Error('Expected two icon buttons')
+
+    expect(within(primary, 'LinearGradient')).toHaveLength(1)
+    expect(styleOf(primary)).toMatchObject({ backgroundColor: aura.colors.brandSolid, borderColor: 'transparent' })
+    expect(within(quiet, 'LinearGradient')).toHaveLength(0)
+    expect(within(root.container, 'LinearGradient')).toHaveLength(2)
+
+    const badge = within(root.container, 'View').find(
+      view => styleOf(view).backgroundColor === aura.colors.brandSolid && styleOf(view).alignSelf === 'flex-start'
+    )
+
+    if (!badge) throw new Error('Expected the solid badge')
+
+    expect(styleOf(badge)).toMatchObject({ borderColor: 'transparent', borderRadius: lumenRadii.full })
+    expect(styleOf(fillOf(badge))).toMatchObject({ bottom: -1, borderRadius: lumenRadii.full, top: -1 })
+  })
+
+  it('fills default progress but leaves a custom color solid', () => {
+    const root = render(
+      auraTheme,
+      <>
+        <LumenProgress label="Upload" value={40} />
+        <LumenProgress color="#0A7F5A" label="Sync" value={60} />
+        <LumenProgress label="Queued" value={0} />
+      </>
+    )
+    const gradients = within(root.container, 'LinearGradient')
+
+    expect(gradients).toHaveLength(1)
+
+    const fill = within(root.container, 'View').find(view => styleOf(view).width === '40%')
+
+    if (!fill) throw new Error('Expected the progress fill')
+
+    expect(styleOf(fill)).toMatchObject({ backgroundColor: aura.colors.brandSolid })
+    expect(styleOf(fillOf(fill))).toMatchObject({ bottom: 0, borderRadius: lumenRadii.full, top: 0 })
+  })
+
+  it('falls back to the solid fill while the platform asks for more contrast', async () => {
+    contrast.enabled = true
+
+    const root = render(auraTheme, <LumenButton onPress={vi.fn()}>Save</LumenButton>)
+
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    expect(within(root.container, 'LinearGradient')).toHaveLength(0)
+    expect(styleOf(first(root, 'Pressable'))).toMatchObject({
+      backgroundColor: aura.colors.brandSolid,
+      borderColor: 'transparent'
+    })
+
+    act(() => {
+      for (const listener of [...contrast.listeners]) listener(false)
+    })
+
+    expect(within(root.container, 'LinearGradient')).toHaveLength(1)
+
+    act(() => {
+      for (const listener of [...contrast.listeners]) listener(true)
+    })
+
+    expect(within(root.container, 'LinearGradient')).toHaveLength(0)
+  })
+
+  it('reads Android high contrast text', async () => {
+    nativePlatform.OS = 'android'
+    contrast.enabled = true
+
+    const root = render(auraTheme, <LumenButton onPress={vi.fn()}>Save</LumenButton>)
+
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    expect(within(root.container, 'LinearGradient')).toHaveLength(0)
+  })
+
+  it('keeps every fill solid when the theme drops its gradient', () => {
+    const root = render(
+      { ...auraTheme, brandGradient: null },
+      <>
+        <LumenButton onPress={vi.fn()}>Save</LumenButton>
+        <LumenBadge variant="solid">New</LumenBadge>
+        <LumenProgress label="Upload" value={40} />
+      </>
+    )
+
+    expect(within(root.container, 'LinearGradient')).toHaveLength(0)
+    expect(styleOf(first(root, 'Pressable'))).toMatchObject({
+      backgroundColor: aura.colors.brandSolid,
+      borderColor: aura.colors.brandSolid
+    })
+  })
+
+  it('lights the dark scheme with a bloom and keeps its dark label on the lighter gradient', () => {
+    const dark = createLumenTheme('dark', { definition: auraTheme })
+    const root = render(dark, <LumenButton onPress={vi.fn()}>Save</LumenButton>)
+
+    expect(within(root.container, 'Stop').map(stop => propOf(stop, 'stopColor'))).toEqual(auraTheme.brandGradient.dark)
+    expect(styleOf(first(root, 'Text'))).toMatchObject({ color: auraTheme.dark.onBrand })
+    expect(styleOf(first(root, 'Pressable')).boxShadow).toEqual(resolveLumenShadowStyle(dark, 'sm').boxShadow)
   })
 })
