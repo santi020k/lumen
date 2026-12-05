@@ -49,11 +49,10 @@ lumen-recipe-elements-image-viewer {
   margin: 0;
 }
 
-lumen-dialog[data-native-dialog] {
-  display: contents;
-}
+/* Dialog styles this native child as its surface; lift its 34rem cap for the wider layout. */
 .portable-dialog {
   inline-size: min(54rem, calc(100% - 1.25rem));
+  max-inline-size: none;
   max-block-size: calc(100dvh - 1.25rem);
   border: var(--ui-border-width, 1px) solid hsl(var(--line));
   border-radius: var(--ui-radius-lg);

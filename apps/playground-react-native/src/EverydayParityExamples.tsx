@@ -15,6 +15,8 @@ import {
 import { createContext, type ReactElement, use, useRef, useState } from 'react'
 import { type HostInstance, View } from 'react-native'
 
+import { DemoAction, DemoActions, DemoControls } from './DemoControls'
+
 const options = [
   { value: 'email', label: 'Email', description: 'A daily summary' },
   { value: 'push', label: 'Push', description: 'Time-sensitive updates' },
@@ -138,18 +140,20 @@ export const TagGroupParityExample = (): ReactElement => {
           setTags(current => current.filter(tag => tag.value !== value))
         }}
       />
-      <LumenButton
-        intent="secondary"
-        onPress={() => {
-          setTags([
-            { value: 'design', label: 'Design' },
-            { value: 'native', label: 'Native' },
-            { value: 'release', label: 'Release', removable: false }
-          ])
-        }}
-      >
-        Reset topics
-      </LumenButton>
+      <DemoControls>
+        <DemoActions>
+          <DemoAction
+            label="Reset topics"
+            onPress={() => {
+              setTags([
+                { value: 'design', label: 'Design' },
+                { value: 'native', label: 'Native' },
+                { value: 'release', label: 'Release', removable: false }
+              ])
+            }}
+          />
+        </DemoActions>
+      </DemoControls>
     </View>
   )
 }

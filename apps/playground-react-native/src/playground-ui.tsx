@@ -5,6 +5,7 @@ import {
   type LumenIconName,
   LumenImage,
   LumenListRow,
+  LumenStat,
   LumenText,
   useLumenTheme
 } from '@santi020k/lumen-react-native'
@@ -44,18 +45,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: 32
   },
-  metric: {
-    flexBasis: 96,
-    flexGrow: 1,
-    flexShrink: 1,
-    gap: 2,
-    paddingVertical: 14
-  },
-  metricRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 16
-  },
   screenHeader: {
     gap: 8
   },
@@ -68,6 +57,17 @@ const styles = StyleSheet.create({
   sectionTitleCopy: {
     flex: 1,
     gap: 2
+  },
+  stat: {
+    flexBasis: 140,
+    flexGrow: 1,
+    flexShrink: 1,
+    minWidth: 0
+  },
+  statGroup: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12
   }
 })
 
@@ -138,34 +138,19 @@ export const SectionTitle = ({ action, subtitle, title }: SectionTitleProps): Re
   )
 }
 
-export interface MetricStripItem {
+export interface StatGroupItem {
   label: string
   value: string
 }
 
-/** Summary metrics wrap with large text instead of squeezing values into fixed single lines. */
-export const MetricStrip = ({ items }: { items: readonly MetricStripItem[] }): ReactElement => {
-  const theme = useLumenTheme()
-
-  return (
-    <View>
-      <LumenDivider />
-      <View style={styles.metricRow}>
-        {items.map(item => (
-          <View accessible accessibilityLabel={`${item.label}: ${item.value}`} key={item.label} style={styles.metric}>
-            <LumenText style={[headingTextStyle(theme, 22), { fontVariant: ['tabular-nums'] }]} variant="title">
-              {item.value}
-            </LumenText>
-            <LumenText tone="muted" variant="caption">
-              {item.label}
-            </LumenText>
-          </View>
-        ))}
-      </View>
-      <LumenDivider />
-    </View>
-  )
-}
+/** Summary values as Lumen stat tiles that wrap with large text instead of squeezing onto one line. */
+export const StatGroup = ({ items }: { items: readonly StatGroupItem[] }): ReactElement => (
+  <View style={styles.statGroup}>
+    {items.map(item => (
+      <LumenStat key={item.label} label={item.label} style={styles.stat} value={item.value} />
+    ))}
+  </View>
+)
 
 /** A small tonal tile that carries one decorative row icon at the shared leading-icon size. */
 export const IconTile = ({ name }: { name: LumenIconName }): ReactElement => {

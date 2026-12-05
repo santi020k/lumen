@@ -16,8 +16,8 @@ struct ColorPickerParityExample: View {
                                                      brightness: "Brillo", alpha: "Opacidad", invalid: "Introduce un color válido",
                                                      preview: "Color seleccionado") : .init())
             LumenText(.verbatim(value), variant: .caption, tone: .muted)
+            PlaygroundLanguageControl(spanish: $spanish)
             VStack(alignment: .leading, spacing: 0) {
-                LumenCheckbox("Español", isChecked: $spanish)
                 LumenCheckbox(spanish ? "Solo lectura" : "Read only", isChecked: $readOnly)
                 LumenCheckbox(spanish ? "Deshabilitado" : "Disabled", isChecked: $disabled)
             }

@@ -57,6 +57,8 @@ export const LumenAccordion = ({
   const requested = value ?? internal
   const known = items.filter(item => requested.includes(item.value)).map(item => item.value)
   const selected = type === 'single' ? known.slice(0, 1) : requested
+  // Web disclosure inset per variant (accordion.css --ui-disclosure-inset): card 16, flush 4, hairline 0.
+  const inset = { default: 16, flush: 4, hairline: 0 }[variant]
   return (
     <View {...props} style={[{ gap: variant === 'default' ? 12 : 0 }, style]}>
       {items.map((item, index) => {
@@ -92,7 +94,8 @@ export const LumenAccordion = ({
               }}
               style={{
                 minHeight: variant === 'flush' ? 64 : 56,
-                padding: 16,
+                paddingVertical: 16,
+                paddingHorizontal: inset,
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: 12,
@@ -150,7 +153,7 @@ export const LumenAccordion = ({
               )}
             </Pressable>
             {expanded ? (
-              <View style={{ paddingHorizontal: 16, paddingBottom: 16 }}>
+              <View style={{ paddingHorizontal: inset, paddingBottom: 16 }}>
                 <LumenControlContentContext value={theme.colors.inkSoft}>
                   {typeof content === 'string' || typeof content === 'number' ? (
                     <LumenText tone="soft">{content}</LumenText>
@@ -348,7 +351,7 @@ export const LumenDescriptions = ({
             paddingHorizontal: 16,
             gap: 4,
             backgroundColor: theme.colors.surface,
-            borderColor: theme.colors.line,
+            borderColor: resolveLumenCardBorderColor(theme),
             borderRightWidth: (index + 1) % count === 0 ? 0 : resolveLumenBorderWidth(theme),
             borderTopWidth: index < count ? 0 : resolveLumenBorderWidth(theme)
           }}

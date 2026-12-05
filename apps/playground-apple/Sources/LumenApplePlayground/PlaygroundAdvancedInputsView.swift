@@ -28,7 +28,7 @@ struct PlaygroundAdvancedInputsView: View {
         if names.contains(where: matches) {
             PlaygroundSection("Advanced inputs", description: "Synthetic local values exercise native editing, validation and comparison.") {
                 VStack(alignment: .leading, spacing: LumenSpacing.lg) {
-                    LumenToggle("Español", isOn: $spanish)
+                    PlaygroundLanguageControl(spanish: $spanish)
                     LumenToggle(LocalizedStringKey(copy("Read-only examples", "Ejemplos de solo lectura")), isOn: $readOnly)
                     if matches("Number field") { numberField }
                     if matches("Password field") {

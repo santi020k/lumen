@@ -145,6 +145,13 @@ func runtimeLocaleCopy() {
     #expect(!spanish.action.isEmpty)
 }
 
+@Test("example Spanish flags map onto the shared language control's options")
+func runtimeLocaleFromSpanishFlag() {
+    #expect(PlaygroundRuntimeLocale(spanish: true) == .spanish)
+    #expect(PlaygroundRuntimeLocale(spanish: false) == .english)
+    #expect(PlaygroundRuntimeLocale.allCases.map(\.title) == ["English", "Español"])
+}
+
 @Test("component search accepts IDs and preserves exact capture filters")
 func componentSearch() {
     #expect(PlaygroundComponentSearch.matches("Date range field", query: "  DATE-range_field  "))

@@ -21,3 +21,10 @@ and `initialFocusRef` can target the first panel control.
 The new `@santi020k/lumen-core/timer` subpath shares countdown, elapsed-time, locale formatting, and
 announcement rules without importing the core root. Native timers pause polling in the background,
 resynchronize on return, and report completion only after a running countdown reaches its target.
+
+The everyday controls now match the web design more closely on every native platform: checkbox and
+radio cards fill the row, align to the top, use the brand color for their marks and 14px ink-soft
+descriptions; accordion bodies and popover panels give default text ink-soft color; description
+dividers use the softened surface line; flush accordions use the web inset and hang their open marker
+in the leading gutter; Compose tags keep the web footprint while their remove buttons keep a 48dp
+touch target; and the SwiftUI status dot pulses with a filled halo.

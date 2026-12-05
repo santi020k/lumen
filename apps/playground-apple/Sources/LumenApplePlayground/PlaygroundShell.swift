@@ -881,8 +881,11 @@ struct PlaygroundPageHeading: View {
     }
 }
 
-/// An open section header: a label, one muted line, and an optional quiet action.
+/// Lumen's section header with VoiceOver heading semantics. `LumenSectionHeader` does not mark its
+/// title as a heading, so the title and description read as one heading element and the optional
+/// quiet action stays a separate button beside them.
 struct PlaygroundSectionHeader: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     private let action: (() -> Void)?
     private let actionTitle: LocalizedStringKey?
     private let description: LocalizedStringKey?
@@ -901,16 +904,16 @@ struct PlaygroundSectionHeader: View {
     }
 
     var body: some View {
-        HStack(alignment: .center, spacing: LumenSpacing.md) {
-            VStack(alignment: .leading, spacing: 2) {
-                LumenText(title, variant: .title)
-                    .accessibilityAddTraits(.isHeader)
-                if let description {
-                    LumenText(description, variant: .caption, tone: .muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+        // The same stacking LumenSectionHeader applies to its actions at accessibility text sizes.
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: LumenSpacing.md))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: LumenSpacing.lg))
+
+        layout {
+            LumenSectionHeader(title, subtitle: description)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isHeader)
             if let actionTitle, let action {
                 LumenButton(actionTitle, intent: .quiet, size: .sm, action: action)
             }

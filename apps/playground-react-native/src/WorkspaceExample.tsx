@@ -2,6 +2,7 @@ import {
   LumenBarChart,
   LumenButton,
   LumenButtonGroup,
+  LumenCard,
   LumenEmptyState,
   LumenErrorState,
   LumenFieldGroup,
@@ -151,6 +152,40 @@ const WorkspacePlaceholder = ({
   )
 }
 
+/** One record in the list: a pressable card that carries the selected state of the open record. */
+const WorkspaceRecordRow = ({
+  onPress,
+  record,
+  selected,
+  showChevron
+}: {
+  onPress: () => void
+  record: WorkspaceRecord
+  selected: boolean
+  showChevron: boolean
+}): ReactElement => {
+  const theme = useLumenTheme()
+
+  return (
+    <LumenCard
+      accessibilityLabel={record.name}
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      padding="md"
+      style={{
+        alignItems: 'center',
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        marginHorizontal: theme.spacing.md
+      }}
+      variant={selected ? 'accent' : 'default'}
+    >
+      <LumenText variant="label">{record.name}</LumenText>
+      {showChevron ? <LumenIcon color={theme.colors.inkMuted} decorative name="chevron-right" size="sm" /> : null}
+    </LumenCard>
+  )
+}
+
 const useWorkspaceBackNavigation = (
   selected: WorkspaceRecord | null,
   wide: boolean,
@@ -212,7 +247,7 @@ export const WorkspaceExample = ({ onBack }: { onBack: () => void }): ReactEleme
 
   const controls = (
     <View style={{ gap: theme.spacing.md, padding: theme.spacing.md }}>
-      <LumenButton intent="quiet" onPress={onBack}>
+      <LumenButton intent="quiet" onPress={onBack} style={{ alignSelf: 'flex-start' }}>
         {text.back}
       </LumenButton>
       <LumenText variant="title">{text.title}</LumenText>
@@ -284,16 +319,16 @@ export const WorkspaceExample = ({ onBack }: { onBack: () => void }): ReactEleme
             contentContainerStyle={{ gap: theme.spacing.sm, paddingBottom: theme.spacing.lg }}
             style={{ flex: 1 }}
             renderItem={({ item }) => (
-              <LumenButton
-                intent={selected?.id === item.id ? 'primary' : 'quiet'}
+              <WorkspaceRecordRow
+                record={item}
+                selected={selected?.id === item.id}
+                showChevron={!wide}
                 onPress={() => {
                   setSelected(item)
 
                   setSaved(false)
                 }}
-              >
-                {item.name}
-              </LumenButton>
+              />
             )}
           />
         )}
@@ -309,6 +344,7 @@ export const WorkspaceExample = ({ onBack }: { onBack: () => void }): ReactEleme
                 onPress={() => {
                   setSelected(null)
                 }}
+                style={{ alignSelf: 'flex-start' }}
               >
                 {text.back}
               </LumenButton>

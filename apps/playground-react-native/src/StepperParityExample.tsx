@@ -2,7 +2,7 @@ import { LumenButton, LumenStepper } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
 
-import { DemoActions, DemoCheckbox, DemoControls, DemoReadout } from './DemoControls'
+import { DemoAction, DemoActions, DemoCheckbox, DemoControls, DemoLanguage, DemoReadout } from './DemoControls'
 
 const english = {
   label: 'Example progress',
@@ -85,46 +85,34 @@ export const StepperParityExample = (): ReactElement => {
       </View>
       <DemoReadout text={copy.host(current)} />
       <DemoControls>
-        <DemoCheckbox label="Español" checked={localized} onCheckedChange={setLocalized} />
+        <DemoLanguage spanish={localized} onSpanishChange={setLocalized} />
         <DemoCheckbox label={copy.horizontal} checked={horizontal} onCheckedChange={setHorizontal} />
         <DemoCheckbox label={copy.invalid} checked={invalid} onCheckedChange={setInvalid} />
         <DemoActions>
-          <LumenButton
-            intent="quiet"
+          <DemoAction
+            label={copy.reset}
             onPress={() => {
               setCurrent(0)
             }}
-            size="sm"
-          >
-            {copy.reset}
-          </LumenButton>
-          <LumenButton
-            intent="quiet"
+          />
+          <DemoAction
+            label={copy.past}
             onPress={() => {
               setCurrent(99)
             }}
-            size="sm"
-          >
-            {copy.past}
-          </LumenButton>
-          <LumenButton
-            intent="quiet"
+          />
+          <DemoAction
+            label={copy.negative}
             onPress={() => {
               setCurrent(-3)
             }}
-            size="sm"
-          >
-            {copy.negative}
-          </LumenButton>
-          <LumenButton
-            intent="quiet"
+          />
+          <DemoAction
+            label={copy.nonfinite}
             onPress={() => {
               setCurrent(Number.NaN)
             }}
-            size="sm"
-          >
-            {copy.nonfinite}
-          </LumenButton>
+          />
         </DemoActions>
       </DemoControls>
     </View>

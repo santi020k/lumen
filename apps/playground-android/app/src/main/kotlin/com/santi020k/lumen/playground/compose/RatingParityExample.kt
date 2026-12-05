@@ -24,10 +24,13 @@ fun RatingParityExample() {
             LumenCheckbox(if (spanish) "Solo lectura" else "Read only", readOnly, { readOnly = it })
             LumenCheckbox(if (spanish) "Deshabilitado" else "Disabled", disabled, { disabled = it })
             LumenCheckbox(if (spanish) "Valores inválidos" else "Invalid values", invalid, { invalid = it })
+            LumenSegmentedControl(
+                label = if (spanish) "Máximo" else "Maximum",
+                options = listOf(1, 5, 10).map { LumenSelectionOption(it.toString(), it.toString()) },
+                value = maximum.toString(),
+                onValueChange = { invalid = false; maximum = it.toInt() }
+            )
             PlaygroundQuietActions {
-                PlaygroundQuietAction(if (spanish) "Máximo: $maximum" else "Maximum: $maximum") {
-                    invalid = false; maximum = if (maximum == 5) 10 else if (maximum == 10) 1 else 5
-                }
                 PlaygroundQuietAction(if (spanish) "Sin calificar" else "Clear rating") { invalid = false; value = 0 }
                 PlaygroundQuietAction(if (spanish) "Calificación máxima" else "Set maximum rating") { invalid = false; value = maximum }
             }

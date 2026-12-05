@@ -1,10 +1,18 @@
 // cspell:words Menciones sugerencias coincidencias Cargando selección inválida Restaurar lectura Deshabilitado
 
-import { LumenButton, LumenMentions, type LumenMentionsValue } from '@santi020k/lumen-react-native'
+import { LumenMentions, type LumenMentionsValue } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
 
-import { DemoActions, DemoCheckbox, DemoControls, DemoReadout } from './DemoControls'
+import {
+  DemoAction,
+  DemoActions,
+  DemoCheckbox,
+  DemoChoice,
+  DemoControls,
+  DemoLanguage,
+  DemoReadout
+} from './DemoControls'
 
 const initial: LumenMentionsValue = { text: 'Hello 😀 @al!', selection: { start: 12, end: 12 } }
 
@@ -48,36 +56,29 @@ export const MentionsParityExample = (): ReactElement => {
       />
       <DemoReadout text={`Text: ${value.text}`} />
       <DemoControls>
-        <DemoCheckbox label="Español" checked={spanish} onCheckedChange={setSpanish} />
+        <DemoLanguage spanish={spanish} onSpanishChange={setSpanish} />
+        <DemoChoice
+          label="Status"
+          value={status}
+          options={[
+            { label: 'Ready', value: 'ready' },
+            { label: 'Loading', value: 'loading' },
+            { label: 'Error', value: 'error' }
+          ]}
+          onValueChange={setStatus}
+        />
         <DemoCheckbox label={spanish ? 'Deshabilitado' : 'Disabled'} checked={disabled} onCheckedChange={setDisabled} />
         <DemoCheckbox label={spanish ? 'Solo lectura' : 'Read-only'} checked={readOnly} onCheckedChange={setReadOnly} />
         <DemoCheckbox label="Composition hint" checked={composing} onCheckedChange={setComposing} />
-        <DemoCheckbox
-          label="Loading"
-          checked={status === 'loading'}
-          onCheckedChange={checked => {
-            setStatus(checked ? 'loading' : 'ready')
-          }}
-        />
-        <DemoCheckbox
-          label="Error"
-          checked={status === 'error'}
-          onCheckedChange={checked => {
-            setStatus(checked ? 'error' : 'ready')
-          }}
-        />
         <DemoActions>
-          <LumenButton
-            intent="quiet"
+          <DemoAction
+            label={spanish ? 'Selección inválida' : 'Invalid selection'}
             onPress={() => {
               setValue({ ...value, selection: { start: -1, end: -1 } })
             }}
-            size="sm"
-          >
-            {spanish ? 'Selección inválida' : 'Invalid selection'}
-          </LumenButton>
-          <LumenButton
-            intent="quiet"
+          />
+          <DemoAction
+            label={spanish ? 'Restaurar' : 'Restore'}
             onPress={() => {
               setValue(initial)
 
@@ -89,10 +90,7 @@ export const MentionsParityExample = (): ReactElement => {
 
               setStatus('ready')
             }}
-            size="sm"
-          >
-            {spanish ? 'Restaurar' : 'Restore'}
-          </LumenButton>
+          />
         </DemoActions>
       </DemoControls>
     </View>

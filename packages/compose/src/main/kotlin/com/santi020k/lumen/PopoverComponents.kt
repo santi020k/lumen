@@ -6,8 +6,6 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -109,9 +107,7 @@ fun LumenPopover(expanded: Boolean, onDismissRequest: () -> Unit, anchor: @Compo
                     .onPreviewKeyEvent { event ->
                         if (event.type == KeyEventType.KeyDown && event.key == Key.Escape) { onDismissRequest(); true } else false
                     }.verticalScroll(rememberScrollState()).padding(LumenSpacing.Lg)) {
-                    CompositionLocalProvider(LocalContentColor provides LocalLumenTheme.current.colors.inkSoft) {
-                        ProvideTextStyle(lumenTextStyle(14.sp)) { content() }
-                    }
+                    LumenSoftContentSlot(LocalLumenTheme.current.colors.inkSoft, lumenTextStyle(14.sp), content)
                 }
             }
         }

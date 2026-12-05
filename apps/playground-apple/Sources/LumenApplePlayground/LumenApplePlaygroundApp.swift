@@ -408,41 +408,43 @@ struct ComponentsCatalogView: View {
                 "Visual composition",
                 description: "Decorative primitives use semantic color and keep meaningful artwork labeled."
             ) {
-                LumenBackdrop(intensity: .subtle, tone: .accent, variant: .grid) {
-                    FlowLayout(spacing: LumenSpacing.lg) {
-                        if showsFocusedDemo("Graphic", "Backdrop") {
-                            LumenGraphic(label: "Shared component orbit", size: .sm, tone: .brand, variant: .orbit) {
-                                LumenIcon(name: .sparkles, size: .lg)
-                            }
-                        }
-                        if showsFocusedDemo("Illustration", "Backdrop") {
-                            LumenIllustration(
-                                variant: .success,
-                                tone: .auto,
-                                size: .sm,
-                                label: "Successful native build"
-                            )
-                        }
-                        if showsFocusedDemo("Image", "Backdrop") {
-                            LumenImage(
-                                aspectRatio: 1,
-                                fit: .contain,
-                                radius: .md,
-                                label: "Photo placeholder"
-                            ) {
-                                LumenSurface(tone: .muted, padding: .none, radius: .none) {
-                                    LumenIcon(name: .image, size: .lg, color: theme.colors.inkMuted)
-                                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                // The surface clips with the active theme's radius, which a fixed corner radius ignores.
+                LumenSurface(tone: .surface, padding: .none, radius: .md) {
+                    LumenBackdrop(intensity: .subtle, tone: .accent, variant: .grid) {
+                        FlowLayout(spacing: LumenSpacing.lg) {
+                            if showsFocusedDemo("Graphic", "Backdrop") {
+                                LumenGraphic(label: "Shared component orbit", size: .sm, tone: .brand, variant: .orbit) {
+                                    LumenIcon(name: .sparkles, size: .lg)
                                 }
                             }
-                            .frame(width: 96)
+                            if showsFocusedDemo("Illustration", "Backdrop") {
+                                LumenIllustration(
+                                    variant: .success,
+                                    tone: .auto,
+                                    size: .sm,
+                                    label: "Successful native build"
+                                )
+                            }
+                            if showsFocusedDemo("Image", "Backdrop") {
+                                LumenImage(
+                                    aspectRatio: 1,
+                                    fit: .contain,
+                                    radius: .md,
+                                    label: "Photo placeholder"
+                                ) {
+                                    LumenSurface(tone: .muted, padding: .none, radius: .none) {
+                                        LumenIcon(name: .image, size: .lg, color: theme.colors.inkMuted)
+                                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                    }
+                                }
+                                .frame(width: 96)
+                            }
                         }
+                        .frame(maxWidth: .infinity)
+                        .padding(LumenSpacing.md)
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(LumenSpacing.md)
+                    .frame(minHeight: 190)
                 }
-                .frame(minHeight: 190)
-                .clipShape(RoundedRectangle(cornerRadius: LumenRadius.md, style: .continuous))
             }
         }
     }
@@ -613,13 +615,10 @@ struct ComponentsCatalogView: View {
                             ScrollView {
                                 LazyVStack(alignment: .leading, spacing: LumenSpacing.md) {
                                     ForEach(1...8, id: \.self) { index in
-                                        LumenText("Release note \(index)", variant: .label)
-                                            .frame(maxWidth: .infinity, alignment: .leading)
-                                            .padding(LumenSpacing.md)
-                                            .background(
-                                                Color.primary.opacity(0.05),
-                                                in: RoundedRectangle(cornerRadius: LumenRadius.sm)
-                                            )
+                                        LumenSurface(tone: .muted, padding: .md, radius: .sm) {
+                                            LumenText("Release note \(index)", variant: .label)
+                                                .frame(maxWidth: .infinity, alignment: .leading)
+                                        }
                                     }
                                 }
                                 .padding(LumenSpacing.md)
@@ -1412,40 +1411,30 @@ private enum CatalogSection {
     static let presentation = ["Alert dialog", "Sheet", "Menu", "Share button"]
 }
 
-/// An open section header above one contained preview surface. Grouped lists pass
-/// `padding: .none` and supply their own divided rows; `footer` adds a muted note below.
+/// An open section header above one contained preview surface. Settings rows use
+/// `PlaygroundSettingsSection`, which holds a Lumen settings group instead of a card.
 struct PlaygroundSection<Content: View>: View {
     private let content: Content
     private let description: LocalizedStringKey
-    private let footer: LocalizedStringKey?
-    private let padding: LumenSurfacePadding
     private let title: LocalizedStringKey
 
     init(
         _ title: LocalizedStringKey,
         description: LocalizedStringKey,
-        padding: LumenSurfacePadding = .lg,
-        footer: LocalizedStringKey? = nil,
         @ViewBuilder content: () -> Content
     ) {
         self.title = title
         self.description = description
-        self.padding = padding
-        self.footer = footer
         self.content = content()
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.md) {
             PlaygroundSectionHeader(title, description: description)
-            LumenCard(padding: padding, radius: .lg) {
-                VStack(alignment: .leading, spacing: padding == LumenSurfacePadding.none ? 0 : LumenSpacing.lg) {
+            LumenCard(padding: .lg, radius: .lg) {
+                VStack(alignment: .leading, spacing: LumenSpacing.lg) {
                     content
                 }
-            }
-            if let footer {
-                LumenText(footer, variant: .caption, tone: .muted)
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)

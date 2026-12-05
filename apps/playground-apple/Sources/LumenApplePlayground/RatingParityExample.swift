@@ -16,8 +16,8 @@ struct RatingParityExample: View {
                 formatOption: { spanish ? "Calificar \($0) de \($1)" : "Rate \($0) of \($1)" }).disabled(disabled)
             LumenText(.verbatim(spanish ? "Calificación: \(model.resolved(invalid ? -3 : value)) de \(model.maximum)" : "Rating: \(model.resolved(invalid ? -3 : value)) of \(model.maximum)"),
                       variant: .caption, tone: .muted)
+            PlaygroundLanguageControl(spanish: $spanish)
             VStack(alignment: .leading, spacing: 0) {
-                LumenCheckbox("Español", isChecked: $spanish)
                 LumenCheckbox(spanish ? "Solo lectura" : "Read only", isChecked: $readOnly)
                 LumenCheckbox(spanish ? "Deshabilitado" : "Disabled", isChecked: $disabled)
                 LumenCheckbox(spanish ? "Valores inválidos" : "Invalid values", isChecked: $invalid)

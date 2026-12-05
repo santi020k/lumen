@@ -130,6 +130,9 @@ const keyframeFamily = header => {
 
   // The registration travels with the only component that animates the property.
   if (header === '@keyframes ui-view-progress' || header === '@property --ui-view-progress') return 'view-progress'
+
+  if (header === '@keyframes ui-theme-toggle-border-spin' || header === '@property --_ui-theme-toggle-border-angle')
+    return 'theme-toggle'
 }
 
 const partitionTokens = (source, foundation, appearances, ancestors) => {

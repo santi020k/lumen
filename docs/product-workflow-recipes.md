@@ -65,9 +65,11 @@ Keep the complete source in server HTML so no-JavaScript readers can use the dis
 
 ## Sharing
 
-Share accepts a unique id, canonical url, title, optional text, and application-supplied destinations.
-Each destination has label, href, and an optional newTab value. Pass translated labels for every
-visible action and status. Validate destinations in the application's data boundary.
+Share accepts a unique id, an absolute canonical HTTP(S) url, title, optional text, and
+application-supplied destinations. Each destination has label, href, and an optional newTab value.
+Pass translated labels for every visible action and status, including labels.actions for the
+accessible name of the share actions group. Validate destinations in the application's data
+boundary.
 
     <Share
       id="article-share"
@@ -76,15 +78,23 @@ visible action and status. Validate destinations in the application's data bound
       destinations={[{ label: 'Email this guide', href: 'mailto:?subject=Integration%20guide' }]}
     />
 
-The main action opens a Dialog containing destinations, a readonly URL, and CopyButton. When the
-device exposes native sharing, an explicit button invokes it. Cancellation retains the dialog and
-returns focus to that button. A failed share leaves the same fallback actions available. Completing
-native sharing closes the dialog and returns focus to its trigger.
+The main action opens a Dialog containing a readonly URL, the public ShareLinks component, and the
+destinations. ShareLinks supplies the copy action and an explicit native-share button that the
+runtime reveals only when the device exposes native sharing. The recipe passes an empty targets
+list, so ShareLinks adds no platform links of its own.
+
+The recipe handles the ui:share-start and ui:share-result events that ShareLinks dispatches, and
+reads the result with readLumenShareResult from @santi020k/lumen-core. A new share clears the status.
+Cancellation retains the dialog and announces a status message while ShareLinks keeps focus on the
+native-share button. A failed share does the same with a failure message and leaves the fallback
+actions available. Completing native
+sharing closes the dialog and returns focus to its trigger. While a share is pending, ShareLinks
+marks the button aria-busy and ignores further presses.
 
 The unsupported-native-share path uses the same destinations and copy action. Copy denial displays
 a manual-copy field. Without JavaScript, a native disclosure exposes the URL and destination links.
 Opening a destination or invoking native sharing is always an explicit reader action. Pending native
-share results are ignored after the viewer closes, navigation, or disconnection.
+share results are ignored after the viewer closes, navigation, page exit, or disconnection.
 
 ## Verification
 

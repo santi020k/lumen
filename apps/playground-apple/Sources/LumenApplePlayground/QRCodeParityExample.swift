@@ -28,9 +28,9 @@ struct QRCodeParityExample: View {
                         showValue: sample.value.count < 200)
                 .frame(maxWidth: .infinity)
 
+            PlaygroundLanguageControl(spanish: $spanish)
             // Quiet state rows. Each sample replaces the standard URL; clearing it restores that URL.
             VStack(alignment: .leading, spacing: 0) {
-                LumenCheckbox("Español", isChecked: $spanish)
                 LumenCheckbox("Unicode", isChecked: binding(for: .unicode))
                 LumenCheckbox(spanish ? "Vacío" : "Empty", isChecked: binding(for: .empty))
                 LumenCheckbox(spanish ? "Exceso" : "Oversize", isChecked: binding(for: .oversize))

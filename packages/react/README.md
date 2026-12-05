@@ -164,7 +164,8 @@ smaller final bundle: a bundler can already remove unused root exports. Run the 
 
 Use the [shared styling contract](https://github.com/santi020k/lumen/blob/main/docs/styling-contract.md)
 for Timeline item tail/dot/content, ThemeToggle sun/moon icons, and WorldMap frame/zoom controls.
-ThemeToggle supports `--ui-theme-toggle-icon-size` independently of its control size.
+ThemeToggle supports `--ui-theme-toggle-icon-size` independently of its control size, and
+`--ui-theme-toggle-glow-color` sets the hover border highlight, which defaults to `--accent`.
 
 ## Appearance presets
 
@@ -1208,7 +1209,8 @@ Stack and Grid own sibling spacing. Their gap accepts `related`, `group` (defaul
 or canonical `none`, `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl` sizes. Card owns the inset and gap
 between its visible parts; use `density="compact"`, `"comfortable"` (default) or `"spacious"`.
 Elements uses the same names as attributes. Use a nested Stack for CardContent groups and Field
-for label/control/feedback. See [content flow](https://github.com/santi020k/lumen/blob/main/docs/content-flow.md) and the
+for label/control/feedback. Render Grid or Stack as a list with `as="ul"` or `as="ol"`
+and `role="list"`: Lumen removes the bullets and indent, and the role keeps the list announced in Safari. See [content flow](https://github.com/santi020k/lumen/blob/main/docs/content-flow.md) and the
 [v4 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-to-lumen.md) for ownership and changed explicit gaps.
 
 ### Reading and complete compositions
@@ -1513,7 +1515,9 @@ owns regeneration, rating storage, and sending.
 `Marquee`, `TextRoll`, `Testimonial`, `TestimonialGroup`, and `ShareLinks` are exported by the main
 package. They render the same markup and classes as their Astro and Elements counterparts.
 `ShareLinks` requires an absolute `url`; it reveals its native share button only on the client when
-`navigator.share` exists, and it reports the outcome through `onShareResult`. `Pagination` accepts
+`navigator.share` exists. `onShareStart` runs when a native share begins, and `onShareResult`
+receives the outcome after focus returns to the button if the share sheet left nothing focused.
+A press while a share is pending runs neither callback. `Pagination` accepts
 `current`, `total`, and `href` to render its own page list, and `BackToTop` accepts `revealAfter`
 and `focusTarget`.
 

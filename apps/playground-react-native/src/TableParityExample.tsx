@@ -1,11 +1,11 @@
 // cspell:words Descripción notas varias líneas Responsable región Estado Registros Desplazamiento Vacío inválidos Restaurar
 // cspell:words Faltante pantallas pequeñas Segunda línea ingeniería Verificación etiquetas extensas truncar Identidades inválidas
 
-import { LumenButton, LumenTable, type LumenTableColumn, type LumenTableRow } from '@santi020k/lumen-react-native'
+import { LumenTable, type LumenTableColumn, type LumenTableRow } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
 
-import { DemoActions, DemoCheckbox, DemoControls } from './DemoControls'
+import { DemoAction, DemoActions, DemoCheckbox, DemoControls, DemoLanguage } from './DemoControls'
 
 const copy = {
   en: {
@@ -107,13 +107,13 @@ export const TableParityExample = (): ReactElement => {
         missingLabel={text.missing}
       />
       <DemoControls>
-        <DemoCheckbox label="Español" checked={spanish} onCheckedChange={setSpanish} />
+        <DemoLanguage spanish={spanish} onSpanishChange={setSpanish} />
         <DemoCheckbox label={text.scroll} checked={scroll} onCheckedChange={setScroll} />
         <DemoCheckbox label={text.emptyButton} checked={empty} onCheckedChange={setEmpty} />
         <DemoCheckbox label={text.invalidButton} checked={invalid} onCheckedChange={setInvalid} />
         <DemoActions>
-          <LumenButton
-            intent="quiet"
+          <DemoAction
+            label={text.restore}
             onPress={() => {
               setEmpty(false)
 
@@ -121,10 +121,7 @@ export const TableParityExample = (): ReactElement => {
 
               setScroll(false)
             }}
-            size="sm"
-          >
-            {text.restore}
-          </LumenButton>
+          />
         </DemoActions>
       </DemoControls>
     </View>

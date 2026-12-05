@@ -283,7 +283,12 @@ private struct LumenEverydaySelectionCard<Addon: View>: View {
         let inactive = disabled || !isEnabled
         let shape = RoundedRectangle(cornerRadius: theme.surfaceRadius(.lg), style: .continuous)
         HStack(alignment: .top, spacing: LumenSpacing.sm) {
-            if radio { LumenRadioIndicator(selected: selected) } else { LumenCheckIndicator(checked: selected) }
+            // Card marks use the brand, as the web selection card's accent color does.
+            if radio {
+                LumenRadioIndicator(selected: selected, tint: theme.colors.brand)
+            } else {
+                LumenCheckIndicator(checked: selected, tint: theme.colors.brand)
+            }
             if let icon { LumenIcon(name: icon, size: .sm, color: theme.colors.inkSoft) }
             VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                 Text(verbatim: label).font(theme.font(.callout, weight: .semibold)).foregroundStyle(theme.colors.ink)

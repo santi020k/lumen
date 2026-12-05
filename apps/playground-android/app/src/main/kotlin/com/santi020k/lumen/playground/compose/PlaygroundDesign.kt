@@ -12,10 +12,10 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
@@ -33,7 +33,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,13 +62,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.santi020k.lumen.LocalLumenTheme
 import com.santi020k.lumen.LumenCard
-import com.santi020k.lumen.LumenDivider
 import com.santi020k.lumen.LumenIcon
 import com.santi020k.lumen.LumenIconName
 import com.santi020k.lumen.LumenIconSize
-import com.santi020k.lumen.LumenRadius
 import com.santi020k.lumen.LumenSectionHeader
 import com.santi020k.lumen.LumenSettingsRow
+import com.santi020k.lumen.LumenStat
+import com.santi020k.lumen.LumenStatDensity
 import com.santi020k.lumen.LumenSpacing
 import com.santi020k.lumen.LumenSurface
 import com.santi020k.lumen.LumenSurfacePadding
@@ -194,42 +193,28 @@ internal fun PlaygroundMark(size: Dp = 36.dp, label: String? = null) {
     }
 }
 
-internal data class PlaygroundMetric(
-    val label: String,
-    val accessibilityLabel: String,
-    val value: @Composable () -> Unit
-)
+internal data class PlaygroundMetric(val label: String, val value: String, val detail: String? = null)
 
-/** Summary values in an open strip separated by hairlines rather than one card per metric. */
+/**
+ * Summary values as compact Lumen stats that share one row and one height. Very large text stacks
+ * them so each value keeps its full width.
+ */
 @Composable
 internal fun PlaygroundMetricStrip(metrics: List<PlaygroundMetric>, modifier: Modifier = Modifier) {
-    val colors = LocalLumenTheme.current.colors
-    Column(modifier = modifier.fillMaxWidth()) {
-        LumenDivider()
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(IntrinsicSize.Min)
-                .padding(vertical = LumenSpacing.Lg)
-        ) {
-            metrics.forEachIndexed { index, metric ->
-                if (index > 0) {
-                    VerticalDivider(color = colors.line, modifier = Modifier.padding(horizontal = LumenSpacing.Lg))
-                }
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clearAndSetSemantics { contentDescription = metric.accessibilityLabel },
-                    verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)
-                ) {
-                    Box(modifier = Modifier.heightIn(min = 32.dp), contentAlignment = Alignment.CenterStart) {
-                        metric.value()
-                    }
-                    LumenText(metric.label, variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
-                }
-            }
+    val stat: @Composable (PlaygroundMetric, Modifier) -> Unit = { metric, statModifier ->
+        LumenStat(metric.label, metric.value, statModifier, detail = metric.detail, density = LumenStatDensity.Compact)
+    }
+    if (LocalDensity.current.fontScale >= 1.5f) {
+        Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
+            metrics.forEach { stat(it, Modifier.fillMaxWidth()) }
         }
-        LumenDivider()
+    } else {
+        Row(
+            modifier = modifier.fillMaxWidth().height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
+        ) {
+            metrics.forEach { stat(it, Modifier.weight(1f).fillMaxHeight()) }
+        }
     }
 }
 
@@ -306,14 +291,15 @@ internal fun PlaygroundLinkRow(
 
 @Composable
 internal fun PlaygroundIconTile(icon: LumenIconName, size: Dp = 36.dp) {
-    val colors = LocalLumenTheme.current.colors
-    Box(
-        modifier = Modifier
-            .size(size)
-            .background(colors.surfaceMuted, RoundedCornerShape(LumenRadius.Sm)),
-        contentAlignment = Alignment.Center
+    LumenSurface(
+        modifier = Modifier.size(size),
+        tone = LumenSurfaceTone.Muted,
+        padding = LumenSurfacePadding.None,
+        radius = LumenSurfaceRadius.Sm
     ) {
-        LumenIcon(icon, contentDescription = null, size = LumenIconSize.Md, tint = colors.ink)
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            LumenIcon(icon, contentDescription = null, size = LumenIconSize.Md, tint = LocalLumenTheme.current.colors.ink)
+        }
     }
 }
 
@@ -415,7 +401,8 @@ internal fun ThemeSwatch(
     modifier: Modifier = Modifier
 ) {
     val app = LocalLumenTheme.current.colors
-    val shape = RoundedCornerShape(LumenRadius.Md)
+    // The frame follows the app theme's medium radius, so square themes keep square swatches.
+    val shape = MaterialTheme.shapes.medium
     var focused by remember { mutableStateOf(false) }
     val borderColor = when {
         selected -> app.brand
@@ -437,7 +424,7 @@ internal fun ThemeSwatch(
                 .fillMaxWidth()
                 .border(if (selected || focused) 2.dp else 1.dp, borderColor, shape)
                 .padding(if (selected || focused) 2.dp else 1.dp)
-                .clip(RoundedCornerShape(LumenRadius.Md - 2.dp))
+                .clip(shape)
                 .clearAndSetSemantics {}
         ) {
             LumenThemeScope(theme.named, preset = theme.shared) {

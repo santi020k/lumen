@@ -4,19 +4,21 @@ import SwiftUI
 @main
 struct LumenWatchPlaygroundApp: App {
     private let component: String?
+    private let launchAppearance: WatchAppearance?
 
     init() {
         let arguments = ProcessInfo.processInfo.arguments
-        if let index = arguments.firstIndex(of: "--component"),
-           arguments.indices.contains(index + 1) {
-            component = arguments[index + 1]
-        } else {
-            component = nil
-        }
+        component = Self.value(after: "--component", in: arguments)
+        launchAppearance = Self.value(after: "--theme", in: arguments).flatMap(WatchAppearance.init(id:))
     }
 
     var body: some Scene {
-        WindowGroup { WatchPlaygroundRoot(component: component) }
+        WindowGroup { WatchPlaygroundRoot(component: component, launchAppearance: launchAppearance) }
+    }
+
+    private static func value(after flag: String, in arguments: [String]) -> String? {
+        guard let index = arguments.firstIndex(of: flag), arguments.indices.contains(index + 1) else { return nil }
+        return arguments[index + 1]
     }
 }
 
@@ -28,6 +30,12 @@ private enum WatchAppearance: String, CaseIterable, Identifiable {
     case santi020k = "santi020k"
 
     var id: String { rawValue }
+
+    /// The phone playground's `--theme` ids, such as `paper`, select the same named theme here.
+    init?(id: String) {
+        guard let match = Self.allCases.first(where: { $0.rawValue.lowercased() == id.lowercased() }) else { return nil }
+        self = match
+    }
 
     func theme(dark: Bool) -> LumenTheme {
         let scheme: LumenColorScheme = dark ? .dark : .light
@@ -79,9 +87,24 @@ private enum WatchComponent: String, CaseIterable, Identifiable {
 }
 
 private struct WatchPlaygroundRoot: View {
+    private static let appearanceKey = "lumen.watch.appearance"
+    private static let darkKey = "lumen.watch.dark"
+
     let component: String?
-    @State private var appearance = WatchAppearance.lumen
-    @State private var dark = true
+    @State private var appearance: WatchAppearance
+    @State private var dark: Bool
+
+    /// A `--theme` argument wins for this launch. Otherwise the gallery restores the saved choice;
+    /// component captures ignore it so every fixture renders the same way on every watch.
+    init(component: String?, launchAppearance: WatchAppearance?) {
+        self.component = component
+        let defaults = UserDefaults.standard
+        let restores = component == nil
+        let savedAppearance = restores ? defaults.string(forKey: Self.appearanceKey).flatMap(WatchAppearance.init(rawValue:)) : nil
+        let savedDark = restores ? defaults.object(forKey: Self.darkKey) as? Bool : nil
+        _appearance = State(initialValue: launchAppearance ?? savedAppearance ?? .lumen)
+        _dark = State(initialValue: savedDark ?? true)
+    }
 
     var body: some View {
         let theme = appearance.theme(dark: dark)
@@ -126,6 +149,8 @@ private struct WatchPlaygroundRoot: View {
             }
         }
         .lumenTheme(theme)
+        .onChange(of: appearance) { UserDefaults.standard.set($0.rawValue, forKey: Self.appearanceKey) }
+        .onChange(of: dark) { UserDefaults.standard.set($0, forKey: Self.darkKey) }
     }
 }
 
@@ -166,7 +191,7 @@ private struct WatchAppearanceView: View {
                 LumenWatchToggle("Dark appearance", isOn: $dark)
                 LumenWatchStatus("Ready to explore", systemName: "checkmark", tone: .success)
                 LumenWatchMetric("Preview", value: "42", detail: "Every screen uses this theme", tone: .brand)
-                LumenText("Your selection stays while you explore this app.", variant: .caption, tone: .soft)
+                LumenText("Your choice is saved on this watch.", variant: .caption, tone: .soft)
             }
             .padding(.horizontal, LumenSpacing.sm)
             .padding(.bottom, LumenSpacing.lg)

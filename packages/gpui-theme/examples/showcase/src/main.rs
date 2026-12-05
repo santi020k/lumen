@@ -8,7 +8,6 @@ use gpui_kit::component::{ActiveTheme as _, Sizable as _, StyledExt as _, Theme,
 use gpui_kit::*;
 use lumen_gpui_theme::fonts;
 use lumen_gpui_theme::icons;
-use lumen_gpui_theme::palette::starters;
 use lumen_gpui_theme::prelude::*;
 
 struct LumenAssets;
@@ -139,7 +138,7 @@ impl Render for LumenShowcase {
                             .text_xs()
                             .text_color(muted_fg),
                     )
-                    .children(LumenPreset::ALL.into_iter().map(|preset| {
+                    .children(LumenPreset::ALL.iter().map(|&preset| {
                         let is_active = preset == self.preset;
                         let button = Button::new(SharedString::from(format!(
                             "preset-{}",
@@ -355,14 +354,21 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
+    use lumen_gpui_theme::palette::starters;
+
     use super::*;
 
     #[core::prelude::v1::test]
     fn all_lumen_theme_sets_deserialize_into_gpui_component() {
-        for preset in LumenPreset::ALL {
+        for &preset in LumenPreset::ALL {
             let set: ThemeSet = serde_json::from_str(preset.theme_set_json())
                 .unwrap_or_else(|err| panic!("failed to parse {}: {err}", preset.slug()));
-            assert_eq!(set.themes.len(), 2, "{} must contain light and dark", preset.slug());
+            assert_eq!(
+                set.themes.len(),
+                2,
+                "{} must contain light and dark",
+                preset.slug()
+            );
             for scheme in LumenScheme::ALL {
                 let expected = gpui_component_theme_name(preset, scheme);
                 let found = set

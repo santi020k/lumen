@@ -24,7 +24,7 @@ struct TimelineParityExample: View {
     }
     var body: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-            LumenCheckbox("Español", isChecked: $spanish)
+            PlaygroundLanguageControl(spanish: $spanish)
             LumenCheckbox(spanish ? "Marcador personalizado" : "Custom marker", isChecked: $custom)
             LumenCheckbox(spanish ? "Invertir orden" : "Reverse order", isChecked: $reverse)
             LumenCheckbox(spanish ? "Vacío" : "Empty", isChecked: $empty)
@@ -38,9 +38,9 @@ struct TimelineParityExample: View {
                         LumenTimelineItem(isLast: event.id == events.last?.id) { content(event) }
                     }
                 }
-                if empty { Text(spanish ? "Sin eventos" : "No events") }
+                if empty { LumenText(.verbatim(spanish ? "Sin eventos" : "No events"), tone: .muted) }
             }
-            Text("\(spanish ? "Acción elegida" : "Selected action"): \(selected)")
+            LumenText(.verbatim("\(spanish ? "Acción elegida" : "Selected action"): \(selected)"))
         }
     }
     private func content(_ event: TimelineExampleEvent) -> some View {
@@ -48,7 +48,7 @@ struct TimelineParityExample: View {
             LumenText(.verbatim(event.title), variant: .label)
             LumenText(.verbatim(event.time), variant: .caption, tone: .muted)
             LumenText(.verbatim(event.detail), tone: .soft)
-            LumenButton(intent: .quiet, disabled: disabled, action: { selected = event.id }) { Text((spanish ? "Ver detalles " : "View details ") + event.time) }
+            LumenButton(.verbatim((spanish ? "Ver detalles " : "View details ") + event.time), intent: .quiet, disabled: disabled) { selected = event.id }
         }
     }
 }

@@ -9,7 +9,7 @@ import {
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
 
-import { DemoCheckbox, DemoControls, DemoReadout } from './DemoControls'
+import { DemoCheckbox, DemoControls, DemoLanguage, DemoReadout } from './DemoControls'
 
 const english = {
   package: 'Package',
@@ -193,6 +193,7 @@ export const DataTableParityExample = (): ReactElement => {
           <DemoReadout text={`${copy.selected}: ${[...selected].sort().join(', ')}`} />
           <DemoReadout text={`${client ? 'Client' : 'Manual'}: ${sortDescription(copy, sort)}`} />
         </View>
+        <DemoLanguage spanish={useSpanish} onSpanishChange={setUseSpanish} />
         <DemoCheckbox label={copy.localSort} checked={client} onCheckedChange={setClient} />
         <DemoCheckbox label={copy.horizontal} checked={scroll} onCheckedChange={setScroll} />
         <DemoCheckbox label={copy.hideReact} checked={hideReact} onCheckedChange={setHideReact} />
@@ -201,7 +202,6 @@ export const DataTableParityExample = (): ReactElement => {
         <DemoCheckbox label={copy.loading} checked={loading} onCheckedChange={setLoading} />
         <DemoCheckbox label={copy.error} checked={error} onCheckedChange={setError} />
         <DemoCheckbox label={copy.empty} checked={empty} onCheckedChange={setEmpty} />
-        <DemoCheckbox label="Español" checked={useSpanish} onCheckedChange={setUseSpanish} />
       </DemoControls>
     </View>
   )

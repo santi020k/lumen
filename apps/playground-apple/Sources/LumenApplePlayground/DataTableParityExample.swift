@@ -60,8 +60,8 @@ struct DataTableParityExample: View {
                 LumenCheckbox(copy("Loading", "Cargando"), isChecked: $loading)
                 LumenCheckbox("Error", isChecked: $error)
                 LumenCheckbox(copy("Empty records", "Sin registros"), isChecked: $empty)
-                LumenCheckbox("Español", isChecked: $spanish)
             }
+            PlaygroundLanguageControl(spanish: $spanish)
             LumenText(.verbatim("\(copy("Selected IDs", "IDs seleccionados")): \(selected.sorted().joined(separator: ", "))"))
             LumenText(.verbatim("\(client ? "Client" : "Manual"): \(formatSort(sort))"))
         }

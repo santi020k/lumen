@@ -214,12 +214,16 @@ for (const width of [390, 1280]) {
       await page.goto('/docs/visual-playground/recipes')
       const section = page.getByRole('region', { name: 'Installable product blocks', exact: true })
 
-      await section.getByRole('button', { name: 'Annual', exact: true }).click()
-      await expect(section.getByText('$240 / year', { exact: true })).toBeVisible()
-      await section.getByRole('button', { name: 'Choose team' }).click()
-      await expect(section.getByText('Selected team, annual.', { exact: true })).toBeVisible()
-      await section.getByRole('button', { name: 'Monthly', exact: true }).click()
-      await expect(section.getByText('$24 / month', { exact: true })).toBeVisible()
+      const pricing = section.getByRole('region', { name: 'Plans that grow with your project', exact: true })
+      const team = pricing.getByRole('article', { name: 'Team', exact: true })
+
+      await pricing.getByRole('radio', { name: 'Annual', exact: true }).check()
+      await expect(pricing.getByRole('status')).toHaveText('Showing annual prices in US dollars, with 2 months free.')
+      await expect(team).toContainText('Billed annually at')
+      await team.getByRole('button', { name: 'Choose Team', exact: true }).click()
+      await expect(pricing.getByRole('status')).toHaveText('Selected Team with annual billing.')
+      await pricing.getByRole('radio', { name: 'Monthly', exact: true }).check()
+      await expect(team).toContainText('Billed monthly')
       for (const stage of ['Review', 'Ship', 'Plan']) {
         await section.getByRole('button', { name: stage, exact: true }).click()
         await expect(section.getByText(`Previewing ${stage.toLowerCase()}.`, { exact: true })).toBeVisible()

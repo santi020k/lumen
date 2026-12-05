@@ -1,8 +1,8 @@
-import { LumenButton, type LumenTreeNode, LumenTreeSelect } from '@santi020k/lumen-react-native'
+import { type LumenTreeNode, LumenTreeSelect } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
 
-import { DemoActions, DemoCheckbox, DemoControls, DemoReadout } from './DemoControls'
+import { DemoAction, DemoActions, DemoCheckbox, DemoControls, DemoReadout } from './DemoControls'
 
 const treeSelectNodes: readonly LumenTreeNode[] = [
   { id: 'workspace', label: 'Workspace' },
@@ -41,24 +41,18 @@ export const TreeSelectParityExample = (): ReactElement => {
         <DemoCheckbox label="Error" checked={error} onCheckedChange={setError} />
         <DemoCheckbox label="Empty options" checked={empty} onCheckedChange={setEmpty} />
         <DemoActions>
-          <LumenButton
-            intent="quiet"
+          <DemoAction
+            label="Restore unknown ID"
             onPress={() => {
               setValue('retained-record')
             }}
-            size="sm"
-          >
-            Restore unknown ID
-          </LumenButton>
-          <LumenButton
-            intent="quiet"
+          />
+          <DemoAction
+            label="Clear selection"
             onPress={() => {
               setValue(null)
             }}
-            size="sm"
-          >
-            Clear selection
-          </LumenButton>
+          />
         </DemoActions>
       </DemoControls>
     </View>

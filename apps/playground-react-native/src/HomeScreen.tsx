@@ -186,7 +186,7 @@ const CategoryTile = ({ category, onPress, wide }: CategoryTileProps): ReactElem
       accessibilityLabel={`${category.label}, ${count} components`}
       onPress={onPress}
       padding="lg"
-      style={[styles.categoryTile, { borderColor: 'transparent', flexBasis: wide ? '30%' : '45%' }]}
+      style={[styles.categoryTile, { flexBasis: wide ? '30%' : '45%' }]}
       variant="muted"
     >
       <LumenIcon color={theme.colors.brand} decorative name={categoryIcons[category.value]} size="md" />

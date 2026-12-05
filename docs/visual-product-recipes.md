@@ -32,9 +32,11 @@ Elements constructors once before calling `renderMetricCard`.
 `CardDetailRecipe` accepts `title`, `summary`, `openLabel`, `closeLabel`, and
 `presentation="dialog" | "sheet"`. Its React children or Astro default slot provide the details.
 Astro also requires a unique `id`. The compact card contains a real Button; the entire card is not
-turned into a nested interactive control. Public Dialog and Sheet primitives own placement,
+turned into a nested interactive control. Public Dialog and Sheet primitives own placement, sizing,
 transitions, Escape handling, focus containment, and return focus. Reduced motion follows those
-public primitives.
+public primitives. The dialog presentation uses Dialog's `layout="responsive"`: it stays centered on
+wide screens and becomes a bottom drawer at 40rem and narrower. The sheet stays docked to the inline
+end at every width.
 
 ```tsx
 ;<CardDetailRecipe title="Release overview" summary="Inspect the scope and evidence.">
@@ -45,8 +47,10 @@ public primitives.
 ```
 
 Astro must mount `@santi020k/lumen-astro/runtime` once in the root layout. The Elements starter uses
-`lumen-dialog`; change it to `lumen-sheet` and replace its trigger/close data attributes with
-`data-ui-sheet-trigger` and `data-ui-sheet-close` for a sheet. Give each instance unique IDs.
+`lumen-dialog layout="responsive"` around a native `dialog`, which keeps it hidden until it opens and
+modal while open; for a sheet, change it to `lumen-sheet`, remove `layout`, and
+replace its trigger/close data attributes with `data-ui-sheet-trigger` and `data-ui-sheet-close`.
+Give each instance unique IDs.
 
 ## Metric states
 

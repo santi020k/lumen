@@ -44,9 +44,9 @@
   including silent resets, and preserve custom-element state across reconnection.
 
 - Add an opt-in `layout="responsive"` to Dialog. It stays a centered panel on wide screens and becomes
-  a full-width bottom drawer at 40rem and below, sliding up from the lower edge with its padding clear
-  of the home indicator. It stays the same dialog element, so typed values survive a rotation.
-  `centered` remains the default.
+  a full-width bottom drawer at 40rem and below, sliding up from the lower edge. Its last region, a
+  footer or a closing body, stays clear of the home indicator. It stays the same dialog element, so
+  typed values survive a rotation. `centered` remains the default.
 
 - Add three optional product themes with bundled open-licensed fonts. Luminous pairs cool neutrals and cyan-teal actions with Manrope, pill buttons and soft brand-tinted shadows. Luminous remains an optional product theme. Voltage is a dense product theme with graphite neutrals, indigo actions, Inter, tabular numbers, ring outlines and compact controls on fine pointers. Signal is a graphic theme with vermilion actions, Bricolage Grotesque display headings, 1.5px ink borders and solid offset shadows. Import `styles/themes/<name>.css` and set `data-lumen-preset="luminous|voltage|signal"` on the web; each stylesheet self-hosts its OFL font from `fonts/` and loads it only when themed text renders. React Native, SwiftUI and Compose expose the same themes with bundled variable fonts. Font licenses ship in `FONT_NOTICES.md`.
 
@@ -95,9 +95,9 @@
   - `Marquee`: a CSS-only scrolling band of short items with a pause checkbox that works without JavaScript. It rests as one static line under reduced motion and pauses while focus is inside. Pass `items`, or `<li>` children (Astro slot, React children, Elements direct children); the content renders once in a visible list and again in an `aria-hidden`, `inert` clone without `id` attributes. `decorative` defaults to true for `items` and false for children, so pass `label` with children. `direction` (`start`, `end`, `up`, `down`), `gap`, `fade`, and `duration` (seconds, clamped to 2–600, overriding `speed`) shape the loop. Core adds `resolveLumenMarqueeDuration`, `normalizeLumenMarqueeDirection`, `normalizeLumenMarqueeGap`, `lumenMarqueeDurationBounds`, and the `LumenMarqueeDirection` and `LumenMarqueeGap` types; React adds the `MarqueeGap` type.
   - `TextRoll`: a hover and focus label roll for links and buttons. Assistive technology reads the label once. Long labels fall back from per-character to line mode, so untrusted input stays bounded.
   - `Testimonial` and `TestimonialGroup`: an attributed quote figure with a validated `cite`, the author's job title as `authorRole` (Elements: `author-role`, so an ARIA `role` still reaches the figure), a decorative avatar, and spotlight or grid layouts.
-  - `ShareLinks`: a copy-link button (reusing `CopyButton`), an optional native share button shown only where `navigator.share` exists, and URL-encoded intent links for email, LinkedIn, X, WhatsApp, Bluesky, and Reddit.
+  - `ShareLinks`: a copy-link button (reusing `CopyButton`), an optional native share button shown only where `navigator.share` exists, and URL-encoded intent links for email, LinkedIn, X, WhatsApp, Bluesky, and Reddit. A native share announces its start with a bubbling `ui:share-start` event (React: `onShareStart`) and its outcome with `ui:share-result` (React: `onShareResult`); a press while a share is pending does nothing. When the share sheet leaves nothing focused, focus returns to the share button before the outcome is reported.
 
-  New core helpers: `createLumenShareLinks`, `createLumenShareHref`, `requestLumenNativeShare`, `resolveLumenTextRoll`, `getLumenPaginationItems`, and `createLumenPaginationModel`.
+  New core helpers: `createLumenShareLinks`, `createLumenShareHref`, `requestLumenNativeShare`, `readLumenShareResult`, `restoreLumenShareFocus`, `resolveLumenTextRoll`, `getLumenPaginationItems`, and `createLumenPaginationModel`. `lumenShareStartEventName`, `lumenShareResultEventName`, `lumenNativeShareResults` and the `LumenShareResultDetail` type describe the share events.
 
   Improve existing components. Both changes are additive; without the new props, behavior is unchanged.
 
@@ -606,6 +606,23 @@
   now share semantic meaning without sharing visual weight.
 
 ### Patch Changes
+
+- Size `Anchor` index numbers and descriptions at 0.75rem, one step below their links, and round the
+  `WorldMap` hover label with the theme's `--ui-radius`. Both rules read tokens that Lumen never
+  defined (`--ui-text-xs` and `--ui-radius-md`), so in apps that didn't define them either, the
+  Anchor meta text took the link size and the label had square corners.
+
+- Style a native `dialog` child of `lumen-dialog`, `lumen-alert-dialog`, `lumen-drawer` and
+  `lumen-sheet` as the component surface. The component classes, including `layout` and `glass`,
+  now apply to that child, so `layout="responsive"` docks it as a phone drawer while it keeps native
+  modality. The host renders with `display: contents` and no longer leaves an invisible box over the
+  page that intercepted clicks.
+
+- Fix the `ThemeToggle` hover border outside the Lumen docs site. The conic border read a glow color
+  and an angle registration that only the docs site defined, and its spin pointed at keyframes that
+  didn't exist, so other apps rendered no border and the border never turned anywhere. The stylesheet
+  now ships both, and the highlight defaults to `--accent`. Set `--ui-theme-toggle-glow-color` to any
+  CSS color to change it.
 
 - Polish the Luminous, Voltage and Signal themes on phones. On touch devices and viewports up to 40rem, form fields use 16px text so iOS Safari no longer zooms the page when a field gains focus, and buttons, fields and menu options keep 44px touch targets without a density attribute. On narrow viewports, cards use a 1rem inset so content gets more width. Desktop layouts and the classic themes are unchanged.
 

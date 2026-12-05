@@ -23,7 +23,7 @@ struct TableParityExample: View {
     }
     var body: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-            LumenCheckbox("Español", isChecked: $spanish)
+            PlaygroundLanguageControl(spanish: $spanish)
             LumenCheckbox(spanish ? "Desplazamiento" : "Horizontal scroll", isChecked: $scroll)
             LumenCheckbox(spanish ? "Vacío" : "Empty", isChecked: $empty)
             LumenCheckbox(spanish ? "Datos inválidos" : "Invalid data", isChecked: $invalid)

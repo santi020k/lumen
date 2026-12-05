@@ -531,6 +531,162 @@ test('particle animation keyframes travel with particles instead of the foundati
   assert.match(result.parts.get('particles'), /@keyframes ui-particle-drift/u)
 })
 
+const stripCssComments = css => css.replaceAll(/\/\*[\s\S]*?\*\//gu, '')
+
+const animationKeywords = new Set([
+  'alternate',
+  'alternate-reverse',
+  'backwards',
+  'both',
+  'ease',
+  'ease-in',
+  'ease-in-out',
+  'ease-out',
+  'forwards',
+  'infinite',
+  'inherit',
+  'initial',
+  'linear',
+  'none',
+  'normal',
+  'paused',
+  'revert',
+  'reverse',
+  'running',
+  'step-end',
+  'step-start',
+  'unset'
+])
+
+// Drops function calls innermost first, so var() fallbacks and timing functions never read as names.
+const withoutCssFunctions = value => {
+  const next = value.replaceAll(/[\w-]*\([^()]*\)/gu, ' ')
+
+  return next === value ? value : withoutCssFunctions(next)
+}
+
+const animationNames = css =>
+  new Set(
+    [...stripCssComments(css).matchAll(/(?<![\w-])animation(?:-name)?\s*:\s*([^;}]+)/gu)].flatMap(([, value]) =>
+      withoutCssFunctions(value)
+        .split(/[\s,]+/u)
+        .filter(token => token && !token.startsWith('!') && !animationKeywords.has(token) && !/^-?[\d.]/u.test(token))
+    )
+  )
+
+const keyframeNames = css =>
+  new Set([...stripCssComments(css).matchAll(/@keyframes\s+([\w-]+)/gu)].map(([, name]) => name))
+
+const declaredCustomProperties = css =>
+  new Set(
+    // A declaration ends in a colon and an @property registration in a brace.
+    [...stripCssComments(css).matchAll(/(?<![\w-])(--[\w-]+)\s*[:{]/gu)].map(([, name]) => name)
+  )
+
+const varsWithoutFallback = css => [
+  ...new Set([...stripCssComments(css).matchAll(/var\(\s*(--[\w-]+)\s*\)/gu)].map(([, name]) => name))
+]
+
+const rulesWithAncestors = (css, ancestors = []) =>
+  readCssNodes(css).flatMap(node => {
+    if (node.body === null) return []
+
+    if (node.header.startsWith('@')) return rulesWithAncestors(node.body, [...ancestors, node.header])
+
+    return [{ ancestors, body: node.body }]
+  })
+
+test('every component stylesheet defines the keyframes its animations run', async () => {
+  const foundation = await read('packages/core/styles/foundation.css')
+  const missing = []
+
+  for (const file of await readdir(new URL('../packages/core/styles/components/', import.meta.url))) {
+    const imports = (await read(`packages/core/styles/components/${file}`)).matchAll(
+      /@import "\.\.\/parts\/([\w-]+)\.css";/gu
+    )
+    const css = [
+      foundation,
+      ...(await Promise.all([...imports].map(([, part]) => read(`packages/core/styles/parts/${part}.css`))))
+    ].join('\n')
+    const defined = keyframeNames(css)
+
+    for (const name of animationNames(css)) if (!defined.has(name)) missing.push(`${file}: ${name}`)
+  }
+
+  assert.deepEqual(missing, [])
+})
+
+test('ThemeToggle ships the glow, angle and spin its hover border references', async () => {
+  const foundation = await read('packages/core/styles/foundation.css')
+  const part = await read('packages/core/styles/parts/theme-toggle.css')
+  const declared = declaredCustomProperties(foundation + part)
+
+  // These names existed only in the docs site, so other apps drew no border and nothing turned.
+  assert.doesNotMatch(part, /var\(--glow\b|--border-angle\b|lumen-border-spin/u)
+
+  assert.deepEqual(
+    varsWithoutFallback(part).filter(name => !declared.has(name)),
+    []
+  )
+
+  assert.deepEqual([...animationNames(part)], ['ui-theme-toggle-border-spin'])
+
+  assert(keyframeNames(part).has('ui-theme-toggle-border-spin'))
+
+  // An unregistered angle cannot interpolate, so the registration travels with the part.
+  assert.match(part, /@property --_ui-theme-toggle-border-angle \{[^}]*syntax: "<angle>";/u)
+
+  assert.doesNotMatch(foundation, /ui-theme-toggle-border/u)
+
+  // Without a consumer color the highlight follows the theme accent.
+  assert.match(part, /--_ui-theme-toggle-glow: var\(--ui-theme-toggle-glow-color, hsl\(var\(--accent\)\)\);/u)
+
+  const spinning = rulesWithAncestors(part).filter(rule => rule.body.includes('ui-theme-toggle-border-spin'))
+
+  assert.equal(spinning.length, 1)
+
+  assert(spinning[0].ancestors.includes('@media (prefers-reduced-motion: no-preference)'))
+
+  for (const bundle of [
+    'packages/lumen/styles.css',
+    'packages/core/styles/lumen.css',
+    'packages/dioxus/assets/lumen.css'
+  ]) {
+    const css = await read(bundle)
+
+    assert.doesNotMatch(css, /lumen-border-spin|var\(--glow\)/u, bundle)
+
+    assert(keyframeNames(css).has('ui-theme-toggle-border-spin'), bundle)
+
+    assert.match(css, /@property --_ui-theme-toggle-border-angle\b/u, bundle)
+  }
+})
+
+test('Anchor and WorldMap resolve every custom property they read without a fallback', async () => {
+  const foundation = await read('packages/core/styles/foundation.css')
+
+  for (const name of ['anchor', 'world-map']) {
+    const part = await read(`packages/core/styles/parts/${name}.css`)
+    const declared = declaredCustomProperties(foundation + part)
+
+    // --ui-text-xs and --ui-radius-md were never Lumen tokens, so the size and radius fell back to
+    // the property's initial value in every app that did not happen to define them.
+    assert.deepEqual(
+      varsWithoutFallback(part).filter(property => !declared.has(property)),
+      [],
+      name
+    )
+  }
+
+  for (const bundle of [
+    'packages/lumen/styles.css',
+    'packages/core/styles/lumen.css',
+    'packages/dioxus/assets/lumen.css'
+  ]) {
+    assert.doesNotMatch(await read(bundle), /var\(--ui-(?:text-xs|radius-md)\)/u, bundle)
+  }
+})
+
 test('theme font faces point at packaged woff2 files in the umbrella and Core packages', async () => {
   for (const pkg of ['lumen', 'core']) {
     for (const theme of ['luminous', 'voltage', 'signal', 'classic', 'studio']) {

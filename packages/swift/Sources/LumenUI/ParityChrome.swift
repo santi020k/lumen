@@ -170,17 +170,20 @@ private struct LumenRowButtonBody: View {
 
 /// A compact checkbox mark for rows that carry multi-selection: an 18-point box with a 4-point
 /// radius, a line border when clear and a solid brand fill with a check when checked.
+/// `tint` replaces the brand-solid fill; selection cards pass the brand, as the web card's accent color.
 struct LumenCheckIndicator: View {
     @Environment(\.lumenTheme) private var theme
     @ScaledMetric(relativeTo: .callout) private var size: CGFloat = 18
     let checked: Bool
     var indeterminate = false
+    var tint: Color?
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 4, style: .continuous)
+        let fill = tint ?? theme.colors.brandSolid
         ZStack {
-            shape.fill(checked || indeterminate ? theme.colors.brandSolid : theme.colors.surface)
-            shape.strokeBorder(checked || indeterminate ? theme.colors.brandSolid : theme.colors.line, lineWidth: theme.controlBorderWidth)
+            shape.fill(checked || indeterminate ? fill : theme.colors.surface)
+            shape.strokeBorder(checked || indeterminate ? fill : theme.colors.line, lineWidth: theme.controlBorderWidth)
             if checked || indeterminate {
                 LumenGlyph(indeterminate ? .minus : .check, size: 12, relativeTo: .callout, color: theme.colors.onBrand)
             }
@@ -192,16 +195,19 @@ struct LumenCheckIndicator: View {
 
 /// A radio mark from `.ui-radio-group input[type="radio"]`: a round well with a muted border when
 /// clear, and a brand-solid ring around an on-brand dot when selected. It shares the check
-/// indicator's size so checkbox and radio rows line up.
+/// indicator's size so checkbox and radio rows line up. `tint` replaces the brand-solid ring;
+/// selection cards pass the brand, as the web card's checked radio does.
 struct LumenRadioIndicator: View {
     @Environment(\.lumenTheme) private var theme
     @ScaledMetric(relativeTo: .callout) private var size: CGFloat = 18
     let selected: Bool
+    var tint: Color?
 
     var body: some View {
+        let ring = tint ?? theme.colors.brandSolid
         ZStack {
-            Circle().fill(selected ? theme.colors.brandSolid : theme.colors.surface)
-            Circle().strokeBorder(selected ? theme.colors.brandSolid : LumenRadioIndicatorStyle.border(theme),
+            Circle().fill(selected ? ring : theme.colors.surface)
+            Circle().strokeBorder(selected ? ring : LumenRadioIndicatorStyle.border(theme),
                                   lineWidth: theme.controlBorderWidth)
             if selected {
                 Circle().fill(theme.colors.onBrand)

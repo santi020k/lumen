@@ -1,5 +1,5 @@
 import { type ReactElement, type ReactNode, useState } from 'react'
-import { Platform, Pressable, type PressableProps, View, type ViewProps } from 'react-native'
+import { Platform, Pressable, type PressableProps, View, type ViewProps, type ViewStyle } from 'react-native'
 
 import { resolveLumenToggleAccessibility } from './ai-recipes.js'
 import { assertLumenUniqueValues } from './everyday-recipes.js'
@@ -8,15 +8,36 @@ import type { LumenIconName } from './icons.generated.js'
 import type { LumenViewRef } from './native-ref-types.js'
 import { LumenIcon, LumenText } from './primitives.js'
 import { resolveLumenKeyName, useLumenRadioKeyboard } from './radio-keyboard.js'
-import { mixLumenColors, resolveLumenBorderWidth, resolveLumenCardBorderColor } from './recipes.js'
+import {
+  mixLumenColors,
+  resolveLumenBorderWidth,
+  resolveLumenCardBorderColor,
+  resolveLumenIconSize
+} from './recipes.js'
 import { LumenCheckbox, type LumenSelectionOption } from './selection-components.js'
 import { resolveLumenCheckboxBox } from './selection-recipes.js'
 import { LumenCheckIconGraphic } from './static-icons/check.generated.js'
+import type { LumenTheme } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
 
 const touchSize = (): number => (Platform.OS === 'android' ? 48 : 44)
 const toggleValue = (values: readonly string[], value: string): string[] =>
   values.includes(value) ? values.filter(item => item !== value) : [...values, value]
+// Match web: vertical groups stack full-width options; only horizontal groups wrap.
+const resolveSelectionListStyle = (orientation: 'vertical' | 'horizontal'): ViewStyle => ({
+  flexDirection: orientation === 'horizontal' ? 'row' : 'column',
+  flexWrap: orientation === 'horizontal' ? 'wrap' : 'nowrap',
+  gap: 12
+})
+// Selection cards align to the top like web; centre each leading glyph on the label's first line.
+const selectionIndicatorSize = 18
+const resolveFirstLineOffset = (theme: LumenTheme, size: number): number =>
+  Math.max(0, (theme.fontSizes.md * 1.5 - size) / 2)
+// Card marks follow web `accent-color: brand`; standalone checkboxes keep the brand-solid box.
+const resolveSelectionCardMark = (theme: LumenTheme, checked: boolean): ViewStyle =>
+  checked
+    ? { backgroundColor: theme.colors.brand, borderColor: theme.colors.brand }
+    : resolveLumenCheckboxBox(theme, false)
 
 export interface LumenToggleButtonProps extends Omit<PressableProps, 'children' | 'disabled' | 'onPress'> {
   label: string
@@ -192,6 +213,8 @@ const GroupHeading = ({
   requiredLabel = 'Required'
 }: GroupHeadingProps): ReactElement => {
   const theme = useLumenTheme()
+  // Helper and error text stay at the label's 14px so neither outranks the group label.
+  const helperText = { fontSize: theme.fontSizes.sm, lineHeight: theme.fontSizes.sm * 1.5 }
   return (
     <View style={{ gap: 4 }}>
       <LumenText
@@ -200,9 +223,13 @@ const GroupHeading = ({
         {label}
         {required ? ` · ${requiredLabel}` : ''}
       </LumenText>
-      {description ? <LumenText tone="soft">{description}</LumenText> : null}
+      {description ? (
+        <LumenText tone="soft" style={helperText}>
+          {description}
+        </LumenText>
+      ) : null}
       {errorMessage ? (
-        <LumenText accessibilityLiveRegion="polite" style={{ color: theme.colors.danger }}>
+        <LumenText accessibilityLiveRegion="polite" style={[helperText, { color: theme.colors.danger }]}>
           {errorMessage}
         </LumenText>
       ) : null}
@@ -253,7 +280,7 @@ export const LumenCheckboxGroup = ({
         required={required}
         requiredLabel={requiredLabel}
       />
-      <View style={{ flexDirection: orientation === 'horizontal' ? 'row' : 'column', flexWrap: 'wrap', gap: 12 }}>
+      <View style={resolveSelectionListStyle(orientation)}>
         {options.map(option => (
           <LumenCheckbox
             key={option.value}
@@ -343,7 +370,7 @@ const SelectionCard = ({
         {
           minHeight: touchSize(),
           flexDirection: 'row',
-          alignItems: 'center',
+          alignItems: 'flex-start',
           gap: 8,
           padding: 16,
           borderRadius: theme.radii.lg,
@@ -361,19 +388,31 @@ const SelectionCard = ({
         style={{
           alignItems: 'center',
           justifyContent: 'center',
-          width: 18,
-          height: 18,
-          borderRadius: radio ? 9 : Math.min(4, theme.radii.sm),
+          width: selectionIndicatorSize,
+          height: selectionIndicatorSize,
+          marginTop: resolveFirstLineOffset(theme, selectionIndicatorSize),
+          borderRadius: radio ? selectionIndicatorSize / 2 : Math.min(4, theme.radii.sm),
           borderWidth: 1,
-          ...resolveLumenCheckboxBox(theme, checked)
+          ...resolveSelectionCardMark(theme, checked)
         }}
       >
         {checked ? indicator : null}
       </View>
-      {icon ? <LumenIcon name={icon} color={theme.colors.inkSoft} /> : null}
+      {icon ? (
+        <LumenIcon
+          name={icon}
+          color={theme.colors.inkSoft}
+          style={{ marginTop: resolveFirstLineOffset(theme, resolveLumenIconSize('md')) }}
+        />
+      ) : null}
       <View style={{ flex: 1, gap: 4 }}>
-        <LumenText style={{ fontWeight: '600' }}>{label}</LumenText>
-        {description ? <LumenText tone="soft">{description}</LumenText> : null}
+        <LumenText style={{ color: theme.colors.ink, fontWeight: '600' }}>{label}</LumenText>
+        {description ? (
+          // Web selection-card description: ink-soft at 14px with a 1.5 line height.
+          <LumenText tone="soft" style={{ fontSize: theme.fontSizes.sm, lineHeight: theme.fontSizes.sm * 1.5 }}>
+            {description}
+          </LumenText>
+        ) : null}
       </View>
       {addon}
     </Pressable>
@@ -425,7 +464,7 @@ export const LumenRadioCardGroup = ({
       style={[{ gap: 12 }, style]}
     >
       <GroupHeading label={label} errorMessage={errorMessage} />
-      <View style={{ flexDirection: orientation === 'horizontal' ? 'row' : 'column', flexWrap: 'wrap', gap: 12 }}>
+      <View style={resolveSelectionListStyle(orientation)}>
         {options.map((option, index) => (
           <SelectionCard
             key={option.value}

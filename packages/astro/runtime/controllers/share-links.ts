@@ -1,4 +1,11 @@
-import { canLumenShareNatively, type LumenNativeShareResult, requestLumenNativeShare } from '@santi020k/lumen-core'
+import {
+  canLumenShareNatively,
+  type LumenShareResultDetail,
+  lumenShareResultEventName,
+  lumenShareStartEventName,
+  requestLumenNativeShare,
+  restoreLumenShareFocus
+} from '@santi020k/lumen-core'
 
 import { queryScope } from '../scope.js'
 
@@ -17,6 +24,8 @@ const shareFrom = async (button: HTMLButtonElement, signal: AbortSignal): Promis
 
   button.setAttribute('aria-busy', 'true')
 
+  button.dispatchEvent(new CustomEvent(lumenShareStartEventName, { bubbles: true }))
+
   // requestLumenNativeShare resolves every outcome, so the busy state always clears.
   const result = await requestLumenNativeShare(button.ownerDocument.defaultView?.navigator, {
     text: button.dataset.shareText,
@@ -28,11 +37,10 @@ const shareFrom = async (button: HTMLButtonElement, signal: AbortSignal): Promis
 
   if (signal.aborted) return
 
+  restoreLumenShareFocus(button)
+
   button.dispatchEvent(
-    new CustomEvent<{ result: LumenNativeShareResult }>('ui:share-result', {
-      bubbles: true,
-      detail: { result }
-    })
+    new CustomEvent<LumenShareResultDetail>(lumenShareResultEventName, { bubbles: true, detail: { result } })
   )
 }
 

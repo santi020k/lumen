@@ -5,7 +5,7 @@ import { LumenButton, LumenIcon, LumenText, LumenTimeline, LumenTimelineItem } f
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
 
-import { DemoActions, DemoCheckbox, DemoControls, DemoReadout } from './DemoControls'
+import { DemoAction, DemoActions, DemoCheckbox, DemoControls, DemoLanguage, DemoReadout } from './DemoControls'
 
 const copy = {
   en: {
@@ -95,14 +95,14 @@ export const TimelineParityExample = (): ReactElement => {
       </LumenTimeline>
       <DemoReadout text={`${text.selected}: ${selected || '—'}`} />
       <DemoControls>
-        <DemoCheckbox label="Español" checked={spanish} onCheckedChange={setSpanish} />
+        <DemoLanguage spanish={spanish} onSpanishChange={setSpanish} />
         <DemoCheckbox label={text.custom} checked={custom} onCheckedChange={setCustom} />
         <DemoCheckbox label={text.reverse} checked={reverse} onCheckedChange={setReverse} />
         <DemoCheckbox label={text.emptyButton} checked={empty} onCheckedChange={setEmpty} />
         <DemoCheckbox label={text.disabled} checked={disabled} onCheckedChange={setDisabled} />
         <DemoActions>
-          <LumenButton
-            intent="quiet"
+          <DemoAction
+            label={text.restore}
             onPress={() => {
               setEmpty(false)
 
@@ -114,10 +114,7 @@ export const TimelineParityExample = (): ReactElement => {
 
               setSelected('')
             }}
-            size="sm"
-          >
-            {text.restore}
-          </LumenButton>
+          />
         </DemoActions>
       </DemoControls>
     </View>

@@ -2,6 +2,7 @@
 package com.santi020k.lumen.playground.compose
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,14 +20,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.santi020k.lumen.LocalLumenTheme
 import com.santi020k.lumen.LumenAdaptiveListDetailScaffold
-import com.santi020k.lumen.LumenButton
 import com.santi020k.lumen.LumenCheckbox
-import com.santi020k.lumen.LumenButtonIntent
 import com.santi020k.lumen.LumenEmptyState
 import com.santi020k.lumen.LumenIconButton
+import com.santi020k.lumen.LumenIcon
 import com.santi020k.lumen.LumenIconName
+import com.santi020k.lumen.LumenIconSize
+import com.santi020k.lumen.LumenListRow
 import com.santi020k.lumen.LumenMultiSelect
 import com.santi020k.lumen.LumenRangeSlider
 import com.santi020k.lumen.LumenSelectionOption
@@ -34,6 +38,8 @@ import com.santi020k.lumen.LumenSpacing
 import com.santi020k.lumen.LumenSwipeAction
 import com.santi020k.lumen.LumenSwipeActions
 import com.santi020k.lumen.LumenText
+import com.santi020k.lumen.LumenTextTone
+import com.santi020k.lumen.LumenTextVariant
 import com.santi020k.lumen.LumenTopAppBar
 import com.santi020k.lumen.LumenTopAppBarScrollMode
 import com.santi020k.lumen.rememberLumenTopAppBarScrollBehavior
@@ -116,14 +122,25 @@ internal fun AdaptiveListDetailExample(modifier: Modifier = Modifier, spanish: B
         listLabel = if (spanish) "Proyectos" else "Projects", detailLabel = if (spanish) "Detalles del proyecto" else "Project details",
         modifier = modifier.fillMaxSize(), backLabel = if (spanish) "Volver" else "Back",
         listPane = { LazyColumn(Modifier.fillMaxSize()) {
-            items(names) { name -> LumenButton(onClick = { selected = name }, intent = LumenButtonIntent.Quiet) { LumenText(name) } }
+            items(names) { name ->
+                LumenListRow(
+                    modifier = Modifier.clickable(onClickLabel = if (spanish) "Abrir proyecto" else "Open project", role = Role.Button) {
+                        selected = name
+                    },
+                    trailing = {
+                        LumenIcon(LumenIconName.ChevronRight, contentDescription = null, size = LumenIconSize.Md,
+                            tint = LocalLumenTheme.current.colors.inkMuted)
+                    }
+                ) { LumenText(name) }
+            }
         } },
         emptyDetail = { LumenEmptyState(if (spanish) "Elige un proyecto" else "Choose a project") },
         detailPane = { key, detailOnly ->
             BackHandler(enabled = detailOnly) { selected = null }
-            Column(Modifier.padding(LumenSpacing.Lg)) {
-                LumenText(key)
-                LumenText(if (spanish) "La selección se conserva al cambiar el tamaño de la ventana." else "Selection survives window resizing.")
+            Column(Modifier.padding(LumenSpacing.Lg), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
+                LumenText(key, variant = LumenTextVariant.Title)
+                LumenText(if (spanish) "La selección se conserva al cambiar el tamaño de la ventana." else "Selection survives window resizing.",
+                    tone = LumenTextTone.Soft)
             }
         })
 }

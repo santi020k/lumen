@@ -63,7 +63,9 @@ pub enum LumenPreset {
 
 impl LumenPreset {
     /// Every built-in Lumen preset in canonical order.
-    pub const ALL: [Self; 7] = [
+    ///
+    /// This is a slice, so a minor release can add presets without changing its type.
+    pub const ALL: &[Self] = &[
         Self::Default,
         Self::Studio,
         Self::Paper,
@@ -140,7 +142,10 @@ pub const fn gpui_component_theme_name(preset: LumenPreset, scheme: LumenScheme)
 }
 
 /// Control corner silhouette for a preset.
+///
+/// New shapes can be added in a minor release, so match this enum with a wildcard arm.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum LumenControlShape {
     /// Standard rounded control corners (`radii.md`).
     Rounded,
@@ -149,7 +154,10 @@ pub enum LumenControlShape {
 }
 
 /// Elevation treatment for cards and floating layers.
+///
+/// New treatments can be added in a minor release, so match this enum with a wildcard arm.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum LumenElevation {
     /// Soft ambient shadow.
     Soft,
@@ -160,7 +168,10 @@ pub enum LumenElevation {
 }
 
 /// Layout density profile.
+///
+/// New profiles can be added in a minor release, so match this enum with a wildcard arm.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum LumenDensity {
     /// Standard breathing room.
     Comfortable,

@@ -148,6 +148,46 @@ class WearControlsAccessibilityTest {
     }
 
     @Test
+    fun stepperButtonsExposeTheFormattedValueTheyChange() {
+        // TalkBack keeps focus on an activated button and announces a change to its state
+        // description; without it, adjusting from a button gives no spoken result.
+        composeRule.setContent {
+            var value by remember { mutableIntStateOf(10) }
+            LumenWearTheme {
+                LumenWearValueStepper("Duration", value, { value = it }, valueRange = 5..15, step = 5,
+                    formatValue = { "$it min" })
+            }
+        }
+        composeRule.onNodeWithContentDescription("Increase · Duration")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "10 min"))
+            .performClick()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "15 min"))
+            .assertIsNotEnabled()
+        composeRule.onNodeWithContentDescription("Decrease · Duration")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "15 min"))
+            .performClick()
+            .performClick()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "5 min"))
+            .assertIsNotEnabled()
+        composeRule.onNodeWithContentDescription("Duration")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "5 min"))
+    }
+
+    @Test
+    fun disabledStepperButtonsStillExposeTheCurrentValue() {
+        composeRule.setContent {
+            LumenWearTheme {
+                LumenWearValueStepper("Minutes", 40, {}, valueRange = 0..30, enabled = false,
+                    formatValue = { "$it min" })
+            }
+        }
+        for (name in listOf("Decrease · Minutes", "Increase · Minutes")) {
+            composeRule.onNodeWithContentDescription(name).assertIsNotEnabled()
+                .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "30 min"))
+        }
+    }
+
+    @Test
     fun stepperSupportsAccessibleAdjustmentAndHostFormatting() {
         composeRule.setContent {
             var value by remember { mutableIntStateOf(5) }

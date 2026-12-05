@@ -263,10 +263,10 @@ struct PlaygroundExamplesView: View {
                             LumenToggle(isOn: $notificationsEnabled) { Text("Review notifications") }
                                 .labelsHidden()
                         }
-                        LumenPicker("Control density", selection: $profileDensity, style: .segmented) {
-                            Text("Compact").tag("Compact")
-                            Text("Comfortable").tag("Comfortable")
-                        }
+                        LumenSegmentedControl("Control density", selection: $profileDensity, options: [
+                            LumenSelectionOption("Compact", value: "Compact"),
+                            LumenSelectionOption("Comfortable", value: "Comfortable")
+                        ])
                         FlowLayout {
                             LumenButton("Save profile") {
                                 releaseNotice = "Contributor profile saved"
@@ -379,7 +379,7 @@ struct PlaygroundExamplesView: View {
                 icon: .triangleExclamationPoint,
                 variant: .destructive
             ) {
-                LumenButton("Retry", intent: .danger) { state.wrappedValue = .loading }
+                LumenButton("Retry", intent: .secondary) { state.wrappedValue = .loading }
             }
         case .success:
             LumenCard(variant: .success) {

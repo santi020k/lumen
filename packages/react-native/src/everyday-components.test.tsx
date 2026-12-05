@@ -30,6 +30,7 @@ import {
 } from './everyday-data.js'
 import { LumenPopover } from './popover-components.js'
 import { LumenProvider } from './provider.js'
+import { resolveLumenCardBorderColor } from './recipes.js'
 import { createLumenTheme } from './theme.js'
 import { LumenThemeContext, useLumenTheme } from './theme-context.js'
 
@@ -261,6 +262,162 @@ describe('everyday selection', () => {
     invoke(control(root, 'Support'), 'onPress')
     expect(changed).toHaveBeenCalledWith(true)
   })
+  it('a selection card label keeps ink text inside inherited content color, as on web', () => {
+    const theme = createLumenTheme('light')
+    const root = render(
+      <LumenThemeContext value={theme}>
+        <LumenControlContentContext value="#123456">
+          <LumenCheckboxCard label="Support" checked={false} onCheckedChange={() => undefined} />
+        </LumenControlContentContext>
+      </LumenThemeContext>
+    )
+    const label = nodes(root, 'Text').find(node => contents(node) === 'Support')
+    if (!label) throw new Error('Missing selection card label')
+    expect(property(label, 'style')).toMatchObject({ color: theme.colors.ink })
+  })
+  it('vertical selection groups stack full-width options and only horizontal groups wrap', () => {
+    const options = [
+      { value: 'one', label: 'One' },
+      { value: 'two', label: 'Two' }
+    ]
+    const styles = (root: Root): unknown[] => nodes(root, 'View').map(node => property(node, 'style'))
+    const vertical = render(
+      <>
+        <LumenCheckboxGroup label="Channels" options={options} value={[]} onValueChange={() => undefined} />
+        <LumenRadioCardGroup label="Plan" options={options} value="one" onValueChange={() => undefined} />
+      </>
+    )
+    const horizontal = render(
+      <LumenRadioCardGroup
+        label="Plan"
+        orientation="horizontal"
+        options={options}
+        value="one"
+        onValueChange={() => undefined}
+      />
+    )
+    expect(styles(vertical)).toContainEqual({ flexDirection: 'column', flexWrap: 'nowrap', gap: 12 })
+    expect(styles(vertical)).not.toContainEqual(expect.objectContaining({ flexDirection: 'column', flexWrap: 'wrap' }))
+    expect(styles(horizontal)).toContainEqual({ flexDirection: 'row', flexWrap: 'wrap', gap: 12 })
+  })
+  it('selection cards align to the top and centre the indicator and icon on the first label line, as on web', () => {
+    const theme = createLumenTheme('light')
+    const root = render(
+      <LumenThemeContext value={theme}>
+        <LumenCheckboxCard
+          label="Support"
+          description="Next business day"
+          icon="headphones"
+          checked={false}
+          onCheckedChange={() => undefined}
+        />
+      </LumenThemeContext>
+    )
+    const cardStyle = property(control(root, 'Support'), 'style')
+    if (typeof cardStyle !== 'function') throw new Error('Missing selection card style')
+    const resolved: unknown = Reflect.apply(cardStyle, undefined, [{ pressed: false }])
+    expect(resolved).toContainEqual(expect.objectContaining({ alignItems: 'flex-start' }))
+    const firstLine = theme.fontSizes.md * 1.5
+    const indicator = nodes(root, 'View').find(node => property(node, 'accessibilityElementsHidden') === true)
+    if (!indicator) throw new Error('Missing selection indicator')
+    expect(property(indicator, 'style')).toMatchObject({ width: 18, height: 18, marginTop: (firstLine - 18) / 2 })
+    const icon = nodes(root, 'Icon').find(node => property(node, 'name') === 'headphones')
+    if (!icon) throw new Error('Missing selection card icon')
+    expect(property(icon, 'style')).toEqual({ marginTop: (firstLine - 20) / 2 })
+  })
+  it('selection card descriptions use ink-soft 14px text while marks stay on the label line, as on web', () => {
+    const theme = createLumenTheme('light')
+    const root = render(
+      <LumenThemeContext value={theme}>
+        <LumenCheckboxCard
+          label="Support"
+          description="Next business day"
+          checked={false}
+          onCheckedChange={() => undefined}
+        />
+        <LumenRadioCardGroup
+          label="Plan"
+          options={[{ value: 'one', label: 'One', description: 'Billed monthly' }]}
+          value="one"
+          onValueChange={() => undefined}
+        />
+      </LumenThemeContext>
+    )
+    for (const text of ['Next business day', 'Billed monthly']) {
+      const description = nodes(root, 'Text').find(node => contents(node) === text)
+      if (!description) throw new Error(`Missing ${text}`)
+      expect(property(description, 'tone')).toBe('soft')
+      expect(property(description, 'style')).toEqual({
+        fontSize: theme.fontSizes.sm,
+        lineHeight: theme.fontSizes.sm * 1.5
+      })
+    }
+    const marks = nodes(root, 'View').filter(node => property(node, 'accessibilityElementsHidden') === true)
+    expect(marks).toHaveLength(2)
+    for (const mark of marks)
+      expect(property(mark, 'style')).toMatchObject({ marginTop: (theme.fontSizes.md * 1.5 - 18) / 2 })
+  })
+  it('selection card marks use brand like web accent-color while standalone checkboxes keep brand-solid', () => {
+    const theme = createLumenTheme('light')
+    const root = render(
+      <LumenThemeContext value={theme}>
+        <LumenCheckboxCard label="Support" checked onCheckedChange={() => undefined} />
+        <LumenRadioCardGroup
+          label="Plan"
+          options={[{ value: 'one', label: 'One' }]}
+          value="one"
+          onValueChange={() => undefined}
+        />
+        <LumenCheckboxGroup
+          label="Channels"
+          options={[{ value: 'email', label: 'Email' }]}
+          value={['email']}
+          onValueChange={() => undefined}
+        />
+      </LumenThemeContext>
+    )
+    const marks = nodes(root, 'View')
+      .filter(node => property(node, 'accessibilityElementsHidden') === true)
+      .map(node => property(node, 'style'))
+    const brand = { backgroundColor: theme.colors.brand, borderColor: theme.colors.brand }
+    expect(theme.colors.brand).not.toBe(theme.colors.brandSolid)
+    expect(marks).toHaveLength(3)
+    const [cardMark, radioCardMark, checkboxMark] = marks
+    expect(cardMark).toMatchObject(brand)
+    expect(radioCardMark).toMatchObject(brand)
+    expect(checkboxMark).toMatchObject({
+      backgroundColor: theme.colors.brandSolid,
+      borderColor: theme.colors.brandSolid
+    })
+  })
+  it('group descriptions and errors use 14px helper text so they never outrank the group label', () => {
+    const theme = createLumenTheme('light')
+    const root = render(
+      <LumenThemeContext value={theme}>
+        <LumenCheckboxGroup
+          label="Channels"
+          description="Choose where to receive updates."
+          errorMessage="Choose a channel"
+          options={[{ value: 'email', label: 'Email' }]}
+          value={[]}
+          onValueChange={() => undefined}
+        />
+        <LumenRadioCardGroup
+          label="Plan"
+          errorMessage="Choose a plan"
+          options={[{ value: 'one', label: 'One' }]}
+          value="one"
+          onValueChange={() => undefined}
+        />
+      </LumenThemeContext>
+    )
+    const helper = { fontSize: theme.fontSizes.sm, lineHeight: theme.fontSizes.sm * 1.5 }
+    for (const text of ['Choose where to receive updates.', 'Choose a channel', 'Choose a plan']) {
+      const node = nodes(root, 'Text').find(entry => contents(entry) === text)
+      if (!node) throw new Error(`Missing ${text}`)
+      expect([property(node, 'style')].flat()).toContainEqual(helper)
+    }
+  })
   it('radio cards move and select with arrow keys while skipping disabled choices', () => {
     native.platform.OS = 'web'
     const changed = vi.fn()
@@ -284,6 +441,24 @@ describe('everyday selection', () => {
     expect(changed).toHaveBeenCalledWith('three')
     expect(native.focus).toHaveBeenCalled()
   })
+})
+
+test('accordion variants use the web disclosure inset: card 16, flush 4, hairline 0', () => {
+  const items = [{ value: 'one', title: 'One' }]
+  for (const [variant, inset] of [
+    ['default', 16],
+    ['flush', 4],
+    ['hairline', 0]
+  ] as const) {
+    const root = render(
+      <LumenAccordion variant={variant} defaultValue={['one']} items={items} renderContent={() => 'Body'} />
+    )
+    expect(property(control(root, 'One'), 'style')).toMatchObject({ paddingHorizontal: inset, paddingVertical: 16 })
+    expect(nodes(root, 'View').map(node => property(node, 'style'))).toContainEqual({
+      paddingHorizontal: inset,
+      paddingBottom: 16
+    })
+  }
 })
 
 test('single accordions close siblings and do not render collapsed or disabled content', () => {
@@ -488,6 +663,27 @@ test('tag focus returns to the group when replacements have no surviving prior n
 test('descriptions clamp invalid columns and preserve label/detail order', () => {
   const root = render(<LumenDescriptions columns={0} items={[{ label: 'Status', value: 'Ready' }]} />)
   expect(nodes(root, 'Text').map(contents)).toEqual(['Status', 'Ready'])
+})
+
+test('description dividers use the same softened line as the frame, as on web', () => {
+  const theme = createLumenTheme('light')
+  const border = resolveLumenCardBorderColor(theme)
+  const root = render(
+    <LumenThemeContext value={theme}>
+      <LumenDescriptions
+        columns={2}
+        items={[
+          { label: 'Order', value: '#1042' },
+          { label: 'Status', value: 'Processing' },
+          { label: 'Delivery', value: 'December 8' }
+        ]}
+      />
+    </LumenThemeContext>
+  )
+  const cells = nodes(root, 'View').filter(node => property(node, 'accessible') === true)
+  expect(border).not.toBe(theme.colors.line)
+  expect(cells).toHaveLength(3)
+  for (const cell of cells) expect(property(cell, 'style')).toMatchObject({ borderColor: border })
 })
 
 test('description IDs preserve child state across reordered items with repeated labels', () => {
@@ -788,4 +984,23 @@ test('popover preserves nested consumer contexts, local Lumen theme, and inherit
   const updated = nodes(root, 'ThemeProbe')[0]
   if (!updated) throw new Error('Missing updated context probe')
   expect(property(updated, 'form')).toBe('updated form')
+})
+
+test('accordion bodies and popover panels give default text ink-soft content color, as on web', () => {
+  const theme = createLumenTheme('light')
+  const root = render(
+    <LumenThemeContext value={theme}>
+      <LumenAccordion
+        defaultValue={['one']}
+        items={[{ value: 'one', title: 'One' }]}
+        renderContent={() => <ThemeProbe />}
+      />
+      <LumenPopover open onOpenChange={() => undefined} label="Details" trigger="Open">
+        <ThemeProbe />
+      </LumenPopover>
+    </LumenThemeContext>
+  )
+  const probes = nodes(root, 'ThemeProbe')
+  expect(probes).toHaveLength(2)
+  for (const probe of probes) expect(property(probe, 'color')).toBe(theme.colors.inkSoft)
 })

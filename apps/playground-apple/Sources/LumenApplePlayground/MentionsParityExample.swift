@@ -18,8 +18,8 @@ struct MentionsParityExample: View {
                           labels: spanish ? .init(suggestions: "Sugerencias", empty: "Sin coincidencias", loading: "Cargando sugerencias",
                                                   error: "No se pudieron cargar las sugerencias", invalid: "Selección inválida", readOnly: "Solo lectura") : .init())
             LumenText(.verbatim(value.text), variant: .caption, tone: .muted)
+            PlaygroundLanguageControl(spanish: $spanish)
             VStack(alignment: .leading, spacing: 0) {
-                LumenCheckbox("Español", isChecked: $spanish)
                 LumenCheckbox(spanish ? "Deshabilitado" : "Disabled", isChecked: $disabled)
                 LumenCheckbox(spanish ? "Solo lectura" : "Read-only", isChecked: $readOnly)
                 LumenCheckbox(spanish ? "Cargando" : "Loading", isChecked: statusToggle(.loading))

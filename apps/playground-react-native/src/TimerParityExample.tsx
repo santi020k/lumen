@@ -1,6 +1,8 @@
-import { LumenButton, LumenText, LumenTimer } from '@santi020k/lumen-react-native'
+import { LumenText, LumenTimer } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
+
+import { DemoAction, DemoActions, DemoControls } from './DemoControls'
 
 export const TimerParityExample = (): ReactElement => {
   const [target, setTarget] = useState(() => Date.now() + 65_000)
@@ -21,16 +23,20 @@ export const TimerParityExample = (): ReactElement => {
         }}
       />
       <LumenText>{status}</LumenText>
-      <LumenButton
-        onPress={() => {
-          setCompleted(false)
-          setTarget(Date.now() + 5_000)
-        }}
-      >
-        Restart five-second countdown
-      </LumenButton>
       <LumenTimer label="Elapsed time" mode="elapsed" from={start} format="units" locale="es-CO" />
       <LumenTimer label="Waiting for a deadline" />
+      <DemoControls>
+        <DemoActions>
+          <DemoAction
+            label="Restart five-second countdown"
+            onPress={() => {
+              setCompleted(false)
+
+              setTarget(Date.now() + 5_000)
+            }}
+          />
+        </DemoActions>
+      </DemoControls>
     </View>
   )
 }

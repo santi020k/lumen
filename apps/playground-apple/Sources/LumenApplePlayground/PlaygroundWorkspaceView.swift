@@ -55,26 +55,34 @@ struct PlaygroundWorkspaceView: View {
         NavigationSplitView {
             VStack(alignment: .leading, spacing: LumenSpacing.md) {
                 LumenButton(copy("Back to examples", "Volver a ejemplos"), intent: .quiet, action: onBack)
-                LumenButton(spanish ? "English" : "Español", intent: .secondary) { spanish.toggle() }
-                LumenTextField(spanish ? "Buscar registros" : "Search records", text: $query)
-                FlowLayout {
-                    LumenButton(copy("Ready", "Listo"), intent: .quiet) { state = "success" }
-                    LumenButton(copy("Loading", "Cargando"), intent: .quiet) { state = "loading" }
-                    LumenButton(copy("Empty", "Vacío"), intent: .quiet) { state = "empty" }
-                    LumenButton("Error", intent: .quiet) { state = "error" }
-                }
-                List(visibleRecords, selection: $selection) { record in
-                    NavigationLink(value: record.id) {
-                        // Preserve the native selected-row foreground, including inactive windows.
-                        Text(LocalizedStringKey(record.name))
-                            .font(theme.textStyles.body)
+                PlaygroundLanguageControl(spanish: $spanish)
+                LumenSearchField(spanish ? "Buscar registros" : "Search records", text: $query,
+                                 clearLabel: spanish ? "Borrar búsqueda" : "Clear search")
+                LumenSegmentedControl(spanish ? "Estado de los registros" : "Record state", selection: $state, options: [
+                    LumenSelectionOption(spanish ? "Listo" : "Ready", value: "success"),
+                    LumenSelectionOption(spanish ? "Cargando" : "Loading", value: "loading"),
+                    LumenSelectionOption(spanish ? "Vacío" : "Empty", value: "empty"),
+                    LumenSelectionOption("Error", value: "error")
+                ])
+                if visibleRecords.isEmpty {
+                    placeholder
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                } else {
+                    List(visibleRecords, selection: $selection) { record in
+                        NavigationLink(value: record.id) {
+                            // Preserve the native selected-row foreground, including inactive windows.
+                            Text(LocalizedStringKey(record.name))
+                                .font(theme.textStyles.body)
+                        }
+                        .tag(record.id)
                     }
-                    .tag(record.id)
+                    // The rows keep native selection; the canvas replaces the system list background.
+                    .scrollContentBackground(.hidden)
+                    .accessibilityIdentifier("workspace-records")
                 }
-                .accessibilityIdentifier("workspace-records")
-                if visibleRecords.isEmpty { placeholder }
             }
             .padding(LumenSpacing.md)
+            .background(theme.colors.canvas.ignoresSafeArea())
             .navigationTitle(spanish ? "Registros" : "Records")
             .navigationSplitViewColumnWidth(min: 220, ideal: 260, max: 320)
         } detail: {
@@ -104,6 +112,7 @@ struct PlaygroundWorkspaceView: View {
                         .padding(LumenSpacing.lg)
                 }
             }
+            .background(theme.colors.canvas.ignoresSafeArea())
         }
         .navigationSplitViewStyle(.balanced)
         .lumenSheet(isPresented: $editing, title: copy("Edit record", "Editar registro"), dismissible: false) {
@@ -126,11 +135,11 @@ struct PlaygroundWorkspaceView: View {
         switch state {
         case "loading": LumenSpinner(copy("Loading", "Cargando"))
         case "error":
-            VStack(spacing: LumenSpacing.md) {
-                LumenText(copy("Records could not load", "No se pudieron cargar los registros"), tone: .danger)
-                LumenButton(copy("Retry", "Reintentar")) { state = "success" }
+            LumenErrorState(copy("Records could not load", "No se pudieron cargar los registros"), layout: .compact) {
+                LumenButton(copy("Retry", "Reintentar"), intent: .secondary) { state = "success" }
             }
-        default: LumenText(copy("No records found", "No se encontraron registros"))
+        default:
+            LumenEmptyState(copy("No records found", "No se encontraron registros"), icon: .searchX, layout: .compact)
         }
     }
 

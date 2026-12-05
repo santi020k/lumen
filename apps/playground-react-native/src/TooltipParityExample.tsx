@@ -1,11 +1,10 @@
-import { LumenButton, LumenTooltip, useLumenTheme } from '@santi020k/lumen-react-native'
+import { LumenTooltip } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
 
-import { DemoCheckbox, DemoControls, DemoReadout } from './DemoControls'
+import { DemoAction, DemoActions, DemoCheckbox, DemoControls, DemoReadout } from './DemoControls'
 
 export const TooltipParityExample = (): ReactElement => {
-  const theme = useLumenTheme()
   const [visible, setVisible] = useState(false)
   const [disabled, setDisabled] = useState(false)
 
@@ -22,29 +21,23 @@ export const TooltipParityExample = (): ReactElement => {
         />
       </View>
       <DemoReadout text={`Host visibility: ${visible ? 'shown' : 'hidden'}`} />
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
-        <LumenButton
-          disabled={disabled}
-          intent="outline"
-          onPress={() => {
-            setVisible(true)
-          }}
-          size="sm"
-        >
-          Show help explicitly
-        </LumenButton>
-        <LumenButton
-          intent="quiet"
-          onPress={() => {
-            setVisible(false)
-          }}
-          size="sm"
-        >
-          Dismiss help explicitly
-        </LumenButton>
-      </View>
       <DemoControls>
         <DemoCheckbox label="Disable help" checked={disabled} onCheckedChange={setDisabled} />
+        <DemoActions>
+          <DemoAction
+            label="Show help explicitly"
+            disabled={disabled}
+            onPress={() => {
+              setVisible(true)
+            }}
+          />
+          <DemoAction
+            label="Dismiss help explicitly"
+            onPress={() => {
+              setVisible(false)
+            }}
+          />
+        </DemoActions>
       </DemoControls>
     </View>
   )

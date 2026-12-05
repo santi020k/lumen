@@ -233,10 +233,10 @@ fun LumenWearValueStepper(
             horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
         ) {
             WearValueAction(
-                decreaseName, LumenIconName.Minus, canDecrease, Modifier.weight(1f)
+                decreaseName, LumenIconName.Minus, canDecrease, formattedValue, Modifier.weight(1f)
             ) { onValueChange(state.previousValue) }
             WearValueAction(
-                increaseName, LumenIconName.Plus, canIncrease, Modifier.weight(1f)
+                increaseName, LumenIconName.Plus, canIncrease, formattedValue, Modifier.weight(1f)
             ) { onValueChange(state.nextValue) }
         }
     }
@@ -255,11 +255,16 @@ private fun WearControlLabel(label: String, detail: String?, modifier: Modifier 
     }
 }
 
+/**
+ * An adjustment button. The formatted value is its state, so a screen reader that keeps focus on
+ * the button announces the new value after each activation instead of only an activation sound.
+ */
 @Composable
 private fun WearValueAction(
     label: String,
     icon: LumenIconName,
     enabled: Boolean,
+    formattedValue: String,
     modifier: Modifier,
     onClick: () -> Unit
 ) {
@@ -270,7 +275,10 @@ private fun WearValueAction(
             .background(colors.surfaceStrong)
             .alpha(if (enabled) 1f else 0.48f)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = label },
+            .semantics {
+                contentDescription = label
+                stateDescription = formattedValue
+            },
         contentAlignment = Alignment.Center
     ) {
         LumenIcon(icon, contentDescription = null, size = LumenIconSize.Sm, tint = colors.ink)

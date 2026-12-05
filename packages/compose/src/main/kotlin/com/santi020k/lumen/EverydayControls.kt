@@ -27,6 +27,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -113,13 +114,25 @@ fun LumenAccordion(
                     }
                 }
                 if (open) Box(Modifier.padding(start = LumenSpacing.Lg, end = LumenSpacing.Lg, bottom = LumenSpacing.Lg)) {
-                    CompositionLocalProvider(LocalContentColor provides colors.inkSoft) {
-                        ProvideTextStyle(lumenTextStyle(14.sp, lineHeight = 22.4.sp)) { content(item) }
-                    }
+                    LumenSoftContentSlot(colors.inkSoft, lumenTextStyle(14.sp, lineHeight = 22.4.sp)) { content(item) }
                 }
             }
         } }
     }
+}
+
+/**
+ * Body copy of a content slot, as the web accordion body and popover panel inherit ink soft at their
+ * own size: default-tone body [LumenText] and default-tinted icons take [color] and [style], while
+ * explicit tones, variants, and nested controls keep their own.
+ */
+@Composable
+internal fun LumenSoftContentSlot(color: Color, style: TextStyle, content: @Composable () -> Unit) {
+    CompositionLocalProvider(
+        LocalContentColor provides color,
+        LocalLumenControlInheritsContentColor provides true,
+        LocalLumenSlotBodyText provides true
+    ) { ProvideTextStyle(style, content) }
 }
 
 /** A pressed-state button, not an on/off switch. */
@@ -196,6 +209,17 @@ fun LumenCheckboxGroup(
     }
 }
 
+/** The check or radio mark of a selection card. */
+@Immutable
+internal data class LumenSelectionCardMarkColors(val selected: Color, val unselected: Color, val checkmark: Color)
+
+/**
+ * Card marks take the brand accent, as the web card's native input uses `accent-color: brand`, with a
+ * checkmark readable on it. The standalone checkbox and radio group keep their brand solid marks.
+ */
+internal fun lumenSelectionCardMarkColors(colors: LumenColorPalette): LumenSelectionCardMarkColors =
+    LumenSelectionCardMarkColors(colors.brand, colors.line, lumenReadableButtonForeground(colors.brand, colors.onBrand))
+
 @Composable
 private fun SelectionCard(
     label: String, description: String?, selected: Boolean, disabled: Boolean, invalid: Boolean,
@@ -215,10 +239,11 @@ private fun SelectionCard(
         .semantics(mergeDescendants = true) { contentDescription = label; if (invalid) error("Invalid selection") }
         .lumenFocusRing(focused && !disabled, colors.brand, shape).alpha(if (disabled) 0.6f else 1f).padding(LumenSpacing.Lg),
         horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm), verticalAlignment = Alignment.Top) {
+        val marks = lumenSelectionCardMarkColors(colors)
         if (radio) RadioButton(selected, null, Modifier.size(18.dp).clearAndSetSemantics {}, enabled = !disabled,
-            colors = RadioButtonDefaults.colors(selectedColor = colors.brandSolid, unselectedColor = colors.line))
+            colors = RadioButtonDefaults.colors(selectedColor = marks.selected, unselectedColor = marks.unselected))
         else Checkbox(selected, null, Modifier.size(18.dp).clearAndSetSemantics {}, enabled = !disabled,
-            colors = CheckboxDefaults.colors(checkedColor = colors.brandSolid, uncheckedColor = colors.line, checkmarkColor = colors.onBrand))
+            colors = CheckboxDefaults.colors(checkedColor = marks.selected, uncheckedColor = marks.unselected, checkmarkColor = marks.checkmark))
         icon?.let { LumenGlyph(it, 18.dp, colors.inkSoft) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
             Text(label, color = colors.ink, style = lumenTextStyle(14.sp, LumenTypography.SemiboldWeight, 19.6.sp))

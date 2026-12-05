@@ -3,7 +3,6 @@ import {
   LumenCard,
   LumenDisclosure,
   LumenSheet,
-  LumenSpinner,
   LumenStatusBar,
   LumenText,
   LumenToggle,
@@ -11,9 +10,11 @@ import {
 } from '@santi020k/lumen-react-native'
 import { type ReactElement, useEffect, useState } from 'react'
 import { Animated, LayoutAnimation, Platform, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 export const MotionExample = ({ reducedMotion }: { reducedMotion: boolean }): ReactElement => {
   const theme = useLumenTheme()
+  const insets = useSafeAreaInsets()
   const [reduceDemo, setReduceDemo] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -82,7 +83,6 @@ export const MotionExample = ({ reducedMotion }: { reducedMotion: boolean }): Re
         >
           <LumenText>Content stays readable while its surrounding layout changes.</LumenText>
         </LumenDisclosure>
-        {saving && <LumenSpinner accessibilityLabel="Saving demonstration" />}
         <Animated.View style={{ opacity }} accessibilityLiveRegion="polite">
           <LumenStatusBar
             message={saved ? 'Demonstration saved.' : 'Ready to preview.'}
@@ -90,7 +90,7 @@ export const MotionExample = ({ reducedMotion }: { reducedMotion: boolean }): Re
           />
         </Animated.View>
         <LumenButton
-          disabled={saving}
+          loading={saving}
           onPress={() => {
             setSaved(false)
 
@@ -114,6 +114,7 @@ export const MotionExample = ({ reducedMotion }: { reducedMotion: boolean }): Re
           onDismiss={() => {
             setSheet(false)
           }}
+          safeAreaInsets={insets}
           actions={
             <LumenButton
               onPress={() => {

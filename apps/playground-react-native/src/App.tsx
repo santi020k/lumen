@@ -73,8 +73,8 @@ import {
   type ThemePreset,
   themePresetOptions
 } from './playground-theme'
-import { GroupedList, IconTile, MetricStrip, ScreenHeader, SectionTitle } from './playground-ui'
-import { PlaygroundContentWidthContext, useWideLayout } from './playground-ui.internal'
+import { GroupedList, IconTile, ScreenHeader, SectionTitle, StatGroup } from './playground-ui'
+import { PlaygroundContentWidthContext, toFontWeight, useWideLayout } from './playground-ui.internal'
 import {
   getInitialComponentQuery,
   getWebQueryParameter,
@@ -524,7 +524,7 @@ const ExamplesScreen = ({
           <View style={styles.patternStack}>
             <View style={styles.section}>
               <SectionTitle subtitle="The current public React Native catalog." title="Catalog health" />
-              <MetricStrip
+              <StatGroup
                 items={[
                   { label: 'Components', value: String(componentNames.length) },
                   { label: 'Categories', value: String(componentCategories.length) },
@@ -654,6 +654,7 @@ const SettingsScreen = ({
   themePreset: ThemePreset
 }): ReactElement => {
   const theme = useLumenTheme()
+  const semibold = toFontWeight(theme.fontWeights.semibold)
   const accessibility = useAccessibilitySnapshot()
   const [locale, setLocale] = useState<PlaygroundLocale>('en')
   const [releaseNote, setReleaseNote] = useState('')
@@ -680,7 +681,7 @@ const SettingsScreen = ({
             value={themePreset}
           />
           <LumenText accessibilityLiveRegion="polite" tone="soft" variant="caption">
-            <LumenText variant="caption" style={{ fontWeight: '600' }}>
+            <LumenText variant="caption" style={{ fontWeight: semibold }}>
               {selectedTheme.label}
             </LumenText>
             {` · ${selectedTheme.description}`}
@@ -875,7 +876,7 @@ const SettingsScreen = ({
           ]}
         />
         <LumenText style={styles.footnote} tone="muted" variant="caption">
-          <LumenText style={{ fontWeight: '600' }} tone="soft" variant="caption">
+          <LumenText style={{ fontWeight: semibold }} tone="soft" variant="caption">
             Private by design.
           </LumenText>
           {
@@ -896,7 +897,7 @@ const SettingsScreen = ({
           }}
           style={styles.footerLink}
         >
-          <LumenText style={{ color: theme.colors.brand, fontWeight: '600' }} variant="caption">
+          <LumenText style={{ color: theme.colors.brand, fontWeight: semibold }} variant="caption">
             Santiago Molina
           </LumenText>
         </Pressable>

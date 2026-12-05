@@ -58,11 +58,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 private val defaultHeadlineFamily = androidx.compose.material3.Typography().headlineSmall.fontFamily
-/** True inside a control slot whose icons and default text inherit [LocalContentColor]. */
+/** True inside a control or content slot whose icons and default text inherit [LocalContentColor]. */
 internal val LocalLumenControlInheritsContentColor = staticCompositionLocalOf { false }
 
 /** True inside a button label, where body [LumenText] takes the button's label style. */
 internal val LocalLumenButtonLabel = staticCompositionLocalOf { false }
+
+/** True inside a content slot, such as an accordion body, where body [LumenText] takes the slot's text style. */
+internal val LocalLumenSlotBodyText = staticCompositionLocalOf { false }
 
 enum class LumenTextTone {
     Danger,
@@ -98,7 +101,8 @@ fun LumenText(
     }
     val style = when (variant) {
         // A body label inside a button reads as the button label: semibold, without body tracking.
-        LumenTextVariant.Body -> if (LocalLumenButtonLabel.current) LocalTextStyle.current else MaterialTheme.typography.bodyLarge
+        LumenTextVariant.Body -> if (LocalLumenButtonLabel.current || LocalLumenSlotBodyText.current) LocalTextStyle.current
+            else MaterialTheme.typography.bodyLarge
         LumenTextVariant.Caption -> MaterialTheme.typography.bodySmall
         LumenTextVariant.Label -> MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
         LumenTextVariant.Title -> MaterialTheme.typography.headlineSmall.let { headline ->

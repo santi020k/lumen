@@ -23,8 +23,11 @@ without installing a watch app. Use this native gallery to evaluate actual watch
   to the directory.
 
 The scrolling layout keeps its side insets on compact round displays, uses native font scaling,
-and provides labeled actions of at least 48 dp. Check TalkBack and physical-watch behavior locally
-before claiming those interactions are verified; phone previews do not provide that evidence.
+and provides labeled actions of at least 48 dp. A TalkBack 16.0 pass on an API 37 Wear OS emulator
+(454 px round) confirmed spoken names, roles and states, reading order, single activation, disabled
+and loading behavior, and bounded one-step value adjustment. In that build, toggling a switch or
+changing an action row's label is not spoken until focus returns to the control. Physical-watch
+TalkBack acceptance is still not established, and phone previews do not provide that evidence.
 
 ## Local setup and captures
 

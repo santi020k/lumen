@@ -1,3 +1,4 @@
+// cspell:words BEGINSWITH
 import XCTest
 
 final class WatchGalleryUITests: XCTestCase {
@@ -166,6 +167,17 @@ final class WatchGalleryUITests: XCTestCase {
             XCTAssertFalse(app.buttons["Advance 6 minutes"].exists)
             app.terminate()
         }
+    }
+
+    @MainActor
+    func testThemeArgumentSelectsTheNamedAppearance() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--theme", "paper"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Focus session"].waitForExistence(timeout: 5))
+        let appearance = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Appearance")).firstMatch
+        reveal(appearance, in: app)
+        XCTAssertTrue(appearance.label.contains("Paper"), "Expected the Paper theme, got \(appearance.label)")
     }
 
     @MainActor

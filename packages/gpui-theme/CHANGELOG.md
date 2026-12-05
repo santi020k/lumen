@@ -19,3 +19,12 @@ All notable changes to `lumen-gpui-theme` are documented in this file.
   `Manrope`, `Bricolage Grotesque`, `Montserrat`) for `cx.text_system().add_fonts(...)`.
 - Adds the optional `icons` feature bundling the canonical Lucide SVG catalog and
   `icons::load_asset_path` helper for GPUI `AssetSource`.
+- Marks `LumenPreset`, `LumenControlShape`, `LumenElevation`, and `LumenDensity`
+  `#[non_exhaustive]`, so later minor releases can add presets and appearance values. Match them
+  with a wildcard arm.
+- Exposes `LumenPreset::ALL` and `fonts::ALL` as slices (`&[LumenPreset]` and `&[LumenFontFace]`),
+  so later minor releases can add presets and fonts without changing their types. Iterate them with
+  `.iter()` or `for &preset in LumenPreset::ALL`.
+- Documents GPUI Community Edition (`gpui-ce`) support through typed tokens, bundled fonts, and
+  icons, with a tested `examples/gpui-ce` app. The `gpui-component` `ThemeSet` JSON still needs
+  `gpui-kit`, whose `gpui-component` pins Zed's `gpui-pre`.

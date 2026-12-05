@@ -149,6 +149,23 @@ preview selects a workflow stage; onboarding preserves an editable workspace dra
 filters and activates keyboard-accessible commands. React callbacks and bubbling DOM events keep
 checkout, persistence, navigation, and authorization application-owned.
 
+The pricing recipe shows three illustrative plans: a free Starter, a recommended Pro marked "Most
+popular", and Team. In Astro and React the plans are typed data at the top of the file, with a name,
+pitch, monthly and annual price, features, and button label each; the Elements recipe keeps them in
+its markup. A `Segmented` control named "Billing period" switches between `monthly` and `annual`,
+and a success badge notes the two free months with annual billing. `FormattedNumber` renders prices
+in whole US dollars, so screen readers hear "12 US dollars per month". Annual billing shows the
+per-month equivalent and the yearly total. Each plan is an `article` Card with a feature list, and its
+button requests a selection without navigating: React calls `onSelect({ billing, plan })`; Astro and
+Elements dispatch `ui:plan-select` with the same detail. A status line announces billing changes and
+selections.
+
+Pricing also installs a scoped `interactive-pricing.css`. It sets a display-size price with tabular
+figures, check-marked feature lists, a brand ring on the recommended plan, and full-width buttons
+aligned to the bottom of each card. Astro imports it from the component and the Elements markup links
+it; React applications import it once beside the recipe. Change the `lumen-interactive-pricing__*`
+rules to restyle the plans without touching Lumen's component CSS.
+
 The React command-center recipe handles search locally. Arrow Down moves from search to the
 first result; arrow keys, Home, and End navigate results; Enter selects the focused command;
 Escape returns to search. An empty result explains how to recover.
@@ -159,7 +176,8 @@ resolve package imports. Native form/label children follow Elements' documented 
 Include the Lumen stylesheet once in the application shell.
 Mount each recipe once per view and dispose manual `mountProductBlocks` bindings before replacing it.
 DOM events are `ui:plan-select`, `ui:onboarding-complete`, and `ui:workspace-command`. Cancel onboarding
-completion when a consumer must finish a request before showing its own success/error state.
+completion when a consumer must finish a request before showing its own success/error state. Cancel
+`ui:plan-select` to keep the recipe's status line unchanged while your checkout reports progress.
 
 ## Optional Motion integration
 
