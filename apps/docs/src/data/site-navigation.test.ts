@@ -15,6 +15,7 @@ describe('site navigation', () => {
     ['/changelog', 'Docs'],
     ['/guides', 'Guides'],
     ['/guides/ship-a-settings-screen', 'Guides'],
+    ['/benchmark', 'Guides'],
     ['/templates/analytics-dashboard', 'Templates'],
     ['/blog', 'Blog'],
     ['/blog/what-makes-a-ui-primitive', 'Blog'],

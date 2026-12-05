@@ -61,7 +61,8 @@ export const publishedGuides = [
     icon: 'chart-no-axes-combined',
     publishedAt: '2026-10-04',
     readingTime: 'Benchmark method',
-    title: 'Measure AI token usage when building UI'
+    title: 'Measure AI token usage when building UI',
+    updatedAt: '2026-12-05'
   },
   {
     author: 'Santiago Molina',
