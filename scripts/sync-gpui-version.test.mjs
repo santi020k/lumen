@@ -203,6 +203,8 @@ test('configures both crates and their documentation', () => {
 
   assert.ok(gpuiCrates[0]?.documentationPaths.includes('packages/gpui/Cargo.toml'))
 
+  assert.ok(gpuiCrates[0]?.documentationPaths.includes('packages/gpui-ce/Cargo.toml'))
+
   assert.deepEqual(gpuiCrates[1]?.documentationPaths, [
     'docs/gpui-release.md',
     'packages/gpui/README.md',
@@ -297,6 +299,8 @@ test('checks and syncs both crates across shared documentation', async () => {
     'packages/gpui/Cargo.toml':
       '[package]\nname = "lumen-gpui"\nversion = "6.1.0"\n\n[dependencies]\nlumen-gpui-theme = { version = "5.0", path = "../gpui-theme" }\n',
     'packages/gpui/README.md': 'lumen-gpui = "6.1"\n',
+    'packages/gpui-ce/Cargo.toml':
+      '[package]\nname = "lumen-gpui-ce"\nversion = "6.0.0"\n\n[dependencies]\nlumen-gpui-theme = { version = "5.0", path = "../gpui-theme", features = ["icons"] }\n',
     'skills/lumen-ui/references/gpui.md': 'lumen-gpui-theme = "6.0"\nlumen-gpui = { version = "5.0" }\n'
   }
 
@@ -321,7 +325,7 @@ test('checks and syncs both crates across shared documentation', async () => {
     assert.equal(
       stale.stderr,
       [
-        'These files document a stale lumen-gpui-theme version (expected "6.0"): README.md, packages/gpui/Cargo.toml.',
+        'These files document a stale lumen-gpui-theme version (expected "6.0"): README.md, packages/gpui/Cargo.toml, packages/gpui-ce/Cargo.toml.',
         'These files document a stale lumen-gpui version (expected "6.1"): docs/gpui-release.md, skills/lumen-ui/references/gpui.md.',
         'Run `node scripts/sync-gpui-version.mjs`.',
         ''
@@ -348,6 +352,11 @@ test('checks and syncs both crates across shared documentation', async () => {
     assert.equal(
       await readFile(resolve(temporaryRoot, 'packages/gpui/Cargo.toml'), 'utf8'),
       '[package]\nname = "lumen-gpui"\nversion = "6.1.0"\n\n[dependencies]\nlumen-gpui-theme = { version = "6.0", path = "../gpui-theme" }\n'
+    )
+
+    assert.equal(
+      await readFile(resolve(temporaryRoot, 'packages/gpui-ce/Cargo.toml'), 'utf8'),
+      '[package]\nname = "lumen-gpui-ce"\nversion = "6.0.0"\n\n[dependencies]\nlumen-gpui-theme = { version = "6.0", path = "../gpui-theme", features = ["icons"] }\n'
     )
 
     assert.equal(

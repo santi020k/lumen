@@ -1,5 +1,6 @@
 // Keeps the documented versions of the lumen-gpui-theme and lumen-gpui crates in step with their manifests,
-// packages/gpui-theme/Cargo.toml and packages/gpui/Cargo.toml.
+// packages/gpui-theme/Cargo.toml and packages/gpui/Cargo.toml, including the theme requirement of the unpublished
+// lumen-gpui-ce crate.
 //
 // Documentation pins each crate as `<crate> = "<major>.<minor>"`, Cargo's default caret requirement, or as
 // `<crate> = { version = "<major>.<minor>", … }`. Run without flags to rewrite stale requirements for both
@@ -31,8 +32,10 @@ const gpuiThemeCrate = {
     'docs/ai-usage.md',
     'docs/gpui-release.md',
     'packages/gpui-theme/README.md',
-    // lumen-gpui depends on the theme as `lumen-gpui-theme = { version = "<major>.<minor>", path = … }`.
+    // lumen-gpui and lumen-gpui-ce depend on the theme as
+    // `lumen-gpui-theme = { version = "<major>.<minor>", path = … }`.
     'packages/gpui/Cargo.toml',
+    'packages/gpui-ce/Cargo.toml',
     'skills/lumen-ui/references/gpui.md'
   ],
   manifestPath: 'packages/gpui-theme/Cargo.toml',
