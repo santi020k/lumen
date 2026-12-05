@@ -366,6 +366,10 @@ describe('component docs snippets', () => {
       expect(source).not.toContain('font-family=')
     }
 
+    // The brand guide keeps the tile free of an inner border in every theme.
+    expect(componentSource).toContain('<rect width="64" height="64" rx="14"')
+    expect(componentSource.match(/<rect /g)).toHaveLength(1)
+
     expect(
       readFileSync(join(publicDirectory, '../../../examples/astro-starter/src/assets/lumen-icon.svg'), 'utf8')
     ).toBe(logoSources[1])
