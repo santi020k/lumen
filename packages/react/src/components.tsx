@@ -549,13 +549,18 @@ export const Attachment = ({ className, glass = false, href, ...props }: Attachm
 
 export interface AvatarProps extends ComponentPropsWithRef<'span'> {
   alt?: string
+  /** Text shown when there is no image, usually initials. */
   fallback?: ReactNode
   src?: string
 }
 
+const hasAvatarFallback = (fallback: ReactNode): boolean =>
+  fallback !== undefined && fallback !== null && fallback !== false && fallback !== ''
+
+/** Without a fallback, text children such as initials render as the avatar's only, centered content. */
 export const Avatar = ({ alt = '', children, className, fallback, src, ...props }: AvatarProps) => (
   <span className={composeClassName('ui-avatar', className)} {...props}>
-    {src ? <img alt={alt} src={src} /> : <span>{fallback}</span>}
+    {src ? <img alt={alt} src={src} /> : hasAvatarFallback(fallback) && <span>{fallback}</span>}
     {children}
   </span>
 )

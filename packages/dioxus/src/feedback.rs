@@ -156,7 +156,8 @@ pub struct AvatarProps {
     pub children: Element,
 }
 
-/// A user or entity image with a text fallback.
+/// A user or entity image with a text fallback. Without a fallback, text children such as initials
+/// render as the avatar's only, centered content.
 #[component]
 pub fn Avatar(props: AvatarProps) -> Element {
     let class = compose([Some("ui-avatar"), props.class.as_deref()]);
@@ -165,7 +166,7 @@ pub fn Avatar(props: AvatarProps) -> Element {
         span { class, ..props.attributes,
             if let Some(src) = props.src {
                 img { alt: props.alt, src }
-            } else {
+            } else if !props.fallback.is_empty() {
                 span { {props.fallback} }
             }
             {props.children}

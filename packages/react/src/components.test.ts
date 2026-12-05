@@ -351,6 +351,17 @@ describe('@santi020k/lumen-react components', () => {
     expect(propsOf(fallback).children).toBe('AB')
   })
 
+  it('renders avatar text children as its only content when no fallback is given', () => {
+    // An empty fallback span beside the children made a second grid row and pushed initials off center.
+    expect(renderToStaticMarkup(createElement(Avatar, null, 'AR'))).toBe('<span class="ui-avatar">AR</span>')
+    expect(renderToStaticMarkup(createElement(Avatar, { fallback: '' }, 'AR'))).toBe(
+      '<span class="ui-avatar">AR</span>'
+    )
+    expect(renderToStaticMarkup(createElement(Avatar, { fallback: 'AR' }, createElement('i', null, 'on')))).toBe(
+      '<span class="ui-avatar"><span>AR</span><i>on</i></span>'
+    )
+  })
+
   it('always emits badge variant modifier', () => {
     expect(propsOf(Badge({}) as ReactElement).className).toBe('ui-badge ui-badge--default')
     expect(propsOf(Badge({ variant: 'secondary' }) as ReactElement).className).toBe('ui-badge ui-badge--secondary')

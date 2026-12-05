@@ -715,6 +715,9 @@
 
 ### Patch Changes
 
+- `Avatar` no longer renders an empty fallback element when only `children` are given, so initials
+  passed as children are centered instead of pushed below an empty grid row.
+
 - Stacked `layout="records"` rows now wrap their cells in a flex row instead of a fixed grid, and cells
   use `overflow-wrap: break-word`. A value too long to share a line, such as an email address, takes a
   line of its own instead of breaking mid-word, and figures such as `100%` no longer split across lines.

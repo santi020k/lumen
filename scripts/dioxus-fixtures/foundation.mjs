@@ -4,6 +4,7 @@
 export default ({ h, L }) => ({
   'alert-default': h(L.Alert, null, 'A new version is available.'),
   'alert-destructive-glass': h(L.Alert, { glass: 'subtle', variant: 'destructive' }, 'Build failed.'),
+  'avatar-children': h(L.Avatar, null, 'SL'),
   'avatar-fallback': h(L.Avatar, { fallback: 'SL' }),
   'avatar-image': h(L.Avatar, { alt: 'Santiago', src: 'https://example.com/a.png' }),
   'badge-default': h(L.Badge, null, 'New'),

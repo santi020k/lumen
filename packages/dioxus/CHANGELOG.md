@@ -126,6 +126,8 @@ shares the Lumen major version; no earlier version was published to crates.io.
 
 ### Fixed
 
+- `Avatar` renders no empty fallback element when only children are given, matching
+  `lumen-react`, so initials passed as children are centered.
 - Stacked `layout="records"` table rows wrap their cells instead of using a fixed grid: a long value
   such as an email address takes its own line instead of breaking mid-word, and `100%` stays whole.
   `ui-table__cell--actions` places row actions at the end of the record's first line.

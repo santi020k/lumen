@@ -1,6 +1,7 @@
 {
   "alert-default": "<aside class=\"ui-alert\" data-variant=\"default\">A new version is available.</aside>",
   "alert-destructive-glass": "<aside class=\"ui-alert ui-alert--destructive ui-alert--glass ui-glass-subtle\" data-variant=\"destructive\">Build failed.</aside>",
+  "avatar-children": "<span class=\"ui-avatar\">SL</span>",
   "avatar-fallback": "<span class=\"ui-avatar\"><span>SL</span></span>",
   "avatar-image": "<span class=\"ui-avatar\"><img alt=\"Santiago\" src=\"https://example.com/a.png\"/></span>",
   "badge-default": "<span class=\"ui-badge ui-badge--default\" data-variant=\"default\">New</span>",
