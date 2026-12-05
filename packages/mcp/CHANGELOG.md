@@ -192,6 +192,9 @@
   `SiteFooter` and `SiteHeader` pass named content as props such as `actions` and `brand`. They used Astro `slot` attributes, which React renders in the wrong place. The `Table`
   `layout="records"` row now names the explicit roles and the `ui-table__label` span each cell needs.
 
+- `lumen_search_icons` resolves up to 40 names listed in one query instead of 8, and a list of three or
+  more names that all resolve returns just those icons, without partial matches after them.
+
 - The React `Select` example uses the `Select` component with a `Label` instead of building a listbox
   from `useSelect`, and its guidance says a label for its `id`, or `aria-label`, also names the
   enhanced trigger and list.

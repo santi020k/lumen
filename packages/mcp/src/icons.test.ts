@@ -219,6 +219,34 @@ describe('searchIcons', () => {
     expect(leading.every(match => match.score === 100)).toBe(true)
   })
 
+  it('returns only the listed icons when every name in a long list resolves', () => {
+    const names = [
+      'menu',
+      'layout-dashboard',
+      'folder',
+      'settings',
+      'plus',
+      'ellipsis',
+      'pencil',
+      'trash',
+      'triangle-alert',
+      'arrow-up-down',
+      'x'
+    ]
+    const report = search({ limit: 30, query: names.join(' ') })
+
+    // Lucide renamed triangle-alert, so its replacement stands in for it.
+    expect(report.matches.map(match => match.name)).toEqual(
+      names.map(name => (name === 'triangle-alert' ? 'triangle-exclamation-point' : name))
+    )
+    expect(report.matches.every(match => match.score === 100)).toBe(true)
+  })
+
+  it('keeps partial matches for a phrase or a list with an unknown name', () => {
+    expect(matchNames({ limit: 5, query: 'menu plus no-such-icon' }).length).toBeGreaterThan(2)
+    expect(matchNames({ limit: 5, query: 'delete user' })).toHaveLength(5)
+  })
+
   it('normalizes camelCase and spaced queries to canonical names', () => {
     expect(matchNames({ limit: 1, query: 'ArrowLeft' })).toEqual(['arrow-left'])
     expect(matchNames({ limit: 3, query: 'arrow left' })[0]).toBe('arrow-left')

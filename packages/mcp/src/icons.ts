@@ -11,6 +11,8 @@ export const maxIconQueryLength = 200
 const defaultLimit = 20
 const maxLimit = 100
 const maxQueryTerms = 8
+/** An app's whole icon list fits in one call. */
+const maxListedNames = 40
 const maxSuggestionKeyLength = 64
 
 const iconMatchKinds = ['exact', 'replacement', 'web-alias', 'name', 'keyword'] as const
@@ -599,7 +601,7 @@ const listedNames = (query: string): string[] => {
     if (key) names.add(key)
   }
 
-  return names.size > 1 ? [...names].slice(0, maxQueryTerms) : []
+  return names.size > 1 ? [...names].slice(0, maxListedNames) : []
 }
 
 const parseQuery = (query: string, index: IconIndex, pack: LumenIconPack | undefined): ParsedQuery => {
@@ -653,15 +655,21 @@ export const iconUsageFor = (name: string, data: LumenData = loadLumenData()): I
   return entry ? iconUsage(entry) : undefined
 }
 
-const leadingMatches = (
-  parsed: ParsedQuery,
-  index: IconIndex,
-  removed: RemovedLookup | null
-): { entry: IconEntry; matchedBy: IconMatchKind }[] => {
+interface LeadingMatches {
+  matches: { entry: IconEntry; matchedBy: IconMatchKind }[]
+  /** Listed names with no exact, alias or replacement match. */
+  unmatchedNames: string[]
+}
+
+const leadingMatches = (parsed: ParsedQuery, index: IconIndex, removed: RemovedLookup | null): LeadingMatches => {
   const leading: { entry: IconEntry; matchedBy: IconMatchKind }[] = []
+  const unmatchedNames: string[] = []
+
+  const accepts = (entry: IconEntry | undefined): entry is IconEntry =>
+    entry !== undefined && parsed.packs.includes(entry.pack)
 
   const add = (entry: IconEntry | undefined, matchedBy: IconMatchKind): void => {
-    if (entry && parsed.packs.includes(entry.pack) && !leading.some(match => match.entry === entry)) {
+    if (accepts(entry) && !leading.some(match => match.entry === entry)) {
       leading.push({ entry, matchedBy })
     }
   }
@@ -678,15 +686,20 @@ const leadingMatches = (
   for (const name of parsed.names) {
     const alias = index.webAliases.get(name)
     const renamed = findRemovedWebName(name, index)
+    const exact = parsed.packs.map(pack => index.byKey[pack].get(name))
+    const aliased = alias === undefined ? undefined : index.byKey.lucide.get(alias)
+    const replacement = renamed ? entryForName(renamed.replacement, index) : undefined
 
-    for (const pack of parsed.packs) add(index.byKey[pack].get(name), 'exact')
+    for (const entry of exact) add(entry, 'exact')
 
-    add(alias === undefined ? undefined : index.byKey.lucide.get(alias), 'web-alias')
+    add(aliased, 'web-alias')
 
-    add(renamed ? entryForName(renamed.replacement, index) : undefined, 'replacement')
+    add(replacement, 'replacement')
+
+    if (![...exact, aliased, replacement].some(accepts)) unmatchedNames.push(name)
   }
 
-  return leading
+  return { matches: leading, unmatchedNames }
 }
 
 const harmonyOsNote =
@@ -889,14 +902,21 @@ export const searchIcons = (
   const index = iconIndex(data)
   const parsed = parseQuery(query, index, args.pack)
   const removed = findRemoved(parsed, index)
-  const leading = leadingMatches(parsed, index, removed)
+  const { matches: leading, unmatchedNames } = leadingMatches(parsed, index, removed)
   const seen = new Set(leading.map(match => match.entry.name))
+
   const terms = queryTerms(parsed.key)
 
-  const ranked = parsed.packs
-    .flatMap(pack => rankEntries(index.entries[pack], parsed.key, terms))
-    .filter(match => !seen.has(match.entry.name))
-    .sort(compareRanked)
+  // A list of three or more names that all resolved is an icon list, not a phrase such as "delete
+  // user", so near misses would only add noise after the icons the agent asked for.
+  const resolvedList = parsed.names.length > 2 && unmatchedNames.length === 0
+
+  const ranked = resolvedList
+    ? []
+    : parsed.packs
+        .flatMap(pack => rankEntries(index.entries[pack], parsed.key, terms))
+        .filter(match => !seen.has(match.entry.name))
+        .sort(compareRanked)
 
   // Leading matches score 100; ranked scores stay below them.
   const all: RankedMatch[] = [
