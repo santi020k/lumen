@@ -15,10 +15,10 @@ import {
 
 const project = '/work/app'
 
-/** A project directory held in memory: file names to contents. */
+/** A project directory held in memory: paths relative to the project to contents. */
 const filesOf = (files: Record<string, string>): ScopeFileSystem => ({
-  readDirectory: directory => (directory === project ? Object.keys(files) : []),
-  readText: file => (path.dirname(file) === project ? files[path.basename(file)] : undefined)
+  readDirectory: directory => (directory === project ? Object.keys(files).filter(name => !name.includes('/')) : []),
+  readText: file => files[path.relative(project, file)]
 })
 
 const packageJson = (dependencies: Record<string, string>, devDependencies: Record<string, string> = {}) =>
@@ -64,9 +64,24 @@ describe('detectLumenScope', () => {
 
     expect(scopeFor('^5.4.0')?.migration).toBe(true)
     expect(scopeFor('workspace:*')?.migration).toBe(true)
+    expect(scopeFor('catalog:')?.migration).toBe(true)
     expect(scopeFor('~6.1.0')?.migration).toBe(false)
     expect(detect({ 'package.json': packageJson({ react: '^19.0.0' }) })?.migration).toBe(false)
     expect(detect({ 'Package.swift': '' })?.migration).toBe(true)
+  })
+
+  it('reads the installed version when the range names none', () => {
+    const scopeWith = (range: string, installed?: string) =>
+      detect({
+        'package.json': packageJson({ '@santi020k/lumen-react': range }),
+        ...(installed === undefined ? {} : { 'node_modules/@santi020k/lumen-react/package.json': installed })
+      })?.migration
+
+    expect(scopeWith('workspace:*', JSON.stringify({ version: '6.0.0' }))).toBe(false)
+    expect(scopeWith('file:../lumen-react-6.0.0.tgz', JSON.stringify({ version: '6.2.1' }))).toBe(false)
+    expect(scopeWith('catalog:', JSON.stringify({ version: '5.9.0' }))).toBe(true)
+    expect(scopeWith('catalog:', '{ not json')).toBe(true)
+    expect(scopeWith('catalog:', JSON.stringify({ name: 'no-version' }))).toBe(true)
   })
 
   it('reads a long version range in linear time', () => {

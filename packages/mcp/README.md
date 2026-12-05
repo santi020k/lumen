@@ -159,7 +159,8 @@ project (SwiftUI), Gradle files that use Compose, and `oh-package.json5` (ArkUI)
 11 of the 18 tools, and `framework` defaults to `react` wherever a tool takes one. The catalog
 manifest, diff, metadata and diagnostics tools stay out of a scoped server, and
 `lumen_get_migration` stays only while a Lumen package is on an older major or `package.json` is
-missing.
+missing. A range without a version, such as `workspace:*` or `catalog:`, uses the installed package's
+version.
 
 Choose the targets yourself with `--target`, or `LUMEN_MCP_TARGET`, as a comma-separated list of
 `lumen_get_setup` targets such as `react` or `react,swiftui`. `--target all`, or a directory with

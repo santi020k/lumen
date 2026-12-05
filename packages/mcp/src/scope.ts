@@ -170,15 +170,38 @@ const rangeMajor = (range: string): number | undefined => {
 
 const lumenPackagePrefix = '@santi020k/lumen'
 
+/** The major version of a package installed under node_modules, read from its package.json. */
+const installedMajor = (directory: string, name: string, files: ScopeFileSystem): number | undefined => {
+  const text = files.readText(path.join(directory, 'node_modules', ...name.split('/'), 'package.json'))
+
+  if (text === undefined) return undefined
+
+  let manifest: unknown
+
+  try {
+    manifest = JSON.parse(text)
+  } catch {
+    // An unreadable installed manifest leaves the version unknown.
+  }
+
+  return isRecord(manifest) && typeof manifest.version === 'string' ? rangeMajor(manifest.version) : undefined
+}
+
 /**
- * A migration is likely when a Lumen package is pinned to an older major, or its range can't be
- * read. A project without Lumen packages, or with all of them on the current major, needs none.
+ * A migration is likely when a Lumen package is on an older major. A range with no version in it,
+ * such as `workspace:*`, `catalog:` or `file:`, falls back to the installed package; when neither
+ * gives a major, the tool stays. A project without Lumen packages, or with all of them on the
+ * current major, needs none.
  */
-const needsMigration = (dependencies: ReadonlyMap<string, string>, currentMajor: number): boolean =>
+const needsMigration = (
+  dependencies: ReadonlyMap<string, string>,
+  currentMajor: number,
+  installed: (name: string) => number | undefined
+): boolean =>
   [...dependencies].some(([name, range]) => {
     if (!name.startsWith(lumenPackagePrefix)) return false
 
-    const major = rangeMajor(range)
+    const major = rangeMajor(range) ?? installed(name)
 
     return major === undefined || major < currentMajor
   })
@@ -196,7 +219,10 @@ const projectNeedsMigration = (
 ): boolean => {
   const packageJson = files.readText(path.join(directory, 'package.json'))
 
-  return packageJson === undefined || needsMigration(packageDependencies(packageJson), currentMajor)
+  return (
+    packageJson === undefined ||
+    needsMigration(packageDependencies(packageJson), currentMajor, name => installedMajor(directory, name, files))
+  )
 }
 
 /**
