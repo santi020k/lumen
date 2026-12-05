@@ -431,7 +431,11 @@ test('scroll-linked keyframes and the progress registration travel with their co
 
   assert.match(await read('packages/core/styles/parts/view-progress.css'), /@property --ui-view-progress/u)
 
-  assert.doesNotMatch(await read('packages/core/styles/foundation.css'), /--ui-view-progress|ui-parallax/u)
+  // The foundation's theme-font rule names the .ui-parallax and .ui-view-progress roots on purpose; only their
+  // keyframes, progress property and animation rules belong to the component parts.
+  const foundation = await read('packages/core/styles/foundation.css')
+
+  assert.doesNotMatch(foundation, /--ui-view-progress|@keyframes ui-(?:parallax|view-progress)|animation: ui-parallax/u)
 })
 
 test('prose table cells keep whole words when columns size themselves', async () => {
@@ -991,10 +995,8 @@ test('scaled chart plots size labels from their viewBox width instead of the plo
     assert.match(css, /font-size: min\(\s*calc\(var\(--_ui-chart-label-size\)/u)
     assert.doesNotMatch(css, /font-size: clamp\(\s*6px,\s*calc\(var\(--_ui-chart-label-size\)/u)
 
-    assert.match(
-      css,
-      /\.ui-bar-chart \.ui-chart__plot > svg\[style\*="--ui-chart-viewbox-width"\] \{\s*--_ui-chart-label-max: 18px;/u
-    )
+    // Bar charts keep the shared cap so compact plots stay readable; very narrow plots scroll instead.
+    assert.doesNotMatch(css, /\.ui-bar-chart \.ui-chart__plot > svg\[style\*="--ui-chart-viewbox-width"\]/u)
 
     assert.match(
       css,
