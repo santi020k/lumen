@@ -33,7 +33,8 @@ other behavior-heavy primitives. `CodeTabs` owns its React state, copy controls,
 cross-instance synchronization. Inspect the current package exports before selecting a hook.
 
 To check one component's props, parts, or hooks, read its generated declaration file,
-`node_modules/@santi020k/lumen-react/dist/types/<component>.d.ts`, such as `dist/types/dialog.d.ts`.
+`node_modules/@santi020k/lumen-react/dist/types/<component>.d.ts`, such as `dist/types/dialog.d.ts`,
+instead of the package README, `dist/components.d.ts`, or compiled source.
 Each is about 1 KB and starts with the import and stylesheet lines; `dist/types/index.json` maps every
 export to its file. Install editable React recipes with
 `pnpm exec lumen add <recipe> [<recipe>...] --target react`; it prints the stylesheet imports, module

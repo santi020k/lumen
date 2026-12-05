@@ -35,8 +35,9 @@ Lumen ships a portable Agent Skill for AI coding tools that support the open `SK
 npx skills add santi020k/lumen --skill lumen-ui
 ```
 
-The source lives in [`skills/lumen-ui`](../skills/lumen-ui). The skill provides the durable
-framework-selection, component-composition, theming, accessibility, and verification workflow.
+The source lives in [`skills/lumen-ui`](../skills/lumen-ui). Its `SKILL.md` holds the shared rules
+and lookup workflow and points each kind of project to one framework reference; the other references
+cover component selection, theming, charts, and verification.
 Use it by naming `$lumen-ui` in a prompt, or let a compatible agent trigger it from Lumen-specific
 requests.
 
