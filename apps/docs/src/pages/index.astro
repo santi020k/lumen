@@ -1,4 +1,5 @@
 ---
+import luStill from '@santi020k/lumen/lu/still.webp'
 import {
   Badge,
   ButtonLink,
@@ -247,6 +248,9 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
       </ScrollReveal>
       <ScrollReveal animation="scale" delay={100}>
         <Card class="home-ai__terminal">
+          <span class="home-ai__lu" aria-hidden="true">
+            <Image src={luStill} alt="" width={160} height={176} fit="contain" radius="none" />
+          </span>
           <Code
             code={aiSkillInstallCommand}
             copy
@@ -904,13 +908,31 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
   }
 
   .home-ai__terminal {
+    position: relative;
     display: grid;
     min-width: 0;
     gap: 1rem;
+    margin-top: 3.5rem;
     border-color: hsl(var(--line));
     background: hsl(var(--surface));
     box-shadow: none;
     padding: clamp(1rem, 2vw, 1.5rem);
+  }
+
+  /* Lu stands on the card's top edge, keeping the agent company. Decorative only. */
+  .home-ai__lu {
+    position: absolute;
+    top: 0;
+    right: clamp(1.25rem, 4vw, 2.5rem);
+    width: 4.5rem;
+    translate: 0 -92%;
+    pointer-events: none;
+  }
+
+  .home-ai__lu :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
   }
 
   .home-ai__agent-flow {

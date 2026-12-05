@@ -75,13 +75,48 @@ test('Lu retains its accessible still when the atlas cannot load', async ({ page
 
 test.describe('Lu without JavaScript', () => {
   it.use({ javaScriptEnabled: false })
-  it('preserves the mascot, description and integration link', async ({ page }) => {
-    await page.goto('/')
-    const section = page.locator('.home-lu')
-    await section.scrollIntoViewIfNeeded()
-    await expect(section.getByRole('img', { name: /Lu, Lumen/ })).toBeVisible()
-    await expect(section.locator('[data-lu-mascot] > img')).toBeVisible()
-    await expect(section.getByRole('link', { name: 'Bring Lu to your project' })).toBeVisible()
-    await expect(section.locator('[data-lu-controls]')).toHaveAttribute('inert', '')
+  it('preserves the mascot, still pose and integration guide', async ({ page }) => {
+    await page.goto('/docs/lu')
+    const demo = page.locator('[data-lu-demo]')
+    await demo.scrollIntoViewIfNeeded()
+    await expect(demo.getByRole('img', { name: /Lu, Lumen/ })).toBeVisible()
+    await expect(demo.locator('[data-lu-mascot] > img')).toBeVisible()
+    await expect(demo.locator('[data-lu-controls]')).toHaveAttribute('inert', '')
+    await expect(page.getByRole('heading', { level: 2, name: 'Where Lu appears' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 2, name: 'Use Lu in a Lumen-branded project' })).toBeVisible()
   })
 })
+
+for (const width of [390, 1440]) {
+  test(`Lu stays decorative on the 404 page and the homepage AI card at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+
+    await page.goto('/this-path-has-gone-dark')
+    const lost = page.locator('.not-found-lu')
+    await expect(page.getByRole('heading', { level: 1, name: 'This path has gone dark.' })).toBeVisible()
+    await expect(lost).toHaveAttribute('aria-hidden', 'true')
+    await expect(lost.locator('img')).toHaveAttribute('alt', '')
+    await expect(lost.locator('img')).toBeVisible()
+
+    await page.goto('/#ai-native')
+    const card = page.locator('.home-ai__terminal')
+    const lu = card.locator('.home-ai__lu')
+    await card.scrollIntoViewIfNeeded()
+    await expect(lu).toHaveAttribute('aria-hidden', 'true')
+    await expect(lu.locator('img')).toBeVisible()
+
+    // Lu stands on the card's top edge without covering the install command's copy button.
+    const copy = card.getByRole('button', { name: 'Copy AI skill install command' })
+    await expect
+      .poll(async () => {
+        const [luBox, copyBox] = await Promise.all([lu.boundingBox(), copy.boundingBox()])
+
+        return luBox && copyBox ? copyBox.y - (luBox.y + luBox.height) : -1
+      })
+      .toBeGreaterThanOrEqual(0)
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth))
+      .toBeLessThanOrEqual(1)
+  })
+}
