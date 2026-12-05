@@ -601,7 +601,7 @@ export const lumenComponentKey = (imports: ImportScan, tagName: string): string 
   tagName.startsWith('lumen-') ? tagName : (lumenImportName(imports, tagName) ?? astroComponentName(imports, tagName))
 
 /** Props whose literal values choose a component's look; lumen_get_project and lumen_validate compare them. */
-export const variantPropNames = ['appearance', 'density', 'layout', 'size', 'tone', 'variant'] as const
+const variantPropNames = ['appearance', 'density', 'layout', 'size', 'tone', 'variant'] as const
 
 export type VariantPropName = (typeof variantPropNames)[number]
 

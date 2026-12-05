@@ -1,5 +1,5 @@
 /** A run of variant copy: plain text, or a code span such as a prop or class name. */
-export type ComponentExampleVariantText = string | { code: string }
+type ComponentExampleVariantText = string | { code: string }
 
 export interface ComponentExampleVariant {
   /** Live example in apps/docs/src/examples, without the `.astro` extension. */
