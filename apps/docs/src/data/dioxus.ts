@@ -1,7 +1,7 @@
-import releaseManifest from '../../../../registry/release-manifest.json'
+import releaseManifest from '../../../../registry/release-manifest.json' with { type: 'json' }
 import { toSlug } from '../lib/routes'
 
-import dioxusExampleData from './dioxus-examples.json'
+import dioxusExampleData from './dioxus-examples.json' with { type: 'json' }
 
 /** One compiled example from packages/dioxus/docs/components, keyed by component name. */
 interface DioxusExample {
