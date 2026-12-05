@@ -43,8 +43,14 @@ mode:
 - Compose: `LUMEN_ANDROID_STORE_SCALE=1 pnpm playground:android:capture-store` with a local Debug
   APK on the `LumenReleaseAssets` emulator (Android 17, API 37, Google Play arm64 system image),
   overridden to 1080 × 1920 at density 420. The script waits for a stable frame, rejects frames
-  covered by a not-responding dialog, and hides the emulator's cellular and satellite indicators.
-  Run it on an emulator no other process is driving.
+  covered by a not-responding dialog, and hides the emulator's cellular and satellite indicators
+  before it shows the demo Wi-Fi network; in the other order a freshly booted emulator drops the
+  Wi-Fi glyph. Run it on an emulator no other process is driving.
+
+The Google Play phone set and `android.webp` were recaptured on December 4, 2026, from local
+`release/v6.0.0` at `dec8e5b96`, after the Android Home redesign ("Explore Lumen"), with the same
+command, emulator, and display override. The iPhone and iPad store sets and `apple.webp` still come
+from the December 2 pass and show the earlier Apple Home.
 
 The same pass refreshed both store sets and the native documentation previews in
 `apps/docs/public/native-previews`, at their existing sizes:
