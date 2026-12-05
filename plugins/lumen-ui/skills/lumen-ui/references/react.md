@@ -32,6 +32,13 @@ selects, tooltips, toasts, calendars, forms, data views, editors, schedules, res
 other behavior-heavy primitives. `CodeTabs` owns its React state, copy controls, persistence, and
 cross-instance synchronization. Inspect the current package exports before selecting a hook.
 
+To check one component's props, parts, or hooks, read its generated declaration file,
+`node_modules/@santi020k/lumen-react/dist/types/<component>.d.ts`, such as `dist/types/dialog.d.ts`.
+Each is about 1 KB and starts with the import and stylesheet lines; `dist/types/index.json` maps every
+export to its file. Install editable React recipes with
+`pnpm exec lumen add <recipe> [<recipe>...] --target react`; it prints the stylesheet imports, module
+imports, and setup notes to apply. `pnpm exec lumen list recipes --target react` lists them.
+
 Import icons known at build time from the static entrypoint:
 `import { Icon, Search } from '@santi020k/lumen-react/icons'`, then `<Icon icon={Search} />`.
 `<Icon name="search" />` from the root loads the runtime registry, which bundles every icon.

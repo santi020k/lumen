@@ -172,6 +172,13 @@ These entries use the same implementation and types as root imports. Interactive
 smaller final bundle: a bundler can already remove unused root exports. Run the repository's
 `pnpm run measure:selective-imports` benchmark for the measured comparison.
 
+Each public component also ships a small declaration file at
+`node_modules/@santi020k/lumen-react/dist/types/<component>.d.ts`, such as `dist/types/dialog.d.ts`.
+It holds the component, its parts and their props with JSDoc, and starts with the import line and
+stylesheets to load. `dist/types/index.json` lists every component's file, exports, entry and CSS.
+AI coding agents should read these files to check props instead of searching the bundles or
+`dist/components.d.ts`.
+
 ## Public styling parts
 
 Use the [shared styling contract](https://github.com/santi020k/lumen/blob/main/docs/styling-contract.md)

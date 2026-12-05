@@ -3,13 +3,14 @@ import * as fs from 'node:fs'
 
 import { describe, expect, test as it } from 'vitest'
 
-import { webComponentOutputSchema } from './contracts.js'
+import { componentsOutputSchema, webComponentOutputSchema } from './contracts.js'
 import { type LumenData, loadLumenData } from './data.js'
 import {
   diagnose,
   diffCatalog,
   getCatalogManifest,
   getComponent,
+  getComponents,
   getMeta,
   getNativeComponent,
   getRecipe,
@@ -17,6 +18,7 @@ import {
   getTokens,
   listComponents,
   listNativeComponents,
+  maxBatchComponents,
   resolveComponent,
   resolveNativeComponent,
   resolveRecipe,
@@ -1487,5 +1489,96 @@ describe('Dioxus contracts', () => {
     expect(brokenContract.data.checks.find(check => check.name === 'dioxus-contracts')?.status).toBe('fail')
     expect(unknownGroup.data.status).toBe('issues')
     expect(staleVersion.data.checks.find(check => check.name === 'dioxus-crate-version')?.status).toBe('fail')
+  })
+})
+
+describe('getComponents', () => {
+  const rootImport = "from '@santi020k/lumen-react'"
+
+  it('returns several react contracts with one merged import block', () => {
+    const result = getComponents({ framework: 'react', names: ['Dialog', 'Select', 'dialog', 'Toast'] })
+    const { foundation } = loadLumenData().setup.targets.react.styles
+
+    expect(result.isError).toBeUndefined()
+    expect(result.data.components.map(component => component.name)).toEqual(['Dialog', 'Select', 'Toast'])
+    expect(result.data.missing).toEqual([])
+    expect(
+      result.data.imports.filter(line => line.endsWith(rootImport) || line.endsWith(`${rootImport};`))
+    ).toHaveLength(1)
+    expect(result.data.imports.join('\n')).toContain('Select')
+    expect(result.data.styles[0]).toBe(`import '${foundation ?? ''}'`)
+    expect(new Set(result.data.styles).size).toBe(result.data.styles.length)
+    expect(result.text).toContain('## Imports')
+    expect(componentsOutputSchema.parse(result.data).framework).toBe('react')
+  })
+
+  it('points React contracts at the generated per-component declaration file', () => {
+    const typesFile = (framework: 'astro' | 'react', name: string): unknown => {
+      const component = getComponents({ framework, names: [name] }).data.components[0]
+
+      return component && 'framework' in component && 'typesFile' in component.framework
+        ? component.framework.typesFile
+        : undefined
+    }
+
+    expect(typesFile('react', 'Dialog')).toBe('node_modules/@santi020k/lumen-react/dist/types/dialog.d.ts')
+    expect(typesFile('react', 'QRCode')).toBe('node_modules/@santi020k/lumen-react/dist/types/qr-code.d.ts')
+    expect(typesFile('astro', 'Dialog')).toBeUndefined()
+    expect(getComponent({ framework: 'react', name: 'Dialog' }).text).toContain(
+      'Types: node_modules/@santi020k/lumen-react/dist/types/dialog.d.ts'
+    )
+  })
+
+  it('keeps only the requested components, their parts and hooks in the merged import', () => {
+    const merged = getComponents({ framework: 'react', names: ['Dialog', 'Tabs'] }).data.imports.join('\n')
+
+    expect(merged).toContain('Dialog')
+    expect(merged).toContain('TabsList')
+    expect(merged).not.toMatch(/\bCard\b/)
+  })
+
+  it('suggests recipes that already compose the requested set', () => {
+    const result = getComponents({
+      detail: 'summary',
+      framework: 'react',
+      names: ['Dialog', 'AlertDialog', 'DialogHeader', 'Field', 'Input']
+    })
+    const formDialog = result.data.recipes.find(recipe => recipe.name === 'form-dialog')
+
+    expect(formDialog).toMatchObject({ install: 'pnpm exec lumen add form-dialog --target react' })
+    expect(formDialog?.matches.length).toBeGreaterThanOrEqual(2)
+    expect(result.text).toContain('## Recipes that already compose these components')
+  })
+
+  it('reports unknown names and is an error only when nothing resolves', () => {
+    const partial = getComponents({ framework: 'react', names: ['Button', 'NotAComponent'] })
+
+    expect(partial.isError).toBeUndefined()
+    expect(partial.data.missing).toHaveLength(1)
+    expect(partial.data.missing[0]?.name).toBe('NotAComponent')
+    expect(partial.data.missing[0]?.message).toContain('NotAComponent')
+
+    const none = getComponents({ framework: 'react', names: ['NotAComponent'] })
+
+    expect(none.isError).toBe(true)
+    expect(none.data.components).toEqual([])
+  })
+
+  it(`reads at most ${maxBatchComponents} names`, () => {
+    const names = loadLumenData()
+      .components.slice(0, maxBatchComponents + 5)
+      .map(component => component.name)
+    const result = getComponents({ detail: 'summary', framework: 'react', names })
+
+    expect(result.data.components.length + result.data.missing.length).toBe(maxBatchComponents)
+  })
+
+  it('returns dioxus contracts without stylesheets', () => {
+    const result = getComponents({ framework: 'dioxus', names: ['Button', 'Badge'] })
+
+    expect(result.data.components).toHaveLength(2)
+    expect(result.data.styles).toEqual([])
+    expect(result.data.recipes).toEqual([])
+    expect(componentsOutputSchema.parse(result.data).framework).toBe('dioxus')
   })
 })

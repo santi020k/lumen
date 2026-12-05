@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 
 import { auditLumenTheme } from '@santi020k/lumen-core'
 
+import { addLumenRegistryItems, formatLumenAddReport } from './add-report.js'
 import { type ParsedCliOptions, parseCliOptions, resolveAuditRenderedCwd } from './cli-options.js'
 import { consumerRolloutSucceeded, formatConsumerRollout, runConsumerRollout } from './consumer-rollout.js'
 import { formatLumenConsumerUpgradeAudit, inspectLumenConsumerUpgrade } from './consumer-upgrade-audit.js'
@@ -10,8 +11,8 @@ import { createLumenConfig } from './create.js'
 import { createLumenProject, readLumenCreateConfig } from './create-project.js'
 import { createLumenSetup, formatLumenDiagnostics, inspectLumenIntegration } from './integration-diagnostics.js'
 import { formatNativeAdoptionAudit, inspectNativeAdoption } from './native-audit.js'
+import { formatLumenRecipeList, listLumenRecipes } from './recipe-catalog.js'
 import {
-  addLumenRegistryItem,
   getLumenRegistryEntries,
   getLumenRegistryItem,
   type LumenAddTarget,
@@ -132,8 +133,8 @@ const formatItem = (itemName: string, registry: LumenRegistry = lumenRegistry) =
   return lines.filter((line): line is string => Boolean(line)).join('\n')
 }
 
-const formatAddResult = async (itemName: string, registry: LumenRegistry, options: ParsedCliOptions) => {
-  const result = await addLumenRegistryItem(itemName, {
+const formatAddResult = async (registry: LumenRegistry, options: ParsedCliOptions) => {
+  const report = await addLumenRegistryItems(options.names, {
     ...(options.cwd ? { cwd: options.cwd } : {}),
     conflict: options.conflict,
     dryRun: options.dryRun,
@@ -142,17 +143,26 @@ const formatAddResult = async (itemName: string, registry: LumenRegistry, option
     target: getAddTarget(options.targetValue, options.targetProvided)
   })
 
-  const heading = result.dryRun ? 'Would add' : 'Added'
+  if (report.items.some(item => item.conflicts.length > 0)) process.exitCode = 1
 
-  if (result.conflicts.length) process.exitCode = 1
+  return options.json ? JSON.stringify(report, undefined, 2) : formatLumenAddReport(report)
+}
 
-  return [
-    `${result.conflicts.length ? 'Review conflicts for' : heading} ${result.item.name}`,
-    ...result.added.map(file => `- ${file}`),
-    ...result.merged.map(file => `- merged existing ${file}`),
-    ...result.skipped.map(file => `- skipped existing ${file}`),
-    ...result.conflicts.map(({ path, diff }) => `- preserved edited ${path}\n${diff}`)
-  ].join('\n')
+const formatListResult = async (registry: LumenRegistry, options: ParsedCliOptions) => {
+  if (options.name !== undefined && options.name !== 'recipes') {
+    throw new Error(`Unknown list filter: ${options.name}. Use lumen list or lumen list recipes.`)
+  }
+
+  if (options.name === undefined) {
+    const entries = getLumenRegistryEntries(registry).map(({ name, type }) => ({ name, type }))
+
+    return options.json ? JSON.stringify(entries, undefined, 2) : formatList(registry)
+  }
+
+  const target = options.targetProvided ? getAddTarget(options.targetValue, true) : undefined
+  const recipes = await listLumenRecipes(registry, target)
+
+  return options.json ? JSON.stringify(recipes, undefined, 2) : formatLumenRecipeList(recipes, target)
 }
 
 const getCssFiles = async (path: string): Promise<string[]> => {
@@ -200,8 +210,9 @@ const help = [
   '',
   'Commands:',
   '  lumen list             List registry items',
+  '  lumen list recipes     List recipes with a description and components; filter with --target',
   '  lumen show <name>      Show components and files for an item',
-  '  lumen add <name>       Install a recipe or component into the current project',
+  '  lumen add <name...>    Install recipes or components, then print packages, imports and setup',
   '  lumen install          Print install commands',
   '  lumen audit-tokens     Report incompatible semantic color custom properties',
   '  lumen audit-theme <json>  Check named semantic palettes and text contrast',
@@ -217,7 +228,7 @@ const help = [
   '',
   'Options:',
   '  --cwd <path>           Target directory for lumen add',
-  '  --dry-run              Print files without writing them',
+  '  --dry-run              Print files and setup steps without writing files',
   '  --fail-on-conflict     Exit if a target recipe file already exists',
   '  --force                Overwrite existing recipe files',
   '  --merge                Preserve edited files and show local-to-incoming diffs',
@@ -230,7 +241,7 @@ const help = [
   '  --scheme <name>        Create: light or dark; --hue and --accent-hue customize web colors',
   '  --config <file>        Create: read a downloaded lumen-create.json configuration',
   '  --tailwind             Include the verified Tailwind cascade setup in lumen init',
-  '  --json                 Print lumen doctor output as JSON',
+  '  --json                 Print JSON for add, list, show, create, doctor, migrate and audits',
   '  --version <semver>    Explicit target for audit-consumer (default bundled release)',
   '  --manifest <path>      Use a specific cross-platform release manifest',
   '  --apply                Apply a rollout or supported migration (migrations default to dry-run)',
@@ -338,7 +349,7 @@ const run = async () => {
     }
 
     case 'add': {
-      if (name) output = await formatAddResult(name, registry, options)
+      if (options.names.length > 0) output = await formatAddResult(registry, options)
 
       break
     }
@@ -398,7 +409,7 @@ const run = async () => {
     }
 
     case 'list': {
-      output = formatList(registry)
+      output = await formatListResult(registry, options)
 
       break
     }

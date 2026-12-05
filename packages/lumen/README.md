@@ -176,7 +176,9 @@ The umbrella package also exposes typed registry metadata and the `lumen` CLI:
 
 ```bash
 lumen list
+lumen list recipes --target react
 lumen show Button
+lumen add dashboard-shell records-workbench form-dialog --target react
 lumen add Button
 lumen add Button --target react
 lumen add Button --target elements
@@ -201,6 +203,17 @@ files or installs dependencies. A downloaded configuration works with
 `lumen create --config ./lumen-create.json --cwd ./my-app --dry-run`. SwiftUI outputs an editable
 screen package; Compose outputs a screen and dependency snippet for an existing Android project.
 See the [Create guide](../../docs/create.md) for supported combinations and validation.
+
+`lumen list recipes` prints each recipe with a one-line description and its components; add
+`--target react` (or `astro`, `elements`) to keep only recipes with starters for that target.
+`lumen add` accepts several names and checks every name, the target, and every file path before
+writing, so an unknown name writes nothing. After installing it prints a Next block for the target,
+deduplicated across the items: the install command for the needed packages, the stylesheet imports
+in order (adapter foundation, component styles, then recipe stylesheets, leaving out any an
+installed module already imports), the import line for each installed module, and the registry
+setup notes. Add `--json` for the same result as structured data (`items` with `added`, `merged`,
+`skipped` and `conflicts`, plus `dependencies`, `cssImports`, `moduleImports`, `instructions` and
+`installCommand`); the `LumenAddReport` and `LumenRecipeSummary` types describe both outputs.
 
 Install `lumen add adaptive-overlay --target astro|react|elements` for an editable dialog that
 becomes a bottom sheet on narrow screens while retaining the same content tree and focus.

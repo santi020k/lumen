@@ -79,3 +79,86 @@ export const resolveImportStatements = (importStatement: string, example = ''): 
 
   return declared.statements
 }
+
+interface NamedImport {
+  module: string
+  names: string[]
+}
+
+/** `import { A, B as C } from 'x'` as its module and specifiers; anything else, such as `import type`, is undefined. */
+const readNamedImport = (statement: string): NamedImport | undefined => {
+  const body = statement.endsWith(';') ? statement.slice(0, -1).trimEnd() : statement
+
+  if (!body.startsWith('import {') && !body.startsWith('import{')) return undefined
+
+  const close = body.indexOf('}')
+
+  if (close === -1) return undefined
+
+  const rest = body.slice(close + 1).trimStart()
+
+  if (!rest.startsWith('from')) return undefined
+
+  const specifier = rest.slice('from'.length).trim()
+  const quote = specifier.charAt(0)
+
+  if (!isQuote(quote) || specifier.length < 2 || !specifier.endsWith(quote)) return undefined
+
+  const names = body
+    .slice(body.indexOf('{') + 1, close)
+    .split(',')
+    .map(name => name.trim())
+    .filter(Boolean)
+
+  return { module: specifier.slice(1, -1), names }
+}
+
+/**
+ * One statement per module for `import { … } from` lines, in first-seen order of modules and names.
+ * `keepName` drops named specifiers, and a statement left with none; other statements, such as
+ * stylesheet or type-only imports, are deduplicated as written.
+ */
+export const mergeImportStatements = (
+  statements: readonly string[],
+  keepName: (module: string, name: string) => boolean = () => true
+): string[] => {
+  const merged: { module?: string; statement?: string }[] = []
+  const named = new Map<string, string[]>()
+  const verbatim = new Set<string>()
+
+  for (const raw of statements) {
+    const statement = raw.trim()
+
+    if (statement === '') continue
+
+    const read = readNamedImport(statement)
+    const parsed = read && { module: read.module, names: read.names.filter(name => keepName(read.module, name)) }
+
+    if (parsed?.names.length === 0) continue
+
+    if (!parsed) {
+      if (!verbatim.has(statement)) merged.push({ statement })
+
+      verbatim.add(statement)
+
+      continue
+    }
+
+    const names = named.get(parsed.module)
+
+    if (!names) {
+      named.set(parsed.module, [...parsed.names])
+      merged.push({ module: parsed.module })
+
+      continue
+    }
+
+    for (const name of parsed.names) if (!names.includes(name)) names.push(name)
+  }
+
+  return merged.map(entry =>
+    entry.module === undefined
+      ? (entry.statement ?? '')
+      : `import { ${(named.get(entry.module) ?? []).join(', ')} } from '${entry.module}'`
+  )
+}

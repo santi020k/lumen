@@ -47,6 +47,11 @@ export const tools = [
     'component'
   ],
   [
+    'lumen_get_components',
+    'Return up to 30 component contracts in one call, with one merged import block, stylesheets in load order, and recipes that already compose the set.',
+    'component'
+  ],
+  [
     'lumen_list_native_components',
     'List React Native, SwiftUI, Compose, and ArkUI pilot components with adapter and operating-system availability, accessibility, category, and contract tier.',
     'list'

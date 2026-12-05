@@ -16,7 +16,7 @@ import {
 import { isSafeRegistryComponentName } from './registry-component-name.js'
 import { assertSafeRegistryFilePath } from './registry-path.js'
 
-interface LumenRecipeFile {
+export interface LumenRecipeFile {
   path: string
   source: string
 }
@@ -197,9 +197,11 @@ const createComponentFile = (name: string, target: LumenAddTarget): LumenRecipeF
   return createAstroComponentFile(name)
 }
 
-export const getFilesForItem = async (item: LumenRegistryEntry, target: LumenAddTarget): Promise<LumenRecipeFile[]> => {
-  if (!['astro', 'elements', 'react'].includes(target)) throw new Error('Unknown Lumen install target')
+const lumenAddTargets: readonly LumenAddTarget[] = ['astro', 'react', 'elements']
 
+const isLumenAddTarget = (value: string): value is LumenAddTarget => lumenAddTargets.some(target => target === value)
+
+const findFilesForItem = async (item: LumenRegistryEntry, target: LumenAddTarget): Promise<LumenRecipeFile[]> => {
   if (item.type === 'component') return [createComponentFile(item.name, target)]
 
   const inlineFiles =
@@ -215,17 +217,28 @@ export const getFilesForItem = async (item: LumenRegistryEntry, target: LumenAdd
   // Only packaged catalog entries can select a bundled template directory.
   const bundled = lumenRegistry.items.find(entry => entry.name === item.name && entry.type === item.type)
 
-  if (bundled) {
-    const files = await loadRecipeTemplateFiles(bundled.name, target)
+  return bundled ? ((await loadRecipeTemplateFiles(bundled.name, target)) ?? []) : []
+}
 
-    if (files) return files
-  }
+export const getFilesForItem = async (item: LumenRegistryEntry, target: LumenAddTarget): Promise<LumenRecipeFile[]> => {
+  if (!isLumenAddTarget(target)) throw new Error('Unknown Lumen install target')
 
-  if (item.type === 'recipe') {
+  const files = await findFilesForItem(item, target)
+
+  if (files.length === 0 && item.type === 'recipe') {
     throw new Error(`Registry recipe "${item.name}" does not have ${target} starter files yet.`)
   }
 
-  return []
+  return files
+}
+
+/** The targets that have starter files for an item, in astro, react, elements order. */
+export const getLumenItemTargets = async (item: LumenRegistryEntry): Promise<LumenAddTarget[]> => {
+  const available = await Promise.all(
+    lumenAddTargets.map(async target => ((await findFilesForItem(item, target)).length > 0 ? target : undefined))
+  )
+
+  return available.filter(target => target !== undefined)
 }
 
 // Exclude matching outer lines. One replacement hunk keeps work linear even for unrelated templates.
@@ -422,30 +435,77 @@ const installRegistryFile = async (
   }
 }
 
-export const addLumenRegistryItem = async (name: string, options: LumenAddOptions = {}): Promise<LumenAddResult> => {
-  const item = getLumenRegistryItem(name, options.registry)
+interface PlannedItem {
+  files: LumenRecipeFile[]
+  /** Files this item writes; a file identical to one an earlier item installs is written once. */
+  installFiles: LumenRecipeFile[]
+  item: LumenRegistryEntry
+}
 
-  if (!item) {
-    throw new Error(`Unknown Lumen registry item: ${name}`)
+const formatUnknownItems = (names: readonly string[]): string =>
+  `${names.length === 1 ? 'Unknown Lumen registry item' : 'Unknown Lumen registry items'}: ${names.join(', ')}. ` +
+  'Run lumen list recipes for recipe names.'
+
+const planItems = async (
+  names: readonly string[],
+  options: LumenAddOptions,
+  target: LumenAddTarget
+): Promise<PlannedItem[]> => {
+  const items: LumenRegistryEntry[] = []
+  const unknown: string[] = []
+
+  for (const name of names) {
+    const item = getLumenRegistryItem(name, options.registry)
+
+    if (!item) unknown.push(name)
+    else if (!items.includes(item)) items.push(item)
   }
 
-  const files = await getFilesForItem(item, options.target ?? 'astro')
-  const cwd = options.cwd ?? process.cwd()
+  if (unknown.length > 0) throw new Error(formatUnknownItems(unknown))
 
-  if (!files.length) {
-    throw new Error(`Registry item cannot be installed yet: ${name}`)
+  const owners = new Map<string, { item: LumenRegistryEntry; source: string }>()
+  const planned: PlannedItem[] = []
+
+  for (const item of items) {
+    const files = await getFilesForItem(item, target)
+
+    if (!files.length) throw new Error(`Registry item cannot be installed yet: ${item.name}`)
+
+    const installFiles: LumenRecipeFile[] = []
+
+    for (const file of files) {
+      const owner = owners.get(file.path)
+
+      // Duplicates inside one item stay in the list so path validation rejects them.
+      if (!owner || owner.item === item) {
+        if (!owner) owners.set(file.path, { item, source: file.source })
+
+        installFiles.push(file)
+      } else if (owner.source !== file.source) {
+        throw new Error(
+          `${owner.item.name} and ${item.name} install different versions of ${file.path}. Add them in separate runs.`
+        )
+      }
+    }
+
+    planned.push({ files, installFiles, item })
   }
 
-  const conflict = getConflictMode(options)
+  return planned
+}
 
-  await validateInstallFiles(files, cwd, conflict)
-
+const installPlannedItem = async (
+  { files, installFiles, item }: PlannedItem,
+  cwd: string,
+  options: LumenAddOptions,
+  conflict: ConflictMode
+): Promise<LumenAddResult> => {
   const added: string[] = []
   const conflicts: LumenAddResult['conflicts'] = []
   const merged: string[] = []
   const skipped: string[] = []
 
-  for (const file of files) {
+  for (const file of installFiles) {
     const outcome = await installRegistryFile(file, cwd, options, conflict)
 
     if (typeof outcome !== 'string') {
@@ -476,4 +536,52 @@ export const addLumenRegistryItem = async (name: string, options: LumenAddOption
     merged,
     skipped
   }
+}
+
+/** One installed registry item with the starter sources it planned, for deriving setup steps. */
+export interface LumenInstalledItem {
+  files: readonly LumenRecipeFile[]
+  result: LumenAddResult
+}
+
+/**
+ * Installs several registry items in order. Every name, the target, and every file path is
+ * validated before anything is written, so an unknown name or an unsafe path writes nothing.
+ * Conflict, merge, dry-run and force behavior apply to each file as in `addLumenRegistryItem`.
+ */
+export const installLumenRegistryItems = async (
+  names: readonly string[],
+  options: LumenAddOptions = {}
+): Promise<LumenInstalledItem[]> => {
+  const target = options.target ?? 'astro'
+
+  if (!isLumenAddTarget(target)) throw new Error('Unknown Lumen install target')
+
+  if (names.length === 0) throw new Error('Name at least one Lumen registry item to add.')
+
+  const planned = await planItems(names, options, target)
+  const cwd = options.cwd ?? process.cwd()
+  const conflict = getConflictMode(options)
+
+  await validateInstallFiles(
+    planned.flatMap(entry => entry.installFiles),
+    cwd,
+    conflict
+  )
+
+  const installed: LumenInstalledItem[] = []
+
+  for (const entry of planned) {
+    installed.push({ files: entry.files, result: await installPlannedItem(entry, cwd, options, conflict) })
+  }
+
+  return installed
+}
+
+export const addLumenRegistryItem = async (name: string, options: LumenAddOptions = {}): Promise<LumenAddResult> => {
+  const [installed] = await installLumenRegistryItems([name], options)
+
+  if (!installed) throw new Error(formatUnknownItems([name]))
+
+  return installed.result
 }

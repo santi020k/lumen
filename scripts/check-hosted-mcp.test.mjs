@@ -42,6 +42,7 @@ const mockHosted = (overrides = {}) => {
           tools: [
             'lumen_list_components',
             'lumen_get_component',
+            'lumen_get_components',
             'lumen_list_native_components',
             'lumen_get_native_component',
             'lumen_get_recipe',

@@ -196,6 +196,10 @@ export {
   type NativeResolvedVersion
 } from './native-audit.js'
 export {
+  type LumenRecipeSummary,
+  listLumenRecipes
+} from './recipe-catalog.js'
+export {
   addLumenRegistryItem,
   getLumenRegistryEntries,
   getLumenRegistryItem,
@@ -226,6 +230,13 @@ export {
   type LumenMotionResult,
   type LumenPresenceOptions
 } from '@santi020k/lumen-core'
+export {
+  addLumenRegistryItems,
+  type LumenAddInstruction,
+  type LumenAddItemReport,
+  type LumenAddModuleImport,
+  type LumenAddReport
+} from './add-report.js'
 export {
   formatLumenConsumerUpgradeAudit,
   inspectLumenConsumerUpgrade,

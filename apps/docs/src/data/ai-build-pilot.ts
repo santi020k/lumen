@@ -24,7 +24,8 @@ export interface PilotSummary {
   checksTotal: number
   client: string
   effort: string
-  measuredOn: string
+  /** First and last run dates, as ISO dates. */
+  measured: { from: string; to: string }
   model: string
   runsPerArm: number
 }
@@ -68,11 +69,33 @@ const arms: readonly PilotArm[] = [
     cssLines: 360,
     distinctBackgrounds: 12,
     id: 'lumen-mcp-v2',
-    label: 'Lumen, skill and MCP after fixes',
+    label: 'Lumen, skill and MCP, first fixes',
     peakContextTokens: 165_537,
     sourceLines: 1_666,
     totalTokens: 7_183_863,
     turns: 94
+  },
+  {
+    checksPassed: 18,
+    cssLines: 346,
+    distinctBackgrounds: 12,
+    id: 'lumen-mcp-v3',
+    label: 'Lumen, skill and MCP, contract gaps closed',
+    peakContextTokens: 187_126,
+    sourceLines: 1_643,
+    totalTokens: 7_729_211,
+    turns: 101
+  },
+  {
+    checksPassed: 18,
+    cssLines: 360,
+    distinctBackgrounds: 10,
+    id: 'lumen-mcp-v4',
+    label: 'Lumen, skill, MCP and CLI, batch call and type files',
+    peakContextTokens: 133_936,
+    sourceLines: 1_443,
+    totalTokens: 6_299_787,
+    turns: 87
   }
 ]
 
@@ -81,7 +104,7 @@ export const aiBuildPilot: PilotSummary = {
   checksTotal: 18,
   client: 'Claude Code 2.1.326',
   effort: 'high',
-  measuredOn: '2026-12-04',
+  measured: { from: '2026-12-04', to: '2026-12-05' },
   model: 'claude-opus-5-5',
   runsPerArm: 1
 }

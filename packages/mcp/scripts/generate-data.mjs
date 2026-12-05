@@ -2186,7 +2186,8 @@ const main = async () => {
           description:
             item.type === 'component-set'
               ? 'The complete Lumen component catalog and shared runtime foundation.'
-              : `${/^[aeiou]/i.test(item.name) ? 'An' : 'A'} ${item.name.replaceAll('-', ' ')} composition using ${recipeComponents.map(component => component.name).join(', ')}.`,
+              : (item.description ??
+                `${/^[aeiou]/i.test(item.name) ? 'An' : 'A'} ${item.name.replaceAll('-', ' ')} composition using ${recipeComponents.map(component => component.name).join(', ')}.`),
           install: {
             astro: `lumen add ${item.name} --target astro`,
             elements: `lumen add ${item.name} --target elements`,
