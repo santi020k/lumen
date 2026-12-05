@@ -2,6 +2,23 @@ import { Button, Card, CardFooter, RevealGroup, ScrollReveal } from '@santi020k/
 
 export const ReactReveal = () => (
   <>
+    {/* On screen when enhancement binds, so its controls stay where they are. */}
+    <section aria-labelledby="visible-heading">
+      <h2 id="visible-heading">Already on screen</h2>
+      <RevealGroup data-reveal-id="visible-group">
+        {['Read', 'Compare'].map(label => (
+          <Card key={label}>
+            <h3>{label}</h3>
+            <p>Controls that were usable before enhancement keep their place.</p>
+            <CardFooter>
+              <Button type="button">{label} now</Button>
+            </CardFooter>
+          </Card>
+        ))}
+      </RevealGroup>
+    </section>
+    {/* Every other example starts below the fold, so each one binds and enters. */}
+    <div data-reveal-spacer aria-hidden="true" />
     {[false, true].map(once => {
       const mode = once ? 'once' : 'repeat'
 
