@@ -1,3 +1,5 @@
+// Tests for the shared scanner in scripts/lib/inline-whitespace.mjs. They live with the docs because the
+// rendered checks use the docs' Astro container and Vitest setup.
 import { spawnSync } from 'node:child_process'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
@@ -8,7 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { experimental_AstroContainer as AstroContainer } from 'astro/container'
 import { afterAll, beforeAll, describe, expect, test as it, test } from 'vitest'
 
-import { findInlineWhitespaceGaps, fixInlineWhitespaceGaps } from './inline-whitespace'
+import { findInlineWhitespaceGaps, fixInlineWhitespaceGaps } from '../../../../scripts/lib/inline-whitespace.mjs'
 
 type AstroComponent = Parameters<AstroContainer['renderToString']>[0]
 
@@ -28,7 +30,7 @@ const isAstroComponent = (value: unknown): value is AstroComponent =>
 
 // Astro's own compiler and runtime, resolved through the installed `astro` package.
 const astroRequire = createRequire(createRequire(import.meta.url).resolve('astro/package.json'))
-const docsRoot = fileURLToPath(new URL('../..', import.meta.url))
+const repoRoot = fileURLToPath(new URL('../../../..', import.meta.url))
 
 let compiler: CompilerModule
 let directory: string | undefined
@@ -115,10 +117,12 @@ describe('findInlineWhitespaceGaps', () => {
     expect(contexts('<p><code>a</code> /\n<code>b</code>\n/ <code>c</code></p>')).toEqual(['/⏎<code>', '</code>⏎/'])
   })
 
-  it('ignores explicit spaces, icons, slotted content, and literal text', () => {
+  it('ignores explicit spaces, glyphs, gapped rows, slotted content, and literal text', () => {
     const source = [
       "<p>Read the{' '}\n<Link href=\"/\">guide</Link>{' '}\nfirst.</p>",
       '<ButtonLink href="/">Start\n<Icon name="arrow-right" /></ButtonLink>',
+      '<Badge><StatusDot tone="success" />\nAll systems normal</Badge>',
+      '<ButtonLink href="#bag">Your bag\n<Badge>0</Badge></ButtonLink>',
       '<Button>Copy\n<Fragment slot="copied">Copied</Fragment></Button>',
       '<pre>keep\n<code>raw</code></pre>',
       '<div set:html={html}>Replaced\n<code>x</code></div>',
@@ -176,11 +180,20 @@ describe('fixInlineWhitespaceGaps', () => {
   })
 })
 
+/** Runs the repository checker over one tree and returns what it reports. */
+const check = (tree: string) =>
+  spawnSync(process.execPath, ['scripts/check-inline-whitespace.mjs', tree], { cwd: repoRoot, encoding: 'utf8' })
+
 test('docs templates keep every space next to an inline element', () => {
-  const result = spawnSync(process.execPath, ['--experimental-strip-types', 'scripts/check-inline-whitespace.mjs'], {
-    cwd: docsRoot,
-    encoding: 'utf8'
-  })
+  const result = check('apps/docs/src')
+
+  expect(result.stdout).toBe('')
+  expect(result.status).toBe(0)
+}, 60_000)
+
+// The docs site ships the starter as a download and renders its pages, so its guard lives here.
+test('the Astro starter keeps every space next to an inline element', () => {
+  const result = check('examples/astro-starter/src')
 
   expect(result.stdout).toBe('')
   expect(result.status).toBe(0)

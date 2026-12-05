@@ -24,6 +24,7 @@
     "test": {
       "inputs": [
         "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/scripts/{check-inline-whitespace.mjs,lib/inline-whitespace.mjs}",
         "$TURBO_ROOT$/examples/astro-starter/{src/**,public/**,package.json,pnpm-lock.yaml,pnpm-workspace.yaml,astro.config.mjs,tsconfig.json,README.md,LICENSE,.gitignore}"
       ]
     }

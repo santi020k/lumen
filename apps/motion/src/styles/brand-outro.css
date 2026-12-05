@@ -22,9 +22,6 @@
   display: flex;
   align-items: center;
   gap: 28px;
-  --lumen-logo-mark: var(--surface-strong);
-  --lumen-logo-on-mark: var(--ink);
-  --lumen-logo-dot: var(--warning);
 }
 .end-logo-mark {
   width: 160px;

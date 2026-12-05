@@ -28,6 +28,22 @@ const getBadge = (pathname: string) => {
 const getCardTitle = (pathname: string, title: string) =>
   pathname === '/' ? 'A shared language. Every interface.' : title.replace(/\s[-–—]\sLumen (?:UI|templates)$/, '')
 
+/**
+ * Drop a lead-in that repeats the card heading, such as "Timer for SwiftUI: ", so the card text
+ * adds information instead of restating the title right above it. The page description is unchanged.
+ */
+const getCardDescription = (cardTitle: string, description: string) => {
+  const separator = description.indexOf(': ')
+
+  if (separator <= 0) return description
+
+  const leadIn = description.slice(0, separator).toLocaleLowerCase('en')
+  const heading = cardTitle.toLocaleLowerCase('en')
+  const rest = description.slice(separator + 2).trim()
+
+  return rest && (heading === leadIn || heading.startsWith(`${leadIn} `)) ? rest : description
+}
+
 /** Keep rendered image metadata and the generated route manifest aligned. */
 export const getSocialCardAlt = (pathname: string, title: string) =>
   `${getCardTitle(pathname, title)} — ${getBadge(pathname)} social preview from Lumen UI`
@@ -94,7 +110,9 @@ export const getSocialCardMetadata = (page: AuditedPage) => {
   const visual = getVisual(pathname)
   const cardTitle = getCardTitle(pathname, page.title)
   const cardDescription =
-    visual === 'home' ? 'Accessible components, shared themes, and tools for building with AI.' : page.description
+    visual === 'home'
+      ? 'Accessible components, shared themes, and tools for building with AI.'
+      : getCardDescription(cardTitle, page.description)
   const badge = getBadge(pathname)
 
   return {

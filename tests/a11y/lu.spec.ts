@@ -4,7 +4,7 @@ for (const width of [390, 1440]) {
   for (const theme of ['light', 'dark']) {
     test(`Lu controls work at ${width}px in ${theme}`, async ({ page }, testInfo) => {
       await page.setViewportSize({ width, height: 1000 })
-      await page.goto('/')
+      await page.goto('/docs/lu')
       await page.evaluate(value => {
         document.documentElement.dataset.theme = value
       }, theme)
@@ -28,11 +28,12 @@ for (const width of [390, 1440]) {
       await expect
         .poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth))
         .toBeLessThanOrEqual(1)
-      await page.locator('.home-lu').screenshot({ path: testInfo.outputPath('lu-section.png') })
-      await page.screenshot({ path: testInfo.outputPath('home-after.png'), fullPage: true })
+      await page.locator('.lu-guide-preview').screenshot({ path: testInfo.outputPath('lu-preview.png') })
 
-      // The site's client router must destroy the old instance and mount the new one.
-      await page.getByRole('link', { name: 'Bring Lu to your project' }).click()
+      // The site's client router must destroy the old instance and mount a new one when the guide returns.
+      await page.getByRole('link', { name: 'Lumen UI home' }).click()
+      await expect(page).toHaveURL('/')
+      await page.goBack()
       await expect(page).toHaveURL('/docs/lu')
       const guide = page.locator('[data-lu-demo]')
       await guide.scrollIntoViewIfNeeded()

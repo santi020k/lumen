@@ -390,6 +390,12 @@ When adding a guide:
 4. Add the guide to the documentation search index; the build includes its social image automatically.
 5. Run the docs typecheck, tests, lint, and build before opening a pull request.
 
+Astro 7 renders templates with JSX whitespace rules, so a line break between prose and an inline
+element such as `<Code>` or `<Link>` loses its space. End that line with `{' '}`.
+`pnpm run fix:inline-whitespace` adds it across the docs, the Astro starter, and both template trees,
+and their tests fail when one is missing. When a flex or grid gap already spaces the items, record
+the line in `scripts/check-inline-whitespace.mjs` instead.
+
 Component reference examples live in `apps/docs/src/examples/<Name>.astro`. Keep data declarations
 in the Astro data block so the shared snippet builder can include them in React usage. Use
 public `Stack`, `Grid`, `Field`, and `Label` primitives rather than repeating layout and form markup.

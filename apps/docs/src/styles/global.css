@@ -72,7 +72,6 @@
 :root[data-theme="santi020k-dark"] {
   /* Lift the mark off the dark canvas so the tile keeps its shape in the header. */
   --lumen-logo-mark: 217 30% 20%;
-  --lumen-logo-edge: 210 40% 98% / 0.18;
 }
 
 :root[data-lumen-preset] {
@@ -173,10 +172,6 @@ body {
   gap: 0.5rem;
   min-width: 0;
   color: hsl(var(--ink));
-}
-
-.lumen-logo__edge {
-  stroke: hsl(var(--lumen-logo-edge, 0 0% 0% / 0));
 }
 
 .lumen-logo > svg:first-child {

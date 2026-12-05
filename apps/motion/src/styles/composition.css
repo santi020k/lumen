@@ -56,9 +56,6 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  --lumen-logo-mark: var(--surface-strong);
-  --lumen-logo-on-mark: var(--ink);
-  --lumen-logo-dot: var(--warning);
 }
 .pilot-logo-mark {
   width: 48px;
