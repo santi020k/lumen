@@ -163,8 +163,8 @@
   - The new `lumen_search_icons` tool finds canonical Lucide and brand icon names with per-target
     usage, and returns the replacement for names Lumen 6 removed.
   - `lumen_validate` reports removed icon names, `Card variant="glass"`, the PhoneInput `countries`
-    prop, imports of removed exports, and unknown icon names. Each issue's `ruleId` is now a closed
-    enum that includes the new `unknown-icon` rule.
+    prop, imports of removed exports, and unknown icon names. Each issue's `ruleId` is a closed enum
+    that includes the `unknown-icon` rule.
   - The `lumen-build`, `lumen-review`, and `lumen-migrate` prompts bring the Lumen agent workflows to
     clients that support MCP prompts.
 
@@ -543,9 +543,6 @@
   `SidebarItem` for React uses the `icon` prop instead of a slotted child. `PhoneInput` uses
   `defaultCountryValue` in React instead of the removed `countries` prop, and the `country`
   attribute in Elements.
-
-- `lumen_validate` no longer checks overlay `surface="glass"`. The alias was removed in Lumen 1.0 and
-  `lumen doctor` already dropped the same check; use `glass`.
 
 - Make media components predictable with any image source.
 

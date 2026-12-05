@@ -701,9 +701,10 @@ Table and DataTable behave differently in ways your pages and tests may notice:
 
 ### Toast viewport
 
-The Astro `ToastViewport` is a region named "Notifications", and the viewport itself is no longer a
-live region (`aria-live="off"`); each toast announces itself. Update tests that count regions or
-find the viewport by its `aria-live` value.
+`ToastViewport` in Astro, React and Elements, and the viewport React `ToastProvider` renders, is now
+a region named "Notifications". The viewport itself is no longer a live region (`aria-live="off"`
+instead of `"polite"`); each toast announces itself. Update tests that count regions or find the
+viewport by its `aria-live` value.
 
 ### Native components
 

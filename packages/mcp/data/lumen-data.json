@@ -80193,7 +80193,7 @@
     }
   },
   "meta": {
-    "catalogHash": "3971962350738714d5395a911301ffc9d1d911321401504dbfdfaf07f017f1cd",
+    "catalogHash": "8c97983b97719c2e390816b844db8150acde73d3d8b3501f38eba255f279459f",
     "componentCount": 239,
     "nativeComponentCount": 172,
     "packages": [
@@ -81099,7 +81099,7 @@
         "id": "removed-web-legacy-hooks",
         "kind": "breaking",
         "area": "removed compatibility surfaces",
-        "currentContract": "@santi020k/lumen-core exports the identity helper resolveLumenGlass and @santi020k/lumen exports the no-op migrateLumenVersionSource. Theme builders read the legacy data-ui-theme-hue attribute, the stylesheet styles the legacy .ui-toggle--pressed class, React Tour opens from hidden={false}, and MCP lumen_validate flags overlay surface=\"glass\".",
+        "currentContract": "@santi020k/lumen-core exports the identity helper resolveLumenGlass and @santi020k/lumen exports the no-op migrateLumenVersionSource. Theme builders read the legacy data-ui-theme-hue attribute, the stylesheet styles the legacy .ui-toggle--pressed class, and React Tour opens from hidden={false}.",
         "replacement": "Pass glass values directly, run lumen migrate v5 or migrateLumenVersion, use data-ui-theme-brand-hue, express the pressed state with aria-pressed=\"true\" or data-state=\"on\", and open React Tour with defaultOpen or open and onOpenChange.",
         "migration": "Replace resolveLumenGlass(value) with value and drop migrateLumenVersionSource calls. Rename data-ui-theme-hue to data-ui-theme-brand-hue, replace the ui-toggle--pressed class with aria-pressed=\"true\" or data-state=\"on\", and replace Tour hidden={false} with defaultOpen. MCP lumen_validate reports imports of the removed exports.",
         "packages": [
