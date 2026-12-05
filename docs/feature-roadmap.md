@@ -313,6 +313,17 @@ component.
 Web multi-sort parity, localized Kanban feedback, and installable changelog and notification
 recipes are covered by the [v6 web interaction additions](releases/v6.0.0.md#web-sorting-feedback-and-recipe-starters).
 
+### Table follow-ups (6.0.1)
+
+- Keep each DataTable's loading `role="status"` region mounted and change only its text, so screen
+  readers that skip live regions inserted with content still announce loading. This changes the
+  markup of every DataTable, so regenerate the Dioxus fixtures with it.
+- Re-measure the React and Dioxus table scroll cue when the table element is replaced or grows
+  without its viewport resizing.
+- Let `<lumen-table scroll-cue>` keep framework-rendered children in place instead of moving them
+  into the generated viewport, and keep `data-slot="table"` on the viewport only, as Astro and
+  React do; today the host keeps it too.
+
 ### Web delivery
 
 - Continue moving independent Astro behaviors behind selector-gated controller chunks while

@@ -46,9 +46,16 @@ icon, and accessibility conventions.
   hierarchy is deeper than one level, and one main landmark. Keep mobile navigation reachable
   without conflicting active states.
 - **Data workspace:** `SearchField` or `Command` for discovery, `FilterBar` for filters, `DataTable`
-  for rows, `Pagination` for server-backed collections, `Empty` or `Skeleton` for no-data and
-  loading states, and `ChangeSummary` to review edits. Add `Resizable` only when side-by-side
-  inspection helps the task.
+  for rows, `Pagination` for server-backed collections, and `ChangeSummary` to review edits.
+  `DataTable` renders its own `loading` skeleton rows and empty message; it doesn't filter or
+  search. Add `Resizable` only when side-by-side inspection helps the task.
+- **Tables:** keep the default `layout="scroll"` for comparison grids, and add `scrollCue` when the
+  overflow isn't obvious. Use `layout="records"` for operational rows that stack into cards, or
+  `layout="condensed"` to keep the grid and hide secondary columns; both respond while the table
+  itself is narrower than 48rem. Mark record cells with `ui-table__cell--title`, `--trailing`,
+  `--actions`, `--meta` or `--secondary` (DataTable column `record` and `secondary`), set
+  `data-numeric="true"` (column `numeric`) on figures, open rows through a `ui-table__row-link` on
+  the title, keep totals in `tfoot`, and use `stickyHeader` for long tables.
 - **Create or edit flow:** a full page for long or consequential work, `Sheet` or `Drawer` for
   supplemental editing, and `Dialog` for short focused tasks. Keep entered state on validation
   errors and announce the result.

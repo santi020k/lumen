@@ -84,7 +84,7 @@
     },
     "Badge": {
       "parts": ["badge"],
-      "dependencies": []
+      "dependencies": ["StatusDot"]
     },
     "BarChart": {
       "parts": ["bar-chart", "chart"],
@@ -195,7 +195,7 @@
       "dependencies": []
     },
     "Code": {
-      "parts": ["code"],
+      "parts": ["code", "scroll-cue"],
       "dependencies": ["Icon", "Textarea"]
     },
     "CodeTabs": {
@@ -248,7 +248,7 @@
     },
     "DataTable": {
       "parts": ["data-table", "table"],
-      "dependencies": ["Button", "Checkbox", "Icon"]
+      "dependencies": ["Button", "Checkbox", "Icon", "Skeleton"]
     },
     "DatePicker": {
       "parts": ["date-picker", "input"],
@@ -880,7 +880,7 @@
       "dependencies": []
     },
     "Table": {
-      "parts": ["table"],
+      "parts": ["table", "scroll-cue"],
       "dependencies": ["Icon"]
     },
     "Tabs": {

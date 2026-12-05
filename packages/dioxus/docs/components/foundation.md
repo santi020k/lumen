@@ -132,13 +132,14 @@ rsx! {
 
 Labels a status or category.
 
-| Prop      | Type           | Default   | Description                                                               |
-| --------- | -------------- | --------- | ------------------------------------------------------------------------- |
-| `variant` | `BadgeVariant` | `Default` | `Default`, `Secondary`, `Outline`, `Success`, `Warning`, or `Destructive` |
+| Prop      | Type           | Default   | Description                                                                                         |
+| --------- | -------------- | --------- | --------------------------------------------------------------------------------------------------- |
+| `variant` | `BadgeVariant` | `Default` | `Default`, `Secondary`, `Outline`, `Success`, `Warning`, `Destructive`, or `Info` (soft brand tone) |
+| `dot`     | `bool`         | `false`   | Leads the label with a decorative status dot in the badge's tone                                    |
 
 ```rust
 rsx! {
-    Badge { variant: BadgeVariant::Success, "Paid" }
+    Badge { dot: true, variant: BadgeVariant::Success, "Paid" }
 }
 ```
 
@@ -164,14 +165,16 @@ rsx! {
 
 A determinate progress bar. Values are clamped like every Lumen adapter (`normalize_progress`).
 
-| Prop    | Type  | Default | Description                              |
-| ------- | ----- | ------- | ---------------------------------------- |
-| `value` | `f64` | `0.0`   | Current value                            |
-| `max`   | `f64` | `100.0` | Maximum; invalid values fall back to 100 |
+| Prop          | Type             | Default | Description                                                                                   |
+| ------------- | ---------------- | ------- | --------------------------------------------------------------------------------------------- |
+| `value`       | `f64`            | `0.0`   | Current value                                                                                 |
+| `max`         | `f64`            | `100.0` | Maximum; invalid values fall back to 100                                                      |
+| `show_value`  | `bool`           | `false` | Shows the value beside the bar; the root keeps its `progressbar` values                       |
+| `value_label` | `Option<String>` | `None`  | With `show_value`, the visible value and `aria-valuetext`; defaults to the rounded percentage |
 
 ```rust
 rsx! {
-    Progress { value: 62.0, aria_label: "Upload progress" }
+    Progress { value: 62.0, show_value: true, aria_label: "Upload progress" }
 }
 ```
 
@@ -190,11 +193,12 @@ rsx! {
 
 A person or entity image with a text fallback.
 
-| Prop       | Type             | Default | Description                                   |
-| ---------- | ---------------- | ------- | --------------------------------------------- |
-| `src`      | `Option<String>` | `None`  | Image URL; without it the fallback renders    |
-| `alt`      | `String`         | `""`    | Image description                             |
-| `fallback` | `String`         | `""`    | Text shown without an image, usually initials |
+| Prop       | Type             | Default | Description                                                                        |
+| ---------- | ---------------- | ------- | ---------------------------------------------------------------------------------- |
+| `src`      | `Option<String>` | `None`  | Image URL; without it the fallback renders                                         |
+| `alt`      | `String`         | `""`    | Image description                                                                  |
+| `fallback` | `String`         | `""`    | Text shown without an image, usually initials                                      |
+| `size`     | `AvatarSize`     | `Md`    | `Sm`, `Md`, or `Lg`; inside a table, an avatar left at `Md` shrinks to fit the row |
 
 ```rust
 rsx! {

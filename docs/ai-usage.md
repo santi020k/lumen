@@ -544,10 +544,11 @@ keep their normal behavior. Passive scrolling only updates the current link and 
 For long reading surfaces, use `Anchor` for local section navigation and pass each item’s optional
 heading `depth`, `index`, and `description` when hierarchy matters. Anchor also respects root `scroll-padding-top` and heading `scroll-margin-top` after text resizing. Use `activationOffset` for fixed
 application headers. Use `ScrollProgress` for document position; keep `Progress` for
-application-controlled task completion. In Astro, dispatch `ui:progress-change` with
-`{ value, max? }` from the `Progress` root when browser state changes after hydration. Non-finite or
-missing fields keep the current state, and every adapter clamps to finite ARIA values. Use `Spinner`
-for unknown-duration waits.
+application-controlled task completion. Add `showValue` to print the rounded percentage beside the
+bar, or pass `valueLabel` (such as "24 of 48") to replace that text and `aria-valuetext`. In Astro,
+dispatch `ui:progress-change` with `{ value, max?, valueLabel? }` from the `Progress` root when
+browser state changes after hydration. Non-finite or missing fields keep the current state, and
+every adapter clamps to finite ARIA values. Use `Spinner` for unknown-duration waits.
 
 Skeleton and Spinner are decorative (`aria-hidden`) unless named. For a group of placeholders,
 announce loading once: wrap them in one `role="status"` region with `aria-busy="true"` and a
@@ -856,6 +857,20 @@ The shared catalog includes:
   survive navigation or reloads. Use `pinDataViewColumn`, `unpinDataViewColumn`,
   `toggleDataViewSelection`, `createDataViewSearchParams`, and `createDataViewServerRequest` when
   connecting dense views to router state or server-backed data.
+- Write a `Table` for rows people read or compare, and a `DataTable` when the rows come from columns
+  and records. `layout="scroll"` (the default) scrolls sideways; add `scrollCue` when the overflow
+  isn't obvious. `layout="records"` stacks rows into cards and `layout="condensed"` hides secondary
+  columns while the table itself is narrower than 48rem; a table inside a shrink-to-fit parent
+  (inline-grid, `width: max-content`) needs a definite width. In records, mark cells with
+  `ui-table__cell--title`, `--trailing`, `--actions`, `--meta` or `--wide`, and start the other
+  cells with a `ui-table__label` span. Mark hidden columns `ui-table__cell--secondary` and repeat
+  their values in the title cell inside `ui-table__meta ui-table__narrow`. Set `data-numeric="true"`
+  on number cells and their header, link the row title with `ui-table__row-link` instead of a row
+  click handler, and keep totals in `tfoot`. Use `stickyHeader` with `--ui-table-max-height` for
+  long tables. `DataTable` takes `record`, `secondary` and `numeric` on columns, and `loading` and
+  an empty message (`emptyLabel` or the `empty` slot in Astro, `empty` in React, `empty-label` in
+  Elements). It doesn't filter or search rows; pair it with `FilterBar`, or use React
+  `DataTableView`.
 - Use `Resizable` for split-pane editors, dashboards, inspectors, and side-by-side review layouts.
   Astro `UIPrimitives` and registered Web Components generate separator handles and pane sizing
   directly; React apps can use the `Resizable` component or `useResizable` for pointer, keyboard,

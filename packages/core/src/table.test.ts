@@ -3,9 +3,12 @@ import { describe, expect, test as it } from 'vitest'
 import {
   formatLumenDataTableCell,
   getLumenDataTableCellSortValue,
+  getLumenTableCellClasses,
+  getLumenTableHeaderClasses,
   parseLumenDataTableColumns,
   parseLumenDataTableRows,
-  resolveLumenTableNumeric
+  resolveLumenTableNumeric,
+  resolveLumenTableRecordSlots
 } from './table.js'
 
 describe('numeric table presentation', () => {
@@ -57,5 +60,51 @@ describe('data-driven table input', () => {
     ]) {
       expect(parseLumenDataTableRows(input)).toEqual([])
     }
+  })
+})
+
+describe('stacked record slots', () => {
+  it('makes the first unassigned column the title when none is set', () => {
+    expect(resolveLumenTableRecordSlots([{}, {}, { record: 'actions' }])).toEqual(['title', undefined, 'actions'])
+    expect(resolveLumenTableRecordSlots([{ record: 'trailing' }, {}, {}])).toEqual(['trailing', 'title', undefined])
+  })
+
+  it('never picks a secondary column as the default title, since narrow tables hide it', () => {
+    expect(resolveLumenTableRecordSlots([{ secondary: true }, {}])).toEqual([undefined, 'title'])
+    expect(resolveLumenTableRecordSlots([{ secondary: true }, { secondary: true }])).toEqual([undefined, undefined])
+  })
+
+  it('keeps an explicit title and lets record win over the wide alias', () => {
+    expect(resolveLumenTableRecordSlots([{}, { record: 'title' }, { wide: true }])).toEqual([
+      undefined,
+      'title',
+      'wide'
+    ])
+    expect(resolveLumenTableRecordSlots([{ record: 'meta', wide: true }])).toEqual(['meta'])
+  })
+
+  it('leaves a table without a free column unchanged', () => {
+    expect(resolveLumenTableRecordSlots([{ record: 'meta' }, { wide: true }])).toEqual(['meta', 'wide'])
+    expect(resolveLumenTableRecordSlots([])).toEqual([])
+  })
+
+  it('maps slots to body and header classes', () => {
+    // An explicit secondary title stays visible: the card needs its heading and the folded values.
+    expect(getLumenTableCellClasses('title', true)).toEqual(['ui-table__cell--title'])
+    expect(getLumenTableCellClasses('meta', true)).toEqual(['ui-table__cell--meta', 'ui-table__cell--secondary'])
+    expect(getLumenTableHeaderClasses('title', true)).toEqual(['ui-table__cell--title'])
+    expect(getLumenTableCellClasses(undefined)).toEqual([])
+    expect(getLumenTableHeaderClasses('title')).toEqual(['ui-table__cell--title'])
+    expect(getLumenTableHeaderClasses('actions', true)).toEqual(['ui-table__cell--secondary'])
+  })
+
+  it('validates record and secondary from JSON columns', () => {
+    const columns = [
+      { key: 'name', record: 'title' },
+      { key: 'email', secondary: true }
+    ]
+    expect(parseLumenDataTableColumns(JSON.stringify(columns))).toEqual(columns)
+    expect(parseLumenDataTableColumns([{ key: 'name', record: 'header' }])).toEqual([])
+    expect(parseLumenDataTableColumns([{ key: 'name', secondary: 'yes' }])).toEqual([])
   })
 })

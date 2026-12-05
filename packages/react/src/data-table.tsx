@@ -1,8 +1,17 @@
 'use client'
 
-import { composeClassName, resolveLumenTableNumeric } from '@santi020k/lumen-core'
+import {
+  composeClassName,
+  getLumenTableCellClasses,
+  getLumenTableHeaderClasses,
+  type LumenTableRecordSlot,
+  lumenDataTableDefaults,
+  lumenTableRecordSlots,
+  resolveLumenTableNumeric,
+  resolveLumenTableRecordSlots
+} from '@santi020k/lumen-core'
 import { ArrowDown, ArrowUp, ChevronRight } from '@santi020k/lumen-core/icon-data'
-import { type ComponentPropsWithoutRef, type ReactNode, useId, useMemo, useState } from 'react'
+import { type ComponentPropsWithoutRef, type ReactNode, use, useId, useMemo, useState } from 'react'
 
 import { Button, Checkbox, Field, Label, type LumenGlassProp, NativeSelect } from './components.js'
 import {
@@ -14,6 +23,7 @@ import {
   validDataTableSort,
   validDataTableSorting
 } from './data-table-model.js'
+import { DataTableViewTableContext } from './data-table-view-context.js'
 import { IconView } from './icon-view.js'
 
 export type DataTableCell =
@@ -36,8 +46,16 @@ export interface DataTableColumn {
   numeric?: boolean
   sort?: 'number' | 'string'
   sortable?: boolean
+  /**
+   * The column's place in a stacked record card. Without a `title` column, the first column
+   * without a slot of its own that isn't `secondary` is the title.
+   */
+  record?: LumenTableRecordSlot
   /** Rich display content does not change the underlying sortable value. */
   render?: (cell: DataTableCell, row: DataTableRow) => ReactNode
+  /** Hidden while a `records` or `condensed` table is under 48rem wide; its value repeats under the title. */
+  secondary?: boolean
+  /** Alias of `record: 'wide'`; `record` wins. */
   wide?: boolean
 }
 
@@ -78,7 +96,8 @@ const isColumn = (value: unknown): value is DataTableColumn =>
   typeof value.key === 'string' &&
   value.key.length > 0 &&
   [value.header, value.label].every(optionalString) &&
-  [value.numeric, value.sortable, value.wide].every(optionalBoolean) &&
+  [value.numeric, value.secondary, value.sortable, value.wide].every(optionalBoolean) &&
+  (value.record === undefined || lumenTableRecordSlots.some(slot => slot === value.record)) &&
   (value.sort === undefined || value.sort === 'number' || value.sort === 'string') &&
   (value.render === undefined || typeof value.render === 'function')
 
@@ -102,13 +121,20 @@ const isRows = (value: unknown): value is DataTableRow[] => {
   return !ids.includes('') && new Set(ids).size === ids.length
 }
 
-const classes = (glass: LumenGlassProp, layout: DataTableProps['layout'], className?: string): string =>
+const classes = (
+  glass: LumenGlassProp,
+  layout: DataTableProps['layout'],
+  stickyHeader: boolean,
+  className?: string
+): string =>
   composeClassName(
     'ui-data-table',
     glass && 'ui-data-table--glass',
     glass === 'subtle' && 'ui-glass-subtle',
     glass === 'strong' && 'ui-glass-strong',
     layout === 'records' && 'ui-table-wrap--records',
+    layout === 'condensed' && 'ui-table-wrap--condensed',
+    stickyHeader && 'ui-table-wrap--sticky-header',
     className
   )
 
@@ -169,7 +195,27 @@ export interface DataTableProps extends ComponentPropsWithoutRef<'div'> {
   selectRowLabel?: string
   /** Names a record in disclosure, selection and details labels. Defaults to the first column. */
   getRowLabel?: (row: DataTableRow) => string
-  layout?: 'records' | 'scroll'
+  /**
+   * While the table is narrower than 48rem, `records` stacks rows into cards and `condensed` hides
+   * secondary columns.
+   */
+  layout?: 'condensed' | 'records' | 'scroll'
+  /**
+   * Keeps the header row visible while rows scroll inside the table; cap the height with
+   * `--ui-table-max-height`. Defaults to `true` inside a DataTableView.
+   */
+  stickyHeader?: boolean
+  /** Marks the table busy. With no rows, `loadingRows` placeholder rows stand in for them. */
+  loading?: boolean
+  /** Visually hidden status announced while `loading`. */
+  loadingLabel?: string
+  /** Placeholder rows shown while loading with no rows, up to 100. */
+  loadingRows?: number
+  /**
+   * Content of the single row shown when there are no rows and the table isn't loading; `null`
+   * renders no row. Inside a DataTableView the view's status reports empty results instead.
+   */
+  empty?: ReactNode
   renderDetails?: (row: DataTableRow) => ReactNode
   expandedRowIds?: readonly string[]
   defaultExpandedRowIds?: readonly string[]
@@ -237,6 +283,10 @@ const useSorting = ({
 
 interface DataTableRecordContext {
   layout: DataTableProps['layout']
+  /** Record slot of each column, by column index. */
+  slots: readonly (LumenTableRecordSlot | undefined)[]
+  /** Columns whose values the title cell repeats while the table is narrow. */
+  secondaryColumns: readonly DataTableColumn[]
   renderDetails: DataTableProps['renderDetails']
   expandLabel: DataTableProps['expandLabel']
   collapseLabel: DataTableProps['collapseLabel']
@@ -284,6 +334,41 @@ const renderToggle = (ctx: DataTableRecordContext, rowId: string, open: boolean,
   )
 }
 
+const displayValue = (column: DataTableColumn, row: DataTableRow): ReactNode =>
+  column.render ? column.render(row[column.key], row) : formatCell(row[column.key])
+
+const classNameOf = (classNames: readonly string[]): string | undefined =>
+  classNames.length > 0 ? classNames.join(' ') : undefined
+
+/** React renders nothing for these, so they would leave an empty value in the fold. */
+const isEmptyValue = (value: ReactNode): boolean =>
+  value === undefined || value === null || typeof value === 'boolean' || value === ''
+
+interface FoldedValue {
+  key: string
+  value: ReactNode
+}
+
+/**
+ * Secondary values stay reachable while narrow: the title cell repeats them on a muted line. The
+ * CSS draws separators between the values, so empty values are left out.
+ */
+const foldedValues = (ctx: DataTableRecordContext): FoldedValue[] =>
+  ctx.secondaryColumns.flatMap(column => {
+    const value = displayValue(column, ctx.row)
+
+    return isEmptyValue(value) ? [] : [{ key: column.key, value }]
+  })
+
+const renderFoldedValues = (values: readonly FoldedValue[]) =>
+  values.length > 0 && (
+    <span className="ui-table__meta ui-table__narrow">
+      {values.map(({ key, value }) => (
+        <span key={key}>{value}</span>
+      ))}
+    </span>
+  )
+
 const renderCell = (
   ctx: DataTableRecordContext,
   column: DataTableColumn,
@@ -294,12 +379,15 @@ const renderCell = (
 ) => {
   const { row, layout, renderDetails } = ctx
   const disclosure = columnIndex === 0 && Boolean(renderDetails)
+  const slot = ctx.slots[columnIndex]
+  const folded = slot === 'title' ? foldedValues(ctx) : []
 
   return (
     <td
-      className={column.wide ? 'ui-table__cell--wide' : undefined}
+      className={classNameOf(getLumenTableCellClasses(slot, column.secondary === true))}
       data-numeric={String(resolveLumenTableNumeric(column.numeric, column.sort))}
-      data-sort-value={sortValue(row[column.key])}
+      // A folded title cell also holds secondary values, so it carries its own value for DOM sorting.
+      data-sort-value={sortValue(row[column.key]) ?? (folded.length > 0 ? formatCell(row[column.key]) : undefined)}
       key={column.key}
       // biome-ignore lint/a11y/noRedundantRoles: the records layout changes table display, which drops native table semantics.
       role="cell"
@@ -311,8 +399,9 @@ const renderCell = (
       )}
       <div className="ui-table__value">
         {disclosure && renderToggle(ctx, rowId, open, id)}
-        {column.render ? column.render(row[column.key], row) : formatCell(row[column.key])}
+        {displayValue(column, row)}
       </div>
+      {renderFoldedValues(folded)}
     </td>
   )
 }
@@ -376,8 +465,10 @@ const attrs = (
   name: string | undefined,
   sortMode: 'client' | 'manual',
   selectable: boolean,
-  glass: LumenGlassProp
+  glass: LumenGlassProp,
+  loading: boolean
 ) => ({
+  'aria-busy': loading ? true : undefined,
   'data-ui-datatable': true,
   'data-ui-datatable-name': name,
   'data-ui-datatable-sort-mode': sortMode,
@@ -477,12 +568,17 @@ const renderSortButton = (
   </button>
 )
 
-const renderHeader = (column: DataTableColumn, options: DataTableHeaderOptions) => {
+const renderHeader = (
+  column: DataTableColumn,
+  slot: LumenTableRecordSlot | undefined,
+  options: DataTableHeaderOptions
+) => {
   const { active, ariaSort, priority } = headerSort(column, options.criteria)
 
   return (
     <th
       aria-sort={ariaSort}
+      className={classNameOf(getLumenTableHeaderClasses(slot, column.secondary === true))}
       data-numeric={String(resolveLumenTableNumeric(column.numeric, column.sort))}
       data-ui-datatable-sort-bound="true"
       data-ui-datatable-sort-direction={active?.direction}
@@ -525,6 +621,87 @@ const renderSelectAll = (
   )
 }
 
+/** Placeholder row count: a whole number from 0, capped so untrusted input can't stall rendering. */
+const resolveLoadingRows = (value: unknown): number =>
+  typeof value === 'number' && Number.isFinite(value)
+    ? Math.min(Math.max(0, Math.trunc(value)), lumenDataTableDefaults.maxLoadingRows)
+    : lumenDataTableDefaults.loadingRows
+
+/**
+ * Placeholder rows hold no record: they are hidden from assistive technology and never selectable,
+ * sortable or counted. Each has one cell per column, plus the selection column, with the column's
+ * classes so hidden secondary columns stay aligned.
+ */
+const renderSkeletonRows = (count: number, base: Omit<DataTableRecordContext, 'index' | 'row'>) => {
+  const cells = [
+    ...(base.selectable ? [{ key: 'ui-data-table-selection', className: 'ui-data-table__selection' }] : []),
+    ...base.columns.map((column, index) => ({
+      key: column.key,
+      className: classNameOf(getLumenTableCellClasses(base.slots[index], column.secondary === true))
+    }))
+  ]
+  const rowKeys = Array.from({ length: count }, (_, index) => `skeleton:${String(index)}`)
+
+  // The body around placeholder rows is hidden from assistive technology, so they need no table roles.
+  return rowKeys.map(rowKey => (
+    <tr className="ui-table__skeleton-row" key={rowKey}>
+      {cells.map(cell => (
+        <td className={cell.className} key={cell.key}>
+          <span className="ui-skeleton ui-skeleton--text" />
+        </td>
+      ))}
+    </tr>
+  ))
+}
+
+const renderEmptyRow = (empty: ReactNode, columnCount: number) => (
+  <tr
+    key="empty"
+    // biome-ignore lint/a11y/noRedundantRoles: the records layout changes table display, which drops native table semantics.
+    role="row"
+  >
+    <td
+      className="ui-table__empty"
+      colSpan={columnCount}
+      // biome-ignore lint/a11y/noRedundantRoles: the records layout changes table display, which drops native table semantics.
+      role="cell"
+    >
+      {empty}
+    </td>
+  </tr>
+)
+
+interface DataTableBodyState {
+  empty: ReactNode
+  loading: boolean
+  loadingRows: number
+}
+
+/** Records first; with none, loading placeholders or the empty-state row. */
+const renderBody = (
+  records: readonly { row: DataTableRow; index: number }[],
+  base: Omit<DataTableRecordContext, 'index' | 'row'>,
+  state: DataTableBodyState
+) => {
+  if (records.length > 0) return records.flatMap(({ row, index }) => renderRow({ ...base, row, index }))
+
+  if (state.loading) return renderSkeletonRows(state.loadingRows, base)
+
+  if (state.empty === null) return null
+
+  return renderEmptyRow(state.empty, base.columns.length + Number(base.selectable))
+}
+
+/** Columns the title cell repeats while narrow; the title column never repeats itself. */
+const resolveSecondaryColumns = (
+  columns: readonly DataTableColumn[],
+  slots: readonly (LumenTableRecordSlot | undefined)[]
+): DataTableColumn[] => {
+  if (!slots.includes('title')) return []
+
+  return columns.filter((column, index) => column.secondary === true && slots[index] !== 'title')
+}
+
 export const DataTable = ({
   children,
   className,
@@ -537,9 +714,13 @@ export const DataTable = ({
   expandLabel,
   collapseLabel,
   detailsLabel,
+  empty: emptyProp,
   getRowLabel,
   glass = false,
-  layout,
+  layout = 'scroll',
+  loading: loadingProp,
+  loadingLabel = lumenDataTableDefaults.loadingLabel,
+  loadingRows: loadingRowsProp,
   multiSort,
   name,
   onExpandedRowIdsChange,
@@ -556,12 +737,20 @@ export const DataTable = ({
   sortMode = 'client',
   sortPriorityLabel,
   selectable: selectableProp,
+  stickyHeader: stickyHeaderProp,
   ...props
 }: DataTableProps) => {
+  const viewDefaults = use(DataTableViewTableContext)
   const selectable = selectableProp === true
+  const loading = loadingProp === true
+  const stickyHeader = (stickyHeaderProp ?? viewDefaults?.stickyHeader) === true
+  // Inside a DataTableView the view's own status reports an empty result.
+  const empty =
+    emptyProp === undefined && viewDefaults?.emptyRow === false
+      ? null
+      : (emptyProp ?? lumenDataTableDefaults.emptyLabel)
   const columns = validColumns(rawColumns)
   const rows = isRows(rawRows) ? rawRows : noRows
-
   const { criteria, change: changeSorting } = useSorting({
     sort: controlledSort,
     defaultSort,
@@ -577,6 +766,7 @@ export const DataTable = ({
   const selected = selection.ids
   const detailsId = useId()
   const sortedRows = useMemo(() => sortRows(rows, columns, criteria, sortMode), [columns, rows, criteria, sortMode])
+  const slots = resolveLumenTableRecordSlots(columns)
   const rendered = sortedRows.map(({ row, index }) => rowValue(row, index))
 
   const headerOptions: DataTableHeaderOptions = {
@@ -584,12 +774,21 @@ export const DataTable = ({
     multiSort: multiSort === true,
     sortPriorityLabel,
     toggleSort: (column, additive) => {
-      changeSorting(nextDataTableSorting(criteria, column.key, additive))
+      changeSorting(nextDataTableSorting(criteria, column.key, additive, multiSort === true))
     }
   }
 
   return (
-    <div className={classes(glass, layout, className)} {...attrs(name, sortMode, selectable, glass)} {...props}>
+    <div
+      className={classes(glass, layout, stickyHeader, className)}
+      {...attrs(name, sortMode, selectable, glass, loading)}
+      {...props}
+    >
+      {loading && (
+        <span className="ui-sr-only" role="status">
+          {loadingLabel}
+        </span>
+      )}
       {columns.length > 0 ? (
         // biome-ignore lint/a11y/noRedundantRoles: the records layout changes table display, which drops native table semantics.
         <table role="table">
@@ -601,16 +800,17 @@ export const DataTable = ({
                 renderSelectAll(selectAllLabel, rendered, selected, () => {
                   selection.change(toggleDataTableIds(selected, rendered))
                 })}
-              {columns.map(column => renderHeader(column, headerOptions))}
+              {columns.map((column, index) => renderHeader(column, slots[index], headerOptions))}
             </tr>
           </thead>
           {/* biome-ignore lint/a11y/noRedundantRoles: the records layout changes table display, which drops native table semantics. */}
-          <tbody role="rowgroup">
-            {sortedRows.flatMap(({ row, index }) =>
-              renderRow({
-                row,
-                index,
+          <tbody aria-hidden={loading && sortedRows.length === 0 ? 'true' : undefined} role="rowgroup">
+            {renderBody(
+              sortedRows,
+              {
                 columns,
+                slots,
+                secondaryColumns: resolveSecondaryColumns(columns, slots),
                 layout,
                 renderDetails,
                 expanded,
@@ -629,7 +829,8 @@ export const DataTable = ({
                 toggleSelected: id => {
                   selection.change(toggleDataTableId(selected, id))
                 }
-              })
+              },
+              { empty, loading, loadingRows: resolveLoadingRows(loadingRowsProp) }
             )}
           </tbody>
         </table>

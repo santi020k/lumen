@@ -109,20 +109,20 @@ const memberColumns: DataTableColumn[] = [
   {
     key: 'name',
     label: 'Member',
+    record: 'title',
     render: (cell, row) => (
-      <span className="lumen-template__record">
-        <strong>{text(cell)}</strong>
-        <small>
+      <>
+        {text(cell)}
+        <span className="ui-table__meta">
           {text(row.id)} · {text(row.team)}
-        </small>
-      </span>
-    ),
-    wide: true
+        </span>
+      </>
+    )
   },
   { key: 'manager', label: 'Manager', render: cell => <Person name={text(cell)} /> },
   { key: 'status', label: 'Status', render: cell => <Badge variant={statusVariant(text(cell))}>{text(cell)}</Badge> },
   { key: 'role', label: 'Role' },
-  { key: 'actions', label: 'Actions', render: (_cell, row) => <RowActions name={text(row.name)} /> }
+  { key: 'actions', label: 'Actions', record: 'actions', render: (_cell, row) => <RowActions name={text(row.name)} /> }
 ]
 
 export const SaasAdminTemplate = () => (

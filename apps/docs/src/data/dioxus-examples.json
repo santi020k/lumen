@@ -260,11 +260,11 @@
     "group": "data"
   },
   "Table": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Table {\n            table {\n                thead { tr { th { scope: \"col\", \"Plan\" } th { scope: \"col\", \"Price\" } } }\n                tbody { tr { td { \"Pro\" } td { \"$24\" } } }\n            }\n        }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Table { scroll_cue: true,\n            table {\n                thead { tr { th { scope: \"col\", \"Plan\" } th { scope: \"col\", \"Price\" } } }\n                tbody { tr { td { \"Pro\" } td { \"$24\" } } }\n            }\n        }\n    }\n}",
     "group": "data"
   },
   "DataTable": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let columns = vec![\n        DataTableColumn::new(\"name\", \"Name\").sortable_text(),\n        DataTableColumn::new(\"seats\", \"Seats\").sortable(DataTableSortType::Number),\n    ];\n    let rows = vec![\n        DataTableRow::new(\"ada\").cell(\"name\", \"Ada\").cell(\"seats\", 12),\n        DataTableRow::new(\"grace\").cell(\"name\", \"Grace\").cell(\"seats\", DataTableCell::new(\"1,200\").with_sort_value(\"1200\")),\n    ];\n\n    rsx! {\n        DataTable { aria_label: \"Members\", columns, rows, selectable: true, default_sort: DataTableSort::descending(\"seats\") }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let columns = vec![\n        DataTableColumn::new(\"name\", \"Name\").sortable_text(),\n        DataTableColumn::new(\"email\", \"Email\").secondary(),\n        DataTableColumn::new(\"seats\", \"Seats\").sortable(DataTableSortType::Number).record(TableRecordSlot::Trailing),\n    ];\n    let rows = vec![\n        DataTableRow::new(\"ada\").cell(\"name\", \"Ada\").cell(\"email\", \"ada@example.com\").cell(\"seats\", 12),\n        DataTableRow::new(\"grace\").cell(\"name\", \"Grace\").cell(\"email\", \"grace@example.com\").cell(\"seats\", DataTableCell::new(\"1,200\").with_sort_value(\"1200\")),\n    ];\n\n    rsx! {\n        DataTable { aria_label: \"Members\", columns, layout: TableLayout::Records, rows, selectable: true, default_sort: DataTableSort::descending(\"seats\") }\n    }\n}",
     "group": "data"
   },
   "Tree": {
@@ -360,7 +360,7 @@
     "group": "foundation"
   },
   "Badge": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Badge { variant: BadgeVariant::Success, \"Paid\" }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Badge { dot: true, variant: BadgeVariant::Success, \"Paid\" }\n    }\n}",
     "group": "foundation"
   },
   "Alert": {
@@ -368,7 +368,7 @@
     "group": "foundation"
   },
   "Progress": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Progress { value: 62.0, aria_label: \"Upload progress\" }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Progress { value: 62.0, show_value: true, aria_label: \"Upload progress\" }\n    }\n}",
     "group": "foundation"
   },
   "Spinner": {

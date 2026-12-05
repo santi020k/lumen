@@ -4,7 +4,7 @@ import {
   widenLumenDataTableDetailRows
 } from '@santi020k/lumen-core'
 
-import { initDataTableSorting } from '../controllers/data-table'
+import { initDataTableSorting, widenDataTablePlaceholderRows } from '../controllers/data-table'
 import { queryScope } from '../scope.js'
 
 const getDataTableRows = (table: HTMLTableElement): HTMLTableRowElement[] => getLumenDataTableRecordRows(table)
@@ -41,6 +41,9 @@ const syncDataTableSelection = (
       delete row.dataset.state
     }
   })
+
+  // Loading and empty tables have nothing to select, matching React's disabled select-all control.
+  selectAll.disabled = rows.length === 0
 
   selectAll.checked = rows.length > 0 && selectedValues.length === rows.length
 
@@ -101,6 +104,9 @@ const initDataTableSelection = (root: HTMLElement, table: HTMLTableElement): voi
 
   headerCell.scope = 'col'
 
+  // Records layouts change table display, so the inserted header keeps its role explicitly.
+  headerCell.setAttribute('role', 'columnheader')
+
   selectAll.type = 'checkbox'
 
   selectAll.className = 'ui-data-table__checkbox'
@@ -115,6 +121,8 @@ const initDataTableSelection = (root: HTMLElement, table: HTMLTableElement): voi
 
   widenLumenDataTableDetailRows(table)
 
+  widenDataTablePlaceholderRows(table)
+
   getDataTableRows(table).forEach((row, index) => {
     row.dataset.uiDatatableRow = ''
 
@@ -126,6 +134,8 @@ const initDataTableSelection = (root: HTMLElement, table: HTMLTableElement): voi
     const selected = row.dataset.state === 'selected' || row.getAttribute('aria-selected') === 'true'
 
     cell.className = 'ui-data-table__selection'
+
+    cell.setAttribute('role', 'cell')
 
     checkbox.type = 'checkbox'
 

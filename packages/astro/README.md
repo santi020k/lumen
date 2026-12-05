@@ -511,7 +511,10 @@ wrap a group in one named status region with `VisuallyHidden` text.
 ```
 
 `Progress` can be updated after hydration by dispatching `ui:progress-change` from its root with
-`{ value, max? }`. Use `CopyButton` to copy arbitrary text or a referenced element without giving
+`{ value, max? }`. Set `showValue` to print the rounded percentage beside the bar, or pass
+`valueLabel` to show and announce your own text, such as “3 of 5 files”. With `showValue`, add
+`valueLabel` to the event detail to replace that text; an update without one falls back to the
+percentage. Use `CopyButton` to copy arbitrary text or a referenced element without giving
 non-code content `Code` semantics.
 
 ```astro
@@ -970,8 +973,9 @@ For keyboard scrolling before JavaScript loads, give that `pre` `tabindex="0"`,
 Wrapped blocks do not add an extra tab stop.
 
 Opt into `scrollCue` on an unwrapped block `Code` or a `Table` with the default
-`layout="scroll"`. The default messages are “Scroll horizontally to read more” and
-“Scroll horizontally to compare”; pass a string to localize either message. Inline
+`layout="scroll"` or with `layout="condensed"`. The default messages are “Scroll
+horizontally to read more” and “Scroll horizontally to compare”; pass a string to
+localize either message. Inline
 or wrapped Code and records-layout Table ignore the option. Import `styles.css` and
 mount `UIPrimitives` once in the root layout; it includes the cue stylesheet. The cue is hidden without JavaScript.
 It appears only when content overflows, stays outside the scrolling viewport, and
@@ -1518,6 +1522,42 @@ The first column follows writing direction, including RTL. It returns to normal 
 containers narrower than 12rem, in records layouts, and when printing, so enlarged text and
 printed data retain the available width. Keep column widths suitable for the content; avoid
 pinning an unusually wide description column.
+
+## Responsive table layouts
+
+`Table` and `DataTable` accept `layout="scroll"` (default), `"records"` or `"condensed"`. Below a
+48rem container width, `records` stacks each row into a card and `condensed` keeps the table but
+hides secondary columns. Set `stickyHeader` to keep column headers visible while rows scroll; the
+height cap comes from `--ui-table-max-height` (32rem by default), which you can set with `style`.
+
+In a plain `Table`, mark cells with `ui-table__cell--title`, `--trailing`, `--meta`, `--actions`,
+`--wide` and `--secondary`. Repeat a secondary value inside the title cell as
+`<span class="ui-table__meta ui-table__narrow">` so it stays readable when its column hides.
+`DataTable` does this for you: give a column `record: 'title' | 'meta' | 'trailing' | 'actions' |
+'wide'` and `secondary: true`. Without an explicit title, the first column becomes the title.
+
+```astro
+<DataTable
+  layout="records"
+  stickyHeader
+  columns={[
+    { key: 'name', header: 'Name' },
+    { key: 'email', header: 'Email', secondary: true },
+    { key: 'amount', header: 'Amount', numeric: true, record: 'trailing' }
+  ]}
+  rows={rows}
+  loading={pending}
+  emptyLabel="No invoices yet"
+/>
+```
+
+`loading` sets `aria-busy` and a visually hidden status (`loadingLabel`, default
+“Loading rows”). With no rows it also renders `loadingRows` placeholder rows (default 3). An
+empty, settled table shows one full-width row with `emptyLabel` (default “No records”); use the
+`empty` slot for richer content. Placeholder and empty rows never get selection checkboxes.
+
+Inside rows, `Avatar` accepts `size="sm" | "md" | "lg"`, and `Badge` adds the soft brand
+`variant="info"` and `dot` for a leading status dot.
 
 ## Editorial prose
 

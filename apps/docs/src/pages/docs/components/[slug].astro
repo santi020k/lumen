@@ -12,6 +12,7 @@ import DocsActionLink from '../../../components/DocsActionLink.astro'
 import DocsReferenceTable from '../../../components/DocsReferenceTable.astro'
 import FrameworkExample from '../../../components/FrameworkExample.astro'
 import { chartGuides, getChartGuide } from '../../../data/chart-guides'
+import { componentExampleVariants } from '../../../data/component-example-variants'
 import { deviceFrameQuickStart } from '../../../data/device-frame'
 import { componentCollections, componentDocs, frameworkSetups, getFigmaComponentUrl } from '../../../data/docs'
 import { astroImageOptimizationExample } from '../../../data/snippets/component-image'
@@ -36,6 +37,12 @@ const chartGuide = getChartGuide(component.name)
 const solidMapExample = component.name === 'WorldMap' ? getExample('WorldMapSolid') : undefined
 const SolidMapExample = solidMapExample?.component
 const solidMapSnippets = solidMapExample ? buildSnippets('WorldMapSolid', solidMapExample.source) : undefined
+// Variant examples have no compiled Dioxus counterpart; the main example carries the Dioxus tab.
+const variantExamples = (componentExampleVariants[component.name] ?? []).map(variant => {
+  const { component: VariantExample, source: variantSource } = getExample(variant.example)
+
+  return { ...variant, VariantExample, snippets: buildSnippets(variant.example, variantSource, { dioxus: false }) }
+})
 const snippets = buildSnippets(component.name, component.name === 'DeviceFrame' ? deviceFrameQuickStart : source)
 const snippetFrameworks = snippets.map(snippet => snippet.label)
 const frameworkChoices = new Intl.ListFormat('en', { type: 'disjunction' }).format(snippetFrameworks)
@@ -211,6 +218,23 @@ undefined}
           </FrameworkExample>
         </>
       )}
+      {variantExamples.map(({ VariantExample, description, example, id, snippets: variantSnippets, title }) => (
+        <>
+          <h3 id={id}>{title}</h3>
+          <p class="max-w-2xl text-sm/7 text-ink-soft">
+            {description.map(part => (typeof part === 'string' ? part : <code>{part.code}</code>))}
+          </p>
+          <FrameworkExample
+            componentName={component.name}
+            examplePath={`apps/docs/src/examples/${example}.astro`}
+            groupId={`code-${id}`}
+            previewClass="component-doc-variant-preview"
+            snippets={variantSnippets}
+          >
+            <VariantExample />
+          </FrameworkExample>
+        </>
+      ))}
       {component.adapterNotes && (
         <Note label="Framework differences">
           {component.adapterNotes.map(note => (

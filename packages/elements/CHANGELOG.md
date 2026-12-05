@@ -31,6 +31,19 @@
 
 ### Minor Changes
 
+- `<lumen-table>` accepts `layout="condensed"`, `sticky-header` and `scroll-cue` (or
+  `scroll-cue="Custom label"`), which moves the children into a generated keyboard scroll region and
+  shows a hint only while the table overflows. Records and condensed tables respond to the table's
+  width (48rem), not the viewport.
+
+- `<lumen-data-table>` accepts `layout`, `sticky-header`, `loading`, `loading-label`, `loading-rows`
+  (default 3, at most 100) and `empty-label` (default "No records"). JSON columns take `record`
+  (`'title' | 'meta' | 'trailing' | 'actions' | 'wide'`) and `secondary`, and a narrow table repeats
+  secondary values under the title. Placeholder and empty rows are never selected, sorted or counted.
+
+- `lumen-avatar` accepts `size="sm" | "lg"`, `lumen-badge` accepts `variant="info"` and `dot`, and
+  `lumen-progress` accepts `show-value` and `value-label`, which also sets `aria-valuetext`.
+
 - Add `ui-table__cell--actions` for a table row's action buttons or menu trigger. The column hugs its
   content at the row end; in `layout="records"` the cell moves to the end of the record's first line
   and hides its label.

@@ -433,11 +433,13 @@ for (const width of [320, 768, 769, 1440]) {
       await expect(table.getByRole('columnheader')).toHaveCount(5)
       await expect(table.getByRole('cell')).toHaveCount(10)
       const label = table.locator('.ui-table__label').first()
-      if (width <= 768) await expect(label).toBeVisible()
+      const region = page.getByRole('region')
+      // Records stack while the table's own content box is narrower than 48rem, whatever the viewport.
+      const stacked = (await region.evaluate(element => element.clientWidth)) < 768
+      if (stacked) await expect(label).toBeVisible()
       else await expect(label).toBeHidden()
       const overflow = await table.evaluate(element => element.scrollWidth > element.clientWidth + 1)
       expect(overflow).toBe(false)
-      const region = page.getByRole('region')
       await region.focus()
       await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab')
       const firstAction = table.getByRole('button').first()
@@ -448,10 +450,17 @@ for (const width of [320, 768, 769, 1440]) {
         await page.evaluate(value => (document.documentElement.dataset.theme = value), theme)
         await page.screenshot({ path: testInfo.outputPath(`records-${width}-${locale}-${theme}.png`), fullPage: true })
       }
-      // Check switching across the exact breakpoint, not just separate initial renders.
-      await page.setViewportSize({ width: width <= 768 ? 769 : 768, height: 900 })
-      if (width <= 768) await expect(label).toBeHidden()
-      else await expect(label).toBeVisible()
+      // Check switching across the exact container breakpoint, not just separate initial renders.
+      const setContentWidth = (value: string) =>
+        region.evaluate((element, next) => {
+          if (!(element instanceof HTMLElement)) return
+          element.style.boxSizing = 'content-box'
+          element.style.width = next
+        }, value)
+      await setContentWidth('767px')
+      await expect(label).toBeVisible()
+      await setContentWidth('768px')
+      await expect(label).toBeHidden()
       await expect(table.getByRole('cell')).toHaveCount(10)
     })
   }

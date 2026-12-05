@@ -1,0 +1,42 @@
+---
+import { Table } from '@santi020k/lumen-astro'
+---
+
+<Table
+  aria-label="Monthly orders"
+  role="region"
+  stickyFirstColumn
+  stickyHeader
+  style="--ui-table-max-height: 18rem"
+  tabindex="0"
+>
+  <table>
+    <caption>Fictional figures for an example store.</caption>
+    <thead>
+      <tr>
+        <th aria-sort="ascending" scope="col">Month</th>
+        <th data-numeric="true" scope="col">Orders</th>
+        <th data-numeric="true" scope="col">Revenue</th>
+        <th data-numeric="true" scope="col">Refunds</th>
+        <th data-numeric="true" scope="col">Net</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">January</th><td data-numeric="true">412</td><td data-numeric="true">$18,540</td><td data-numeric="true">$620</td><td data-numeric="true">$17,920</td></tr>
+      <tr><th scope="row">February</th><td data-numeric="true">388</td><td data-numeric="true">$17,460</td><td data-numeric="true">$540</td><td data-numeric="true">$16,920</td></tr>
+      <tr><th scope="row">March</th><td data-numeric="true">455</td><td data-numeric="true">$20,475</td><td data-numeric="true">$710</td><td data-numeric="true">$19,765</td></tr>
+      <tr><th scope="row">April</th><td data-numeric="true">430</td><td data-numeric="true">$19,350</td><td data-numeric="true">$480</td><td data-numeric="true">$18,870</td></tr>
+      <tr><th scope="row">May</th><td data-numeric="true">472</td><td data-numeric="true">$21,240</td><td data-numeric="true">$690</td><td data-numeric="true">$20,550</td></tr>
+      <tr><th scope="row">June</th><td data-numeric="true">498</td><td data-numeric="true">$22,410</td><td data-numeric="true">$830</td><td data-numeric="true">$21,580</td></tr>
+      <tr><th scope="row">July</th><td data-numeric="true">520</td><td data-numeric="true">$23,400</td><td data-numeric="true">$760</td><td data-numeric="true">$22,640</td></tr>
+      <tr><th scope="row">August</th><td data-numeric="true">505</td><td data-numeric="true">$22,725</td><td data-numeric="true">$650</td><td data-numeric="true">$22,075</td></tr>
+      <tr><th scope="row">September</th><td data-numeric="true">468</td><td data-numeric="true">$21,060</td><td data-numeric="true">$590</td><td data-numeric="true">$20,470</td></tr>
+      <tr><th scope="row">October</th><td data-numeric="true">491</td><td data-numeric="true">$22,095</td><td data-numeric="true">$720</td><td data-numeric="true">$21,375</td></tr>
+      <tr><th scope="row">November</th><td data-numeric="true">563</td><td data-numeric="true">$25,335</td><td data-numeric="true">$940</td><td data-numeric="true">$24,395</td></tr>
+      <tr><th scope="row">December</th><td data-numeric="true">612</td><td data-numeric="true">$27,540</td><td data-numeric="true">$1,080</td><td data-numeric="true">$26,460</td></tr>
+    </tbody>
+    <tfoot>
+      <tr><th scope="row">Year</th><td data-numeric="true">5,814</td><td data-numeric="true">$261,630</td><td data-numeric="true">$8,610</td><td data-numeric="true">$253,020</td></tr>
+    </tfoot>
+  </table>
+</Table>

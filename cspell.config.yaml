@@ -72,6 +72,8 @@ words:
   - onchange
   - onclick
   - oninput
+  - onresize
+  - rowspan
   - onmounted
   - progressbar
   - rustup

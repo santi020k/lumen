@@ -1786,7 +1786,9 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   line-height: 1.15;
 }
 
-.component-doc-preview {
+/* Variant previews look the same but keep their own class, so tests that find the main preview still match one. */
+.component-doc-preview,
+.component-doc-variant-preview {
   position: relative;
   min-height: 15rem;
   border-radius: 1.15rem;

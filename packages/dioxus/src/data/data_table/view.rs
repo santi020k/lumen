@@ -11,6 +11,7 @@ use super::model::{
     toggle_data_table_view_sort,
 };
 use crate::data::stat::fill_template;
+use crate::data::table::DataTableViewTableDefaults;
 use crate::hooks::{use_controllable, use_unique_id};
 use crate::{Button, ButtonVariant, Checkbox, Field, Input, Label};
 
@@ -126,12 +127,21 @@ pub struct DataTableViewProps {
 /// `DataTableView`: search, exact-match filters, column visibility, density, sorting, and
 /// pagination, in client or server mode.
 ///
+/// A [`Table`](crate::Table) or [`DataTable`](crate::DataTable) that `render` returns keeps its
+/// header row visible unless it sets `sticky_header: false`, and compact density reaches it
+/// through `data-ui-density="compact"` on the view. A `DataTable` there renders no default empty
+/// row, since the view announces empty results; pass `empty` to show one anyway.
+///
 /// Range filters, saved views, column layout controls, and the selection toolbar of
 /// lumen-react are not ported.
 #[component]
 #[allow(clippy::too_many_lines)]
 pub fn DataTableView(props: DataTableViewProps) -> Element {
     let id = use_unique_id();
+    use_context_provider(|| DataTableViewTableDefaults {
+        sticky_header: true,
+        empty_row: false,
+    });
     let view = use_controllable(
         props.state.clone(),
         || props.default_state.clone(),
@@ -192,6 +202,9 @@ pub fn DataTableView(props: DataTableViewProps) -> Element {
             aria_label: "{props.label}",
             class: "ui-data-table-view",
             "data-density": state.density.as_str(),
+            // Compact density reaches every Table and DataTable inside the view through the
+            // shared density tokens.
+            "data-ui-density": (state.density == DataTableDensity::Compact).then_some("compact"),
             role: "group",
             div { class: "ui-data-table-view__toolbar",
                 if props.searchable {

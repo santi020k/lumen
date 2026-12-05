@@ -51,6 +51,8 @@ import {
   getLumenPhoneCountry,
   getLumenPhoneFlagSource,
   getLumenRichTextShortcut,
+  getLumenTableCellClasses,
+  getLumenTableHeaderClasses,
   hasLumenChartData,
   hasLumenPieData,
   isLumenDarkTheme,
@@ -86,6 +88,7 @@ import {
   type LumenRichTextChangeDetail,
   type LumenRichTextCommandDetail,
   type LumenScatterReference,
+  type LumenTableRecordSlot,
   type LumenTabsChangeDetail,
   type LumenThemeBuilderExportFormat,
   type LumenThemeBuilderScheme,
@@ -93,8 +96,10 @@ import {
   type LumenWaterfallDatum,
   lumenChartTones,
   lumenComponentNames,
+  lumenDataTableDefaults,
   normalizeLumenAnimatedNumberVariant,
   normalizeLumenLocales,
+  normalizeLumenProgress,
   normalizeThemeBuilderHex,
   observeLumenRootTheme,
   parseLumenDate as parseCalendarDate,
@@ -115,6 +120,7 @@ import {
   resolveLumenPaginationTemplateHref,
   resolveLumenPhoneNumber,
   resolveLumenTableNumeric,
+  resolveLumenTableRecordSlots,
   resolveLumenThemeToggleOptions,
   restoreLumenStoredTheme,
   scaleLumenChartValue,
@@ -456,6 +462,7 @@ import {
   scalarObservedAttributeNames,
   validityMessageAttributes
 } from './observed-attributes.js'
+import { readLumenTextAttribute, whenLumenChildrenParsed } from './parse-ready.js'
 
 export { LumenDialogElement } from './editorial-behaviors.js'
 export { LumenElement } from './element-base.js'
@@ -645,7 +652,11 @@ const elementConfigs = {
     defaults: { role: 'combobox', type: 'search' },
     tagName: 'lumen-autocomplete'
   },
-  Avatar: { baseClassName: 'ui-avatar', tagName: 'lumen-avatar' },
+  Avatar: {
+    attributeClasses: { size: { lg: 'ui-avatar--lg', sm: 'ui-avatar--sm' } },
+    baseClassName: 'ui-avatar',
+    tagName: 'lumen-avatar'
+  },
   BackToTop: {
     baseClassName: 'ui-back-to-top',
     defaults: { role: 'button', tabindex: '0' },
@@ -826,10 +837,12 @@ const elementConfigs = {
   DataTable: {
     attributeClasses: {
       ...glassAttributeClasses('ui-data-table--glass'),
-      layout: { records: 'ui-table-wrap--records' }
+      layout: { condensed: 'ui-table-wrap--condensed', records: 'ui-table-wrap--records' },
+      'sticky-header': { true: 'ui-table-wrap--sticky-header' }
     },
     baseClassName: 'ui-data-table',
     defaults: { 'data-ui-datatable': '' },
+    observedAttributes: ['empty-label', 'loading', 'loading-label', 'loading-rows'],
     tagName: 'lumen-data-table'
   },
   DatePicker: {
@@ -1206,6 +1219,7 @@ const elementConfigs = {
     tagName: 'lumen-popover'
   },
   Progress: {
+    attributeClasses: { 'show-value': { true: 'ui-progress--with-value' } },
     baseClassName: 'ui-progress',
     defaults: {
       'aria-valuemax': '100',
@@ -1216,6 +1230,7 @@ const elementConfigs = {
       role: 'progressbar',
       value: '0'
     },
+    observedAttributes: ['value-label'],
     tagName: 'lumen-progress'
   },
   Prose: {
@@ -1323,11 +1338,13 @@ const elementConfigs = {
   Table: {
     attributeClasses: {
       ...glassAttributeClasses('ui-table-wrap--glass'),
-      layout: { records: 'ui-table-wrap--records' },
-      'sticky-first-column': { true: 'ui-table-wrap--sticky-column' }
+      layout: { condensed: 'ui-table-wrap--condensed', records: 'ui-table-wrap--records' },
+      'sticky-first-column': { true: 'ui-table-wrap--sticky-column' },
+      'sticky-header': { true: 'ui-table-wrap--sticky-header' }
     },
     baseClassName: 'ui-table-wrap',
     defaults: { 'data-slot': 'table' },
+    observedAttributes: ['scroll-cue'],
     tagName: 'lumen-table'
   },
   Tabs: {
@@ -8072,16 +8089,408 @@ class LumenSelectBehaviorElement extends LumenElement {
   }
 }
 
+/** A boolean attribute is on when present, unless its value is `"false"`. */
+const isAttributeEnabled = (element: Element, name: string): boolean =>
+  element.hasAttribute(name) && element.getAttribute(name) !== 'false'
+
+/** `scroll-cue` is a boolean or the cue's label; `"false"` turns it off. */
+const readScrollCueLabel = (element: Element): string | undefined => {
+  const value = element.getAttribute('scroll-cue')
+
+  if (value === null || value === 'false') return undefined
+
+  const label = value.trim()
+
+  return label === '' || label === 'true' ? lumenDataTableDefaults.scrollCueLabel : label
+}
+
+/** Host attributes that describe the scroll region; the generated viewport takes them while the cue is on. */
+const tableViewportAttributes = ['aria-describedby', 'aria-label', 'aria-labelledby', 'role', 'tabindex'] as const
+
+type TableViewportAttribute = (typeof tableViewportAttributes)[number]
+
+const isTableViewportAttribute = (name: string | undefined): name is TableViewportAttribute =>
+  tableViewportAttributes.some(attribute => attribute === name)
+
+const updateScrollCueDescription = (viewport: HTMLElement, id: string, visible: boolean): void => {
+  const ids = new Set(viewport.getAttribute('aria-describedby')?.split(/\s+/u).filter(Boolean))
+
+  if (visible) ids.add(id)
+  else ids.delete(id)
+
+  if (ids.size) viewport.setAttribute('aria-describedby', [...ids].join(' '))
+  else viewport.removeAttribute('aria-describedby')
+}
+
+/**
+ * `<lumen-table>` styles an authored native table. With `scroll-cue` (and the `scroll` or `condensed`
+ * layout) the host becomes the `ui-table-scroll` frame: it renders the cue, then moves its children,
+ * unchanged, into a generated viewport. The viewport carries the table classes and the region
+ * semantics the author set on the host (`role`, `tabindex`, `aria-label`, `aria-labelledby` and
+ * `aria-describedby`); turning the cue off moves both back.
+ */
+class LumenTableBehaviorElement extends LumenElement {
+  static override config: LumenElementConfig = {
+    ...elementConfigs.Table,
+    observedAttributes: [...observedAttributeNames, ...tableViewportAttributes, 'scroll-cue', 'sticky-header']
+  }
+
+  #bound = false
+  #cue: HTMLElement | undefined
+  #cueLabel: HTMLSpanElement | undefined
+  #frame = 0
+  readonly #moved = new Map<TableViewportAttribute, string>()
+  #mutations: MutationObserver | undefined
+  #parseWait: AbortController | undefined
+  #resize: ResizeObserver | undefined
+  #syncing = false
+  #viewport: HTMLElement | undefined
+  #visible: boolean | undefined
+
+  /** The generated viewport carries the table classes while the cue is on. */
+  protected override get classNameTarget(): HTMLElement {
+    return this.#viewport ?? this
+  }
+
+  override connectedCallback() {
+    super.connectedCallback()
+
+    if (!hasDocument()) return
+
+    this.#parseWait?.abort()
+
+    this.#parseWait = whenLumenChildrenParsed(this, () => {
+      this.#parseWait = undefined
+
+      this.#sync()
+    })
+  }
+
+  override disconnectedCallback() {
+    this.#parseWait?.abort()
+
+    this.#parseWait = undefined
+
+    this.#unbind()
+  }
+
+  override attributeChangedCallback(name?: string, previous?: string | null, value?: string | null): void {
+    super.attributeChangedCallback(name, previous, value)
+
+    // Moving attributes between the host and the viewport re-enters this callback; ignore those changes.
+    if (this.#syncing || previous === value || !this.isConnected || this.#parseWait) return
+
+    if (name === 'layout' || name === 'scroll-cue') {
+      this.#sync()
+
+      return
+    }
+
+    if (this.#viewport && isTableViewportAttribute(name) && typeof value === 'string') {
+      this.#moveHostAttributes()
+
+      this.#applyViewportAttributes()
+    }
+  }
+
+  #sync(): void {
+    const label = readScrollCueLabel(this)
+
+    if (label === undefined || this.getAttribute('layout') === 'records') {
+      this.#unwrap()
+
+      return
+    }
+
+    if (!this.#viewport) this.#wrap()
+
+    if (this.#cueLabel && this.#cueLabel.textContent !== label) this.#cueLabel.textContent = label
+
+    this.#moveHostAttributes()
+
+    this.#applyViewportAttributes()
+
+    this.#bind()
+  }
+
+  #wrap(): void {
+    const ownerDocument = this.ownerDocument
+    const cue = ownerDocument.createElement('div')
+    const cueLabel = ownerDocument.createElement('span')
+    const viewport = ownerDocument.createElement('div')
+
+    cue.className = 'ui-scroll-cue'
+    cue.dataset.scrollCueMessage = ''
+    cue.dataset.slot = 'scroll-cue'
+    cue.hidden = true
+    cue.id = createId('ui-scroll-cue')
+    cue.innerHTML = renderLumenIconSvg('move-horizontal')
+    cue.append(cueLabel)
+
+    viewport.dataset.scrollCueViewport = ''
+    viewport.dataset.slot = 'table'
+    viewport.append(...this.childNodes)
+
+    this.replaceChildren(cue, viewport)
+    this.classList.add('ui-table-scroll')
+    this.dataset.uiScrollCue = ''
+
+    this.#cue = cue
+    this.#cueLabel = cueLabel
+    this.#viewport = viewport
+
+    // Move the component classes from the host to the viewport.
+    super.attributeChangedCallback()
+  }
+
+  #unwrap(): void {
+    const viewport = this.#viewport
+
+    if (!viewport) return
+
+    this.#unbind()
+
+    const nodes = [...viewport.childNodes]
+
+    this.#cue?.remove()
+    viewport.remove()
+    this.append(...nodes)
+    this.classList.remove('ui-table-scroll')
+    delete this.dataset.uiScrollCue
+
+    this.#cue = undefined
+    this.#cueLabel = undefined
+    this.#viewport = undefined
+
+    this.#syncing = true
+
+    try {
+      for (const [name, value] of this.#moved) this.setAttribute(name, value)
+    } finally {
+      this.#syncing = false
+    }
+
+    this.#moved.clear()
+
+    super.attributeChangedCallback()
+  }
+
+  /** Take the region attributes the author set on the host; the viewport carries them instead. */
+  #moveHostAttributes(): void {
+    this.#syncing = true
+
+    try {
+      for (const name of tableViewportAttributes) {
+        const value = this.getAttribute(name)
+
+        if (value === null) continue
+
+        this.#moved.set(name, value)
+
+        this.removeAttribute(name)
+      }
+    } finally {
+      this.#syncing = false
+    }
+  }
+
+  #applyViewportAttributes(): void {
+    const viewport = this.#viewport
+
+    if (!viewport) return
+
+    const label = this.#moved.get('aria-label')
+    const labelledBy = this.#moved.get('aria-labelledby')
+    const describedBy = new Set(this.#moved.get('aria-describedby')?.split(/\s+/u).filter(Boolean))
+
+    viewport.setAttribute('role', this.#moved.get('role') ?? 'region')
+    viewport.setAttribute('tabindex', this.#moved.get('tabindex') ?? '0')
+
+    if (label !== undefined) viewport.setAttribute('aria-label', label)
+    else if (labelledBy?.trim()) viewport.removeAttribute('aria-label')
+    else viewport.setAttribute('aria-label', 'Table')
+
+    if (labelledBy === undefined) viewport.removeAttribute('aria-labelledby')
+    else viewport.setAttribute('aria-labelledby', labelledBy)
+
+    if (this.#visible && this.#cue) describedBy.add(this.#cue.id)
+
+    if (describedBy.size) viewport.setAttribute('aria-describedby', [...describedBy].join(' '))
+    else viewport.removeAttribute('aria-describedby')
+  }
+
+  #bind(): void {
+    if (this.#bound) return
+
+    this.#bound = true
+
+    if (typeof ResizeObserver !== 'undefined') {
+      this.#resize = new ResizeObserver(() => {
+        this.#schedule()
+      })
+    }
+
+    this.#observeContent()
+
+    // Children a framework appends after the cue is on belong inside the viewport.
+    this.#mutations = new MutationObserver(() => {
+      this.#adoptChildren()
+    })
+
+    this.#mutations.observe(this, { childList: true })
+
+    this.#measure()
+  }
+
+  #unbind(): void {
+    this.#bound = false
+
+    this.#resize?.disconnect()
+
+    this.#resize = undefined
+
+    this.#mutations?.disconnect()
+
+    this.#mutations = undefined
+
+    if (this.#frame && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(this.#frame)
+
+    this.#frame = 0
+
+    const viewport = this.#viewport
+    const cue = this.#cue
+
+    if (viewport && cue) {
+      cue.hidden = true
+
+      updateScrollCueDescription(viewport, cue.id, false)
+    }
+
+    this.#visible = undefined
+  }
+
+  #observeContent(): void {
+    const viewport = this.#viewport
+    const resize = this.#resize
+
+    if (!viewport || !resize) return
+
+    resize.disconnect()
+
+    resize.observe(viewport)
+
+    const table = viewport.querySelector('table')
+
+    if (table) resize.observe(table)
+  }
+
+  #adoptChildren(): void {
+    const viewport = this.#viewport
+
+    if (!viewport) return
+
+    const nodes = [...this.childNodes].filter(node => node !== this.#cue && node !== viewport)
+
+    if (!nodes.length) return
+
+    viewport.append(...nodes)
+
+    this.#observeContent()
+
+    this.#schedule()
+  }
+
+  #schedule(): void {
+    if (this.#frame) return
+
+    if (typeof requestAnimationFrame !== 'function') {
+      this.#measure()
+
+      return
+    }
+
+    this.#frame = requestAnimationFrame(() => {
+      this.#frame = 0
+
+      this.#measure()
+    })
+  }
+
+  /** Show the cue only while the table overflows its viewport, as the Astro scroll-cue controller does. */
+  #measure(): void {
+    const viewport = this.#viewport
+    const cue = this.#cue
+
+    if (!viewport || !cue || !this.isConnected) return
+
+    const width = viewport.clientWidth
+    const visible = width > 0 && viewport.scrollWidth > width + 1
+
+    if (visible === this.#visible) return
+
+    this.#visible = visible
+
+    cue.hidden = !visible
+
+    updateScrollCueDescription(viewport, cue.id, visible)
+  }
+}
+
+const readDataTableLoadingRows = (element: Element): number => {
+  const value = element.getAttribute('loading-rows')?.trim()
+  const count = value ? Number(value) : Number.NaN
+
+  return Number.isFinite(count)
+    ? Math.min(lumenDataTableDefaults.maxLoadingRows, Math.max(0, Math.trunc(count)))
+    : lumenDataTableDefaults.loadingRows
+}
+
+/** Secondary values repeated under the title; empty values are skipped, since CSS draws separators. */
+const createDataTableFoldedMeta = (
+  ownerDocument: Document,
+  row: LumenDataTableRow,
+  columns: readonly LumenDataTableColumn[]
+): HTMLSpanElement | undefined => {
+  const values = columns.map(column => formatLumenDataTableCell(row[column.key])).filter(value => value !== '')
+
+  if (!values.length) return undefined
+
+  const meta = ownerDocument.createElement('span')
+
+  meta.className = 'ui-table__meta ui-table__narrow'
+
+  for (const text of values) {
+    const value = ownerDocument.createElement('span')
+
+    value.textContent = text
+
+    meta.append(value)
+  }
+
+  return meta
+}
+
 class LumenDataTableBehaviorElement extends LumenElement {
   static override config = {
     ...elementConfigs.DataTable,
-    observedAttributes: [...observedAttributeNames, 'sorting', 'columns', 'rows']
+    observedAttributes: [
+      ...observedAttributeNames,
+      'sorting',
+      'columns',
+      'rows',
+      'loading',
+      'loading-label',
+      'loading-rows',
+      'sticky-header'
+    ]
   }
 
   private abortController: AbortController | undefined
   private sortingController: LumenDataTableSortingController | undefined
+  #busy = false
   #columns: readonly LumenDataTableColumn[] | undefined
   #rows: readonly LumenDataTableRow[] | undefined
+  #status: HTMLSpanElement | undefined
 
   get columns(): readonly LumenDataTableColumn[] {
     return this.#columns ?? parseLumenDataTableColumns(this.getAttribute('columns'))
@@ -8105,13 +8514,29 @@ class LumenDataTableBehaviorElement extends LumenElement {
     if (!this.isConnected) return
     this.abortController?.abort()
     this.#renderData()
+    this.#syncLoading()
     this.abortController = new AbortController()
     this.#setupDataTable(this.abortController.signal)
   }
 
-  #renderData(): void {
-    if (this.#columns === undefined && !this.hasAttribute('columns')) return
+  /** `columns` (attribute or property) switches from authored children to generated rows. */
+  get #isDataDriven(): boolean {
+    return this.#columns !== undefined || this.hasAttribute('columns')
+  }
 
+  get #isSelectable(): boolean {
+    return this.dataset.uiDatatableSelectable === 'true' || this.hasAttribute('selectable')
+  }
+
+  #renderData(): void {
+    if (!this.#isDataDriven) return
+
+    const columns = this.columns
+    const rows = this.rows
+    const slots = resolveLumenTableRecordSlots(columns)
+    const titleIndex = slots.indexOf('title')
+    // The title cell repeats the other secondary values for narrow layouts, which hide those columns.
+    const folded = columns.filter((column, index) => column.secondary === true && index !== titleIndex)
     const selected = new Set(
       [...this.querySelectorAll<HTMLTableRowElement>('tbody tr[data-state="selected"]')].map(row => row.dataset.value)
     )
@@ -8122,8 +8547,9 @@ class LumenDataTableBehaviorElement extends LumenElement {
     header.setAttribute('role', 'rowgroup')
     const headRow = header.insertRow()
     headRow.setAttribute('role', 'row')
-    for (const column of this.columns) {
+    for (const [index, column] of columns.entries()) {
       const cell = this.ownerDocument.createElement('th')
+      cell.classList.add(...getLumenTableHeaderClasses(slots[index], column.secondary))
       cell.scope = 'col'
       cell.setAttribute('role', 'columnheader')
       cell.textContent = getLumenDataTableColumnTitle(column)
@@ -8135,17 +8561,18 @@ class LumenDataTableBehaviorElement extends LumenElement {
     }
     const body = table.createTBody()
     body.setAttribute('role', 'rowgroup')
-    for (const [index, row] of this.rows.entries()) {
+    for (const [index, row] of rows.entries()) {
       const record = body.insertRow()
       const value = resolveLumenDataTableRecordValue(row, index)
       record.setAttribute('role', 'row')
       record.dataset.value = value
       record.dataset.uiDatatableRow = ''
-      const first = this.columns[0]
+      const first = columns[0]
       record.dataset.uiDatatableRowLabel = first ? formatLumenDataTableCell(row[first.key]) || value : value
       if (selected.has(value)) record.dataset.state = 'selected'
-      for (const column of this.columns) {
+      for (const [columnIndex, column] of columns.entries()) {
         const cell = record.insertCell()
+        cell.classList.add(...getLumenTableCellClasses(slots[columnIndex], column.secondary))
         cell.setAttribute('role', 'cell')
         cell.dataset.numeric = String(resolveLumenTableNumeric(column.numeric, column.sort))
         const sortValue = getLumenDataTableCellSortValue(row[column.key])
@@ -8161,9 +8588,92 @@ class LumenDataTableBehaviorElement extends LumenElement {
         content.className = 'ui-table__value'
         content.textContent = formatLumenDataTableCell(row[column.key])
         cell.append(content)
+        const meta = columnIndex === titleIndex ? createDataTableFoldedMeta(this.ownerDocument, row, folded) : undefined
+        if (meta) cell.append(meta)
       }
     }
+    if (!rows.length && columns.length) this.#renderPlaceholderRows(body, columns, slots)
     this.replaceChildren(table)
+  }
+
+  /**
+   * Zero rows render skeleton rows while loading, otherwise one empty-state row. Core's record-row
+   * lookup skips both, so selection, sorting and counts ignore them.
+   */
+  #renderPlaceholderRows(
+    body: HTMLTableSectionElement,
+    columns: readonly LumenDataTableColumn[],
+    slots: readonly (LumenTableRecordSlot | undefined)[]
+  ): void {
+    const selectable = this.#isSelectable
+
+    if (!isAttributeEnabled(this, 'loading')) {
+      const row = body.insertRow()
+      const cell = row.insertCell()
+
+      row.setAttribute('role', 'row')
+      cell.className = 'ui-table__empty'
+      cell.setAttribute('role', 'cell')
+      cell.colSpan = columns.length + (selectable ? 1 : 0)
+      cell.textContent = readLumenTextAttribute(this, 'empty-label') ?? lumenDataTableDefaults.emptyLabel
+
+      return
+    }
+
+    // The body is hidden from assistive technology, so its placeholder rows need no table roles.
+    body.setAttribute('aria-hidden', 'true')
+
+    for (let index = 0; index < readDataTableLoadingRows(this); index += 1) {
+      const row = body.insertRow()
+
+      row.className = 'ui-table__skeleton-row'
+
+      if (selectable) this.#appendSkeletonCell(row, ['ui-data-table__selection'])
+
+      // Column classes keep each placeholder cell aligned with its header in every layout.
+      for (const [columnIndex, column] of columns.entries()) {
+        this.#appendSkeletonCell(row, getLumenTableCellClasses(slots[columnIndex], column.secondary))
+      }
+    }
+  }
+
+  #appendSkeletonCell(row: HTMLTableRowElement, classNames: readonly string[]): void {
+    const cell = row.insertCell()
+    const skeleton = this.ownerDocument.createElement('span')
+
+    cell.classList.add(...classNames)
+    skeleton.className = 'ui-skeleton ui-skeleton--text'
+    cell.append(skeleton)
+  }
+
+  /** `loading` sets `aria-busy` and keeps a visually hidden status before the table. */
+  #syncLoading(): void {
+    const loading = isAttributeEnabled(this, 'loading')
+
+    if (loading) this.setAttribute('aria-busy', 'true')
+    else if (this.#busy) this.removeAttribute('aria-busy')
+
+    this.#busy = loading
+
+    if (!loading) {
+      this.#status?.remove()
+
+      this.#status = undefined
+
+      return
+    }
+
+    const status = this.#status ?? this.ownerDocument.createElement('span')
+    const label = readLumenTextAttribute(this, 'loading-label') ?? lumenDataTableDefaults.loadingLabel
+
+    status.className = 'ui-sr-only'
+    status.setAttribute('role', 'status')
+
+    if (status.textContent !== label) status.textContent = label
+
+    this.#status = status
+
+    if (this.firstChild !== status) this.prepend(status)
   }
 
   get sorting(): LumenDataTableSort[] {
@@ -8179,6 +8689,13 @@ class LumenDataTableBehaviorElement extends LumenElement {
     super.attributeChangedCallback(name, previous, value)
 
     if (previous === value) return
+    if (name === 'loading' || name === 'loading-label' || name === 'loading-rows' || name === 'empty-label') {
+      // Only an empty data-driven table renders placeholder rows; otherwise the status is enough.
+      if (this.#isDataDriven && this.rows.length === 0) this.#refreshData()
+      else if (this.isConnected) this.#syncLoading()
+
+      return
+    }
     if (name === 'columns' || name === 'rows' || name === 'layout') this.#refreshData()
     if (name !== 'sorting' || !this.sortingController) return
     if (JSON.stringify(this.sortingController.sorting) === value) return
@@ -8201,6 +8718,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
 
     this.abortController?.abort()
     this.#renderData()
+    this.#syncLoading()
 
     this.abortController = new AbortController()
 
@@ -8248,9 +8766,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
   }
 
   #setupSelection(table: HTMLTableElement, signal: AbortSignal): void {
-    const selectable = this.dataset.uiDatatableSelectable === 'true' || this.hasAttribute('selectable')
-
-    if (!selectable) return
+    if (!this.#isSelectable) return
 
     const headRow = table.tHead?.rows[0]
     const body = table.tBodies[0]
@@ -8391,6 +8907,9 @@ class LumenDataTableBehaviorElement extends LumenElement {
     }
 
     selectAll.checked = rows.length > 0 && selectedValues.length === rows.length
+
+    // Matches Astro, React and Dioxus: with no records there is nothing to select.
+    selectAll.disabled = rows.length === 0
 
     selectAll.indeterminate = selectedValues.length > 0 && selectedValues.length < rows.length
 
@@ -9191,29 +9710,34 @@ class LumenFileUploadBehaviorElement extends LumenElement {
 }
 
 class LumenProgressBehaviorElement extends LumenElement {
+  static override config: LumenElementConfig = {
+    ...elementConfigs.Progress,
+    observedAttributes: [...observedAttributeNames, 'show-value']
+  }
+
+  /** The `aria-valuetext` this element set from `value-label`, so an authored value survives. */
+  #valueText: string | undefined
+
   override connectedCallback() {
     super.connectedCallback()
 
     this.#update()
   }
 
-  override attributeChangedCallback() {
-    super.attributeChangedCallback()
+  // ARIA values are written here, so none of them may be observed attributes.
+  override attributeChangedCallback(name?: string, previous?: string | null, value?: string | null) {
+    super.attributeChangedCallback(name, previous, value)
 
     if (this.isConnected) this.#update()
   }
 
   #update() {
-    const parsedMax = Number(this.getAttribute('max'))
-    const max = Number.isFinite(parsedMax) && parsedMax > 0 ? parsedMax : 100
-    const parsedValue = Number(this.getAttribute('value'))
-
-    const value = Math.min(max, Math.max(0, Number.isFinite(parsedValue) ? parsedValue : 0))
+    const { max, percentage, value } = normalizeLumenProgress(this.getAttribute('max'), this.getAttribute('value'))
 
     let indicator = this.querySelector<HTMLElement>('[data-slot="progress-indicator"]')
 
     if (!indicator) {
-      indicator = document.createElement('span')
+      indicator = this.ownerDocument.createElement('span')
 
       indicator.className = 'ui-progress__bar'
 
@@ -9226,7 +9750,57 @@ class LumenProgressBehaviorElement extends LumenElement {
 
     this.setAttribute('aria-valuenow', String(value))
 
-    indicator.style.width = `${(value / max) * 100}%`
+    indicator.style.width = `${percentage}%`
+
+    this.#syncValue(indicator, percentage)
+  }
+
+  /** `show-value` wraps the bar in a track and prints the value, or `value-label`, after it. */
+  #syncValue(indicator: HTMLElement, percentage: number): void {
+    const track = this.querySelector<HTMLElement>(':scope > .ui-progress__track')
+    const output = this.querySelector<HTMLElement>(':scope > .ui-progress__value')
+
+    if (!isAttributeEnabled(this, 'show-value')) {
+      if (track && indicator.parentElement === track) track.before(indicator)
+
+      track?.remove()
+
+      output?.remove()
+
+      this.#setValueText(undefined)
+
+      return
+    }
+
+    const valueLabel = readLumenTextAttribute(this, 'value-label')
+    const text = valueLabel ?? `${String(Math.round(percentage))}%`
+    const nextTrack = track ?? this.ownerDocument.createElement('span')
+    const nextOutput = output ?? this.ownerDocument.createElement('span')
+
+    nextTrack.className = 'ui-progress__track'
+
+    if (indicator.parentElement !== nextTrack) nextTrack.append(indicator)
+
+    if (nextTrack.parentElement !== this) this.prepend(nextTrack)
+
+    nextOutput.className = 'ui-progress__value'
+
+    nextOutput.setAttribute('aria-hidden', 'true')
+
+    if (nextOutput.textContent !== text) nextOutput.textContent = text
+
+    if (nextTrack.nextElementSibling !== nextOutput) nextTrack.after(nextOutput)
+
+    this.#setValueText(valueLabel)
+  }
+
+  #setValueText(text: string | undefined): void {
+    if (text !== undefined) this.setAttribute('aria-valuetext', text)
+    else if (this.#valueText !== undefined && this.getAttribute('aria-valuetext') === this.#valueText) {
+      this.removeAttribute('aria-valuetext')
+    }
+
+    this.#valueText = text
   }
 }
 
@@ -13847,7 +14421,6 @@ const behaviorElementClasses: Partial<Record<LumenComponentName, typeof LumenEle
   PhoneInput: LumenPhoneInputBehaviorElement,
   Popover: LumenDisclosureBehaviorElement,
   Popconfirm: LumenDisclosureBehaviorElement,
-  Progress: LumenProgressBehaviorElement,
   PasswordField: LumenPasswordFieldBehaviorElement,
   Rating: LumenRatingBehaviorElement,
   RangeChart: LumenRangeChartBehaviorElement,
@@ -13880,6 +14453,8 @@ const behaviorElementClasses: Partial<Record<LumenComponentName, typeof LumenEle
 
 const granularElementClasses: Partial<Record<LumenComponentName, LumenElementConstructor>> = {
   DataTable: LumenDataTableBehaviorElement,
+  Progress: LumenProgressBehaviorElement,
+  Table: LumenTableBehaviorElement,
   AmountField: LumenAmountFieldElement,
   ChangeSummary: GranularLumenChangeSummaryElement,
   FilterBar: GranularLumenFilterBarElement,

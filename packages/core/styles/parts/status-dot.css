@@ -84,6 +84,45 @@
 }
 
 @layer lumen.components {
+  .ui-badge--info
+    > .ui-status-dot:not(
+      .ui-status-dot--brand,
+      .ui-status-dot--danger,
+      .ui-status-dot--neutral,
+      .ui-status-dot--success,
+      .ui-status-dot--warning
+    ) {
+    --ui-status-dot-color: hsl(var(--brand));
+  }
+}
+
+@layer lumen.components {
+  .ui-badge--destructive
+    > .ui-status-dot:not(
+      .ui-status-dot--brand,
+      .ui-status-dot--danger,
+      .ui-status-dot--neutral,
+      .ui-status-dot--success,
+      .ui-status-dot--warning
+    ) {
+    --ui-status-dot-color: hsl(var(--danger));
+  }
+}
+
+@layer lumen.components {
+  .ui-badge:is(.ui-badge--secondary, .ui-badge--outline)
+    > .ui-status-dot:not(
+      .ui-status-dot--brand,
+      .ui-status-dot--danger,
+      .ui-status-dot--neutral,
+      .ui-status-dot--success,
+      .ui-status-dot--warning
+    ) {
+    --ui-status-dot-color: hsl(var(--ink-muted));
+  }
+}
+
+@layer lumen.components {
   @media (prefers-reduced-motion: no-preference) {
     .ui-status-dot--pulse::after {
       position: absolute;

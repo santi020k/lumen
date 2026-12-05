@@ -46,7 +46,14 @@ pub struct ProgressProps {
     /// Maximum value. Defaults to 100.
     #[props(default = DEFAULT_PROGRESS_MAX)]
     pub max: f64,
-    /// Extra classes appended after the Lumen class.
+    /// Shows the value beside the bar. The root keeps its `progressbar` role and values.
+    #[props(default)]
+    pub show_value: bool,
+    /// With `show_value`, the visible value text, also set as `aria-valuetext`. Defaults to the
+    /// rounded percentage, such as `62%`.
+    #[props(into)]
+    pub value_label: Option<String>,
+    /// Extra classes appended after the Lumen classes.
     #[props(into)]
     pub class: Option<String>,
     /// Any other `<div>` or global attribute. Give the bar an `aria_label`.
@@ -54,24 +61,60 @@ pub struct ProgressProps {
     pub attributes: Vec<Attribute>,
 }
 
+/// The visible value of a [`Progress`] with `show_value`: the label when given, otherwise the
+/// percentage rounded like JavaScript's `Math.round`, such as `62%`.
+fn progress_value_text(state: ProgressState, label: Option<&str>) -> String {
+    label.map_or_else(
+        // `percentage` is finite and within 0..=100, so `floor(x + 0.5)` is `Math.round`.
+        || format!("{}%", (state.percentage + 0.5).floor()),
+        str::to_string,
+    )
+}
+
 /// A determinate progress bar with `progressbar` semantics.
+///
+/// With `show_value`, the bar sits in a track beside a visible, `aria-hidden` value; assistive
+/// technology reads the root's values, or `value_label` as `aria-valuetext`.
 #[component]
 pub fn Progress(props: ProgressProps) -> Element {
     let state = normalize_progress(props.max, props.value);
-    let class = compose([Some("ui-progress"), props.class.as_deref()]);
+    let show_value = props.show_value;
+    let class = compose([
+        Some("ui-progress"),
+        show_value.then_some("ui-progress--with-value"),
+        props.class.as_deref(),
+    ]);
+    // An empty label falls back to the percentage, as in Elements, instead of an empty
+    // aria-valuetext.
+    let value_label = props
+        .value_label
+        .filter(|label| show_value && !label.is_empty());
+    let value_text = show_value.then(|| progress_value_text(state, value_label.as_deref()));
 
     rsx! {
         div {
             aria_valuemax: "{state.max}",
             aria_valuemin: "0",
             aria_valuenow: "{state.value}",
+            aria_valuetext: value_label,
             class,
             role: "progressbar",
             ..props.attributes,
-            span {
-                class: "ui-progress__bar",
-                "data-slot": "progress-indicator",
-                style: "width: {state.percentage}%",
+            if let Some(text) = value_text {
+                span { class: "ui-progress__track",
+                    span {
+                        class: "ui-progress__bar",
+                        "data-slot": "progress-indicator",
+                        style: "width: {state.percentage}%",
+                    }
+                }
+                span { aria_hidden: "true", class: "ui-progress__value", "{text}" }
+            } else {
+                span {
+                    class: "ui-progress__bar",
+                    "data-slot": "progress-indicator",
+                    style: "width: {state.percentage}%",
+                }
             }
         }
     }
@@ -134,6 +177,31 @@ pub fn Spinner(props: SpinnerProps) -> Element {
     }
 }
 
+/// Size of an [`Avatar`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum AvatarSize {
+    /// Smaller than the default, for dense rows.
+    Sm,
+    /// The default size. Inside a `Table` or `DataTable`, the stylesheet shrinks an avatar that
+    /// keeps this size.
+    #[default]
+    Md,
+    /// Larger than the default.
+    Lg,
+}
+
+impl AvatarSize {
+    /// The `ui-avatar--*` class; `Md` adds none.
+    pub fn class(self) -> Option<&'static str> {
+        match self {
+            Self::Sm => Some("ui-avatar--sm"),
+            Self::Md => None,
+            Self::Lg => Some("ui-avatar--lg"),
+        }
+    }
+}
+
 /// Props for [`Avatar`].
 #[derive(Props, Clone, PartialEq)]
 pub struct AvatarProps {
@@ -146,7 +214,10 @@ pub struct AvatarProps {
     /// Text shown when there is no image, usually initials.
     #[props(default, into)]
     pub fallback: String,
-    /// Extra classes appended after the Lumen class.
+    /// Size. Defaults to `Md`.
+    #[props(default)]
+    pub size: AvatarSize,
+    /// Extra classes appended after the Lumen classes.
     #[props(into)]
     pub class: Option<String>,
     /// Any other `<span>` or global attribute.
@@ -160,7 +231,11 @@ pub struct AvatarProps {
 /// render as the avatar's only, centered content.
 #[component]
 pub fn Avatar(props: AvatarProps) -> Element {
-    let class = compose([Some("ui-avatar"), props.class.as_deref()]);
+    let class = compose([
+        Some("ui-avatar"),
+        props.size.class(),
+        props.class.as_deref(),
+    ]);
 
     rsx! {
         span { class, ..props.attributes,
@@ -211,7 +286,51 @@ pub fn Separator(props: SeparatorProps) -> Element {
 
 #[cfg(test)]
 mod tests {
-    use super::normalize_progress;
+    use super::{AvatarSize, normalize_progress, progress_value_text};
+
+    #[test]
+    fn progress_value_text_rounds_like_math_round() {
+        assert_eq!(
+            progress_value_text(normalize_progress(100.0, 62.0), None),
+            "62%"
+        );
+        assert_eq!(
+            progress_value_text(normalize_progress(100.0, 62.5), None),
+            "63%"
+        );
+        assert_eq!(
+            progress_value_text(normalize_progress(100.0, 62.49), None),
+            "62%"
+        );
+        assert_eq!(
+            progress_value_text(normalize_progress(3.0, 1.0), None),
+            "33%"
+        );
+        assert_eq!(
+            progress_value_text(normalize_progress(f64::NAN, f64::NAN), None),
+            "0%"
+        );
+        assert_eq!(
+            progress_value_text(normalize_progress(50.0, 80.0), None),
+            "100%"
+        );
+        assert_eq!(
+            progress_value_text(normalize_progress(100.0, 62.0), Some("3 of 5 files")),
+            "3 of 5 files"
+        );
+        assert_eq!(
+            progress_value_text(normalize_progress(100.0, 62.0), Some("")),
+            ""
+        );
+    }
+
+    #[test]
+    fn avatar_sizes_map_to_classes() {
+        assert_eq!(AvatarSize::default(), AvatarSize::Md);
+        assert_eq!(AvatarSize::Sm.class(), Some("ui-avatar--sm"));
+        assert_eq!(AvatarSize::Md.class(), None);
+        assert_eq!(AvatarSize::Lg.class(), Some("ui-avatar--lg"));
+    }
 
     #[test]
     fn progress_clamps_like_lumen_core() {

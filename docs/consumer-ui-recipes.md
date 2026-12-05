@@ -35,8 +35,12 @@ of any production application. The older Next.js benchmark remains a separate sc
 ## Responsive record tables
 
 `Table layout="records"` is opt-in in Astro and React; use `<lumen-table layout="records">` in
-Elements. The default remains a horizontally scrollable table. Records stack at viewport widths up
-to 48rem. Wider views retain the normal column grid.
+Elements. The default remains a horizontally scrollable table. Records stack while the table itself
+is narrower than 48rem, measured with a container query on the table wrapper rather than the
+viewport, so a table in a narrow column stacks on a wide screen. Wider tables keep the normal column
+grid. Records and condensed tables set `container-type: inline-size`, so a table inside a
+shrink-to-fit parent, such as an `inline-grid` or a `width: max-content` box, needs a definite
+width.
 
 Use one column definition for headings and mobile labels. The complete typed React composition is
 [record-table.tsx](../apps/next-smoke/app/consumer-recipes/record-table.tsx). Its child contract also
@@ -46,38 +50,68 @@ works in Astro and Elements:
 <table role="table">
   <caption>Upcoming collections</caption>
   <thead role="rowgroup">
-    <tr role="row"><th scope="col" role="columnheader">Client</th></tr>
+    <tr role="row">
+      <th class="ui-table__cell--title" role="columnheader" scope="col">Client</th>
+      <th role="columnheader" scope="col">Due</th>
+      <th data-numeric="true" role="columnheader" scope="col">Amount</th>
+      <th role="columnheader" scope="col"><span class="ui-sr-only">Actions</span></th>
+    </tr>
   </thead>
   <tbody role="rowgroup">
     <tr role="row">
-      <td role="cell" class="ui-table__cell--wide">
-        <span class="ui-table__label" aria-hidden="true">Client</span>
-        <div class="ui-table__value">Example studio</div>
+      <td class="ui-table__cell--title" role="cell">
+        <a class="ui-table__row-link" href="/collections/42">Example studio</a>
+        <span class="ui-table__meta">Invoice 42</span>
       </td>
+      <td role="cell"><span class="ui-table__label" aria-hidden="true">Due</span>Dec 4</td>
+      <td class="ui-table__cell--trailing" data-numeric="true" role="cell">$1,240.00</td>
+      <td class="ui-table__cell--actions" role="cell"><!-- icon button or menu trigger --></td>
     </tr>
   </tbody>
 </table>
 ```
 
-Explicit table roles preserve semantics when mobile CSS changes display. Headers remain available
-to assistive technology; repeated visible labels are hidden from it. Use `ui-table__cell--wide` for
-primary identifiers that should span the record. Give a row's action buttons or menu trigger
-`ui-table__cell--actions`: the column hugs them at the row's end, and on phones they sit at the end
-of the record's first line without a label. Cells flow in a wrapping row, so a value too long to
-share a line, such as an email address, takes its own line; values wrap without truncation and
-keep whole words where they fit.
-The recipe uses ordinary table children, as required by Lumen's public compound contract.
-Give the wrapper `role="region"`, an accessible name, and `tabIndex={0}` when it can scroll. Labels
-and values should use the same active locale; never derive labels from CSS-generated strings.
+Explicit table roles preserve semantics when the narrow layout changes display. Headers remain
+available to assistive technology; repeated visible labels are hidden from it. Each record card
+reads like a list row:
 
-Use this layout for simple operational records. Keep spreadsheet previews, multi-level headers,
-row/column spans, footers, and tables that depend on side-by-side numeric comparison in the default
-scroll layout. Empty states and pagination are composed outside the table. The layout does not add
-sorting, filtering, or virtualization; those remain the existing DataTable contracts.
+- `ui-table__cell--title` leads the first line. Without it, a `th` in the row, or else the first
+  plain cell of a row with trailing or action cells, takes that place.
+- `ui-table__cell--trailing` holds the key figure, such as an amount, at the end of that line.
+- `ui-table__cell--actions` hugs the row's buttons or menu trigger at the end of the first line,
+  without a label.
+- `ui-table__cell--meta` takes a full-width muted line under the first line, and
+  `ui-table__cell--wide` a full-width line among the labeled cells.
+- Every other cell starts with a `ui-table__label` span. Labels on title, trailing, actions and meta
+  cells are hidden.
+
+Put a secondary line inside a cell with `ui-table__meta`. Link the record's title with
+`ui-table__row-link`: its hit area covers the row, so the row opens without a click handler, while
+buttons and links in other cells stay on top and keep working. Set `data-numeric="true"` on number
+cells and their headers for end alignment and tabular figures. Cells flow in a wrapping row, so a
+value too long to share a line, such as an email address, takes its own line; values wrap without
+truncation and keep whole words where they fit.
+
+A `tfoot` totals row stacks like the body rows, under a divider. For an empty table, render one row
+with a `ui-table__empty` cell spanning every column; for loading, set `aria-busy="true"` on the
+`table` and render `ui-table__skeleton-row` rows in a `tbody` with `aria-hidden="true"`. `DataTable`
+renders both from `loading` and its
+empty message. The recipe uses ordinary table children, as required by Lumen's public compound
+contract. Give the wrapper `role="region"`, an accessible name, and `tabIndex={0}` when it can
+scroll. Labels and values should use the same active locale; never derive labels from
+CSS-generated strings.
+
+Use this layout for operational records. Keep spreadsheet previews, multi-level headers, row and
+column spans, and tables that depend on side-by-side numeric comparison in the default scroll
+layout, or use `layout="condensed"` to keep the grid and hide `ui-table__cell--secondary` columns
+while the table is narrow, as records does too; repeat their values in the title cell inside
+`ui-table__meta ui-table__narrow`. Pagination is composed outside the table. The layout does not add
+sorting, filtering, or virtualization; sorting and selection remain DataTable contracts, and
+filtering belongs to `FilterBar` or React `DataTableView`.
 
 The `/consumer-recipes` route in the Next smoke app exercises long names, maximum amounts, both
-languages, row actions, and the 768/769-pixel breakpoint. Browser tests capture light and dark
-screenshots at 320, 768, 769, and 1440 pixels.
+languages, and row actions. Browser tests capture light and dark screenshots at 320, 768, 769, and
+1440 pixels, and resize the table itself across the 48rem breakpoint.
 
 ## React Native sheets
 
@@ -405,13 +439,14 @@ A selection column widens detail rows by one column. Each toggle dispatches
 
 Put row actions in their own column with the existing DropdownMenu. Name each trigger after its
 record, for example "Actions for Invoice 1042", so a list of triggers stays distinguishable. In
-React, render the menu from `column.render`. Use `getRowLabel` so disclosure, selection and action
-names share one record label:
+React, render the menu from `column.render` and set `record: 'actions'` so the column hugs its
+trigger and sits at the end of a stacked record's first line. Use `getRowLabel` so disclosure,
+selection and action names share one record label:
 
 ```tsx
 const invoiceLabel = (row: DataTableRow) => `Invoice ${String(row.number)}`
 const actions: DataTableColumn = {
-  key: 'actions', header: 'Actions', wide: true,
+  key: 'actions', header: 'Actions', record: 'actions',
   render: (_cell, row) => (
     <DropdownMenu>
       <DropdownMenuTrigger aria-label={`Actions for ${invoiceLabel(row)}`}>Actions</DropdownMenuTrigger>
@@ -425,11 +460,12 @@ const actions: DataTableColumn = {
 <DataTable columns={[...columns, actions]} rows={invoices} getRowLabel={invoiceLabel} selectable />
 ```
 
-In Astro and Elements, place the DropdownMenu inside an authored cell. Each control in a record is a separate Tab stop.
-DataTable adds no row click handler, so menu, selection and disclosure activation never compete. If
-the application makes a whole row clickable, ignore events from interactive descendants:
-`if (event.target instanceof Element && event.target.closest('button, a, input, select, textarea, [role="menu"]')) return`.
-Keep a visible link or button for the same destination; a clickable row is not keyboard reachable.
+In Astro and Elements, place the DropdownMenu inside an `ui-table__cell--actions` cell. Each control
+in a record is a separate Tab stop. DataTable adds no row click handler, so menu, selection and
+disclosure activation never compete. To make a whole row open its record, give the record's title
+link `ui-table__row-link` instead of adding a click handler: the link stays the single keyboard stop
+and accessible name for the row, its hit area covers the row, and buttons, inputs and other links in
+the row stay above it.
 
 ### Multi-column sorting and selection in React
 

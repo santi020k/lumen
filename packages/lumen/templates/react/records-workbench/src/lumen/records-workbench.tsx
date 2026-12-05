@@ -41,6 +41,8 @@ const tableWidth = (layout: DataTableLayoutResult | undefined): number => {
   return layout.columnKeys.reduce((width, key) => width + Number(layout.style(key).width), 150)
 }
 
+// The record name keeps its title emphasis wherever the layout controls move its column.
+const titleKey = 'name'
 const columns: DataTableViewColumn<WorkbenchRecord>[] = [
   { key: 'name', label: 'Record', value: row => row.name, sortable: true, canHide: false },
   { key: 'owner', label: 'Owner', value: row => row.owner, sortable: true }
@@ -112,7 +114,7 @@ export const RecordsWorkbench = ({ rows, submit, reconcile }: RecordsWorkbenchPr
         }}
       >
         {view => (
-          <Table role="region" aria-label="Records" tabIndex={0}>
+          <Table role="region" aria-label="Records" tabIndex={0} stickyHeader>
             <table style={{ tableLayout: 'fixed', width: tableWidth(view.layout) }}>
               <thead>
                 <tr>
@@ -121,7 +123,13 @@ export const RecordsWorkbench = ({ rows, submit, reconcile }: RecordsWorkbenchPr
                     const sort = view.state.sorting.find(item => item.id === key)
 
                     return (
-                      <th key={key} scope="col" style={view.layout?.style(key)} aria-sort={sortDirection(sort)}>
+                      <th
+                        key={key}
+                        className={key === titleKey ? 'ui-table__cell--title' : undefined}
+                        scope="col"
+                        style={view.layout?.style(key)}
+                        aria-sort={sortDirection(sort)}
+                      >
                         <Button
                           type="button"
                           variant="ghost"
@@ -143,7 +151,11 @@ export const RecordsWorkbench = ({ rows, submit, reconcile }: RecordsWorkbenchPr
                 {view.rows.map(row => (
                   <tr key={row.id}>
                     {(view.layout?.columnKeys ?? columns.map(column => column.key)).map(key => (
-                      <td key={key} style={view.layout?.style(key)}>
+                      <td
+                        key={key}
+                        className={key === titleKey ? 'ui-table__cell--title' : undefined}
+                        style={view.layout?.style(key)}
+                      >
                         <Button
                           type="button"
                           variant="ghost"
@@ -157,7 +169,7 @@ export const RecordsWorkbench = ({ rows, submit, reconcile }: RecordsWorkbenchPr
                         </Button>
                       </td>
                     ))}
-                    <td>
+                    <td className="ui-table__cell--actions">
                       <Button
                         type="button"
                         variant="outline"

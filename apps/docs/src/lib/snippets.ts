@@ -473,7 +473,9 @@ const toReactBody = (body: string, styles: string[]) =>
     .replaceAll(/(?<=\s)spellcheck=/g, 'spellCheck=')
     .replaceAll(/(?<=\s)autocomplete=/g, 'autoComplete=')
     .replaceAll(/(?<=\s)datetime=/g, 'dateTime=')
-    .replaceAll(/(?<=\s)(tabIndex|aria-level)="(-?\d+)"/g, '$1={$2}')
+    .replaceAll(/(?<=\s)colspan=/g, 'colSpan=')
+    .replaceAll(/(?<=\s)rowspan=/g, 'rowSpan=')
+    .replaceAll(/(?<=\s)(tabIndex|aria-level|colSpan|rowSpan)="(-?\d+)"/g, '$1={$2}')
     .replaceAll(/<!--([\s\S]*?)-->/g, '{/*$1*/}')
 
 const reactDeclarations = (frontmatter: string): string => {
@@ -1057,6 +1059,21 @@ export const Example = () => (
   <Stack gap="related">
     <SecretValue autoHideAfter={30000} label="Sandbox API key" loadValue={loadDemoKey} />
     <SecretValue label="Demo door PIN" mask="••••" value="0000" />
+  </Stack>
+)
+`,
+  DataTableStates: `import { DataTable, type DataTableColumn, Stack } from '@santi020k/lumen-react'
+
+const columns: DataTableColumn[] = [
+  { header: 'Invoice', key: 'invoice', record: 'title' },
+  { header: 'Customer', key: 'customer' },
+  { header: 'Amount', key: 'amount', numeric: true, record: 'trailing' }
+]
+
+export const Example = () => (
+  <Stack gap="related">
+    <DataTable columns={columns} loading loadingLabel="Loading invoices" rows={[]} />
+    <DataTable columns={columns} empty="No invoices match these filters." rows={[]} />
   </Stack>
 )
 `,
@@ -1838,6 +1855,59 @@ const elementsOverrides: Record<string, string> = {
     }))
   })
 </script>`,
+  DataTable: `${elementsHeader}
+
+<p aria-live="polite"><span data-selected-count>0</span> of 3 selected</p>
+
+<lumen-data-table
+  id="ex-datatable"
+  columns='[
+    { "header": "Package", "key": "package", "record": "title", "sortable": true },
+    { "header": "Target", "key": "target", "secondary": true },
+    { "header": "Downloads", "key": "downloads", "sort": "number", "sortable": true }
+  ]'
+  layout="condensed"
+  name="packages"
+  rows='[
+    { "downloads": { "label": "24,800", "sortValue": 24800 }, "package": "@santi020k/lumen-astro", "rowValue": "astro", "target": "Astro" },
+    { "downloads": { "label": "8,450", "sortValue": 8450 }, "package": "@santi020k/lumen-react", "rowValue": "react", "target": "React" },
+    { "downloads": { "label": "5,120", "sortValue": 5120 }, "package": "@santi020k/lumen-elements", "rowValue": "elements", "target": "Custom elements" }
+  ]'
+  selectable
+></lumen-data-table>
+
+<script type="module">
+  const count = document.querySelector('[data-selected-count]')
+
+  document.getElementById('ex-datatable')?.addEventListener('ui:data-table-selection-change', event => {
+    if (count) count.textContent = String(event.detail.values.length)
+  })
+</script>
+`,
+  DataTableStates: `${elementsHeader}
+
+<lumen-stack gap="related">
+  <lumen-data-table
+    columns='[
+      { "header": "Invoice", "key": "invoice", "record": "title" },
+      { "header": "Customer", "key": "customer" },
+      { "header": "Amount", "key": "amount", "numeric": true, "record": "trailing" }
+    ]'
+    loading
+    loading-label="Loading invoices"
+    rows="[]"
+  ></lumen-data-table>
+  <lumen-data-table
+    columns='[
+      { "header": "Invoice", "key": "invoice", "record": "title" },
+      { "header": "Customer", "key": "customer" },
+      { "header": "Amount", "key": "amount", "numeric": true, "record": "trailing" }
+    ]'
+    empty-label="No invoices match these filters."
+    rows="[]"
+  ></lumen-data-table>
+</lumen-stack>
+`,
   InlineEdit: `<script type="module">
   import { defineLumenElements } from '@santi020k/lumen-elements/define'
 
@@ -2346,11 +2416,25 @@ const toDioxusSnippets = (name: string, options: BuildSnippetsOptions): Framewor
   return code === undefined ? [] : [{ code, label: 'Dioxus', lang: 'rust' }]
 }
 
+// React DataTable renders details from a callback and owns its selection state, so the Astro
+// detailsKey and selection-count script become props here.
+const reactDataTableBody = `<DataTable
+  collapseLabel="Hide notes"
+  columns={columns}
+  detailsLabel="Package notes"
+  expandLabel="Show notes"
+  layout="condensed"
+  name="packages"
+  renderDetails={row => String(row.notes ?? '')}
+  rows={rows}
+  selectable
+/>`
+
 export const buildSnippets = (name: string, raw: string, options: BuildSnippetsOptions = {}): FrameworkSnippet[] => {
   const { body, frontmatter } = splitExample(raw)
   let reactBody = body
 
-  if (name === 'DataTable') reactBody = '<DataTable columns={columns} rows={rows} />'
+  if (name === 'DataTable') reactBody = reactDataTableBody
   else if (name === 'Tabs') reactBody = body.replaceAll('initialValue=', 'defaultValue=')
   else if (name === 'PhoneInput')
     reactBody = transformMarkup(body, (tag, start) => ({

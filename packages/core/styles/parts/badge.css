@@ -67,6 +67,14 @@
 }
 
 @layer lumen.components {
+  .ui-badge--info {
+    background: hsl(var(--brand) / 0.1);
+    border-color: hsl(var(--brand) / 0.3);
+    color: color-mix(in srgb, hsl(var(--brand)) 70%, hsl(var(--ink)));
+  }
+}
+
+@layer lumen.components {
   .ui-badge:has(> :is(.ui-status-dot, .ui-icon)) {
     gap: 0.375rem;
   }

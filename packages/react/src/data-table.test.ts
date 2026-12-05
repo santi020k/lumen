@@ -93,4 +93,26 @@ describe('DataTable', () => {
     expect(rowLabels(container)).toEqual(['Beta', 'Alpha'])
     expect(rows.map(row => row.id)).toEqual(['beta', 'alpha'])
   })
+
+  it('cycles a column through ascending, descending and the original order', () => {
+    const { container } = renderDataTable()
+    const nameHeader = requireElement(container, 'th:nth-child(1)')
+    const nameButton = requireElement(nameHeader, 'button')
+
+    click(nameButton)
+    expect(nameHeader.getAttribute('aria-sort')).toBe('ascending')
+    expect(rowLabels(container)).toEqual(['Alpha', 'Beta'])
+
+    click(nameButton)
+    expect(nameHeader.getAttribute('aria-sort')).toBe('descending')
+    expect(rowLabels(container)).toEqual(['Beta', 'Alpha'])
+
+    click(nameButton)
+    expect(nameHeader.getAttribute('aria-sort')).toBe('none')
+    expect(nameHeader.hasAttribute('data-ui-datatable-sort-direction')).toBe(false)
+    expect(rowLabels(container)).toEqual(['Beta', 'Alpha'])
+
+    click(nameButton)
+    expect(nameHeader.getAttribute('aria-sort')).toBe('ascending')
+  })
 })

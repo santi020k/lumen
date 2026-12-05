@@ -3,12 +3,23 @@
 @layer lumen.components {
   .ui-data-table {
     --ui-table-cell-padding: var(--ui-density-table-padding, 0.625rem 1rem);
+    /* Opaque, so a sticky header covers the rows that scroll under it. */
+    --_ui-table-head-fill: color-mix(in srgb, hsl(var(--surface-muted)) 64%, hsl(var(--surface)));
+    /* Avatars in rows default one step smaller, beside a name on a 1.25rem line. */
+    --ui-avatar-size: 2rem;
 
     width: 100%;
     overflow-x: auto;
     border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
+  }
+}
+
+@layer lumen.components {
+  .ui-data-table:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
   }
 }
 
@@ -33,6 +44,12 @@
 }
 
 @layer lumen.components {
+  lumen-data-table.ui-data-table {
+    display: block;
+  }
+}
+
+@layer lumen.components {
   .ui-data-table__sort-controls {
     display: flex;
     flex-wrap: wrap;
@@ -53,8 +70,10 @@
 
 @layer lumen.components {
   .ui-data-table :where(thead) th {
-    color: hsl(var(--ink-muted));
+    background: var(--_ui-table-head-fill);
+    color: hsl(var(--ink-soft));
     font-size: 0.8125rem;
+    font-weight: 600;
     letter-spacing: 0;
     text-transform: none;
   }
@@ -169,7 +188,7 @@
 @layer lumen.components {
   .ui-data-table
     tbody
-    tr:where(:not([data-ui-datatable-detail]))
+    tr:where(:not([data-ui-datatable-detail], :has(> .ui-table__cell--title)))
     > td:where(:first-child:not(.ui-data-table__selection), .ui-data-table__selection + td) {
     color: hsl(var(--ink));
     font-weight: 500;
@@ -331,9 +350,42 @@
 
 @layer lumen.components {
   @media (hover: hover) {
-    .ui-data-table tbody tr:where(:not([data-ui-datatable-detail])):hover > :is(th, td) {
+    .ui-data-table
+      tbody
+      tr:where(:not([data-ui-datatable-detail], .ui-table__skeleton-row, :has(> .ui-table__empty))):hover
+      > :is(th, td) {
       background: hsl(var(--surface-muted));
     }
+  }
+}
+
+@layer lumen.components {
+  .ui-data-table tfoot :is(th, td) {
+    border-top: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
+    border-bottom: 0;
+    color: hsl(var(--ink));
+    font-weight: 600;
+  }
+}
+
+@layer lumen.components {
+  .ui-data-table[aria-busy="true"] tbody tr:not(.ui-table__skeleton-row) {
+    opacity: 0.6;
+  }
+}
+
+@layer lumen.components {
+  .ui-data-table tbody tr:has(.ui-table__row-link) {
+    position: relative;
+  }
+}
+
+@layer lumen.components {
+  .ui-data-table
+    :where(tbody tr:has(.ui-table__row-link))
+    :where(a, button, input, label, select, textarea, [tabindex]):where(:not(.ui-table__row-link, .ui-sr-only)) {
+    position: relative;
+    z-index: 1;
   }
 }
 
@@ -486,8 +538,11 @@
 }
 
 @layer lumen.components {
-  @media (max-width: 48rem) {
+  @container ui-table (width < 48rem) {
     .ui-table-wrap--records :is(th, td).ui-data-table__selection {
+      flex: 0 0 auto;
+      align-self: center;
+      order: -6;
       width: auto;
       min-width: 0;
       padding: 0;
@@ -496,11 +551,9 @@
 }
 
 @layer lumen.components {
-  @media (max-width: 48rem) {
+  @container ui-table (width < 48rem) {
     .ui-table-wrap--records .ui-data-table__selection + :is(td, th:not([aria-sort])) {
-      width: auto;
-      min-width: 0;
-      padding: 0;
+      padding-inline-start: 0;
     }
   }
 }
@@ -524,7 +577,7 @@
 }
 
 @layer lumen.components {
-  .ui-data-table tbody:last-child > tr:last-child > th {
+  .ui-data-table tbody:is(:last-child, :has(+ tfoot)) > tr:last-child > th {
     border-bottom: 0;
   }
 }

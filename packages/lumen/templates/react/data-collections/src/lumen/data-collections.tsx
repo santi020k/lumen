@@ -15,13 +15,15 @@ export const DataCollectionsRecipe = () => (
       <table>
         <thead>
           <tr>
-            <th>Name</th>
-            <th>Status</th>
+            <th className="ui-table__cell--title" scope="col">
+              Name
+            </th>
+            <th scope="col">Status</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td>Docs</td>
+            <td className="ui-table__cell--title">Docs</td>
             <td>Ready</td>
           </tr>
         </tbody>

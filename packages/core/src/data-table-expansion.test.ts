@@ -7,6 +7,7 @@ import {
   createLumenDataTableExpansionController,
   getLumenDataTableDetailRow,
   getLumenDataTableRecordRows,
+  isLumenDataTablePlaceholderRow,
   type LumenDataTableExpansionChangeDetail,
   widenLumenDataTableDetailRows
 } from './data-table-expansion.js'
@@ -161,4 +162,23 @@ test('widens authored detail rows once for an inserted selection column', () => 
   widenLumenDataTableDetailRows(table)
   widenLumenDataTableDetailRows(table)
   expect(detailOf('1').cells[0]?.colSpan).toBe(3)
+})
+
+test('placeholder rows are not records', () => {
+  const root = document.createElement('div')
+
+  root.innerHTML = `<table><tbody>
+    <tr class="ui-table__skeleton-row" aria-hidden="true"><td><span class="ui-skeleton ui-skeleton--text"></span></td></tr>
+    <tr><td class="ui-table__empty" colspan="2">No records</td></tr>
+    <tr data-value="a"><td>Alpha</td></tr>
+  </tbody></table>`
+  document.body.append(root)
+  const table = root.querySelector('table')
+
+  if (!table) throw new Error('missing table')
+
+  const rows = [...table.tBodies[0].rows]
+
+  expect(rows.map(isLumenDataTablePlaceholderRow)).toEqual([true, true, false])
+  expect(getLumenDataTableRecordRows(table).map(row => row.dataset.value)).toEqual(['a'])
 })

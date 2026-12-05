@@ -240,3 +240,61 @@ test.each([
 
   document.body.replaceChildren()
 })
+
+const renderTableExamples = (name: string) => {
+  const testPath = expect.getState().testPath
+
+  if (!testPath) throw new Error('Expected the active Vitest test path')
+
+  const source = readFileSync(join(dirname(testPath), `../examples/${name}.astro`), 'utf8')
+  const snippets = buildSnippets(name, source)
+
+  return {
+    copied: renderElementsExample(snippets[2]?.code ?? ''),
+    preview: renderReactExample(snippets[1]?.code ?? '')
+  }
+}
+
+const titleTexts = (root: ParentNode): string[] =>
+  [...root.querySelectorAll('tbody .ui-table__cell--title')].map(cell =>
+    [...cell.childNodes]
+      .filter(node => !(node instanceof Element && node.classList.contains('ui-table__narrow')))
+      .map(node => node.textContent)
+      .join('')
+      .trim()
+  )
+
+test('copied DataTable keeps the condensed columns and secondary values in React and Elements', () => {
+  const { copied, preview } = renderTableExamples('DataTable')
+  const packages = ['@santi020k/lumen-astro', '@santi020k/lumen-react', '@santi020k/lumen-elements']
+
+  for (const root of [preview, copied]) {
+    expect(root.querySelector('.ui-data-table')?.classList.contains('ui-table-wrap--condensed')).toBe(true)
+    expect(titleTexts(root).map(text => packages.find(name => text.includes(name)))).toEqual(packages)
+    expect(root.querySelectorAll('thead .ui-table__cell--secondary')).toHaveLength(1)
+    expect([...root.querySelectorAll('tbody .ui-table__narrow')].map(meta => meta.textContent.trim())).toEqual([
+      'Astro',
+      'React',
+      'Custom elements'
+    ])
+  }
+
+  document.body.replaceChildren()
+})
+
+test('copied DataTable loading and empty states match across React and Elements', () => {
+  const { copied, preview } = renderTableExamples('DataTableStates')
+
+  for (const root of [preview, copied]) {
+    const [loading, empty] = [...root.querySelectorAll('.ui-data-table')]
+
+    expect(loading?.getAttribute('aria-busy')).toBe('true')
+    expect(loading?.querySelector('[role="status"]')?.textContent).toBe('Loading invoices')
+    expect(loading?.querySelectorAll('tbody[aria-hidden="true"] .ui-table__skeleton-row')).toHaveLength(3)
+    expect(empty?.hasAttribute('aria-busy')).toBe(false)
+    expect(empty?.querySelector('tbody .ui-table__empty')?.textContent.trim()).toBe('No invoices match these filters.')
+    expect(empty?.querySelector('tbody .ui-table__empty')?.getAttribute('colspan')).toBe('3')
+  }
+
+  document.body.replaceChildren()
+})

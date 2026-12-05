@@ -1071,7 +1071,7 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(component).toContain('<slot />')
     expect(component).not.toContain('ui-data-table__sort')
     expect(runtime).toContain('const initDataTables = (scope: ParentNode): void =>')
-    expect(sorting).toContain("header.setAttribute('aria-sort', header.getAttribute('aria-sort') ?? 'none')")
+    expect(sorting).toContain('createLumenDataTableSortingController(root, table)')
     expect(runtime).toMatch(/root\.dispatchEvent\(\s*new CustomEvent\('ui:data-table-selection-change'/u)
     expect(runtime).not.toContain('ui:datatable-selection-change')
     expect(runtime).toContain("input.type = 'hidden'")

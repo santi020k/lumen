@@ -14,11 +14,24 @@ use std::fmt::Write as _;
 
 use dioxus::prelude::*;
 
-use super::table::TableLayout;
+use super::table::{
+    TableLayout, TableRecordSlot, table_cell_class, table_header_class, use_default_empty_row,
+    use_sticky_header,
+};
 use crate::class::{Glass, compose};
+use crate::data::has_content;
 use crate::hooks::{use_controllable, use_unique_id};
 use crate::icons::lucide;
 use crate::{Button, ButtonSize, ButtonVariant, Checkbox, Field, Icon, Label};
+
+/// The empty row's text when `empty` gives none, like lumen-core's `lumenDataTableDefaults`.
+const DEFAULT_EMPTY_LABEL: &str = "No records";
+/// The loading status text when `loading_label` gives none.
+const DEFAULT_LOADING_LABEL: &str = "Loading rows";
+/// Placeholder rows while loading without rows.
+const DEFAULT_LOADING_ROWS: usize = 3;
+/// At most this many placeholder rows render, so a large count cannot stall rendering.
+const MAX_LOADING_ROWS: usize = 100;
 
 /// When rows are sorted.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -93,6 +106,23 @@ pub struct DataTableProps {
     /// Narrow-width behavior.
     #[props(default)]
     pub layout: TableLayout,
+    /// Keeps the header row visible while rows scroll. Cap the height with the
+    /// `--ui-table-max-height` custom property (default `32rem`) in `style`. Defaults to `true`
+    /// inside a [`DataTableView`], otherwise `false`.
+    pub sticky_header: Option<bool>,
+    /// Marks the table busy and announces `loading_label`. Without rows, placeholder rows
+    /// render instead of the empty row.
+    #[props(default)]
+    pub loading: bool,
+    /// Status text announced while loading. Defaults to `Loading rows`.
+    #[props(into)]
+    pub loading_label: Option<String>,
+    /// Placeholder rows while loading without rows, up to 100. Defaults to 3.
+    #[props(default = DEFAULT_LOADING_ROWS)]
+    pub loading_rows: usize,
+    /// Content of the row shown when there are no rows and the table is not loading. Defaults
+    /// to `No records`.
+    pub empty: Option<Element>,
     /// Renders an expandable details row for a record.
     pub render_details: Option<Callback<DataTableRow, Element>>,
     /// Controlled expanded row ids.
@@ -151,6 +181,37 @@ fn header_sort<'a>(column: &DataTableColumn, criteria: &'a [DataTableSort]) -> H
     }
 }
 
+/// A cell's content: the column's `render` output, else the cell text.
+fn display_value(column: &DataTableColumn, row: &DataTableRow) -> Element {
+    let cell = row.get(&column.key);
+
+    match column.render {
+        Some(render) => render.call((cell.cloned().unwrap_or_default(), row.clone())),
+        None => rsx! { "{cell.map_or(\"\", |cell| cell.text.as_str())}" },
+    }
+}
+
+/// The secondary values a title cell repeats while the table is narrow, keyed by column: the
+/// ones that render something, in column order.
+fn folded_values<'a>(
+    secondary: &[&'a DataTableColumn],
+    row: &DataTableRow,
+) -> Vec<(&'a str, Element)> {
+    secondary
+        .iter()
+        .filter_map(|column| {
+            let value = display_value(column, row);
+            let filled = if column.render.is_some() {
+                has_content(&value)
+            } else {
+                !row.text(&column.key).is_empty()
+            };
+
+            filled.then_some((column.key.as_str(), value))
+        })
+        .collect()
+}
+
 /// `{details_id}-{hex code points of the row id joined by -}`, like lumen-react.
 fn detail_region_id(details_id: &str, row_id: &str) -> String {
     let mut id = details_id.to_string();
@@ -163,7 +224,13 @@ fn detail_region_id(details_id: &str, row_id: &str) -> String {
 }
 
 /// Styles dense tabular data: sortable headers (with optional multi-sort), row selection,
-/// expandable record details, and a records layout for narrow widths.
+/// expandable record details, loading and empty rows, and records or condensed layouts for
+/// narrow widths.
+///
+/// Without multi-sort, a header cycles ascending, descending, then the original order. Column
+/// `record` slots arrange the stacked record cards; secondary columns hide while the table is
+/// narrow and repeat under the title. Placeholder and empty rows are never selectable, sortable,
+/// or counted.
 ///
 /// Selection checkboxes are lumen-dioxus [`Checkbox`]es (`<button role="checkbox">`) instead of
 /// native inputs, so they render the same on Dioxus Native.
@@ -191,17 +258,28 @@ pub fn DataTable(props: DataTableProps) -> Element {
         || props.default_expanded_row_ids.clone(),
         props.on_expanded_row_ids_change,
     );
+    let sticky_header = use_sticky_header(props.sticky_header);
+    // Inside a DataTableView the view announces empty results, so only an explicit `empty` renders.
+    let default_empty_row = use_default_empty_row();
+    let empty_row = props.empty.is_some() || default_empty_row;
     let glass = props.glass.class("ui-data-table");
     let class = compose([
         Some("ui-data-table"),
         glass.as_deref(),
-        (props.layout == TableLayout::Records).then_some("ui-table-wrap--records"),
+        props.layout.class(),
+        sticky_header.then_some("ui-table-wrap--sticky-header"),
         props.class.as_deref(),
     ]);
     let columns = valid_data_table_columns(&props.columns).to_vec();
+    let loading = props.loading;
+    let loading_label = props
+        .loading_label
+        .clone()
+        .unwrap_or_else(|| DEFAULT_LOADING_LABEL.to_string());
     let root = |body: Element| {
         rsx! {
             div {
+                aria_busy: loading.then_some("true"),
                 class: class.clone(),
                 "data-ui-datatable": "true",
                 "data-ui-datatable-name": props.name.clone(),
@@ -210,6 +288,9 @@ pub fn DataTable(props: DataTableProps) -> Element {
                 "data-ui-datatable-sort-mode": props.sort_mode.as_str(),
                 "data-ui-glass-track": (props.glass != Glass::Off).then_some("true"),
                 ..props.attributes.clone(),
+                if loading {
+                    span { class: "ui-sr-only", role: "status", "{loading_label}" }
+                }
                 {body}
             }
         }
@@ -241,9 +322,22 @@ pub fn DataTable(props: DataTableProps) -> Element {
     let multi_sort = props.multi_sort;
     let on_sort_change = props.on_sort_change;
     let records = props.layout == TableLayout::Records;
+    let slots = data_table_record_slots(&columns);
+    // The title cell repeats the other secondary columns while narrow; never itself.
+    let secondary: Vec<&DataTableColumn> = columns
+        .iter()
+        .zip(&slots)
+        .filter(|(column, slot)| column.secondary && **slot != Some(TableRecordSlot::Title))
+        .map(|(column, _)| column)
+        .collect();
+    let column_span = columns.len() + usize::from(selectable);
     let toggle_sort = move |key: String, additive: bool| {
         let current = sorting.peek();
-        let next = next_data_table_sorting(&current, &key, additive);
+        let next = if multi_sort {
+            next_data_table_sorting(&current, &key, additive)
+        } else {
+            cycle_data_table_sorting(&current, &key)
+        };
 
         if current.first() != next.first()
             && let Some(handler) = on_sort_change
@@ -286,7 +380,7 @@ pub fn DataTable(props: DataTableProps) -> Element {
                             }
                         }
                     }
-                    for column in columns.iter() {
+                    for (column, slot) in columns.iter().zip(slots.iter().copied()) {
                         {
                             let header = header_sort(column, &criteria);
                             let sort_key = column.key.clone();
@@ -302,6 +396,7 @@ pub fn DataTable(props: DataTableProps) -> Element {
                                 th {
                                     key: "{column.key}",
                                     aria_sort: header.aria_sort,
+                                    class: table_header_class(slot, column.secondary),
                                     "data-numeric": column.is_numeric().to_string(),
                                     "data-ui-datatable-sort-bound": "true",
                                     "data-ui-datatable-sort-direction": header.active.map(|sort| sort.direction.as_str()),
@@ -337,7 +432,40 @@ pub fn DataTable(props: DataTableProps) -> Element {
                     }
                 }
             }
-            tbody { role: "rowgroup",
+            tbody {
+                aria_hidden: (rows.is_empty() && loading).then_some("true"),
+                role: "rowgroup",
+                if rows.is_empty() && loading {
+                    for index in 0..props.loading_rows.min(MAX_LOADING_ROWS) {
+                        // The body is hidden from assistive technology, so placeholder rows need no table roles.
+                        tr {
+                            key: "skeleton:{index}",
+                            class: "ui-table__skeleton-row",
+                            if selectable {
+                                td { class: "ui-data-table__selection",
+                                    span { class: "ui-skeleton ui-skeleton--text" }
+                                }
+                            }
+                            for (column, slot) in columns.iter().zip(slots.iter().copied()) {
+                                td {
+                                    key: "{column.key}",
+                                    class: table_cell_class(slot, column.secondary),
+                                    span { class: "ui-skeleton ui-skeleton--text" }
+                                }
+                            }
+                        }
+                    }
+                } else if rows.is_empty() && empty_row {
+                    tr { role: "row",
+                        td { class: "ui-table__empty", colspan: "{column_span}", role: "cell",
+                            if let Some(empty) = props.empty.clone() {
+                                {empty}
+                            } else {
+                                "{DEFAULT_EMPTY_LABEL}"
+                            }
+                        }
+                    }
+                }
                 for index in order.iter().copied() {
                     {
                         let row = &rows[index];
@@ -354,7 +482,7 @@ pub fn DataTable(props: DataTableProps) -> Element {
                             props.expand_label.clone().unwrap_or_else(|| "Expand record".to_string())
                         };
                         let details_label = props.details_label.clone().unwrap_or_else(|| "Record details".to_string());
-                        let span = columns.len() + usize::from(selectable);
+                        let fold = folded_values(&secondary, row);
 
                         rsx! {
                             tr {
@@ -376,17 +504,21 @@ pub fn DataTable(props: DataTableProps) -> Element {
                                         }
                                     }
                                 }
-                                for (column_index, column) in columns.iter().enumerate() {
+                                for (column_index, (column, slot)) in columns.iter().zip(slots.iter().copied()).enumerate() {
                                     {
                                         let cell = row.get(&column.key);
                                         let toggle_id = toggle_id.clone();
+                                        let folds = slot == Some(TableRecordSlot::Title) && !fold.is_empty();
 
                                         rsx! {
                                             td {
                                                 key: "{column.key}",
-                                                class: column.wide.then_some("ui-table__cell--wide"),
+                                                class: table_cell_class(slot, column.secondary),
                                                 "data-numeric": column.is_numeric().to_string(),
-                                                "data-sort-value": cell.and_then(|cell| cell.sort_value.clone()),
+                                                // A folded title cell also holds secondary values, so it carries its own value for DOM sorting.
+                                                "data-sort-value": cell
+                                                    .and_then(|cell| cell.sort_value.clone())
+                                                    .or_else(|| folds.then(|| row.text(&column.key).to_owned())),
                                                 role: "cell",
                                                 if records {
                                                     span { aria_hidden: "true", class: "ui-table__label", "{column.title()}" }
@@ -404,10 +536,13 @@ pub fn DataTable(props: DataTableProps) -> Element {
                                                             Icon { icon: &lucide::CHEVRON_RIGHT }
                                                         }
                                                     }
-                                                    if let Some(render) = column.render {
-                                                        {render.call((cell.cloned().unwrap_or_default(), row.clone()))}
-                                                    } else {
-                                                        "{cell.map_or(\"\", |cell| cell.text.as_str())}"
+                                                    {display_value(column, row)}
+                                                }
+                                                if folds {
+                                                    span { class: "ui-table__meta ui-table__narrow",
+                                                        for (key, value) in fold.iter() {
+                                                            span { key: "{key}", {value.clone()} }
+                                                        }
                                                     }
                                                 }
                                             }
@@ -417,7 +552,7 @@ pub fn DataTable(props: DataTableProps) -> Element {
                             }
                             if open {
                                 tr { key: "detail:{row_id}", "data-ui-datatable-detail": "true", role: "row",
-                                    td { class: "ui-table__cell--wide", colspan: "{span}", role: "cell",
+                                    td { class: "ui-table__cell--wide", colspan: "{column_span}", role: "cell",
                                         section { aria_label: "{details_label}: {label}", id: "{region}",
                                             if let Some(render) = props.render_details {
                                                 {render.call(row.clone())}

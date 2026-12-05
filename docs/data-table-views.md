@@ -45,8 +45,10 @@ export function LoansTable() {
           <table role="table" aria-label="Loans">
             <thead role="rowgroup">
               <tr role="row">
-                <th scope="col">Client</th>
-                <th scope="col" hidden={!view.isColumnVisible('balance')}>
+                <th className="ui-table__cell--title" scope="col">
+                  Client
+                </th>
+                <th data-numeric="true" scope="col" hidden={!view.isColumnVisible('balance')}>
                   <Button type="button" onClick={event => view.toggleSort('balance', event.shiftKey)}>
                     Balance
                   </Button>
@@ -59,13 +61,10 @@ export function LoansTable() {
             <tbody role="rowgroup">
               {view.rows.map(row => (
                 <tr role="row" key={row.id}>
-                  <td role="cell">
-                    <span className="ui-table__label" aria-hidden="true">
-                      Client
-                    </span>
+                  <td className="ui-table__cell--title" role="cell">
                     {row.client}
                   </td>
-                  <td role="cell" hidden={!view.isColumnVisible('balance')}>
+                  <td data-numeric="true" role="cell" hidden={!view.isColumnVisible('balance')}>
                     <span className="ui-table__label" aria-hidden="true">
                       Balance
                     </span>
@@ -119,9 +118,15 @@ and touch users do not depend on Shift-click.
 - Localize every control through `labels`, including the `page(page, pages, matchingRows)` callback.
   `disabled` disables the built-in controls while a query is pending.
 
-The scroll region has sticky headers, and the density control changes the shared cell-padding
-variable. Applications with custom cell padding should consume that variable. Mobile record
-layouts retain labeled cells and avoid freezing headers inside their card layout.
+A `Table` or `DataTable` returned from the render callback defaults to `stickyHeader`, so its
+header stays visible while rows scroll inside a region capped at 36rem through
+`--ui-table-max-height`; pass `stickyHeader={false}` to opt out, or set the variable to change the
+cap. A `DataTable` there also skips its own empty row, because the view announces the empty status.
+Compact density sets `data-ui-density="compact"` on the view root, which tightens the shared
+cell-padding variable for every table inside it and the control heights of the view's search,
+filters and pagination. Applications with custom cell padding should
+consume that variable. Record layouts keep labeled cells, and on viewports 48rem wide or narrower
+drop the height cap so stacked cards scroll with the page.
 
 ## Cartera adoption boundary
 

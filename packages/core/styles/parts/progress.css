@@ -22,6 +22,42 @@
 }
 
 @layer lumen.components {
+  .ui-progress--with-value {
+    display: flex;
+    height: auto;
+    align-items: center;
+    gap: 0.625rem;
+    overflow: visible;
+    border-radius: 0;
+    background: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-progress__track {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 3rem;
+    height: 0.5rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: hsl(var(--surface-strong));
+  }
+}
+
+@layer lumen.components {
+  .ui-progress__value {
+    flex: none;
+    min-width: 4ch;
+    color: hsl(var(--ink-soft));
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25rem;
+    text-align: end;
+  }
+}
+
+@layer lumen.components {
   lumen-progress.ui-progress {
     display: block;
   }

@@ -9,10 +9,12 @@ import { resolveLumenAstroProps } from '@santi020k/lumen-core'
 interface Props extends HTMLAttributes<'span'> {
   class?: string | null
   className?: string
-  variant?: 'default' | 'secondary' | 'outline' | 'destructive' | 'success' | 'warning'
+  /** Leads the label with a decorative status dot in the badge's tone. */
+  dot?: boolean
+  variant?: 'default' | 'secondary' | 'outline' | 'destructive' | 'success' | 'warning' | 'info'
 }
 
-const { class: classProp = '', className = '', variant = 'default', ...rest } = Astro.props
+const { class: classProp = '', className = '', dot = false, variant = 'default', ...rest } = Astro.props
 
 const { classList, passthrough } = resolveLumenAstroProps(
   rest,
@@ -23,7 +25,8 @@ const { classList, passthrough } = resolveLumenAstroProps(
     variant === 'outline' && 'ui-badge--outline',
     variant === 'destructive' && 'ui-badge--destructive',
     variant === 'success' && 'ui-badge--success',
-    variant === 'warning' && 'ui-badge--warning'
+    variant === 'warning' && 'ui-badge--warning',
+    variant === 'info' && 'ui-badge--info'
   ],
   classProp,
   className
@@ -35,5 +38,6 @@ const { classList, passthrough } = resolveLumenAstroProps(
   class:list={classList}
   {...passthrough}
 >
+  {dot && <span class="ui-status-dot" aria-hidden="true"></span>}
   <slot />
 </span>

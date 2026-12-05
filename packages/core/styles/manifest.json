@@ -101,8 +101,8 @@
   },
   "Badge": {
     "stylesheet": "styles/components/badge.css",
-    "parts": ["badge"],
-    "dependencies": []
+    "parts": ["badge", "status-dot"],
+    "dependencies": ["StatusDot"]
   },
   "BarChart": {
     "stylesheet": "styles/components/bar-chart.css",
@@ -241,12 +241,12 @@
   },
   "Code": {
     "stylesheet": "styles/components/code.css",
-    "parts": ["input", "icon", "code"],
+    "parts": ["input", "icon", "code", "scroll-cue"],
     "dependencies": ["Icon", "Textarea"]
   },
   "CodeTabs": {
     "stylesheet": "styles/components/code-tabs.css",
-    "parts": ["input", "icon", "tabs", "code"],
+    "parts": ["input", "icon", "tabs", "code", "scroll-cue"],
     "dependencies": ["Code", "Tabs"]
   },
   "Collapsible": {
@@ -306,8 +306,8 @@
   },
   "DataTable": {
     "stylesheet": "styles/components/data-table.css",
-    "parts": ["button", "spinner", "icon", "checkbox", "table", "data-table"],
-    "dependencies": ["Button", "Checkbox", "Icon"]
+    "parts": ["button", "spinner", "icon", "checkbox", "skeleton", "table", "data-table"],
+    "dependencies": ["Button", "Checkbox", "Icon", "Skeleton"]
   },
   "DatePicker": {
     "stylesheet": "styles/components/date-picker.css",
@@ -1107,7 +1107,7 @@
   },
   "Table": {
     "stylesheet": "styles/components/table.css",
-    "parts": ["icon", "table"],
+    "parts": ["icon", "table", "scroll-cue"],
     "dependencies": ["Icon"]
   },
   "Tabs": {

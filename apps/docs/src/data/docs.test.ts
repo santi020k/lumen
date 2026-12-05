@@ -7,6 +7,7 @@ import { describe, expect, test as it } from 'vitest'
 
 import { buildSnippets } from '../lib/snippets'
 
+import { componentExampleVariantNames, componentExampleVariants } from './component-example-variants'
 import {
   componentCollections,
   componentDocs,
@@ -48,8 +49,20 @@ describe('component docs snippets', () => {
 
   it('include a live example file for every documented component', () => {
     expect(sortByName(exampleFileNames)).toEqual(
-      sortByName([...documentedComponentNames, 'WorldMapSolid', 'WorldMapRegions'])
+      sortByName([...documentedComponentNames, 'WorldMapSolid', 'WorldMapRegions', ...componentExampleVariantNames])
     )
+  })
+
+  it('attach variant examples to documented components with unique headings', () => {
+    const documented = new Set<string>(documentedComponentNames)
+    const variants = Object.entries(componentExampleVariants).flatMap(([name, entries]) =>
+      (entries ?? []).map(entry => ({ ...entry, name }))
+    )
+
+    expect(variants.length).toBeGreaterThan(0)
+    expect(variants.every(variant => documented.has(variant.name))).toBe(true)
+    expect(new Set(variants.map(variant => variant.id)).size).toBe(variants.length)
+    expect(new Set(componentExampleVariantNames).size).toBe(componentExampleVariantNames.length)
   })
 
   it('distinguish commonly confused component families', () => {

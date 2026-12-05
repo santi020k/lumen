@@ -145,20 +145,20 @@ const projectColumns: DataTableColumn[] = [
   {
     key: 'name',
     label: 'Project',
+    record: 'title',
     render: (cell, row) => (
-      <span className="lumen-template__record">
-        <strong>{text(cell)}</strong>
-        <small>
+      <>
+        {text(cell)}
+        <span className="ui-table__meta">
           {text(row.id)} · {text(row.detail)}
-        </small>
-      </span>
-    ),
-    wide: true
+        </span>
+      </>
+    )
   },
   { key: 'lead', label: 'Lead', render: cell => <Person name={text(cell)} /> },
   { key: 'status', label: 'Status', render: cell => <Badge variant={statusVariant(text(cell))}>{text(cell)}</Badge> },
-  { key: 'progress', label: 'Progress' },
-  { key: 'actions', label: 'Actions', render: (_cell, row) => <RowActions name={text(row.name)} /> }
+  { key: 'progress', label: 'Progress', numeric: true, record: 'trailing' },
+  { key: 'actions', label: 'Actions', record: 'actions', render: (_cell, row) => <RowActions name={text(row.name)} /> }
 ]
 
 export const ProjectWorkspaceTemplate = () => (
@@ -282,7 +282,6 @@ export const ProjectWorkspaceTemplate = () => (
         />
         <DataTable
           aria-label="Priority projects"
-          className="lumen-template__numeric-column"
           columns={projectColumns}
           getRowLabel={row => text(row.name)}
           layout="records"

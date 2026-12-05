@@ -225,7 +225,7 @@
       letter-spacing: -0.03em;
     }
 
-    :where(.ui-table, .ui-data-table) :is(td, th) {
+    :where(.ui-table-wrap, .ui-data-table) :is(td, th) {
       font-variant-numeric: tabular-nums;
     }
 
@@ -234,7 +234,7 @@
       .ui-button,
       .ui-menu,
       .ui-tabs [role="tab"],
-      :where(.ui-table, .ui-data-table) :is(td, th) {
+      :where(.ui-table-wrap, .ui-data-table) :is(td, th) {
         font-size: 0.8125rem;
       }
     }

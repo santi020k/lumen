@@ -189,6 +189,42 @@ describe('lumen elements accessibility', () => {
     expect(violations).toEqual([])
   })
 
+  it('scroll-cue tables expose one named, focusable scroll region', async () => {
+    const violations = await runAxe(`
+      <lumen-table scroll-cue aria-label="Plans" layout="condensed" sticky-header>
+        <table>
+          <thead><tr><th scope="col">Plan</th><th scope="col" data-numeric="true">Price</th></tr></thead>
+          <tbody><tr><td class="ui-table__cell--title">Starter</td><td data-numeric="true">$0</td></tr></tbody>
+        </table>
+      </lumen-table>
+    `)
+
+    expect(violations).toEqual([])
+  })
+
+  it('data-driven empty and loading tables keep their table semantics', async () => {
+    const violations = await runAxe(`
+      <lumen-data-table selectable empty-label="No teammates yet"
+        columns='[{"key":"name","header":"Name"},{"key":"team","header":"Team","secondary":true}]'
+        rows='[]'></lumen-data-table>
+      <lumen-data-table loading layout="records"
+        columns='[{"key":"name","header":"Name"},{"key":"email","header":"Email","secondary":true}]'
+        rows='[{"id":"a","name":"Ada","email":"ada@example.com"}]'></lumen-data-table>
+    `)
+
+    expect(violations).toEqual([])
+  })
+
+  it('progress values and badge dots stay decorative', async () => {
+    const violations = await runAxe(`
+      <lumen-progress aria-label="Files uploaded" value="3" max="5" show-value value-label="3 of 5"></lumen-progress>
+      <lumen-badge variant="info" dot>Invited</lumen-badge>
+      <lumen-avatar size="sm" role="img" aria-label="Ada Lovelace"><span aria-hidden="true">AL</span></lumen-avatar>
+    `)
+
+    expect(violations).toEqual([])
+  })
+
   it('avatar image markup carries alternative text', async () => {
     const violations = await runAxe(`
       <lumen-avatar>

@@ -9,12 +9,16 @@ import {
   type LumenDataTableColumn as DataTableColumn,
   type LumenDataTableRow as DataTableRow,
   formatLumenDataTableCell as formatCell,
+  getLumenTableCellClasses,
+  getLumenTableHeaderClasses,
   resolveLumenDataTableRecordValue as getRowValue,
   getLumenDataTableCellSortValue as getSortValue,
   type LumenDataTableSort,
+  lumenDataTableDefaults,
   parseLumenDataTableSorting,
   resolveLumenAstroProps,
-  resolveLumenTableNumeric
+  resolveLumenTableNumeric,
+  resolveLumenTableRecordSlots
 } from '@santi020k/lumen-core'
 
 import { createLumenAstroRenderId } from '../internal/render-id'
@@ -26,7 +30,17 @@ interface Props extends HTMLAttributes<'div'> {
   class?: string | null
   className?: string
   columns?: DataTableColumn[]
-  layout?: 'records' | 'scroll'
+  /** `records` stacks rows into cards and `condensed` hides secondary columns below 48rem. */
+  layout?: 'condensed' | 'records' | 'scroll'
+  /** Keeps the header visible while rows scroll; cap the height with `--ui-table-max-height`. */
+  stickyHeader?: boolean
+  /** Marks the table busy; without rows it shows `loadingRows` placeholder rows. */
+  loading?: boolean
+  /** Visually hidden status text announced while loading. */
+  loadingLabel?: string
+  loadingRows?: number
+  /** Text for the empty-state row when there are no rows; the `empty` slot replaces it. */
+  emptyLabel?: string
   sortMode?: 'client' | 'manual'
   /** Shift+click or Shift+Enter appends or reverses criteria in priority order. */
   multiSort?: boolean
@@ -54,6 +68,11 @@ const {
   columns = [],
   glass = false,
   layout = 'scroll',
+  stickyHeader = false,
+  loading = false,
+  loadingLabel = lumenDataTableDefaults.loadingLabel,
+  loadingRows = lumenDataTableDefaults.loadingRows,
+  emptyLabel = lumenDataTableDefaults.emptyLabel,
   sortMode = 'client',
   multiSort = false,
   defaultSorting,
@@ -80,11 +99,39 @@ const { classList, passthrough } = resolveLumenAstroProps(
     glass && 'ui-data-table--glass',
     glass === 'subtle' && 'ui-glass-subtle',
     glass === 'strong' && 'ui-glass-strong',
-    layout === 'records' && 'ui-table-wrap--records'
+    layout === 'records' && 'ui-table-wrap--records',
+    layout === 'condensed' && 'ui-table-wrap--condensed',
+    stickyHeader && 'ui-table-wrap--sticky-header'
   ],
   classProp,
   className
 )
+
+const recordSlots = resolveLumenTableRecordSlots(columns)
+const columnViews = columns.map((column, index) => {
+  const slot = recordSlots[index]
+  const secondary = column.secondary === true
+
+  return {
+    cellClasses: getLumenTableCellClasses(slot, secondary),
+    column,
+    headerClasses: getLumenTableHeaderClasses(slot, secondary),
+    title: slot === 'title'
+  }
+})
+// The title cell folds the other secondary columns while narrow, never itself.
+const secondaryColumns = columns.filter((column, index) => column.secondary === true && recordSlots[index] !== 'title')
+
+/** Secondary values the title cell repeats while the table is narrow and their columns are hidden. */
+const foldFor = (row: DataTableRow): string[] =>
+  secondaryColumns.map(column => formatCell(row[column.key])).filter(value => value !== '')
+
+// Capped like every adapter, so an untrusted count can't stall rendering.
+const skeletonCount = Number.isFinite(loadingRows)
+  ? Math.min(Math.max(0, Math.trunc(loadingRows)), lumenDataTableDefaults.maxLoadingRows)
+  : lumenDataTableDefaults.loadingRows
+const skeletonRows = loading && rows.length === 0 ? Array.from({ length: skeletonCount }, (_row, index) => index) : []
+const showEmpty = !loading && rows.length === 0
 
 const detailsFor = (row: DataTableRow): string => (detailsKey ? formatCell(row[detailsKey]) : '')
 const tableId = Astro.props.id || createLumenAstroRenderId(Astro.request, 'ui-datatable')
@@ -97,6 +144,10 @@ const recordLabel = (row: DataTableRow, rowValue: string): string => {
   return (first ? formatCell(row[first.key]) : '') || rowValue
 }
 
+/** A title cell also holds its folded secondary values, so it sorts by its own value instead of its text. */
+const sortValueFor = (row: DataTableRow, column: DataTableColumn, folded: boolean): string | undefined =>
+  getSortValue(row[column.key]) ?? (folded ? formatCell(row[column.key]) : undefined)
+
 const records = rows.map((row, rowIndex) => {
   const value = getRowValue(row, rowIndex)
   const details = detailsFor(row)
@@ -105,6 +156,7 @@ const records = rows.map((row, rowIndex) => {
 
   return {
     details,
+    fold: foldFor(row),
     label,
     open,
     regionId: detailId(value),
@@ -128,19 +180,23 @@ const records = rows.map((row, rowIndex) => {
   data-layout={layout}
   data-ui-datatable-selectable={selectable ? 'true' : undefined}
   data-ui-glass-track={glass ? true : undefined}
+  aria-busy={loading ? 'true' : undefined}
   {...passthrough}
 >
+  {loading && <span class="ui-sr-only" role="status">{loadingLabel}</span>}
   {hasData ?
     (
       <table class="ui-table" data-layout={layout} role="table">
         <thead role="rowgroup">
           <tr role="row">
-            {columns.map(column => (
+            {columnViews.map(({ column, headerClasses }) => (
               <th
+                class:list={headerClasses}
                 data-numeric={String(resolveLumenTableNumeric(column.numeric, column.sort))}
                 data-ui-datatable-sort-key={column.key}
                 data-ui-datatable-sort-type={column.sort}
                 data-ui-datatable-sortable={column.sortable ? 'true' : undefined}
+                role="columnheader"
                 scope="col"
               >
                 {column.header ?? column.label ?? column.key}
@@ -148,12 +204,17 @@ const records = rows.map((row, rowIndex) => {
             ))}
           </tr>
         </thead>
-        <tbody role="rowgroup">
+        <tbody role="rowgroup" aria-hidden={skeletonRows.length > 0 ? 'true' : undefined}>
           {records.map(record => (
             <Fragment>
               <tr role="row" data-ui-datatable-row data-value={record.value} data-ui-datatable-row-label={record.label} data-expanded={record.open ? 'true' : undefined}>
-                {columns.map((column, columnIndex) => (
-                  <td role="cell" data-numeric={String(resolveLumenTableNumeric(column.numeric, column.sort))} data-sort-value={getSortValue(record.row[column.key])}>
+                {columnViews.map(({ cellClasses, column, title }, columnIndex) => (
+                  <td
+                    role="cell"
+                    class:list={cellClasses}
+                    data-numeric={String(resolveLumenTableNumeric(column.numeric, column.sort))}
+                    data-sort-value={sortValueFor(record.row, column, title && record.fold.length > 0)}
+                  >
                     {layout === 'records' && <span class="ui-table__label" aria-hidden="true">{columnTitle(column)}</span>}
                     <div class="ui-table__value">
                       {columnIndex === 0 && record.details !== '' && (
@@ -174,6 +235,9 @@ const records = rows.map((row, rowIndex) => {
                       )}
                       {formatCell(record.row[column.key])}
                     </div>
+                    {title && record.fold.length > 0 && (
+                      <span class="ui-table__meta ui-table__narrow">{record.fold.map(value => <span>{value}</span>)}</span>
+                    )}
                   </td>
                 ))}
               </tr>
@@ -190,6 +254,20 @@ class="ui-table__cell--wide"
               )}
             </Fragment>
           ))}
+          {skeletonRows.map(() => (
+            <tr class="ui-table__skeleton-row">
+              {columnViews.map(({ cellClasses }) => (
+                <td class:list={cellClasses}><span class="ui-skeleton ui-skeleton--text"></span></td>
+              ))}
+            </tr>
+          ))}
+          {showEmpty && (
+            <tr role="row">
+              <td role="cell" class="ui-table__empty" colspan={columns.length}>
+                <slot name="empty">{emptyLabel}</slot>
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
     ) :

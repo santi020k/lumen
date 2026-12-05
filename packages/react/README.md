@@ -1085,7 +1085,11 @@ import { Icon, Search } from '@santi020k/lumen-react/icons'
 
 The existing root `Icon name="search"` remains supported for runtime-selected names and icon packs.
 `Table layout="records"` opts into the responsive record recipe; its semantic child markup and
-shared mobile labels are documented in the consumer recipe linked above.
+shared mobile labels are documented in the consumer recipe linked above. `layout="condensed"` keeps
+the row layout and hides `ui-table__cell--secondary` columns while the table is narrower than 48rem;
+repeat their values in the title cell inside `<span class="ui-table__meta ui-table__narrow">`.
+`stickyHeader` keeps the header row in view while rows scroll; set `--ui-table-max-height` through
+`style` to change the 32rem cap.
 
 ## Exact amount fields
 
@@ -1461,6 +1465,16 @@ and labeled reference lines/regions. See [consumer UI recipes](https://github.co
 for dashboard tables, freshness, import review, activity inbox, and persistent Kanban patterns.
 
 React DataTable adds `layout="records"`, rich `column.render`, and expandable `renderDetails`.
+`layout="condensed"` and `stickyHeader` work as on `Table`. A column's `record` slot (`title`,
+`meta`, `trailing`, `actions` or `wide`; `wide: true` stays an alias) places it in a stacked record
+card; without a `title` column the first non-secondary column without a slot is the title. `secondary: true` hides a column
+while a records or condensed table is narrower than 48rem and repeats its non-empty values under the
+title.
+`loading` marks the table busy, announces `loadingLabel` and, with no rows, shows `loadingRows`
+placeholder rows (3 by default, at most 100). With no rows and no loading, `empty` (default
+“No records”) fills one full-width row. Placeholder and empty rows are never selectable or sorted.
+A header cycles ascending, descending, then the original order; with `multiSort` it toggles between
+ascending and descending.
 Use stable record IDs and controlled `expandedRowIds` across pages. Row identity uses `rowValue`,
 then `id`, then a legacy `value` fallback; ordinary value cells do not override explicit IDs.
 Rows without an explicit identity keep their original input index across client sorting.
@@ -1560,7 +1574,9 @@ before table processing. Import it from
 [composition and server-mode guide](https://github.com/santi020k/lumen/blob/main/docs/data-table-views.md).
 
 Existing `Table` and `DataTable` APIs remain available. This integration is React-specific and does
-not change the Astro or Elements runtime.
+not change the Astro or Elements runtime. A `Table` or `DataTable` rendered inside the view defaults
+to `stickyHeader` (pass `stickyHeader={false}` to opt out), and compact density sets
+`data-ui-density="compact"` on the view root so both inherit the compact cell padding.
 
 ## Advanced form workflows
 
@@ -1847,8 +1863,9 @@ the complete source. Pass the original `code` when supplying highlighted or prev
 Set `stickyFirstColumn` on `Table` in Astro/React or `sticky-first-column="true"` on
 `<lumen-table>` to keep the first cell of each row visible during horizontal scrolling.
 Use `th scope="row"` for row identifiers and label the scroll region with `aria-label` or
-`aria-labelledby`, `role="region"`, and `tabindex="0"` (`tabIndex` in React). Astro's
-`scrollCue` option supplies the keyboard region and an overflow-only hint automatically.
+`aria-labelledby`, `role="region"`, and `tabindex="0"` (`tabIndex` in React). The Astro and React
+`scrollCue` option supplies the keyboard region and an overflow-only hint automatically with the
+`scroll` and `condensed` layouts; pass a string to replace the default label.
 
 The first column follows writing direction, including RTL. It returns to normal flow in
 containers narrower than 12rem, in records layouts, and when printing, so enlarged text and
