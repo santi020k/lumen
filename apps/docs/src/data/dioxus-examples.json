@@ -764,7 +764,7 @@
     "group": "navigation"
   },
   "SiteHeader": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut theme = use_signal(|| \"light\".to_string());\n\n    rsx! {\n        SiteHeader {\n            brand: rsx! { a { href: \"/\", \"Lumen\" } },\n            actions: rsx! { ThemeToggle { value: theme(), on_value_change: move |next| theme.set(next) } },\n            a { href: \"/docs\", \"Docs\" }\n            a { href: \"/components\", \"Components\" }\n        }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut theme = use_signal(|| \"light\".to_string());\n\n    rsx! {\n        SiteHeader {\n            brand: rsx! { a { href: \"/\", \"Lumen\" } },\n            actions: rsx! { ThemeToggle { value: theme(), on_value_change: move |next| theme.set(next) } },\n            a { href: \"/docs\", \"Docs\" }\n            a { href: \"/components\", \"Components\" }\n        }\n        SiteHeader { collapse: SiteHeaderCollapse::Sheet, nav_label: \"Sheet example site\", sticky: false,\n            brand: rsx! { a { href: \"/\", \"Lumen\" } },\n            a { href: \"/docs\", \"Docs\" }\n            a { href: \"/components\", \"Components\" }\n        }\n    }\n}",
     "group": "navigation"
   },
   "SkipLink": {

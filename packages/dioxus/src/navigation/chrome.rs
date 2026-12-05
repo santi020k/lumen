@@ -11,7 +11,7 @@ use crate::hooks::use_unique_id;
 use crate::overlay::{focus_element, is_escape};
 
 use super::util::{has_content, has_slot, optional_text, resolve_safe_href};
-use super::web::use_scroll_past;
+use super::web::{use_scroll_past, use_site_header_sheet};
 
 /// `data-surface` for a glass prop.
 pub(crate) fn surface(glass: Glass) -> &'static str {
@@ -157,6 +157,29 @@ pub fn SiteFooter(props: SiteFooterProps) -> Element {
     }
 }
 
+/// How a [`SiteHeader`] collapses its navigation and actions while it is narrower than 40rem.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum SiteHeaderCollapse {
+    /// Opens them inline below the brand. Server rendering keeps them visible until the header
+    /// mounts.
+    #[default]
+    Panel,
+    /// Opens them in an off-canvas native popover from the inline-end edge, which the toggle
+    /// opens through the Popover API before hydration too.
+    Sheet,
+}
+
+impl SiteHeaderCollapse {
+    /// The collapse name, like lumen-core's `LumenSiteHeaderCollapse`.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Panel => "panel",
+            Self::Sheet => "sheet",
+        }
+    }
+}
+
 /// Props for [`SiteHeader`].
 #[derive(Props, Clone, PartialEq)]
 pub struct SiteHeaderProps {
@@ -164,9 +187,17 @@ pub struct SiteHeaderProps {
     pub brand: Option<Element>,
     /// Theme toggle, repository link, or call to action. Collapses with the navigation.
     pub actions: Option<Element>,
+    /// How the navigation and actions collapse below 40rem: `Panel` opens them inline below the
+    /// brand; `Sheet` opens them in an off-canvas native popover from the inline-end edge.
+    #[props(default)]
+    pub collapse: SiteHeaderCollapse,
     /// Accessible name of the collapsed-menu toggle. Defaults to `Menu`.
     #[props(default = "Menu".to_string(), into)]
     pub menu_label: String,
+    /// Accessible name of the close button inside the open sheet. Defaults to `Close menu`. Used
+    /// with `collapse: SiteHeaderCollapse::Sheet`.
+    #[props(default = "Close menu".to_string(), into)]
+    pub close_label: String,
     /// Accessible name of the primary navigation landmark. Defaults to `Main`.
     #[props(default = "Main".to_string(), into)]
     pub nav_label: String,
@@ -186,11 +217,31 @@ pub struct SiteHeaderProps {
     pub children: Element,
 }
 
+/// The root's `data-state` value.
+fn open_state(open: bool) -> &'static str {
+    if open { "open" } else { "closed" }
+}
+
+/// `"true"` or `"false"`.
+fn bool_attribute(value: bool) -> &'static str {
+    if value { "true" } else { "false" }
+}
+
 /// A public website header whose navigation collapses behind a menu toggle on narrow widths.
 ///
-/// Server rendering keeps the navigation visible with the toggle hidden, like lumen-react before
-/// hydration. Once mounted, the toggle appears and opens the menu; Escape closes it and returns
-/// focus to the toggle, and following a navigation link closes it.
+/// With the default `collapse: SiteHeaderCollapse::Panel`, server rendering keeps the navigation
+/// visible with the toggle hidden, like lumen-react before hydration. Once mounted, the toggle
+/// appears and opens the menu; Escape closes it and returns focus to the toggle, and following a
+/// navigation link closes it.
+///
+/// With `collapse: SiteHeaderCollapse::Sheet`, the panel is a native popover that the toggle and
+/// the close button inside it open and hide through the Popover API, so it works before hydration
+/// and closes on Escape and outside presses without a script. On web and desktop, a script then
+/// mirrors lumen-core's sheet controller: it reflects the popover in `data-state` and
+/// `aria-expanded`, moves focus to the close button when the sheet opens and back to the toggle
+/// when Escape or the close button hides it, and hides the sheet after a plain link click, when
+/// focus leaves it, and when the header grows wide enough to show the navigation inline. Dioxus
+/// Native has no Popover API, so keep `collapse` at `Panel` there.
 #[component]
 pub fn SiteHeader(props: SiteHeaderProps) -> Element {
     let generated = use_unique_id();
@@ -201,30 +252,48 @@ pub fn SiteHeader(props: SiteHeaderProps) -> Element {
             .clone()
             .unwrap_or_else(|| format!("ui-site-header-{generated}"))
     );
+    let sheet = props.collapse == SiteHeaderCollapse::Sheet;
     let mut open = use_signal(|| false);
     let mut enhanced = use_signal(|| false);
     let mut toggle_node = use_signal(|| None::<Rc<MountedData>>);
     let scrolled = use_scroll_past(Some(8.0));
+    // The native popover owns the sheet's open state; this mirrors it once the script reports.
+    let sheet_open = use_site_header_sheet(sheet.then_some(panel_id.as_str()));
 
     use_effect(move || enhanced.set(true));
 
     let enhanced = enhanced();
-    let is_open = open();
+    // The panel disclosure state, which a sheet never uses.
+    let is_open = !sheet && open();
+    let sheet_open = sheet_open();
     let class = compose([
         Some("ui-site-header"),
         props.sticky.then_some("ui-site-header--sticky"),
+        sheet.then_some("ui-site-header--sheet"),
         props.class.as_deref(),
     ]);
-    let state = enhanced.then_some(if is_open { "open" } else { "closed" });
+    let (state, expanded) = if sheet {
+        (sheet_open.map(open_state), sheet_open.map(bool_attribute))
+    } else {
+        (
+            enhanced.then_some(open_state(is_open)),
+            Some(bool_attribute(is_open)),
+        )
+    };
     let brand = props.brand.filter(|slot| has_slot(Some(slot)));
     let actions = props.actions.filter(|slot| has_slot(Some(slot)));
     let menu_label = optional_text(Some(&props.menu_label)).unwrap_or_else(|| "Menu".to_string());
+    let close_label =
+        optional_text(Some(&props.close_label)).unwrap_or_else(|| "Close menu".to_string());
     let nav_label = optional_text(Some(&props.nav_label)).unwrap_or_else(|| "Main".to_string());
+    let toggle_target = sheet.then(|| panel_id.clone());
+    let close_target = panel_id.clone();
 
     rsx! {
         header {
             class,
-            "data-collapsible": enhanced.then_some("true"),
+            "data-collapse": sheet.then_some(props.collapse.as_str()),
+            "data-collapsible": (!sheet && enhanced).then_some("true"),
             "data-scrolled": (scrolled() == Some(true)).then_some(""),
             "data-slot": "site-header",
             "data-state": state,
@@ -237,7 +306,8 @@ pub fn SiteHeader(props: SiteHeaderProps) -> Element {
                 class: "ui-site-header__inner",
                 "data-slot": "site-header-inner",
                 onkeydown: move |event| {
-                    if is_escape(&event) && open() {
+                    // The Popover API closes a sheet on Escape; only the panel needs this.
+                    if !sheet && is_escape(&event) && open() {
                         event.prevent_default();
                         open.set(false);
                         focus_element(toggle_node());
@@ -246,20 +316,42 @@ pub fn SiteHeader(props: SiteHeaderProps) -> Element {
                 if let Some(brand) = brand {
                     div { class: "ui-site-header__brand", "data-slot": "site-header-brand", {brand} }
                 }
+                // A sheet toggle stays visible and works through `popovertarget` before hydration,
+                // and reports `aria-expanded` only once the script mirrors the popover.
                 button {
                     aria_controls: panel_id.clone(),
-                    aria_expanded: if is_open { "true" } else { "false" },
+                    aria_expanded: expanded,
                     class: "ui-site-header__toggle",
                     "data-slot": "site-header-toggle",
                     "data-ui-site-header-toggle": "true",
-                    hidden: !enhanced,
+                    hidden: !sheet && !enhanced,
+                    popovertarget: toggle_target,
                     r#type: "button",
-                    onclick: move |_| open.toggle(),
+                    onclick: move |_| {
+                        if !sheet {
+                            open.toggle();
+                        }
+                    },
                     onmounted: move |event| toggle_node.set(Some(event.data())),
                     span { aria_hidden: "true", class: "ui-site-header__toggle-icon" }
                     span { class: "ui-site-header__toggle-label", "{menu_label}" }
                 }
-                div { class: "ui-site-header__panel", "data-slot": "site-header-panel", id: panel_id,
+                div {
+                    class: "ui-site-header__panel",
+                    "data-slot": "site-header-panel",
+                    id: panel_id,
+                    popover: sheet.then_some("auto"),
+                    if sheet {
+                        button {
+                            class: "ui-site-header__close",
+                            "data-slot": "site-header-close",
+                            popovertarget: close_target,
+                            popovertargetaction: "hide",
+                            r#type: "button",
+                            span { aria_hidden: "true", class: "ui-site-header__toggle-icon" }
+                            span { class: "ui-site-header__toggle-label", "{close_label}" }
+                        }
+                    }
                     nav {
                         aria_label: nav_label,
                         class: "ui-site-header__nav",

@@ -4609,6 +4609,11 @@ mod examples {
                     a { href: "/docs", "Docs" }
                     a { href: "/components", "Components" }
                 }
+                SiteHeader { collapse: SiteHeaderCollapse::Sheet, nav_label: "Sheet example site", sticky: false,
+                    brand: rsx! { a { href: "/", "Lumen" } },
+                    a { href: "/docs", "Docs" }
+                    a { href: "/components", "Components" }
+                }
             }
         }
 

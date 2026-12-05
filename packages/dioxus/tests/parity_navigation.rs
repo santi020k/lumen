@@ -593,6 +593,30 @@ fn cases() -> Vec<Case> {
                 }
             }
         }),
+        ("site-header-sheet", || {
+            rsx! {
+                SiteHeader {
+                    actions: rsx! { "Theme" },
+                    brand: rsx! { "Lumen" },
+                    collapse: SiteHeaderCollapse::Sheet,
+                    a { href: "/", "Home" }
+                }
+            }
+        }),
+        ("site-header-sheet-labels", || {
+            rsx! {
+                SiteHeader {
+                    class: "extra",
+                    close_label: "Close navigation",
+                    collapse: SiteHeaderCollapse::Sheet,
+                    id: "top",
+                    menu_label: "Open menu",
+                    nav_label: "Primary",
+                    sticky: false,
+                    a { href: "/", "Home" }
+                }
+            }
+        }),
         (
             "skip-link",
             || rsx! { SkipLink { class: "extra", href: "#main", "Skip to content" } },

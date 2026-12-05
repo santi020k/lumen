@@ -32,7 +32,7 @@ pub use chrome::{
     AppHeader, AppHeaderProps, ContextNavigation, ContextNavigationProps, NavigationVariant,
     Sidebar, SidebarCollapse, SidebarItem, SidebarItemProps, SidebarProps, SidebarTrigger,
     SidebarTriggerAction, SidebarTriggerProps, SiteFooter, SiteFooterProps, SiteHeader,
-    SiteHeaderProps,
+    SiteHeaderCollapse, SiteHeaderProps,
 };
 pub use command::{
     Command, CommandEmpty, CommandEmptyProps, CommandInput, CommandInputProps, CommandItem,

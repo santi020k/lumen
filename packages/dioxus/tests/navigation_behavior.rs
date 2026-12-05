@@ -95,6 +95,108 @@ fn site_header_collapses_once_mounted() {
 }
 
 #[test]
+fn site_header_sheet_is_a_native_popover_and_the_default_is_unchanged() {
+    fn default_header() -> Element {
+        rsx! {
+            SiteHeader { id: "top",
+                a { href: "/", "Home" }
+            }
+        }
+    }
+
+    fn panel_header() -> Element {
+        rsx! {
+            SiteHeader { close_label: "Ignored", collapse: SiteHeaderCollapse::Panel, id: "top",
+                a { href: "/", "Home" }
+            }
+        }
+    }
+
+    fn sheet_header() -> Element {
+        rsx! {
+            SiteHeader { close_label: "   ", collapse: SiteHeaderCollapse::Sheet, id: "top",
+                a { href: "/", "Home" }
+            }
+        }
+    }
+
+    let default_html = server(default_header);
+    assert_eq!(default_html, server(panel_header));
+    for name in ["popover", "data-collapse", "site-header-close", "--sheet"] {
+        assert!(!default_html.contains(name), "{default_html}");
+    }
+
+    let html = server(sheet_header);
+    let root = &opening_tags(&html, "header")[0];
+    assert_eq!(
+        attribute(root, "class"),
+        Some("ui-site-header ui-site-header--sticky ui-site-header--sheet".to_string())
+    );
+    assert_eq!(attribute(root, "data-collapse"), Some("sheet".to_string()));
+    assert_eq!(attribute(root, "data-collapsible"), None);
+    assert_eq!(attribute(root, "data-state"), None);
+
+    // The toggle opens the sheet through the Popover API before hydration, so it is not hidden,
+    // and it reports `aria-expanded` only once a script mirrors the popover.
+    let buttons = opening_tags(&html, "button");
+    let toggle = &buttons[0];
+    assert_eq!(
+        attribute(toggle, "aria-controls"),
+        Some("top-panel".to_string())
+    );
+    assert_eq!(
+        attribute(toggle, "popovertarget"),
+        Some("top-panel".to_string())
+    );
+    assert_eq!(attribute(toggle, "aria-expanded"), None);
+    assert_eq!(attribute(toggle, "hidden"), None);
+
+    let panel = opening_tags(&html, "div")
+        .into_iter()
+        .find(|attributes| {
+            attribute(attributes, "data-slot").as_deref() == Some("site-header-panel")
+        })
+        .expect("a panel");
+    assert_eq!(attribute(&panel, "id"), Some("top-panel".to_string()));
+    assert_eq!(attribute(&panel, "popover"), Some("auto".to_string()));
+
+    let close = &buttons[1];
+    assert_eq!(
+        attribute(close, "class"),
+        Some("ui-site-header__close".to_string())
+    );
+    assert_eq!(
+        attribute(close, "data-slot"),
+        Some("site-header-close".to_string())
+    );
+    assert_eq!(
+        attribute(close, "popovertarget"),
+        Some("top-panel".to_string())
+    );
+    assert_eq!(
+        attribute(close, "popovertargetaction"),
+        Some("hide".to_string())
+    );
+    assert_eq!(attribute(close, "type"), Some("button".to_string()));
+    // A blank close label falls back to the default.
+    assert!(
+        html.contains(r#"<span class="ui-site-header__toggle-label">Close menu</span>"#),
+        "{html}"
+    );
+
+    // The close button is the first child of the panel, before the navigation.
+    let position = |slot: &str| {
+        html.find(&format!(r#"data-slot="{slot}""#))
+            .unwrap_or_else(|| panic!("no {slot} in {html}"))
+    };
+    assert!(position("site-header-panel") < position("site-header-close"));
+    assert!(position("site-header-close") < position("site-header-nav"));
+
+    // Without a script nothing is mirrored after mount, and the toggle stays visible.
+    assert_eq!(html, settled(sheet_header));
+}
+
+#[test]
 fn sidebar_sheet_is_a_native_popover_and_the_default_is_unchanged() {
     let default = server(|| rsx! { Sidebar { class: "extra", "Links" } });
     let none =
