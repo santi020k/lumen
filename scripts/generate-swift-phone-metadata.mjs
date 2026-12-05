@@ -12,6 +12,7 @@ const outputPath = resolve(repositoryRoot, 'packages/swift/Sources/LumenUI/Resou
 const arkDirectory = resolve(repositoryRoot, 'packages/arkui/src/main/ets/phone')
 const arkOutputPath = resolve(arkDirectory, 'PhoneMetadata.generated.ts')
 const arkNoticesPath = resolve(repositoryRoot, 'packages/arkui/PHONE_NOTICES.md')
+const swiftNoticesPath = resolve(repositoryRoot, 'packages/swift/Sources/LumenUI/Resources/PHONE_NOTICES.md')
 
 const check = process.argv.includes('--check')
 
@@ -114,10 +115,23 @@ HarmonyOS provides as-you-type display formatting; validation and E.164 output u
 
 ${phoneLicense.trim()}
 `
+const swiftNotices = `# Phone metadata notices
+
+The bundled \`LumenPhoneMetadata.json\` resource comes from libphonenumber-js ${metadataPackage.version}
+(metadata format ${metadata.version}), pinned by the workspace lockfile.
+Source: https://github.com/catamphetamine/libphonenumber-js
+
+Regenerate with \`pnpm run generate:swift-phone-metadata\` after upgrading libphonenumber-js.
+
+## MIT license
+
+${phoneLicense.trim()}
+`
 const outputs = [
   [outputPath, document],
   [arkOutputPath, arkDocument],
-  [arkNoticesPath, arkNotices]
+  [arkNoticesPath, arkNotices],
+  [swiftNoticesPath, swiftNotices]
 ]
 if (!check) await mkdir(arkDirectory, { recursive: true })
 for (const [path, content] of outputs) {

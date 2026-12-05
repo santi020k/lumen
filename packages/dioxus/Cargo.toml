@@ -23,6 +23,7 @@ include = [
     "FONT_NOTICES.md",
     "THIRD_PARTY_NOTICES.md",
     "LOCALE_NOTICES.md",
+    "PHONE_NOTICES.md",
 ]
 
 [package.metadata.docs.rs]
