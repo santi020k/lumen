@@ -6,7 +6,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/server/stdio'
 import type { Request as ExpressRequest, Response as ExpressResponse, NextFunction } from 'express'
 
 import { loadLumenData } from './data.js'
-import { resolveLumenScope } from './scope.js'
+import { resolveLumenScope, scopeFromSearchParams } from './scope.js'
 import { createLumenServer } from './server.js'
 
 export { checkCompatibility, type LumenCompatibilityReport, type LumenVersionCheck } from './compatibility.js'
@@ -279,10 +279,22 @@ const handleMcpRequest = async (
     return
   }
 
+  // `/mcp?target=react` registers only the tools a React project uses; no target keeps every tool.
+  const queryStart = request.originalUrl.indexOf('?')
+  const requested = scopeFromSearchParams(
+    new URLSearchParams(queryStart === -1 ? '' : request.originalUrl.slice(queryStart + 1))
+  )
+
+  if ('error' in requested) {
+    sendJson(response, 400, requested)
+
+    return
+  }
+
   let mcpServer: ReturnType<typeof createLumenServer> | undefined
 
   try {
-    mcpServer = createLumenServer()
+    mcpServer = createLumenServer({ scope: requested.scope })
 
     const transport = new WebStandardStreamableHTTPServerTransport({
       enableJsonResponse: true

@@ -25,13 +25,16 @@ export const verifyHostedMcp = async (snapshot, request = fetch) => {
 
   assert.equal((await health.json()).status, 'ok', 'Hosted MCP is unhealthy')
 
-  const rpc = async (method, params) => {
-    const response = await request(endpoint, {
+  const post = (url, method, params) =>
+    request(url, {
       body: JSON.stringify({ id: 1, jsonrpc: '2.0', method, params }),
       headers: { Accept: 'application/json, text/event-stream', 'Content-Type': 'application/json' },
       method: 'POST',
       signal: AbortSignal.timeout(15_000)
     })
+
+  const rpc = async (method, params, url = endpoint) => {
+    const response = await post(url, method, params)
 
     assert.ok(response.ok, `${method} failed (HTTP ${response.status})`)
 
@@ -77,6 +80,23 @@ export const verifyHostedMcp = async (snapshot, request = fetch) => {
   ]) {
     assert.ok(names.includes(name), `Hosted catalog is missing ${name}`)
   }
+
+  // ?target=react registers only the tools a React project uses; an unknown target is a client error.
+  const scopedNames = (await rpc('tools/list', {}, `${endpoint}?target=react`)).tools.map(tool => tool.name)
+
+  for (const name of ['lumen_get_components', 'lumen_validate', 'lumen_get_migration']) {
+    assert.ok(scopedNames.includes(name), `Hosted ?target=react is missing ${name}`)
+  }
+
+  for (const name of ['lumen_get_native_component', 'lumen_list_native_components', 'lumen_get_meta']) {
+    assert.ok(!scopedNames.includes(name), `Hosted ?target=react still registers ${name}`)
+  }
+
+  const unknownTarget = await post(`${endpoint}?target=unknown-target`, 'tools/list', {})
+
+  await unknownTarget.body?.cancel()
+
+  assert.equal(unknownTarget.status, 400, `Hosted MCP accepted an unknown target (HTTP ${unknownTarget.status})`)
 
   const call = async (name, args = {}) => {
     const result = await rpc('tools/call', { arguments: args, name })

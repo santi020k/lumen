@@ -11,6 +11,8 @@ import {
   cursorInstallLinks,
   genericConfig,
   hostedEndpoint,
+  hostedExampleTarget,
+  hostedTargets,
   httpCommand,
   mcpClients,
   packageName,
@@ -106,7 +108,9 @@ const hostedConfigurations = mcpClients.flatMap(client =>
     </div>
     <CodeTabs ariaLabel="Hosted MCP client configuration" items={hostedConfigurations} />
     <div class="mcp-client-notes">
-      <p>Claude uses the published connector instead of a configuration file. In Cursor, you can <Link href={cursorInstallLinks.hosted}>add the hosted catalog with one click</Link>.</p>
+      <p>Each example ends the URL with <code>?target={hostedExampleTarget}</code>, so the client loads only the tools a React project uses. Replace <code>{hostedExampleTarget}</code> with your project's target, or list several, such as <code>?target=react,swiftui</code>. Remove <code>?target</code>, or use <code>?target=all</code>, to load every tool.</p>
+      <p>Targets: {hostedTargets.map((target, index) => <>{index > 0 ? ', ' : ''}<code>{target}</code></>)}. An unknown target returns HTTP 400 with this list.</p>
+      <p>Claude uses the published connector instead of a configuration file. In Cursor, you can <Link href={cursorInstallLinks.hosted}>add the hosted catalog with every tool in one click</Link>.</p>
       <p>Pin a local package version instead when a project must stay on a specific catalog release.</p>
     </div>
   </section>
