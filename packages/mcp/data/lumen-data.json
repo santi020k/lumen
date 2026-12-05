@@ -122,7 +122,7 @@
       "ScrollProgress": "054276b067f1a46f0db98a3af850bb12b49e95ee3efe94aca41abad912e9f4d9",
       "Schedule": "177af48b04039b474791698de5ee6e6a8b8b36d7a039f9de9b206b31905ac7f5",
       "SearchDialog": "98f90437e4e419b817f9bfd615bceeaf4e04009c98da2f67401d083a701f83d8",
-      "SearchDialogTrigger": "36fb8df9f4d4a4efec88226dc6c3e2cad7257a81183b1ca4f59700f87f6a098b",
+      "SearchDialogTrigger": "9fb64f4a13f09f2d7a234917fb1aaa0e66cb8b2b889702a572a93f9b60c52d7a",
       "SearchField": "bca6d80bc54d130a799baf633768884e3c2d62f6863535243e5ecd84049d9919",
       "SectionHeader": "bd59dfe2246ebe49e4c6a1835f83b707b828dd46d8f51973f3957348beb2662f",
       "Select": "2c7961485afe9b7e374c9cbd59e67e471b45efaead3aaebe99c0d4affa3de5a3",
@@ -149,7 +149,7 @@
       "Terminal": "835ec01581c647ede7fc2164d86841375e4e848a21169e8667b1e283175110b0",
       "Textarea": "05ffe79bd25e534664d9a5a4883c06f47b2fab05ecd57280d037b602f107c874",
       "ThemeBuilder": "c367adc573fa41ea6c88386f0713182bfdf4efde991a32523a4a80d1173a3210",
-      "ThemeToggle": "eac725901c8b4cccbaf8c6f7ef42c1ca3297d8ac6930b4686f3472cc3e41eedc",
+      "ThemeToggle": "5a7ac9bfc5392783a68c58fe9c8505faf2546de94cb70daa36cd181924e102e7",
       "TimeField": "553eb0a9415db96d085f40574eda74227e297c4405d4693fa751c1be4b7dbf68",
       "Toast": "d803e8d5e2c132d7219e9c9f25e67d5ca2a90ddd4b2a424fda1498b69b2ed69c",
       "ToastViewport": "19920de43e1852002f4183528dd47e9c849ed2656bba1514ff4590b3fca35961",
@@ -38550,7 +38550,7 @@
             "mode": "adapter",
             "setup": "The React component exposes the documented data attributes; app-level state must implement the documented interactive and event behavior. Do not mount Astro UIPrimitives."
           },
-          "example": "<><SiteHeader brand={<a href=\"/\">Acme</a>} actions={<SearchDialogTrigger fallbackHref=\"/search/\" target=\"site-search\" />} /><SearchDialog id=\"site-search\" /></>",
+          "example": "<SiteHeader><a slot=\"brand\" href=\"/\">Acme</a><SearchDialogTrigger slot=\"actions\" fallbackHref=\"/search/\" target=\"site-search\" /></SiteHeader><SearchDialog id=\"site-search\" />",
           "importStatement": "import { SiteHeader, SearchDialogTrigger, SearchDialog } from '@santi020k/lumen-react'",
           "language": "tsx",
           "packageName": "@santi020k/lumen-react",
@@ -47034,11 +47034,65 @@
         "react": {
           "available": true,
           "behavior": {
-            "mode": "adapter",
-            "setup": "The React component exposes the documented data attributes; app-level state must implement the documented interactive and event behavior. Do not mount Astro UIPrimitives."
+            "controller": [
+              {
+                "defaultValue": "-",
+                "description": "The root theme. It updates when anything else changes the root.",
+                "name": "theme",
+                "type": "string"
+              },
+              {
+                "defaultValue": "-",
+                "description": "Whether the theme is dark: dark, darkTheme, or any theme ending in -dark. Use it for aria-pressed.",
+                "name": "isDark",
+                "type": "boolean"
+              },
+              {
+                "defaultValue": "-",
+                "description": "Applies a theme to the root, saves it, and dispatches ui:theme-change from the root.",
+                "name": "setTheme",
+                "type": "Dispatch<SetStateAction<string>>"
+              },
+              {
+                "defaultValue": "-",
+                "description": "Switches between lightTheme and darkTheme. Given the click, it dispatches ui:theme-change from the button and starts the transition there.",
+                "name": "toggleTheme",
+                "type": "(event?: MouseEvent<HTMLButtonElement>) => void"
+              }
+            ],
+            "description": "Reads the theme from the document root and switches it between a light and a dark theme with the contract the Astro ThemeToggle and lumen-theme-toggle share: the choice is saved under lumen-theme and announced with a bubbling ui:theme-change. On mount it only restores a saved choice, so a theme the page sets is left alone, and toggles from any adapter stay in sync. The optional pointer-origin transition respects reduced motion.",
+            "hook": "useThemeToggle",
+            "mode": "hook",
+            "options": [
+              {
+                "defaultValue": "\"light\"",
+                "description": "Theme a toggle switches to from a dark theme.",
+                "name": "lightTheme",
+                "type": "string"
+              },
+              {
+                "defaultValue": "\"dark\"",
+                "description": "Theme a toggle switches to from a light theme.",
+                "name": "darkTheme",
+                "type": "string"
+              },
+              {
+                "defaultValue": "\"lumen-theme\"",
+                "description": "Local-storage key for the saved choice.",
+                "name": "storageKey",
+                "type": "string"
+              },
+              {
+                "defaultValue": "lightTheme",
+                "description": "Theme reported when the root has no data-theme or dark class, and during server rendering. It is never written to the page.",
+                "name": "defaultTheme",
+                "type": "string"
+              }
+            ],
+            "setup": "Use useThemeToggle from @santi020k/lumen-react; do not mount Astro UIPrimitives in React."
           },
-          "example": "<ThemeToggle>Switch theme</ThemeToggle>",
-          "importStatement": "import { ThemeToggle } from '@santi020k/lumen-react'",
+          "example": "import { ThemeToggle, useThemeToggle } from '@santi020k/lumen-react'\n\nexport function ThemeControl() {\n  const { isDark, toggleTheme } = useThemeToggle()\n\n  return <ThemeToggle aria-pressed={isDark} onClick={toggleTheme} />\n}",
+          "importStatement": "import { ThemeToggle, useThemeToggle } from '@santi020k/lumen-react'",
           "language": "tsx",
           "packageName": "@santi020k/lumen-react",
           "props": [],
@@ -78876,7 +78930,7 @@
     }
   },
   "meta": {
-    "catalogHash": "c5b696630492c6e98a4176441020387ed875e8604187ae8644052860b9f70035",
+    "catalogHash": "cf814425d311d6e21f339eddd00a0ce8ef205fe99e1161dc6499dee7f7419b40",
     "componentCount": 239,
     "nativeComponentCount": 172,
     "packages": [

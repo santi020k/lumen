@@ -188,10 +188,13 @@
 
 ### Patch Changes
 
-- React examples for `AppHeader`, `ContextNavigation`, `Hero`, `PageHeader`, `SearchDialogTrigger`,
-  `SectionHeader`, `SiteFooter` and `SiteHeader` pass named content as props such as `actions` and
-  `brand`. They used Astro `slot` attributes, which React renders in the wrong place. The `Table`
+- React examples for `AppHeader`, `ContextNavigation`, `Hero`, `PageHeader`, `SectionHeader`,
+  `SiteFooter` and `SiteHeader` pass named content as props such as `actions` and `brand`. They used Astro `slot` attributes, which React renders in the wrong place. The `Table`
   `layout="records"` row now names the explicit roles and the `ui-table__label` span each cell needs.
+
+- The React `ThemeToggle` contract now pairs the button with `useThemeToggle`, which reads, applies
+  and saves the theme, and hook options and controller values print their defaults, such as
+  `storageKey = "lumen-theme"`.
 
 - `lumen_get_setup` and `lumen_get_component` return complete import statements for multi-line
   examples such as `DropdownMenu`, which previously came back as `import {`. React and Elements

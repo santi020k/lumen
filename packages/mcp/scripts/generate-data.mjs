@@ -663,8 +663,6 @@ const reactExampleOverrides = {
   Hero: '<Hero eyebrow="Open source" title="Build interfaces that ship" description="Accessible primitives for Astro, React, and Web Components." footnote="pnpm add @santi020k/lumen" actions={<ButtonLink href="/docs">Get started</ButtonLink>} />',
   PageHeader:
     '<PageHeader eyebrow="Workspace" title="Projects" description="Track every active project in one place." actions={<Button>New project</Button>} />',
-  SearchDialogTrigger:
-    '<><SiteHeader brand={<a href="/">Acme</a>} actions={<SearchDialogTrigger fallbackHref="/search/" target="site-search" />} /><SearchDialog id="site-search" /></>',
   SectionHeader:
     '<SectionHeader title="Members" count={12} actions={<Button size="sm" variant="secondary">Invite</Button>} />',
   SiteFooter:
@@ -754,6 +752,8 @@ const reactHookByComponent = {
   Sheet: 'useDialog',
   Tabs: 'useTabs',
   ThemeBuilder: 'useThemeBuilder',
+  // The React ThemeToggle is the button only; useThemeToggle reads, applies and saves the theme.
+  ThemeToggle: 'useThemeToggle',
   Toast: 'useToast',
   Tooltip: 'useTooltip'
 }

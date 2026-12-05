@@ -115,13 +115,25 @@ describe('lumen-mcp data snapshot', () => {
 
   it('passes named React content as props instead of slot attributes', () => {
     const slotted = loadLumenData()
-      .components.filter(component => /\sslot="/u.test(component.frameworkDetails.react.example ?? ''))
+      .components.filter(
+        component =>
+          component.frameworkDetails.react.available && /\sslot="/u.test(component.frameworkDetails.react.example ?? '')
+      )
       .map(component => component.name)
     const header = resolveComponent('AppHeader', loadLumenData())?.frameworkDetails.react.example
 
     expect(slotted).toEqual([])
     expect(header).toContain('leading={<SidebarTrigger')
     expect(header).toContain('actions={<Button>Invite</Button>}')
+  })
+
+  it('wires the React ThemeToggle through useThemeToggle and prints hook defaults', () => {
+    const batch = getComponents({ framework: 'react', names: ['ThemeToggle'] })
+
+    expect(batch.data.hooks?.useThemeToggle).toBeDefined()
+    expect(batch.text).toContain('onClick={toggleTheme}')
+    expect(batch.text).toContain('- storageKey: string = "lumen-theme" — ')
+    expect(batch.text).toContain('- theme: string — The root theme.')
   })
 
   it.each(['Sidebar', 'SidebarTrigger'])('discovers %s contracts from the dedicated adapter modules', name => {
