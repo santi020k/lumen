@@ -93,7 +93,8 @@
   fires `ui:swipe` (Astro and Elements) or `onSwipe` (React) once and is announced politely. Vertical
   drags keep scrolling the page, and reduced motion commits without the fly-out. React Native adds
   `LumenSwipeCard`, built on `PanResponder` and `Animated` with accessibility actions and the same
-  visible buttons. The pure decision helpers are exported from `@santi020k/lumen-core/swipe-card`.
+  visible buttons; on react-native-web it announces commits through a live region. The pure decision
+  helpers are exported from `@santi020k/lumen-core/swipe-card`.
 
   After a commit the card stays dismissed: it becomes `inert`, so it leaves the tab order and the
   accessibility tree, and the action buttons get `aria-disabled="true"` while staying focusable.
@@ -370,6 +371,122 @@
     `LumenThemeBrandGradient` and `LumenBrandGradient`. A `switch` that covers every `LumenThemeElevation`
     or `LumenThemeFontId` member needs a branch for the new values.
 
+- Bring the AI components to React Native, SwiftUI and Jetpack Compose. Native apps get the same chat
+  surfaces as the web catalog, as nine shared native contracts in a new AI category:
+
+  - `LumenMessage` draws an assistant or user message aligned to its sender, with an optional avatar.
+  - `LumenStreamMessage` shows an assistant reply with a status dot. It announces the status label
+    once per change and never announces streamed text.
+  - `LumenPromptComposer` is a controlled multiline prompt with send and stop actions, a length limit,
+    and a pending state. Send stays disabled until the trimmed prompt fits the limit.
+  - `LumenReasoning` opens while streaming and closes once streaming ends, unless the person toggled it.
+  - `LumenMessageActions` groups copy, retry, and a good or bad rating. Pressing the current rating
+    clears it. React Native has no built-in clipboard, so its copy action calls `onCopy` and the host
+    writes the clipboard (for example with `expo-clipboard`); SwiftUI and Compose write the system
+    clipboard from `copyValue`.
+  - `LumenPromptSuggestions` offers starter prompts as wrapping pill buttons and reports the chosen
+    value.
+  - `LumenToolActivity` discloses application-owned tool status and results, collapsed by default.
+  - `LumenApprovalCard` collects an approve or reject decision and disables both responses once
+    decided. The application still owns authorization and the operation itself.
+  - `LumenSourceCitation` is a named source chip that opens only absolute `http` and `https` links and
+    renders inert text otherwise.
+
+  Core adds the `@santi020k/lumen-core/ai-surfaces` entry point, so React Native and other non-root
+  consumers can import the shared prompt, reasoning, feedback, suggestion and citation rules without
+  the root bundle. The native CLI registry and the MCP catalog list the new contracts.
+
+- Add eleven everyday native contracts in React Native, SwiftUI and Compose: accordion, popover,
+  toggle button, toggle group, checkbox group, checkbox card, radio card, tag group, descriptions,
+  status dot and timer. The native playground catalog and documentation show them alongside the web
+  catalog.
+
+  React Native adds controlled and local selection APIs, named accessible controls, disabled choices,
+  radio keyboard navigation, host-owned tag removal with focus recovery, and reduced-motion-aware
+  status and popover animation. Its anchored popover uses the native `Modal` to keep declaration-site
+  React contexts, with native modal interaction and accessibility semantics. Trigger content is
+  non-interactive, and `initialFocusRef` can target the first panel control. Compose keeps an empty
+  tag group measurable and visibly focused after its final tag is removed, so keyboard users can
+  continue to the next control.
+
+  `LumenTimer` shows an absolute countdown or elapsed time with localized clock or unit output. It
+  pauses polling in the background, refreshes on return and, when enabled, announces completion or
+  each minute politely. A running countdown reports completion once per target; targets that are
+  already expired or invalid stay silent. On Android API 23, translated duration units come from the
+  `formatUnit` callback; API 24 and later use platform ICU. The new `@santi020k/lumen-core/timer`
+  subpath shares the countdown, elapsed-time, locale formatting and announcement rules without
+  importing the core root.
+
+  The everyday controls follow the web design on every native platform: checkbox and radio cards fill
+  the row, align to the top, and use the brand color for their marks and 14px ink-soft descriptions;
+  accordion bodies and popover panels give default text the ink-soft color; description dividers use
+  the softened surface line; flush accordions use the web inset and hang their open marker in the
+  leading gutter; Compose tags keep the web footprint while their remove buttons keep a 48dp touch
+  target; and the SwiftUI status dot pulses with a filled halo.
+
+- Add eleven native contracts for forms, files and bulk actions in React Native, SwiftUI and Compose:
+  input group, character count, error summary, filter bar, selection bar, attachment, attachment list,
+  floating badge, stat group, steps and speed dial. Character counts count graphemes and announce only
+  at thresholds and the limit; error summaries can take focus and hand each error to the host to focus
+  its field; selection bars hide at zero and throttle their announcements; speed dials close after an
+  action, on an outside press, and on Back or Escape.
+
+  Core adds the `@santi020k/lumen-core/character-count`, `/selection-bar`, `/forms` and
+  `/content-lists` entry points so native adapters can share these rules without the root bundle.
+
+- Add eight native contracts in React Native, SwiftUI and Compose: animated number, theme toggle,
+  language toggle, toolbar, secret value, change summary, toast viewport and list box. Animated
+  numbers count up or roll odometer reels once and expose only the final value; theme and language
+  toggles report the next scheme or locale for the host to apply; secret values mask without revealing
+  the length, load on demand, auto-hide, and hide when the app leaves the foreground; toast viewports
+  own a queue that stacks, times, pauses and dismisses toasts inside the safe area; list boxes offer
+  sectioned single or multiple selection with empty and loading states.
+
+  Core adds the `@santi020k/lumen-core/odometer` and `/secret-value` entry points so native adapters
+  can share these rules without the root bundle.
+
+- Reduce differences between the native adapters and the web component contracts.
+
+  - Compose `LumenIconButton` supports loading with a localized state description, a decorative
+    spinner, a preserved action name and tone, and blocked activation.
+  - Native `LumenGauge` accepts 2–24 visual segments while keeping precise fractional progress.
+  - Native Kanban boards and columns add `onMove` with the card, source and destination IDs, and
+    zero-based indices after source removal. Existing controlled state callbacks and bindings remain.
+    A local move does not confirm that application persistence succeeded.
+  - Core exposes a focused `/status-display` import for native consumers.
+
+  Native component documentation, registry entries and playgrounds cover these contracts. Recompile
+  Compose binaries against the 6.0 signatures.
+
+- Fill native component gaps across React Native, SwiftUI and Jetpack Compose so apps no longer
+  rebuild them:
+
+  - List rows take a press action and a selected state: React Native `onPress` and `selected`, SwiftUI
+    `action` and `isSelected`, Compose `onClick` and `selected`. A pressable row is one button with
+    surface-muted pressed, hover and focus fills; a selected row fills with brand-soft, like web list
+    options. Trailing controls keep their own actions.
+  - Settings rows take a navigation action (`onPress`, `action`, `onClick`) that turns the whole row
+    into a button with a trailing chevron, which mirrors in right-to-left layouts. React Native
+    settings groups inset their dividers to the row text.
+  - Segmented controls size to their segments on React Native and Compose, matching the web control
+    and SwiftUI. Stretch them (`alignSelf: 'stretch'` or a width on React Native,
+    `Modifier.fillMaxWidth()` on Compose) to fill the available width with equal segments.
+  - React Native adds `LumenLink`, a theme-colored text link that opens only absolute http or https
+    URLs through `Linking`, or runs `onPress` instead. React Native section headers use the theme
+    heading font, weight and tracking, loading buttons report busy state on the web, and QR codes and
+    charts no longer pass the native `accessible` prop to web SVG elements.
+  - SwiftUI section headers are announced as headings, `LumenWatchStatus` accepts Lumen catalog
+    icons, and `LumenToggle` honors `.labelsHidden()`. Inside a settings row a toggle draws only its
+    track, since the row title names it.
+  - Compose adds a vertical `LumenDivider` orientation, an `AnnotatedString` overload of `LumenText`
+    for inline links, and an unframed `LumenDisclosure` variant. `LumenAdaptiveListDetailScaffold` no
+    longer draws a hidden pane on single-pane layouts.
+
+- Bring native controls, charts, tables, media and playground examples closer to the Lumen 6 web
+  design. Add outline actions, badge variants, localized calendar headings, richer chart legends and
+  headings, table-shaped tree grids, and kanban tags while keeping controlled state and accessible
+  interactions. Matching SwiftUI and Compose improvements ship with the native adapters.
+
 ### Patch Changes
 
 - Tune the default Lumen status and chart colors to the brand palette. Danger, success, and warning
@@ -408,9 +525,15 @@
   the single family name.
 
 - Let `lumenThemeFontSources` accept every named theme. It typed its input as only the `typography` key,
-  so TypeScript rejected Paper and santi020k, which keep the system font and declare no
+  so TypeScript rejected themes such as Paper, which keeps the system font and declares no
   typography. It now takes whole or partial theme definitions; themes without bundled typography still
   contribute no fonts.
+
+- Use bundled Inter for the Glass preset and the santi020k theme on React Native, SwiftUI and Jetpack
+  Compose, matching the web, instead of the platform system font. santi020k keeps the default heading
+  weight and tracking, and Paper keeps its system body font with serif titles. React Native apps that
+  render either appearance on iOS register Inter with their font loader;
+  `lumenThemeFontSources(santi020kTheme)` includes it.
 
 - `LumenSegmentedControl` and `LumenRadioGroup` now render their group label, option labels, and option
   descriptions in the theme font. Before, these labels used the platform's default font even when the
@@ -431,6 +554,22 @@
 
   Expose normalized progress values to assistive technology in React Native browser previews,
   matching the existing native accessibility values.
+
+  React Native `LumenNavigationBar` supports `layout="rail"`, a vertical rail with keyboard
+  navigation and visible focus. Compose adaptive navigation accepts an explicit layout policy while
+  keeping its default Material adaptation, and keeps navigation reachable in short windows. The
+  reference apps use side navigation on large screens, measure the remaining content space before
+  adding columns, and keep draft and catalog state while resizing. iPad uses native split navigation
+  with compact-window detail access; iPhone keeps its tab navigation.
+
+- Hide the browser's focus ring on react-native-web when Lumen's own ring isn't visible. Chrome kept
+  `outline-style: auto` under `:focus-visible` and drew its ring even at zero outline width, so
+  overlay close buttons, list rows and links could show a stray browser ring after pointer or
+  programmatic focus.
+
+- React Native rich-text formatting and text replacement ignore malformed span ranges. SwiftUI
+  rich-text formatting walks style boundaries instead of checking every UTF-16 code unit against
+  every span, so overlapping marks are kept and long documents stay responsive.
 
 - Updated dependencies [`0a8b437`, `e91f7ac`, `f384c9e`, `78bab55`, `0a8b437`, `811fcb0`, `ace4d76`]:
   - @santi020k/lumen-core@6.0.0

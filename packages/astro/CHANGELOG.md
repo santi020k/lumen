@@ -659,7 +659,26 @@
   retain their appearance when tone is omitted. Quiet, outlined, supporting, and primary actions can
   now share semantic meaning without sharing visual weight.
 
+- Refine the text, feedback and motion components:
+
+  - `SplitText` keeps one real copy of its text and draws its decorative fragments from attributes.
+  - `VisuallyHidden` keeps adjacent punctuation.
+  - `RevealGroup` leaves controls that are already visible in place when enhancement loads, and
+    `ScrollProgress` waits for its first measured value before showing the track.
+  - Toast and the programmatic toast APIs accept `announce: 'off' | 'polite' | 'assertive'`. Use `off`
+    when another status region announces the same outcome. Individual toasts keep their default
+    announcements, and `ToastViewport` now defaults to `aria-live="off"` so it doesn't repeat its
+    toasts. An explicit static `aria-live` or `role` still wins.
+
+  `lumen-dioxus` mirrors the text contract and exposes `ToastAnnounce` with the same announcement
+  ownership. Dioxus renderers without the needed CSS support keep a visible static `SplitText` label
+  that doesn't rely on CSS-generated attribute text.
+
 ### Patch Changes
+
+- Render `Label` text without surrounding whitespace. Its slot sat on its own indented line, so Astro 5
+  and 6, whose default `compressHTML` keeps a collapsed space, wrapped the label text in spaces. Astro
+  7's default output is unchanged.
 
 - Give every component root the theme font. 89 component roots, including `Stat`, `StatGroup`,
   `DataTable`, `Breadcrumb`, `Toolbar`, the charts, the AI components and the layout primitives
@@ -891,8 +910,8 @@
   Lumen doesn't register the plain `Montserrat` family, so most browsers rendered a system fallback. The
   canonical tokens, the generated `theme-presets` definitions, `styles/effects/glass.css`, the full
   and critical stylesheets, and the Dioxus stylesheet all change. To keep the previous glass
-  typography, set `--ui-font` inside `[data-lumen-preset="glass"]` in your application CSS. Native
-  presets don't carry a font and are unchanged.
+  typography, set `--ui-font` inside `[data-lumen-preset="glass"]` in your application CSS. React
+  Native, SwiftUI and Compose use bundled Inter for Glass and the santi020k theme too.
 
 - The styles for Note, Timeline, Pill, ScrollProgress, CoverImage, the icon ButtonLink, Stepper,
   FileUpload, Tour, Anchor, Segmented, Descriptions, Popconfirm and the shared Popover panel, Transfer,
@@ -1257,6 +1276,22 @@
   reduced-motion reset gave the map a 1ms width transition, so `initialView="highlighted"`, the fit
   button, and the zoom buttons wrote the scroll position before the map widened and ended at the top
   left corner. The map plot no longer transitions its zoomed width.
+
+- Astro and Elements form errors no longer move a submit button during a pointer press, including on
+  pages where both runtimes initialize. Their shared form helper validates the current values on
+  submission, including custom validators and submit buttons associated from outside the form. A
+  canceled or abandoned click still completes field validation without taking focus, and an accepted
+  reset or a detached control discards the deferred feedback. Keyboard blur and submission behave as
+  before.
+
+- Keep chart value labels readable in compact containers. Gutters are reserved at the font size the
+  labels render at, and when the available width can't keep the text readable, the plot scrolls
+  inside its keyboard-accessible viewport. Line and Combo charts draw declared solid, dashed and
+  dotted series strokes, and `PieChart` accepts `presentation="bare"` in every web adapter.
+
+  Elements `DataTable` accepts typed `columns` and `rows` properties, or JSON attributes, using
+  Astro's text-only cell contract. It generates semantic records labels, keeps numeric presentation,
+  and reuses sorting and selection. Authored table children still work when `columns` isn't set.
 
 - Updated dependencies [`0a8b437`, `e91f7ac`, `f384c9e`, `78bab55`, `0a8b437`, `811fcb0`, `ace4d76`]:
   - @santi020k/lumen-core@6.0.0

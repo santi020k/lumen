@@ -763,6 +763,93 @@
   BarChart width of 480 to retain its earlier proportions. Coordinate sizes control the aspect ratio;
   CSS continues to determine the responsive rendered width.
 
+- Bring the AI components to React Native, SwiftUI and Jetpack Compose. Native apps get the same chat
+  surfaces as the web catalog, as nine shared native contracts in a new AI category:
+
+  - `LumenMessage` draws an assistant or user message aligned to its sender, with an optional avatar.
+  - `LumenStreamMessage` shows an assistant reply with a status dot. It announces the status label
+    once per change and never announces streamed text.
+  - `LumenPromptComposer` is a controlled multiline prompt with send and stop actions, a length limit,
+    and a pending state. Send stays disabled until the trimmed prompt fits the limit.
+  - `LumenReasoning` opens while streaming and closes once streaming ends, unless the person toggled it.
+  - `LumenMessageActions` groups copy, retry, and a good or bad rating. Pressing the current rating
+    clears it. React Native has no built-in clipboard, so its copy action calls `onCopy` and the host
+    writes the clipboard (for example with `expo-clipboard`); SwiftUI and Compose write the system
+    clipboard from `copyValue`.
+  - `LumenPromptSuggestions` offers starter prompts as wrapping pill buttons and reports the chosen
+    value.
+  - `LumenToolActivity` discloses application-owned tool status and results, collapsed by default.
+  - `LumenApprovalCard` collects an approve or reject decision and disables both responses once
+    decided. The application still owns authorization and the operation itself.
+  - `LumenSourceCitation` is a named source chip that opens only absolute `http` and `https` links and
+    renders inert text otherwise.
+
+  Core adds the `@santi020k/lumen-core/ai-surfaces` entry point, so React Native and other non-root
+  consumers can import the shared prompt, reasoning, feedback, suggestion and citation rules without
+  the root bundle. The native CLI registry and the MCP catalog list the new contracts.
+
+- Add eleven everyday native contracts in React Native, SwiftUI and Compose: accordion, popover,
+  toggle button, toggle group, checkbox group, checkbox card, radio card, tag group, descriptions,
+  status dot and timer. The native playground catalog and documentation show them alongside the web
+  catalog.
+
+  React Native adds controlled and local selection APIs, named accessible controls, disabled choices,
+  radio keyboard navigation, host-owned tag removal with focus recovery, and reduced-motion-aware
+  status and popover animation. Its anchored popover uses the native `Modal` to keep declaration-site
+  React contexts, with native modal interaction and accessibility semantics. Trigger content is
+  non-interactive, and `initialFocusRef` can target the first panel control. Compose keeps an empty
+  tag group measurable and visibly focused after its final tag is removed, so keyboard users can
+  continue to the next control.
+
+  `LumenTimer` shows an absolute countdown or elapsed time with localized clock or unit output. It
+  pauses polling in the background, refreshes on return and, when enabled, announces completion or
+  each minute politely. A running countdown reports completion once per target; targets that are
+  already expired or invalid stay silent. On Android API 23, translated duration units come from the
+  `formatUnit` callback; API 24 and later use platform ICU. The new `@santi020k/lumen-core/timer`
+  subpath shares the countdown, elapsed-time, locale formatting and announcement rules without
+  importing the core root.
+
+  The everyday controls follow the web design on every native platform: checkbox and radio cards fill
+  the row, align to the top, and use the brand color for their marks and 14px ink-soft descriptions;
+  accordion bodies and popover panels give default text the ink-soft color; description dividers use
+  the softened surface line; flush accordions use the web inset and hang their open marker in the
+  leading gutter; Compose tags keep the web footprint while their remove buttons keep a 48dp touch
+  target; and the SwiftUI status dot pulses with a filled halo.
+
+- Add eleven native contracts for forms, files and bulk actions in React Native, SwiftUI and Compose:
+  input group, character count, error summary, filter bar, selection bar, attachment, attachment list,
+  floating badge, stat group, steps and speed dial. Character counts count graphemes and announce only
+  at thresholds and the limit; error summaries can take focus and hand each error to the host to focus
+  its field; selection bars hide at zero and throttle their announcements; speed dials close after an
+  action, on an outside press, and on Back or Escape.
+
+  Core adds the `@santi020k/lumen-core/character-count`, `/selection-bar`, `/forms` and
+  `/content-lists` entry points so native adapters can share these rules without the root bundle.
+
+- Add eight native contracts in React Native, SwiftUI and Compose: animated number, theme toggle,
+  language toggle, toolbar, secret value, change summary, toast viewport and list box. Animated
+  numbers count up or roll odometer reels once and expose only the final value; theme and language
+  toggles report the next scheme or locale for the host to apply; secret values mask without revealing
+  the length, load on demand, auto-hide, and hide when the app leaves the foreground; toast viewports
+  own a queue that stacks, times, pauses and dismisses toasts inside the safe area; list boxes offer
+  sectioned single or multiple selection with empty and loading states.
+
+  Core adds the `@santi020k/lumen-core/odometer` and `/secret-value` entry points so native adapters
+  can share these rules without the root bundle.
+
+- Reduce differences between the native adapters and the web component contracts.
+
+  - Compose `LumenIconButton` supports loading with a localized state description, a decorative
+    spinner, a preserved action name and tone, and blocked activation.
+  - Native `LumenGauge` accepts 2–24 visual segments while keeping precise fractional progress.
+  - Native Kanban boards and columns add `onMove` with the card, source and destination IDs, and
+    zero-based indices after source removal. Existing controlled state callbacks and bindings remain.
+    A local move does not confirm that application persistence succeeded.
+  - Core exposes a focused `/status-display` import for native consumers.
+
+  Native component documentation, registry entries and playgrounds cover these contracts. Recompile
+  Compose binaries against the 6.0 signatures.
+
 ### Patch Changes
 
 - Give every component root the theme font. 89 component roots, including `Stat`, `StatGroup`,
@@ -965,8 +1052,8 @@
   Lumen doesn't register the plain `Montserrat` family, so most browsers rendered a system fallback. The
   canonical tokens, the generated `theme-presets` definitions, `styles/effects/glass.css`, the full
   and critical stylesheets, and the Dioxus stylesheet all change. To keep the previous glass
-  typography, set `--ui-font` inside `[data-lumen-preset="glass"]` in your application CSS. Native
-  presets don't carry a font and are unchanged.
+  typography, set `--ui-font` inside `[data-lumen-preset="glass"]` in your application CSS. React
+  Native, SwiftUI and Compose use bundled Inter for Glass and the santi020k theme too.
 
 - The styles for Note, Timeline, Pill, ScrollProgress, CoverImage, the icon ButtonLink, Stepper,
   FileUpload, Tour, Anchor, Segmented, Descriptions, Popconfirm and the shared Popover panel, Transfer,
@@ -1262,6 +1349,37 @@
   reduced-motion reset gave the map a 1ms width transition, so `initialView="highlighted"`, the fit
   button, and the zoom buttons wrote the scroll position before the map widened and ended at the top
   left corner. The map plot no longer transitions its zoomed width.
+
+- Astro and Elements form errors no longer move a submit button during a pointer press, including on
+  pages where both runtimes initialize. Their shared form helper validates the current values on
+  submission, including custom validators and submit buttons associated from outside the form. A
+  canceled or abandoned click still completes field validation without taking focus, and an accepted
+  reset or a detached control discards the deferred feedback. Keyboard blur and submission behave as
+  before.
+
+- Refine the text, feedback and motion components:
+
+  - `SplitText` keeps one real copy of its text and draws its decorative fragments from attributes.
+  - `VisuallyHidden` keeps adjacent punctuation.
+  - `RevealGroup` leaves controls that are already visible in place when enhancement loads, and
+    `ScrollProgress` waits for its first measured value before showing the track.
+  - Toast and the programmatic toast APIs accept `announce: 'off' | 'polite' | 'assertive'`. Use `off`
+    when another status region announces the same outcome. Individual toasts keep their default
+    announcements, and `ToastViewport` now defaults to `aria-live="off"` so it doesn't repeat its
+    toasts. An explicit static `aria-live` or `role` still wins.
+
+  `lumen-dioxus` mirrors the text contract and exposes `ToastAnnounce` with the same announcement
+  ownership. Dioxus renderers without the needed CSS support keep a visible static `SplitText` label
+  that doesn't rely on CSS-generated attribute text.
+
+- Keep chart value labels readable in compact containers. Gutters are reserved at the font size the
+  labels render at, and when the available width can't keep the text readable, the plot scrolls
+  inside its keyboard-accessible viewport. Line and Combo charts draw declared solid, dashed and
+  dotted series strokes, and `PieChart` accepts `presentation="bare"` in every web adapter.
+
+  Elements `DataTable` accepts typed `columns` and `rows` properties, or JSON attributes, using
+  Astro's text-only cell contract. It generates semantic records labels, keeps numeric presentation,
+  and reuses sorting and selection. Authored table children still work when `columns` isn't set.
 
 ## 5.3.0
 
