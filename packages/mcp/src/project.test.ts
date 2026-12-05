@@ -1,0 +1,416 @@
+// cspell:words mkfifo
+import { execFileSync } from 'node:child_process'
+import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { dirname, join, parse } from 'node:path'
+
+import { afterAll, afterEach, beforeAll, describe, expect, test as it, vi } from 'vitest'
+
+import {
+  formatLumenProjectSummary,
+  getProject,
+  LumenProjectError,
+  type LumenProjectSummary,
+  lumenProjectOutputSchema,
+  maxProjectPathLength,
+  readLumenProjectUsage,
+  scanCss,
+  scanLumenProject
+} from './project.js'
+
+let base = ''
+
+const writeFiles = async (root: string, files: Readonly<Record<string, string>>): Promise<void> => {
+  for (const [path, text] of Object.entries(files)) {
+    const target = join(root, path)
+
+    await mkdir(dirname(target), { recursive: true })
+    await writeFile(target, text, 'utf8')
+  }
+}
+
+const fixture = async (name: string, files: Readonly<Record<string, string>>): Promise<string> => {
+  const root = join(base, name)
+
+  await writeFiles(root, files)
+
+  return root
+}
+
+const appFile = [
+  "import { Badge, Button, Card } from '@santi020k/lumen-react'",
+  '',
+  'export const App = ({ status }: { status: string }) => (',
+  '  <Card density="compact">',
+  '    <Button variant="ghost" size="icon" aria-label="Menu" />',
+  '    <Button variant="ghost">Save</Button>',
+  '    <Button>Cancel</Button>',
+  '    <Badge variant={status}>New</Badge>',
+  '  </Card>',
+  ')'
+].join('\n')
+
+const mainFile = [
+  "import '@santi020k/lumen-react/styles/foundation.css'",
+  "import '@santi020k/lumen-react/styles/components/button.css'",
+  "import './app.css'",
+  '',
+  "const density = localStorage.getItem('density') ?? 'comfortable'",
+  "document.documentElement.setAttribute('data-ui-density', density)"
+].join('\n')
+
+const appCss = [
+  'body { background: hsl(var(--canvas)); color: hsl(var(--ink)); font-family: var(--ui-font); }',
+  ':root { --app-gap: 1rem; }',
+  '.ui-card { border-radius: 0; }',
+  "[data-ui-density='compact'] .app { gap: 0.5rem; }"
+].join('\n')
+
+const reactApp: Readonly<Record<string, string>> = {
+  'dist/assets/App.tsx': '<Button variant="dist" />',
+  'index.html': [
+    '<!doctype html>',
+    '<html lang="en" data-theme="dark" data-lumen-preset="studio">',
+    '  <body><div id="root"></div></body>',
+    '</html>'
+  ].join('\n'),
+  'node_modules/@santi020k/lumen-react/index.tsx': '<Button variant="dependency" />',
+  'node_modules/@santi020k/lumen-react/package.json': JSON.stringify({
+    name: '@santi020k/lumen-react',
+    version: '6.0.0'
+  }),
+  'package.json': JSON.stringify({
+    dependencies: { '@santi020k/lumen-react': '^6.0.0', react: '^19.0.0' },
+    devDependencies: { vite: '^7.0.0' },
+    name: 'fixture-app'
+  }),
+  'src/.cache/App.tsx': '<Button variant="hidden" />',
+  'src/App.tsx': appFile,
+  'src/app.css': appCss,
+  'src/main.tsx': mainFile,
+  'src/types.d.ts': 'declare const markup: "<Button variant=\\"declared\\" />"'
+}
+
+const buttonVariants = (summary: LumenProjectSummary): string[] =>
+  Object.keys(summary.components.Button?.props?.variant ?? {})
+
+beforeAll(async () => {
+  // macOS links the temporary folder; the scanner reports real paths.
+  base = await realpath(await mkdtemp(join(tmpdir(), 'lumen-project-')))
+})
+
+afterAll(async () => {
+  await rm(base, { force: true, recursive: true })
+})
+
+afterEach(() => {
+  vi.unstubAllEnvs()
+})
+
+describe('scanLumenProject', () => {
+  it('summarizes packages, root attributes, runtime setters, styles and components', async () => {
+    const root = await fixture('react-app', reactApp)
+    const summary = await scanLumenProject(undefined, { cwd: root })
+
+    expect(lumenProjectOutputSchema.safeParse(summary).success).toBe(true)
+    expect(summary.name).toBe('fixture-app')
+    expect(summary.packages).toEqual([{ installed: '6.0.0', name: '@santi020k/lumen-react', range: '^6.0.0' }])
+    expect(summary.adapters).toEqual(['react'])
+    expect(summary.appFrameworks).toEqual(expect.arrayContaining(['react', 'vite']))
+    expect(summary.appearance.documents).toEqual([
+      { attributes: { 'data-lumen-preset': 'studio', 'data-theme': 'dark' }, file: 'index.html', line: 2 }
+    ])
+    expect(summary.appearance.runtime).toEqual([
+      {
+        attribute: 'data-ui-density',
+        code: "document.documentElement.setAttribute('data-ui-density', density)",
+        file: 'src/main.tsx',
+        line: 6
+      }
+    ])
+    expect(summary.appearance.notes).toEqual([
+      expect.stringContaining(
+        'Set only at runtime, with no default on <html> in the root document: data-ui-density (src/main.tsx:6).'
+      )
+    ])
+    expect(summary.styles).toEqual({
+      globalCss: [
+        {
+          attributeSelectors: ['data-ui-density=compact'],
+          customProperties: ['--app-gap'],
+          file: 'src/app.css',
+          uiOverrides: 1
+        }
+      ],
+      lumenImports: [
+        {
+          componentStyles: 1,
+          file: 'src/main.tsx',
+          imports: ['@santi020k/lumen-react/styles/foundation.css'],
+          line: 1
+        }
+      ],
+      pageBase: { file: 'src/app.css', line: 1 }
+    })
+    expect(summary.components).toEqual({
+      Button: { count: 3, files: ['src/App.tsx'], props: { size: { icon: 1 }, variant: { ghost: 2 } } },
+      Badge: { count: 1, files: ['src/App.tsx'], props: { variant: { '{status}': 1 } } },
+      Card: { count: 1, files: ['src/App.tsx'], props: { density: { compact: 1 } } }
+    })
+    expect(summary.scan).toEqual({ files: 4, notes: [], truncated: false })
+  })
+
+  it('skips dependencies, build output, dot folders, declarations and symbolic links', async () => {
+    const root = await fixture('linked-app', reactApp)
+    const outside = await fixture('outside', {
+      'Leak.tsx': 'import { Button } from \'@santi020k/lumen-react\'\n<Button variant="outside" />'
+    })
+
+    await symlink(outside, join(root, 'src', 'linked'), 'dir')
+    await symlink(join(outside, 'Leak.tsx'), join(root, 'src', 'Leak.tsx'), 'file')
+
+    const summary = await scanLumenProject('linked-app', { cwd: base })
+
+    expect(buttonVariants(summary)).toEqual(['ghost'])
+    expect(summary.scan.notes).toContain('Skipped 2 symbolic links; the scan never follows links.')
+  })
+
+  it('reads Astro default imports and lumen-* custom elements', async () => {
+    const root = await fixture('astro-app', {
+      'package.json': JSON.stringify({ dependencies: { '@santi020k/lumen-astro': '^6.0.0', astro: '^6.0.0' } }),
+      'src/layouts/Base.astro': [
+        '---',
+        "import '@santi020k/lumen-astro/styles/lumen.css'",
+        '---',
+        '<html lang="en" data-theme="light" data-ui-density="compact" class="app">',
+        '  <body><slot /></body>',
+        '</html>'
+      ].join('\n'),
+      'src/pages/index.astro': [
+        '---',
+        "import Button from '@santi020k/lumen-astro/components/Button.astro'",
+        '---',
+        '<Button variant="ghost">Docs</Button>',
+        '<lumen-badge tone="success">New</lumen-badge>'
+      ].join('\n')
+    })
+    const summary = await scanLumenProject(root, { cwd: tmpdir() })
+
+    expect(summary.name).toBeNull()
+    expect(summary.adapters).toEqual(['astro'])
+    expect(summary.appearance.documents).toEqual([
+      {
+        attributes: { class: 'app', 'data-theme': 'light', 'data-ui-density': 'compact' },
+        file: 'src/layouts/Base.astro',
+        line: 4
+      }
+    ])
+    expect(summary.appearance.notes).toEqual([])
+    expect(summary.styles.lumenImports).toEqual([
+      {
+        componentStyles: 0,
+        file: 'src/layouts/Base.astro',
+        imports: ['@santi020k/lumen-astro/styles/lumen.css'],
+        line: 2
+      }
+    ])
+    expect(summary.components).toEqual({
+      Button: { count: 1, files: ['src/pages/index.astro'], props: { variant: { ghost: 1 } } },
+      'lumen-badge': { count: 1, files: ['src/pages/index.astro'], props: { tone: { success: 1 } } }
+    })
+  })
+
+  it('notes a missing root document and page base', async () => {
+    const root = await fixture('bare-app', {
+      'package.json': '{}',
+      'src/App.tsx': "import { Button } from '@santi020k/lumen-react'\n<Button>Save</Button>"
+    })
+    const summary = await scanLumenProject(root, { cwd: base })
+
+    expect(summary.packages).toEqual([])
+    expect(summary.scan.notes).toEqual([])
+    expect(summary.appearance.notes).toContain(
+      'No root document with an <html> element was found in the scanned files.'
+    )
+    expect(summary.components.Button).toEqual({ count: 1, files: ['src/App.tsx'] })
+  })
+
+  it('notes a package.json over the file size limit', async () => {
+    const root = await fixture('large-manifest-app', {
+      'package.json': JSON.stringify({ description: 'x'.repeat(300), name: 'large-manifest-app' })
+    })
+    const summary = await scanLumenProject(root, { cwd: base, limits: { maxFileBytes: 200 } })
+
+    expect(summary.name).toBeNull()
+    expect(summary.scan.notes).toContain('package.json is over 200 bytes, so packages and adapters are unknown.')
+  })
+
+  it('refuses the file system root, the home directory and folders without a package.json', async () => {
+    const loose = await fixture('loose-files', { 'src/App.tsx': '<Button />' })
+    const linked = await fixture('linked-manifest', { 'src/App.tsx': '<Button />' })
+    const home = await fixture('home', { 'package.json': '{}' })
+    const fileSystemRoot = parse(base).root
+
+    await symlink(join(home, 'package.json'), join(linked, 'package.json'), 'file')
+
+    await expect(scanLumenProject(loose, { cwd: base })).rejects.toThrow(
+      `The project at ${loose} has no package.json file at its root. Point path at the directory of a JavaScript or TypeScript app.`
+    )
+    await expect(scanLumenProject(linked, { cwd: base })).rejects.toThrow('has no package.json file at its root.')
+    await expect(readLumenProjectUsage(loose, { code: '<Button />', cwd: base })).rejects.toThrow(LumenProjectError)
+    await expect(scanLumenProject(fileSystemRoot, { cwd: base })).rejects.toThrow(
+      `Won't scan ${fileSystemRoot}: it is the root of the file system. Point path at the directory of one app.`
+    )
+
+    vi.stubEnv('HOME', home)
+    vi.stubEnv('USERPROFILE', home)
+
+    await expect(scanLumenProject('.', { cwd: home })).rejects.toThrow(
+      `Won't scan ${home}: it is the home directory. Point path at the directory of one app.`
+    )
+  })
+
+  it('reads directories as a stream and stops at the entry limit', async () => {
+    const pages = Object.fromEntries(
+      Array.from({ length: 50 }, (_, index) => [`page-${String(index).padStart(2, '0')}.tsx`, '<Button />'])
+    )
+    const root = await fixture('wide-app', { ...pages, 'package.json': '{}' })
+    const capped = await scanLumenProject(root, { cwd: base, limits: { maxEntries: 10 } })
+    const complete = await scanLumenProject(root, { cwd: base, limits: { maxEntries: 51 } })
+
+    expect(capped.scan.truncated).toBe(true)
+    expect(capped.scan.files).toBeLessThanOrEqual(10)
+    expect(complete.scan.truncated).toBe(false)
+    expect(complete.scan.files).toBe(50)
+  })
+
+  it.skipIf(process.platform === 'win32')('never waits on a named pipe where a file is expected', async () => {
+    const root = await fixture('pipe-app', {
+      'package.json': JSON.stringify({ dependencies: { '@santi020k/lumen-react': '^6.0.0' } })
+    })
+    const installed = join(root, 'node_modules', '@santi020k', 'lumen-react')
+
+    await mkdir(installed, { recursive: true })
+    execFileSync('mkfifo', [join(installed, 'package.json')])
+
+    const started = performance.now()
+    const summary = await scanLumenProject(root, { cwd: base })
+
+    expect(summary.packages).toEqual([{ name: '@santi020k/lumen-react', range: '^6.0.0' }])
+    expect(performance.now() - started).toBeLessThan(3_000)
+  })
+
+  it('stops at the file cap, skips large files and reports both', async () => {
+    const root = await fixture('large-app', {
+      'a.tsx': 'import { Button } from \'@santi020k/lumen-react\'\n<Button variant="ghost" />',
+      'b.tsx': `// ${'x'.repeat(300)}`,
+      'c.tsx': 'import { Button } from \'@santi020k/lumen-react\'\n<Button variant="outline" />',
+      'package.json': '{}'
+    })
+    const capped = await scanLumenProject(root, { cwd: base, limits: { maxFiles: 2 } })
+
+    expect(capped.scan.truncated).toBe(true)
+    expect(capped.scan.notes[0]).toBe(
+      'Stopped early at the scan limits (2 files, 20000 directory entries, 24 MB); point path at the app directory to cover more of it.'
+    )
+    expect(buttonVariants(capped)).toEqual(['ghost'])
+
+    const bounded = await scanLumenProject(root, { cwd: base, limits: { maxFileBytes: 200 } })
+
+    expect(bounded.scan.truncated).toBe(false)
+    expect(bounded.scan.files).toBe(2)
+    expect(bounded.scan.notes).toContain('Skipped 1 file over 200 bytes: b.tsx.')
+    expect(buttonVariants(bounded)).toEqual(['ghost', 'outline'])
+  })
+
+  it('throws a readable LumenProjectError for paths it cannot scan', async () => {
+    const file = join(await fixture('file-app', { 'package.json': '{}' }), 'package.json')
+
+    await expect(scanLumenProject('missing-app', { cwd: base })).rejects.toThrow(LumenProjectError)
+    await expect(scanLumenProject('missing-app', { cwd: base })).rejects.toThrow(
+      `Can't read the project at ${join(base, 'missing-app')}: it does not exist.`
+    )
+    await expect(scanLumenProject(file, { cwd: base })).rejects.toThrow('is not a directory.')
+    await expect(scanLumenProject('a'.repeat(maxProjectPathLength + 1), { cwd: base })).rejects.toThrow(
+      `The project path is longer than ${maxProjectPathLength} characters.`
+    )
+  })
+
+  it('stays linear on adversarial source and style files', async () => {
+    const root = await fixture('adversarial-app', {
+      'a.ts': 'setAttribute('.repeat(18_000),
+      'b.ts': 'document.documentElement.dataset.'.repeat(7_000),
+      'c.ts': "classList.toggle('".repeat(13_000),
+      'd.tsx': '<html data-theme='.repeat(14_000),
+      'e.css': '[data-a'.repeat(35_000),
+      'f.css': '/* a '.repeat(50_000),
+      'g.css': '@import "'.repeat(25_000),
+      'h.tsx': '<a b={<i c={'.repeat(20_000),
+      'package.json': '{}'
+    })
+    const started = performance.now()
+
+    await scanLumenProject(root, { cwd: base })
+    expect(performance.now() - started).toBeLessThan(3_000)
+
+    for (const code of ['{'.repeat(200_000), '('.repeat(200_000), '"'.repeat(200_000), 'body{--a:1;'.repeat(20_000)]) {
+      const cssStarted = performance.now()
+
+      scanCss(code)
+      expect(performance.now() - cssStarted).toBeLessThan(1_500)
+    }
+  })
+})
+
+describe('readLumenProjectUsage', () => {
+  it('leaves out files that hold exactly the code being validated', async () => {
+    const root = await fixture('usage-app', {
+      'package.json': '{}',
+      'src/App.tsx': appFile,
+      'src/New.tsx': 'import { Button } from \'@santi020k/lumen-react\'\n<Button variant="secondary" />\n'
+    })
+    const usage = await readLumenProjectUsage('.', {
+      code: '  import { Button } from \'@santi020k/lumen-react\'\n<Button variant="secondary" />',
+      cwd: root
+    })
+
+    expect(usage.root).toBe(root)
+    expect(usage.excludedFiles).toEqual(['src/New.tsx'])
+    expect(usage.truncated).toBe(false)
+    expect(Object.keys(usage.components.Button?.props?.variant ?? {})).toEqual(['ghost'])
+  })
+})
+
+describe('getProject', () => {
+  it('returns the summary as data and a compact text report', async () => {
+    const root = await fixture('text-app', reactApp)
+    const result = await getProject({}, root)
+
+    expect(result.isError).toBeUndefined()
+    expect(lumenProjectOutputSchema.safeParse(result.data).success).toBe(true)
+    expect(result.text).toContain('Lumen project fixture-app at')
+    expect(result.text).toContain('Root document index.html:2: data-theme="dark" data-lumen-preset="studio".')
+    expect(result.text).toContain('Runtime data-ui-density in src/main.tsx:6: document.documentElement.setAttribute')
+    expect(result.text).toContain(
+      'Lumen stylesheets in src/main.tsx:1: @santi020k/lumen-react/styles/foundation.css, 1 component stylesheet.'
+    )
+    expect(result.text).toContain(
+      'Global CSS src/app.css: defines --app-gap; 1 ui-* override; selects data-ui-density=compact.'
+    )
+    expect(result.text).toContain('Button ×3 (src/App.tsx); size: icon 1; variant: ghost 2')
+    expect(JSON.stringify(result.data).length).toBeLessThan(4_000)
+    expect(result.data).toEqual(await scanLumenProject(root, { cwd: base }))
+    expect(formatLumenProjectSummary(await scanLumenProject(root, { cwd: base }))).toBe(result.text)
+  })
+
+  it('returns a not-found error result instead of throwing', async () => {
+    const result = await getProject({ path: 'missing-app' }, base)
+
+    expect(result.isError).toBe(true)
+    expect(result.data).toEqual({
+      found: false,
+      message: `Can't read the project at ${join(base, 'missing-app')}: it does not exist.`
+    })
+    expect(lumenProjectOutputSchema.safeParse(result.data).success).toBe(true)
+  })
+})

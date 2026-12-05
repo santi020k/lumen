@@ -1,7 +1,11 @@
 // cspell:words qwertyzzz serach
+import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
 import { Client, InMemoryTransport } from '@modelcontextprotocol/client'
 import type { McpServer } from '@modelcontextprotocol/server'
-import { describe, expect, test as it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, test as it } from 'vitest'
 
 import { loadLumenData } from './data.js'
 import { iconSearchOutputSchema } from './icons.js'
@@ -994,5 +998,157 @@ describe('a server scoped to one kind of project', () => {
       expect(countWithPrefix(uris, 'lumen://native-components/')).toBe(data.nativeComponents.length)
       expect(countWithPrefix(uris, 'lumen://recipes/')).toBe(data.recipes.length)
     })
+  })
+})
+
+describe('a local server that reads the project', () => {
+  let root = ''
+
+  const inputProperties = async (client: Client, name: string): Promise<string[]> => {
+    const tool = (await client.listTools()).tools.find(entry => entry.name === name)
+
+    return Object.keys(tool?.inputSchema.properties ?? {})
+  }
+
+  beforeAll(async () => {
+    root = await realpath(await mkdtemp(join(tmpdir(), 'lumen-mcp-project-')))
+
+    await mkdir(join(root, 'src'), { recursive: true })
+    await writeFile(
+      join(root, 'package.json'),
+      JSON.stringify({ dependencies: { '@santi020k/lumen-react': '^6.0.0', react: '^19.0.0' }, name: 'fixture-app' })
+    )
+    await writeFile(
+      join(root, 'src', 'App.tsx'),
+      'import { Button } from \'@santi020k/lumen-react\'\nexport const App = () => <Button variant="ghost">Save</Button>\n'
+    )
+  })
+
+  afterAll(async () => {
+    await rm(root, { force: true, recursive: true })
+  })
+
+  it('adds lumen_get_project and projectPath only when the server is given a project', async () => {
+    await withClient(
+      async client => {
+        const { tools } = await client.listTools()
+        const names = tools.map(tool => tool.name)
+
+        expect(names).toHaveLength(20)
+        expect(names.slice(-3)).toEqual(['lumen_get_project', 'lumen_validate', 'lumen_get_rules'])
+        const projectTool = tools.find(tool => tool.name === 'lumen_get_project')
+
+        expect(projectTool?.annotations).toMatchObject({
+          destructiveHint: false,
+          idempotentHint: true,
+          openWorldHint: false,
+          readOnlyHint: true
+        })
+        expect(projectTool?.outputSchema).toBeDefined()
+        expect(await inputProperties(client, 'lumen_get_project')).toEqual(['path'])
+        expect(await inputProperties(client, 'lumen_validate')).toEqual(['code', 'framework', 'projectPath'])
+        expect(client.getInstructions()).toContain('read the existing app with lumen_get_project')
+      },
+      { project: { cwd: root } }
+    )
+
+    await withClient(async client => {
+      const names = (await client.listTools()).tools.map(tool => tool.name)
+
+      expect(names).not.toContain('lumen_get_project')
+      expect(await inputProperties(client, 'lumen_validate')).toEqual(['code', 'framework'])
+      expect(client.getInstructions()).not.toContain('lumen_get_project')
+      await expect(client.callTool({ arguments: {}, name: 'lumen_get_project' })).rejects.toThrow(
+        'Tool lumen_get_project not found'
+      )
+
+      const rejected = await client.callTool({
+        arguments: { code: '<Button>Go</Button>', framework: 'react', projectPath: root },
+        name: 'lumen_validate'
+      })
+
+      expect(rejected.isError).toBe(true)
+    })
+  })
+
+  it('keeps project tools for web scopes and leaves them out of native-only scopes', async () => {
+    await withClient(
+      async client => {
+        const names = (await client.listTools()).tools.map(tool => tool.name)
+
+        expect(names).toContain('lumen_get_project')
+        expect(names).toHaveLength(12)
+      },
+      { project: { cwd: root }, scope: parseScopeTargets('react', false) }
+    )
+
+    await withClient(
+      async client => {
+        const names = (await client.listTools()).tools.map(tool => tool.name)
+
+        expect(names).not.toContain('lumen_get_project')
+        expect(names).not.toContain('lumen_validate')
+      },
+      { project: { cwd: root }, scope: { migration: true, source: 'detected', targets: ['swiftui'] } }
+    )
+  })
+
+  it('summarizes the project and compares validated code with it', async () => {
+    await withClient(
+      async client => {
+        const [summary, missing, compared, alone, unreadable] = await Promise.all([
+          client.callTool({ arguments: {}, name: 'lumen_get_project' }),
+          client.callTool({ arguments: { path: 'missing-app' }, name: 'lumen_get_project' }),
+          client.callTool({
+            arguments: {
+              code: 'import { Button } from \'@santi020k/lumen-react\'\n<Button variant="outline">Cancel</Button>',
+              framework: 'react',
+              projectPath: '.'
+            },
+            name: 'lumen_validate'
+          }),
+          client.callTool({
+            arguments: {
+              code: 'import { Button } from \'@santi020k/lumen-react\'\n<Button variant="outline">Cancel</Button>',
+              framework: 'react'
+            },
+            name: 'lumen_validate'
+          }),
+          client.callTool({
+            arguments: { code: '<p>Hi</p>', framework: 'react', projectPath: 'missing-app' },
+            name: 'lumen_validate'
+          })
+        ])
+
+        expect(summary.isError).toBe(false)
+        expect(resultStructuredContent(summary)).toMatchObject({
+          components: { Button: { count: 1, props: { variant: { ghost: 1 } } } },
+          name: 'fixture-app',
+          root
+        })
+        expect(resultText(summary)).toContain('Lumen project fixture-app at')
+
+        expect(missing.isError).toBe(true)
+        expect(resultStructuredContent(missing)).toEqual({
+          found: false,
+          message: `Can't read the project at ${join(root, 'missing-app')}: it does not exist.`
+        })
+
+        expect(compared.isError).toBe(false)
+        expect(resultStructuredContent(compared)).toMatchObject({
+          issues: [{ component: 'Button', ruleId: 'new-variant', severity: 'info' }],
+          project: { components: 1, excludedFiles: [], root, truncated: false },
+          valid: true
+        })
+        expect(resultText(compared)).toContain(`Compared with 1 component used in ${root}.`)
+
+        expect(resultStructuredContent(alone)).not.toHaveProperty('project')
+        expect(resultStructuredContent(alone)).toMatchObject({ issues: [] })
+
+        expect(unreadable.isError).toBe(true)
+        expect(resultText(unreadable)).toContain('leave it out to validate the snippet alone')
+      },
+      { project: { cwd: root } }
+    )
   })
 })

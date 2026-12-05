@@ -126,6 +126,9 @@ shares the Lumen major version; no earlier version was published to crates.io.
 
 ### Fixed
 
+- `Avatar` without `src` names itself from a non-empty `alt` with `role="img"` and `aria-label`,
+  matching `lumen-react`.
+
 - `Avatar` renders no empty fallback element when only children are given, matching
   `lumen-react`, so initials passed as children are centered.
 - Stacked `layout="records"` table rows wrap their cells instead of using a fixed grid: a long value

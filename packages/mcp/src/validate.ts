@@ -8,16 +8,24 @@ import type {
 } from './data.js'
 import { loadLumenData } from './data.js'
 import { iconNameStatus, nearestIconNames } from './icons.js'
+import type { LumenProjectUsage } from './project.js'
 import type { LumenToolResult } from './tools.js'
 import {
   type ImportScan,
+  isDynamicValue,
+  isVariantProp,
   isWhitespace,
   lineStarts,
+  lumenComponentKey,
+  lumenImportName,
+  normalizedName,
   positionOf,
   type ScannedTag,
   scanImports,
   scanMarkup,
-  type TagAttribute
+  staticTextContent,
+  type TagAttribute,
+  variantValue
 } from './validation-scan.js'
 import { classTokens, isPaletteUtility, rawColors } from './validation-style.js'
 
@@ -30,10 +38,12 @@ export const validationRuleIds = [
   'framework-package-mismatch',
   'hand-rolled-component',
   'invalid-prop-value',
+  'label-content-mismatch',
   'missing-accessible-name',
   'missing-alt',
   'missing-required-prop',
   'native-element',
+  'new-variant',
   'palette-class',
   'raw-color',
   'removed-api',
@@ -58,6 +68,8 @@ export interface ValidationReport {
   componentsChecked: string[]
   framework: LumenFramework
   issues: ValidationIssue[]
+  /** Present when the snippet was compared with an existing project. */
+  project?: { components: number; excludedFiles: string[]; root: string; truncated: boolean }
   summary: {
     errors: number
     infos: number
@@ -122,6 +134,41 @@ const classAttributes = new Set(['class', 'class:list', 'className'])
 const accessibleNameAttributes = ['aria-label', 'aria-labelledby', 'title']
 const hiddenLabelMarkers = ['{', '<slot', 'VisuallyHidden', 'sr-only', 'ui-visually-hidden']
 
+// Elements that take their accessible name from their content, where an aria-label replaces the
+// visible text (WCAG 2.5.3 Label in Name; axe label-content-name-mismatch).
+const nameFromContentElements = new Set(['a', 'button', 'option', 'summary'])
+const nameFromContentRoles = new Set([
+  'button',
+  'checkbox',
+  'gridcell',
+  'link',
+  'menuitem',
+  'menuitemcheckbox',
+  'menuitemradio',
+  'option',
+  'radio',
+  'switch',
+  'tab',
+  'treeitem'
+])
+// Lumen components and React parts whose root is a button, link, tab or menu item.
+const nameFromContentComponents = new Set([
+  'BackToTop',
+  'Button',
+  'ButtonLink',
+  'CopyButton',
+  'DropdownMenuItem',
+  'DropdownMenuTrigger',
+  'Link',
+  'PopoverTrigger',
+  'SearchDialogTrigger',
+  'SidebarItem',
+  'SidebarTrigger',
+  'SkipLink',
+  'TabsTrigger',
+  'Toggle'
+])
+
 type IssueInput = Omit<ValidationIssue, 'column' | 'line'>
 
 interface CatalogIndex {
@@ -155,6 +202,7 @@ interface ValidationContext {
   imports: ImportScan
   index: CatalogIndex
   nativeChildScopes: NativeChildScope[]
+  project: LumenProjectUsage | undefined
   report: (offset: number, issue: IssueInput) => void
   usesElements: boolean
   usesRuntimeComponent: boolean
@@ -255,9 +303,6 @@ const sourceFramework = (source: string): LumenFramework | null => {
   return null
 }
 
-const isLumenSource = (source: string): boolean =>
-  source === '@santi020k/lumen' || source.startsWith('@santi020k/lumen-') || source.startsWith('@santi020k/lumen/')
-
 const hasAttribute = (tag: ScannedTag, names: readonly string[]): boolean =>
   tag.attributes.some(entry => names.includes(entry.name))
 
@@ -277,11 +322,27 @@ const textContentIsEmpty = (inner: string): boolean => {
   return true
 }
 
+/** Index of `</name>` in a bounded window, skipping longer names such as `</abbr` for `a`; -1 when absent. */
+const closingTagIndex = (window: string, name: string): number => {
+  const opener = `</${name}`
+  let close = window.indexOf(opener)
+
+  while (close !== -1) {
+    const next = window[close + opener.length]
+
+    if (next === '>' || isWhitespace(next)) return close
+
+    close = window.indexOf(opener, close + opener.length)
+  }
+
+  return -1
+}
+
 const childrenOf = (code: string, tag: ScannedTag): string | null => {
   if (tag.selfClosing) return ''
 
   const window = code.slice(tag.openEnd, Math.min(code.length, tag.openEnd + maxChildrenWindow))
-  const close = window.indexOf(`</${tag.name}`)
+  const close = closingTagIndex(window, tag.name)
 
   return close === -1 ? null : window.slice(0, close)
 }
@@ -321,18 +382,9 @@ const checkImports = (context: ValidationContext): void => {
   }
 }
 
-const importedName = (context: ValidationContext, tagName: string): string | null => {
-  const dot = tagName.indexOf('.')
-  const binding = dot === -1 ? context.imports.bindings.get(tagName) : undefined
-  const source = binding?.source ?? (dot === -1 ? undefined : context.imports.namespaces.get(tagName.slice(0, dot)))
-  const imported = binding?.imported ?? tagName.slice(dot + 1)
-
-  return source && isLumenSource(source) && imported !== 'default' ? imported : null
-}
-
 const resolveTag = (context: ValidationContext, tag: ScannedTag): ResolvedTag | 'part' | 'unknown' | null => {
   const elements = context.framework === 'elements'
-  const name = elements ? tag.name : importedName(context, tag.name)
+  const name = elements ? tag.name : lumenImportName(context.imports, tag.name)
 
   if (name === null || (elements && !name.startsWith('lumen-'))) return null
 
@@ -705,8 +757,121 @@ const checkStyling = (context: ValidationContext, tag: ScannedTag): void => {
 
 const isNativeTag = (tag: ScannedTag): boolean => tag.name === tag.name.toLowerCase() && !tag.name.includes('-')
 
+// --- Label in name and project consistency --------------------------------------------------------
+
+const hasNameFromContentRole = (tag: ScannedTag): boolean => {
+  const role = tag.attributes.find(entry => entry.name === 'role')?.value
+
+  return typeof role === 'string' && nameFromContentRoles.has(role.trim().toLowerCase())
+}
+
+const collapsedText = (text: string): string => text.trim().split(/\s+/u).join(' ')
+
+/** An aria-label replaces the visible text as the accessible name, so it must start with that text. */
+const checkLabelContent = (context: ValidationContext, tag: ScannedTag, label: string, component?: string): void => {
+  const ariaLabel = tag.attributes.find(entry => entry.name === 'aria-label')
+
+  if (!ariaLabel || ariaLabel.value === null || tag.spread || hasAttribute(tag, ['aria-labelledby'])) return
+
+  const children = childrenOf(context.code, tag)
+  const visible = children === null ? null : staticTextContent(children)
+
+  if (visible === null) return
+
+  const text = normalizedName(visible)
+  const name = normalizedName(ariaLabel.value)
+
+  // A lone glyph such as "X" or "i" is an icon, not a name speech-input users would say; axe skips it too.
+  if (text === '' || /^.$/u.test(text) || name === text || name.startsWith(`${text} `)) return
+
+  const shown = quoted(collapsedText(visible))
+  const written = `aria-label="${quoted(ariaLabel.value)}"`
+  // axe fails a name that doesn't contain the visible text; one that contains it later is a best-practice note.
+  const contained = ` ${name} `.includes(` ${text} `)
+
+  context.report(ariaLabel.start, {
+    ...(component ? { component } : {}),
+    message: contained
+      ? `${label} ${written} doesn't start with its visible text "${shown}".`
+      : `${label} ${written} doesn't contain its visible text "${shown}": speech-input users can't activate it by what they see, and axe reports label-content-name-mismatch.`,
+    ruleId: 'label-content-mismatch',
+    severity: contained ? 'info' : 'warning',
+    suggestion: `Remove the aria-label so the visible text names it, or start the label with "${shown}".`
+  })
+}
+
+const checkNameFromContent = (
+  context: ValidationContext,
+  tag: ScannedTag,
+  resolved: ReturnType<typeof resolveTag>
+): void => {
+  if (resolved === 'unknown') return
+
+  if (resolved === null) {
+    if (isNativeTag(tag) && (nameFromContentElements.has(tag.name) || hasNameFromContentRole(tag)))
+      checkLabelContent(context, tag, `<${tag.name}>`)
+
+    return
+  }
+
+  const name = resolved === 'part' ? lumenComponentKey(context.imports, tag.name) : resolved.component.name
+
+  if (name !== null && (nameFromContentComponents.has(name) || hasNameFromContentRole(tag)))
+    checkLabelContent(context, tag, name, name)
+}
+
+const usedValueList = (name: string, values: readonly string[]): string =>
+  values.map(value => `${name}="${value}"`).join(' or ')
+
+/** Report variant-like literals that no file of the project uses for this component. */
+const checkNewVariants = (context: ValidationContext, tag: ScannedTag, project: LumenProjectUsage): void => {
+  const key = lumenComponentKey(context.imports, tag.name)
+  const usage = key !== null && Object.hasOwn(project.components, key) ? project.components[key] : undefined
+
+  if (key === null || !usage) return
+
+  const partial = project.truncated ? ' The project scan stopped early, so a file it skipped may use it.' : ''
+
+  for (const entry of tag.attributes) {
+    const value = isVariantProp(entry.name) ? variantValue(entry) : null
+
+    if (value === null || isDynamicValue(value)) continue
+
+    const counts = usage.props?.[entry.name] ?? {}
+    const values = Object.keys(counts)
+
+    // A value the project sets from an expression may be any value, so only literal-only props compare.
+    if (values.includes(value) || values.some(isDynamicValue)) continue
+
+    const written = `${key} ${entry.name}="${quoted(value)}"`
+    const counted = values.map(used => `"${used}" (${counts[used] ?? 0})`).join(', ')
+    const elements = `${usage.count} ${key} ${usage.count === 1 ? 'tag' : 'tags'}`
+    const unset = values.reduce((remaining, used) => remaining - (counts[used] ?? 0), usage.count)
+    const unsetNote = unset > 0 ? ` and leave it unset on ${unset}` : ''
+    const orUnset = unset > 0 ? `, or leave ${entry.name} unset,` : ''
+
+    context.report(entry.start, {
+      component: key,
+      message:
+        values.length > 0
+          ? `${written} isn't used anywhere in the project; its ${elements} ${usage.count === 1 ? 'uses' : 'use'} ${entry.name} ${counted}${unsetNote}.${partial}`
+          : `${written} is new: the project's ${elements} never set ${entry.name}.${partial}`,
+      ruleId: 'new-variant',
+      severity: 'info',
+      suggestion:
+        values.length > 0
+          ? `Use ${usedValueList(entry.name, values)}${orUnset} where the meaning matches an existing page; keep "${quoted(value)}" only for a new meaning.`
+          : `Leave ${entry.name} unset to match the project, unless "${quoted(value)}" marks a new meaning.`
+    })
+  }
+}
+
 const checkTag = (context: ValidationContext, tag: ScannedTag): void => {
   const resolved = resolveTag(context, tag)
+
+  checkNameFromContent(context, tag, resolved)
+
+  if (context.project) checkNewVariants(context, tag, context.project)
 
   if (resolved === 'unknown') {
     context.report(tag.start, {
@@ -751,8 +916,18 @@ const formatReport = (report: ValidationReport): string => {
   const { errors, infos, warnings } = report.summary
   const shown = report.truncated ? ` (first ${maxIssues} shown)` : ''
 
+  const { project } = report
+  const partial = project?.truncated ? ' (partial scan)' : ''
+  const excluded =
+    project && project.excludedFiles.length > 0
+      ? `, leaving out ${project.excludedFiles.join(', ')}, which ${project.excludedFiles.length === 1 ? 'holds' : 'hold'} this code`
+      : ''
+  const componentCount = project?.components === 1 ? '1 component' : `${project?.components ?? 0} components`
+  const compared = project ? [`Compared with ${componentCount} used in ${project.root}${partial}${excluded}.`] : []
+
   return [
     `Lumen ${report.framework} validation: ${errors} errors, ${warnings} warnings, ${infos} info${shown}.`,
+    ...compared,
     ...report.issues.map(
       issue => `${issue.line}:${issue.column} ${issue.severity} ${issue.ruleId}: ${issue.message} ${issue.suggestion}`
     ),
@@ -760,12 +935,15 @@ const formatReport = (report: ValidationReport): string => {
   ].join('\n')
 }
 
-/** Statically check an Astro, React or Web Components snippet against the bundled Lumen contracts. */
+/**
+ * Statically check an Astro, React or Web Components snippet against the bundled Lumen contracts.
+ * With `project`, also report variant-like values the existing app doesn't use (new-variant).
+ */
 export const validateCode = (
-  args: { code: string; framework: LumenFramework },
+  args: { code: string; framework: LumenFramework; project?: LumenProjectUsage | undefined },
   data: LumenData = loadLumenData()
 ): LumenToolResult<ValidationReport> => {
-  const { code, framework } = args
+  const { code, framework, project } = args
   const starts = lineStarts(code)
   const issues: ValidationIssue[] = []
   let truncated = false
@@ -779,6 +957,7 @@ export const validateCode = (
     imports: scanImports(code),
     index: catalogIndex(data),
     nativeChildScopes: [],
+    project,
     report: (offset, issue) => {
       truncated ||= issues.length >= maxIssues
 
@@ -810,6 +989,16 @@ export const validateCode = (
     componentsChecked: [...context.checked].sort((left, right) => left.localeCompare(right)),
     framework,
     issues,
+    ...(project
+      ? {
+          project: {
+            components: Object.keys(project.components).length,
+            excludedFiles: project.excludedFiles,
+            root: project.root,
+            truncated: project.truncated
+          }
+        }
+      : {}),
     summary: { errors, infos: countSeverity(issues, 'info'), warnings: countSeverity(issues, 'warning') },
     truncated,
     valid: errors === 0

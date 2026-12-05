@@ -38,29 +38,32 @@ of any production application. The older Next.js benchmark remains a separate sc
 Elements. The default remains a horizontally scrollable table. Records stack at viewport widths up
 to 48rem. Wider views retain the normal column grid.
 
-Use one column definition for headings and mobile labels. The complete typed React composition is
-[record-table.tsx](../apps/next-smoke/app/consumer-recipes/record-table.tsx). Its child contract also
-works in Astro and Elements:
+Write an ordinary table. Table restores the semantics the stacked display drops: it adds `table`,
+`rowgroup`, `row`, `columnheader`, `rowheader` and `cell` roles where none is written, and copies each
+column header's text into its body cells' `data-label`, which the records CSS shows as the cell's
+label. React and Elements apply this when the table mounts and keep it current as rows change; Astro
+applies it through the `UIPrimitives` runtime.
 
 ```html
-<table role="table">
+<table>
   <caption>Upcoming collections</caption>
-  <thead role="rowgroup">
-    <tr role="row"><th scope="col" role="columnheader">Client</th></tr>
+  <thead>
+    <tr><th scope="col">Client</th><th scope="col">Due</th></tr>
   </thead>
-  <tbody role="rowgroup">
-    <tr role="row">
-      <td role="cell" class="ui-table__cell--wide">
-        <span class="ui-table__label" aria-hidden="true">Client</span>
-        <div class="ui-table__value">Example studio</div>
-      </td>
+  <tbody>
+    <tr>
+      <td class="ui-table__cell--wide">Example studio</td>
+      <td>2 March</td>
     </tr>
   </tbody>
 </table>
 ```
 
-Explicit table roles preserve semantics when mobile CSS changes display. Headers remain available
-to assistive technology; repeated visible labels are hidden from it. Use `ui-table__cell--wide` for
+Roles, `data-label` attributes and `ui-table__label` children you write yourself are kept, so pages
+that render without the runtime can still write them; the complete typed React composition is
+[record-table.tsx](../apps/next-smoke/app/consumer-recipes/record-table.tsx). `data-label=""` hides a
+cell's label. The roles keep each value paired with its column header for assistive technology, and
+the generated labels carry empty alternative text so it doesn't hear them twice. Use `ui-table__cell--wide` for
 primary identifiers that should span the record. Give a row's action buttons or menu trigger
 `ui-table__cell--actions`: the column hugs them at the row's end, and on phones they sit at the end
 of the record's first line without a label. Cells flow in a wrapping row, so a value too long to
@@ -68,7 +71,7 @@ share a line, such as an email address, takes its own line; values wrap without 
 keep whole words where they fit.
 The recipe uses ordinary table children, as required by Lumen's public compound contract.
 Give the wrapper `role="region"`, an accessible name, and `tabIndex={0}` when it can scroll. Labels
-and values should use the same active locale; never derive labels from CSS-generated strings.
+come from the column headers, so they follow the page's locale; never hard-code label text in CSS.
 
 Use this layout for simple operational records. Keep spreadsheet previews, multi-level headers,
 row/column spans, footers, and tables that depend on side-by-side numeric comparison in the default

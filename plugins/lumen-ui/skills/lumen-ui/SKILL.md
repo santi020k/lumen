@@ -58,9 +58,9 @@ were single lookups made before any code was written.
 Get the contract of every component before you write code with it, including when the app already
 uses it: existing code shows one use, not the API. When `lumen_check_compatibility` matches, treat
 those contracts as the installed API. Never read
-compiled package JS or CSS, and request MCP `source` detail only for one missing fact. For missing
-React details, read the needed `typesFile` files in one command; they include the lumen-core types
-they use. Use `lumen_search` (`limit: 5`, the target, a `kind`) only for unknown names. Skip
+compiled package JS or CSS, and request MCP `source` detail only for one missing fact. React
+contracts include their parts' props and the Lumen types they reference; read a `typesFile` only for
+a type the contract still leaves out. Use `lumen_search` (`limit: 5`, the target, a `kind`) only for unknown names. Skip
 `lumen_get_rules`; this skill carries the rules. Without the MCP, read the installed Astro, React,
 Elements, or React Native package's `AGENTS.md`, not its README.
 
@@ -94,16 +94,17 @@ The local MCP server registers only the tools and default framework for the proj
   root layout): `data-theme`, `data-lumen-preset`, `data-lumen-palette`, and `data-ui-density`. A
   user preference may change them at runtime, but the defaults stay in source for the next page,
   session, or app to read.
-- Before adding a page, read the root document, the global stylesheet, and the closest existing
-  page. A sibling app that must match copies the root attributes, palette, page base, and layout
-  spacing variables.
+- Before adding a page or a sibling app, call `lumen_get_project` on the existing app (or run
+  `lumen context`), then read the closest existing page. Copy its root attributes, including values
+  it sets only at runtime, palette, page base, and layout spacing variables.
 - Give the same meaning the same component, variant, tone, and size the app already uses. Don't
   add a new badge variant, colored metric values, or another control size on a later page.
 
 ## Before Handoff
 
-For Astro, React, and Elements, pass each generated file to `lumen_validate` with its framework, fix
-errors, and review warnings; it is static and checks no other target. Follow the app's validation
+For Astro, React, and Elements, pass each generated file to `lumen_validate` with its framework, and
+`projectPath` when it joins an existing app; fix errors, and review warnings and `new-variant`
+infos. It is static and checks no other target. Follow the app's validation
 policy. Confirm imports match the target, providers or themes occur once, and the main interaction
 works with keyboard, focus, touch, and assistive technology. When the app runs, look at each changed
 page at phone and desktop widths in both themes and fix what the

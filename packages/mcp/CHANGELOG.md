@@ -26,6 +26,18 @@
 
 ### Minor Changes
 
+- Add `lumen_get_project`, a local-only tool that summarizes an existing app's Lumen setup: packages,
+  root appearance attributes and settings applied only at runtime, stylesheets and page base, and the
+  components and variant values in use. Use it before adding a page or building a sibling app. The
+  hosted HTTP and Worker servers don't register it, and `@santi020k/lumen-mcp/project` exports the
+  scanner.
+- `lumen_validate` adds `label-content-mismatch`: a warning when an `aria-label` doesn't contain the
+  element's visible text, and a note when it contains it later. On the local server, `projectPath`
+  compares the code's variant, tone, size, density, layout and appearance values with the project's
+  and reports values the project never uses (`new-variant`).
+- React component batches add the props of related parts you didn't request (`parts`) and one map
+  of the Lumen types the contracts reference (`types`), so agents don't need the declaration files.
+
 - The stdio server registers only the tools the project in its working directory uses, detected
   from `package.json`, `Cargo.toml`, `Package.swift` or an Xcode project, Compose Gradle files, and
   `oh-package.json5`, and defaults `framework` or `platform` to that project. A React project gets
@@ -217,6 +229,10 @@
     canvas, ink, and `--ui-font` tokens, with a matching verification step.
 
 ### Patch Changes
+
+- Component examples use each component's own API: Avatar takes initials in `fallback`, Dialog and
+  AlertDialog compose their parts with `open` and `onOpenChange`, and Card, DropdownMenu, Tabs, Form
+  and DialogForm use their parts.
 
 - `lumen_get_setup` tells web targets to write the app's default `data-theme`, `data-lumen-preset`,
   `data-lumen-palette` and `data-ui-density` on `<html>` in the root document, so a later page,

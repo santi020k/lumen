@@ -3,6 +3,7 @@ import {
   hasComponentFramework,
   type LumenCatalogManifest,
   type LumenComponentFramework,
+  type LumenComponentPartSnapshot,
   type LumenComponentSnapshot,
   type LumenData,
   type LumenDioxusGroup,
@@ -724,10 +725,17 @@ export const listComponents = (
 }
 
 /**
+ * A part as lookups return it. Related catalog components listed as parts, such as DialogTitle for
+ * Dialog, add their description and, outside a batch, their stylesheet import.
+ */
+type WebPart = LumenComponentPartSnapshot & { description?: string; styleImport?: string }
+
+/**
  * A web framework contract as the tools return it: complete import statements, and the style import
  * that lumen_get_setup also gives instead of the full-catalog stylesheet.
  */
-type WebFrameworkDetail = Omit<LumenFrameworkSnapshot, 'styleImport'> & {
+type WebFrameworkDetail = Omit<LumenFrameworkSnapshot, 'parts' | 'styleImport'> & {
+  parts?: WebPart[]
   styleImport?: string
   styleNote?: string
   /** React only: the component's small generated declaration file in the installed package. */
@@ -829,17 +837,148 @@ const webFrameworkDetail = (
 
 const isUppercaseLetter = (char: string): boolean => char >= 'A' && char <= 'Z'
 
-/** Catalog components in the same category whose names extend this one, such as DialogHeader for Dialog. */
-const relatedComponents = (component: LumenComponentSnapshot, framework: LumenFramework, data: LumenData) =>
-  data.components
-    .filter(
-      candidate =>
-        candidate.name.startsWith(component.name) &&
-        isUppercaseLetter(candidate.name.charAt(component.name.length)) &&
-        candidate.category === component.category &&
-        candidate.frameworks[framework]
-    )
+/** A part name such as DialogTitle for Dialog: the owner's name, then an uppercase letter. */
+const isPartName = (name: string, owner: string): boolean =>
+  name.length > owner.length && name.startsWith(owner) && isUppercaseLetter(name.charAt(owner.length))
+
+/** Component tags an example renders, in order of first use. */
+const exampleTagNames = (example: string): string[] => [
+  ...new Set([...example.matchAll(/<([A-Z][A-Za-z0-9]*)/gu)].flatMap(match => (match[1] ? [match[1]] : [])))
+]
+
+/** Whether a name extends another catalog name, as DialogTitle extends Dialog. */
+const isFamilyPart = (name: string, catalog: ReadonlySet<string>): boolean => {
+  for (let index = 1; index < name.length; index += 1) {
+    if (isUppercaseLetter(name.charAt(index)) && catalog.has(name.slice(0, index))) return true
+  }
+
+  return false
+}
+
+/**
+ * Catalog components in the same category whose names extend this one, such as DialogHeader for
+ * Dialog, then parts of another family that its example composes, such as DialogTitle in AlertDialog.
+ */
+const relatedComponents = (component: LumenComponentSnapshot, framework: LumenFramework, data: LumenData): string[] => {
+  const catalog = new Map(data.components.map(candidate => [candidate.name, candidate]))
+  const names = new Set(catalog.keys())
+
+  const isNearby = (candidate: LumenComponentSnapshot | undefined): candidate is LumenComponentSnapshot =>
+    candidate !== undefined &&
+    candidate.name !== component.name &&
+    candidate.category === component.category &&
+    candidate.frameworks[framework]
+
+  const extending = data.components
+    .filter(candidate => isPartName(candidate.name, component.name) && isNearby(candidate))
     .map(candidate => candidate.name)
+
+  const composed = exampleTagNames(getFrameworkDetail(component.frameworkDetails, framework).example).filter(
+    name => isFamilyPart(name, names) && isNearby(catalog.get(name))
+  )
+
+  return [...new Set([...extending, ...composed])]
+}
+
+/**
+ * Whether a related component is one of the owner's parts rather than a container of it: the owner's
+ * React example renders it, as Dialog renders DialogTitle, or its own example renders it inside the
+ * owner, as `<Stat><StatLabel>`. ButtonGroup, whose example wraps Buttons, stays a related name.
+ */
+const isComposedPart = (owner: LumenComponentSnapshot, candidate: LumenComponentSnapshot): boolean => {
+  if (exampleTagNames(owner.frameworkDetails.react.example).includes(candidate.name)) return true
+
+  const tags = exampleTagNames(candidate.frameworkDetails.react.example)
+  const ownerIndex = tags.indexOf(owner.name)
+
+  return ownerIndex !== -1 && ownerIndex < tags.indexOf(candidate.name)
+}
+
+/** A related React part with its description and props, its stylesheet, and the Lumen types it names. */
+interface RelatedPart {
+  part: WebPart
+  styleImport?: string
+  types?: Readonly<Record<string, string>>
+}
+
+/** The related components that are React parts of this one, as compact parts. */
+const relatedReactParts = (
+  component: LumenComponentSnapshot,
+  related: readonly string[],
+  data: LumenData
+): RelatedPart[] =>
+  related.flatMap(name => {
+    const candidate = data.components.find(entry => entry.name === name)
+
+    if (!candidate || !isComposedPart(component, candidate)) return []
+
+    const react = candidate.frameworkDetails.react
+    const { styleImport } = frameworkStyles(candidate, 'react', react, data)
+
+    return [
+      {
+        part: { description: candidate.description, name, props: react.props, propsExtends: react.propsExtends },
+        ...(styleImport ? { styleImport } : {}),
+        ...(react.types ? { types: react.types } : {})
+      }
+    ]
+  })
+
+/**
+ * The declarations of `types` that `known` lacks. A name `known` holds with another declaration
+ * keeps both: the new one is listed as `Name (Owner)`.
+ */
+const newTypeEntries = (
+  known: ReadonlyMap<string, string>,
+  types: Readonly<Record<string, string>> | undefined,
+  owner: string
+): [string, string][] =>
+  Object.entries(types ?? {}).flatMap(([name, text]): [string, string][] => {
+    const current = known.get(name)
+
+    if (current === undefined) return [[name, text]]
+
+    if (current === text) return []
+
+    const qualified = `${name} (${owner})`
+
+    return known.get(qualified) === text ? [] : [[qualified, text]]
+  })
+
+/** React usage lists the related components that are its parts beside its own, and every type both name. */
+const withRelatedParts = (framework: WebFrameworkDetail, parts: readonly RelatedPart[]): WebFrameworkDetail => {
+  if (parts.length === 0) return framework
+
+  const types = new Map(Object.entries(framework.types ?? {}))
+
+  for (const { part, types: partTypes } of parts) {
+    for (const [name, text] of newTypeEntries(types, partTypes, part.name)) types.set(name, text)
+  }
+
+  return {
+    ...framework,
+    parts: [
+      ...(framework.parts ?? []),
+      ...parts.map(({ part, styleImport }) => (styleImport ? { ...part, styleImport } : part))
+    ],
+    ...(types.size > 0 ? { types: Object.fromEntries(types) } : {})
+  }
+}
+
+/** A type map as one TypeScript block; a name listed twice is labelled before its second declaration. */
+const formatTypes = (types: Readonly<Record<string, string>> | undefined): string[] => {
+  const entries = Object.entries(types ?? {})
+
+  if (entries.length === 0) return []
+
+  return [
+    '',
+    '## Types',
+    '```ts',
+    ...entries.flatMap(([name, text]) => (name.includes(' (') ? [`// ${name}`, text] : [text])),
+    '```'
+  ]
+}
 
 // Runtime markup hooks that Astro and Elements read from markup; React wires them through hooks and parts.
 const isMarkupHook = (name: string): boolean =>
@@ -937,12 +1076,18 @@ const formatProps = (framework: Pick<LumenFrameworkSnapshot, 'attributes' | 'pro
   return `${header}\n${lines.join('\n')}`
 }
 
-const formatParts = (framework: Pick<LumenFrameworkSnapshot, 'parts'>): string[] =>
+const formatParts = (framework: { parts?: readonly WebPart[] | undefined }): string[] =>
   (framework.parts ?? []).flatMap(part => [
     '',
     `### ${part.name}`,
+    ...(part.description ? [part.description] : []),
+    ...(part.styleImport ? [`Styles: ${part.styleImport}`] : []),
     formatProps({ props: part.props, propsExtends: part.propsExtends })
   ])
+
+/** Types are listed with the contract, so the declaration file is only a fallback. */
+const typesFileLine = (typesFile: string | undefined): string =>
+  typesFile ? `Types: ${typesFile} (read only if a type is missing here)` : ''
 
 const buildSummarySections = (
   component: LumenComponentSnapshot,
@@ -957,7 +1102,7 @@ const buildSummarySections = (
     `Package: ${framework.packageName}`,
     `Import: ${framework.importStatement}`,
     `Styles: ${[framework.styleImport, framework.styleNote].filter(Boolean).join(' ')}`,
-    framework.typesFile ? `Types: ${framework.typesFile} (props, parts and hooks in about 1 KB)` : '',
+    typesFileLine(framework.typesFile),
     framework.tagName ? `Custom element: <${framework.tagName}>` : '',
     component.recipes.length > 0
       ? `Recipes: ${component.recipes.map(recipe => recipe.name).join(', ')}`
@@ -1048,7 +1193,14 @@ const formatComponentUsage = (
 
   if (framework.parts && framework.parts.length > 0) sections.push('', '## Parts', ...formatParts(framework))
 
-  sections.push('', '## Example', `\`\`\`${framework.language}`, framework.example, '```')
+  sections.push(
+    '',
+    '## Example',
+    `\`\`\`${framework.language}`,
+    framework.example,
+    '```',
+    ...formatTypes(framework.types)
+  )
 
   appendBehaviorSections(sections, framework.behavior)
 
@@ -1287,8 +1439,12 @@ const getFoundComponent = (
     apiReference: scopedApiReference(component, framework, detail)
   }
 
-  const frameworkDetail = webFrameworkDetail(component, framework, data)
   const related = detail === 'summary' ? [] : relatedComponents(component, framework, data)
+
+  const frameworkDetail =
+    framework === 'react' && detail !== 'summary'
+      ? withRelatedParts(webFrameworkDetail(component, framework, data), relatedReactParts(component, related, data))
+      : webFrameworkDetail(component, framework, data)
 
   return {
     data: {
@@ -1337,9 +1493,10 @@ export interface BatchRecipeSuggestion {
 }
 
 /**
- * Most characters of component entries, hooks and shared notes one lumen_get_components result
- * carries. MCP clients cap a tool result (Claude Code at 25,000 tokens by default); components past
- * the budget are named in `deferred` for a second call instead of overflowing the result.
+ * Most characters of component entries, hooks, shared notes, related parts and types one
+ * lumen_get_components result carries. MCP clients cap a tool result (Claude Code at 25,000 tokens
+ * by default); components past the budget are named in `deferred` for a second call instead of
+ * overflowing the result.
  */
 export const maxBatchCharacters = 40_000
 
@@ -1692,6 +1849,8 @@ interface BatchSummary {
   hooks?: Record<string, BatchHook>
   imports: string[]
   missing: { message: string; name: string; suggestions?: string[] }[]
+  /** React: related catalog parts of a listed component that were not requested, such as DialogTitle. */
+  parts?: WebPart[]
   recipes: BatchRecipeSuggestion[]
   /** Names resolved from another library's name or spelling, such as Modal to Dialog. */
   resolved?: { name: string; requested: string }[]
@@ -1699,6 +1858,49 @@ interface BatchSummary {
   sharedApiReference?: ApiReferenceRow[]
   styleNote?: string
   styles: string[]
+  /** React: each Lumen type the listed components, parts and hooks name, once. */
+  types?: Record<string, string>
+}
+
+/**
+ * What a React entry adds to a batch: its related parts, their stylesheets, and the types the batch
+ * does not list yet.
+ */
+interface BatchReactAdditions {
+  parts: WebPart[]
+  styleImports: string[]
+  types: [string, string][]
+}
+
+const batchReactAdditions = (
+  component: LumenComponentSnapshot,
+  requested: ReadonlySet<string>,
+  listed: { parts: ReadonlyMap<string, WebPart>; types: ReadonlyMap<string, string> },
+  data: LumenData
+): BatchReactAdditions => {
+  const related = relatedReactParts(component, relatedComponents(component, 'react', data), data).filter(
+    ({ part }) => !requested.has(part.name) && !listed.parts.has(part.name)
+  )
+
+  const known = new Map(listed.types)
+  const types: [string, string][] = []
+
+  const add = (entries: Readonly<Record<string, string>> | undefined, owner: string) => {
+    for (const entry of newTypeEntries(known, entries, owner)) {
+      known.set(...entry)
+      types.push(entry)
+    }
+  }
+
+  add(component.frameworkDetails.react.types, component.name)
+
+  for (const { part, types: partTypes } of related) add(partTypes, part.name)
+
+  return {
+    parts: related.map(({ part }) => part),
+    styleImports: related.flatMap(({ styleImport }) => styleImport ?? []),
+    types
+  }
 }
 
 const formatBatchProp = (prop: BatchProp): string =>
@@ -1726,7 +1928,7 @@ const formatBatchWebComponent = (entry: BatchWebComponent, language: string): st
     `# ${entry.name}`,
     entry.description,
     entry.tagName ? `Custom element: <${entry.tagName}>` : '',
-    entry.typesFile ? `Types: ${entry.typesFile} (props, parts and hooks in about 1 KB)` : '',
+    typesFileLine(entry.typesFile),
     entry.hook ? `Hook: ${entry.hook} (options and controller under Hooks)` : '',
     entry.relatedComponents ? `Related components: ${entry.relatedComponents.join(', ')}` : ''
   ].filter(Boolean)
@@ -1843,7 +2045,9 @@ const formatBatchText = (framework: ComponentFrameworkFilter, summary: BatchSumm
         ]
       : []),
     ...formatBatchShared(summary),
-    ...texts.flatMap(text => ['', '---', '', text])
+    ...texts.flatMap(text => ['', '---', '', text]),
+    ...(summary.parts ? ['', '---', '', '## Related parts', ...formatParts({ parts: summary.parts })] : []),
+    ...formatTypes(summary.types)
   ].join('\n')
 
 const jsonLength = (value: unknown): number => JSON.stringify(value).length
@@ -1851,8 +2055,9 @@ const jsonLength = (value: unknown): number => JSON.stringify(value).length
 /**
  * Several component contracts in one call, scoped to the selected framework: each component at
  * summary or usage detail; one merged import block with the stylesheets in load order; each hook,
- * shared attribute row and Dioxus group note once; and recipes that already compose the set.
- * Components past `maxBatchCharacters` are named in `deferred` for a second call.
+ * shared attribute row and Dioxus group note once; and recipes that already compose the set. React
+ * usage also lists the related parts nobody requested, such as DialogTitle, and each Lumen type the
+ * contracts name, once. Components past `maxBatchCharacters` are named in `deferred` for a second call.
  */
 export const getComponents = (
   args: {
@@ -1877,9 +2082,14 @@ export const getComponents = (
   const styleImports: string[] = []
   const importHooks = new Set<string>()
   const packages = new Set<string>()
+  const parts = new Map<string, WebPart>()
+  const types = new Map<string, string>()
+  const names = args.names.slice(0, maxBatchComponents)
+  // Requested components keep their own entries, so they are never listed again as related parts.
+  const requested = new Set(names.flatMap(name => findComponent(name, data)?.component.name ?? []))
   let used = 0
 
-  for (const name of args.names.slice(0, maxBatchComponents)) {
+  for (const name of names) {
     const found = findComponent(name, data)
     const component = found?.component
 
@@ -1913,7 +2123,17 @@ export const getComponents = (
     const hook = web?.hook && !hooks.has(web.hook.name) ? web.hook : undefined
     const group = dioxusEntry?.group && !groups.has(dioxusEntry.group.name) ? dioxusEntry.group : undefined
 
-    const size = jsonLength(entry) + (hook ? jsonLength(hook.value) : 0) + (group ? jsonLength(group) : 0)
+    const additions =
+      framework === 'react' && detail === 'usage'
+        ? batchReactAdditions(component, requested, { parts, types }, data)
+        : { parts: [], styleImports: [], types: [] }
+
+    const size =
+      jsonLength(entry) +
+      (hook ? jsonLength(hook.value) : 0) +
+      (group ? jsonLength(group) : 0) +
+      (additions.parts.length > 0 ? jsonLength(additions.parts) + jsonLength(additions.styleImports) : 0) +
+      (additions.types.length > 0 ? jsonLength(Object.fromEntries(additions.types)) : 0)
 
     if (included.size > 0 && used + size > maxBatchCharacters) {
       deferred.push(component.name)
@@ -1932,11 +2152,17 @@ export const getComponents = (
 
     if (group) groups.set(group.name, group)
 
+    for (const part of additions.parts) parts.set(part.name, part)
+
+    for (const [typeName, text] of additions.types) types.set(typeName, text)
+
     const contract = batchImports(component, framework, data)
 
     importLines.push(...contract.imports)
 
     if ('styleImport' in contract && contract.styleImport) styleImports.push(contract.styleImport)
+
+    styleImports.push(...additions.styleImports)
 
     if ('hook' in contract && contract.hook) importHooks.add(contract.hook)
 
@@ -1960,13 +2186,18 @@ export const getComponents = (
     deferred,
     ...(groups.size > 0 ? { groups: [...groups.values()] } : {}),
     ...(hooks.size > 0 ? { hooks: Object.fromEntries(hooks) } : {}),
-    imports: mergeImportStatements(importLines, batchNameFilter(included, importHooks, packages)),
+    imports: mergeImportStatements(
+      importLines,
+      batchNameFilter(new Set([...included, ...parts.keys()]), importHooks, packages)
+    ),
     missing,
+    ...(parts.size > 0 ? { parts: [...parts.values()] } : {}),
     recipes: suggestRecipes(resolved, framework, data),
     ...(renamed.length > 0 ? { resolved: renamed } : {}),
     ...(setup ? { setup } : {}),
     ...(shared.sharedApiReference.length > 0 ? { sharedApiReference: shared.sharedApiReference } : {}),
-    ...batchStyles(framework, styleImports, data)
+    ...batchStyles(framework, styleImports, data),
+    ...(types.size > 0 ? { types: Object.fromEntries(types) } : {})
   }
 
   const texts =

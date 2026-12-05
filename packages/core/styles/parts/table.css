@@ -217,6 +217,37 @@
 
 @layer lumen.components {
   @media (max-width: 48rem) {
+    .ui-table-wrap--records tbody td:where([data-label]:not([data-label=""], .ui-table__cell--actions))::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 0.25rem;
+      color: hsl(var(--ink-soft));
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (max-width: 48rem) {
+    @supports (content: "" / "") {
+      .ui-table-wrap--records tbody td:where([data-label]:not([data-label=""], .ui-table__cell--actions))::before {
+        content: attr(data-label) / "";
+      }
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (max-width: 48rem) {
+    .ui-table-wrap--records tbody td:where([data-label]):has(> .ui-table__label)::before {
+      content: none;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (max-width: 48rem) {
     .ui-table-wrap--records .ui-table__cell--wide {
       flex-basis: 100%;
     }

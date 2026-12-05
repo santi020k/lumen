@@ -67,6 +67,12 @@
 
 ### Minor Changes
 
+- Add `lumen context [path]`, which prints a project's Lumen setup: packages, root appearance
+  attributes and runtime-only settings, stylesheets, and the components and variant values it uses.
+  It loads the scanner from `@santi020k/lumen-mcp` and explains how to install it when missing.
+- The records table CSS shows a body cell's `data-label` as its label, the way Table now labels
+  cells from their column headers.
+
 - `lumen add` installs several items in one run, for example
   `lumen add dashboard-shell records-workbench form-dialog --target react`. Every name, the target and
   every file path are checked before anything is written. It then prints a Next block with the install
@@ -784,6 +790,9 @@
     lift Dialog's 34rem cap on their wider native dialogs.
 
 ### Patch Changes
+
+- The dashboard-shell templates name the account button with the initials it shows, so its
+  accessible name contains its visible text.
 
 - Give every component root the theme font. 89 component roots, including `Stat`, `StatGroup`,
   `DataTable`, `Breadcrumb`, `Toolbar`, the charts, the AI components and the layout primitives

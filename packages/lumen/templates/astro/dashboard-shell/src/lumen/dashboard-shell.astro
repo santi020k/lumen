@@ -103,7 +103,7 @@ const navigationId = `${id}-navigation`
       <p>{title}</p>
       <Fragment slot="actions">
         <SearchField aria-label="Search" class="lumen-dashboard-shell__search" placeholder="Search" />
-        <Button aria-label="Account" class="lumen-dashboard-shell__account-button" size="icon" variant="ghost">
+        <Button aria-label={`${account.initials}, account`} class="lumen-dashboard-shell__account-button" size="icon" variant="ghost">
           <Avatar aria-hidden="true" fallback={account.initials} />
         </Button>
       </Fragment>

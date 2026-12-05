@@ -104,9 +104,9 @@ try {
 
     assert.ok(Number(search.structuredContent?.total) > 0)
 
-    assert.match(String(dialog.content[0]?.text), /useDialog/)
+    assert.match(String(dialog.content[0]?.text), /onOpenChange/)
 
-    assert.match(String(dialog.content[0]?.text), /triggerProps/)
+    assert.match(String(dialog.content[0]?.text), /### DialogClose/)
 
     assert.match(String(recipe.structuredContent?.recipe?.examples?.react), /<CardHeader>/)
 

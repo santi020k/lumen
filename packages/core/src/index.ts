@@ -595,6 +595,7 @@ export {
   type LumenGlass,
   resolveLumenAstroProps
 } from './props.js'
+export { bindLumenRecordTable } from './record-table.js'
 export {
   createLumenReorderableListController,
   createLumenReorderDetail,

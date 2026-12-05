@@ -2,6 +2,7 @@
 
 import {
   alignLumenChartSeries,
+  bindLumenRecordTable,
   bindLumenTabIndicator,
   composeClassName,
   createLumenBarGeometry,
@@ -557,13 +558,29 @@ export interface AvatarProps extends ComponentPropsWithRef<'span'> {
 const hasAvatarFallback = (fallback: ReactNode): boolean =>
   fallback !== undefined && fallback !== null && fallback !== false && fallback !== ''
 
-/** Without a fallback, text children such as initials render as the avatar's only, centered content. */
-export const Avatar = ({ alt = '', children, className, fallback, src, ...props }: AvatarProps) => (
-  <span className={composeClassName('ui-avatar', className)} {...props}>
-    {src ? <img alt={alt} src={src} /> : hasAvatarFallback(fallback) && <span>{fallback}</span>}
-    {children}
-  </span>
-)
+/**
+ * Without a fallback, text children such as initials render as the avatar's only, centered content.
+ * Without `src`, a non-empty `alt` names the avatar as an image, as it does in Astro.
+ */
+export const Avatar = ({ alt = '', children, className, fallback, src, ...props }: AvatarProps) => {
+  const classes = composeClassName('ui-avatar', className)
+  const fallbackContent = hasAvatarFallback(fallback) && <span>{fallback}</span>
+
+  if (!src && alt)
+    return (
+      <span aria-label={alt} className={classes} role="img" {...props}>
+        {fallbackContent}
+        {children}
+      </span>
+    )
+
+  return (
+    <span className={classes} {...props}>
+      {src ? <img alt={alt} src={src} /> : fallbackContent}
+      {children}
+    </span>
+  )
+}
 
 const BreadcrumbItemContent = ({ item }: { item: LumenResolvedBreadcrumbItem<ReactNode> }) => {
   if (item.current) return <span aria-current="page">{item.label}</span>
@@ -6183,11 +6200,23 @@ export const Switch = ({ className, ref, role = 'switch', ...props }: SwitchProp
   <input className={composeClassName('ui-switch', className)} ref={ref} role={role} type="checkbox" {...props} />
 )
 
+/** Binds the records semantics while the wrapper is mounted; React runs the returned cleanup on detach. */
+const bindRecordTableRef = (node: HTMLDivElement | null) => (node ? bindLumenRecordTable(node) : undefined)
+
 export interface TableProps extends ComponentPropsWithoutRef<'div'> {
   stickyFirstColumn?: boolean
   glass?: LumenGlassProp
+  /**
+   * `"records"` stacks each row into a labelled card below 48rem. Table restores the table, row
+   * group, row, header and cell roles the stacked display drops, and labels each body cell with its
+   * column header's text after it mounts. Roles, `data-label` attributes and `.ui-table__label`
+   * children you write yourself are kept. Add `ui-table__cell--wide` to a cell that spans the record
+   * and `ui-table__cell--actions` to the cell that holds row actions.
+   * @default "scroll"
+   */
   layout?: 'records' | 'scroll'
 }
+/** Styles the native `<table>` it wraps: `caption`, `thead`, `tbody` and `tfoot` children. */
 export const Table = ({
   className,
   glass = false,
@@ -6204,6 +6233,7 @@ export const Table = ({
       className
     )}
     data-slot="table"
+    ref={layout === 'records' ? bindRecordTableRef : undefined}
     {...props}
   />
 )

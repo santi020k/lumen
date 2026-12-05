@@ -157,13 +157,17 @@ pub struct AvatarProps {
 }
 
 /// A user or entity image with a text fallback. Without a fallback, text children such as initials
-/// render as the avatar's only, centered content.
+/// render as the avatar's only, centered content. Without `src`, a non-empty `alt` names the avatar as
+/// an image.
 #[component]
 pub fn Avatar(props: AvatarProps) -> Element {
     let class = compose([Some("ui-avatar"), props.class.as_deref()]);
+    let named = props.src.is_none() && !props.alt.is_empty();
+    let role = named.then_some("img");
+    let aria_label = named.then(|| props.alt.clone());
 
     rsx! {
-        span { class, ..props.attributes,
+        span { aria_label, class, role, ..props.attributes,
             if let Some(src) = props.src {
                 img { alt: props.alt, src }
             } else if !props.fallback.is_empty() {

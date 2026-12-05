@@ -365,13 +365,13 @@ describe('lumen-mcp data snapshot', () => {
     const dialog = resolveComponent('Dialog', data)
     const dateRangePicker = resolveComponent('DateRangePicker', data)
 
-    expect(dialog?.frameworkDetails.react.example).toContain('useDialog()')
-    expect(dialog?.frameworkDetails.react.example).toContain('dialog.triggerProps')
+    // Dialog runs useDialog itself: the example passes open state and composes its parts.
+    expect(dialog?.frameworkDetails.react.example).toContain('onOpenChange={setOpen}')
+    expect(dialog?.frameworkDetails.react.example).toContain('<DialogClose')
+    expect(dialog?.frameworkDetails.react.example).not.toContain('useDialog')
     expect(dialog?.frameworkDetails.react.example).not.toContain('data-ui-dialog-trigger')
-    expect(dialog?.frameworkDetails.react.behavior).toMatchObject({
-      hook: 'useDialog',
-      mode: 'hook'
-    })
+    expect(dialog?.frameworkDetails.react.behavior).toMatchObject({ mode: 'built-in' })
+    expect(dialog?.frameworkDetails.react.importStatement).toContain("import { useState } from 'react'")
     expect(dialog?.frameworkDetails.elements.example).toContain('<lumen-dialog')
     expect(dialog?.frameworkDetails.astro.behavior?.setup).toContain('UIPrimitives')
     expect(dateRangePicker?.frameworkDetails.astro.behavior?.setup).toContain('UIPrimitives')
@@ -389,16 +389,107 @@ describe('lumen-mcp data snapshot', () => {
   it('bundles React hook behavior for interactive components', () => {
     const data = loadLumenData()
 
-    for (const name of ['AlertDialog', 'Dialog', 'Drawer', 'Sheet']) {
+    for (const name of ['Drawer', 'Sheet']) {
       const react = resolveComponent(name, data)?.frameworkDetails.react
 
       expect(react?.behavior).toMatchObject({
         hook: 'useDialog',
         mode: 'hook'
       })
-      expect(react?.example).toContain('dialog.triggerProps')
-      expect(react?.example).not.toMatch(/data-ui-(?:alert-dialog|dialog|drawer|sheet)-trigger/)
+      expect(react?.example).toContain('.triggerProps')
+      expect(react?.example).toContain('.closeProps')
+      expect(react?.example).not.toContain('<Card')
+      expect(react?.example).not.toMatch(/data-ui-(?:drawer|sheet)-trigger/)
     }
+  })
+
+  it('drives Dialog and AlertDialog through open state and their parts, not useDialog spreads', () => {
+    const data = loadLumenData()
+
+    for (const name of ['AlertDialog', 'Dialog']) {
+      const react = resolveComponent(name, data)?.frameworkDetails.react
+
+      expect(react?.behavior).toMatchObject({ mode: 'built-in' })
+      expect(react?.example).toContain('open={open} onOpenChange={setOpen}')
+
+      for (const part of ['DialogHeader', 'DialogTitle', 'DialogBody', 'DialogFooter', 'DialogClose']) {
+        expect(react?.example, `${name} uses ${part}`).toContain(`<${part}`)
+      }
+
+      expect(react?.example).not.toMatch(/\{\.\.\.\w+\.dialogProps\}/)
+      expect(react?.example).not.toContain('<Card')
+    }
+  })
+
+  it('wraps a DialogForm example in a Dialog with its title and parts', () => {
+    const data = loadLumenData()
+    const react = resolveComponent('DialogForm', data)?.frameworkDetails.react
+    const elements = resolveComponent('DialogForm', data)?.frameworkDetails.elements
+
+    expect(react?.example).toMatch(/<Dialog [^>]*aria-labelledby="rename-title"/)
+    expect(react?.example).toContain('<DialogTitle id="rename-title">')
+    expect(react?.example).toContain('submit={renameProject}')
+    expect(elements?.example).toContain('failure-message=')
+    expect(elements?.example).not.toContain('failureMessage=')
+  })
+
+  it('names initials with fallback, never as Avatar children beside an image', () => {
+    const avatar = resolveComponent('Avatar', loadLumenData())?.frameworkDetails
+
+    expect(avatar?.react.example).toContain('fallback="AR"')
+    expect(avatar?.react.example).toContain('alt="Ana Ruiz"')
+    expect(avatar?.react.example).not.toContain('aria-label=')
+    expect(avatar?.react.example).not.toContain('</Avatar>')
+    expect(avatar?.astro.example).toContain('fallback="AR"')
+    expect(avatar?.elements.example).toContain('<img src="/icon.svg" alt="Lumen">')
+    expect(avatar?.elements.example).not.toMatch(/<lumen-avatar [^>]*src=/)
+  })
+
+  it('composes Card, DropdownMenu and Tabs examples from their parts', () => {
+    const data = loadLumenData()
+    const example = (name: string) => resolveComponent(name, data)?.frameworkDetails
+
+    expect(example('Card')?.react.example).toContain('<CardHeader><CardTitle as="h2">')
+    expect(example('Card')?.elements.example).toContain('<lumen-card-title><h2>')
+    expect(example('DropdownMenu')?.astro.example).toContain('<DropdownMenuTrigger>')
+    expect(example('DropdownMenu')?.astro.example).not.toContain('role="menu"')
+    expect(example('Tabs')?.astro.example).toContain('<TabsTrigger value="preview">')
+    expect(example('Tabs')?.elements.example).toContain('role="tablist"')
+  })
+
+  it('resolves the Lumen types a React contract names to compact declarations', () => {
+    const data = loadLumenData()
+    const types = (name: string) => resolveComponent(name, data)?.frameworkDetails.react.types ?? {}
+
+    expect(types('Dialog').DialogOptions).toMatch(/^interface DialogOptions extends DisclosureOptions \{/)
+    expect(types('Dialog').DisclosureOptions).toContain('onOpenChange?: ChangeHandler<boolean>;')
+    expect(types('Dialog').ChangeHandler).toBe('type ChangeHandler<T> = (value: T) => void;')
+    expect(types('Button')).toHaveProperty('ButtonVariant')
+    // A union derived from a literal array lists the array.
+    expect(types('Stat').lumenStatTones).toMatch(/^const lumenStatTones = \['default', .*\] as const$/)
+    // DialogForm's children callback and submit result.
+    expect(types('DialogForm')).toHaveProperty('DialogFormState')
+    expect(types('DialogForm')).toHaveProperty('LumenFormErrorInput')
+
+    // Declarations drop export modifiers and comments, and optional members read `name?: T`.
+    const unclean = data.components.flatMap(component =>
+      Object.entries(component.frameworkDetails.react.types ?? {})
+        .filter(([, text]) => /^export |^declare |\/\*|\?: [^;]*\| undefined;/.test(text))
+        .map(([type]) => `${component.name}: ${type}`)
+    )
+
+    expect(unclean).toEqual([])
+
+    expect(resolveComponent('Avatar', data)?.frameworkDetails.react.types).toBeUndefined()
+    expect(resolveComponent('Dialog', data)?.frameworkDetails.astro.types).toBeUndefined()
+  })
+
+  it('keeps both meanings of a type name two modules declare differently', () => {
+    const types = resolveComponent('Select', loadLumenData())?.frameworkDetails.react.types ?? {}
+
+    expect(types.SelectOption).toBe('type SelectOption = Option | string;')
+    expect(types['SelectOption (hooks.tsx)']).toMatch(/^interface SelectOption \{/)
+    expect(types.Option).toMatch(/^interface Option \{/)
   })
 
   it('associates runtime events with their components', () => {
@@ -1088,12 +1179,15 @@ describe('getComponent', () => {
   })
 
   it('returns framework behavior setup with usage detail', () => {
-    const react = getComponent({ framework: 'react', name: 'Dialog' })
+    const react = getComponent({ framework: 'react', name: 'Drawer' })
+    const dialog = getComponent({ framework: 'react', name: 'Dialog' })
     const astro = getComponent({ framework: 'astro', name: 'Dialog' })
 
     expect(react.text).toContain('## Framework behavior')
     expect(react.text).toContain('Hook: useDialog')
-    expect(react.text).toContain('dialog.triggerProps')
+    expect(react.text).toContain('drawer.triggerProps')
+    expect(dialog.text).toContain('Interactive behavior is implemented by the React component')
+    expect(dialog.text).not.toContain('Hook: useDialog')
     expect(astro.text).toContain('Mount UIPrimitives once')
   })
 
@@ -1151,6 +1245,53 @@ describe('getComponent', () => {
       'DialogForm'
     ])
     expect(text).toContain('Related components: DialogHeader, DialogTitle')
+  })
+
+  it('lists related React parts with their description, stylesheet and types', () => {
+    const { component, text } = webDetail({ framework: 'react', name: 'Dialog' })
+    const parts = component.framework.parts ?? []
+
+    expect(parts.map(part => part.name)).toEqual([
+      'DialogHeader',
+      'DialogTitle',
+      'DialogBody',
+      'DialogFooter',
+      'DialogClose',
+      'DialogForm'
+    ])
+    expect(parts.find(part => part.name === 'DialogTitle')).toMatchObject({
+      description: 'Provides a semantic heading for dialog labeling.',
+      props: [{ name: 'as', optional: true, type: "'h2' | 'h3' | 'h4'" }],
+      propsExtends: "ComponentPropsWithRef<'h2'>",
+      styleImport: "import '@santi020k/lumen-react/styles/components/dialog-title.css'"
+    })
+    // Dialog's own types, then those its parts add, such as DialogForm's children state.
+    expect(Object.keys(component.framework.types ?? {})).toEqual(
+      expect.arrayContaining(['DialogOptions', 'DisclosureOptions', 'DialogFormState', 'LumenFormErrors'])
+    )
+    expect(text).toContain('### DialogClose\nCloses the enclosing dialog through an accessible button.')
+    expect(text).toContain("Styles: import '@santi020k/lumen-react/styles/components/dialog-close.css'")
+    expect(text).toContain('## Types\n```ts\n')
+    expect(text).toContain('interface DialogOptions extends DisclosureOptions {')
+    expect(text).toContain('(read only if a type is missing here)')
+  })
+
+  it('lists parts another family composes, and keeps containers as related names only', () => {
+    const alert = webDetail({ framework: 'react', name: 'AlertDialog' }).component
+    const button = webDetail({ framework: 'react', name: 'Button' }).component
+    const astro = webDetail({ framework: 'astro', name: 'AlertDialog' }).component
+
+    expect(alert.relatedComponents).toEqual(
+      expect.arrayContaining(['DialogHeader', 'DialogTitle', 'DialogBody', 'DialogFooter', 'DialogClose'])
+    )
+    expect(alert.framework.parts?.map(part => part.name)).toContain('DialogClose')
+    // ButtonGroup wraps Buttons, so it is related to Button but not one of its parts.
+    expect(button.relatedComponents).toContain('ButtonGroup')
+    expect(button.framework.parts ?? []).toEqual([])
+    // Astro and summary detail keep the plain contract.
+    expect(astro.framework.parts).toBeUndefined()
+    expect(astro.framework.types).toBeUndefined()
+    expect(getComponent({ detail: 'summary', framework: 'react', name: 'Dialog' }).text).not.toContain('## Types')
   })
 
   it('keeps markup hooks the Elements example uses and omits Astro files', () => {
@@ -1860,13 +2001,20 @@ describe('getComponents', () => {
   })
 
   it('scopes each entry to the framework and lists shared imports, styles and hooks once', () => {
-    const result = getComponents({ framework: 'react', names: ['Dialog', 'AlertDialog', 'Drawer'] })
+    const result = getComponents({ framework: 'react', names: ['Drawer', 'Sheet', 'Dialog'] })
     const catalogFields = ['category', 'collections', 'dependencies', 'framework', 'frameworks', 'kebab', 'recipes']
 
     for (const component of result.data.components) {
       expect(catalogFields.filter(field => field in component)).toEqual([])
-      expect(component).toMatchObject({ hook: 'useDialog' })
+      expect(component).not.toHaveProperty('types')
     }
+
+    const [drawer, sheet, dialog] = result.data.components
+
+    expect(drawer).toMatchObject({ hook: 'useDialog', name: 'Drawer' })
+    expect(sheet).toMatchObject({ hook: 'useDialog', name: 'Sheet' })
+    expect(dialog).toMatchObject({ behavior: { mode: 'built-in' }, name: 'Dialog' })
+    expect(dialog).not.toHaveProperty('hook')
 
     expect(Object.keys(result.data.hooks ?? {})).toEqual(['useDialog'])
     expect(result.data.hooks?.useDialog?.options?.some(option => option.defaultValue === '-')).toBe(false)
@@ -1919,13 +2067,60 @@ describe('getComponents', () => {
     expect(deferred.length).toBeGreaterThan(0)
     expect(components.length + deferred.length + first.data.missing.length).toBe(maxBatchComponents)
     expect(
-      JSON.stringify([components, first.data.hooks ?? {}, first.data.sharedApiReference ?? []]).length
+      JSON.stringify([
+        components,
+        first.data.hooks ?? {},
+        first.data.sharedApiReference ?? [],
+        first.data.parts ?? [],
+        first.data.types ?? {}
+      ]).length
     ).toBeLessThanOrEqual(maxBatchCharacters + 1000)
     expect(first.text).toContain(`Call lumen_get_components again with: ${deferred.join(', ')}.`)
 
     const second = getComponents({ framework: 'react', names: deferred.slice(0, 3) })
 
     expect(second.data.components.map(component => component.name)).toEqual(deferred.slice(0, 3))
+  })
+
+  it('lists related parts nobody requested and every type the batch names once', () => {
+    const result = getComponents({ framework: 'react', names: ['AlertDialog', 'Card', 'Stat', 'DialogTitle'] })
+    const parsed = componentsOutputSchema.parse(result.data)
+    const partNames = (parsed.parts ?? []).map(part => part.name)
+    const imports = parsed.imports.join('\n')
+
+    expect(partNames).toEqual(
+      expect.arrayContaining(['DialogHeader', 'DialogClose', 'CardHeader', 'CardTitle', 'StatLabel', 'StatValue'])
+    )
+    // Requested names keep their own entry; containers such as StatGroup are not parts.
+    expect(partNames).not.toContain('DialogTitle')
+    expect(partNames).not.toContain('StatGroup')
+    expect(new Set(partNames).size).toBe(partNames.length)
+    expect(parsed.parts?.find(part => part.name === 'DialogClose')).toMatchObject({
+      description: 'Closes the enclosing dialog through an accessible button.',
+      propsExtends: "ComponentPropsWithRef<'button'>"
+    })
+    expect(parsed.parts?.some(part => part.styleImport !== undefined)).toBe(false)
+    // The parts the examples use are imported and styled.
+    expect(imports).toContain('DialogClose')
+    expect(imports).toContain('CardHeader')
+    expect(parsed.styles).toContain("import '@santi020k/lumen-react/styles/components/dialog-close.css'")
+    expect(parsed.types?.CardVariant).toMatch(/^type CardVariant = /)
+    expect(parsed.types?.DialogOptions).toMatch(/^interface DialogOptions /)
+    expect(parsed.types?.lumenStatTones).toContain('as const')
+    expect(result.text).toContain('## Related parts')
+    expect(result.text).toContain('### CardTitle')
+    expect(result.text).toContain('## Types\n```ts\n')
+  })
+
+  it('lists no related parts or types for summary detail or other frameworks', () => {
+    for (const result of [
+      getComponents({ detail: 'summary', framework: 'react', names: ['Dialog', 'Card'] }),
+      getComponents({ framework: 'astro', names: ['Dialog', 'Card'] })
+    ]) {
+      expect(result.data.parts).toBeUndefined()
+      expect(result.data.types).toBeUndefined()
+      expect(result.text).not.toContain('## Related parts')
+    }
   })
 
   it('keeps only the requested components, their parts and hooks in the merged import', () => {

@@ -26,6 +26,14 @@ import {
 import { iconSearchOutputSchema, lumenIconFrameworks, maxIconQueryLength, searchIcons } from './icons.js'
 import { getMigration, lumenMigrationTargets } from './migration.js'
 import { normalize } from './normalize.js'
+import {
+  getProject,
+  LumenProjectError,
+  lumenProjectOutputSchema,
+  lumenProjectScanLimits,
+  maxProjectPathLength,
+  readLumenProjectUsage
+} from './project.js'
 import { registerLumenPrompts } from './prompts.js'
 import { type LumenServerScope, scopeFrameworks, scopeInstructions, scopePlatforms } from './scope.js'
 import {
@@ -323,6 +331,14 @@ const validationOutputSchema = z.strictObject({
     infos: z.int().min(0),
     warnings: z.int().min(0)
   }),
+  project: z
+    .strictObject({
+      components: z.int().min(0),
+      excludedFiles: z.array(z.string()),
+      root: z.string(),
+      truncated: z.boolean()
+    })
+    .optional(),
   truncated: z.boolean(),
   valid: z.boolean()
 })
@@ -335,6 +351,28 @@ const toMcpResult = (result: LumenToolResult) => ({
   isError: result.isError ?? false,
   structuredContent: structuredData(result.data)
 })
+
+/** lumen_validate with projectPath: compare the snippet with the components the local app already uses. */
+const validateInProject = async (
+  args: { code: string; framework: LumenFramework; projectPath?: string | undefined },
+  cwd: string
+): Promise<LumenToolResult> => {
+  const { code, framework, projectPath } = args
+
+  if (projectPath === undefined) return validateCode({ code, framework })
+
+  try {
+    return validateCode({ code, framework, project: await readLumenProjectUsage(projectPath, { code, cwd }) })
+  } catch (error) {
+    const reason =
+      error instanceof LumenProjectError
+        ? error.message
+        : `Can't scan the project at ${projectPath}: ${error instanceof Error ? error.message : String(error)}`
+    const message = `${reason} Pass the app's directory as projectPath, or leave it out to validate the snippet alone.`
+
+    return { data: { found: false, message }, isError: true, text: message }
+  }
+}
 
 const jsonResource = (uri: URL, data: unknown, mimeType = 'application/json') => ({
   contents: [
@@ -387,6 +425,12 @@ const resolveNativeResourcePlatform = (
 }
 
 export interface LumenServerOptions {
+  /**
+   * Local stdio servers only: lets lumen_get_project and lumen_validate's projectPath read an app
+   * directory with a package.json, resolving relative paths from this working directory. Hosted servers
+   * leave it out, so they never read their own filesystem.
+   */
+  project?: { cwd: string } | undefined
   /** Register only the tools these kinds of project use and default to their framework; omit for every tool. */
   scope?: LumenServerScope | undefined
 }
@@ -441,6 +485,8 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
   const scopedWebFramework = scope ? single(webFrameworks) : undefined
   const defaultNote = (value: string | undefined) => (value ? ` Defaults to ${value} in this project.` : '')
   const frameworkContractNote = `Framework contract to return${hasDioxus ? '; dioxus is the lumen-dioxus Rust crate' : ''}.`
+  // Project tools read the local disk, so only a stdio server that passes `project` gets them.
+  const localProject = webFrameworks.length > 0 ? options.project : undefined
 
   const server = new McpServer(
     { name: '@santi020k/lumen-mcp', version: data.meta.serverVersion },
@@ -453,6 +499,10 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
         'Use lumen_get_setup for install, style and theme steps, lumen_get_tokens for token names and theme summaries (pass theme only to apply one), ' +
         'and lumen_search_icons with framework for icon names and target snippets. ' +
         'Check generated web code with lumen_validate and fix reported errors. The lumen-build, lumen-review, and lumen-migrate prompts run these workflows.' +
+        (localProject
+          ? ' Before adding a page or a sibling app, read the existing app with lumen_get_project, copy its <html> attributes and runtime setters, ' +
+            'and pass projectPath to lumen_validate so variants the app never uses are flagged.'
+          : '') +
         (scope ? ` ${scopeInstructions(scope)}` : '')
     }
   )
@@ -987,31 +1037,74 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
     runIconSearch
   )
 
-  if (hasWebFramework)
+  if (localProject)
+    server.registerTool(
+      'lumen_get_project',
+      {
+        annotations: { ...readOnlyAnnotations, title: 'Read the existing Lumen app' },
+        description:
+          'Summarize the Lumen app on this machine before adding a page or a sibling app: Lumen packages and versions, ' +
+          'the theme, preset, palette and density attributes on <html> and the code that sets them at runtime, ' +
+          'Lumen stylesheet imports and page base, global custom properties and ui-* overrides, ' +
+          'and every component with its variant, tone, size, density, layout and appearance values. ' +
+          `Reads at most ${lumenProjectScanLimits.maxFiles} source files under path, ` +
+          'skips node_modules, build output and dot folders, and never follows symlinks.',
+        inputSchema: z.strictObject({
+          path: z.string().trim().min(1).max(maxProjectPathLength).optional().meta({
+            description:
+              'App directory with a package.json, absolute or relative to the server working directory. Defaults to the working directory.'
+          })
+        }),
+        outputSchema: lumenProjectOutputSchema
+      },
+      async args => toMcpResult(await getProject(args, localProject.cwd))
+    )
+
+  const validationRules =
+    'recreated components, unsupported prop values, missing required props, accessible names and alt text, ' +
+    'aria-labels that drop the visible text, raw colors, wrong-framework imports, missing runtime setup, ' +
+    'Lumen 6 removed APIs and unknown icon names. Run it on generated code before handing it off. '
+  const validationCode = z
+    .string()
+    .trim()
+    .min(1)
+    .max(maxValidationCodeLength)
+    .meta({ description: 'The component, page or snippet source to check.' })
+  const validationFramework = scopedWebFramework
+    ? z.enum(webFrameworks).default(scopedWebFramework).meta({ description: 'Target framework of the snippet.' })
+    : z.enum(webFrameworks).meta({ description: 'Target framework of the snippet.' })
+
+  if (localProject)
     server.registerTool(
       'lumen_validate',
       {
         annotations: { ...readOnlyAnnotations, title: 'Validate Lumen code' },
         description:
-          `Statically check ${validatedFrameworks} snippet against the bundled Lumen contracts: ` +
-          'recreated components, unsupported prop values, missing required props, accessible names and alt text, ' +
-          'raw colors, wrong-framework imports, missing runtime setup, Lumen 6 removed APIs and unknown icon names. ' +
-          'Run it on generated code before handing it off. ' +
-          'Does not read files, render markup, or prove installed-version compatibility.',
+          `Statically check ${validatedFrameworks} snippet against the bundled Lumen contracts: ${validationRules}` +
+          'Pass projectPath when the code joins an existing local app: a variant, tone, size, density, layout or appearance value ' +
+          'that app never uses for the component comes back as new-variant, with the values it does use. ' +
+          'Reads files only for projectPath; does not render markup or prove installed-version compatibility.',
         inputSchema: z.strictObject({
-          code: z
-            .string()
-            .trim()
-            .min(1)
-            .max(maxValidationCodeLength)
-            .meta({ description: 'The component, page or snippet source to check.' }),
-          framework: scopedWebFramework
-            ? z
-                .enum(webFrameworks)
-                .default(scopedWebFramework)
-                .meta({ description: 'Target framework of the snippet.' })
-            : z.enum(webFrameworks).meta({ description: 'Target framework of the snippet.' })
+          code: validationCode,
+          framework: validationFramework,
+          projectPath: z.string().trim().min(1).max(maxProjectPathLength).optional().meta({
+            description:
+              'Directory of the existing app this code joins, absolute or relative to the server working directory.'
+          })
         }),
+        outputSchema: validationOutputSchema
+      },
+      async args => toMcpResult(await validateInProject(args, localProject.cwd))
+    )
+  else if (hasWebFramework)
+    server.registerTool(
+      'lumen_validate',
+      {
+        annotations: { ...readOnlyAnnotations, title: 'Validate Lumen code' },
+        description:
+          `Statically check ${validatedFrameworks} snippet against the bundled Lumen contracts: ${validationRules}` +
+          'Does not read files, render markup, or prove installed-version compatibility.',
+        inputSchema: z.strictObject({ code: validationCode, framework: validationFramework }),
         outputSchema: validationOutputSchema
       },
       args => toMcpResult(validateCode(args))

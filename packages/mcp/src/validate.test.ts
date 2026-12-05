@@ -2,7 +2,9 @@
 import { describe, expect, test as it } from 'vitest'
 
 import { type LumenFramework, loadLumenData } from './data.js'
+import type { LumenProjectComponents, LumenProjectUsage } from './project.js'
 import { type ValidationRuleId, validateCode } from './validate.js'
+import { normalizedName, scanMarkup, staticTextContent } from './validation-scan.js'
 
 const validate = (code: string, framework: LumenFramework = 'react') => validateCode({ code, framework }).data
 
@@ -495,5 +497,280 @@ describe('Lumen 6 removals and icon names', () => {
       validate(code, framework)
       expect(performance.now() - started).toBeLessThan(1_500)
     }
+  })
+})
+
+describe('label-content-mismatch', () => {
+  const labelIssues = (code: string, framework: LumenFramework = 'react') =>
+    validate(code, framework).issues.filter(issue => issue.ruleId === 'label-content-mismatch')
+
+  it('flags a link whose aria-label drops its visible text, aria-hidden text included', () => {
+    const issues = labelIssues(
+      [
+        '<a href="#/dashboard" className="brand" aria-label="Fieldnote, go to dashboard">',
+        '  <span aria-hidden="true">F</span>',
+        '  <span>Fieldnote</span>',
+        '</a>'
+      ].join('\n')
+    )
+
+    expect(issues).toHaveLength(1)
+    expect(issues[0]).toMatchObject({ column: 41, line: 1, severity: 'warning' })
+    expect(issues[0]?.message).toContain('doesn\'t contain its visible text "F Fieldnote"')
+    expect(issues[0]?.message).toContain('label-content-name-mismatch')
+    expect(issues[0]?.suggestion).toBe(
+      'Remove the aria-label so the visible text names it, or start the label with "F Fieldnote".'
+    )
+  })
+
+  it('accepts labels that start with the visible text and notes when they only contain it', () => {
+    expect(labelIssues('<a href="/" aria-label="Fieldnote home">Fieldnote</a>')).toEqual([])
+    expect(labelIssues('<a href="/" aria-label="fieldnote">Fieldnote!</a>')).toEqual([])
+    expect(labelIssues('<button aria-label="Save draft">{\'Save\'}</button>')).toEqual([])
+
+    const [issue] = labelIssues('<a href="/" aria-label="Back to top">Top</a>')
+
+    expect(issue).toMatchObject({ column: 13, line: 1, severity: 'info' })
+    expect(issue?.message).toBe('<a> aria-label="Back to top" doesn\'t start with its visible text "Top".')
+  })
+
+  it('checks Lumen components, name-from-content roles and JSX passed as props', () => {
+    expect(labelIssues(`${reactButton}<Button aria-label="Close dialog">Cancel</Button>`)).toMatchObject([
+      { component: 'Button', line: 2 }
+    ])
+    expect(labelIssues('<div role="button" tabIndex={0} aria-label="Go">Start now</div>')).toHaveLength(1)
+    expect(labelIssues('<button aria-label="Submit">{\'Save\'}</button>')).toHaveLength(1)
+    expect(
+      labelIssues(
+        "import { AppHeader, Button } from '@santi020k/lumen-react'\n" +
+          '<AppHeader actions={<Button aria-label="Invite people">Add</Button>} />'
+      )
+    ).toMatchObject([{ column: 29, component: 'Button', line: 2 }])
+    expect(
+      labelIssues('defineLumenElements()\n<lumen-button aria-label="Close dialog">Cancel</lumen-button>', 'elements')
+    ).toMatchObject([{ component: 'Button', line: 2 }])
+    expect(
+      labelIssues(
+        '---\nimport { Button } from \'@santi020k/lumen-astro\'\n---\n<Button aria-label="Close dialog">Cancel</Button>',
+        'astro'
+      )
+    ).toMatchObject([{ line: 4 }])
+  })
+
+  it('skips names that do not come from content and text it cannot read', () => {
+    const vhImport = "import { VisuallyHidden } from '@santi020k/lumen-react'\n"
+
+    const skipped = [
+      '<section aria-label="Stats">Weekly totals</section>',
+      '<nav aria-label="Primary"><a href="/">Home</a></nav>',
+      '<button aria-label="Open">{count}</button>',
+      '<button aria-label={label}>Start</button>',
+      '<button aria-label="Go" aria-labelledby="start-title">Start</button>',
+      '<button {...triggerProps} aria-label="Go">Start</button>',
+      '<button aria-label="Close">×</button>',
+      '<button aria-label="Close">X</button>',
+      `${vhImport}<button aria-label="Delete project"><VisuallyHidden>Delete</VisuallyHidden></button>`,
+      '<button aria-label="Delete project"><span className="sr-only">Delete</span></button>',
+      `${reactButton}<Button size="icon" aria-label="Close"><Icon name="x" /></Button>`
+    ]
+
+    expect(skipped.filter(code => labelIssues(code).length > 0)).toEqual([])
+  })
+
+  it('stays linear on adversarial labels and nesting', () => {
+    const inputs = [
+      '<button aria-label="a">'.repeat(20_000),
+      `<a aria-label="x">${'<span>'.repeat(50_000)}`,
+      `<a aria-label="x">${'<span hidden>'.repeat(50_000)}y`,
+      `<button aria-label="zz">${'b '.repeat(100_000)}</button>`,
+      '<a b={<i c={'.repeat(30_000),
+      '<a b={<i c={x<1}>} />'.repeat(20_000)
+    ]
+
+    for (const code of inputs) {
+      const started = performance.now()
+
+      validate(code)
+      expect(performance.now() - started).toBeLessThan(1_500)
+    }
+  })
+})
+
+describe('markup and text scanning', () => {
+  it('finds JSX passed in attribute expressions in source order, three levels deep', () => {
+    expect(
+      scanMarkup(
+        '<AppHeader leading={<Button size="icon"><Icon /></Button>} actions={<Badge>New</Badge>}>\n  <Card />\n</AppHeader>'
+      ).tags.map(tag => tag.name)
+    ).toEqual(['AppHeader', 'Button', 'Icon', 'Badge', 'Card'])
+    expect(scanMarkup('<a b={<i c={<i d={<i e={<b />}>}>}>} />').tags.map(tag => tag.name)).toEqual([
+      'a',
+      'i',
+      'i',
+      'i'
+    ])
+    expect(
+      scanMarkup('<a b={x<1} c={y < 2} d={items.map(item => <li key={item}>{item}</li>)}>').tags.map(tag => tag.name)
+    ).toEqual(['a', 'li'])
+  })
+
+  it('keeps nested scans inside their attribute expression', () => {
+    expect(scanMarkup('<Table rows={items.filter(i => i.size <limit)} />').tags.map(tag => tag.name)).toEqual(['Table'])
+
+    const nested = scanMarkup('<Card slot={<style>.a{}</style>} /><Button />')
+
+    expect(nested.tags.map(tag => tag.name)).toEqual(['Card', 'style', 'Button'])
+    expect(nested.styleBlocks).toEqual([{ start: 19, text: '.a{}' }])
+  })
+
+  it('stays linear on unterminated tags inside attribute expressions', () => {
+    const started = performance.now()
+    const unterminated = scanMarkup(`<A ${'x={<B} '.repeat(25_000)}>`)
+
+    expect(unterminated.tags.map(tag => tag.name)).toEqual(['A'])
+    expect(scanMarkup('<A x={<style>} />'.repeat(20_000)).tags).toHaveLength(40_000)
+    expect(scanMarkup('<A x={<script>} />'.repeat(20_000)).tags).toHaveLength(40_000)
+    expect(performance.now() - started).toBeLessThan(1_500)
+  })
+
+  it('stays linear on closing tags that match nothing open', () => {
+    const started = performance.now()
+
+    staticTextContent(`${'<span>'.repeat(30_000)}${'</b>'.repeat(40_000)}`)
+    expect(performance.now() - started).toBeLessThan(1_500)
+  })
+
+  it('reads static visible text, keeping aria-hidden text and dropping hidden text', () => {
+    const text = (markup: string): string | null => {
+      const value = staticTextContent(markup)
+
+      return value === null ? null : normalizedName(value)
+    }
+
+    expect(text('<span aria-hidden="true">F</span>\n  <span>Fieldnote</span>')).toBe('f fieldnote')
+    expect(text('Edit<VisuallyHidden> project</VisuallyHidden>')).toBe('edit')
+    expect(text('<span className="sr-only">Delete</span>Remove')).toBe('remove')
+    expect(text('<span hidden>No</span>Yes')).toBe('yes')
+    expect(text("{'Save'} draft")).toBe('save draft')
+    expect(text('{/* note */}Save')).toBe('save')
+    expect(text('Save&nbsp;draft')).toBe('save draft')
+    expect(text('<>Note</><!-- c -->book')).toBe('notebook')
+    expect(text('{count} items')).toBeNull()
+  })
+
+  it('stays linear on adversarial markup', () => {
+    const inputs = [
+      '<span hidden>'.repeat(60_000),
+      '{'.repeat(100_000),
+      '<b>{"a"}</b>'.repeat(30_000),
+      '</'.repeat(100_000),
+      '&'.repeat(100_000)
+    ]
+
+    for (const markup of inputs) {
+      const started = performance.now()
+
+      staticTextContent(markup)
+      scanMarkup(markup)
+      expect(performance.now() - started).toBeLessThan(1_500)
+    }
+  })
+})
+
+describe('new-variant', () => {
+  const project = (components: LumenProjectComponents, truncated = false): LumenProjectUsage => ({
+    components,
+    excludedFiles: ['src/pages/New.tsx'],
+    root: '/work/app',
+    truncated
+  })
+
+  const app = project({
+    Badge: { count: 2, files: ['src/pages/Dashboard.tsx'], props: { variant: { '{statusVariant(status)}': 2 } } },
+    Button: {
+      count: 7,
+      files: ['src/App.tsx', 'src/pages/Projects.tsx'],
+      props: { size: { icon: 2 }, variant: { destructive: 1, ghost: 2, outline: 1 } }
+    },
+    Card: { count: 5, files: ['src/pages/Dashboard.tsx'] }
+  })
+
+  const imports = "import { Alert, Badge, Button, Card } from '@santi020k/lumen-react'\n"
+
+  const compare = (code: string, usage: LumenProjectUsage = app, framework: LumenFramework = 'react') =>
+    validateCode({ code, framework, project: usage }).data
+
+  const variantIssues = (code: string, usage: LumenProjectUsage = app, framework: LumenFramework = 'react') =>
+    compare(code, usage, framework).issues.filter(issue => issue.ruleId === 'new-variant')
+
+  it('reports a value the project never uses with the values it does use', () => {
+    const report = compare(`${imports}<Button variant="secondary">Save</Button>`)
+    const issues = report.issues.filter(issue => issue.ruleId === 'new-variant')
+
+    expect(issues).toHaveLength(1)
+    expect(issues[0]).toMatchObject({ column: 9, component: 'Button', line: 2, severity: 'info' })
+    expect(issues[0]?.message).toBe(
+      'Button variant="secondary" isn\'t used anywhere in the project; its 7 Button tags use variant ' +
+        '"destructive" (1), "ghost" (2), "outline" (1) and leave it unset on 3.'
+    )
+    expect(issues[0]?.suggestion).toBe(
+      'Use variant="destructive" or variant="ghost" or variant="outline", or leave variant unset, ' +
+        'where the meaning matches an existing page; keep "secondary" only for a new meaning.'
+    )
+    expect(report.valid).toBe(true)
+    expect(report.project).toEqual({
+      components: 3,
+      excludedFiles: ['src/pages/New.tsx'],
+      root: '/work/app',
+      truncated: false
+    })
+  })
+
+  it('reports a prop the project never sets as new', () => {
+    expect(variantIssues(`${imports}<Card density="compact">Body</Card>`)).toMatchObject([
+      {
+        message: 'Card density="compact" is new: the project\'s 5 Card tags never set density.',
+        suggestion: 'Leave density unset to match the project, unless "compact" marks a new meaning.'
+      }
+    ])
+  })
+
+  it('accepts used values and leaves dynamic props and unused components alone', () => {
+    expect(
+      variantIssues(`${imports}<Button variant="ghost" size="icon" aria-label="Menu"><Icon name="menu" /></Button>`)
+    ).toEqual([])
+    expect(variantIssues(`${imports}<Badge variant="success">Done</Badge>`)).toEqual([])
+    expect(variantIssues(`${imports}<Alert variant="warning">Heads up</Alert>`)).toEqual([])
+    expect(variantIssues(`${imports}<Button variant={tone}>Save</Button>`)).toEqual([])
+    expect(validate(`${imports}<Button variant="secondary">Save</Button>`).issues).toEqual([])
+    expect(validate(`${imports}<Button variant="secondary">Save</Button>`).project).toBeUndefined()
+  })
+
+  it('notes a partial scan and keys custom elements and Astro imports like the project scanner', () => {
+    const partial = variantIssues(`${imports}<Button variant="link">Docs</Button>`, project(app.components, true))
+
+    expect(partial).toHaveLength(1)
+    expect(partial[0]?.message).toContain('The project scan stopped early, so a file it skipped may use it.')
+    expect(
+      variantIssues(
+        'defineLumenElements()\n<lumen-button variant="outline">Save</lumen-button>',
+        project({ 'lumen-button': { count: 1, files: ['index.html'], props: { variant: { ghost: 1 } } } }),
+        'elements'
+      )
+    ).toMatchObject([
+      {
+        component: 'lumen-button',
+        line: 2,
+        message:
+          'lumen-button variant="outline" isn\'t used anywhere in the project; its 1 lumen-button tag uses variant "ghost" (1).'
+      }
+    ])
+    expect(
+      variantIssues(
+        '---\nimport Button from \'@santi020k/lumen-astro/components/Button.astro\'\n---\n<Button variant="link">Docs</Button>',
+        project({ Button: { count: 1, files: ['src/pages/index.astro'], props: { variant: { ghost: 1 } } } }),
+        'astro'
+      )
+    ).toMatchObject([{ component: 'Button', line: 4 }])
   })
 })

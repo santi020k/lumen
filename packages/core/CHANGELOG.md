@@ -36,6 +36,10 @@
 
 ### Minor Changes
 
+- Add `bindLumenRecordTable(root)`, which applies table roles and column labels to a
+  `layout="records"` table wrapper, keeps them current with a MutationObserver, and returns a cleanup
+  that removes only what it wrote.
+
 - Add `ui-table__cell--actions` for a table row's action buttons or menu trigger. The column hugs its
   content at the row end; in `layout="records"` the cell moves to the end of the record's first line
   and hides its label.

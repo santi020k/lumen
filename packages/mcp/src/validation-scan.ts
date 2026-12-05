@@ -266,8 +266,8 @@ const scanTag = (code: string, start: number): ScannedTag | 'eof' | null => {
 const isTagStart = (code: string, index: number): boolean =>
   isLetter(code[index + 1]) && !tagBlockingPreviousPattern.test(code[index - 1] ?? '')
 
-/** Skip `<script>` and `<style>` bodies, collecting style text for color checks. */
-const skipRawText = (code: string, tag: ScannedTag, styleBlocks: StyleBlock[]): number => {
+/** Skip `<script>` and `<style>` bodies, collecting style text (at `offset` in the whole input) for color checks. */
+const skipRawText = (code: string, tag: ScannedTag, styleBlocks: StyleBlock[], offset = 0): number => {
   const lowerName = tag.name.toLowerCase()
 
   if (tag.selfClosing || (lowerName !== 'script' && lowerName !== 'style')) return tag.openEnd
@@ -275,7 +275,7 @@ const skipRawText = (code: string, tag: ScannedTag, styleBlocks: StyleBlock[]): 
   const close = code.indexOf(`</${tag.name}`, tag.openEnd)
   const end = close === -1 ? code.length : close
 
-  if (lowerName === 'style') styleBlocks.push({ start: tag.openEnd, text: code.slice(tag.openEnd, end) })
+  if (lowerName === 'style') styleBlocks.push({ start: offset + tag.openEnd, text: code.slice(tag.openEnd, end) })
 
   return end
 }
@@ -286,8 +286,40 @@ const skipComment = (code: string, start: number): number => {
   return end === -1 ? code.length : end + 3
 }
 
-export const scanMarkup = (code: string): MarkupScan => {
-  const scan: MarkupScan = { styleBlocks: [], tags: [] }
+/**
+ * JSX passed as a prop, such as `actions={<Button>Invite</Button>}`, is scanned this many levels
+ * deep. Each level scans a copy of the previous level's attribute values, which never overlap, so
+ * the whole scan stays linear.
+ */
+const maxNestedMarkupDepth = 3
+
+/** Offsets of the code inside an expression attribute value, from after its `{` to its closing `}`. */
+const expressionRange = (code: string, attribute: TagAttribute): { end: number; start: number } | null => {
+  if (!attribute.expression || !attribute.raw.includes('<')) return null
+
+  const equals = code.indexOf('=', attribute.start + attribute.name.length)
+  const open = equals === -1 ? -1 : skipWhitespace(code, equals + 1)
+
+  return code[open] === '{' ? { end: open + 1 + attribute.raw.length, start: open + 1 } : null
+}
+
+/** A tag scanned in a slice that starts at `offset` in the whole input, moved to whole-input offsets. */
+const shiftTag = (tag: ScannedTag, offset: number): ScannedTag =>
+  offset === 0
+    ? tag
+    : {
+        ...tag,
+        attributes: tag.attributes.map(attribute => ({ ...attribute, start: attribute.start + offset })),
+        openEnd: tag.openEnd + offset,
+        start: tag.start + offset
+      }
+
+/**
+ * Scan the tags in `code`, a slice that starts at `offset` in the whole input, then the markup inside
+ * their expression attributes. A nested level scans its own slice, so a tag that doesn't close inside
+ * its attribute value can't read the enclosing tag's attributes.
+ */
+const scanMarkupSlice = (code: string, offset: number, depth: number, scan: MarkupScan): void => {
   let next = code.indexOf('<')
 
   while (next !== -1) {
@@ -297,17 +329,32 @@ export const scanMarkup = (code: string): MarkupScan => {
     else if (isTagStart(code, next)) {
       const tag = scanTag(code, next)
 
-      if (tag === 'eof') break
+      // The rest of this slice is one unterminated tag; the enclosing level carries on after it.
+      if (tag === 'eof') return
 
       if (tag) {
-        scan.tags.push(tag)
+        scan.tags.push(shiftTag(tag, offset))
 
-        index = skipRawText(code, tag, scan.styleBlocks)
+        if (depth < maxNestedMarkupDepth)
+          for (const attribute of tag.attributes) {
+            const nested = expressionRange(code, attribute)
+
+            if (nested) scanMarkupSlice(code.slice(nested.start, nested.end), offset + nested.start, depth + 1, scan)
+          }
+
+        index = skipRawText(code, tag, scan.styleBlocks, offset)
       }
     }
 
     next = code.indexOf('<', index)
   }
+}
+
+/** Opening tags in source order, including JSX passed in attribute expressions, and `<style>` bodies. */
+export const scanMarkup = (code: string): MarkupScan => {
+  const scan: MarkupScan = { styleBlocks: [], tags: [] }
+
+  scanMarkupSlice(code, 0, 0, scan)
 
   return scan
 }
@@ -474,6 +521,254 @@ export const scanImports = (code: string): ImportScan => {
 
   return scan
 }
+
+/** Whether an import source is a Lumen package or one of its subpaths. */
+export const isLumenSource = (source: string): boolean =>
+  source === '@santi020k/lumen' || source.startsWith('@santi020k/lumen-') || source.startsWith('@santi020k/lumen/')
+
+/**
+ * The Lumen export a JSX or Astro tag renders, such as `Button` for `<Action>` after
+ * `import { Button as Action }`, or for `<Lumen.Button>` after `import * as Lumen`. Null for
+ * application components, default imports and native elements.
+ */
+export const lumenImportName = (imports: ImportScan, tagName: string): string | null => {
+  const dot = tagName.indexOf('.')
+  const binding = dot === -1 ? imports.bindings.get(tagName) : undefined
+  const source = binding?.source ?? (dot === -1 ? undefined : imports.namespaces.get(tagName.slice(0, dot)))
+  const imported = binding?.imported ?? tagName.slice(dot + 1)
+
+  return source && isLumenSource(source) && imported !== 'default' ? imported : null
+}
+
+const astroComponentPrefix = '@santi020k/lumen-astro/components/'
+
+/** The component a default import from `@santi020k/lumen-astro/components/<Name>.astro` renders. */
+const astroComponentName = (imports: ImportScan, tagName: string): string | null => {
+  const binding = imports.bindings.get(tagName)
+
+  if (binding?.imported !== 'default' || !binding.source.startsWith(astroComponentPrefix)) return null
+
+  const file = binding.source.slice(astroComponentPrefix.length)
+
+  return file.endsWith('.astro') ? file.slice(0, -'.astro'.length) : file
+}
+
+/**
+ * The key lumen_get_project and lumen_validate's new-variant rule share for a rendered component:
+ * the tag name for `lumen-*` custom elements, otherwise the Lumen export the tag imports.
+ */
+export const lumenComponentKey = (imports: ImportScan, tagName: string): string | null =>
+  tagName.startsWith('lumen-') ? tagName : (lumenImportName(imports, tagName) ?? astroComponentName(imports, tagName))
+
+/** Props whose literal values choose a component's look; lumen_get_project and lumen_validate compare them. */
+export const variantPropNames = ['appearance', 'density', 'layout', 'size', 'tone', 'variant'] as const
+
+export type VariantPropName = (typeof variantPropNames)[number]
+
+export const isVariantProp = (name: string): name is VariantPropName =>
+  variantPropNames.some(candidate => candidate === name)
+
+const maxDynamicValueLength = 40
+
+/**
+ * A variant-like value as written: the literal, `{expression}` for a dynamic value, or null for a
+ * bare boolean attribute. Dynamic keys start with `{`, which no literal value does.
+ */
+export const variantValue = (attribute: TagAttribute): string | null => {
+  if (attribute.value !== null) return attribute.value
+
+  if (!attribute.expression) return null
+
+  const raw = attribute.raw.trim()
+
+  if (raw.length > maxDynamicValueLength * 4) return '{…}'
+
+  const expression = raw.split(/\s+/u).join(' ')
+
+  return expression.length > maxDynamicValueLength ? '{…}' : `{${expression}}`
+}
+
+export const isDynamicValue = (value: string): boolean => value.startsWith('{')
+
+// Elements without content, and class names that keep text for screen readers only.
+const voidElements = new Set([
+  'area',
+  'base',
+  'br',
+  'col',
+  'embed',
+  'hr',
+  'img',
+  'input',
+  'link',
+  'meta',
+  'source',
+  'track',
+  'wbr'
+])
+const hiddenTextClassMarkers = ['sr-only', 'visually-hidden']
+const maxEntityLength = 10
+
+const isTextHidden = (tag: ScannedTag): boolean =>
+  tag.name === 'VisuallyHidden' ||
+  tag.name === 'lumen-visually-hidden' ||
+  tag.attributes.some(
+    entry =>
+      entry.name === 'hidden' ||
+      ((entry.name === 'class' || entry.name === 'className') &&
+        hiddenTextClassMarkers.some(marker => entry.raw.includes(marker)))
+  )
+
+interface OpenElements {
+  /** Open elements per name, so a closing tag with no open match returns without a search. */
+  counts: Map<string, number>
+  hidden: number
+  names: { hidden: boolean; name: string }[]
+}
+
+/** Index just past `&name;` or `&#123;` starting at `start`, or -1 when no entity starts there. */
+const entityEnd = (markup: string, start: number): number => {
+  const limit = Math.min(markup.length, start + maxEntityLength)
+
+  for (let index = start + 1; index < limit; index++) {
+    const char = markup[index]
+
+    if (char === ';') return index > start + 1 ? index + 1 : -1
+
+    if (!isIdentifierChar(char) && char !== '#') return -1
+  }
+
+  return -1
+}
+
+/**
+ * Close the innermost open element with this name and every element opened inside it. The search
+ * runs only when a match is open and walks only over the elements it closes, so each element is
+ * visited a bounded number of times.
+ */
+const closeElement = (open: OpenElements, name: string): void => {
+  if ((open.counts.get(name) ?? 0) === 0) return
+
+  let match = open.names.length - 1
+
+  while (match >= 0 && open.names[match]?.name !== name) match--
+
+  if (match === -1) return
+
+  for (const element of open.names.splice(match)) {
+    open.counts.set(element.name, (open.counts.get(element.name) ?? 1) - 1)
+
+    if (element.hidden) open.hidden--
+  }
+}
+
+/** Index just past the closing tag `</name ...>` that starts at `start`. */
+const readClosingTag = (markup: string, start: number, open: OpenElements): number => {
+  let nameEnd = start + 2
+
+  while (tagNamePattern.test(markup[nameEnd] ?? '')) nameEnd++
+
+  closeElement(open, markup.slice(start + 2, nameEnd))
+
+  const close = markup.indexOf('>', nameEnd)
+
+  return close === -1 ? markup.length : close + 1
+}
+
+/** Index just past one opening tag, recording it as open unless it has no content. Null when unreadable. */
+const readOpeningTag = (markup: string, start: number, open: OpenElements, parts: string[]): number | null => {
+  const tag = scanTag(markup, start)
+
+  if (tag === null || tag === 'eof') return null
+
+  const name = tag.name.toLowerCase()
+
+  if (!tag.selfClosing && !voidElements.has(name)) {
+    const hidden = isTextHidden(tag)
+
+    open.names.push({ hidden, name: tag.name })
+    open.counts.set(tag.name, (open.counts.get(tag.name) ?? 0) + 1)
+
+    if (hidden) open.hidden++
+  }
+
+  if (name === 'br') parts.push(' ')
+
+  return tag.openEnd
+}
+
+/** Index just past the markup that starts with `<` at `start`, or null when it isn't readable markup. */
+const readAngle = (markup: string, start: number, open: OpenElements, parts: string[]): number | null => {
+  if (markup.startsWith('<!--', start)) return skipComment(markup, start)
+
+  // JSX fragments.
+  if (markup.startsWith('<>', start)) return start + 2
+
+  if (markup.startsWith('</>', start)) return start + 3
+
+  if (markup[start + 1] === '/' && isLetter(markup[start + 2])) return readClosingTag(markup, start, open)
+
+  return isLetter(markup[start + 1]) ? readOpeningTag(markup, start, open, parts) : null
+}
+
+/**
+ * The text a reader sees in a bounded markup fragment, such as a button's children: nested element
+ * text included, VisuallyHidden and `sr-only` text left out, string literal expressions resolved.
+ * Null when the visible text depends on an expression or the markup can't be read. One linear pass;
+ * callers bound the fragment.
+ */
+export const staticTextContent = (markup: string): string | null => {
+  const parts: string[] = []
+  const open: OpenElements = { counts: new Map(), hidden: 0, names: [] }
+  let index = 0
+
+  while (index < markup.length) {
+    const char = markup[index] ?? ''
+
+    if (char === '<') {
+      const next = readAngle(markup, index, open, parts)
+
+      if (next === null) return null
+
+      index = next
+
+      continue
+    }
+
+    if (char === '{') {
+      const end = skipExpression(markup, index)
+      const expression = markup.slice(index + 1, Math.max(index + 1, end - 1)).trim()
+      const isComment = expression.startsWith('/*') && expression.endsWith('*/')
+
+      if (expression !== '' && !isComment && open.hidden === 0) {
+        const literal = stringLiteralValue(expression)
+
+        if (literal === null) return null
+
+        parts.push(literal)
+      }
+
+      index = end
+
+      continue
+    }
+
+    const entity = char === '&' ? entityEnd(markup, index) : -1
+
+    if (open.hidden === 0) parts.push(entity === -1 ? char : ' ')
+
+    index = entity === -1 ? index + 1 : entity
+  }
+
+  return parts.join('')
+}
+
+/** Lowercase letters and digits separated by single spaces, for comparing accessible names. */
+export const normalizedName = (text: string): string =>
+  text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
 
 export const lineStarts = (code: string): number[] => {
   const starts = [0]
