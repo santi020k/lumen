@@ -1,3 +1,4 @@
+import { type CatalogName, catalogPresentationKeys, libraryCatalog } from './library-catalog.js'
 import type { DesignNode } from './model.js'
 import { presentationName } from './presentations.js'
 
@@ -174,6 +175,44 @@ export const identifyComponent = (node: DesignNode): ComponentName | null => {
 
   return node.children.length === 1 && content && originalComponent(content) === presentation ? presentation : null
 }
+
+const isCatalogName = (value: string): value is CatalogName => Object.hasOwn(libraryCatalog, value)
+
+const keyIndex = (record: Readonly<Record<string, string>>) => {
+  const index = new Map<string, CatalogName>()
+
+  for (const [name, key] of Object.entries(record)) if (isCatalogName(name)) index.set(key, name)
+
+  return index
+}
+
+const catalogOwners = keyIndex(libraryCatalog)
+const catalogWrappers = keyIndex(catalogPresentationKeys)
+
+const catalogOwner = (node: DesignNode): CatalogName | null => {
+  if (!node.component) return null
+
+  const { key, setKey } = node.component
+
+  return catalogOwners.get(key) ?? (setKey ? catalogOwners.get(setKey) : undefined) ?? null
+}
+
+// Fallback identity for public library components that have no renderer. Like identifyComponent, it
+// matches observed keys, never layer names, and leaves the rendered presentation sets to that function.
+export const identifyCatalogComponent = (node: DesignNode): CatalogName | null => {
+  if (!node.component || presentationName(node)) return null
+
+  const wrapped = node.component.setKey ? catalogWrappers.get(node.component.setKey) : undefined
+
+  if (!wrapped) return catalogOwner(node)
+
+  const [content] = node.children
+
+  return node.children.length === 1 && content && catalogOwner(content) === wrapped ? wrapped : null
+}
+
+export const catalogMatchMessage = (name: CatalogName) =>
+  `${name} matches the canonical Lumen library. This exporter has no property mapping for it; implement it with the public ${name} contract.`
 
 export const withPresentationContent = (node: DesignNode): DesignNode => {
   const [content] = node.children

@@ -82,9 +82,10 @@ for (const version of versions) {
           componentNode('Button', { Label: 'Confirm changes', Variant: 'Secondary', Size: 'Default', Tone: 'Success' })
         ]
       : []
+  // The v6 layout also compiles an inline generated palette over the chosen preset.
   const settings = analyzeSelection(
     { ...settingsFixture, children: [...settingsFixture.children, ...toneButtons] },
-    target
+    version === '6.0.0' ? { ...target, palette: '#0f766e' } : target
   )
   const editorial = analyzeSelection(editorialFixture, target)
 

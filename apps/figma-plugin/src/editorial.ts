@@ -1,6 +1,6 @@
 import type { DesignNode } from './model.js'
 import { stackGaps } from './presentations.js'
-import type { WebTarget } from './targets.js'
+import { brandFamilyOf, type WebTarget } from './targets.js'
 import { elementTabs, expression, kebab, type WebMarkup } from './web-markup.js'
 
 interface RenderContext {
@@ -188,16 +188,16 @@ export const editorialRenderers = (context: RenderContext) => {
     ThemeToggle: (node: DesignNode) => {
       issue(node, 'The application owns theme preference and storage. The design shows one preview state.')
 
-      const branded = target.appearance.startsWith('santi020k-')
+      const family = brandFamilyOf(target.appearance)
 
       if (react) return tag('ThemeToggle', ' onClick={toggleSelectionTheme}')
 
       if (elements)
-        return branded
+        return family
           ? tag('Button', ' data-lumen-figma-theme-toggle', 'Toggle color theme')
           : tag('ThemeToggle', ' tabindex="0" data-lumen-figma-theme-switch aria-label="Toggle color theme"')
 
-      return tag('ThemeToggle', branded ? ' lightTheme="santi020k-light" darkTheme="santi020k-dark"' : '')
+      return tag('ThemeToggle', family ? ` lightTheme="${family}-light" darkTheme="${family}-dark"` : '')
     },
     ScrollReveal: (node: DesignNode, _id: string, children: string) =>
       tag('ScrollReveal', ` animation="${animation(node)}"`, `\n${children}\n`),

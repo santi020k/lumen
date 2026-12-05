@@ -506,3 +506,13 @@ h2:focus-visible {
     scroll-behavior: auto;
   }
 }
+.brand-color-control {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-sm);
+}
+.brand-color-control output {
+  color: hsl(var(--ink-soft));
+  font-family: var(--ui-font-mono);
+  font-size: 0.78rem;
+}

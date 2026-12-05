@@ -1,6 +1,6 @@
 # Lumen for Figma listing materials
 
-These are prepared **Lumen 6 preview** listing materials, not a published Community listing. Use the [reviewer walkthrough](#reviewer-walkthrough) on the approved candidate.
+These are prepared **Lumen for Figma 1.2.0** (Lumen 6) listing materials, not a published Community listing. Use the [reviewer walkthrough](#reviewer-walkthrough) on the approved candidate.
 Publish only after the target packages and documentation are live and verified, following the [publication workflow](../README.md#figma-community-publication).
 
 ## Listing fields
@@ -20,11 +20,11 @@ Publish only after the target packages and documentation are live and verified, 
 
 Select a frame in a design that uses the [Lumen UI library](https://www.figma.com/community/file/1662337342676541513). Lumen for Figma identifies linked components, shows which layers need work, and exports a starter you can edit.
 
-**For the web:** Export Astro, React TSX, or HTML with Lumen Web Components. Preview the Lumen 6.0.0 contract, or choose the supported Lumen 5.0.0 and 4.4.0 targets. Match your project's appearance, including Classic, Luminous, Voltage, Signal, Studio and Aura themes on v6. Lumen 4.4 uses Astro 4.4.0 and React or Elements 4.3.0.
+**For the web:** Export Astro, React TSX, or HTML with Lumen Web Components for Lumen 6.0.0, or choose the supported Lumen 5.0.0 and 4.4.0 targets. Match your project's appearance, including Classic, Luminous, Voltage, Signal, Studio, Aura and santi020k Mono on v6, and add a brand palette generated from your own color. Lumen 4.4 uses Astro 4.4.0 and React or Elements 4.3.0.
 
-**For native apps:** Export React Native, Jetpack Compose for Android, or SwiftUI for iPhone and Mac. Native starters include labeled fields, editable checkboxes, and nested layouts. In the Lumen onboarding template, Back and Continue retain the entered name, email and workspace choices. They flag inferred progress indicators for review. The v6 preview targets React Native 6.0.0, Compose 6.0.0 and SwiftUI v6.0.0, matching the shared Lumen 6 release.
+**For native apps:** Export React Native, Jetpack Compose for Android, or SwiftUI for iPhone and Mac. Native starters include labeled fields, editable checkboxes, and nested layouts. In the Lumen onboarding template, Back and Continue retain the entered name, email and workspace choices. They flag inferred progress indicators for review. The v6 targets are React Native 6.0.0, Compose 6.0.0 and SwiftUI v6.0.0, matching the shared Lumen 6 release.
 
-**Preview availability:** The bundled v6 contract is a release candidate. Confirm that the matching packages are published before installing them, or work from the matching release checkout. A generated starter does not establish publication or compatibility with a different installed version.
+**Version check:** Each export targets the Lumen release you choose. A generated starter does not establish compatibility with a different installed version, so the handoff asks your coding agent to check it first.
 
 Choose your target, click **Inspect selection**, review the findings, then choose **Open handoff** to copy or save the starter and setup instructions where offered. The optional AI handoff includes visible design text, component properties, and items to review. You connect actions, implement unsupported layers, and check accessibility in your app.
 
@@ -36,7 +36,7 @@ The plugin runs offline. It does not call an AI model or send your design to Lum
 
 1. Open [Lumen Templates on Community](https://www.figma.com/community/file/1700607667944072280) and choose **Open in Figma** to get an editable copy. On **Auth & Onboarding**, expand **Desktop / 1440 px** and select the **Onboarding form** inside **Onboarding card**. The [original frame](https://www.figma.com/design/DX5clPFAvKTjrSe4wyfMe3/Lumen-Templates?node-id=5-834) shows the selection.
 2. Choose **React**, **Lumen 4.4.0**, and **Inspect selection**. Expect a TSX starter with the two linked Inputs, **Back** and **Continue** Buttons, and setup for the React 4.3.0 adapter.
-3. Switch to **Web Components** and **Lumen 6.0.0**, then inspect again. Expect an HTML starter, app setup, and a release-preview notice. Choose **Lumen Classic** to include its optional theme stylesheet. Select **iPhone · SwiftUI** and inspect again to see a SwiftUI view for the same onboarding form.
+3. Switch to **Web Components** and **Lumen 6.0.0**, then inspect again. Expect an HTML starter and app setup. Choose **Lumen Classic** to include its optional theme stylesheet, then choose **Brand palette → Custom color** and inspect again to see `data-lumen-palette` and the generated CSS in the setup. Select **iPhone · SwiftUI** and inspect again to see a SwiftUI view for the same onboarding form.
 4. Open the handoff, review the starter and setup, and return to setup. Repeat in light and dark appearance using keyboard navigation. Confirm that focus remains visible and the current selection and target are clear.
 5. Deselect the frame. The panel should clear the previous result and ask you to select one frame or component. No sign-in to Lumen, network permission, or AI service is required.
 
@@ -45,7 +45,7 @@ The plugin runs offline. It does not call an AI model or send your design to Lum
 | Asset                           | Dimensions      | Suggested alt text                                                                                    |
 | ------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------- |
 | [Icon](assets/icon.png)         | 128 × 128 PNG   | Lumen UI monogram with a warm point of light.                                                         |
-| [Cover](assets/thumbnail.png)   | 1920 × 1080 PNG | Lumen for Figma v6 preview: your design, a clearer handoff, with tactile foundation artwork.          |
+| [Cover](assets/thumbnail.png)   | 1920 × 1080 PNG | Lumen for Figma for Lumen 6: your design, a clearer handoff, with tactile foundation artwork.         |
 | [Themes](assets/themes.png)     | 1920 × 1080 PNG | Six selected Lumen theme palettes, from precise Lumen to warm Classic and expressive Signal.          |
 | [Workflow](assets/workflow.png) | 1920 × 1080 PNG | The Lumen plugin's local browser preview in light and dark appearance, with illustrative design data. |
 

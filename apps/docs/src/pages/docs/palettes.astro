@@ -11,6 +11,7 @@ import {
   Grid,
   Input,
   Label,
+  Link,
   Progress,
   Select,
   Slider,
@@ -281,7 +282,9 @@ const markup = `<html data-theme="light" data-lumen-preset="luminous" data-lumen
         them into CSS that follows the nearest light or dark boundary, so one attribute covers both schemes.{' '}
         <code>lumenPaletteToThemePack</code> feeds the Figma and native theme-pack exporters. With{' '}
         <code>brandGradient</code>, the palette also returns a <code>gradient</code> for each scheme and the CSS sets{' '}
-        <code>--ui-brand-fill</code>; theme packs keep the solid brand color.
+        <code>--ui-brand-fill</code>; theme packs keep the solid brand color. The{' '}
+        <Link href="/docs/figma#plugin">Lumen for Figma plugin</Link> runs the same generator: choose{' '}
+        <strong>Brand palette</strong> in its setup to export this CSS with a starter.
       </p>
       <Textarea aria-label="Palette generation example" readonly rows={7} spellcheck="false" value={usage} />
       <Textarea aria-label="Palette markup example" readonly rows={1} spellcheck="false" value={markup} />

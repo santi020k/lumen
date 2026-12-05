@@ -1,13 +1,16 @@
-import { Field, Label, Note, RadioGroup, Select } from '@santi020k/lumen-react'
+import { ColorPicker, Field, Label, Note, RadioGroup, Select } from '@santi020k/lumen-react'
+import { isBrandColor, isPaletteStarter, type Palette, paletteStarters } from './palette.js'
 import {
   adapterVersion,
   appearancesFor,
+  brandFamilyOf,
+  brandMode,
   defaultFor,
   type ExportTarget,
+  isBrandFamily,
   isBrandMode,
   isNativeTarget,
   isPlatform,
-  isV6Target,
   isVersion,
   isWebPlatform,
   nativeBaseline,
@@ -16,8 +19,10 @@ import {
   readTarget,
   startingModeFor,
   supportsAppearance,
+  supportsPalette,
   versions,
-  type WebPlatform
+  type WebPlatform,
+  type WebTarget
 } from './targets.js'
 
 const platformOptions = Object.entries(platforms).map(([value, { label }]) => ({ value, label }))
@@ -26,10 +31,9 @@ const versionOptions = (platform: WebPlatform) =>
   versions.map(value => ({
     value,
     label:
-      (platform === 'astro'
+      platform === 'astro'
         ? `Lumen Astro ${value}`
-        : `Lumen ${value} · ${platforms[platform].label} ${adapterVersion(platform, value)}`) +
-      (value === '6.0.0' ? ' · Preview' : '')
+        : `Lumen ${value} · ${platforms[platform].label} ${adapterVersion(platform, value)}`
   }))
 
 const startingModes = [
@@ -38,10 +42,184 @@ const startingModes = [
   { value: 'dark', label: 'Dark' }
 ] as const
 
+// A starting brand color for the custom palette; the designer replaces it with their own.
+const defaultBrandColor = '#2563eb'
+
+const paletteOptions = [
+  { value: 'none', label: 'Appearance colors' },
+  ...Object.entries(paletteStarters).map(([value, label]) => ({ value, label: `${label} starter` })),
+  { value: 'custom', label: 'Custom color' }
+]
+
+const paletteChoice = (palette: Palette | undefined) => {
+  if (!palette) return 'none'
+
+  return isPaletteStarter(palette) ? palette : 'custom'
+}
+
 interface ExportSettingsProps {
   busy: boolean
   target: ExportTarget
   changeTarget: (next: ExportTarget) => void
+}
+
+interface WebSettingsProps extends ExportSettingsProps {
+  target: WebTarget
+}
+
+const PaletteSettings = ({ busy, target, changeTarget }: WebSettingsProps) => {
+  const platform = target.platform ?? 'astro'
+  const { palette } = target
+
+  const choosePalette = (next: Palette | undefined) => {
+    const updated = readTarget(platform, target.version, target.appearance, target.scheme, next)
+
+    if (updated) changeTarget(updated)
+  }
+
+  return (
+    <>
+      <Field>
+        <Label htmlFor="lumen-palette" id="palette-label">
+          Brand palette
+        </Label>
+        <Select
+          aria-labelledby="palette-label"
+          disabled={busy}
+          id="lumen-palette"
+          onValueChange={value => {
+            if (value === 'none') choosePalette(undefined)
+            else if (value === 'custom') choosePalette(isBrandColor(palette) ? palette : defaultBrandColor)
+            else if (isPaletteStarter(value)) choosePalette(value)
+          }}
+          options={paletteOptions}
+          value={paletteChoice(palette)}
+        />
+      </Field>
+      {isBrandColor(palette) && (
+        <Field className="brand-color-field">
+          <Label htmlFor="lumen-brand-color">Brand color</Label>
+          <div className="brand-color-control">
+            <ColorPicker
+              aria-describedby="lumen-brand-color-value"
+              disabled={busy}
+              id="lumen-brand-color"
+              onChange={event => {
+                const value = event.currentTarget.value.toLowerCase()
+
+                if (isBrandColor(value)) choosePalette(value)
+              }}
+              value={palette}
+            />
+            <output htmlFor="lumen-brand-color" id="lumen-brand-color-value">
+              {palette}
+            </output>
+          </div>
+        </Field>
+      )}
+      {palette && (
+        <Note borderPosition="none" className="release-note" label="Generated palette">
+          Exports contrast-checked light and dark colors with createLumenPalette. The Figma selection keeps its library
+          colors.
+        </Note>
+      )}
+    </>
+  )
+}
+
+const WebSettings = ({ busy, target, changeTarget }: WebSettingsProps) => {
+  const platform = target.platform ?? 'astro'
+  const family = brandFamilyOf(target.appearance)
+
+  return (
+    <>
+      <Field>
+        <Label htmlFor="lumen-version" id="version-label">
+          Target version
+        </Label>
+        <Select
+          aria-labelledby="version-label"
+          disabled={busy}
+          id="lumen-version"
+          onValueChange={version => {
+            if (!isVersion(version)) return
+
+            const appearance = supportsAppearance(version, target.appearance) ? target.appearance : 'project'
+            const current = version === '6.0.0'
+            const next = readTarget(
+              platform,
+              version,
+              appearance,
+              current ? target.scheme : undefined,
+              current && supportsPalette(version, appearance) ? target.palette : undefined
+            )
+
+            if (next) changeTarget(next)
+          }}
+          options={versionOptions(platform)}
+          value={target.version}
+        />
+      </Field>
+      <Field>
+        <Label htmlFor="lumen-appearance" id="appearance-label">
+          Project appearance
+        </Label>
+        <Select
+          aria-labelledby="appearance-label"
+          disabled={busy}
+          id="lumen-appearance"
+          onValueChange={appearance => {
+            if (appearance === family) return
+
+            const mode = startingModeFor(target)
+            const selected = isBrandFamily(appearance)
+              ? brandMode(appearance, mode === 'dark' ? 'dark' : 'light')
+              : appearance
+            const branded = isBrandMode(selected)
+            const scheme = target.version === '6.0.0' && !branded && mode !== 'project' ? mode : undefined
+            const next = readTarget(platform, target.version, selected, scheme, branded ? undefined : target.palette)
+
+            if (next) changeTarget(next)
+          }}
+          options={appearancesFor(target.version)}
+          value={family ?? target.appearance}
+        />
+      </Field>
+      {(target.version === '6.0.0' || family) && (
+        <RadioGroup className="starting-mode" disabled={busy}>
+          <legend>Starting mode</legend>
+          {startingModes
+            .filter(mode => mode.value !== 'project' || !family)
+            .map(({ value, label }) => (
+              <Label key={value}>
+                <input
+                  checked={startingModeFor(target) === value}
+                  name="starting-mode"
+                  onChange={() => {
+                    const appearance = family && value !== 'project' ? brandMode(family, value) : target.appearance
+                    const next = readTarget(
+                      platform,
+                      target.version,
+                      appearance,
+                      !family && value !== 'project' ? value : undefined,
+                      target.palette
+                    )
+
+                    if (next) changeTarget(next)
+                  }}
+                  type="radio"
+                  value={value}
+                />
+                {label}
+              </Label>
+            ))}
+        </RadioGroup>
+      )}
+      {supportsPalette(target.version, target.appearance) && (
+        <PaletteSettings busy={busy} changeTarget={changeTarget} target={target} />
+      )}
+    </>
+  )
 }
 
 export const ExportSettings = ({ busy, target, changeTarget }: ExportSettingsProps) => {
@@ -84,97 +262,14 @@ export const ExportSettings = ({ busy, target, changeTarget }: ExportSettingsPro
 
                 if (next) changeTarget(next)
               }}
-              options={nativeVersionsFor(target.platform).map(version => ({
-                value: version,
-                label: `${version}${version === defaultFor(target.platform).version ? ' · v6 preview' : ''}`
-              }))}
+              options={nativeVersionsFor(target.platform).map(version => ({ value: version, label: version }))}
               value={target.version}
             />
           </Field>
           <p className="native-version">{nativeBaseline[target.platform]} · Uses project appearance</p>
         </>
       ) : (
-        <>
-          <Field>
-            <Label htmlFor="lumen-version" id="version-label">
-              Target version
-            </Label>
-            <Select
-              aria-labelledby="version-label"
-              disabled={busy}
-              id="lumen-version"
-              onValueChange={version => {
-                if (!isVersion(version)) return
-
-                const appearance = supportsAppearance(version, target.appearance) ? target.appearance : 'project'
-                const next = readTarget(platform, version, appearance, version === '6.0.0' ? target.scheme : undefined)
-
-                if (next) changeTarget(next)
-              }}
-              options={versionOptions(target.platform ?? 'astro')}
-              value={target.version}
-            />
-          </Field>
-          <Field>
-            <Label htmlFor="lumen-appearance" id="appearance-label">
-              Project appearance
-            </Label>
-            <Select
-              aria-labelledby="appearance-label"
-              disabled={busy}
-              id="lumen-appearance"
-              onValueChange={appearance => {
-                if (appearance === 'santi020k' && isBrandMode(target.appearance)) return
-
-                const mode = startingModeFor(target)
-                const selected =
-                  appearance === 'santi020k' ? `santi020k-${mode === 'dark' ? 'dark' : 'light'}` : appearance
-                const scheme =
-                  target.version === '6.0.0' && !isBrandMode(selected) && mode !== 'project' ? mode : undefined
-                const next = readTarget(platform, target.version, selected, scheme)
-
-                if (next) changeTarget(next)
-              }}
-              options={appearancesFor(target.version)}
-              value={isBrandMode(target.appearance) ? 'santi020k' : target.appearance}
-            />
-          </Field>
-          {(target.version === '6.0.0' || isBrandMode(target.appearance)) && (
-            <RadioGroup className="starting-mode" disabled={busy}>
-              <legend>Starting mode</legend>
-              {startingModes
-                .filter(mode => mode.value !== 'project' || !isBrandMode(target.appearance))
-                .map(({ value, label }) => (
-                  <Label key={value}>
-                    <input
-                      checked={startingModeFor(target) === value}
-                      name="starting-mode"
-                      onChange={() => {
-                        const branded = isBrandMode(target.appearance)
-                        const appearance = branded ? `santi020k-${value}` : target.appearance
-                        const next = readTarget(
-                          platform,
-                          target.version,
-                          appearance,
-                          !branded && value !== 'project' ? value : undefined
-                        )
-
-                        if (next) changeTarget(next)
-                      }}
-                      type="radio"
-                      value={value}
-                    />
-                    {label}
-                  </Label>
-                ))}
-            </RadioGroup>
-          )}
-        </>
-      )}
-      {isV6Target(target) && (
-        <Note borderPosition="none" className="release-note" label="Lumen 6 preview">
-          Confirm the target version is published before installing.
-        </Note>
+        <WebSettings busy={busy} changeTarget={changeTarget} target={target} />
       )}
     </div>
   )

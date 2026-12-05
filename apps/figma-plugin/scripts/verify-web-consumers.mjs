@@ -64,7 +64,7 @@ const verifiedAdapter = async (platform, pkg, source, expected) => {
   return adapter
 }
 
-// Older exports keep their published baselines. The v6 candidate uses the matching
+// Older exports keep their published baselines. The v6 export uses the matching
 // workspace package; a passing consumer check does not establish publication.
 export const webConsumerAdapters = async (platform, version) => {
   const pkg = `@santi020k/lumen-${platform}`
@@ -139,7 +139,15 @@ const verifyWebConsumer = async ({
     await linkDependency(modules, name, join(root, 'node_modules', name))
   }
 
-  const result = analyzeSelection(selection, { platform, version, appearance: legacy ? 'santi020k-dark' : 'paper' })
+  // The interactive v6 consumers also exercise santi020k Mono (Elements) and a generated palette (React).
+  const current = version === '6.0.0' && !scenario
+  let target = { platform, version, appearance: legacy ? 'santi020k-dark' : 'paper' }
+
+  if (current && platform === 'elements') target = { ...target, appearance: 'santi020k-mono-dark' }
+
+  if (current && platform === 'react') target = { ...target, palette: 'field' }
+
+  const result = analyzeSelection(selection, target)
   const react = platform === 'react'
 
   await writeFile(join(consumer, 'lumen-setup.js'), result.layout)

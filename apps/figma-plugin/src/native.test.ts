@@ -41,7 +41,6 @@ test('retains prior native contracts without emitting new tone props', () => {
     expect(result.code).not.toMatch(/tone[=:]/u)
     expect(result.code).toMatch(/quiet|Quiet/u)
     expect(result.layout).toContain(version)
-    expect(result.layout).not.toContain('release candidate')
     expect(result.findings.some(f => f.message.includes('Independent Button tone requires'))).toBe(true)
   }
 })
@@ -62,8 +61,9 @@ describe.each(targets)('%s native export', platform => {
     )
     expect(result.code).toMatch(/intent(?:=|: | = )[^\n]*quiet/iu)
     expect(result.code).toMatch(/tone(?:=|: | = )[^\n]*danger/iu)
-    expect(result.layout).toContain('release candidate')
-    expect(result.handoff).toContain('does not establish package publication')
+    expect(result.layout).toContain(target.version)
+    expect(result.layout).not.toContain('release candidate')
+    expect(result.handoff).toContain('Check the installed adapter or Swift package revision.')
   })
 
   test('preserves success tone and rejects unknown tone values without emitting design text as code', () => {

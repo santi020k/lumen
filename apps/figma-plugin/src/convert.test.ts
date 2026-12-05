@@ -213,12 +213,12 @@ test('audits nested token overrides once below recognized and unsupported instan
 })
 
 describe('versioned Astro exports', () => {
-  it('defaults to the v6 candidate without claiming package publication', () => {
+  it('defaults to the stable v6 contract and still asks the agent to check the installed version', () => {
     const result = analyzeSelection(componentNode('Button', { Label: 'Continue', Variant: 'Default', Size: 'Default' }))
     expect(defaultTarget.version).toBe('6.0.0')
     expect(result.lumenVersion).toBe('6.0.0')
-    expect(result.handoff).toContain('Lumen 6 release candidate')
-    expect(result.handoff).toContain('does not establish package publication')
+    expect(result.handoff).not.toContain('release candidate')
+    expect(result.handoff).toContain('Check the exact installed version first.')
     expect(result.handoff).toContain('Each Astro component loads its CSS')
     expect(result.handoff).not.toContain('Import the full adapter stylesheet')
     expect(isPluginMessage(resultMessage(result))).toBe(true)
@@ -402,8 +402,13 @@ describe('versioned Astro exports', () => {
       'studio',
       'aura',
       'glass',
-      'santi020k'
+      'santi020k',
+      'santi020k-mono'
     ])
+    for (const version of ['5.0.0', '4.4.0'] as const) {
+      expect(appearancesFor(version).map(option => option.value)).toContain('santi020k')
+      expect(appearancesFor(version).map(option => option.value)).not.toContain('santi020k-mono')
+    }
     expect(supportsAppearance('5.0.0', 'paper')).toBe(true)
     expect(supportsAppearance('5.0.0', 'constructor')).toBe(false)
     expect(layoutFor({ version: '5.0.0', appearance: 'glass' })).toContain('/styles/effects/glass.css')
@@ -435,5 +440,94 @@ describe('versioned Astro exports', () => {
     )
     expect(result.code).toContain('delay={0} stagger={80} threshold={0.15}')
     expect(result.findings.some(finding => finding.message.includes('Review Threshold'))).toBe(true)
+  })
+})
+
+describe('santi020k Mono and generated palettes', () => {
+  const monoSwitch = {
+    astro: { output: 'code', text: 'lightTheme="santi020k-mono-light" darkTheme="santi020k-mono-dark"' },
+    react: { output: 'code', text: 'const prefix = "santi020k-mono-"' },
+    elements: { output: 'layout', text: 'const prefix = "santi020k-mono-"' }
+  } as const
+
+  it.each(['astro', 'react', 'elements'] as const)('exports santi020k Mono in both modes for %s', platform => {
+    const { output, text } = monoSwitch[platform]
+
+    for (const scheme of ['light', 'dark'] as const) {
+      const appearance = `santi020k-mono-${scheme}` as const
+      const result = analyzeSelection(componentNode('ThemeToggle'), { platform, version: '6.0.0', appearance })
+      expect(result.layout).toContain(`@santi020k/lumen-${platform}/styles/themes/santi020k.css`)
+      expect(result.layout).toContain(platform === 'astro' ? `data-theme="${appearance}"` : `'${appearance}'`)
+      expect(result.layout).not.toContain('data-lumen-preset')
+      expect(result.handoff).toContain(`"scheme": "${scheme}"`)
+      expect(result[output]).toContain(text)
+    }
+  })
+
+  it.each([
+    ['field', 'field'],
+    ['#7c3aed', 'brand']
+  ] as const)('applies the %s palette over a v6 preset in Astro', (palette, name) => {
+    const result = analyzeSelection(componentNode('Card'), {
+      platform: 'astro',
+      version: '6.0.0',
+      appearance: 'luminous',
+      scheme: 'dark',
+      palette
+    })
+    expect(result.layout).toContain(`data-lumen-preset="luminous" data-theme="dark" data-lumen-palette="${name}"`)
+    expect(result.layout).toContain('<style is:inline>')
+    expect(result.layout).toContain(`[data-lumen-palette="${name}"] {`)
+    expect(result.layout).toContain(`--_palette-${name}-brand:`)
+    expect(result.layout).toContain('@santi020k/lumen-astro/styles/themes/luminous.css')
+    expect(result.handoff).toContain('createLumenPalette')
+    expect(result.handoff).toContain(`"name": "${name}"`)
+    expect(result.handoff).toContain('"seeds"')
+  })
+
+  it('compiles the Astro layout with the inline palette', async () => {
+    const layout = layoutFor({ platform: 'astro', version: '6.0.0', appearance: 'project', palette: 'kinjar' })
+    const { diagnostics } = await transform(layout)
+    expect(diagnostics).toEqual([])
+    expect(layout).toContain('data-lumen-palette="kinjar"')
+  })
+
+  it.each(['react', 'elements'] as const)('injects the palette once from the %s setup', platform => {
+    const result = analyzeSelection(componentNode('Card'), {
+      platform,
+      version: '6.0.0',
+      appearance: 'project',
+      palette: '#0f766e'
+    })
+    const setup = new Script(
+      result.layout
+        .split('\n')
+        .filter(line => !line.startsWith('import '))
+        .join('\n')
+    )
+    const attributes = new Map<string, string>()
+    const styles: { dataset: Record<string, string>; textContent: string }[] = []
+    const document = {
+      documentElement: {
+        hasAttribute: (name: string) => attributes.has(name),
+        setAttribute: (name: string, value: string) => attributes.set(name, value)
+      },
+      createElement: () => ({ dataset: {}, textContent: '' }),
+      head: { append: (style: { dataset: Record<string, string>; textContent: string }) => styles.push(style) },
+      querySelector: () => (styles.length > 0 ? styles[0] : null)
+    }
+    for (let run = 0; run < 2; run += 1) setup.runInNewContext({ customElements: { get: () => true }, document })
+    expect(attributes.get('data-lumen-palette')).toBe('brand')
+    expect(styles).toHaveLength(1)
+    expect(styles[0]?.dataset.lumenPaletteCss).toBe('brand')
+    expect(styles[0]?.textContent).toContain('[data-lumen-palette="brand"] {')
+    expect(result.handoff).toContain('brand palette (#0f766e)')
+  })
+
+  it('adds no palette output to older contracts', () => {
+    const card = componentNode('Card')
+    const previous = analyzeSelection(card, { platform: 'astro', version: '5.0.0', appearance: 'paper' })
+    expect(previous.layout).not.toContain('data-lumen-palette')
+    expect(previous.handoff).not.toContain('createLumenPalette')
   })
 })

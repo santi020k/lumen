@@ -1,8 +1,10 @@
 import { getComponentEntry, reactServerComponents } from '@santi020k/lumen-core/component-delivery'
 import { lumenComponentBehavior } from '@santi020k/lumen-core/components'
+import { paletteCss, paletteName } from './palette.js'
 import {
   type Appearance,
   appearanceStylesheet,
+  brandFamilyOf,
   layoutFor,
   needsGlassEffect,
   rootThemeAttributes,
@@ -43,9 +45,8 @@ const reactImports = (names: string[], selective: boolean) => {
 }
 
 const themeFunction = (appearance: Appearance) => {
-  const prefix = appearance.startsWith('santi020k-')
-    ? '"santi020k-"'
-    : 'mode === "light" || mode === "dark" ? current.slice(0, suffixStart) : ""'
+  const family = brandFamilyOf(appearance)
+  const prefix = family ? `"${family}-"` : 'mode === "light" || mode === "dark" ? current.slice(0, suffixStart) : ""'
 
   return `function toggleSelectionTheme() {
   const root = document.documentElement
@@ -126,7 +127,7 @@ const reactSource = ({ names, target, markup, usesId, hasThemeToggle }: WebSourc
 }
 
 const addThemeSwitchBehavior = (setup: string[], appearance: Appearance) => {
-  if (appearance.startsWith('santi020k-')) {
+  if (brandFamilyOf(appearance)) {
     setup.push(
       '',
       themeFunction(appearance),
@@ -182,6 +183,17 @@ export const webOutput = (source: WebSource) => {
       '',
       `// For server rendering, set ${attribute}="${value}" on <html> before first paint.`,
       `if (typeof document !== 'undefined' && !document.documentElement.hasAttribute('${attribute}')) {\n  document.documentElement.setAttribute('${attribute}', '${value}')\n}`
+    )
+  }
+
+  if (target.palette) {
+    const name = paletteName(target.palette)
+
+    setup.push(
+      '',
+      `// Generated Lumen palette "${name}". For server rendering or a strict style-src policy, move this CSS into a global stylesheet instead.`,
+      `const lumenPaletteCss = ${JSON.stringify(paletteCss(target.palette))}`,
+      `if (typeof document !== 'undefined' && !document.querySelector('style[data-lumen-palette-css="${name}"]')) {\n  const style = document.createElement('style')\n  style.dataset.lumenPaletteCss = '${name}'\n  style.textContent = lumenPaletteCss\n  document.head.append(style)\n}`
     )
   }
 
