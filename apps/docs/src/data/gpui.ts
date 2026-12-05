@@ -198,11 +198,13 @@ export const lumenGpuiCe = {
   readmeUrl: 'https://github.com/santi020k/lumen/tree/main/packages/gpui-ce'
 } as const
 
-// lumen-gpui-ce isn't on crates.io yet, so apps depend on it from the repository.
+const lumenGpuiCeRequirement = releaseManifest.release.gpuiCe.version.split('.').slice(0, 2).join('.')
+
+// lumen-gpui-ce and its examples name gpui-ce `gpui`.
 export const lumenGpuiCeCargoToml = `[dependencies]
 gpui = { package = "gpui-ce", version = "0.3" }
 gpui_platform = { package = "gpui_ce_platform", version = "0.3" }
-lumen-gpui-ce = { git = "https://github.com/santi020k/lumen" }`
+lumen-gpui-ce = "${lumenGpuiCeRequirement}"`
 
 export const lumenGpuiCeSnippet = `use gpui::{Context, IntoElement, ParentElement as _, Render, Window};
 use lumen_gpui_ce::prelude::*;

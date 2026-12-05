@@ -189,10 +189,6 @@ Renderer-independent number localization is included in the
 - **P2: More GPUI widgets.** Port `MessageActions`, `PromptSuggestions`, and `SourceCitation` from
   the Dioxus AI set to both `lumen-gpui` and `lumen-gpui-ce`, keeping their shared
   `src/ai/state.rs` identical.
-- **P2: Publish `lumen-gpui-ce`.** The crate builds from the repository only (`publish = false`).
-  Give it release wiring like `lumen-gpui`'s (version sync, shared-major check, release manifest
-  entry, publish workflow) and a manual first upload, then add it to the
-  [GPUI release runbook](gpui-release.md).
 
 ### Consumer adoption tooling
 

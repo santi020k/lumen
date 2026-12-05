@@ -67,14 +67,13 @@ pub fn apply_lumen_theme(preset: LumenPreset, scheme: LumenScheme, cx: &mut App)
 ## Widgets on `gpui-ce` (`lumen-gpui-ce`)
 
 `lumen-gpui-ce` gives `gpui-ce` 0.3 apps the same setup, live theme switching, theme picker, and AI
-workbench widgets as `lumen-gpui`, drawn with `gpui-ce`'s own elements. It needs Rust 1.95 or later
-and isn't on crates.io yet, so depend on it from the repository:
+workbench widgets as `lumen-gpui`, drawn with `gpui-ce`'s own elements. It needs Rust 1.95 or later:
 
 ```toml
 [dependencies]
 gpui = { package = "gpui-ce", version = "0.3" }
 gpui_platform = { package = "gpui_ce_platform", version = "0.3" }
-lumen-gpui-ce = { git = "https://github.com/santi020k/lumen" }
+lumen-gpui-ce = "6.0"
 ```
 
 - Call `lumen_gpui_ce::init_with(LumenGpuiOptions::new(preset), cx)` first in `run`, pass

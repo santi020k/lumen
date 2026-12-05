@@ -8,8 +8,7 @@ All notable changes to `lumen-gpui-ce` are documented in this file.
 
 - First version of `lumen-gpui-ce`, Lumen UI for GPUI Community Edition (`gpui-ce` 0.3)
   desktop applications. It gives `gpui-ce` apps the widgets `lumen-gpui` offers on `gpui-kit`,
-  drawn with `gpui-ce`'s own elements and `gpui_ce_elements`'s text area. It isn't on crates.io
-  yet.
+  drawn with `gpui-ce`'s own elements and `gpui_ce_elements`'s text area.
 - `init` and `init_with` register Lumen's bundled fonts, install the text-editing and focus key
   bindings, and install a preset in the system's or a chosen light or dark scheme.
 - `apply_preset`, `apply_palette`, `set_preset`, `set_scheme`, `toggle_scheme`, and

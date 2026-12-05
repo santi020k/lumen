@@ -25,13 +25,13 @@ the keyboard, and shows a focus ring during keyboard navigation.
 
 ## Install
 
-`lumen-gpui-ce` isn't on crates.io yet. Depend on it from the repository:
+Add it next to `gpui-ce`, which the crate and its examples call `gpui`:
 
 ```toml
 [dependencies]
 gpui = { package = "gpui-ce", version = "0.3" }
 gpui_platform = { package = "gpui_ce_platform", version = "0.3" }
-lumen-gpui-ce = { git = "https://github.com/santi020k/lumen" }
+lumen-gpui-ce = "6.0"
 ```
 
 The `fonts` feature is on by default. Turn it off with `default-features = false` to leave the
