@@ -10,6 +10,12 @@ if (!root || !provenanceFile || runs.length === 0) {
   console.error('Usage: node export-replicates.mjs <bench-root> <provenance.json> <run>…')
   process.exit(1)
 }
+// Each run name becomes a folder this script deletes and rewrites, so accept only names like r1.
+const invalidRun = runs.find(run => !/^r\d+$/u.test(run))
+if (invalidRun !== undefined) {
+  console.error(`Run names look like r1; got ${JSON.stringify(invalidRun)}.`)
+  process.exit(1)
+}
 const out = path.join(path.dirname(new URL(import.meta.url).pathname), '..')
 const apps = { build: 'fieldnote', grow: 'grow', ledger: 'ledger' }
 // The same files the comparison round kept: app config and source, not installs, builds, lockfiles or agent setup.

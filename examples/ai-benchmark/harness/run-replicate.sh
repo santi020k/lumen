@@ -11,10 +11,14 @@ export BENCH_MODEL=${BENCH_MODEL:-claude-sonnet-5-5} BENCH_EFFORT=${BENCH_EFFORT
 : ${BENCH_VENDOR:?Set BENCH_VENDOR to the folder with the vendored skill repositories}
 ARMS=(lumen-tools shadcn-tools mui-tools antd-tools mantine-tools)
 for arm in $ARMS; do $HERE/prep-compare.sh $arm > $BENCH_DIR/prep-$arm.log 2>&1; done
+pids=()
 for arm in $ARMS; do
   $HERE/run-compare-arm.sh $arm > $BENCH_DIR/run-$arm.log 2>&1 &
+  pids+=($!)
   # Staggered starts give each npx MCP server time to come up before the next session loads.
   sleep 20
 done
-wait
+failed=0
+for pid in $pids; do wait $pid || failed=1; done
 cat $BENCH_DIR/progress.log
+exit $failed

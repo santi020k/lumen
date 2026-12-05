@@ -5,6 +5,9 @@
 B=${BENCH_DIR:?Set BENCH_DIR to the benchmark working directory}
 ARM=$1; PHASES=${2:-build grow ledger}; HERE=${0:A:h}
 export LUMEN_REPO=${LUMEN_REPO:?Set LUMEN_REPO to the repository checkout that has Playwright installed}
+# Keep the machine's Git identity out of the sessions; commits still get a neutral author.
+export GIT_CONFIG_GLOBAL=/dev/null GIT_AUTHOR_NAME=bench GIT_AUTHOR_EMAIL=bench@example.invalid
+export GIT_COMMITTER_NAME=bench GIT_COMMITTER_EMAIL=bench@example.invalid
 log() { print -r -- "$(date +%H:%M:%S) $ARM $*" >> $B/progress.log }
 verify() {
   local phase=$1 dir=$2

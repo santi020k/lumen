@@ -566,13 +566,15 @@ not a bill. Agent minutes are wall-clock time with five approaches running at on
   keyboard-focusable content in one Ledger. `mui-tools` passed every check; axe found text at
   1.73:1 contrast on its Team page in two runs, and in two runs its Projects and Team pages were
   wider than the viewport at 1440 and 390 pixels. `antd-tools` failed the create-project check in one run (the
-  toast appeared and no row was added), and axe found red text on white at 3.26:1 in two runs.
+  toast appeared and no row was added), and axe found low-contrast text in two runs: red on white at
+  3.26:1 (r1) and avatar initials at 2.96:1 in dark mode (r2).
   `mantine-tools` didn't return focus to the button that opened a Ledger dialog in one run, and its
   Projects and Team pages were 229 pixels wider than a 390-pixel viewport in another.
 - **Cost and tokens.** The highest `lumen-tools` cost estimate, $1.62, is lower than every other
   approach's lowest; the closest is $1.65 for `shadcn-tools`. The token ranges overlap: `lumen-tools` used
   1.96M to 2.53M tokens a run, `shadcn-tools` 2.33M to 3.30M and `antd-tools` 2.22M to 4.41M.
-- **Where the approaches differ.** Fieldnote, built from an empty project, has the widest spread.
+- **Where the approaches differ.** Fieldnote, built from an empty project, has the widest spread for
+  most approaches.
   In the later sessions `shadcn-tools` and `antd-tools` had lower Team page medians than
   `lumen-tools`, and `antd-tools` and `mantine-tools` lower Ledger medians.
 - **Lookup size.** `antd-tools` and `mantine-tools` made 53 to 60 MCP calls a run (medians) that
@@ -598,6 +600,9 @@ not a bill. Agent minutes are wall-clock time with five approaches running at on
   changes, including the `DatePicker` fix.
 - In r2 the MUI MCP server failed to connect in the Team page and Ledger sessions. Both sessions ran
   again with the server connected; the failed attempts aren't in the tables.
+- The sessions could read the machine's global Git configuration: the r3 `shadcn-tools` settings
+  page in Fieldnote and Grow prefills the Git user name. The harness now hides that configuration
+  from later runs.
 
 ## Limitations
 
