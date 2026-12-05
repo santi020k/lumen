@@ -710,6 +710,23 @@
       "parts": ["scroll-reveal", "motion-duration", "reveal-motion"],
       "dependencies": []
     },
+    "SearchDialog": {
+      "parts": ["search-dialog"],
+      "dependencies": [
+        "Button",
+        "Dialog",
+        "DialogBody",
+        "DialogClose",
+        "DialogHeader",
+        "DialogTitle",
+        "Label",
+        "SearchField"
+      ]
+    },
+    "SearchDialogTrigger": {
+      "parts": ["search-dialog-trigger"],
+      "dependencies": ["Button", "Kbd"]
+    },
     "SearchField": {
       "parts": ["input", "search-field"],
       "dependencies": []

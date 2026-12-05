@@ -189,6 +189,8 @@ describe('component docs snippets', () => {
       'Reasoning',
       'ReorderableList',
       'RouteProgress',
+      'SearchDialog',
+      'SearchDialogTrigger',
       'SecretValue',
       'SectionHeader',
       'SelectionBar',
@@ -293,6 +295,33 @@ describe('component docs snippets', () => {
     expect(componentDocs.find(component => component.name === 'SidebarItem')?.guidance?.distinction).toContain(
       'SidebarTrigger'
     )
+  })
+
+  it('documents SearchDialog with a fallback link trigger and a provider bound to the same id', () => {
+    for (const name of ['SearchDialog', 'SearchDialogTrigger']) {
+      const source = readFileSync(join(examplesDirectory, `${name}.astro`), 'utf8')
+      const dialogIds = [...source.matchAll(/<SearchDialog\b[^>]*\sid="([^"]+)"/g)].map(match => match[1])
+      const targets = [...source.matchAll(/<SearchDialogTrigger\b[^>]*\starget="([^"]+)"/g)].map(match => match[1])
+      const boundIds = [...source.matchAll(/bindLumenSearchDialog\('([^']+)'/g)].map(match => match[1])
+
+      expect(dialogIds).toHaveLength(1)
+      expect(targets.length).toBeGreaterThan(0)
+      expect(boundIds).toHaveLength(1)
+      expect(new Set([...targets, ...boundIds])).toEqual(new Set(dialogIds))
+      expect(source).toContain('fallbackHref="/')
+      expect(source).toContain("from '@santi020k/lumen-astro/search-dialog'")
+
+      const reactSnippet = buildSnippets(name, source).find(snippet => snippet.label === 'React')?.code ?? ''
+
+      expect(reactSnippet).toContain("'use client'")
+      expect(reactSnippet).toMatch(/<SearchDialog id="[^"]+" labels=\{[^}]+\}\} search=\{\w+\} \/>/)
+    }
+
+    const searchDialog = componentDocs.find(component => component.name === 'SearchDialog')
+
+    expect(searchDialog?.runtimeEvents?.map(event => event.name)).toEqual(['ui:search-dialog-request'])
+    expect(searchDialog?.apiReference.find(row => row.attribute === 'shortcut')?.defaultValue).toBe('true')
+    expect(searchDialog?.guidance?.distinction).toContain('SearchDialogTrigger')
   })
 
   it('documents the supported Grid minimum-width contract for each web adapter', () => {

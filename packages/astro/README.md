@@ -1295,6 +1295,51 @@ use it only for values every viewer may read. Loaded values are discarded on hid
 `cacheOnHide` is set. `labels` localizes every visible and announced string. Lumen never logs the
 value, but a revealed value is readable by page scripts, including `ui:copy-success` listeners.
 
+## Site search dialog
+
+`SearchDialog` is a modal site search, and `SearchDialogTrigger` is the header control that opens
+it. The trigger renders a link to `fallbackHref`, so your search page still works without
+JavaScript and with a modified click such as Ctrl+click. Once `UIPrimitives` enhances the dialog,
+the link becomes a button with a Ctrl K or ⌘K hint, and Ctrl+K or Command+K opens the dialog
+outside text fields. Set `shortcut={false}` when the page already uses that shortcut.
+
+Supply results from a page script with `bindLumenSearchDialog` from
+`@santi020k/lumen-astro/search-dialog`. The provider receives the trimmed query and an
+`AbortSignal`, and returns `{ href, title, description? }` results, directly or as a promise. A
+newer query, closing the dialog, or removing it aborts the signal, and late responses are ignored.
+Pass the signal to `fetch` and validate the response before returning it. Only http and https links
+render, and duplicate links are dropped. A thrown error or rejected promise shows a Retry search
+button.
+
+```astro
+---
+import { SearchDialog, SearchDialogTrigger } from '@santi020k/lumen-astro'
+---
+
+<SearchDialogTrigger fallbackHref="/search/" target="site-search" />
+<SearchDialog id="site-search" labels={{ title: 'Search the guides' }} />
+
+<script>
+  import { bindLumenSearchDialog, type LumenSearchResult } from '@santi020k/lumen-astro/search-dialog'
+
+  const pages: LumenSearchResult[] = [
+    { description: 'Add Lumen to an Astro project.', href: '/guides/install/', title: 'Install' },
+    { href: '/guides/themes/', title: 'Themes' }
+  ]
+
+  bindLumenSearchDialog('site-search', query =>
+    pages.filter(page => page.title.toLowerCase().includes(query.toLowerCase()))
+  )
+</script>
+```
+
+The binding listens on `document`, so it also answers a dialog rendered after a client-side
+navigation. It returns a function that removes the listener; call it before binding a new provider
+for the same id. In the dialog, ArrowDown and ArrowUp move from the field to the results and between
+them, Enter in the field follows the first result, following a result closes the dialog, and Escape
+returns focus to the trigger. `labels` localizes the title, field, close, status, and retry text;
+keep `{count}` in `labels.results`. The `site-search-dialog` recipe wraps both components.
+
 ## Chart datum actions
 
 Set `drilldown` on BarChart, LineChart, PieChart, ScatterChart, ComboChart, Heatmap, or RangeChart

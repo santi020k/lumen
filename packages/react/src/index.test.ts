@@ -80,6 +80,9 @@ const renderComponent = (component: unknown, props: Record<string, unknown> = {}
 const requiredCatalogProps: Partial<Record<(typeof lumenComponentNames)[number], Record<string, unknown>>> = {
   // Popconfirm requires one trigger element or text child.
   Popconfirm: { children: 'Delete' },
+  // SearchDialog names the dialog its triggers open; SearchDialogTrigger names that dialog and a fallback page.
+  SearchDialog: { id: 'site-search' },
+  SearchDialogTrigger: { fallbackHref: '/search/', target: 'site-search' },
   // SidebarTrigger names the Sidebar it opens.
   SidebarTrigger: { target: 'app-nav' }
 }

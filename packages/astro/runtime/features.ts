@@ -168,6 +168,17 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
       }))
   },
   {
+    name: 'search-dialog',
+    selector: '[data-ui-search-dialog], [data-ui-search-dialog-trigger]',
+    load: () =>
+      import('./features/search-dialog.js').then(m => ({
+        init: scope => {
+          m.initSearchDialogs(scope)
+        },
+        cleanup: m.cleanupSearchDialogs
+      }))
+  },
+  {
     name: 'selection-bar',
     selector: '[data-ui-selection-bar]',
     load: () =>

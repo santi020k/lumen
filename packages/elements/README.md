@@ -481,6 +481,59 @@ returns focus to the menu button. Browsers without popover support keep the link
 </lumen-site-header>
 ```
 
+## Site search dialog
+
+`lumen-search-dialog` is a modal site search. Author it empty with an `id`; it renders its own
+native `<dialog>`, title, search field, live status, Retry search button, and result list, and
+gives the inner dialog the host id plus `-dialog`. `lumen-search-dialog-trigger` opens it by
+`target`. Wrap an `<a href>` to your search page in the trigger so the link works without
+JavaScript, before the element upgrades, and on a modified click, or set `href` and `label` on the
+host. Once the dialog is ready, the link becomes a button with a Ctrl K or ⌘K hint, and Ctrl+K or
+Command+K opens the dialog outside text fields.
+
+```html
+<lumen-search-dialog-trigger target="site-search"><a href="/search/">Search</a></lumen-search-dialog-trigger>
+<lumen-search-dialog id="site-search" title-label="Search the guides"></lumen-search-dialog>
+```
+
+Register both elements and set the `search` property to a provider. The granular
+`@santi020k/lumen-elements/components/search-dialog` entry exports the define functions, the element
+classes, `bindLumenSearchDialog`, and the provider and result types.
+
+```ts
+import '@santi020k/lumen-elements/styles/components/search-dialog.css'
+import '@santi020k/lumen-elements/styles/components/search-dialog-trigger.css'
+
+import {
+  defineLumenSearchDialog,
+  defineLumenSearchDialogTrigger,
+  LumenSearchDialogElement,
+  type LumenSearchResult
+} from '@santi020k/lumen-elements/components/search-dialog'
+
+defineLumenSearchDialog()
+defineLumenSearchDialogTrigger()
+
+const pages: LumenSearchResult[] = [
+  { description: 'Add Lumen to a plain HTML page.', href: '/guides/install/', title: 'Install' },
+  { href: '/guides/themes/', title: 'Themes' }
+]
+
+const dialog = document.getElementById('site-search')
+
+if (dialog instanceof LumenSearchDialogElement) {
+  dialog.search = query => pages.filter(page => page.title.toLowerCase().includes(query.toLowerCase()))
+}
+```
+
+The provider receives the trimmed query and an `AbortSignal`; a newer query, closing the dialog, or
+removing the element aborts it, and late responses are ignored. Pass the signal to `fetch`. Only
+http and https result links render, and a thrown error or rejected promise shows Retry search.
+Without a `search` property, the host dispatches the cancelable `ui:search-dialog-request` event,
+which `bindLumenSearchDialog('site-search', provider)` answers. `title-label`, `field-label`,
+`close-label`, `loading-label`, `results-label` (keep `{count}`), `empty-label`, `failure-label`,
+and `retry-label` localize the copy; `shortcut="false"` turns off Ctrl+K and Command+K.
+
 ## Statistics
 
 Use `variant="default"` for the original neutral surface, `variant="accent"` for a featured metric,

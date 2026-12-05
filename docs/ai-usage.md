@@ -179,6 +179,39 @@ Use `SiteHeader` for a public website header. Do not build a mobile menu for it 
 </SiteHeader>
 ```
 
+## Site search
+
+Use `SearchDialog` with a `SearchDialogTrigger` for site or documentation search opened from the
+header. Do not rebuild it from `Dialog`, `SearchField`, and hand-written result links. Use `Command`
+for app actions and `Combobox` for choosing a form value instead.
+
+- Give the `SearchDialog` an `id` and point each trigger's `target` at it. Give the trigger a
+  `fallbackHref` to a real search or browse page: without JavaScript, before the dialog is ready,
+  and on a modified click, the trigger is that link.
+- Supply results with a provider `(query, signal) => results`: the `search` prop in React, the
+  `search` property in Elements, or `bindLumenSearchDialog(id, provider)` from
+  `@santi020k/lumen-astro/search-dialog` in Astro, with `UIPrimitives` mounted. Each result is
+  `{ href, title, description? }`. Pass `signal` to `fetch`; a newer query, closing, or removal
+  aborts it. Throwing or rejecting shows a Retry search button. Keep the React provider stable.
+- Ctrl+K and Command+K open the dialog outside text fields. Set `shortcut={false}` (Elements:
+  `shortcut="false"`) when the app already uses that shortcut or the page has a second dialog.
+- Localize with `labels` (Elements: the `*-label` attributes) and keep `{count}` in the results
+  label. Indexing, ranking, and routing stay in the application. The `site-search-dialog` recipe
+  wraps both components for Astro, React, and Elements.
+
+```astro
+<SearchDialogTrigger fallbackHref="/search/" target="site-search" />
+<SearchDialog id="site-search" />
+
+<script>
+  import { bindLumenSearchDialog } from '@santi020k/lumen-astro/search-dialog'
+
+  import { searchPages } from '../lib/search'
+
+  bindLumenSearchDialog('site-search', (query, signal) => searchPages(query, signal))
+</script>
+```
+
 ## AI conversation surfaces
 
 Compose a conversation from `PromptSuggestions`, `PromptComposer`, `Reasoning`, `StreamMessage`,
@@ -696,8 +729,8 @@ The shared catalog includes:
 `Graphic`, `Backdrop`, `Illustration`, `InlineEdit`, `Input`, `InputGroup`, `InputOTP`, `Item`, `KanbanBoard`, `KanbanColumn`, `Kbd`, `Label`, `LineChart`, `ListBox`, `Marker`, `Menubar`,
 `Message`, `MessageScroller`, `NativeSelect`, `ContextNavigation`, `NavigationMenu`, `NumberField`, `Pagination`,
 `PasswordField`, `PieChart`, `Popover`, `Progress`, `CopyButton`, `RadioGroup`, `Resizable`, `RichTextEditor`,
-`ScrollArea`, `Schedule`, `SearchField`, `SecretValue`, `Select`, `Separator`, `Sheet`, `Sidebar`,
-`SidebarTrigger`, `Skeleton`,
+`ScrollArea`, `Schedule`, `SearchDialog`, `SearchDialogTrigger`, `SearchField`, `SecretValue`,
+`Select`, `Separator`, `Sheet`, `Sidebar`, `SidebarTrigger`, `Skeleton`,
 `Slider`, `Sparkline`, `Spinner`, `Stack`, `Switch`, `Table`, `Tabs`, `TagGroup`, `Textarea`, `ThemeBuilder`,
 `TimeField`, `Toast`, `Toggle`, `ToggleGroup`, `Tooltip`, `Tree`, `TreeGrid`, `Typography`, and
 `VirtualList`, and `VisuallyHidden`.
@@ -887,6 +920,7 @@ uses these CustomEvents:
 | `ui:virtual-list-range`          | `VirtualList` root `[data-ui-virtual-list]`              | `{ startIndex: number, endIndex: number }`                                                                                     | The virtual list calculates its visible range on init or scroll.                                          |
 | `ui:kanban-move-request`         | `KanbanBoard` root `[data-ui-kanban]`                    | `{ itemId: string, fromColumn: string, toColumn: string, beforeId?: string, input: 'keyboard' \| 'pointer' }`                  | A handle requests a controlled move; the event is cancellable and never moves data or DOM.                |
 | `ui:tag-remove`                  | `TagGroup` root `.ui-tag-group` or `[data-ui-tag-group]` | `{ value?: string }`                                                                                                           | A `[data-ui-tag-remove]` control removes its closest tag or list item.                                    |
+| `ui:search-dialog-request`       | `SearchDialog` dialog or `lumen-search-dialog` host      | `{ query: string, signal: AbortSignal, respondWith(results): void }`                                                           | A query runs without a `search` provider; `bindLumenSearchDialog` answers it.                             |
 | `ui:editor-command-request`      | `RichTextEditor` root `[data-ui-rich-text-editor]`       | `{ command: string, executed: boolean, value?: string }`                                                                       | Cancel before execution and set executed for external engine ownership.                                   |
 | `ui:editor-command`              | `RichTextEditor` root `[data-ui-rich-text-editor]`       | `{ command: string, executed: boolean, value?: string }`                                                                       | A toolbar control or keyboard shortcut runs an editor command.                                            |
 | `ui:editor-change`               | `RichTextEditor` root `[data-ui-rich-text-editor]`       | `{ html: string, text: string }`                                                                                               | Editable content changes or an editor command runs.                                                       |
@@ -971,7 +1005,8 @@ attributes, and accessible markup.
   [editorial recipe guide](editorial-recipes.md); React and Elements ports are not included.
 - For interactive Astro editorial pages, install `article-reading`, `site-search-dialog`, or
   `image-viewer`. See the [interactive editorial recipe guide](interactive-editorial-recipes.md)
-  for heading IDs, search provider registration, and optimized media slots.
+  for heading IDs, search provider registration, and optimized media slots. `site-search-dialog`
+  composes `SearchDialog` and `SearchDialogTrigger`; see [site search](#site-search).
 - Use the `page-header` and `section-header` recipes for dashboard identity, optional breadcrumbs,
   status/count badges and independent actions. Keep headings in document order, pass translated
   navigation/action labels and unique heading ids, and connect buttons to application-owned handlers.

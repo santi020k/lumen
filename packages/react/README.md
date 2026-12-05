@@ -785,6 +785,55 @@ export function MarketingHeader() {
 
 Do not build a separate mobile menu from `Dialog`, `Sheet` or `Drawer` for a site header.
 
+## Site search dialog
+
+`SearchDialog` is a modal site search, and `SearchDialogTrigger` is the header control that opens
+it. Pass the provider as `search`: it receives the trimmed query and an `AbortSignal`, and returns
+`{ href, title, description? }` results, directly or as a promise. A newer query, closing the
+dialog, or unmounting it aborts the signal, and late responses are ignored. Keep the provider
+stable: define it outside the component or wrap it in `useCallback`, because a new function runs
+the open query again. Import both components from the package root or from
+`@santi020k/lumen-react/components/search-dialog`, which also exports the `LumenSearchProvider`
+and `LumenSearchResult` types.
+
+```tsx
+'use client'
+
+import '@santi020k/lumen-react/styles/components/search-dialog.css'
+import '@santi020k/lumen-react/styles/components/search-dialog-trigger.css'
+
+import {
+  type LumenSearchResult,
+  SearchDialog,
+  SearchDialogTrigger
+} from '@santi020k/lumen-react/components/search-dialog'
+
+const pages: LumenSearchResult[] = [
+  { description: 'Add Lumen to a React app.', href: '/guides/install/', title: 'Install' },
+  { href: '/guides/themes/', title: 'Themes' }
+]
+
+const searchPages = (query: string) => pages.filter(page => page.title.toLowerCase().includes(query.toLowerCase()))
+
+export function SiteSearch() {
+  return (
+    <>
+      <SearchDialogTrigger fallbackHref="/search/" target="site-search" />
+      <SearchDialog id="site-search" search={searchPages} />
+    </>
+  )
+}
+```
+
+Before hydration and without JavaScript, the trigger is a plain link to `fallbackHref`, and a
+modified click such as Ctrl+click still follows it. Once the dialog mounts, the trigger opens it and
+shows a Ctrl K or ⌘K hint, and Ctrl+K or Command+K opens it outside text fields; set
+`shortcut={false}` when the app already uses that shortcut. Set `search` inside a Client Component,
+as above, because a Server Component can't pass a function as a prop. Without `search`, the dialog
+dispatches the cancelable `ui:search-dialog-request` event, which `bindLumenSearchDialog` from
+`@santi020k/lumen-core` answers. Throwing or rejecting shows a Retry search button; `labels`
+localizes every string, and `labels.results` keeps its `{count}` placeholder.
+
 ## Disclosure indicators
 
 `Accordion` accepts `icon="chevron" | "plus" | "none"` (default `chevron`), and its items inherit it.

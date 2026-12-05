@@ -293,6 +293,12 @@ import {
   lumenViewProgressElementConfig
 } from './components/scroll-motion.js'
 import {
+  LumenSearchDialogElement as GranularLumenSearchDialogElement,
+  LumenSearchDialogTriggerElement as GranularLumenSearchDialogTriggerElement,
+  lumenSearchDialogElementConfig,
+  lumenSearchDialogTriggerElementConfig
+} from './components/search-dialog.js'
+import {
   LumenSecretValueElement as GranularLumenSecretValueElement,
   lumenSecretValueElementConfig
 } from './components/secret-value.js'
@@ -1260,6 +1266,8 @@ const elementConfigs = {
     defaults: { 'data-ui-schedule': '' },
     tagName: 'lumen-schedule'
   },
+  SearchDialog: lumenSearchDialogElementConfig,
+  SearchDialogTrigger: lumenSearchDialogTriggerElementConfig,
   SearchField: lumenSearchFieldElementConfig,
   SecretValue: lumenSecretValueElementConfig,
   SelectionBar: lumenSelectionBarElementConfig,
@@ -13908,6 +13916,8 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   DialogForm: GranularLumenDialogFormElement,
   Anchor: LumenAnchorElement,
   ScrollProgress: LumenScrollProgressElement,
+  SearchDialog: GranularLumenSearchDialogElement,
+  SearchDialogTrigger: GranularLumenSearchDialogTriggerElement,
   SearchField: LumenSearchFieldElement,
   SecretValue: GranularLumenSecretValueElement,
   ReorderableList: GranularLumenReorderableListElement,
@@ -14319,6 +14329,8 @@ export {
   GranularLumenPageNavElement as LumenPageNavElement,
   GranularLumenReorderableListElement as LumenReorderableListElement,
   GranularLumenRouteProgressElement as LumenRouteProgressElement,
+  GranularLumenSearchDialogElement as LumenSearchDialogElement,
+  GranularLumenSearchDialogTriggerElement as LumenSearchDialogTriggerElement,
   GranularLumenSecretValueElement as LumenSecretValueElement,
   GranularLumenSectionHeaderElement as LumenSectionHeaderElement,
   GranularLumenSelectionBarElement as LumenSelectionBarElement,

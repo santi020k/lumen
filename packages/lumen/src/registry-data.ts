@@ -213,20 +213,7 @@ export const lumenRegistry = {
     {
       name: 'site-search-dialog',
       type: 'recipe',
-      components: [
-        'Button',
-        'ButtonLink',
-        'Dialog',
-        'DialogBody',
-        'DialogClose',
-        'DialogHeader',
-        'DialogTitle',
-        'Empty',
-        'Kbd',
-        'Label',
-        'Link',
-        'SearchField'
-      ],
+      components: ['SearchDialog', 'SearchDialogTrigger'],
       files: ['docs/interactive-editorial-recipes.md'],
       setup: {
         astro: {
@@ -2643,6 +2630,45 @@ export const lumenRegistry = {
         'packages/astro/runtime/UIPrimitives.astro'
       ],
       dependencies: ['styles', 'runtime']
+    },
+    {
+      name: 'SearchDialog',
+      type: 'component',
+      description:
+        'Opens a modal site search with live status, keyboard navigation between results, and a retry after a failed request.',
+      category: 'Overlays',
+      files: [
+        'packages/core/src/search-dialog.ts',
+        'packages/astro/components/SearchDialog.astro',
+        'packages/astro/search-dialog.ts',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: [
+        'Button',
+        'Dialog',
+        'DialogBody',
+        'DialogClose',
+        'DialogHeader',
+        'DialogTitle',
+        'Label',
+        'SearchField',
+        'styles',
+        'runtime'
+      ]
+    },
+    {
+      name: 'SearchDialogTrigger',
+      type: 'component',
+      description: 'Links to a search page and, once enhanced, opens a SearchDialog with a Ctrl K or Command K hint.',
+      category: 'Overlays',
+      files: [
+        'packages/core/src/search-dialog.ts',
+        'packages/astro/components/SearchDialogTrigger.astro',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: ['Kbd', 'styles', 'runtime']
     },
     {
       name: 'SearchField',

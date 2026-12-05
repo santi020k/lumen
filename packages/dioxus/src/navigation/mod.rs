@@ -17,7 +17,7 @@ mod speed_dial;
 mod stepper;
 mod swipe_card;
 mod theme;
-mod util;
+pub(crate) mod util;
 mod web;
 
 pub use anchors::{

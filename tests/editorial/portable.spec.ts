@@ -320,7 +320,7 @@ test('Elements reconnects an existing search instance without duplicate request 
   expect(requests).toBe(1)
   await page.getByRole('button', { name: 'Close', exact: true }).click()
   await page.evaluate(() => {
-    const recipe = document.querySelector('lumen-recipe-elements-site-search')
+    const recipe = document.querySelector('lumen-search-dialog#site-search')
     const parent = recipe?.parentElement
     if (!recipe || !parent) throw new Error('Missing search instance')
     recipe.remove()
