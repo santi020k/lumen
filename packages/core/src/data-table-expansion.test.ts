@@ -173,11 +173,15 @@ test('placeholder rows are not records', () => {
     <tr data-value="a"><td>Alpha</td></tr>
   </tbody></table>`
   document.body.append(root)
-  const table = root.querySelector('table')
+  const body = root.querySelector('table')?.tBodies.item(0)
+
+  if (!body) throw new Error('missing table body')
+
+  const table = body.closest('table')
 
   if (!table) throw new Error('missing table')
 
-  const rows = [...table.tBodies[0].rows]
+  const rows = [...body.rows]
 
   expect(rows.map(isLumenDataTablePlaceholderRow)).toEqual([true, true, false])
   expect(getLumenDataTableRecordRows(table).map(row => row.dataset.value)).toEqual(['a'])

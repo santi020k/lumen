@@ -78,7 +78,7 @@ const renderComponent = (component: unknown, props: Record<string, unknown> = {}
 
 // Props a catalog component documents as required. Every other component renders without props.
 const requiredCatalogProps: Partial<Record<(typeof lumenComponentNames)[number], Record<string, unknown>>> = {
-  // Popconfirm requires one trigger element or text child.
+  // Popconfirm requires one trigger element, or text and number children.
   Popconfirm: { children: 'Delete' },
   // SearchDialog names the dialog its triggers open; SearchDialogTrigger names that dialog and a fallback page.
   SearchDialog: { id: 'site-search' },
@@ -220,7 +220,7 @@ describe('@santi020k/lumen-react', () => {
     }
 
     expect(() => withHookDispatcher(() => renderComponent(LumenReact.Popconfirm))).toThrow(
-      'Popconfirm requires one trigger element or text child.'
+      'Popconfirm accepts one trigger element, or text and number children only.'
     )
   })
 
