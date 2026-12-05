@@ -153,6 +153,9 @@ overrides:
   "@react-native-community/cli-platform-apple@20.1.0>fast-xml-parser": 5.12.1
   # json5-writer's older codemod runner uses the compatible micromatch.isMatch API.
   "jscodeshift@0.9.0>micromatch": 4.0.8
+  # json5-writer loads only the core codemod API; the temp package serves the codemod CLI Runner alone.
+  # Dropping temp also drops the glob 7 it pulls in, which has GHSA-c6wh-w8c3-cv3g and no fixed 7.x release.
+  "jscodeshift@0.9.0>temp": "-"
   ajv@>=8.0.0 <8.18.0: 8.20.0
   body-parser@>=2.0.0 <2.4.0: 2.4.0
   brace-expansion@>=1.0.0 <1.1.21: 1.1.21
