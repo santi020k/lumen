@@ -220,7 +220,8 @@ private fun RowScope.LumenCalendarDayCell(
     val focused by interaction.collectIsFocusedAsState()
     val shape = lumenScopedShape(LumenSurfaceRadius.Sm)
     val style = lumenCalendarDayStyle(colors, selected, today, outside, disabled, pressed && interactive, hasEvents)
-    val brush = lumenBrandBrush(lumenCalendarDayBrandGradient(LocalLumenNamedTheme.current, selected, disabled))
+    // The day's alpha layer below fades a disabled day's gradient exactly as it fades a solid fill.
+    val brush = lumenBrandBrush(lumenCalendarDayBrandGradient(LocalLumenNamedTheme.current, selected))
 
     Box(
         Modifier

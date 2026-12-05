@@ -603,11 +603,12 @@ fun LumenButton(
                 lumenStructuralBorderWidth(named, 1.dp),
                 lumenGradientBorder(palette.border, palette.background, gradient = brush != null)
             ),
-            // Material disables a loading button; the shown palette keeps a loading action's colors.
+            // Material disables a loading button; the shown palette keeps a loading action's colors,
+            // and its container stays clear so a loading gradient shows through.
             colors = ButtonDefaults.buttonColors(
                 containerColor = if (brush == null) palette.background else Color.Transparent,
                 contentColor = palette.foreground,
-                disabledContainerColor = palette.background,
+                disabledContainerColor = if (brush == null) palette.background else Color.Transparent,
                 disabledContentColor = palette.foreground
             ),
             contentPadding = PaddingValues(

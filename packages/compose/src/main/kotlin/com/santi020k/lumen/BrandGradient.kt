@@ -25,9 +25,10 @@ import kotlin.math.sin
  * [angle] follows CSS `linear-gradient`: 0 points up, 90 to the right, and 135 runs from the
  * top-start corner to the bottom-end one. Like the web, the angle is physical, so right-to-left
  * layouts don't mirror it. Each scheme lists at least two stops; generated themes list three,
- * with the scheme's `brandSolid` in the middle. Disabled and loading fills, tones and the
- * outline, secondary and quiet variants stay solid, and focus rings, borders, text and charts keep
- * `brandSolid`.
+ * with the scheme's `brandSolid` in the middle. Disabled actions, tones and the outline,
+ * secondary and quiet variants stay solid, and focus rings, borders, text and charts keep
+ * `brandSolid`. When Android asks for more contrast, every surface draws the solid `brandSolid`
+ * fill instead, as the web does under `prefers-contrast: more`.
  */
 @Immutable
 data class LumenBrandGradient(
@@ -72,21 +73,33 @@ internal fun lumenGradientPoints(angle: Float, size: Size): Pair<Offset, Offset>
     return Offset(centerX - dx * half, centerY - dy * half) to Offset(centerX + dx * half, centerY + dy * half)
 }
 
-/** The brush for [gradient] in the enclosing scheme, or null when there is no gradient. */
+/**
+ * The brush for [gradient] in the enclosing scheme, or null when there is no gradient or the
+ * system asks for more contrast, so the surface keeps its solid fill.
+ */
 @Composable
 internal fun lumenBrandBrush(gradient: LumenBrandGradient?): Brush? {
     val isDark = LocalLumenTheme.current.isDark
-    return remember(gradient, isDark) { gradient?.brush(isDark) }
+    val shown = lumenShownBrandGradient(gradient, increasedContrast = LocalLumenIncreasedContrast.current)
+    return remember(shown, isDark) { shown?.brush(isDark) }
 }
+
+/**
+ * Increased contrast turns every gradient back into its solid `brandSolid` fill, as the web's
+ * `prefers-contrast: more` and forced colors do. Labels keep `onBrand` either way.
+ */
+internal fun lumenShownBrandGradient(gradient: LumenBrandGradient?, increasedContrast: Boolean): LumenBrandGradient? =
+    if (increasedContrast) null else gradient
 
 /** Fills [shape] with [brush] when there is one, else with the solid [color]. */
 internal fun Modifier.lumenFill(color: Color, brush: Brush?, shape: Shape = RectangleShape): Modifier =
     if (brush == null) background(color, shape) else background(brush, shape)
 
 /**
- * A primary action paints the theme's gradient only while it is enabled and idle, without a tone,
- * and when the theme's primary actions use the brand rather than ink. Every other state keeps
- * today's solid fill.
+ * A primary action paints the theme's gradient while it is enabled or loading, without a tone,
+ * and when the theme's primary actions use the brand rather than ink. A loading action keeps its
+ * palette, so it keeps the gradient too and dims it as it dims a solid fill, as on the web. A
+ * disabled action takes the flat neutral fill.
  */
 internal fun lumenButtonBrandGradient(
     theme: LumenNamedTheme?,
@@ -95,7 +108,7 @@ internal fun lumenButtonBrandGradient(
     enabled: Boolean,
     loading: Boolean
 ): LumenBrandGradient? =
-    if (intent == LumenButtonIntent.Primary && tone == null && theme?.inkActions != true && enabled && !loading) {
+    if (intent == LumenButtonIntent.Primary && tone == null && theme?.inkActions != true && (enabled || loading)) {
         theme?.brandGradient
     } else {
         null
@@ -109,12 +122,12 @@ internal fun lumenBadgeBrandGradient(
 ): LumenBrandGradient? =
     if (variant == LumenBadgeVariant.Solid && tone == LumenBadgeTone.Neutral) theme?.brandGradient else null
 
-/** A selected day takes the theme's gradient unless it is disabled, which keeps today's faded fill. */
-internal fun lumenCalendarDayBrandGradient(
-    theme: LumenNamedTheme?,
-    selected: Boolean,
-    disabled: Boolean
-): LumenBrandGradient? = if (selected && !disabled) theme?.brandGradient else null
+/**
+ * A selected day takes the theme's gradient. A disabled selected day keeps it too, and the cell's
+ * disabled opacity fades the gradient as it fades a solid fill, as the web's disabled day does.
+ */
+internal fun lumenCalendarDayBrandGradient(theme: LumenNamedTheme?, selected: Boolean): LumenBrandGradient? =
+    if (selected) theme?.brandGradient else null
 
 /**
  * Under a gradient, a border drawn in the solid fill color would frame the gradient, so it turns

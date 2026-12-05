@@ -217,7 +217,7 @@ class NamedThemeTest {
             assertFalse(lumenButtonOwnsTouchSlot(theme))
             assertNull(lumenButtonBrandGradient(theme, LumenButtonIntent.Primary, null, enabled = true, loading = false))
             assertNull(lumenBadgeBrandGradient(theme, LumenBadgeTone.Neutral, LumenBadgeVariant.Solid))
-            assertNull(lumenCalendarDayBrandGradient(theme, selected = true, disabled = false))
+            assertNull(lumenCalendarDayBrandGradient(theme, selected = true))
         }
         assertFalse(lumenButtonOwnsTouchSlot(null))
         assertTrue(lumenButtonOwnsTouchSlot(LumenNamedThemes.Aura))
