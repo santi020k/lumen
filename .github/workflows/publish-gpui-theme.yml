@@ -177,7 +177,7 @@ jobs:
               let fonts = lumen_gpui_theme::fonts::all_font_bytes();
               assert_eq!(fonts.len(), 4, "expected 4 bundled fonts");
 
-              let svg = lumen_gpui_theme::icons::load_asset_path("icons/search.svg")
+              let svg = lumen_gpui_theme::icons::load_asset_path("icons/lumen/search.svg")
                   .expect("missing Lucide search icon");
               assert!(svg.starts_with(b"<svg"), "invalid Lucide SVG");
           }
