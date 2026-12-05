@@ -254,7 +254,7 @@ mod tests {
 
     #[test]
     fn every_preset_has_a_light_and_a_dark_theme() {
-        for preset in LumenPreset::ALL {
+        for &preset in LumenPreset::ALL {
             let (_, light, dark) = parse_theme_set(preset.theme_set_json())
                 .unwrap_or_else(|error| panic!("{}: {error}", preset.slug()));
 

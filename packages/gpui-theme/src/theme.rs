@@ -63,7 +63,9 @@ pub enum LumenPreset {
 
 impl LumenPreset {
     /// Every built-in Lumen preset in canonical order.
-    pub const ALL: [Self; 7] = [
+    ///
+    /// This is a slice, so a minor release can add presets without changing its type.
+    pub const ALL: &[Self] = &[
         Self::Default,
         Self::Studio,
         Self::Paper,

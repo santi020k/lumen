@@ -60,8 +60,10 @@ pub const MONTSERRAT: LumenFontFace = LumenFontFace {
     bytes: include_bytes!("../fonts/Montserrat.ttf"),
 };
 
-/// All four canonical variable TrueType font faces bundled by Lumen.
-pub const ALL: [LumenFontFace; 4] = [INTER, MANROPE, BRICOLAGE_GROTESQUE, MONTSERRAT];
+/// Every variable TrueType font face bundled by Lumen.
+///
+/// This is a slice, so a minor release can add fonts without changing its type.
+pub const ALL: &[LumenFontFace] = &[INTER, MANROPE, BRICOLAGE_GROTESQUE, MONTSERRAT];
 
 /// Returns the primary variable UI font face for a Lumen preset.
 pub const fn font_for_preset(preset: LumenPreset) -> LumenFontFace {
@@ -75,9 +77,9 @@ pub const fn font_for_preset(preset: LumenPreset) -> LumenFontFace {
     }
 }
 
-/// Returns all four bundled variable fonts ready to pass to `cx.text_system().add_fonts(...)`.
+/// Returns every bundled variable font, ready to pass to `cx.text_system().add_fonts(...)`.
 pub fn all_font_bytes() -> Vec<Cow<'static, [u8]>> {
-    ALL.into_iter().map(LumenFontFace::as_cow).collect()
+    ALL.iter().copied().map(LumenFontFace::as_cow).collect()
 }
 
 /// Returns the single primary variable font for `preset` ready for `cx.text_system().add_fonts(...)`.
