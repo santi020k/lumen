@@ -1,10 +1,8 @@
-import { type ReactElement, useState } from 'react'
-import { type LayoutChangeEvent, View } from 'react-native'
-import { Defs, LinearGradient, Rect, Stop, Svg } from 'react-native-svg'
+import type { ReactElement } from 'react'
+import { Platform, View, type ViewStyle } from 'react-native'
 
-import { useLumenChartId } from './chart-layout.js'
 import { useLumenIncreasedContrast } from './increased-contrast.js'
-import { resolveLumenGradientLine, resolveLumenGradientStops } from './recipes.js'
+import { resolveLumenGradientImage } from './recipes.js'
 import type { LumenBrandGradient } from './theme.js'
 
 export interface LumenBrandGradientFillProps {
@@ -20,16 +18,17 @@ export interface LumenBrandGradientFillProps {
   coverBorder?: boolean
 }
 
-interface FillSize {
-  height: number
-  width: number
-}
+// React Native 0.86 and 0.87 read only the prefixed key; 0.88 adds the standard name and keeps the
+// prefixed alias. The web renderer passes `backgroundImage` through as CSS.
+const gradientStyle = (image: string): ViewStyle =>
+  Platform.OS === 'web' ? { backgroundImage: image } : { backgroundImage: image, experimental_backgroundImage: image }
 
 /**
- * Draws a brand gradient behind a host's content. Render it as the host's first child over a
- * `brandSolid` background: the solid color shows until the gradient draws and whenever the platform
- * asks for more contrast. Before layout the gradient spans a unit box; after layout it follows the CSS
- * angle across the measured size. Internal to the package.
+ * Draws a brand gradient behind a host's content with the platform's CSS `linear-gradient`
+ * background, so the foundations entry needs no SVG renderer. Render it as the host's first child over
+ * a `brandSolid` background: the solid color shows wherever the gradient doesn't draw and whenever the
+ * platform asks for more contrast. The fill has no border of its own, so React Native's padding-box
+ * background origin covers all of it. Internal to the package.
  */
 export const LumenBrandGradientFill = ({
   borderWidth = 0,
@@ -38,20 +37,10 @@ export const LumenBrandGradientFill = ({
   radius
 }: LumenBrandGradientFillProps): ReactElement | null => {
   const increasedContrast = useLumenIncreasedContrast()
-  const id = useLumenChartId('lumen-brand-fill')
-  const [size, setSize] = useState<FillSize | null>(null)
+  const image = resolveLumenGradientImage(gradient)
 
-  if (increasedContrast || gradient.stops.length < 2) return null
+  if (increasedContrast || image === undefined) return null
 
-  const handleLayout = (event: LayoutChangeEvent): void => {
-    const { height, width } = event.nativeEvent.layout
-
-    if (!(width > 0 && height > 0)) return
-
-    setSize(current => (current?.width === width && current.height === height ? current : { height, width }))
-  }
-
-  const line = resolveLumenGradientLine(gradient.angle, size?.width ?? 1, size?.height ?? 1)
   const inset = coverBorder ? -borderWidth : 0
 
   return (
@@ -59,35 +48,16 @@ export const LumenBrandGradientFill = ({
       aria-hidden
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      onLayout={handleLayout}
       pointerEvents="none"
       style={{
+        ...gradientStyle(image),
         borderRadius: coverBorder ? radius : Math.max(0, radius - borderWidth),
         bottom: inset,
         left: inset,
-        overflow: 'hidden',
         position: 'absolute',
         right: inset,
         top: inset
       }}
-    >
-      <Svg height="100%" width="100%">
-        <Defs>
-          <LinearGradient
-            gradientUnits={size ? 'userSpaceOnUse' : 'objectBoundingBox'}
-            id={id}
-            x1={line.x1}
-            x2={line.x2}
-            y1={line.y1}
-            y2={line.y2}
-          >
-            {resolveLumenGradientStops(gradient.stops).map(stop => (
-              <Stop key={stop.key} offset={stop.offset} stopColor={stop.color} />
-            ))}
-          </LinearGradient>
-        </Defs>
-        <Rect fill={`url(#${id})`} height="100%" width="100%" />
-      </Svg>
-    </View>
+    />
   )
 }

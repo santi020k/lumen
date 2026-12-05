@@ -696,8 +696,11 @@ import { auraTheme } from '@santi020k/lumen-react-native/themes/aura'
 const solidAura = { ...auraTheme, brandGradient: null } satisfies LumenThemeDefinition
 ```
 
-Lumen draws the gradient with `react-native-svg` behind the control's content, over its solid
-`brandSolid` background. That solid color shows before the gradient lays out and whenever the person
+Lumen draws the gradient as a CSS `linear-gradient` background on a layer behind the control's
+content, over its solid `brandSolid` background, so it needs no SVG renderer. React Native 0.86 and 0.87
+read it from `experimental_backgroundImage`, 0.88 and later from `backgroundImage`, and the web renderer
+from the CSS `background-image`. These styles need the New Architecture, which every supported React
+Native version uses. The solid color shows wherever the gradient doesn't draw and whenever the person
 asks for more contrast: iOS Increase Contrast, Android High contrast text, or `prefers-contrast: more`
 and forced colors on the web renderer. The gradient is hidden from assistive technology.
 

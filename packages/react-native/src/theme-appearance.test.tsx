@@ -5,7 +5,7 @@ import { afterEach, describe, expect, test as it, vi } from 'vitest'
 import { LumenBadge, LumenButton, LumenText, LumenTextField } from './foundation-primitives.js'
 import { LumenStaticIconButton } from './icon-primitives.js'
 import { LumenProvider } from './provider.js'
-import { mixLumenColors, resolveLumenGradientLine, resolveLumenShadowStyle } from './recipes.js'
+import { mixLumenColors, resolveLumenShadowStyle } from './recipes.js'
 import { LumenRadioGroup, LumenSegmentedControl } from './selection-components.js'
 import { LumenAlert, LumenCard, LumenProgress } from './shared-components.js'
 import { createLumenTheme, type LumenTheme, type LumenThemeDefinition } from './theme.js'
@@ -67,9 +67,7 @@ vi.mock('react-native-svg', async () => {
       createElement(name, props)
 
   return Object.fromEntries(
-    ['Circle', 'Defs', 'G', 'Line', 'LinearGradient', 'Path', 'Polygon', 'Polyline', 'Rect', 'Stop', 'Svg'].map(
-      name => [name, host(name)]
-    )
+    ['Circle', 'G', 'Line', 'Path', 'Polygon', 'Polyline', 'Rect', 'Svg'].map(name => [name, host(name)])
   )
 })
 
@@ -438,8 +436,14 @@ describe('aura brand gradient fills', () => {
 
   const pressableNodes = (root: Root): TestInstance[] => within(root.container, 'Pressable')
 
+  const imageOf = (colors: readonly string[]): string => `linear-gradient(135deg, ${colors.join(', ')})`
+
+  // Gradient fills are the views that carry a CSS background image.
+  const fillsOf = (host: TestInstance): TestInstance[] =>
+    within(host, 'View').filter(view => typeof styleOf(view).backgroundImage === 'string')
+
   const fillOf = (host: TestInstance): TestInstance => {
-    const fill = within(host, 'View').find(view => propOf(view, 'pointerEvents') === 'none')
+    const [fill] = fillsOf(host)
 
     if (!fill) throw new Error('Expected a gradient fill')
 
@@ -453,7 +457,6 @@ describe('aura brand gradient fills', () => {
     if (!button) throw new Error('Expected a button')
 
     const fill = fillOf(button)
-    const gradient = first(root, 'LinearGradient')
 
     expect(styleOf(button)).toMatchObject({
       backgroundColor: aura.colors.brandSolid,
@@ -463,47 +466,56 @@ describe('aura brand gradient fills', () => {
       boxShadow: resolveLumenShadowStyle(aura, 'sm').boxShadow
     })
     // The fill reaches the outer edge, like web `background-origin: border-box`, and stays out of the way.
-    expect(styleOf(fill)).toMatchObject({
+    // Native views get both background image keys: React Native 0.86 reads only the prefixed one.
+    expect(styleOf(fill)).toEqual({
+      backgroundImage: imageOf(stops),
       borderRadius: 8,
       bottom: -1,
+      experimental_backgroundImage: imageOf(stops),
       left: -1,
-      overflow: 'hidden',
       position: 'absolute',
       right: -1,
       top: -1
     })
     expect(propOf(fill, 'aria-hidden')).toBe(true)
     expect(propOf(fill, 'importantForAccessibility')).toBe('no-hide-descendants')
+    expect(propOf(fill, 'pointerEvents')).toBe('none')
     expect(within(button, 'View')[0]).toBe(fill)
-    expect(within(root.container, 'Stop').map(stop => propOf(stop, 'stopColor'))).toEqual(stops)
-    expect(within(root.container, 'Stop').map(stop => propOf(stop, 'offset'))).toEqual([0, 0.5, 1])
-    expect(propOf(gradient, 'gradientUnits')).toBe('objectBoundingBox')
-    expect(propOf(first(root, 'Rect'), 'fill')).toBe(`url(#${String(propOf(gradient, 'id'))})`)
+    expect(within(root.container, 'Svg')).toHaveLength(0)
     expect(styleOf(first(root, 'Text'))).toMatchObject({ color: aura.colors.onBrand, fontFamily: 'Geist' })
   })
 
-  it('follows the CSS angle across the measured size once the fill lays out', () => {
+  it('passes only the standard background image to the web renderer', () => {
+    nativePlatform.OS = 'web'
+
     const root = render(auraTheme, <LumenButton onPress={vi.fn()}>Save</LumenButton>)
-    const [button] = pressableNodes(root)
+    const fill = fillOf(first(root, 'Pressable'))
 
-    if (!button) throw new Error('Expected a button')
+    expect(styleOf(fill)).toMatchObject({ backgroundImage: imageOf(stops), bottom: -1, top: -1 })
+    expect(styleOf(fill)).not.toHaveProperty('experimental_backgroundImage')
+  })
 
-    const onLayout = propOf(fillOf(button), 'onLayout')
-
-    if (typeof onLayout !== 'function') throw new Error('Expected a layout handler')
-
-    act(() => {
-      Reflect.apply(onLayout, undefined, [{ nativeEvent: { layout: { height: 46, width: 122, x: -1, y: -1 } } }])
+  it('keeps a visible offset outline and draws the gradient inside it', () => {
+    const outlined = createLumenTheme('light', {
+      definition: { ...signalTheme, brandGradient: auraTheme.brandGradient }
     })
+    const root = render(outlined, <LumenButton onPress={vi.fn()}>Save</LumenButton>)
+    const button = first(root, 'Pressable')
+    const { borderRadius, borderWidth } = styleOf(button)
 
-    const gradient = first(root, 'LinearGradient')
-    const line = resolveLumenGradientLine(135, 122, 46)
+    if (typeof borderRadius !== 'number' || typeof borderWidth !== 'number') {
+      throw new Error('Expected a numeric border radius and width')
+    }
 
-    expect(propOf(gradient, 'gradientUnits')).toBe('userSpaceOnUse')
-    expect(propOf(gradient, 'x1')).toBeCloseTo(line.x1)
-    expect(propOf(gradient, 'y1')).toBeCloseTo(line.y1)
-    expect(propOf(gradient, 'x2')).toBeCloseTo(line.x2)
-    expect(propOf(gradient, 'y2')).toBeCloseTo(line.y2)
+    expect(styleOf(button).borderColor).toBe(outlined.colors.line)
+    expect(borderWidth).toBeGreaterThan(0)
+    expect(styleOf(fillOf(button))).toMatchObject({
+      borderRadius: Math.max(0, borderRadius - borderWidth),
+      bottom: 0,
+      left: 0,
+      right: 0,
+      top: 0
+    })
   })
 
   it('keeps secondary, disabled, loading and tone actions on solid fills', () => {
@@ -528,7 +540,7 @@ describe('aura brand gradient fills', () => {
       </>
     )
 
-    expect(within(root.container, 'LinearGradient')).toHaveLength(0)
+    expect(fillsOf(root.container)).toHaveLength(0)
 
     const [, , loading] = pressableNodes(root)
 
@@ -558,10 +570,10 @@ describe('aura brand gradient fills', () => {
 
     if (!primary || !quiet) throw new Error('Expected two icon buttons')
 
-    expect(within(primary, 'LinearGradient')).toHaveLength(1)
+    expect(fillsOf(primary)).toHaveLength(1)
     expect(styleOf(primary)).toMatchObject({ backgroundColor: aura.colors.brandSolid, borderColor: 'transparent' })
-    expect(within(quiet, 'LinearGradient')).toHaveLength(0)
-    expect(within(root.container, 'LinearGradient')).toHaveLength(2)
+    expect(fillsOf(quiet)).toHaveLength(0)
+    expect(fillsOf(root.container)).toHaveLength(2)
 
     const badge = within(root.container, 'View').find(
       view => styleOf(view).backgroundColor === aura.colors.brandSolid && styleOf(view).alignSelf === 'flex-start'
@@ -582,7 +594,7 @@ describe('aura brand gradient fills', () => {
         <LumenProgress label="Queued" value={0} />
       </>
     )
-    const gradients = within(root.container, 'LinearGradient')
+    const gradients = fillsOf(root.container)
 
     expect(gradients).toHaveLength(1)
 
@@ -603,7 +615,7 @@ describe('aura brand gradient fills', () => {
       await Promise.resolve()
     })
 
-    expect(within(root.container, 'LinearGradient')).toHaveLength(0)
+    expect(fillsOf(root.container)).toHaveLength(0)
     expect(styleOf(first(root, 'Pressable'))).toMatchObject({
       backgroundColor: aura.colors.brandSolid,
       borderColor: 'transparent'
@@ -613,13 +625,13 @@ describe('aura brand gradient fills', () => {
       for (const listener of [...contrast.listeners]) listener(false)
     })
 
-    expect(within(root.container, 'LinearGradient')).toHaveLength(1)
+    expect(fillsOf(root.container)).toHaveLength(1)
 
     act(() => {
       for (const listener of [...contrast.listeners]) listener(true)
     })
 
-    expect(within(root.container, 'LinearGradient')).toHaveLength(0)
+    expect(fillsOf(root.container)).toHaveLength(0)
   })
 
   it('reads Android high contrast text', async () => {
@@ -632,7 +644,7 @@ describe('aura brand gradient fills', () => {
       await Promise.resolve()
     })
 
-    expect(within(root.container, 'LinearGradient')).toHaveLength(0)
+    expect(fillsOf(root.container)).toHaveLength(0)
   })
 
   it('keeps every fill solid when the theme drops its gradient', () => {
@@ -645,7 +657,7 @@ describe('aura brand gradient fills', () => {
       </>
     )
 
-    expect(within(root.container, 'LinearGradient')).toHaveLength(0)
+    expect(fillsOf(root.container)).toHaveLength(0)
     expect(styleOf(first(root, 'Pressable'))).toMatchObject({
       backgroundColor: aura.colors.brandSolid,
       borderColor: aura.colors.brandSolid
@@ -656,7 +668,7 @@ describe('aura brand gradient fills', () => {
     const dark = createLumenTheme('dark', { definition: auraTheme })
     const root = render(dark, <LumenButton onPress={vi.fn()}>Save</LumenButton>)
 
-    expect(within(root.container, 'Stop').map(stop => propOf(stop, 'stopColor'))).toEqual(auraTheme.brandGradient.dark)
+    expect(styleOf(fillOf(first(root, 'Pressable'))).backgroundImage).toBe(imageOf(auraTheme.brandGradient.dark))
     expect(styleOf(first(root, 'Text'))).toMatchObject({ color: auraTheme.dark.onBrand })
     expect(styleOf(first(root, 'Pressable')).boxShadow).toEqual(resolveLumenShadowStyle(dark, 'sm').boxShadow)
   })

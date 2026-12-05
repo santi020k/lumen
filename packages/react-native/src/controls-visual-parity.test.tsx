@@ -203,8 +203,13 @@ describe('switch', () => {
 
     const aura = createLumenTheme('light', { definition: auraTheme })
 
-    const gradients = (root: Root): TestInstance[] =>
-      root.container.queryAll(instance => instance.type === 'LinearGradient')
+    // Gradient fills are the views that carry a CSS background image.
+    const fills = (instance: TestInstance): TestInstance[] =>
+      instance.queryAll(
+        candidate => candidate.type === 'View' && typeof styleOf(candidate).backgroundImage === 'string'
+      )
+
+    const gradients = (root: Root): TestInstance[] => fills(root.container)
 
     const checked = render(<LumenToggle label="Updates" onValueChange={vi.fn()} value />, aura)
     const [track] = views(checked, style => style.backgroundColor === aura.colors.brandSolid)
@@ -212,10 +217,18 @@ describe('switch', () => {
     if (!track) throw new Error('Missing switch track')
 
     expect(styleOf(track)).toMatchObject({ borderColor: 'transparent', borderRadius: aura.radii.full })
-    expect(track.queryAll(instance => instance.type === 'LinearGradient')).toHaveLength(1)
-    expect(track.queryAll(instance => instance.type === 'Stop').map(stop => read(stop, 'stopColor'))).toEqual(
-      auraTheme.brandGradient.light
-    )
+    const [fill] = fills(track)
+
+    if (!fill) throw new Error('Missing switch gradient')
+
+    // The web renderer takes the standard CSS background image and the fill covers the track's border.
+    expect(styleOf(fill)).toMatchObject({
+      backgroundImage: `linear-gradient(135deg, ${auraTheme.brandGradient.light.join(', ')})`,
+      borderRadius: aura.radii.full,
+      position: 'absolute'
+    })
+    expect(styleOf(fill)).not.toHaveProperty('experimental_backgroundImage')
+    expect(fills(track)).toHaveLength(1)
     expect(gradients(render(<LumenToggle label="Off" onValueChange={vi.fn()} value={false} />, aura))).toHaveLength(0)
     expect(gradients(render(<LumenToggle disabled label="Locked" onValueChange={vi.fn()} value />, aura))).toHaveLength(
       0
