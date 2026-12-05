@@ -676,6 +676,9 @@
 
 ### Patch Changes
 
+- Filter a `Command` list by a query typed before its runtime feature loaded. The feature binds
+  lazily, and it only listened for later input, so early typing left every item visible.
+
 - Keep a `HoverCard` open while focus moves inside it after it is adopted into another document,
   such as an iframe. Controls created by that document come from its own realm, so the focus check
   treated them as outside the card and closed it, and focus could not land in the hidden panel.

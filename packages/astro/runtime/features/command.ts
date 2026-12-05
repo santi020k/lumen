@@ -24,6 +24,9 @@ const bindCommand = (root: HTMLElement): void => {
   input.addEventListener('input', () => {
     filterItems(input, items)
   })
+
+  // The feature binds lazily, so a query typed before it loaded has not filtered the list yet.
+  if (input.value) filterItems(input, items)
 }
 
 export const initCommand = (scope: ParentNode): void => {
