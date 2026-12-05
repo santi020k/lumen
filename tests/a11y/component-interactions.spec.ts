@@ -1009,7 +1009,9 @@ behaviorTest(['DataTable'], 'DataTable sorts records and reports row selection',
   await expect(firstRow).toContainText('@santi020k/lumen-elements')
 
   await firstRow.locator('[data-ui-datatable-row-select]').check()
-  await expect(firstRow).toHaveAttribute('aria-selected', 'true')
+  // aria-selected is only valid on grid rows; a static table row carries selection in data-state.
+  await expect(firstRow).toHaveAttribute('data-state', 'selected')
+  await expect(firstRow).not.toHaveAttribute('aria-selected')
   await expect(preview.locator('[data-selected-count]')).toHaveText('1')
 })
 

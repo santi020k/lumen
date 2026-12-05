@@ -58,10 +58,11 @@ for (const width of [320, 390, 1440]) {
       expect(contrasts.length).toBeGreaterThan(0)
       expect(Math.min(...contrasts)).toBeGreaterThanOrEqual(4.5)
       if (theme === 'lumen-light') {
-        const backgrounds = await page
+        // v6 editorial cards are transparent and ruled, so the nearest theme shows in their ink.
+        const inks = await page
           .locator('.editorial-card')
-          .evaluateAll(cards => cards.map(card => getComputedStyle(card).backgroundColor))
-        expect(backgrounds[0]).not.toBe(backgrounds[2])
+          .evaluateAll(cards => cards.map(card => getComputedStyle(card).color))
+        expect(inks[0]).not.toBe(inks[2])
       }
       const action = page.getByRole('link', { name: 'Read the external guide' }).first()
       await action.focus()

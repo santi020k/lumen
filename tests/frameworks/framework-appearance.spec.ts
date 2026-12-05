@@ -44,11 +44,12 @@ for (const adapter of ['react', 'elements'] as const) {
           element.setAttribute('data-lumen-preset', name)
         }, theme.name)
         await expect(host).toHaveCSS('--brand-solid', theme.dark)
-        // Studio's 4/6/8px radii reach both adapters through the preset on the host.
-        if (theme.name === 'studio') await expect(host).toHaveCSS('--ui-radius', '0.375rem')
+        // Studio's 4/6/8px radii reach both adapters through the preset on the host. Custom properties keep
+        // their written text, and the production CSS minifier drops the leading zero.
+        if (theme.name === 'studio') await expect(host).toHaveCSS('--ui-radius', /^0?\.375rem$/u)
         // Aura's 8/12/20px radii and its brand gradient reach both adapters the same way.
         if (theme.name === 'aura') {
-          await expect(host).toHaveCSS('--ui-radius', '0.75rem')
+          await expect(host).toHaveCSS('--ui-radius', /^0?\.75rem$/u)
           await expect(host).toHaveCSS('--ui-brand-fill', /^linear-gradient\(/u)
         }
         for (const scheme of ['light', 'dark'] as const) {
