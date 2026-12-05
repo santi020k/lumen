@@ -5321,6 +5321,79 @@ mod examples {
         }
     }
 
+    mod overlays_search_dialog {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let site_search = use_search_dialog();
+
+            rsx! {
+                SearchDialogTrigger { dialog: site_search, fallback_href: "/search", target: "site-search" }
+                SearchDialog {
+                    dialog: site_search,
+                    id: "site-search",
+                    search: move |query: String| -> SearchDialogFuture {
+                        Box::pin(async move {
+                            let query = query.to_lowercase();
+                            let pages = [("Getting started", "/docs/start"), ("Theming", "/docs/theming")];
+                            let results: Vec<SearchResult> = pages
+                                .into_iter()
+                                .filter(|(title, _)| title.to_lowercase().contains(&query))
+                                .map(|(title, href)| SearchResult::new(title, href))
+                                .collect();
+
+                            Ok(results)
+                        })
+                    },
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the SearchDialog example rendered nothing");
+        }
+    }
+
+    mod overlays_search_dialog_trigger {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let docs_search = use_search_dialog();
+
+            rsx! {
+                SearchDialogTrigger {
+                    dialog: docs_search,
+                    fallback_href: "/search",
+                    label: "Search docs",
+                    target: "docs-search",
+                }
+                SearchDialog {
+                    dialog: docs_search,
+                    id: "docs-search",
+                    labels: SearchDialogLabels {
+                        title: Some("Search the docs".into()),
+                        ..SearchDialogLabels::default()
+                    },
+                    search: move |_query: String| -> SearchDialogFuture { Box::pin(async { Ok(Vec::new()) }) },
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the SearchDialogTrigger example rendered nothing");
+        }
+    }
+
     mod overlays_dropdown_menu {
         use dioxus::prelude::*;
         use lumen_dioxus::prelude::*;

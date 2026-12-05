@@ -55,6 +55,17 @@ impl DialogController {
         let open = *self.open.peek();
         self.set_open(!open);
     }
+
+    /// Whether the dialog is open, without subscribing the component.
+    pub(super) fn is_open_untracked(&self) -> bool {
+        *self.open.peek()
+    }
+
+    /// Sets the element that gets focus back when the dialog closes; `None` restores nothing.
+    pub(super) fn set_trigger(&self, node: Option<Rc<MountedData>>) {
+        let mut trigger = self.trigger;
+        trigger.set(node);
+    }
 }
 
 /// A closed dialog controller, like `useDialog` in lumen-react. Pass it to a [`DialogTrigger`]
@@ -125,7 +136,7 @@ pub fn DialogTrigger(props: DialogTriggerProps) -> Element {
 
 /// Open state shared by a dialog shell and its [`DialogClose`] buttons.
 #[derive(Clone, Copy)]
-struct DialogHandle {
+pub(super) struct DialogHandle {
     state: Controllable<bool>,
     controller: CopyValue<Option<DialogController>>,
 }
@@ -140,7 +151,7 @@ impl DialogHandle {
     }
 }
 
-fn use_dialog_handle(
+pub(super) fn use_dialog_handle(
     controller: Option<DialogController>,
     open: Option<bool>,
     default_open: bool,
@@ -160,27 +171,35 @@ fn use_dialog_handle(
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum DialogKind {
+pub(super) enum DialogKind {
     Dialog,
     Sheet,
     Drawer,
 }
 
-struct DialogShell {
-    handle: DialogHandle,
-    kind: DialogKind,
-    alert: bool,
-    class: String,
-    layout: Option<&'static str>,
-    surface: &'static str,
-    dismiss_on_escape: bool,
-    dismiss_on_outside_press: bool,
-    attributes: Vec<Attribute>,
-    children: Element,
+pub(super) struct DialogShell {
+    pub(super) handle: DialogHandle,
+    pub(super) kind: DialogKind,
+    pub(super) alert: bool,
+    pub(super) class: String,
+    pub(super) layout: Option<&'static str>,
+    pub(super) surface: &'static str,
+    pub(super) dismiss_on_escape: bool,
+    pub(super) dismiss_on_outside_press: bool,
+    /// Element focused when the dialog opens, such as a search field. Defaults to the dialog.
+    pub(super) initial_focus: Option<Signal<Option<Rc<MountedData>>>>,
+    pub(super) attributes: Vec<Attribute>,
+    pub(super) children: Element,
 }
 
-/// Focus moves into the dialog when it opens and back to the controller's trigger when it closes.
-fn use_dialog_focus(open: bool, handle: DialogHandle, node: Signal<Option<Rc<MountedData>>>) {
+/// Focus moves into the dialog (or `initial_focus`, once mounted) when it opens and back to the
+/// controller's trigger when it closes.
+fn use_dialog_focus(
+    open: bool,
+    handle: DialogHandle,
+    node: Signal<Option<Rc<MountedData>>>,
+    initial_focus: Option<Signal<Option<Rc<MountedData>>>>,
+) {
     let mut was_open = use_hook(|| CopyValue::new(false));
 
     use_effect(use_reactive((&open,), move |(open,)| {
@@ -188,7 +207,8 @@ fn use_dialog_focus(open: bool, handle: DialogHandle, node: Signal<Option<Rc<Mou
         was_open.set(open);
 
         if open && !previous {
-            focus_stored(node.peek().clone());
+            let initial = initial_focus.and_then(|target| target.peek().clone());
+            focus_stored(initial.or_else(|| node.peek().clone()));
         } else if !open
             && previous
             && let Some(controller) = *handle.controller.peek()
@@ -198,7 +218,7 @@ fn use_dialog_focus(open: bool, handle: DialogHandle, node: Signal<Option<Rc<Mou
     }));
 }
 
-fn render_dialog(shell: DialogShell) -> Element {
+pub(super) fn render_dialog(shell: DialogShell) -> Element {
     let DialogShell {
         handle,
         kind,
@@ -208,12 +228,13 @@ fn render_dialog(shell: DialogShell) -> Element {
         surface,
         dismiss_on_escape,
         dismiss_on_outside_press,
+        initial_focus,
         attributes,
         children,
     } = shell;
     let open = handle.state.get();
     let mut node = use_signal(|| None::<Rc<MountedData>>);
-    use_dialog_focus(open, handle, node);
+    use_dialog_focus(open, handle, node, initial_focus);
     // Sheets and drawers have no z-index of their own; lift them above the dismiss layer.
     let lifted = open && kind != DialogKind::Dialog;
 
@@ -350,6 +371,7 @@ pub fn Dialog(props: DialogProps) -> Element {
         surface: surface(props.glass),
         dismiss_on_escape: props.dismiss_on_escape,
         dismiss_on_outside_press: props.dismiss_on_outside_press.unwrap_or(!props.alert),
+        initial_focus: None,
         attributes: props.attributes,
         children: props.children,
     })
@@ -471,6 +493,7 @@ pub fn AlertDialog(props: DialogSurfaceProps) -> Element {
         surface: surface(props.glass),
         dismiss_on_escape: props.dismiss_on_escape,
         dismiss_on_outside_press: props.dismiss_on_outside_press.unwrap_or(false),
+        initial_focus: None,
         attributes: props.attributes,
         children: props.children,
     })
@@ -505,6 +528,7 @@ fn side_panel(
         surface: surface(props.glass),
         dismiss_on_escape: props.dismiss_on_escape,
         dismiss_on_outside_press: props.dismiss_on_outside_press.unwrap_or(true),
+        initial_focus: None,
         attributes: props.attributes,
         children: props.children,
     })

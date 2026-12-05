@@ -1,7 +1,7 @@
 //! Feedback and overlays: `Callout`, `Empty`, `ErrorState`, `RouteProgress`, `ScrollProgress`,
 //! `Skeleton`, `StatusDot`, `Toast`, `ToastViewport`, `AlertDialog`, `ContextMenu`, `Dialog` and its
-//! parts, `Drawer`, `DropdownMenu`, `HoverCard`, `Popover`, `Sheet`, `Tooltip`, `Tour`, and
-//! `Popconfirm`.
+//! parts, `Drawer`, `DropdownMenu`, `HoverCard`, `Popover`, `SearchDialog`, `SearchDialogTrigger`,
+//! `Sheet`, `Tooltip`, `Tour`, and `Popconfirm`.
 //!
 //! Floating panels render in the tree without the `popover` attribute and close through a
 //! [`crate::overlay::DismissLayer`] behind them, Escape, and their own controls, because Dioxus
@@ -12,6 +12,7 @@ mod dialog;
 mod menu;
 mod popover;
 mod progress;
+mod search_dialog;
 mod shared;
 mod states;
 mod toast;
@@ -37,6 +38,11 @@ pub use popover::{
 pub use progress::{
     RouteProgress, RouteProgressProps, RouteProgressState, ScrollProgress, ScrollProgressPosition,
     ScrollProgressProps, ScrollProgressTone, next_route_progress_value, scroll_progress_ratio,
+};
+pub use search_dialog::{
+    SearchDialog, SearchDialogController, SearchDialogFuture, SearchDialogLabels,
+    SearchDialogProps, SearchDialogStatus, SearchDialogTrigger, SearchDialogTriggerProps,
+    SearchResult, use_search_dialog,
 };
 pub use states::{
     Callout, CalloutProps, Empty, EmptyProps, EmptyVariant, ErrorState, ErrorStateAnnounce,
