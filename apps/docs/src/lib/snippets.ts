@@ -968,6 +968,47 @@ export const Example = () => (
   </Stack>
 )
 `,
+  InlineEdit: `'use client'
+
+import { useState } from 'react'
+import { InlineEdit, Stack } from '@santi020k/lumen-react'
+
+// Illustrative only: send the change to your server and reject when the request fails.
+const saveProject = async (field: string, value: string): Promise<void> => {
+  const response = await fetch('/api/project', {
+    body: JSON.stringify({ [field]: value }),
+    headers: { 'Content-Type': 'application/json' },
+    method: 'PATCH'
+  })
+
+  if (!response.ok) throw new Error('Could not save the project.')
+}
+
+export function Example() {
+  const [projectName, setProjectName] = useState('Atlas')
+
+  return (
+    <Stack gap="group">
+      <InlineEdit
+        headingLevel={3}
+        label="Project name"
+        maxLength={80}
+        name="projectName"
+        onValueChange={(value, { name, previousValue }) => {
+          setProjectName(value)
+          saveProject(name, value).catch(() => {
+            // Show the previous value again when the request fails.
+            setProjectName(previousValue)
+          })
+        }}
+        required
+        value={projectName}
+      />
+      <InlineEdit label="Description" multiline name="description" placeholder="Add a short description" />
+    </Stack>
+  )
+}
+`,
   MessageActions: `'use client'
 
 import { useState } from 'react'
@@ -1569,6 +1610,49 @@ const elementsOverrides: Record<string, string> = {
     }))
   })
 </script>`,
+  InlineEdit: `<script type="module">
+  import { defineLumenElements } from '@santi020k/lumen-elements/define'
+
+  defineLumenElements(['InlineEdit', 'Stack'])
+</script>
+
+<lumen-stack gap="group">
+  <lumen-inline-edit
+    heading-level="3"
+    label="Project name"
+    maxlength="80"
+    name="projectName"
+    required
+    value="Atlas"
+  ></lumen-inline-edit>
+  <lumen-inline-edit
+    label="Description"
+    multiline
+    name="description"
+    placeholder="Add a short description"
+  ></lumen-inline-edit>
+</lumen-stack>
+
+<script type="module">
+  // Illustrative only: send the change to your server and reject when the request fails.
+  const saveProject = async (field, value) => {
+    const response = await fetch('/api/project', {
+      body: JSON.stringify({ [field]: value }),
+      headers: { 'Content-Type': 'application/json' },
+      method: 'PATCH'
+    })
+
+    if (!response.ok) throw new Error('Could not save the project.')
+  }
+
+  document.addEventListener('ui:inline-edit-change', event => {
+    const { name, revert, value } = event.detail
+
+    // Show the previous value again when the request fails.
+    saveProject(name, value).catch(revert)
+  })
+</script>
+`,
   PromptSuggestions: `${elementsHeader}
 
 <lumen-stack gap="related">

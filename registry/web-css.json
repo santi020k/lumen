@@ -442,6 +442,10 @@
       "parts": ["image-comparison", "slider"],
       "dependencies": []
     },
+    "InlineEdit": {
+      "parts": ["inline-edit"],
+      "dependencies": ["Button", "Field", "FieldError", "Input", "Label", "Textarea"]
+    },
     "Input": {
       "parts": ["input"],
       "dependencies": []

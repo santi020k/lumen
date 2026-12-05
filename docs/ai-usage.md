@@ -670,7 +670,7 @@ The shared catalog includes:
 `Container`, `ColorPicker`,
 `ContextMenu`, `DataTable`, `DatePicker`, `DateRangePicker`, `Dialog`, `Direction`, `Drawer`,
 `DropdownMenu`, `Empty`, `ErrorState`, `ErrorSummary`, `Field`, `FieldError`, `Form`, `Grid`, `HoverCard`, `Icon`,
-`Graphic`, `Backdrop`, `Illustration`, `Input`, `InputGroup`, `InputOTP`, `Item`, `KanbanBoard`, `KanbanColumn`, `Kbd`, `Label`, `LineChart`, `ListBox`, `Marker`, `Menubar`,
+`Graphic`, `Backdrop`, `Illustration`, `InlineEdit`, `Input`, `InputGroup`, `InputOTP`, `Item`, `KanbanBoard`, `KanbanColumn`, `Kbd`, `Label`, `LineChart`, `ListBox`, `Marker`, `Menubar`,
 `Message`, `MessageScroller`, `NativeSelect`, `ContextNavigation`, `NavigationMenu`, `NumberField`, `Pagination`,
 `PasswordField`, `PieChart`, `Popover`, `Progress`, `CopyButton`, `RadioGroup`, `Resizable`, `RichTextEditor`,
 `ScrollArea`, `Schedule`, `SearchField`, `SecretValue`, `Select`, `Separator`, `Sheet`, `Sidebar`,
@@ -830,6 +830,17 @@ The shared catalog includes:
   `ui:invalid` or `ui:valid` on the form for submission state. Astro `UIPrimitives` and registered
   Web Components bind `data-ui-form` directly; React apps can use `useFormValidation` with `Field`
   to get the same control props, CustomEvents, and error slot updates.
+- Use `InlineEdit` to change one value where people read it, such as a project name or description
+  on a details page. Use a `Form` instead when several fields are saved together, need a review
+  step, or must work without JavaScript: without the runtime, InlineEdit shows only the value. Give
+  it a `label`, native constraints (`required`, `maxLength`, `pattern`), and `multiline` for longer
+  text. Lumen trims and validates the value, but saving it is up to the application. In Astro
+  (with `UIPrimitives`) and Elements, listen for the cancelable `ui:inline-edit-change` event and
+  send `event.detail.value` to the server. Call `event.preventDefault()` to keep the editor open, or
+  `event.detail.revert()` to show the previous value again when a later request fails. In React,
+  pass a controlled `value` with `onValueChange(value, details)`; call `details.preventDefault()`
+  to keep the editor open, and set `value` back to `details.previousValue` to revert. Do not
+  rebuild it from `ui-*` classes or a hidden `Input`.
 - Use `Toast` for transient feedback. Static `<Toast>` markup works without
   JavaScript. With Astro `UIPrimitives` or registered Web Components, create toasts with
   `window.LumenToast.create(detail)`, `LumenToast.create(detail)` from `@santi020k/lumen-elements`,
@@ -863,6 +874,7 @@ uses these CustomEvents:
 | `ui:validate`                    | Form `[data-ui-form]`                                    | `{ control, form, value }`                                                                                                     | Before validation state is read, so custom code can call `control.setCustomValidity(message)`.            |
 | `ui:invalid`                     | Form `[data-ui-form]`                                    | `{ control?, controls?, form }`                                                                                                | Blur or submit validation finds invalid controls. Failed submits focus the first invalid control.         |
 | `ui:valid`                       | Form `[data-ui-form]`                                    | `{ control?, controls?, form }`                                                                                                | Blur or submit validation finds the checked control or form valid.                                        |
+| `ui:inline-edit-change`          | InlineEdit `[data-ui-inline-edit]`, `lumen-inline-edit`  | `{ name, previousValue, value, revert(): void }`                                                                               | A valid, changed value is saved. Cancelable: `preventDefault()` keeps the editor open.                    |
 | `ui:toast`                       | `document`                                               | `{ id?, title?, description?, variant?, duration?, placement?, action? }`                                                      | Creates a runtime toast in the matching notification viewport.                                            |
 | `ui:toast-update`                | `document`                                               | `{ id, title?, description?, variant?, duration? }`                                                                            | Updates a runtime toast.                                                                                  |
 | `ui:toast-dismiss`               | `document`                                               | `{ id? }`                                                                                                                      | Dismisses one runtime toast, or all runtime toasts when `id` is omitted.                                  |

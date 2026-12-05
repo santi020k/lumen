@@ -393,6 +393,7 @@ const figmaNodeIdByComponent = {
   Illustration: '610:1696',
   Image: '261:7',
   ImageComparison: '610:930',
+  InlineEdit: undefined,
   Input: '14:21',
   InputGroup: '42:6',
   InputOTP: '40:76',
@@ -555,7 +556,8 @@ export const componentCollections: ComponentCollection[] = [
       'InputOTP',
       'Mentions',
       'CharacterCount',
-      'SecretValue'
+      'SecretValue',
+      'InlineEdit'
     ]
   },
   {
@@ -1125,6 +1127,16 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
     ['Tab', 'Move between the Show or Hide toggle, the Copy action after reveal, and Try again after a failure.'],
     ['Enter / Space', 'Reveal or hide the value, copy it, or retry loading it.']
   ),
+  InlineEdit: keyboardRows(
+    [
+      'Enter, Space on Edit',
+      'Open the editor and focus the field. A single-line field selects its text; a multiline field puts the caret at the end.'
+    ],
+    ['Tab', 'Move between the field, Save, and Cancel.'],
+    ['Enter in a single-line field', 'Save the value.'],
+    ['Control+Enter, Command+Enter in a multiline field', 'Save the value. Enter alone adds a new line.'],
+    ['Escape in the editor', 'Cancel, restore the saved value, and return focus to Edit.']
+  ),
   MessageActions: keyboardRows(
     ['Tab', 'Move between Copy, Retry, and the two rating buttons.'],
     ['Enter / Space', 'Copy the message, request a retry, or press a rating. Pressing the selected rating clears it.']
@@ -1257,6 +1269,12 @@ export const runtimeEvents: RuntimeEventRow[] = [
     name: 'ui:secret-value-change',
     target: 'SecretValue root',
     when: 'Fires after the reveal state changes. The event never includes the value.'
+  },
+  {
+    detail: 'LumenInlineEditChangeDetail: { name: string, previousValue: string, value: string, revert(): void }',
+    name: 'ui:inline-edit-change',
+    target: 'InlineEdit root ([data-ui-inline-edit] or lumen-inline-edit)',
+    when: 'Cancelable. Bubbles when Save or Enter commits a valid value that differs from the saved one. Call preventDefault to keep the editor open. Otherwise the new value shows, focus returns to Edit, and the status announces it. Save detail.value in the application and call detail.revert() if that request fails. React uses onValueChange instead.'
   },
   {
     detail: 'LumenMessageRetryDetail: { messageId: string }',
@@ -1452,6 +1470,7 @@ const runtimeEventsByComponent: Partial<Record<string, readonly RuntimeEventRow[
   CopyButton: runtimeEvents.filter(event => event.name.startsWith('ui:copy-')),
   Popconfirm: runtimeEvents.filter(event => event.name.startsWith('ui:popconfirm-')),
   SecretValue: runtimeEvents.filter(event => event.name.startsWith('ui:secret-value-')),
+  InlineEdit: runtimeEvents.filter(event => event.name === 'ui:inline-edit-change'),
   MessageActions: runtimeEvents.filter(event => event.name.startsWith('ui:message-')),
   PromptSuggestions: runtimeEvents.filter(event => event.name === 'ui:prompt-suggestion'),
   ReorderableList: [
@@ -3246,6 +3265,86 @@ const apiReferenceByComponent = {
       'string',
       '-',
       'Overrides browser validationMessage text for matching constraints.'
+    )
+  ],
+  InlineEdit: [
+    apiRow(
+      'label',
+      'string',
+      'required',
+      'Names the field, the Edit button ("Edit {label}"), and the saved announcement ("{label} saved.").'
+    ),
+    apiRow(
+      'value',
+      'string',
+      '""',
+      'The saved value. Read mode shows it as plain text, so it stays readable without JavaScript. Elements also reads and sets it through the value property.',
+      ['astro', 'elements']
+    ),
+    apiRow(
+      'value / defaultValue',
+      'string',
+      '""',
+      'Pass value with onValueChange to control the saved value, or defaultValue to start uncontrolled. To undo a failed save, set value back to the previous value.',
+      ['react']
+    ),
+    apiRow('name', 'string', '-', 'The field name, also sent as name with each change.'),
+    apiRow(
+      'required, maxLength, pattern',
+      'boolean, number, string',
+      '-',
+      'Native constraints, checked on Save after surrounding spaces are trimmed. An invalid value keeps the editor open and shows the message under the field. pattern applies to single-line fields only. Elements uses maxlength.'
+    ),
+    apiRow(
+      'placeholder',
+      'string',
+      '-',
+      'Hint in the empty field. Read mode shows it in a muted style while the value is empty.'
+    ),
+    apiRow(
+      'multiline',
+      'boolean',
+      'false',
+      'Edits with a Textarea. Enter adds a line; Control+Enter or Command+Enter saves.'
+    ),
+    apiRow(
+      'headingLevel',
+      '1 | 2 | 3 | 4 | 5 | 6',
+      '-',
+      'Renders the read-mode value as a heading of this level, for example an editable page title. Elements uses heading-level.'
+    ),
+    apiRow(
+      'labels',
+      'Partial<LumenInlineEditLabels>',
+      'Edit {label}, Save, Cancel, {label} saved.',
+      'Localizes the Edit, Save, and Cancel buttons and the saved announcement. {label} becomes the field label. Elements uses edit-label, save-label, cancel-label, and saved-label.'
+    ),
+    apiRow(
+      'onValueChange',
+      '(value: string, details: { name: string; previousValue: string; preventDefault(): void }) => void',
+      '-',
+      'Runs for a valid value that differs from the saved one. Call details.preventDefault() to keep the editor open. The application saves the value.',
+      ['react']
+    ),
+    apiRow(
+      'ui:inline-edit-change',
+      'CustomEvent<{ name: string; previousValue: string; value: string; revert(): void }>',
+      '-',
+      'Cancelable bubbling event for a valid, changed value. Call preventDefault() to keep the editor open, or detail.revert() to show the previous value again when a later request fails.',
+      ['astro', 'elements']
+    ),
+    apiRow(
+      'data-error-required, data-error-pattern',
+      'string',
+      'browser message',
+      'Set on the InlineEdit root to replace the browser message for that constraint. The other data-error-* names that Field reads work the same way.'
+    ),
+    apiRow(
+      'open(), cancel()',
+      'methods',
+      '-',
+      'Opens the editor, or cancels it and restores the saved value, from script.',
+      ['elements']
     )
   ],
   Input: [
@@ -6577,6 +6676,11 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction:
       'Use PasswordField when people enter a secret. Embedding a server-rendered value with embedValue puts it in page source, and a revealed value is readable by page scripts, including ui:copy-success listeners.'
   },
+  InlineEdit: {
+    when: 'Use to change one value where people read it, such as a project name or description on a details page. Each save is its own change, and focus returns to Edit afterward.',
+    distinction:
+      'Use a Form with Input or Textarea when several fields are saved together, need a review step, or should work without JavaScript. InlineEdit checks the value and reports the change; the application saves it and shows the previous value again when the request fails.'
+  },
   Reasoning: {
     when: 'Use to show model reasoning above its answer. It opens while the status is streaming and closes once the answer is ready, unless the person already opened or closed it.',
     distinction:
@@ -7295,6 +7399,16 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
       text: 'Pass series as a JSON attribute or through the public element property. The Elements pie chart expects an array containing its series; Astro and React accept one series object.'
     }
   ],
+  InlineEdit: [
+    {
+      framework: 'React',
+      text: 'Pass value with onValueChange to control the saved value, or defaultValue to start uncontrolled. onValueChange receives (value, { name, previousValue, preventDefault() }); call preventDefault() to keep the editor open, and set value back to previousValue when a later request fails.'
+    },
+    {
+      framework: 'Elements',
+      text: "Register it with defineLumenElements(['InlineEdit']). Read or set the saved value through the value property, call open() or cancel() from script, and listen for ui:inline-edit-change on the element."
+    }
+  ],
   MessageActions: [
     {
       framework: 'React',
@@ -7783,6 +7897,12 @@ export const componentDocs: ComponentDoc[] = (
       'Feedback',
       'Shows a built-in semantic scene for empty, success, error, or offline states.',
       '<Illustration label="No projects yet" size="md" variant="empty" />'
+    ],
+    [
+      'InlineEdit',
+      'Forms',
+      'Edits one value in place: Edit swaps the text for a labelled field with Save and Cancel, checks native constraints, and returns focus to Edit.',
+      '<InlineEdit label="Project name" name="projectName" value="Atlas" required maxLength={80} />'
     ],
     [
       'Input',
