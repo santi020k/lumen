@@ -22,6 +22,7 @@ describe('migration inventory', () => {
     expect(result.data.publication).toBe('unverified')
     expect(result.data.changes.map(change => change.id)).toEqual(expect.arrayContaining(v6Removals))
     expect(result.text).toContain('lumen doctor')
+    expect(result.text).toContain('lumen audit-consumer . --version 6.0.0')
     expect(result.text).toContain('npx @santi020k/lumen@5 migrate')
     expect(result.text).not.toContain('migrate v6')
   })

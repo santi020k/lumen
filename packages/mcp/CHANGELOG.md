@@ -8,7 +8,8 @@
   or `"6.0.0"`. The retired `"4.0.0"` target is rejected as invalid input; run
   `npx @santi020k/lumen@5 migrate v4` for projects older than Lumen 5. The bundled snapshot replaces the
   `migration` field with `migrationV6`, and the release manifest drops the always-empty
-  `migration.deprecatedExports` field.
+  `migration.deprecatedExports` field. The Lumen 6 guidance and the `lumen-migrate` prompt run both
+  `lumen doctor` and `lumen audit-consumer . --version 6.0.0`, since Lumen 6 has no source migration.
 
 - `lumen_list_components` returns `{ categories, count, detail }` grouped by category. Without a
   query or recipe it lists names only, about 3 KB for one framework, in `categories[].names`. A

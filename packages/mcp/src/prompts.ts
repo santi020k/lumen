@@ -173,9 +173,9 @@ const migrationPreviewStep = (
     return '3. Compare the installed adapter contracts and platform release notes with lumen_get_migration. Web migration tools and lumen doctor do not validate native or Rust source; compile with the target toolchain and preserve platform-specific package boundaries.'
 
   if (targetVersion === '5.0.0')
-    return '3. Preview the codemod with lumen migrate v5 --dry-run --json in the consumer before applying it. Projects older than Lumen 4 upgrade step by step.'
+    return '3. Preview lumen migrate v5 --dry-run --json in the consumer; it reports review findings and rewrites no source. Projects older than Lumen 4 first run the earlier migrations with the Lumen 5 CLI (npx @santi020k/lumen@5 migrate v2, v3 and v4).'
 
-  return '3. Upgrade from Lumen 5 first, then run lumen doctor --json in the consumer to find removed compatibility surfaces. Projects older than Lumen 5 first run the Lumen 5 CLI migrations from their version in order (npx @santi020k/lumen@5 migrate v2, then v3, v4, and v5, each with --dry-run before --apply).'
+  return '3. Lumen 6 has no source migration. Bring projects older than Lumen 5 to Lumen 5 first with the Lumen 5 CLI migrations, in order from their version (npx @santi020k/lumen@5 migrate v2, then v3, v4, and v5, each with --dry-run before --apply). Then upgrade every Lumen package together and run lumen doctor --json and lumen audit-consumer . --version 6.0.0 --json in the consumer: the doctor reports removed surfaces and the audit flags behavior to review.'
 }
 
 export const migratePromptText = (args: {
