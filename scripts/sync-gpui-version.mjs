@@ -1,10 +1,10 @@
-// Keeps the documented versions of the lumen-gpui-theme and lumen-gpui crates in step with their manifests,
-// packages/gpui-theme/Cargo.toml and packages/gpui/Cargo.toml, including the theme requirement of the unpublished
-// lumen-gpui-ce crate.
+// Keeps the documented versions of the lumen-gpui-theme, lumen-gpui, and lumen-gpui-ce crates in step with their
+// manifests, packages/gpui-theme/Cargo.toml, packages/gpui/Cargo.toml, and packages/gpui-ce/Cargo.toml, including
+// the theme requirement in the lumen-gpui and lumen-gpui-ce manifests.
 //
 // Documentation pins each crate as `<crate> = "<major>.<minor>"`, Cargo's default caret requirement, or as
-// `<crate> = { version = "<major>.<minor>", … }`. Run without flags to rewrite stale requirements for both
-// crates, with --check to fail on drift, or with --print to write the lumen-gpui-theme version to stdout (used
+// `<crate> = { version = "<major>.<minor>", … }`. Run without flags to rewrite stale requirements for every
+// crate, with --check to fail on drift, or with --print to write the lumen-gpui-theme version to stdout (used
 // by the publish workflows). `--crate <name>` limits any mode to one crate, so `--print --crate lumen-gpui`
 // prints the lumen-gpui version.
 import { readFile, writeFile } from 'node:fs/promises'
@@ -51,16 +51,31 @@ const gpuiCrate = {
   requirementPrefix: 'lumen-gpui = '
 }
 
+/** @type {GpuiCrate} */
+const gpuiCeCrate = {
+  documentationPaths: [
+    'docs/ai-usage.md',
+    'docs/gpui-release.md',
+    'packages/gpui-ce/README.md',
+    'skills/lumen-ui/references/gpui.md'
+  ],
+  manifestPath: 'packages/gpui-ce/Cargo.toml',
+  name: 'lumen-gpui-ce',
+  requirementPrefix: 'lumen-gpui-ce = '
+}
+
 /**
- * Every crate whose documented requirement this script keeps in step. Neither requirement prefix occurs inside
- * the other crate's requirement, so one crate's scan never rewrites the other's.
+ * Every crate whose documented requirement this script keeps in step. No requirement prefix occurs inside another
+ * crate's requirement (`lumen-gpui = ` is not a substring of `lumen-gpui-ce = ` or `lumen-gpui-theme = `, and
+ * vice versa), so one crate's scan never rewrites another's.
  *
  * @type {readonly GpuiCrate[]}
  */
-export const gpuiCrates = [gpuiThemeCrate, gpuiCrate]
+export const gpuiCrates = [gpuiThemeCrate, gpuiCrate, gpuiCeCrate]
 
 const previewLength = 80
 const versionKey = 'version = "'
+const englishList = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' })
 
 /**
  * Reads `version = "x.y.z"` from the `[package]` table with a line scan.
@@ -249,7 +264,7 @@ const readDocumentation = (path, crates) =>
     if (error?.code === 'ENOENT') {
       const owners = crates.filter(crate => crate.documentationPaths.includes(path)).map(crate => crate.name)
 
-      throw new Error(`${path} documents the ${owners.join(' and ')} version but does not exist.`)
+      throw new Error(`${path} documents the ${englishList.format(owners)} version but does not exist.`)
     }
 
     throw error
@@ -316,7 +331,9 @@ const main = async () => {
     )
   }
 
-  process.stdout.write(`${options.check ? 'Checked' : 'Synced'} ${summaries.join(' and ')} in the documentation.\n`)
+  process.stdout.write(
+    `${options.check ? 'Checked' : 'Synced'} ${englishList.format(summaries)} in the documentation.\n`
+  )
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

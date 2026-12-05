@@ -13,6 +13,10 @@
       "crate": "lumen-gpui",
       "version": "6.0.0"
     },
+    "gpuiCe": {
+      "crate": "lumen-gpui-ce",
+      "version": "6.0.0"
+    },
     "gpuiTheme": {
       "crate": "lumen-gpui-theme",
       "version": "6.0.0"

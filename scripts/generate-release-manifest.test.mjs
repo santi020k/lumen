@@ -24,6 +24,7 @@ test('generates the default migration metadata without a codemod for a current p
       mkdir(resolve(temporaryRoot, 'packages', 'compose'), { recursive: true }),
       mkdir(resolve(temporaryRoot, 'packages', 'dioxus'), { recursive: true }),
       mkdir(resolve(temporaryRoot, 'packages', 'gpui'), { recursive: true }),
+      mkdir(resolve(temporaryRoot, 'packages', 'gpui-ce'), { recursive: true }),
       mkdir(resolve(temporaryRoot, 'packages', 'gpui-theme'), { recursive: true }),
       mkdir(resolve(temporaryRoot, 'packages', 'lumen'), { recursive: true }),
       mkdir(resolve(temporaryRoot, 'registry'), { recursive: true }),
@@ -44,6 +45,10 @@ test('generates the default migration metadata without a codemod for a current p
       writeFile(
         resolve(temporaryRoot, 'packages', 'gpui', 'Cargo.toml'),
         '[package]\nname = "lumen-gpui"\nversion = "6.0.1"\n\n[dependencies]\nlumen-gpui-theme = { version = "6.0", path = "../gpui-theme" }\n'
+      ),
+      writeFile(
+        resolve(temporaryRoot, 'packages', 'gpui-ce', 'Cargo.toml'),
+        '[package]\nname = "lumen-gpui-ce"\nversion = "6.0.3"\n\n[dependencies]\nlumen-gpui-theme = { version = "6.0", path = "../gpui-theme", features = ["icons"] }\n'
       ),
       writeFile(
         resolve(temporaryRoot, 'packages', 'gpui-theme', 'Cargo.toml'),
@@ -88,12 +93,15 @@ test('generates the default migration metadata without a codemod for a current p
 
     assert.deepEqual(generated.release.gpui, { crate: 'lumen-gpui', version: '6.0.1' })
 
+    assert.deepEqual(generated.release.gpuiCe, { crate: 'lumen-gpui-ce', version: '6.0.3' })
+
     assert.deepEqual(generated.release.gpuiTheme, { crate: 'lumen-gpui-theme', version: '6.0.0' })
 
     assert.deepEqual(Object.keys(generated.release), [
       'compose',
       'dioxus',
       'gpui',
+      'gpuiCe',
       'gpuiTheme',
       'npm',
       'swift',
