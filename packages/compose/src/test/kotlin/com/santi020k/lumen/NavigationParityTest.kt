@@ -75,6 +75,33 @@ class NavigationParityTest {
     }
 
     @Test
+    fun segmentedTrackHugsNaturalWidthsWhenTheyFit() {
+        assertEquals(listOf(80, 120, 60), lumenSegmentedWidths(listOf(80, 120, 60), available = 400, spacing = 3, fill = false))
+        assertEquals(listOf(80, 120, 60), lumenSegmentedWidths(listOf(80, 120, 60), available = 266, spacing = 3, fill = false))
+        assertEquals(listOf(80, 120), lumenSegmentedWidths(listOf(80, 120), available = Int.MAX_VALUE, spacing = 3, fill = false))
+        assertTrue(lumenSegmentedWidths(emptyList(), available = 400, spacing = 3, fill = false).isEmpty())
+    }
+
+    @Test
+    fun overflowingSegmentsNarrowOnlyTheWidestToACommonCap() {
+        // 194 px after two gaps: the 40 px segment keeps its width, and the other two share 154 px.
+        assertEquals(listOf(40, 77, 77), lumenSegmentedWidths(listOf(40, 120, 90), available = 200, spacing = 3, fill = false))
+        val widths = lumenSegmentedWidths(listOf(300, 300, 300), available = 150, spacing = 3, fill = false)
+        assertEquals(listOf(48, 48, 48), widths)
+        assertTrue(widths.sum() + 6 <= 150)
+        assertEquals(listOf(0, 0), lumenSegmentedWidths(listOf(50, 50), available = 2, spacing = 3, fill = false))
+    }
+
+    @Test
+    fun filledSegmentedTrackSharesTheWidthEquallyToThePixel() {
+        assertEquals(listOf(98, 98, 98), lumenSegmentedWidths(listOf(10, 200, 40), available = 300, spacing = 3, fill = true))
+        val widths = lumenSegmentedWidths(listOf(0, 0, 0), available = 301, spacing = 3, fill = true)
+        assertEquals(listOf(99, 98, 98), widths)
+        assertEquals(301, widths.sum() + 6)
+        assertEquals(listOf(0, 0), lumenSegmentedWidths(listOf(0, 0), available = 1, spacing = 3, fill = true))
+    }
+
+    @Test
     fun tabsUseSemiboldInsteadOfJumpingToBold() {
         assertEquals(600, LumenTabLabelWeight)
         assertEquals(36.dp, LumenTabMinHeight)

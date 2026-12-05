@@ -518,6 +518,33 @@ internal fun lumenDisclosureIndicatorRotation(expanded: Boolean): Float = if (ex
 internal fun lumenDisclosureHeaderFill(colors: LumenColorPalette, pressed: Boolean): Color =
     if (pressed) colors.surfaceMuted else Color.Transparent
 
+enum class LumenDisclosureVariant {
+    /** A framed surface panel, as the web accordion item. */
+    Default,
+
+    /**
+     * No surface, border or radius, as the web flush accordion item, so the disclosure can sit inside
+     * a card or another panel without nesting one frame in another.
+     */
+    Unframed
+}
+
+/** The header and body inset: the framed panel's 16 dp, or the web flush item's 4 dp. */
+internal fun lumenDisclosureInset(variant: LumenDisclosureVariant): Dp = when (variant) {
+    LumenDisclosureVariant.Default -> LumenSpacing.Lg
+    LumenDisclosureVariant.Unframed -> LumenSpacing.Xs
+}
+
+/** The header's pressed fill and focus ring shape: the panel's large radius, or the row radius unframed. */
+internal fun lumenDisclosureHeaderRadius(variant: LumenDisclosureVariant): LumenSurfaceRadius = when (variant) {
+    LumenDisclosureVariant.Default -> LumenSurfaceRadius.Lg
+    LumenDisclosureVariant.Unframed -> LumenSurfaceRadius.Md
+}
+
+/**
+ * A header button that shows or hides [content]. The default variant is a framed panel; use
+ * [LumenDisclosureVariant.Unframed] inside a card so the disclosure doesn't draw a second frame.
+ */
 @Composable
 fun LumenDisclosure(
     title: String,
@@ -527,12 +554,15 @@ fun LumenDisclosure(
     description: String? = null,
     enabled: Boolean = true,
     graphic: (@Composable () -> Unit)? = null,
+    variant: LumenDisclosureVariant = LumenDisclosureVariant.Default,
     content: @Composable () -> Unit
 ) {
     val theme = LocalLumenTheme.current
     val colors = theme.colors
     val named = LocalLumenNamedTheme.current
-    val shape = lumenScopedShape(LumenSurfaceRadius.Lg)
+    val framed = variant == LumenDisclosureVariant.Default
+    val shape = lumenScopedShape(lumenDisclosureHeaderRadius(variant))
+    val inset = lumenDisclosureInset(variant)
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val focused by interaction.collectIsFocusedAsState()
@@ -541,17 +571,9 @@ fun LumenDisclosure(
         lumenTween(LumenMotion.StandardDurationMillis),
         label = "disclosure indicator"
     )
+    val headerFill = lumenDisclosureHeaderFill(colors, pressed && enabled)
 
-    Surface(
-        modifier = modifier,
-        color = colors.surface,
-        contentColor = colors.ink,
-        shape = shape,
-        border = BorderStroke(
-            lumenStructuralBorderWidth(named, theme.appearance.borderWidth.dp),
-            lumenCardPalette(colors, LumenCardVariant.Default, named?.elevation, named?.flatCards == true).border
-        )
-    ) {
+    val disclosure: @Composable () -> Unit = {
         Column {
             Row(
                 modifier = Modifier
@@ -568,9 +590,10 @@ fun LumenDisclosure(
                         contentDescription = title
                         stateDescription = if (expanded) "Expanded" else "Collapsed"
                     }
-                    .background(lumenDisclosureHeaderFill(colors, pressed && enabled))
+                    // The framed panel clips the fill; an unframed header rounds its own.
+                    .then(if (framed) Modifier.background(headerFill) else Modifier.background(headerFill, shape))
                     .lumenFocusRing(focused && enabled, colors.brand, shape)
-                    .padding(LumenSpacing.Lg),
+                    .padding(horizontal = inset, vertical = LumenSpacing.Lg),
                 horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -607,7 +630,7 @@ fun LumenDisclosure(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = LumenSpacing.Lg, end = LumenSpacing.Lg, bottom = LumenSpacing.Lg)
+                        .padding(start = inset, end = inset, bottom = LumenSpacing.Lg)
                 ) {
                     CompositionLocalProvider(LocalContentColor provides colors.inkSoft) {
                         ProvideTextStyle(lumenTextStyle(14.sp, lineHeight = 21.sp)) {
@@ -616,6 +639,24 @@ fun LumenDisclosure(
                     }
                 }
             }
+        }
+    }
+
+    if (framed) {
+        Surface(
+            modifier = modifier,
+            color = colors.surface,
+            contentColor = colors.ink,
+            shape = shape,
+            border = BorderStroke(
+                lumenStructuralBorderWidth(named, theme.appearance.borderWidth.dp),
+                lumenCardPalette(colors, LumenCardVariant.Default, named?.elevation, named?.flatCards == true).border
+            ),
+            content = disclosure
+        )
+    } else {
+        Box(modifier = modifier) {
+            CompositionLocalProvider(LocalContentColor provides colors.ink, content = disclosure)
         }
     }
 }

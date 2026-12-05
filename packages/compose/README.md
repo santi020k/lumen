@@ -155,7 +155,8 @@ available for TalkBack and selection.
 (transparent with a line border). `LumenAlert` leads with a status icon in the tone color (`icon`,
 `null` hides it), and inline tone alerts drop their border for a slightly stronger tint, as on the
 web. `LumenListRow` is a compact transparent row whose leading and trailing slots center
-vertically. Illustration strokes no longer scale with the artwork (3 dp at every size, as the web's
+vertically; see [Rows, dividers and inline text](#rows-dividers-and-inline-text) for selection and
+row actions. Illustration strokes no longer scale with the artwork (3 dp at every size, as the web's
 non-scaling stroke), and the aurora backdrop draws soft radial glows that fade to transparent.
 `LumenCarousel` shows the next slide peeking in at the end edge (`peek`, 40 dp by default; pass
 `0.dp` for a single full-width slide) with outline chevron buttons.
@@ -165,6 +166,49 @@ label below. `LumenAgenda` and `LumenSchedule` sit in one framed panel; agenda r
 hairlines, and schedule events are brand-soft blocks with a brand tone bar. Kanban columns are
 quiet muted lanes with framed cards, and each reachable move is a quiet icon button named by
 `formatMove`.
+
+### Rows, dividers and inline text
+
+A `selected` `LumenListRow` fills brand soft and announces itself as selected, as the web's selected
+list and tree rows; unselected rows don't announce a selection state. Pass `onClick` to make the
+whole row one button, labeled by its content, with a muted pressed fill and a brand focus ring.
+Without `onClick` the row stays passive, so keep independent controls, such as a trailing button,
+in passive rows. Use both in a list beside its detail so the open record stays highlighted:
+
+```kotlin
+LumenListRow(
+    selected = record.id == openId,
+    onClick = { openId = record.id },
+    trailing = { LumenIcon(LumenIconName.ChevronRight, contentDescription = null) }
+) { LumenText(record.name) }
+```
+
+`LumenDivider` takes `orientation = LumenDividerOrientation.Vertical` for a rule between inline
+items. A vertical divider fills the available height, at least 24 dp, so put it in a bounded row
+such as `Row(Modifier.height(IntrinsicSize.Min))`. Both orientations use the named theme's border
+width and stay hidden from TalkBack.
+
+`LumenText` also accepts an `AnnotatedString` in the same `variant` and `tone`, so an inline
+`LinkAnnotation` link reads in the surrounding caption or body style:
+
+```kotlin
+LumenText(
+    buildAnnotatedString {
+        append("Built with Lumen by ")
+        withLink(LinkAnnotation.Url("https://santi020k.com", linkStyles)) { append("santi020k") }
+    },
+    variant = LumenTextVariant.Caption,
+    tone = LumenTextTone.Muted
+)
+```
+
+`LumenDisclosure` takes `variant = LumenDisclosureVariant.Unframed` inside a card or another panel:
+it drops the surface, border and radius and uses the web flush accordion's 4 dp inset, so the card
+keeps the only frame.
+
+`LumenSegmentedControl` hugs its segments, as the web's inline segmented control. Give it
+`Modifier.fillMaxWidth()`, or any other fixed width, and the segments share that width equally.
+Segments that would overflow a narrow container shrink to a common width and truncate their labels.
 
 ## Custom control content
 
@@ -206,6 +250,8 @@ you update:
 - `LumenNamedThemes.Field`, `LumenThemePreset.Studio` and `LumenPresetColors.StudioLight` /
   `StudioDark` are removed. See [Retired Field, Clay, KinJar and the Studio preset](#retired-field-clay-kinjar-and-the-studio-preset)
   for generated replacements and the new `LumenNamedThemes.Studio`.
+- `LumenSegmentedControl` now hugs its segments, as on the web and in SwiftUI, instead of filling
+  the available width. Pass `Modifier.fillMaxWidth()` to keep a full-width track with equal segments.
 
 It also adds the Luminous, Voltage, Signal, Classic and Studio named themes, and an optional
 `tone` on `LumenButton` and `LumenIconButton`. The native visual parity work adds
@@ -213,7 +259,10 @@ It also adds the Luminous, Voltage, Signal, Classic and Studio named themes, and
 `indeterminate`, `LumenTextField` `placeholder`, `description` and `readOnly`, `LumenCarousel`
 `peek`, chart `heading` and `description` on bar, pie, scatter, range and combo charts,
 `LumenTreeGrid` `nameColumnLabel`, `LumenBreadcrumb` `overflowLabel`, `LumenKanbanBoard`
-`formatCount` and `LumenKanbanCard` `tag`. Every addition is optional, so existing calls keep compiling.
+`formatCount` and `LumenKanbanCard` `tag`. It also adds `LumenListRow` `selected` and `onClick`,
+`LumenSettingsRow` `onClick` with an optional `control`, `LumenDivider` `orientation`,
+`LumenDisclosure` `variant` and a `LumenText` overload for an `AnnotatedString`. Every addition is
+optional, so existing calls keep compiling.
 Compose and Wear share the 6.0.0 release coordinate. To return to the previous release, restore the
 4.1.1 dependency pin and the previous icon names.
 
@@ -761,6 +810,8 @@ Applications own confirmation, undo and mutations. Use stable record keys in laz
 The adaptive list/detail scaffold follows window size and separating hinges. At font scales of
 2 or larger it shows one pane, preserving usable text width. Keep selection and drafts in
 application-owned saved state, and use the detail slot’s `detailOnly` value for system Back handling.
+A hidden detail pane isn't composed, so `emptyDetail` can hold an empty state on single-pane
+phones. A hidden list pane stays composed, keeping its scroll position, and draws nothing.
 
 Multi-select edits apply immediately, including when the dialog is dismissed. Search results,
 selection, loading and retry are controlled by the host. Missing selected options use their raw
@@ -1115,9 +1166,16 @@ LumenStat("Revenue", "$12,400", trend = LumenStatTrend(
 ))
 LumenSettingsGroup(rows = listOf(
     { LumenSettingsRow("Notifications") { LumenText("Enabled") } },
-    { LumenSettingsRow("Language") { LumenText("English") } }
+    { LumenSettingsRow("Language", onClick = ::openLanguage) { LumenText("English") } },
+    { LumenSettingsRow("Storage", description = "Local data", onClick = ::openStorage) }
 ))
 ```
+
+Pass `onClick` to make a `LumenSettingsRow` one navigation button, as the React Native `onPress`
+and SwiftUI `action` rows do. It adds a trailing chevron that mirrors in right-to-left layouts, a
+muted pressed fill and a brand focus ring; the fill reaches 12 dp past the content on each side
+without moving it. The `control` slot is optional: leave it out for a navigation-only row, or show
+the current value rather than another control.
 
 `LumenAlertDialog` and `LumenSheet` show an optional x button when `closeLabel` is supplied;
 provide the localized accessible name. Non-dismissible sheets omit the button. Existing dismissal
