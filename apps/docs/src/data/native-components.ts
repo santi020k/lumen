@@ -209,7 +209,9 @@ const applePhoneTabletAndMacOnlySlugs = new Set([
   'input-group',
   'filter-bar',
   'selection-bar',
-  'speed-dial'
+  'speed-dial',
+  'toolbar',
+  'list-box'
 ])
 
 const appleMacOnlySlugs = new Set(['shortcut-recorder', 'symbol-picker'])
@@ -13500,9 +13502,74 @@ const utilityDefinitions: ComponentDefinition[] = [
     accessibility: 'Assistive technology reads only the final formatted value.',
     category: 'Data display',
     examples: {
-      android: 'LumenAnimatedNumber(...)',
-      apple: 'LumenAnimatedNumber(...)',
-      'react-native': '<LumenAnimatedNumber />'
+      android: [
+        {
+          code: `@Composable
+fun UsageFigures(revenue: Double, requests: Long) {
+    val figure = TextStyle(fontSize = 32.sp, fontWeight = FontWeight.SemiBold)
+    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
+        LumenText("Monthly revenue", variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
+        LumenAnimatedNumber(value = revenue, prefix = "$", style = figure)
+        LumenText("API requests", variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
+        LumenAnimatedNumber(
+            value = requests.toDouble(),
+            variant = LumenAnimatedNumberVariant.Odometer,
+            style = figure
+        )
+    }
+}`,
+          description:
+            'A revenue figure that counts up and a request total that rolls each digit on an odometer reel, both easing from the shown value when the data changes.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct RevenueMetrics: View {
+    var body: some View {
+        HStack(spacing: LumenSpacing.xl) {
+            VStack(alignment: .leading, spacing: LumenSpacing.xs) {
+                LumenText("Monthly revenue", variant: .caption, tone: .muted)
+                LumenAnimatedNumber(48_250, prefix: "$")
+                    .font(.title.weight(.semibold))
+            }
+            VStack(alignment: .leading, spacing: LumenSpacing.xs) {
+                LumenText("Shipping since", variant: .caption, tone: .muted)
+                LumenAnimatedNumber(2014, grouping: false, variant: .odometer)
+                    .font(.title.weight(.semibold))
+            }
+        }
+    }
+}`,
+          description:
+            'Two dashboard metrics: a revenue figure that counts up from zero and a founding year that rolls in on odometer reels.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenAnimatedNumber, LumenCard, LumenText } from '@santi020k/lumen-react-native'
+
+export const DeploySuccess = ({ rate }: { rate: number }) => (
+  <LumenCard padding="lg">
+    <LumenText tone="muted" variant="caption">
+      Deploy success
+    </LumenText>
+    <LumenAnimatedNumber decimals={1} suffix="%" textVariant="title" value={rate} />
+    <LumenAnimatedNumber grouping={false} value={2014} variant="odometer" />
+  </LumenCard>
+)`,
+          description:
+            'Counts a formatted metric up, or rolls odometer reels, while assistive technology reads only the final value.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
     },
     exports: { android: 'LumenAnimatedNumber', apple: 'LumenAnimatedNumber', 'react-native': 'LumenAnimatedNumber' },
     guidance:
@@ -13523,9 +13590,71 @@ const utilityDefinitions: ComponentDefinition[] = [
     accessibility: 'A titled section whose rows read the field, its state, and both values in order.',
     category: 'Data display',
     examples: {
-      android: 'LumenChangeSummary(...)',
-      apple: 'LumenChangeSummary(...)',
-      'react-native': '<LumenChangeSummary />'
+      android: [
+        {
+          code: `@Composable
+fun PlanChangeReview(onConfirm: () -> Unit, onEdit: () -> Unit) {
+    LumenChangeSummary(
+        items = listOf(
+            LumenChangeSummaryItem("plan", "Plan", before = "Starter", after = "Team", changed = true),
+            LumenChangeSummaryItem("seats", "Seats", before = "5", after = "12", changed = true),
+            LumenChangeSummaryItem("billing", "Billing cycle", before = "Monthly", after = "Monthly", changed = false)
+        ),
+        label = "Review changes",
+        summary = "2 of 3 fields changed"
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
+            LumenButton(onClick = onConfirm, size = LumenControlSize.Sm) { LumenText("Confirm changes") }
+            LumenButton(onClick = onEdit, intent = LumenButtonIntent.Quiet, size = LumenControlSize.Sm) { LumenText("Edit") }
+        }
+    }
+}`,
+          description:
+            'A review step that lists each edited field with a Changed or Unchanged pill and its before and after values, followed by confirm and edit actions.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct PlanChangeReview: View {
+    var body: some View {
+        LumenChangeSummary("Review changes", items: [
+            LumenChangeSummaryItem(id: "owner", label: "Owner", before: "Alice", after: "Bob", changed: true),
+            LumenChangeSummaryItem(id: "status", label: "Status", before: "Active", after: "Active", changed: false),
+            LumenChangeSummaryItem(id: "renewal", label: "Renewal", before: "Monthly", after: "Yearly", changed: true)
+        ], summary: "2 changed fields")
+    }
+}`,
+          description:
+            'A plan change review that strikes through the old owner and renewal values and keeps the unchanged status muted.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenChangeSummary } from '@santi020k/lumen-react-native'
+
+export const ReviewChanges = () => (
+  <LumenChangeSummary
+    items={[
+      { after: 'Bob', before: 'Alice', changed: true, id: 'owner', label: 'Owner' },
+      { after: 'Active', before: 'Active', changed: false, id: 'status', label: 'Status' }
+    ]}
+    label="Review changes"
+    summary="1 changed field"
+  />
+)`,
+          description:
+            'Lists the before and after values of the fields the host reports, striking changed values and muting unchanged ones.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
     },
     exports: { android: 'LumenChangeSummary', apple: 'LumenChangeSummary', 'react-native': 'LumenChangeSummary' },
     guidance: 'The host decides what changed and writes the summary text. Use it on confirmation and audit screens.',
@@ -13545,9 +13674,109 @@ const utilityDefinitions: ComponentDefinition[] = [
     accessibility: 'A named toolbar; each control keeps its own name and pressed state.',
     category: 'Actions',
     examples: {
-      android: 'LumenToolbar(...)',
-      apple: 'LumenToolbar(...)',
-      'react-native': '<LumenToolbar />'
+      android: [
+        {
+          code: `@Composable
+fun EditorToolbars(onUndo: () -> Unit, onRedo: () -> Unit, onPublish: () -> Unit) {
+    var italic by remember { mutableStateOf(false) }
+    var underline by remember { mutableStateOf(false) }
+    var lists by remember { mutableStateOf(setOf("bullets")) }
+
+    LumenToolbar(label = "Text formatting") {
+        LumenToggleButton("Italic", italic, { italic = it }, icon = LumenIconName.Italic, iconOnly = true)
+        LumenToggleButton("Underline", underline, { underline = it }, icon = LumenIconName.Underline, iconOnly = true)
+        LumenDivider()
+        LumenToggleGroup(
+            label = "Lists",
+            items = listOf(
+                LumenToggleOption("bullets", "Bullets", LumenIconName.List),
+                LumenToggleOption("numbers", "Numbers", LumenIconName.ListOrdered)
+            ),
+            pressed = lists,
+            onPressedChange = { lists = it }
+        )
+    }
+    LumenToolbar(label = "Draft") {
+        LumenIconButton(LumenIconName.Undo2, "Undo", onClick = onUndo)
+        LumenIconButton(LumenIconName.Redo2, "Redo", onClick = onRedo)
+        LumenDivider()
+        LumenButton(onClick = onPublish) { LumenText("Publish") }
+    }
+}`,
+          description:
+            'A text formatting toolbar with compact icon toggles, a separator, and a list toggle group, plus a draft toolbar with undo, redo, and labeled actions.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct FormattingToolbar: View {
+    @State private var italic = true
+    @State private var strikethrough = false
+    @State private var code = false
+
+    var body: some View {
+        LumenToolbar("Text formatting") {
+            LumenButtonGroup {
+                LumenToggleButton("Italic", isPressed: $italic, icon: .italic, iconOnly: true)
+                LumenToggleButton("Strikethrough", isPressed: $strikethrough, icon: .strikethrough, iconOnly: true)
+                LumenToggleButton("Inline code", isPressed: $code, icon: .code, iconOnly: true)
+            }
+            LumenDivider()
+            LumenIconButton(name: .link, label: "Insert link") {}
+            LumenDivider()
+            LumenButton(intent: .quiet, action: {}) {
+                HStack(spacing: 6) {
+                    LumenIcon(name: .messageSquarePlus, size: .sm)
+                    Text("Comment")
+                }
+            }
+        }
+    }
+}`,
+          description:
+            'A text formatting toolbar with grouped style toggles, a hairline separator, a link button and a labelled Comment action.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { useState } from 'react'
+import {
+  LumenButton,
+  LumenDivider,
+  LumenIconButton,
+  LumenToggleButton,
+  LumenToolbar
+} from '@santi020k/lumen-react-native'
+
+export const FormattingToolbar = ({ onComment, onLink }: { onComment: () => void; onLink: () => void }) => {
+  const [bold, setBold] = useState(false)
+  const [italic, setItalic] = useState(false)
+
+  return (
+    <LumenToolbar label="Text formatting">
+      <LumenToggleButton icon="letter-b" iconOnly label="Bold" onPressedChange={setBold} pressed={bold} />
+      <LumenToggleButton icon="italic" iconOnly label="Italic" onPressedChange={setItalic} pressed={italic} />
+      <LumenDivider />
+      <LumenIconButton label="Insert link" name="link" onPress={onLink} />
+      <LumenDivider />
+      <LumenButton intent="quiet" onPress={onComment}>
+        Comment
+      </LumenButton>
+    </LumenToolbar>
+  )
+}`,
+          description: 'Frames compact buttons and toggles in one named row or column, split by dividers.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
     },
     exports: { android: 'LumenToolbar', apple: 'LumenToolbar', 'react-native': 'LumenToolbar' },
     guidance:
@@ -13568,9 +13797,64 @@ const utilityDefinitions: ComponentDefinition[] = [
     accessibility: 'Named Toggle color theme; the dark scheme reads as pressed.',
     category: 'Actions',
     examples: {
-      android: 'LumenThemeToggle(...)',
-      apple: 'LumenThemeToggle(...)',
-      'react-native': '<LumenThemeToggle />'
+      android: [
+        {
+          code: `@Composable
+fun App() {
+    val systemDark = isSystemInDarkTheme()
+    var darkTheme by rememberSaveable { mutableStateOf(systemDark) }
+    LumenTheme(darkTheme = darkTheme) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
+            LumenText("Appearance", variant = LumenTextVariant.Label)
+            LumenThemeToggle(darkTheme = darkTheme, onDarkThemeChange = { darkTheme = it })
+        }
+    }
+}`,
+          description: 'A round sun and moon button that switches the app between its light and dark Lumen themes.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct AppearanceSetting: View {
+    @State private var scheme: LumenColorScheme = .light
+
+    var body: some View {
+        HStack(spacing: LumenSpacing.md) {
+            LumenThemeToggle(scheme: $scheme)
+            LumenText("Change the site theme", tone: .soft)
+        }
+        .lumenTheme(scheme == .dark ? .dark : .light)
+    }
+}`,
+          description: 'A round sun and moon button that switches the app between the light and dark Lumen themes.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { useState } from 'react'
+import { LumenProvider, LumenThemeToggle } from '@santi020k/lumen-react-native'
+
+export const AppearanceSwitch = () => {
+  const [scheme, setScheme] = useState<'dark' | 'light'>('light')
+
+  return (
+    <LumenProvider scheme={scheme}>
+      <LumenThemeToggle onSchemeChange={setScheme} scheme={scheme} />
+    </LumenProvider>
+  )
+}`,
+          description: 'A round button that asks the host to switch between the light and dark scheme.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
     },
     exports: { android: 'LumenThemeToggle', apple: 'LumenThemeToggle', 'react-native': 'LumenThemeToggle' },
     guidance: 'The host owns the scheme and applies it. Use a segmented control when people also need a system option.',
@@ -13590,9 +13874,75 @@ const utilityDefinitions: ComponentDefinition[] = [
     accessibility: 'The label reads the current and the next language.',
     category: 'Actions',
     examples: {
-      android: 'LumenLanguageToggle(...)',
-      apple: 'LumenLanguageToggle(...)',
-      'react-native': '<LumenLanguageToggle />'
+      android: [
+        {
+          code: `private val appLocales = listOf(
+    LumenLocaleOption("English", "en"),
+    LumenLocaleOption("Español", "es"),
+    LumenLocaleOption("Français", "fr")
+)
+
+@Composable
+fun LanguageSwitcher(language: String, onLanguageChange: (String) -> Unit) {
+    LumenLanguageToggle(
+        value = language,
+        onValueChange = onLanguageChange,
+        locales = appLocales
+    )
+}`,
+          description:
+            'A pill that shows the next language and switches the app to it, cycling through English, Español, and Français.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct LanguageSetting: View {
+    @State private var language = "en"
+
+    var body: some View {
+        LumenLanguageToggle(value: $language, locales: [
+            LumenLocaleOption("English", value: "en"),
+            LumenLocaleOption("Español", value: "es")
+        ])
+        .environment(\\.locale, Locale(identifier: language))
+    }
+}`,
+          description:
+            'A pill that shows the next language, tagged with its language identifier, and cycles the app between English and Spanish.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { useState } from 'react'
+import { LumenLanguageToggle } from '@santi020k/lumen-react-native'
+
+export const LanguageSwitch = () => {
+  const [locale, setLocale] = useState('en')
+
+  return (
+    <LumenLanguageToggle
+      locales={[
+        { label: 'English', value: 'en' },
+        { label: 'Español', value: 'es' }
+      ]}
+      onValueChange={setLocale}
+      value={locale}
+    />
+  )
+}`,
+          description:
+            'A pill that cycles to the next locale, shows it, and names the change for assistive technology.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
     },
     exports: { android: 'LumenLanguageToggle', apple: 'LumenLanguageToggle', 'react-native': 'LumenLanguageToggle' },
     guidance: 'Use it for two or three locales. The host applies the locale; use a select for longer lists.',
@@ -13612,9 +13962,65 @@ const utilityDefinitions: ComponentDefinition[] = [
     accessibility: 'The toggle exposes expanded state, and loading, hiding, and copy results are announced.',
     category: 'Forms',
     examples: {
-      android: 'LumenSecretValue(...)',
-      apple: 'LumenSecretValue(...)',
-      'react-native': '<LumenSecretValue />'
+      android: [
+        {
+          code: `@Composable
+fun DeveloperCredentials(apiKey: String, repository: CredentialsRepository) {
+    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Lg)) {
+        LumenSecretValue(label = "API key", value = apiKey)
+        LumenSecretValue(
+            label = "Webhook signing secret",
+            loadValue = { repository.revealWebhookSecret() },
+            autoHideAfterMillis = 30_000L,
+            maskLength = 12
+        )
+    }
+}`,
+          description:
+            'A masked API key the user can reveal and copy, and a webhook secret fetched on demand that hides again after 30 seconds.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct ApiKeyField: View {
+    let loadKey: @MainActor () async throws -> String
+    @State private var loadFailed = false
+
+    var body: some View {
+        LumenSecretValue("Sandbox API key", loadValue: loadKey, autoHideAfter: 30,
+                         onLoadError: { _ in loadFailed = true })
+    }
+}`,
+          description:
+            'A sandbox API key that loads on reveal, hides itself after 30 seconds and copies to a concealed pasteboard item.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import * as Clipboard from 'expo-clipboard'
+import { LumenSecretValue } from '@santi020k/lumen-react-native'
+
+export const ApiKeyField = ({ fetchKey }: { fetchKey: () => Promise<string> }) => (
+  <LumenSecretValue
+    autoHideAfter={30_000}
+    label="Sandbox API key"
+    loadValue={fetchKey}
+    onCopy={Clipboard.setStringAsync}
+  />
+)`,
+          description:
+            'Masks a value such as an API key behind show, hide, and copy actions, loading it on demand and hiding it again.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
     },
     exports: { android: 'LumenSecretValue', apple: 'LumenSecretValue', 'react-native': 'LumenSecretValue' },
     guidance:
@@ -13635,9 +14041,83 @@ const utilityDefinitions: ComponentDefinition[] = [
     accessibility: 'A named list whose options expose selected and disabled states.',
     category: 'Forms',
     examples: {
-      android: 'LumenListBox(...)',
-      apple: 'LumenListBox(...)',
-      'react-native': '<LumenListBox />'
+      android: [
+        {
+          code: `private val channels = listOf(
+    LumenListBoxOption("Email", "email", section = "Messaging", description = "Daily digest at 9:00"),
+    LumenListBoxOption("Push notification", "push", section = "Messaging"),
+    LumenListBoxOption("SMS", "sms", disabled = true, section = "Messaging", description = "Needs a verified number"),
+    LumenListBoxOption("Slack", "slack", section = "Integrations")
+)
+
+@Composable
+fun NotificationChannelPicker() {
+    var channel by rememberSaveable { mutableStateOf(listOf("push")) }
+    LumenListBox(
+        label = "Notification channel",
+        options = channels,
+        value = channel,
+        onValueChange = { channel = it }
+    )
+}`,
+          description:
+            'An always-visible notification channel list grouped into sections, with one selected option and a disabled option that explains why.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct ReviewerPicker: View {
+    @State private var reviewers: Set<String> = ["amina"]
+
+    var body: some View {
+        LumenListBox("Reviewers", selection: $reviewers, options: [
+            LumenListBoxOption("Amina", value: "amina", section: "Design"),
+            LumenListBoxOption("Luca", value: "luca", section: "Design"),
+            LumenListBoxOption("Theo", value: "theo", section: "Engineering", description: "Engineering lead"),
+            LumenListBoxOption("Priya", value: "priya", disabled: true, section: "Engineering",
+                               description: "Out until Monday")
+        ])
+    }
+}`,
+          description:
+            'An always-visible reviewer list grouped into Design and Engineering sections with one member selected.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { useState } from 'react'
+import { LumenListBox } from '@santi020k/lumen-react-native'
+
+export const TeamPicker = () => {
+  const [members, setMembers] = useState<string[]>(['amina'])
+
+  return (
+    <LumenListBox
+      label="Team members"
+      multiple
+      onValueChange={setMembers}
+      options={[
+        { label: 'Amina', section: 'Design', value: 'amina' },
+        { label: 'Luca', section: 'Design', value: 'luca' },
+        { label: 'Theo', section: 'Engineering', value: 'theo' }
+      ]}
+      value={members}
+    />
+  )
+}`,
+          description:
+            'Keeps options visible in a scrolling list for single or multiple selection, with optional sections.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
     },
     exports: { android: 'LumenListBox', apple: 'LumenListBox', 'react-native': 'LumenListBox' },
     guidance: 'Use it when options should stay visible. Use a select for long lists in tight space.',
@@ -13657,9 +14137,107 @@ const utilityDefinitions: ComponentDefinition[] = [
     accessibility: 'Toasts announce by tone, pause while touched, and keep a named dismiss button.',
     category: 'Feedback',
     examples: {
-      android: 'LumenToastViewport(...)',
-      apple: 'LumenToastViewport(...)',
-      'react-native': '<LumenToastViewport />'
+      android: [
+        {
+          code: `@Composable
+fun UploadScreen(upload: suspend () -> Unit) {
+    val toasts = rememberLumenToastViewportState()
+    val scope = rememberCoroutineScope()
+
+    fun startUpload() {
+        scope.launch {
+            try {
+                upload()
+                toasts.show("Upload complete", "Your files are ready to share.", LumenBannerVariant.Success)
+            } catch (failure: IOException) {
+                toasts.show(
+                    title = "Upload failed",
+                    description = "Check your connection and try again.",
+                    variant = LumenBannerVariant.Destructive,
+                    action = LumenToastAction("Retry") { startUpload() }
+                )
+            }
+        }
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        LumenButton(onClick = { startUpload() }, modifier = Modifier.padding(LumenSpacing.Lg)) {
+            LumenText("Upload files")
+        }
+        LumenToastViewport(toasts)
+    }
+}`,
+          description:
+            'A screen-level toast stack that shows a success toast after saving and a destructive toast with a Retry action when an upload fails.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct SyncScreen: View {
+    @StateObject private var toasts = LumenToastQueue()
+
+    var body: some View {
+        VStack(spacing: LumenSpacing.md) {
+            LumenButton("Save") {
+                toasts.show("Changes saved", description: "Your edits are live.", variant: .success)
+            }
+            LumenButton("Pause sync", intent: .outline) {
+                toasts.show("Sync paused", variant: .warning, duration: 0,
+                            action: LumenToastAction("Resume") {
+                                toasts.show("Sync resumed", variant: .success)
+                            })
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .lumenToastViewport(toasts, placement: .bottomRight)
+    }
+}`,
+          description:
+            'An app-wide toast queue shown in the bottom-right corner, with a success toast and a persistent warning that offers a Resume action.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import type { ReactNode } from 'react'
+import { View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { LumenButton, LumenToastViewport, useToast } from '@santi020k/lumen-react-native'
+
+export const AppShell = ({ children }: { children: ReactNode }) => {
+  const toast = useToast()
+  const insets = useSafeAreaInsets()
+
+  return (
+    <View style={{ flex: 1 }}>
+      {children}
+      <LumenButton
+        onPress={() =>
+          toast.create({
+            action: { label: 'Undo', onPress: () => undefined },
+            description: 'Three files moved to the archive.',
+            title: 'Archived'
+          })
+        }
+      >
+        Archive
+      </LumenButton>
+      <LumenToastViewport insets={insets} toast={toast} />
+    </View>
+  )
+}`,
+          description:
+            'Stacks the `useToast` queue over the app inside the safe area, pausing toasts while they are touched or focused.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
     },
     exports: { android: 'LumenToastViewport', apple: 'LumenToastViewport', 'react-native': 'LumenToastViewport' },
     guidance:
