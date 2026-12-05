@@ -149,4 +149,39 @@ private func isClose(_ pixel: [Int], _ target: [Int]) -> Bool {
         #expect(pixels.count(matching: try rgb(theme.colors.brand), columns: 0..<40, rows: 0..<60) > 10)
     }
 }
+
+// Button styles and rows tint a glyph through the parent foreground style. A nil color must keep
+// that tint instead of resetting it to the default primary, as `.foregroundStyle(.foreground)` did.
+@MainActor @Test func glyphFillWithoutAColorKeepsTheParentForegroundStyle() throws {
+    for theme in [LumenTheme.light, LumenTheme.dark] {
+        let inherited = try render(Rectangle().foregroundStyle(LumenGlyph.fill(nil))
+            .frame(width: 12, height: 12)
+            .foregroundStyle(theme.colors.brand))
+        #expect(isClose(inherited.rgb(x: 12, y: 12), try rgb(theme.colors.brand)))
+
+        let explicit = try render(Rectangle().foregroundStyle(LumenGlyph.fill(theme.colors.danger))
+            .frame(width: 12, height: 12)
+            .foregroundStyle(theme.colors.brand))
+        #expect(isClose(explicit.rgb(x: 12, y: 12), try rgb(theme.colors.danger)))
+    }
+}
+
+@MainActor @Test func glyphWithoutAColorNeverDrawsTheDefaultInk() throws {
+    let theme = LumenTheme.light
+    let pixels = try render(LumenGlyph(.plus, size: 24)
+        .foregroundStyle(theme.colors.brand)
+        .frame(width: 32, height: 32)
+        .background(theme.colors.canvas))
+    // Catalog glyphs draw only where the runner compiled the asset catalog; the fill test above
+    // covers runners that copy it. Blends of the violet brand and the canvas never read as neutral
+    // dark ink, so any such pixel is the default primary showing through.
+    var defaultInk = 0
+    for y in 0..<pixels.height {
+        for x in 0..<pixels.width {
+            let pixel = pixels.rgb(x: x, y: y)
+            if let high = pixel.max(), let low = pixel.min(), high < 100, high - low <= 16 { defaultInk += 1 }
+        }
+    }
+    #expect(defaultInk == 0)
+}
 #endif

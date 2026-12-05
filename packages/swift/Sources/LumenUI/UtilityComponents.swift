@@ -3,30 +3,6 @@ import SwiftUI
 // Utility components ported from the web: AnimatedNumber, ThemeToggle, LanguageToggle,
 // ChangeSummary and Toolbar. Their pure logic lives in UtilityModels.swift.
 
-/// A catalog icon drawn in the surrounding foreground style, for glyphs inside a button style that
-/// tints its label by state.
-///
-/// `LumenGlyph` without a color applies `.foregroundStyle(.foreground)`, which resets the tint to the
-/// default foreground instead of inheriting it. That is fixed separately in its own change; until
-/// then these components use this view.
-struct LumenInheritedGlyph: View {
-    @ScaledMetric private var size: CGFloat
-    private let name: LumenIconName
-
-    init(_ name: LumenIconName, size: CGFloat, relativeTo style: Font.TextStyle = .body) {
-        self.name = name
-        _size = ScaledMetric(wrappedValue: size, relativeTo: style)
-    }
-
-    var body: some View {
-        Image(lumenIcon: name)
-            .resizable()
-            .scaledToFit()
-            .frame(width: size, height: size)
-            .accessibilityHidden(true)
-    }
-}
-
 // MARK: - Toolbar scope
 
 /// Set by `LumenToolbar` so the buttons, toggles, groups and dividers inside it take the compact
@@ -356,12 +332,12 @@ private struct LumenThemeToggleIcons: View {
     var body: some View {
         let fade: Animation? = reduceMotion ? nil : .easeOut(duration: LumenMotion.slowDuration)
         ZStack {
-            LumenInheritedGlyph(.sun, size: LumenThemeToggleMetrics.iconSize)
+            LumenGlyph(.sun, size: LumenThemeToggleMetrics.iconSize)
                 .scaleEffect(dark ? 0.01 : 1)
                 .rotationEffect(.degrees(dark ? 90 : 0))
                 .opacity(dark ? 0 : 1)
                 .animation(fade, value: dark)
-            LumenInheritedGlyph(.moon, size: LumenThemeToggleMetrics.iconSize)
+            LumenGlyph(.moon, size: LumenThemeToggleMetrics.iconSize)
                 .scaleEffect(dark ? 1 : 0.01)
                 .rotationEffect(.degrees(dark ? 0 : -90))
                 .opacity(dark ? 1 : 0)

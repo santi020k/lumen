@@ -154,8 +154,7 @@ public struct LumenSecretValue: View {
                 if model.state == .loading {
                     LumenSecretValueSpinner()
                 } else {
-                    LumenInheritedGlyph(model.state == .revealed ? .eyeOff : .eye,
-                                        size: LumenSecretValueMetrics.glyphSize)
+                    LumenGlyph(model.state == .revealed ? .eyeOff : .eye, size: LumenSecretValueMetrics.glyphSize)
                 }
             }
             .buttonStyle(LumenSecretValueActionStyle(tint: nil))
@@ -189,7 +188,7 @@ public struct LumenSecretValue: View {
             model.copied(copied)
             lumenAnnouncePolitely(copied ? labels.copied : labels.copyError)
         } label: {
-            LumenInheritedGlyph(glyph, size: LumenSecretValueMetrics.glyphSize)
+            LumenGlyph(glyph, size: LumenSecretValueMetrics.glyphSize)
         }
         .buttonStyle(LumenSecretValueActionStyle(tint: tint))
         .focused($focus, equals: .copy)

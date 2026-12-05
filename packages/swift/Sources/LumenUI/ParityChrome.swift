@@ -25,10 +25,18 @@ struct LumenGlyph: View {
             .resizable()
             .scaledToFit()
             .frame(width: size, height: size)
-            .foregroundStyle(color.map { AnyShapeStyle($0) } ?? AnyShapeStyle(.foreground))
+            .foregroundStyle(Self.fill(color))
             .rotationEffect(rotation)
             .flipsForRightToLeftLayoutDirection(mirrorsInRightToLeft)
             .accessibilityHidden(true)
+    }
+
+    /// The glyph's fill: the explicit color, or the first level of the inherited foreground style.
+    ///
+    /// `.foreground` would not inherit here: set as the foreground style it resolves against itself
+    /// and falls back to the default primary, dropping a tint set by a parent or a button style.
+    static func fill(_ color: Color?) -> AnyShapeStyle {
+        color.map { AnyShapeStyle($0) } ?? AnyShapeStyle(HierarchicalShapeStyle.primary)
     }
 }
 
