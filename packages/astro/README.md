@@ -26,6 +26,11 @@
   <a href="https://github.com/santi020k/lumen/issues">Issues</a>
 </p>
 
+> **For AI agents:** don't read this whole README. Read the short [AGENTS.md](AGENTS.md) for setup,
+> then each component's `Props` interface in the front matter of `components/<PascalName>.astro`
+> (`ls components` lists them). The Lumen MCP server (`npx -y @santi020k/lumen-mcp`) and the
+> `lumen-ui` skill give usage contracts.
+
 **Package:** `@santi020k/lumen-astro`
 
 **On this page:** [Install](#install) · [Appearance presets](#appearance-presets) · [Resources](#resources)
