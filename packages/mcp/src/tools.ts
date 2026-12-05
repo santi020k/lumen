@@ -614,6 +614,8 @@ export const listComponents = (
 type WebFrameworkDetail = Omit<LumenFrameworkSnapshot, 'styleImport'> & {
   styleImport?: string
   styleNote?: string
+  /** React only: the component's small generated declaration file in the installed package. */
+  typesFile?: string
 }
 
 const frameworkWithoutSource = (framework: WebFrameworkDetail) => {
@@ -664,6 +666,34 @@ const frameworkStyles = (
   return { styleImport: selected.styleImport }
 }
 
+const componentStylesheetPrefix = 'styles/components/'
+
+/**
+ * lumen-react names each `dist/types/<name>.d.ts` file after the component's stylesheet, such as
+ * `qr-code` for QRCode, so the path comes from the stylesheet rather than the catalog kebab.
+ */
+const reactTypesFile = (
+  component: LumenComponentSnapshot,
+  framework: LumenFramework,
+  selected: LumenFrameworkSnapshot,
+  data: LumenData
+): Pick<WebFrameworkDetail, 'typesFile'> => {
+  const stylesheet = data.setup.componentStylesheets[component.name]
+
+  if (
+    framework !== 'react' ||
+    !stylesheet?.startsWith(componentStylesheetPrefix) ||
+    !stylesheet.endsWith('.css') ||
+    stylesheet.length <= componentStylesheetPrefix.length + '.css'.length
+  ) {
+    return {}
+  }
+
+  const name = stylesheet.slice(componentStylesheetPrefix.length, -'.css'.length)
+
+  return { typesFile: `node_modules/${selected.packageName}/dist/types/${name}.d.ts` }
+}
+
 const webFrameworkDetail = (
   component: LumenComponentSnapshot,
   framework: LumenFramework,
@@ -676,7 +706,8 @@ const webFrameworkDetail = (
   return {
     ...contract,
     importStatement: imports.length > 0 ? imports.join('\n') : selected.importStatement,
-    ...frameworkStyles(component, framework, selected, data)
+    ...frameworkStyles(component, framework, selected, data),
+    ...reactTypesFile(component, framework, selected, data)
   }
 }
 
@@ -810,6 +841,7 @@ const buildSummarySections = (
     `Package: ${framework.packageName}`,
     `Import: ${framework.importStatement}`,
     `Styles: ${[framework.styleImport, framework.styleNote].filter(Boolean).join(' ')}`,
+    framework.typesFile ? `Types: ${framework.typesFile} (props, parts and hooks in about 1 KB)` : '',
     framework.tagName ? `Custom element: <${framework.tagName}>` : '',
     component.recipes.length > 0
       ? `Recipes: ${component.recipes.map(recipe => recipe.name).join(', ')}`

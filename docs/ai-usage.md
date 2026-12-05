@@ -429,11 +429,15 @@ Use this sequence:
    `dioxus`) when known, or the native `platform` for native components.
 5. Inspect every selected web component in one `lumen_get_components` call with the target
    `framework` and `detail: "usage"`; it returns one merged import block and recipes that already
-   compose the set. Use `lumen_get_native_component` for native targets and check its
-   `supportedPlatforms`.
+   compose the set. React contracts name a `typesFile`, the component's small generated declaration
+   file, for any prop detail the contract leaves out. Use `lumen_get_native_component` for native
+   targets and check its `supportedPlatforms`.
 6. Follow its framework behavior setup and hook/controller contract.
 7. Read related web composition guidance with `lumen_get_recipe`. Editable recipe starters target
    Astro, React, or Elements; compose native and Rust interfaces from their verified contracts.
+   Install several starters at once with `lumen add <recipe> [<recipe>...] --target <framework>`,
+   which prints the packages, ordered stylesheet imports, module imports, and setup notes;
+   `lumen list recipes --target <framework>` lists them.
 8. Request `detail: "source"` only when the usage contract is insufficient.
 9. Read `lumen://tokens` before introducing custom styling; pass a theme to `lumen_get_tokens` only
    when applying one. Look up icon names with `lumen_search_icons` and the target `framework`.

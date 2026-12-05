@@ -44,12 +44,16 @@ Treat Astro as the reference surface, while following the user's existing stack.
      Retain the catalog manifest when the client supports caching so a later catalog diff identifies
      only the contracts that changed.
    - Keep context lean: every result stays in context for the rest of the task. Plan the screens
-     first, call `lumen_get_setup` once with every component you expect to use, and request the
-     remaining usage contracts together. When compatibility matches, treat those contracts as the
-     installed API; search an installed declaration only for one missing detail instead of reading
-     the package README, whole declaration files, or compiled source. Pass `framework` to
-     `lumen_search_icons`, collect icon needs into few searches, and call `lumen_get_tokens` without
-     a theme unless you are applying one.
+     first, call `lumen_get_setup` once with every component you expect to use, and read the
+     remaining usage contracts in one `lumen_get_components` call with the target framework. When
+     it lists a recipe that covers a screen, install it with
+     `pnpm exec lumen add <recipe> [<recipe>...] --target <framework>`, apply the imports and setup
+     steps it prints, and edit the starter. When compatibility matches, treat those contracts as the
+     installed API. For one missing React detail, read the contract's `typesFile`, such as
+     `node_modules/@santi020k/lumen-react/dist/types/dialog.d.ts`, instead of the package README,
+     `dist/components.d.ts`, or compiled source. Pass `framework` to `lumen_search_icons`, collect
+     icon needs into few searches, and call `lumen_get_tokens` without a theme unless you are
+     applying one.
    - For native targets, prefer `lumen_list_native_components` and `lumen_get_native_component`.
      WidgetKit uses `platform: "swiftui"`, Wear OS uses `platform: "compose"`, and the ArkUI pilot
      uses `platform: "harmonyos"`. React Native on HarmonyOS still uses `platform: "react-native"`.

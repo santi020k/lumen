@@ -53,7 +53,9 @@ const frameworkSchema = z.strictObject({
   styleImport: textSchema.optional(),
   /** Where the shared foundation stylesheet loads, or how styles load when there is no per-component import. */
   styleNote: textSchema.optional(),
-  tagName: textSchema.optional()
+  tagName: textSchema.optional(),
+  /** React only: the component's generated declaration file, such as dist/types/dialog.d.ts. */
+  typesFile: textSchema.optional()
 })
 
 // Registry files are either paths or installable file descriptors.

@@ -1512,6 +1512,23 @@ describe('getComponents', () => {
     expect(componentsOutputSchema.parse(result.data).framework).toBe('react')
   })
 
+  it('points React contracts at the generated per-component declaration file', () => {
+    const typesFile = (framework: 'astro' | 'react', name: string): unknown => {
+      const component = getComponents({ framework, names: [name] }).data.components[0]
+
+      return component && 'framework' in component && 'typesFile' in component.framework
+        ? component.framework.typesFile
+        : undefined
+    }
+
+    expect(typesFile('react', 'Dialog')).toBe('node_modules/@santi020k/lumen-react/dist/types/dialog.d.ts')
+    expect(typesFile('react', 'QRCode')).toBe('node_modules/@santi020k/lumen-react/dist/types/qr-code.d.ts')
+    expect(typesFile('astro', 'Dialog')).toBeUndefined()
+    expect(getComponent({ framework: 'react', name: 'Dialog' }).text).toContain(
+      'Types: node_modules/@santi020k/lumen-react/dist/types/dialog.d.ts'
+    )
+  })
+
   it('keeps only the requested components, their parts and hooks in the merged import', () => {
     const merged = getComponents({ framework: 'react', names: ['Dialog', 'Tabs'] }).data.imports.join('\n')
 

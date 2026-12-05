@@ -22,7 +22,9 @@
   contract at `summary` or `usage` detail, one merged import block limited to the requested
   components, their parts and hooks, the stylesheets with the foundation first, unknown names, and
   recipes that already compose several of the components with their `lumen add` command. An agent
-  building a screen no longer spends one model request per component.
+  building a screen no longer spends one model request per component. React contracts from both
+  component tools also name `typesFile`, the component's generated declaration file in
+  `@santi020k/lumen-react`, and recipe results use the registry's one-line descriptions.
 
 - Close the gaps that sent agents from the MCP into Lumen's source:
 

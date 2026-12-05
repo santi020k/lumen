@@ -283,7 +283,7 @@ Claude Code uses the package's stdio configuration and the repository marketplac
 1. Read `lumen://meta` and call `lumen_diagnose` to identify and verify the bundled snapshot.
 2. Call `lumen_check_compatibility` with exact installed versions (not manifest ranges). Use matching installed types and README when any version differs. Read `lumen://rules` only when no Lumen skill is loaded or you need the full docs index.
 3. Call `lumen_search` with the requested use case, target framework or platform, `limit: 5`, and a focused `kind` when appropriate. Widen discovery only when needed.
-4. For web, call `lumen_get_components` once with every component the screen needs (or `lumen_get_component` for one); for native, call `lumen_get_native_component` with `detail: "usage"`.
+4. For web, call `lumen_get_components` once with every component the screen needs (or `lumen_get_component` for one); for native, call `lumen_get_native_component` with `detail: "usage"`. React contracts name a `typesFile` to read for any prop detail they leave out.
 5. Follow the returned framework behavior section: mount Astro `UIPrimitives` once, use the named React hook/controller, or register custom elements once.
 6. Inspect a related recipe with `lumen_get_recipe` when the UI needs multiple primitives.
 7. Request `detail: "source"` only when the usage contract is insufficient.
