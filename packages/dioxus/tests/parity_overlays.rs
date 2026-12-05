@@ -32,6 +32,20 @@ fn StartSheetCase() -> Element {
     }
 }
 
+/// A `DialogForm` whose function child renders an `ErrorSummary` and the submit button.
+#[component]
+fn DialogFormRenderCase() -> Element {
+    rsx! {
+        DialogForm {
+            class: "extra",
+            render: move |state: DialogFormState| rsx! {
+                ErrorSummary { errors: state.errors, id: "rename-errors" }
+                Button { loading: state.pending, r#type: "submit", "Save" }
+            },
+        }
+    }
+}
+
 /// `useDialog` + `Sheet` with a `Button {...triggerProps}` in lumen-react.
 #[component]
 fn SheetCase() -> Element {
@@ -132,6 +146,39 @@ fn cases() -> Vec<(&'static str, Element)> {
                 }
             },
         ),
+        (
+            "dialog-form-alert",
+            rsx! {
+                AlertDialog { aria_labelledby: "delete-title",
+                    DialogForm {
+                        DialogHeader {
+                            DialogTitle { id: "delete-title", "Delete project?" }
+                        }
+                        DialogFooter {
+                            DialogClose { variant: ButtonVariant::Secondary, "Cancel" }
+                            Button { r#type: "submit", variant: ButtonVariant::Destructive, "Delete" }
+                        }
+                    }
+                }
+            },
+        ),
+        (
+            "dialog-form-closed",
+            rsx! {
+                Dialog { aria_labelledby: "rename-title",
+                    DialogForm { id: "rename-form",
+                        DialogHeader {
+                            DialogTitle { id: "profile-title", "Edit profile" }
+                        }
+                        DialogBody { "Update your display name." }
+                        DialogFooter {
+                            DialogClose { variant: ButtonVariant::Secondary, "Close" }
+                        }
+                    }
+                }
+            },
+        ),
+        ("dialog-form-render", rsx! { DialogFormRenderCase {} }),
         (
             "dialog-fullscreen-glass",
             rsx! { Dialog { class: "extra", glass: true, layout: DialogLayout::Fullscreen, "Full" } },

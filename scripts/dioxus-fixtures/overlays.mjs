@@ -94,6 +94,30 @@ export default ({ h, L }) => {
     ),
     'dialog-alert-responsive': h(L.Dialog, { alert: true, layout: 'responsive' }, 'Alert'),
     'dialog-closed': h(L.Dialog, { 'aria-labelledby': 'profile-title' }, ...dialogParts),
+    'dialog-form-alert': h(
+      L.AlertDialog,
+      { 'aria-labelledby': 'delete-title' },
+      h(
+        L.DialogForm,
+        null,
+        h(L.DialogHeader, null, h(L.DialogTitle, { id: 'delete-title' }, 'Delete project?')),
+        h(
+          L.DialogFooter,
+          null,
+          h(L.DialogClose, { variant: 'secondary' }, 'Cancel'),
+          h(L.Button, { type: 'submit', variant: 'destructive' }, 'Delete')
+        )
+      )
+    ),
+    'dialog-form-closed': h(
+      L.Dialog,
+      { 'aria-labelledby': 'rename-title' },
+      h(L.DialogForm, { id: 'rename-form' }, ...dialogParts)
+    ),
+    'dialog-form-render': h(L.DialogForm, { className: 'extra' }, ({ errors, pending }) => [
+      h(L.ErrorSummary, { errors, id: 'rename-errors', key: 'summary' }),
+      h(L.Button, { key: 'submit', loading: pending, type: 'submit' }, 'Save')
+    ]),
     'dialog-fullscreen-glass': h(L.Dialog, { className: 'extra', glass: true, layout: 'fullscreen' }, 'Full'),
     'dialog-title-h3': h(L.DialogTitle, { as: 'h3', className: 'extra' }, 'Section'),
     'drawer-dialog': h(DrawerCase),

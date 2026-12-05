@@ -1,4 +1,4 @@
-//! Gallery section: feedback and overlays: `Callout`, `Empty`, `ErrorState`, `RouteProgress`, `ScrollProgress`, `Skeleton`, `StatusDot`, `Toast`, `ToastViewport`, `AlertDialog`, `ContextMenu`, `Dialog` and its parts, `Drawer`, `DropdownMenu`, `HoverCard`, `Popover`, `Sheet`, `Tooltip`, `Tour`, and `Popconfirm`.
+//! Gallery section: feedback and overlays: `Callout`, `Empty`, `ErrorState`, `RouteProgress`, `ScrollProgress`, `Skeleton`, `StatusDot`, `Toast`, `ToastViewport`, `AlertDialog`, `ContextMenu`, `Dialog` and its parts, `DialogForm`, `Drawer`, `DropdownMenu`, `HoverCard`, `Popover`, `Sheet`, `Tooltip`, `Tour`, and `Popconfirm`.
 
 use std::time::Duration;
 
@@ -22,6 +22,7 @@ pub fn OverlaysSection() -> Element {
                 ToastDemo {}
             }
             Dialogs {}
+            InviteDialogForm {}
             Menus {}
             AnchoredPanels {}
             TourDemo {}
@@ -356,6 +357,91 @@ fn Dialogs() -> Element {
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/// A `DialogForm` whose request waits, returns a field error, fails, or succeeds. The submit
+/// button calls `state.submit`, because Dioxus Native dispatches no submit events.
+#[component]
+fn InviteDialogForm() -> Element {
+    let invite = use_dialog();
+    let mut email = use_signal(String::new);
+    let mut invited = use_signal(|| None::<String>);
+
+    rsx! {
+        div { style: ROW,
+            DialogTrigger { dialog: invite, variant: ButtonVariant::Outline, "Invite teammate" }
+            if let Some(address) = invited() {
+                span { "Invited {address}" }
+            }
+        }
+
+        Dialog { dialog: invite, aria_labelledby: "gallery-invite-title",
+            DialogForm {
+                failure_message: "The invitation service is busy. Try again.",
+                submit: move |_: DialogFormValues| -> DialogFormFuture {
+                    let address = email.read().trim().to_string();
+
+                    Box::pin(async move {
+                        // Stands in for a server round trip.
+                        lumen_dioxus::time::sleep(Duration::from_millis(900)).await;
+
+                        if !address.contains('@') {
+                            return Ok(FormErrors::from(vec![
+                                FormFieldError::new("email", "Enter an email address.")
+                                    .control_id("gallery-invite-email"),
+                            ]));
+                        }
+
+                        if address.starts_with("taken@") {
+                            return Err(DialogFormFailure);
+                        }
+
+                        Ok(FormErrors::default())
+                    })
+                },
+                on_success: move |()| {
+                    invited.set(Some(email.read().trim().to_string()));
+                    email.set(String::new());
+                },
+                render: move |state: DialogFormState| {
+                    let message = state.errors.field("email").first().map(|error| error.message.clone());
+                    let submit = state.submit;
+
+                    rsx! {
+                        DialogHeader {
+                            DialogTitle { id: "gallery-invite-title", "Invite teammate" }
+                            p { "Send to taken@example.com to see a failed request." }
+                        }
+                        DialogBody {
+                            ErrorSummary { errors: state.errors.clone(), id: "gallery-invite-errors" }
+                            Field { control_id: "gallery-invite-email", invalid: message.is_some(),
+                                Label { r#for: "gallery-invite-email", "Email" }
+                                Input {
+                                    id: "gallery-invite-email",
+                                    name: "email",
+                                    value: email(),
+                                    oninput: move |event: FormEvent| email.set(event.value()),
+                                }
+                                FieldError { message }
+                            }
+                        }
+                        DialogFooter {
+                            DialogClose { variant: ButtonVariant::Secondary, "Cancel" }
+                            Button {
+                                loading: state.pending,
+                                r#type: "submit",
+                                onclick: move |event: MouseEvent| {
+                                    event.prevent_default();
+                                    submit.call(());
+                                },
+                                "Send invite"
+                            }
+                        }
+                    }
+                },
             }
         }
     }

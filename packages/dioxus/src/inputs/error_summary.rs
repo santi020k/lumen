@@ -4,6 +4,7 @@ use dioxus::prelude::*;
 
 use super::FormErrors;
 use crate::class::compose;
+use crate::overlays::DialogFormContext;
 
 /// The id lumen-react gives a summary without an `id`.
 const DEFAULT_ID: &str = "ui-error-summary";
@@ -37,9 +38,11 @@ struct Line {
 }
 
 /// Lists a form's errors under a heading, each linked to its control, so keyboard users can
-/// jump straight to the field. Focus it after a failed submission; it has `tabindex="-1"`.
+/// jump straight to the field. Focus it after a failed submission; it has `tabindex="-1"`. Inside
+/// a [`DialogForm`](crate::DialogForm), the form focuses it when no error control can take focus.
 #[component]
 pub fn ErrorSummary(props: ErrorSummaryProps) -> Element {
+    let dialog_form = try_use_context::<DialogFormContext>();
     let errors = props.errors.normalized();
     let lines: Vec<Line> = errors
         .form
@@ -66,6 +69,11 @@ pub fn ErrorSummary(props: ErrorSummaryProps) -> Element {
             hidden,
             id,
             tabindex: "-1",
+            onmounted: move |event: MountedEvent| {
+                if let Some(dialog_form) = dialog_form {
+                    dialog_form.set_summary(event.data());
+                }
+            },
             ..props.attributes,
             h2 { id: heading_id, "{props.heading}" }
             ul {
