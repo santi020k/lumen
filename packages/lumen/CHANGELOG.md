@@ -738,6 +738,9 @@
   defined (`--ui-text-xs` and `--ui-radius-md`), so in apps that didn't define them either, the
   Anchor meta text took the link size and the label had square corners.
 
+- Round the Editorial template's loading panel and card media with `--ui-radius`. Both read the
+  undefined `--ui-radius-md`, so projects created from the template drew them with square corners.
+
 - Fix the `ThemeToggle` hover border outside the Lumen docs site. The conic border read a glow color
   and an angle registration that only the docs site defined, and its spin pointed at keyframes that
   didn't exist, so other apps rendered no border and the border never turned anywhere. The stylesheet
