@@ -141,6 +141,14 @@
       "types": "./dist/character-count.d.ts",
       "import": "./dist/character-count.js"
     },
+    "./odometer": {
+      "types": "./dist/odometer.d.ts",
+      "import": "./dist/odometer.js"
+    },
+    "./secret-value": {
+      "types": "./dist/secret-value.d.ts",
+      "import": "./dist/secret-value.js"
+    },
     "./content-lists": {
       "types": "./dist/content-lists.d.ts",
       "import": "./dist/content-lists.js"

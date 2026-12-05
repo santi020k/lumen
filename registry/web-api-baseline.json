@@ -906,6 +906,10 @@
           "import": "./dist/native-input.js",
           "types": "./dist/native-input.d.ts"
         },
+        "./odometer": {
+          "import": "./dist/odometer.js",
+          "types": "./dist/odometer.d.ts"
+        },
         "./package.json": "./package.json",
         "./phone": {
           "import": "./dist/phone.js",
@@ -926,6 +930,10 @@
         "./schedule": {
           "import": "./dist/schedule.js",
           "types": "./dist/schedule.d.ts"
+        },
+        "./secret-value": {
+          "import": "./dist/secret-value.js",
+          "types": "./dist/secret-value.d.ts"
         },
         "./selection-bar": {
           "import": "./dist/selection-bar.js",
