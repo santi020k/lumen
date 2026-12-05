@@ -46,9 +46,10 @@ were single lookups made before any code was written.
 3. Get contracts in two or three MCP calls: `lumen_get_setup` with the target and no component
    names for install, page base, and theme; then one `lumen_get_components` call with every
    component for the target `framework`. It merges imports and styles and lists shared hooks once.
-   Request `deferred` names when you build the screen that needs them. Native targets use
-   `lumen_list_native_components` and `lumen_get_native_component`; a missing
-   `supportedPlatforms` list means unspecified, not every OS.
+   Request `deferred` names when you build the screen that needs them. Native targets get every
+   contract in one `lumen_get_native_components` call with up to 30 names;
+   `lumen_list_native_components` lists names by category unless you pass a query or
+   `detail: "descriptions"`. A missing `supportedPlatforms` list means unspecified, not every OS.
 4. When a recipe covers a screen, run `pnpm exec lumen add <recipe> [<recipe>...] --target <framework>`,
    apply the imports and setup it prints, and edit the starter. Recipes are web-only.
 5. Collect icon names into one `lumen_search_icons` call with the `framework`.
@@ -58,10 +59,14 @@ When `lumen_check_compatibility` matches, treat those contracts as the installed
 compiled package JS or CSS, and request MCP `source` detail only for one missing fact. For missing
 React details, read the needed `typesFile` files in one command; they include the lumen-core types
 they use. Use `lumen_search` (`limit: 5`, the target, a `kind`) only for unknown names. Skip
-`lumen_get_rules`; this skill carries the rules. The local MCP server registers only the tools and
-default framework for the project it detects from `package.json` and other manifests; pass
-`--target` to override. With `--target all`, `lumen_diff_catalog` returns only the contracts changed
-since a cached `lumen://catalog-manifest`.
+`lumen_get_rules`; this skill carries the rules. Without the MCP, read the installed Astro, React,
+Elements, or React Native package's `AGENTS.md`, not its README.
+
+The local MCP server registers only the tools and default framework for the project it detects from
+`package.json` and other manifests; pass `--target` to override. On the hosted endpoint,
+`https://mcp.lumen.santi020k.com/mcp?target=<framework>` registers only that target's tools. With
+`--target all`, `lumen_diff_catalog` returns only the contracts changed since a cached
+`lumen://catalog-manifest`.
 
 ## Rules
 
