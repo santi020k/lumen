@@ -229,7 +229,7 @@
     "tailwind.css"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node scripts/minify-build.mjs",
+    "build": "tsc -p tsconfig.build.json && node scripts/write-component-types.mjs && node scripts/minify-build.mjs",
     "clean": "rm -rf dist coverage",
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
     "measure:selective-imports": "node scripts/measure-selective-imports.mjs",

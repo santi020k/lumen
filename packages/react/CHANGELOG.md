@@ -40,6 +40,11 @@
 
 ### Minor Changes
 
+- Ship a small declaration file for each public component at `dist/types/<component>.d.ts`. It holds
+  the component, its parts and their props with JSDoc, plus the import line and stylesheets to load;
+  `dist/types/index.json` lists every file. An agent checks a component's props in about 1 KB instead
+  of searching the bundles or the 72 KB `dist/components.d.ts`.
+
 - `SiteHeader` adds `collapse="sheet"` and `closeLabel`. The sheet opens through the Popover API
   before hydration.
 
