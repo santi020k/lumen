@@ -34,6 +34,7 @@ import {
   maxSetupNameLength
 } from './setup.js'
 import {
+  componentListDetails,
   diagnose,
   diffCatalog,
   getCatalogManifest,
@@ -62,21 +63,26 @@ const readOnlyAnnotations = {
 
 const hasCanonicalRecordKey = (key: string): boolean => key === key.trim()
 
+// A category holds names at names detail and entries at descriptions detail.
 const listComponentsOutputSchema = z.strictObject({
   categories: z.array(
     z.strictObject({
       category: z.string().trim(),
-      components: z.array(
-        z.strictObject({
-          description: z.string().trim(),
-          /** Present only when the component is missing from some web framework or Dioxus. */
-          frameworks: z.array(z.enum(lumenComponentFrameworks)).optional(),
-          name: z.string().trim()
-        })
-      )
+      components: z
+        .array(
+          z.strictObject({
+            description: z.string().trim(),
+            /** Present only when the component is missing from some web framework or Dioxus. */
+            frameworks: z.array(z.enum(lumenComponentFrameworks)).optional(),
+            name: z.string().trim()
+          })
+        )
+        .optional(),
+      names: z.array(z.string().trim()).optional()
     })
   ),
-  count: z.int().min(0)
+  count: z.int().min(0),
+  detail: z.enum(componentListDetails)
 })
 
 const nativePlatformSchema = z.enum(lumenNativePlatforms)
@@ -423,11 +429,19 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
       {
         annotations: { ...readOnlyAnnotations, title: 'List Lumen web and Dioxus components' },
         description:
-          'List Lumen component names and one-line descriptions, grouped by category. An entry lists ' +
-          'frameworks only when the component is missing from some target. Filter by framework, recipe, ' +
-          'or a natural-language query; read one with lumen_get_component. ' +
-          'framework dioxus lists components of the lumen-dioxus Rust crate.',
+          'List Lumen component names grouped by category. A query, a recipe or detail "descriptions" adds ' +
+          'one-line descriptions, and then an entry lists frameworks only when the component is missing from ' +
+          'some target. Filter by framework, recipe, or a natural-language query; read contracts with ' +
+          'lumen_get_components. framework dioxus lists components of the lumen-dioxus Rust crate.',
         inputSchema: z.strictObject({
+          detail: z
+            .enum(componentListDetails)
+            .optional()
+            .meta({
+              description:
+                'names lists names only, about 3 KB for one framework, and is the default without a query or ' +
+                'recipe. descriptions adds one-line descriptions, about 25 KB for one framework.'
+            }),
           framework: z
             .enum(lumenComponentFrameworks)
             .optional()
@@ -959,7 +973,7 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
       description: 'Compact structured component catalog.',
       mimeType: 'application/json'
     },
-    uri => jsonResource(uri, listComponents().data)
+    uri => jsonResource(uri, listComponents({ detail: 'descriptions' }).data)
   )
 
   server.registerResource(

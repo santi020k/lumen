@@ -281,17 +281,22 @@ The agent still went into the package, or back to the server, for these:
 - Icon export names. It searched for 11 names, and the search listed only the first 8. Icon search
   now lists up to 40 names and skips fuzzy matches when every name in the list resolves
   (`cf767d5db`, after this run).
-- `lumen_get_setup`, called without a component list, pointed at the full stylesheet. `lumen doctor`
-  flagged that after the first build, and the agent listed `styles/components` to switch to
-  per-component imports.
+- `lumen_get_setup`, called without a component list as the skill says, offered the full stylesheet
+  as an alternative to per-component imports. The agent took it, and the first build had 506 kB of
+  CSS (80 kB gzip). It noticed, listed `styles/components`, and switched to per-component imports:
+  192 kB (24 kB gzip). `lumen doctor` reported a healthy integration both times.
 - `lumen_list_components` returned the whole React catalog, 25K characters, before the agent chose
   names for the batch call.
 - The `RadioCard` props, from its type file.
 - `Dialog` at source detail, 7.9K characters, to confirm that a controlled `Dialog` mounted open
   calls `showModal`.
 
-The next steps are at least three runs per approach before comparing totals, setup that names the
-per-component stylesheets when no component list is given, and a shorter catalog listing.
+After v5, `lumen_get_setup` without components says that `lumen_get_components` lists the
+stylesheets to import and keeps the full stylesheet for prototypes. `lumen_list_components` lists
+names only unless a query, a recipe or `detail: "descriptions"` asks for descriptions: 3,282
+characters for the React catalog instead of 24,953. No agent has run against these changes yet.
+
+The next step is at least three runs per approach before comparing totals.
 
 ## Limitations
 

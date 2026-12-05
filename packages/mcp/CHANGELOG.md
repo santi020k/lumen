@@ -10,11 +10,14 @@
   `migration` field with `migrationV6`, and the release manifest drops the always-empty
   `migration.deprecatedExports` field.
 
-- `lumen_list_components` and the `lumen://components` resource return `{ categories, count }`:
-  component names and one-line descriptions grouped by category, about 25 KB for the full catalog
-  instead of 64 KB. An entry lists `frameworks` only when the component is missing from a target;
-  collections and recipe membership moved to `lumen_get_component`. Clients that read the flat
-  `components` array should iterate `categories[].components` instead.
+- `lumen_list_components` returns `{ categories, count, detail }` grouped by category. Without a
+  query or recipe it lists names only, about 3 KB for one framework, in `categories[].names`. A
+  query, a recipe or `detail: "descriptions"` lists `categories[].components` with one-line
+  descriptions instead, about 25 KB for the React catalog where the flat list was 64 KB. Those
+  entries list `frameworks` only when the component is missing from a target; collections and recipe
+  membership moved to `lumen_get_component`. The `lumen://components` resource keeps the
+  descriptions. Clients that read the flat `components` array should iterate
+  `categories[].components` and pass `detail: "descriptions"` when they need descriptions.
 
 ### Minor Changes
 
@@ -187,6 +190,10 @@
     canvas, ink, and `--ui-font` tokens, with a matching verification step.
 
 ### Patch Changes
+
+- `lumen_get_setup` called without components no longer offers the full `styles.css` as an equal
+  choice. It says that `lumen_get_components` lists the stylesheets the requested components need,
+  and keeps `styles.css` for prototypes, since it loads the CSS of every component and theme.
 
 - React examples for `AppHeader`, `ContextNavigation`, `Hero`, `PageHeader`, `SectionHeader`,
   `SiteFooter` and `SiteHeader` pass named content as props such as `actions` and `brand`. They used Astro `slot` attributes, which React renders in the wrong place. The `Table`

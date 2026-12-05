@@ -562,7 +562,7 @@ const styleSetup = (
   snapshot: LumenSetupTargetSnapshot,
   components: LumenSetupComponent[]
 ): LumenSetupDetails['styles'] => {
-  const { componentPrefix, foundation, full, mode, notes } = snapshot.styles
+  const { foundation, full, mode, notes } = snapshot.styles
   const pageBase = target === 'react' || target === 'elements' ? pageBaseCss : null
 
   if (mode === 'selective' && foundation) {
@@ -570,9 +570,9 @@ const styleSetup = (
       imports: [`import '${foundation}'`, ...unique(components.flatMap(component => component.styleImports))],
       notes: [
         ...notes,
-        ...(components.length === 0 && componentPrefix && full
+        ...(components.length === 0
           ? [
-              `Add import '${componentPrefix}<component>.css' for each component you render, or import '${full}' for the complete catalog instead.`
+              `lumen_get_components lists the stylesheets the requested components need, in order; import them after the foundation, or pass components here to list them.${full ? ` Keep '${full}' for prototypes: it loads the CSS of every component and theme.` : ''}`
             ]
           : []),
         ...(pageBase ? [pageBaseNote] : [])

@@ -85,7 +85,13 @@ describe('lumen_get_setup targets', () => {
     expect(astro.requirements).toContain('astro >=5 (peer, provided by the app)')
 
     expect(react.styles.imports).toEqual(["import '@santi020k/lumen-react/styles/foundation.css'"])
-    expect(react.styles.notes.join(' ')).toContain('@santi020k/lumen-react/styles/components/<component>.css')
+    // Without components, setup sends agents to the per-component stylesheets, not the full catalog.
+    expect(react.styles.notes.join(' ')).toContain('lumen_get_components lists the stylesheets')
+    expect(react.styles.notes.join(' ')).toContain("Keep '@santi020k/lumen-react/styles.css' for prototypes")
+    expect(react.styles.notes.join(' ')).not.toContain('for the complete catalog instead')
+    expect(setupFor({ components: ['Dialog'], target: 'react' }).styles.notes.join(' ')).not.toContain(
+      'lumen_get_components lists the stylesheets'
+    )
     expect(react.runtime.steps.join(' ')).toContain('Do not mount Astro UIPrimitives')
     expect(react.runtime.code).toBeNull()
 

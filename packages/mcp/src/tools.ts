@@ -53,6 +53,24 @@ export interface ComponentCategoryGroup {
   components: ComponentListEntry[]
 }
 
+/** A lumen_list_components category at names detail. */
+export interface ComponentNameGroup {
+  category: string
+  names: string[]
+}
+
+export const componentListDetails = ['names', 'descriptions'] as const
+
+export type ComponentListDetail = (typeof componentListDetails)[number]
+
+/**
+ * names, the default without a query or recipe, keeps the full catalog to about 3 KB for one framework;
+ * descriptions adds each one-line description and the frameworks of partially available components.
+ */
+export type ComponentListing =
+  | { categories: ComponentCategoryGroup[]; count: number; detail: 'descriptions' }
+  | { categories: ComponentNameGroup[]; count: number; detail: 'names' }
+
 export type FrameworkFilter = LumenFramework
 /** Web frameworks plus `dioxus`, for discovery and component contracts. */
 export type ComponentFrameworkFilter = LumenComponentFramework
@@ -543,25 +561,51 @@ const componentListEntry = (component: LumenComponentSnapshot): ComponentListEnt
 }
 
 // Catalog order is kept within each category, and categories appear in the order they first occur.
-const groupByCategory = (components: readonly LumenComponentSnapshot[]): ComponentCategoryGroup[] => {
-  const groups = new Map<string, ComponentListEntry[]>()
+const groupByCategory = <Entry>(
+  components: readonly LumenComponentSnapshot[],
+  toEntry: (component: LumenComponentSnapshot) => Entry
+): [string, Entry[]][] => {
+  const groups = new Map<string, Entry[]>()
 
   for (const component of components) {
-    groups.set(component.category, [...(groups.get(component.category) ?? []), componentListEntry(component)])
+    groups.set(component.category, [...(groups.get(component.category) ?? []), toEntry(component)])
   }
 
-  return [...groups].map(([category, entries]) => ({ category, components: entries }))
+  return [...groups]
+}
+
+const listingText = (listing: ComponentListing): string => {
+  if (listing.detail === 'names') {
+    const sections = listing.categories.map(group => `## ${group.category}\n${group.names.join(', ')}`)
+
+    return `${listing.count} component(s) by category. For one-line descriptions, pass a query or detail "descriptions". Read contracts with lumen_get_components.\n\n${sections.join('\n\n')}`
+  }
+
+  const sections = listing.categories.map(group =>
+    [
+      `## ${group.category}`,
+      ...group.components.map(entry => {
+        const frameworks = entry.frameworks ? ` (only ${entry.frameworks.join(', ')})` : ''
+
+        return `- ${entry.name} — ${entry.description}${frameworks}`
+      })
+    ].join('\n')
+  )
+
+  return `${listing.count} component(s). Read contracts with lumen_get_components.\n\n${sections.join('\n\n')}`
 }
 
 export const listComponents = (
   args: {
+    detail?: ComponentListDetail | undefined
     framework?: ComponentFrameworkFilter | undefined
     query?: string | undefined
     recipe?: string | undefined
   } = {},
   data: LumenData = loadLumenData()
-): LumenToolResult<{ categories: ComponentCategoryGroup[]; count: number }> => {
+): LumenToolResult<ComponentListing> => {
   const query = args.query?.trim()
+  const detail = args.detail ?? (query || args.recipe ? 'descriptions' : 'names')
   const queryTerms = query ? meaningfulSearchTerms(query) : []
   const recipe = args.recipe ? resolveRecipe(args.recipe, data) : undefined
 
@@ -584,28 +628,31 @@ export const listComponents = (
 
   if (matches.length === 0) {
     return {
-      data: { categories: [], count: 0 },
+      data: { categories: [], count: 0, detail },
       text: 'No components matched the given filters.'
     }
   }
 
-  const categories = groupByCategory(matches)
+  const listing: ComponentListing =
+    detail === 'names'
+      ? {
+          categories: groupByCategory(matches, component => component.name).map(([category, names]) => ({
+            category,
+            names
+          })),
+          count: matches.length,
+          detail
+        }
+      : {
+          categories: groupByCategory(matches, componentListEntry).map(([category, components]) => ({
+            category,
+            components
+          })),
+          count: matches.length,
+          detail
+        }
 
-  const sections = categories.map(group =>
-    [
-      `## ${group.category}`,
-      ...group.components.map(entry => {
-        const frameworks = entry.frameworks ? ` (only ${entry.frameworks.join(', ')})` : ''
-
-        return `- ${entry.name} — ${entry.description}${frameworks}`
-      })
-    ].join('\n')
-  )
-
-  return {
-    data: { categories, count: matches.length },
-    text: `${matches.length} component(s). Read one with lumen_get_component.\n\n${sections.join('\n\n')}`
-  }
+  return { data: listing, text: listingText(listing) }
 }
 
 /**

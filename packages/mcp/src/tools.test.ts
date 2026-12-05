@@ -35,10 +35,12 @@ const webComponentFramework = (result: ReturnType<typeof getComponent>) => {
 }
 
 const listedEntries = (result: ReturnType<typeof listComponents>) =>
-  result.data.categories.flatMap(group => group.components)
+  result.data.detail === 'descriptions' ? result.data.categories.flatMap(group => group.components) : []
 
 const listedNames = (result: ReturnType<typeof listComponents>): string[] =>
-  listedEntries(result).map(entry => entry.name)
+  result.data.detail === 'descriptions'
+    ? listedEntries(result).map(entry => entry.name)
+    : result.data.categories.flatMap(group => group.names)
 
 describe('lumen-mcp data snapshot', () => {
   it('bundles components, tokens, and rules', () => {
@@ -659,23 +661,43 @@ describe('resolveComponent', () => {
 })
 
 describe('listComponents', () => {
-  it('lists all components by default', () => {
+  it('lists every component name by default', () => {
     const result = listComponents()
 
     expect(result.isError).toBeFalsy()
+    expect(result.data.detail).toBe('names')
     expect(result.text).toContain('Button')
-    expect(result.data.count).toBe(listedEntries(result).length)
-    expect(listedEntries(result)[0]).toHaveProperty('description')
+    expect(result.data.count).toBe(listedNames(result).length)
+    expect(listedEntries(result)).toEqual([])
   })
 
-  it('groups compact entries by category so the whole catalog stays small', () => {
+  it('keeps the unfiltered catalog to names so it costs little context', () => {
     const result = listComponents({ framework: 'react' })
-    const overlays = result.data.categories.find(group => group.category === 'Overlays')
 
-    expect(overlays?.components.map(entry => entry.name)).toContain('Dialog')
+    expect(result.data.detail).toBe('names')
+    expect(listedNames(result)).toContain('Dialog')
+    expect(result.text).toContain('pass a query or detail "descriptions"')
+    // About 3 KB for React; the descriptions listing is about 25 KB.
+    expect(JSON.stringify(result.data).length).toBeLessThan(5_000)
+  })
+
+  it('groups compact described entries by category on request', () => {
+    const result = listComponents({ detail: 'descriptions', framework: 'react' })
+    const overlays = result.data.detail === 'descriptions' ? result.data.categories : []
+
+    expect(overlays.find(group => group.category === 'Overlays')?.components.map(entry => entry.name)).toContain(
+      'Dialog'
+    )
     expect(Object.keys(listedEntries(result)[0] ?? {}).sort()).toEqual(expect.arrayContaining(['description', 'name']))
     expect(listedEntries(result).every(entry => !('recipes' in entry) && !('kebab' in entry))).toBe(true)
     expect(JSON.stringify(result.data).length).toBeLessThan(30_000)
+    expect(listedNames(result)).toEqual(listedNames(listComponents({ framework: 'react' })))
+  })
+
+  it('describes matches when a query or recipe narrows the list', () => {
+    expect(listComponents({ query: 'button' }).data.detail).toBe('descriptions')
+    expect(listComponents({ recipe: 'scheduler' }).data.detail).toBe('descriptions')
+    expect(listComponents({ detail: 'names', query: 'button' }).data.detail).toBe('names')
   })
 
   it('filters by framework', () => {
@@ -1418,7 +1440,7 @@ describe('Dioxus contracts', () => {
 
   it('lists and filters components by Dioxus availability', () => {
     const data = loadLumenData()
-    const all = listComponents({ framework: 'dioxus' })
+    const all = listComponents({ detail: 'descriptions', framework: 'dioxus' })
     const filtered = listComponents({ framework: 'dioxus', query: 'date range' })
     const partial = listComponents({ framework: 'dioxus' }, withoutDioxus('Button'))
 
@@ -1429,10 +1451,12 @@ describe('Dioxus contracts', () => {
     expect(listedNames(filtered)).toContain('DateRangePicker')
     expect(partial.data.count).toBe(data.components.length - 1)
     expect(listedNames(partial)).not.toContain('Button')
-    expect(listedEntries(listComponents({ framework: 'react' }, withoutDioxus('Button')))).toContainEqual(
-      expect.objectContaining({ frameworks: ['astro', 'elements', 'react'], name: 'Button' })
+    expect(
+      listedEntries(listComponents({ detail: 'descriptions', framework: 'react' }, withoutDioxus('Button')))
+    ).toContainEqual(expect.objectContaining({ frameworks: ['astro', 'elements', 'react'], name: 'Button' }))
+    expect(listComponents({ detail: 'descriptions', framework: 'react' }, withoutDioxus('Button')).text).toContain(
+      'Button — '
     )
-    expect(listComponents({ framework: 'react' }, withoutDioxus('Button')).text).toContain('Button — ')
   })
 
   it('searches Dioxus contracts without web-only recipes', () => {
