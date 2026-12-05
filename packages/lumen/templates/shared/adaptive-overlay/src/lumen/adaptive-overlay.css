@@ -25,10 +25,3 @@
   min-block-size: 2.75rem;
   white-space: normal;
 }
-
-/* The drawer clears the home indicator below a dialog footer; this recipe ends with its body. */
-@media (max-width: 40rem) {
-  .adaptive-overlay__body:last-child {
-    padding-block-end: calc(1.5rem + env(safe-area-inset-bottom, 0px));
-  }
-}

@@ -1,13 +1,16 @@
 import {
   canLumenShareNatively,
   createLumenShareLinks,
-  type LumenNativeShareResult,
   type LumenShareInput,
   type LumenShareLink,
+  type LumenShareResultDetail,
   type LumenShareTarget,
+  lumenShareResultEventName,
+  lumenShareStartEventName,
   lumenShareTargets,
   requestLumenNativeShare,
-  resolveLumenShareUrl
+  resolveLumenShareUrl,
+  restoreLumenShareFocus
 } from '@santi020k/lumen-core'
 
 import { LumenElement, type LumenElementConfig } from '../element-base.js'
@@ -37,9 +40,7 @@ export const lumenShareLinksElementConfig = {
   tagName: 'lumen-share-links'
 } as const satisfies LumenElementConfig
 
-export interface LumenShareResultDetail {
-  result: LumenNativeShareResult
-}
+export type { LumenShareResultDetail } from '@santi020k/lumen-core'
 
 const optionalAttribute = (root: HTMLElement, name: string): string | undefined => root.getAttribute(name) ?? undefined
 const isEnabled = (root: HTMLElement, name: string): boolean =>
@@ -284,6 +285,8 @@ export class LumenShareLinksElement extends LumenElement {
 
     this.setNativeBusy(true)
 
+    this.dispatchEvent(new CustomEvent(lumenShareStartEventName, { bubbles: true }))
+
     // requestLumenNativeShare resolves every outcome, so the busy state always clears.
     const result = await requestLumenNativeShare(this.ownerDocument.defaultView?.navigator, input)
 
@@ -293,13 +296,22 @@ export class LumenShareLinksElement extends LumenElement {
 
     if (!this.isConnected) return
 
+    // A rebuild while the share was pending may have replaced the button, so look up the current one.
+    const button = this.nativeButton()
+
+    if (button) restoreLumenShareFocus(button)
+
     this.dispatchEvent(
-      new CustomEvent<LumenShareResultDetail>('ui:share-result', { bubbles: true, detail: { result } })
+      new CustomEvent<LumenShareResultDetail>(lumenShareResultEventName, { bubbles: true, detail: { result } })
     )
   }
 
+  private nativeButton(): HTMLButtonElement | null {
+    return this.querySelector<HTMLButtonElement>('[data-ui-share-native]')
+  }
+
   private setNativeBusy(busy: boolean): void {
-    const button = this.querySelector<HTMLButtonElement>('[data-ui-share-native]')
+    const button = this.nativeButton()
 
     if (busy) button?.setAttribute('aria-busy', 'true')
     else button?.removeAttribute('aria-busy')

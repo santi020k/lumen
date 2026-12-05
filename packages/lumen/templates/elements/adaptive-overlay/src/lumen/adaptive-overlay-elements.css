@@ -4,32 +4,3 @@
 .adaptive-elements-owner:has(.adaptive-elements-trigger:defined) .adaptive-elements-fallback {
   display: none;
 }
-
-/* The native dialog child is the modal surface; the lumen-dialog host only owns behavior. */
-lumen-dialog[data-native-dialog] {
-  display: contents;
-}
-
-/* Zero specificity keeps the phone drawer below and the shared safe-area padding in charge. */
-:where(lumen-dialog[data-native-dialog] > dialog.adaptive-overlay) {
-  border: var(--ui-border-width, 1px) solid hsl(var(--line));
-  border-radius: var(--ui-radius-lg);
-  background: hsl(var(--surface));
-  color: hsl(var(--ink));
-  box-shadow: var(--ui-shadow-sm), var(--ui-shadow-lg);
-  padding: 0;
-}
-
-/* The layout="responsive" attribute would style the lumen-dialog host, not this native child, so the
-   child carries the same phone drawer as Dialog's responsive layout, at the same 40rem breakpoint. */
-@media (max-width: 40rem) {
-  lumen-dialog[data-native-dialog] > dialog.adaptive-overlay {
-    inset: auto 0 0;
-    inline-size: 100%;
-    max-inline-size: 100%;
-    max-block-size: calc(100dvh - 1.5rem);
-    margin: 0;
-    border-width: var(--ui-border-width, 1px) 0 0;
-    border-radius: var(--ui-radius-lg) var(--ui-radius-lg) 0 0;
-  }
-}

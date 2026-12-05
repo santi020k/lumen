@@ -207,3 +207,54 @@ test.each(['open', 'closed'] as const)(
     expect(shadowDialog.hidden).toBe(true)
   }
 )
+
+test('a native dialog child carries the dialog classes, so layout and glass style the modal surface', () => {
+  document.body.innerHTML =
+    '<lumen-dialog layout="responsive" glass="subtle"><dialog><lumen-dialog-body><input aria-label="Name"></lumen-dialog-body></dialog></lumen-dialog>'
+  const owner = document.querySelector('lumen-dialog')
+  const native = owner?.querySelector('dialog')
+  if (!(owner instanceof LumenDialogElement) || !native) throw new Error('Missing native dialog fixture')
+  expect([...native.classList]).toEqual(
+    expect.arrayContaining(['ui-dialog', 'ui-dialog--responsive', 'ui-dialog--glass', 'ui-glass-subtle'])
+  )
+  expect(owner.classList.contains('ui-dialog')).toBe(false)
+  expect(owner.classList.contains('ui-dialog--responsive')).toBe(false)
+  expect(native.getAttribute('role')).toBe('dialog')
+  owner.setAttribute('layout', 'fullscreen')
+  expect(native.classList.contains('ui-dialog--responsive')).toBe(false)
+  expect(native.classList.contains('ui-dialog--fullscreen')).toBe(true)
+  expect(owner.classList.contains('ui-dialog--fullscreen')).toBe(false)
+})
+
+test('a native dialog child keeps author classes when the layout changes', () => {
+  document.body.innerHTML =
+    '<lumen-dialog layout="responsive"><dialog class="recipe-surface"><input aria-label="Name"></dialog></lumen-dialog>'
+  const owner = document.querySelector('lumen-dialog')
+  const native = owner?.querySelector('dialog')
+  if (!owner || !native) throw new Error('Missing native dialog fixture')
+  owner.removeAttribute('layout')
+  expect(native.classList.contains('recipe-surface')).toBe(true)
+  expect(native.classList.contains('ui-dialog')).toBe(true)
+  expect(native.classList.contains('ui-dialog--responsive')).toBe(false)
+})
+
+test.each([
+  ['lumen-alert-dialog', 'ui-alert-dialog'],
+  ['lumen-drawer', 'ui-drawer'],
+  ['lumen-sheet', 'ui-sheet']
+])('%s styles its native dialog child instead of the host', (tag, className) => {
+  document.body.innerHTML = `<${tag}><dialog><button type="button">Close</button></dialog></${tag}>`
+  const owner = document.querySelector(tag)
+  const native = owner?.querySelector('dialog')
+  if (!owner || !native) throw new Error(`Missing native ${tag} fixture`)
+  expect(native.classList.contains(className)).toBe(true)
+  expect(owner.classList.contains(className)).toBe(false)
+})
+
+test('a host-mode dialog keeps its classes on the host', () => {
+  document.body.innerHTML = '<lumen-dialog layout="responsive"><input aria-label="Name"></lumen-dialog>'
+  const owner = document.querySelector('lumen-dialog')
+  if (!owner) throw new Error('Missing host dialog fixture')
+  expect(owner.classList.contains('ui-dialog')).toBe(true)
+  expect(owner.classList.contains('ui-dialog--responsive')).toBe(true)
+})

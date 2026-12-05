@@ -3,9 +3,9 @@ import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, type Mock, test, vi } from 'vitest'
 
-import { ShareLinks } from './share-links.js'
+import { ShareLinks, type ShareLinksProps } from './share-links.js'
 
 const roots: Root[] = []
 
@@ -31,6 +31,58 @@ const flush = async (): Promise<void> => {
   await act(async () => {
     await Promise.resolve()
   })
+}
+
+/** Settles the share promise chain and the React updates it schedules. */
+const settleWithin = async (settle: () => void): Promise<void> => {
+  await act(async () => {
+    settle()
+
+    await new Promise<void>(resolve => {
+      setTimeout(resolve, 0)
+    })
+  })
+}
+
+interface PendingShare {
+  settle: (error?: Error) => void
+  share: Mock<(data?: ShareData) => Promise<void>>
+}
+
+/** Stubs navigator.share with a share sheet that stays open until the test settles it. */
+const stubPendingShare = (): PendingShare => {
+  let finish: ((error?: Error) => void) | undefined
+
+  const share = vi.fn(
+    (_data?: ShareData) =>
+      new Promise<void>((resolve, reject) => {
+        finish = error => {
+          if (error) reject(error)
+          else resolve()
+        }
+      })
+  )
+
+  vi.stubGlobal('navigator', { share })
+
+  return {
+    settle: error => {
+      finish?.(error)
+    },
+    share
+  }
+}
+
+const mountNativeShare = async (props: Partial<ShareLinksProps> = {}) => {
+  const { container, root } = mount()
+
+  act(() => {
+    root.render(createElement(ShareLinks, { nativeShare: true, url: 'https://example.com', ...props }))
+  })
+
+  await flush()
+
+  return { button: required(container.querySelector<HTMLButtonElement>('[data-ui-share-native]')), container, root }
 }
 
 beforeEach(() => {
@@ -217,4 +269,152 @@ test('an explicit aria-label names the group instead of the default label', () =
   expect(explicit).not.toContain('aria-label="Share"')
   expect(both).toContain('aria-label="Share this article"')
   expect(both).not.toContain('aria-label="Share page"')
+})
+
+test('onShareStart runs once per share before the request and not while it is pending', async () => {
+  const { settle, share } = stubPendingShare()
+  const shareCallsAtStart: number[] = []
+  const onShareStart = vi.fn(() => {
+    shareCallsAtStart.push(share.mock.calls.length)
+  })
+  const onShareResult = vi.fn()
+  const { button } = await mountNativeShare({ onShareResult, onShareStart })
+
+  act(() => {
+    button.click()
+  })
+
+  act(() => {
+    button.click()
+  })
+
+  expect(onShareStart).toHaveBeenCalledTimes(1)
+  expect(shareCallsAtStart).toEqual([0])
+  expect(share).toHaveBeenCalledTimes(1)
+  expect(button.getAttribute('aria-busy')).toBe('true')
+
+  await settleWithin(() => {
+    settle()
+  })
+
+  expect(onShareResult).toHaveBeenCalledExactlyOnceWith('shared')
+
+  act(() => {
+    button.click()
+  })
+
+  expect(onShareStart).toHaveBeenCalledTimes(2)
+})
+
+test('a throwing onShareStart still runs the share and clears the busy state', async () => {
+  const { settle, share } = stubPendingShare()
+  const reported: unknown[] = []
+  const onShareResult = vi.fn()
+
+  const { button } = await mountNativeShare({
+    onShareResult,
+    onShareStart: () => {
+      throw new Error('analytics failed')
+    }
+  })
+
+  const report = (event: ErrorEvent): void => {
+    event.preventDefault()
+
+    reported.push(event.error)
+  }
+
+  window.addEventListener('error', report)
+
+  try {
+    act(() => {
+      button.click()
+    })
+  } catch (error) {
+    reported.push(error)
+  } finally {
+    window.removeEventListener('error', report)
+  }
+
+  expect(reported).toHaveLength(1)
+  expect(share).toHaveBeenCalledTimes(1)
+
+  await settleWithin(() => {
+    settle()
+  })
+
+  expect(onShareResult).toHaveBeenCalledExactlyOnceWith('shared')
+  expect(button.hasAttribute('aria-busy')).toBe(false)
+})
+
+test('returns focus to the native button before onShareResult when the share sheet dropped it', async () => {
+  const { settle } = stubPendingShare()
+  const focusedAtResult: (Element | null)[] = []
+  const { button } = await mountNativeShare({
+    onShareResult: () => {
+      focusedAtResult.push(document.activeElement)
+    }
+  })
+
+  button.focus()
+
+  act(() => {
+    button.click()
+  })
+
+  button.blur()
+
+  expect(document.activeElement).toBe(document.body)
+
+  await settleWithin(() => {
+    settle(Object.assign(new Error('cancelled'), { name: 'AbortError' }))
+  })
+
+  expect(document.activeElement).toBe(button)
+  expect(focusedAtResult).toEqual([button])
+})
+
+test('leaves focus where the visitor moved it during the share', async () => {
+  const { settle } = stubPendingShare()
+  const onShareResult = vi.fn()
+  const { button, container } = await mountNativeShare({ onShareResult, targets: ['x'] })
+  const link = required(container.querySelector<HTMLAnchorElement>('a[data-target="x"]'))
+
+  button.focus()
+
+  act(() => {
+    button.click()
+  })
+
+  link.focus()
+
+  await settleWithin(() => {
+    settle(new Error('denied'))
+  })
+
+  expect(onShareResult).toHaveBeenCalledExactlyOnceWith('failed')
+  expect(document.activeElement).toBe(link)
+})
+
+test('a share that settles after unmount reports nothing and moves no focus', async () => {
+  const { settle } = stubPendingShare()
+  const onShareResult = vi.fn()
+  const { button, root } = await mountNativeShare({ onShareResult })
+
+  button.focus()
+
+  act(() => {
+    button.click()
+  })
+
+  act(() => {
+    root.unmount()
+  })
+
+  await settleWithin(() => {
+    settle()
+  })
+
+  expect(onShareResult).not.toHaveBeenCalled()
+  expect(document.activeElement).toBe(document.body)
 })

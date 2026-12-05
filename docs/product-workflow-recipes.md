@@ -83,9 +83,11 @@ destinations. ShareLinks supplies the copy action and an explicit native-share b
 runtime reveals only when the device exposes native sharing. The recipe passes an empty targets
 list, so ShareLinks adds no platform links of its own.
 
-The recipe handles the ui:share-result event that ShareLinks dispatches. Cancellation retains the
-dialog, announces a status message, and returns focus to the native-share button. A failed share
-does the same with a failure message and leaves the fallback actions available. Completing native
+The recipe handles the ui:share-start and ui:share-result events that ShareLinks dispatches, and
+reads the result with readLumenShareResult from @santi020k/lumen-core. A new share clears the status.
+Cancellation retains the dialog and announces a status message while ShareLinks keeps focus on the
+native-share button. A failed share does the same with a failure message and leaves the fallback
+actions available. Completing native
 sharing closes the dialog and returns focus to its trigger. While a share is pending, ShareLinks
 marks the button aria-busy and ignores further presses.
 

@@ -70,15 +70,7 @@ const urlLabel = labels?.url ?? 'Link to share'
 </lumen-recipe-share>
 
 <script>
-  const readShareResult = (event: Event): string | undefined => {
-    if (!(event instanceof CustomEvent)) return undefined
-
-    const detail: unknown = event.detail
-
-    if (typeof detail !== 'object' || detail === null || !('result' in detail)) return undefined
-
-    return typeof detail.result === 'string' ? detail.result : undefined
-  }
+  import { lumenShareResultEventName, lumenShareStartEventName, readLumenShareResult } from '@santi020k/lumen-core'
 
   class LumenRecipeShare extends HTMLElement {
     #listeners?: AbortController
@@ -108,26 +100,22 @@ const urlLabel = labels?.url ?? 'Link to share'
 
       document.addEventListener('astro:before-swap', invalidate, { signal })
 
-      // Capture runs before ShareLinks marks its button busy, so a click on a pending share starts nothing.
+      // ShareLinks announces a start only when no share is pending, so a repeated click starts nothing.
       this.addEventListener(
-        'click',
-        event => {
-          const native = event.target instanceof Element ? event.target.closest('[data-ui-share-native]') : null
-
-          if (!native || native.getAttribute('aria-busy') === 'true') return
-
+        lumenShareStartEventName,
+        () => {
           started = session
 
           status.textContent = ''
         },
-        { capture: true, signal }
+        { signal }
       )
 
       this.addEventListener(
-        'ui:share-result',
+        lumenShareResultEventName,
         event => {
           const current = started === session && dialog.open
-          const result = readShareResult(event)
+          const result = readLumenShareResult(event)
 
           started = undefined
 
@@ -139,9 +127,8 @@ const urlLabel = labels?.url ?? 'Link to share'
             return
           }
 
+          // ShareLinks keeps focus on its share button, so the status is announced in place.
           status.textContent = (result === 'aborted' ? this.dataset.canceled : this.dataset.failure) ?? ''
-
-          if (event.target instanceof HTMLElement) event.target.focus({ preventScroll: true })
         },
         { signal }
       )

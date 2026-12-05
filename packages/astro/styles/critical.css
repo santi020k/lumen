@@ -2325,7 +2325,8 @@
   }
 
   @media (max-width: 40rem) {
-    .ui-dialog--responsive .ui-dialog-footer {
+    .ui-dialog--responsive .ui-dialog-footer,
+    .ui-dialog--responsive > .ui-dialog-body:last-child {
       padding-block-end: calc(1.5rem + env(safe-area-inset-bottom, 0px));
     }
   }

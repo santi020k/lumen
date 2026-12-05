@@ -219,11 +219,11 @@ for (const width of [390, 1280]) {
 
       await pricing.getByRole('radio', { name: 'Annual', exact: true }).check()
       await expect(pricing.getByRole('status')).toHaveText('Showing annual prices in US dollars, with 2 months free.')
-      await expect(team).toContainText('billed annually at')
+      await expect(team).toContainText('Billed annually at')
       await team.getByRole('button', { name: 'Choose Team', exact: true }).click()
       await expect(pricing.getByRole('status')).toHaveText('Selected Team with annual billing.')
       await pricing.getByRole('radio', { name: 'Monthly', exact: true }).check()
-      await expect(team).toContainText('billed monthly')
+      await expect(team).toContainText('Billed monthly')
       for (const stage of ['Review', 'Ship', 'Plan']) {
         await section.getByRole('button', { name: stage, exact: true }).click()
         await expect(section.getByText(`Previewing ${stage.toLowerCase()}.`, { exact: true })).toBeVisible()

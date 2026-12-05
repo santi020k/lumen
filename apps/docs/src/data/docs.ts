@@ -6186,7 +6186,7 @@ const apiReferenceByComponent = {
       'nativeShare, nativeShareLabel',
       'boolean | string',
       'false, "Share"',
-      'Adds a hidden button revealed only where navigator.share exists. It sets aria-busy while pending and ignores user cancellation. Elements uses native-share and native-share-label.'
+      'Adds a hidden button revealed only where navigator.share exists. It sets aria-busy while pending, ignores user cancellation, and returns focus to the button when the share sheet leaves nothing focused. Elements uses native-share and native-share-label.'
     ),
     apiRow(
       'label, newTabLabel',
@@ -6201,10 +6201,16 @@ const apiReferenceByComponent = {
       'Wraps actions inline or stacks them full width. Narrow containers stack automatically.'
     ),
     apiRow(
+      'onShareStart / ui:share-start',
+      '() => void',
+      '-',
+      'Signals that a native share began, before the share sheet opens. A press on a pending share signals nothing. React uses the callback; Astro dispatches a bubbling event from the button and Elements from the host.'
+    ),
+    apiRow(
       'onShareResult / ui:share-result',
       '"shared" | "aborted" | "failed" | "unsupported"',
       '-',
-      'Reports the native share outcome. React uses the callback; Astro and Elements dispatch a bubbling event.'
+      'Reports the native share outcome after any focus return. React uses the callback; Astro and Elements dispatch a bubbling event with a { result } detail, which readLumenShareResult from @santi020k/lumen-core reads.'
     )
   ],
   Testimonial: [
