@@ -962,7 +962,19 @@ const rovingGroupKeyboardInteractions = keyboardRows(
   ['Home, End', 'Move roving focus to the first or last item.']
 )
 
+// Dialog, AlertDialog, Drawer and Sheet open a native modal <dialog> with showModal(), so the browser
+// places initial focus and keeps Tab inside; Lumen closes on Escape and returns focus to the opener.
+const modalDialogKeyboardInteractions = keyboardRows(
+  [
+    'Enter, Space on the trigger',
+    'Open the modal dialog. Focus moves to the control with autofocus, or else the first focusable control.'
+  ],
+  ['Tab, Shift+Tab', 'Move focus within the open dialog; the rest of the page is inert until it closes.'],
+  ['Escape', 'Close the dialog and return focus to the control that opened it.']
+)
+
 const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardInteractionRow[]>> = {
+  AlertDialog: modalDialogKeyboardInteractions,
   BarChart: keyboardRows(
     ['Tab', 'Focus the actions disclosure and its native buttons in document order.'],
     [
@@ -1023,6 +1035,7 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
     ],
     ['Space on a row checkbox', 'Select or clear that record when the table is selectable.']
   ),
+  Dialog: modalDialogKeyboardInteractions,
   DialogForm: keyboardRows(
     [
       'Enter in a text field',
@@ -1056,6 +1069,7 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
     ['Enter, Space on the trigger', 'Open the search dialog. Before the dialog is ready, Enter follows the link.'],
     ['Escape in the dialog', 'Close the dialog and return focus to the trigger.']
   ),
+  Sheet: modalDialogKeyboardInteractions,
   SidebarTrigger: keyboardRows(
     ['Enter, Space on the trigger', 'Open or close the collapsed sidebar below 48rem.'],
     ['Escape in the sidebar', 'Close the sidebar and return focus to the trigger.'],
@@ -1139,6 +1153,7 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
     ['Enter, Space on a day', 'Select the focused date, close the popover, and return focus to the trigger.'],
     ['Escape', 'Close the calendar without changing the value and return focus to the trigger.']
   ),
+  Drawer: modalDialogKeyboardInteractions,
   DropdownMenu: disclosureKeyboardInteractions,
   InputOTP: keyboardRows(
     [
@@ -8536,7 +8551,7 @@ export const componentDocs: ComponentDoc[] = (
       'Table',
       'Data display',
       'Styles semantic tables for records and comparisons.',
-      '<Table><thead><tr><th>Package</th><th>Status</th></tr></thead><tbody><tr><td>Astro</td><td>Complete</td></tr></tbody></Table>'
+      '<Table><table><thead><tr><th>Package</th><th>Status</th></tr></thead><tbody><tr><td>Astro</td><td>Complete</td></tr></tbody></table></Table>'
     ],
     [
       'Tabs',

@@ -10,7 +10,27 @@
   `migration` field with `migrationV6`, and the release manifest drops the always-empty
   `migration.deprecatedExports` field.
 
+- `lumen_list_components` and the `lumen://components` resource return `{ categories, count }`:
+  component names and one-line descriptions grouped by category, about 25 KB for the full catalog
+  instead of 64 KB. An entry lists `frameworks` only when the component is missing from a target;
+  collections and recipe membership moved to `lumen_get_component`. Clients that read the flat
+  `components` array should iterate `categories[].components` instead.
+
 ### Minor Changes
+
+- Close the gaps that sent agents from the MCP into Lumen's source:
+
+  - React `lumen_get_component` usage adds `parts`, each public compound part with its props, such
+    as `DropdownMenuItem`, `TabsTrigger`, and `ToastProvider`.
+  - `lumen_get_setup` adds `appearance` for web targets: light by default, dark mode through
+    `data-theme="dark"` (the CSS does not follow `prefers-color-scheme`), how to wire the theme
+    toggle, preset attributes, and `data-ui-density`.
+  - `Dialog`, `AlertDialog`, `Drawer`, and `Sheet` list their keyboard and focus behavior.
+  - `lumen_validate` accepts React compound parts and the native `<table>` or `<dialog>` child a
+    Lumen wrapper requires, while still reporting invented part names and loose native tables.
+  - `lumen_search_icons` returns an exact match for each name in a list such as
+    `menu, plus, folder` before partial matches, including Lumen 6 replacements.
+  - The `Table` example wraps the native `<table>` its contract requires.
 
 - Add two components for Astro, React, and Web Components:
 

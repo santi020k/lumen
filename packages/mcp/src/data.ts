@@ -259,6 +259,19 @@ interface LumenDioxusCrate {
   version: string
 }
 
+export interface LumenPropSnapshot {
+  name: string
+  optional: boolean
+  type: string
+}
+
+/** A React compound part, such as DropdownMenuItem for DropdownMenu, with its own props. */
+export interface LumenComponentPartSnapshot {
+  name: string
+  props: LumenPropSnapshot[]
+  propsExtends: null | string
+}
+
 export interface LumenFrameworkSnapshot {
   attributes?: string[]
   available: boolean
@@ -285,11 +298,8 @@ export interface LumenFrameworkSnapshot {
   importStatement: string
   language: 'astro' | 'html' | 'tsx'
   packageName: string
-  props: {
-    name: string
-    optional: boolean
-    type: string
-  }[]
+  parts?: LumenComponentPartSnapshot[]
+  props: LumenPropSnapshot[]
   propsExtends: null | string
   registration?: string
   source: string

@@ -3,7 +3,7 @@
     "components": {
       "Accordion": "704615ff77875d747763417ebfbd27d5ae6b800f8db67b31652cedafbe02bb4f",
       "Alert": "2529c2fb4b49cd7eb45beb5719ef93fee7f7f569d2946a3bae15ab5a03032f8b",
-      "AlertDialog": "e2bf2830b69eaa711a0be9e07ef66b380e2bfe87e2d57880dd3da8b5ed386be7",
+      "AlertDialog": "da8b07c9571b51a2b6c42ba2cddc64d5f8e7d449d05fecea247ca21df8204680",
       "Agenda": "0124a33e53f31af84eda87d89ea848b975c5026c716206574f2004e1ad3bc2a9",
       "AppHeader": "6087ea824f4fe03d0a2414e249659983091effed04805168fbdac6ba0cb1dbe7",
       "AspectRatio": "fa0590bc683e343c4bbfebe998a0d5a5599d93de8352b063a9631fb8e02834cb",
@@ -44,10 +44,10 @@
       "ContextNavigation": "fa19cc3e9527323507594a03fbba946a61a1494aff7311cfe41de9eaf4ddadce",
       "ContextMenu": "4057266fe74815d23b0fa6ffef555b1f504519ce9c6673867ffb034caa4065c8",
       "ColorPicker": "39b4530a512d502c9db2550122e60296e813b41cc5be8377e730be0e27732e8f",
-      "DataTable": "23912da05b8923f5be6ecce23b9d931621628a79a1fbc1cea0d0b6149a4d4690",
+      "DataTable": "d84c27569188963081edaf1a4da6929b8eec91b92c7bc9bfe9961bf22caeb8f0",
       "DatePicker": "34b5ee455b532c4cc221dd849897222aa9a9a4a503a231aa4618feea555016db",
       "DateRangePicker": "ec7393f69b9e32af3c7844e71b4f202131a1311e782fecdf67abdae9f8b03b09",
-      "Dialog": "6fcf75f5b906be9729cb52f40758ed28ce6b1278a85fcd332f7afe9af59f9832",
+      "Dialog": "fd5bfc3f5c16eff7e6871a2349cef0b648a7a044edd9d355da36ac49ea537584",
       "DialogHeader": "f5debafd0ec997d1a0feabefe9c9e4487ef2c0cec6c4bf43019330dfb96ba6d6",
       "DialogTitle": "d6242bb3799102fdc8455f7fa8deffe24a37f9d4a1e8982e087ad26e38ca2b1a",
       "DialogBody": "925980a6d722285a601a4c793865176e18accddb89de9b3399d7367d244685b8",
@@ -55,13 +55,13 @@
       "DialogClose": "9c80275d7f89b601e7708e991dc18f591be30d16ca8b588a8f8e2ee77890c655",
       "DialogForm": "b50933d78b842d2bf0ceed78b7232011affe07560ba82932c0ec1731a2c6ae2a",
       "Direction": "68d65fff750edcd78309e7d6932c3aa22084bd310f150eb50e67387a13ad0e32",
-      "Drawer": "fa83c2eff4c9c6ff1b54bf11e05086f0ecf8a883ee001bd8d66fdd1ee5ba42e2",
-      "DropdownMenu": "97f88f88103ab5cc625072e2c788d41d965362bd445cf311babb8315443d7fd0",
+      "Drawer": "19788b56329e188648f8bfb14c4612881cb5d51797af4c2db95760cfe2adabc6",
+      "DropdownMenu": "9dc16e3cffc1db24e91ae85725f833ea792e9039e7f2fdfcc5140dd7f0dbc829",
       "Empty": "a02e1c0541489ce68df38d8aa705d74c6d1aed33ecd783d0f5cf4f22b2d0d645",
       "ErrorState": "6324d54f36707245ab647dca399999b7799aa5a8d3cb291a7f8af2644c5a0c2e",
       "ErrorSummary": "93e1e00b44a5c87fc6ffe34d11b45efc86062a59b7f4b325f5f83a7924fec61e",
       "Eyebrow": "190f6e60d1791bd1fdf2f657fd6202b9b6f9930687833cbdb2292662b954b1d1",
-      "FeatureGrid": "25dc6db884dea185a9e557b4afd578dec6f39cd7402a90b37108e2681ab4c149",
+      "FeatureGrid": "59f9593dfc6ee77980d980f1c1b5f74cee5e30609cafeabe4a31b925d797e2be",
       "Field": "dafd2f099d2a6aa1dd5bf136eddb7b4e93ff4ff5e9b64e5e5211eefb1e93456e",
       "FieldError": "2f0af5e86f972ae422eb6d852e07da4ec80946909fb4fea15b9d9b7694de8439",
       "FloatingBadge": "57bd44c4c0435730fe5f6b4ff9a3ecd355a5e9855c5c86a34bba1d6a1ebf8601",
@@ -109,7 +109,7 @@
       "PhoneInput": "d358f5ab8581a8205642855eb383c2037f822acee65ccb83977b9f9335529aaf",
       "PieChart": "cd2ae650d07061cd7c11eeecb9558c5dfc5021b58ea4c03632264f23ed85298f",
       "Pill": "08ab9f2c9e7304b1e302558aab8b5ffe6ee7b2d6e30388eeb801007a8dd799c2",
-      "Popover": "99a836a4e1623f11d72ab4f236c5878cd8e3a7262a41390c626b5e507742ca19",
+      "Popover": "1018c320f6c6fd23d4c94ff1a4e0367c6d5d0fc2674c5d9167d99f7c80ac0ca7",
       "Progress": "fa4932538b77659896b621cf3b744e4ea4cfe28d31d0c04b382767a99064cb73",
       "Prose": "c8a211670102b47a2dd29b7ef151e27ce38b0c698cd5aeb5cedcd2ac22d7bba2",
       "RadioCard": "400f1a7904806454f9f88e5b2100436665d1f35a8c692e43b9aa71986890e9a8",
@@ -129,7 +129,7 @@
       "SelectionBar": "9ab36ece7bc783897b34a8dbd9c8ab174c1ef980696919a8b79f466f4217769a",
       "Separator": "1d64cf9976588e5b22d9ea12e5378fec813b3b84e09069048ad6bd479ccdb780",
       "SettingsRow": "7a3af9b839f3b069c2be0d147821110c9a38a367438d6d1361ac3219098f3483",
-      "Sheet": "8f0df75c5df53c617c054c6889006b55812a7b5df227e872c7cb4c24779c9350",
+      "Sheet": "4bac9f6ad7f504fca2087af1d44eb2a1ddac3c0eddf547219787827105bbaf9d",
       "Sidebar": "107266654fee9baf8e76f61106b2707809d70d90e109d81593034c13223b6d26",
       "SidebarItem": "f2ecc20a3fc5f2c8674e44fbc0b610e27bb267c7aa92ff08f24b6652d38854bf",
       "SidebarTrigger": "2fe5730d7f969c6e836c816d8e9b4face4de47197db23965fb785d36ee946f99",
@@ -143,19 +143,19 @@
       "StatusDot": "f3783de3a8a94d6bfbf95ba01efe2889bcd9401a65ae53f3592a6f6cfec4e07e",
       "SwipeCard": "0ba3614aa53918d17fb93bb9565ffc80076a7ebc5df51e79c015e70328654301",
       "Switch": "6f13b40e01b9b7594abee99107b23546ba467c5652aa8a67e09975a11ebcddb7",
-      "Table": "bf89689c24eebe8f10c686de40a75466631e8edf314f0f6e41f505961b166f22",
-      "Tabs": "64ccd3d853b254c1e8158bd0ad370458144aefc3ec01da231cc15f7ea0e6a9e3",
+      "Table": "97fdfa4b85c9491c60ab61916b373ee3a3c22a10ed8072ee4014b29e8209408e",
+      "Tabs": "a9d70e41c84c339723bd40aaeb4154db4b006c24147a66b33080587bf8d5d6ed",
       "TagGroup": "86e6e295c3ee6cb01e51635f4527fb03f6dc94201311c8ddb572290c5898c65a",
       "Terminal": "835ec01581c647ede7fc2164d86841375e4e848a21169e8667b1e283175110b0",
       "Textarea": "05ffe79bd25e534664d9a5a4883c06f47b2fab05ecd57280d037b602f107c874",
       "ThemeBuilder": "c367adc573fa41ea6c88386f0713182bfdf4efde991a32523a4a80d1173a3210",
       "ThemeToggle": "eac725901c8b4cccbaf8c6f7ef42c1ca3297d8ac6930b4686f3472cc3e41eedc",
       "TimeField": "553eb0a9415db96d085f40574eda74227e297c4405d4693fa751c1be4b7dbf68",
-      "Toast": "50056a8dce547b81a80ccfba6d189407cb72c1a1408d36859df8b09007f2fbe8",
+      "Toast": "d803e8d5e2c132d7219e9c9f25e67d5ca2a90ddd4b2a424fda1498b69b2ed69c",
       "ToastViewport": "19920de43e1852002f4183528dd47e9c849ed2656bba1514ff4590b3fca35961",
       "Toggle": "005964856ce3ffc548d3402583684df99d0e18ed05e51dbfd43d6cd91ac25466",
       "ToggleGroup": "9cecd97a0c5fdb619c55fa6d6fcf67f5959a7f66c30e49f1ecf9bf0117545d21",
-      "Tooltip": "c712d59a1acb64b5c49e2d73233596e22485ea82fb9bad0ff7ed7ffd2cb4b32c",
+      "Tooltip": "1b099564ed6378b85a33f1be84551c4270877b9d5811941fef3c960db248e745",
       "Tree": "fee9a5613febb2ffe224d10cbbb21c857b0077976577b763f2a55a05cfeca97e",
       "TreeGrid": "030d34508b9f913979df666462bd52530b870daa601ecfe1afc340e87b04ece9",
       "Typography": "e2002e3a0c2e6df96b19d6c7f851050f049649b744599f470357fd0df55244a9",
@@ -177,15 +177,15 @@
       "Meter": "7f96ca6d4ed558bd3c6e3ac5195eb49a1e424e70662c812e08fb703295599e10",
       "Note": "6c5ed1b9a7597681c7e6282a8f2089cad3a5bc6b0fa74aeb388a8ba05cdc2923",
       "Rating": "9bba1aa31db1681469eadb21fa50ba2eee6bc18c70328f813acaf990ec8904e7",
-      "Timeline": "4f023c64410f245e952d0da9d02a31b07b82f2ea5e2333d2626205730f642972",
+      "Timeline": "121e4f2fde26e1545e8c49f6713f7e4c55e7f02e33c232802ca2836cda0ba800",
       "Timer": "242d37d62d54b68adff31e72e3434c04e2b6d1743419c79cb33aa3ba599f82ea",
-      "AnimatedLogo": "afa0170b67e5e9dc3f435e70fa3291a7825e5ec1737962169f05dc9c319ec042",
+      "AnimatedLogo": "cc446e5c2e5c3fee72ae7274a58093156188b3ae691684bc6cdf49a3195f5047",
       "AnimatedPortrait": "1c9888763bf40af10747e93b5c5d3d1e2effca2b6f7c5cfda50bf6337ea40148",
       "ButtonLink": "814317b54d46cc93bac63e18855d1be9491bb533ed2bafa3d1ed6655659b5c03",
       "CoverImage": "ea81be2d76a6c0b876c933ba7c6f7118c276d5035af46214a5aac6b1875f6cc9",
       "GradientDivider": "28d0b1dd9f80be3d65d94d44e2b292ee8830eeee132b1933997df07602ec1d30",
       "Stepper": "0fdf04b870ddb7b9d6a71f02975fdad4d2b5d7df1f8cd584f932120c6d9b58fe",
-      "Steps": "90ab570a8df486cca311deb891f204917310e45cc03988a3b653a6e16bfd85af",
+      "Steps": "6adac2f21d99ec274206054988b12536f9a8ede8c3cdb8ec9579ecddd5b390b4",
       "FileUpload": "0135d71f2f1167b3490320e959b19aae77f30fc0acb86677d8402b170561e975",
       "Tour": "5a1b8a15f6e4c97cc035dcdcf326a9d2980c2f8ac48bff7b1917717d901be1c8",
       "Anchor": "111a5b0e62d5f64fdcb5543ebf47c42007be5cefa975eed65a34d135324fd9a5",
@@ -1268,7 +1268,20 @@
         "distinction": "Use Dialog for ordinary focused tasks and Popconfirm for a compact confirmation beside its trigger."
       },
       "kebab": "alert-dialog",
-      "keyboardInteractions": [],
+      "keyboardInteractions": [
+        {
+          "action": "Open the modal dialog. Focus moves to the control with autofocus, or else the first focusable control.",
+          "key": "Enter, Space on the trigger"
+        },
+        {
+          "action": "Move focus within the open dialog; the rest of the page is inert until it closes.",
+          "key": "Tab, Shift+Tab"
+        },
+        {
+          "action": "Close the dialog and return focus to the control that opened it.",
+          "key": "Escape"
+        }
+      ],
       "keywords": [
         "action",
         "actions",
@@ -13427,7 +13440,212 @@
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
           "source": "export interface DataTableProps extends ComponentPropsWithoutRef<'div'> {\n  columns?: DataTableColumn[]\n  defaultSort?: DataTableSort | null\n  glass?: LumenGlassProp\n  /** Names the selection checkboxes so selected row values submit with a form. */\n  name?: string\n  onSortChange?: (sort: DataTableSort | null) => void\n  rows?: DataTableRow[]\n  sort?: DataTableSort | null\n  sortMode?: 'client' | 'manual'\n  /** Ordered criteria; the first entry is the primary sort. Takes precedence over `sort`. */\n  sorting?: readonly DataTableSort[]\n  defaultSorting?: readonly DataTableSort[]\n  onSortingChange?: (sorting: DataTableSort[]) => void\n  /**\n   * Shift+click or Shift+Enter on a header adds or reverses a secondary criterion. Use it with\n   * `sorting` or `defaultSorting`: a controlled `sort` holds one criterion, so additions collapse to it.\n   */\n  multiSort?: boolean\n  sortPriorityLabel?: (priority: number, direction: DataTableSort['direction']) => string\n  /** Renders a leading checkbox column. */\n  selectable?: boolean\n  selectedRowIds?: readonly string[]\n  defaultSelectedRowIds?: readonly string[]\n  onSelectedRowIdsChange?: (ids: string[]) => void\n  selectAllLabel?: string\n  selectRowLabel?: string\n  /** Names a record in disclosure, selection and details labels. Defaults to the first column. */\n  getRowLabel?: (row: DataTableRow) => string\n  layout?: 'records' | 'scroll'\n  renderDetails?: (row: DataTableRow) => ReactNode\n  expandedRowIds?: readonly string[]\n  defaultExpandedRowIds?: readonly string[]\n  onExpandedRowIdsChange?: (ids: string[]) => void\n  expandLabel?: string\n  collapseLabel?: string\n  detailsLabel?: string\n}\n\nexport const DataTable = ({\n  children,\n  className,\n  columns: rawColumns = noColumns,\n  defaultSort,\n  defaultSorting,\n  defaultExpandedRowIds,\n  defaultSelectedRowIds,\n  expandedRowIds,\n  expandLabel,\n  collapseLabel,\n  detailsLabel,\n  getRowLabel,\n  glass = false,\n  layout,\n  multiSort,\n  name,\n  onExpandedRowIdsChange,\n  onSelectedRowIdsChange,\n  onSortChange,\n  onSortingChange,\n  renderDetails,\n  rows: rawRows = noRows,\n  selectAllLabel,\n  selectedRowIds,\n  selectRowLabel,\n  sort: controlledSort,\n  sorting,\n  sortMode = 'client',\n  sortPriorityLabel,\n  selectable: selectableProp,\n  ...props\n}: DataTableProps) => {\n  const selectable = selectableProp === true\n  const columns = validColumns(rawColumns)\n  const rows = isRows(rawRows) ? rawRows : noRows\n\n  const { criteria, change: changeSorting } = useSorting({\n    sort: controlledSort,\n    defaultSort,\n    sorting,\n    defaultSorting,\n    onSortChange,\n    onSortingChange\n  })\n\n  const expansion = useRowIds(expandedRowIds, defaultExpandedRowIds, onExpandedRowIdsChange)\n  const selection = useRowIds(selectedRowIds, defaultSelectedRowIds, onSelectedRowIdsChange)\n  const expanded = expansion.ids\n  const selected = selection.ids\n  const detailsId = useId()\n  const sortedRows = useMemo(() => sortRows(rows, columns, criteria, sortMode), [columns, rows, criteria, sortMode])\n  const rendered = sortedRows.map(({ row, index }) => rowValue(row, index))\n\n  const headerOptions: DataTableHeaderOptions = {\n    criteria,\n    multiSort: multiSort === true,\n    sortPriorityLabel,\n    toggleSort: (column, additive) => {\n      changeSorting(nextDataTableSorting(criteria, column.key, additive))\n    }\n  }\n\n  return (\n    <div className={classes(glass, layout, className)} {...attrs(name, sortMode, selectable, glass)} {...props}>\n      {columns.length > 0 ? (\n        // biome-ignore lint/a11y/noRedundantRoles: the records layout changes table display, which drops native table semantics.\n        <table role=\"table\">\n          {/* biome-ignore lint/a11y/noRedundantRoles: the records layout changes table display, which drops native table semantics. */}\n          <thead role=\"rowgroup\">\n            {/* biome-ignore lint/a11y/noRedundantRoles: the records layout changes table display, which drops native table semantics. */}\n            <tr role=\"row\">\n              {selectable &&\n                renderSelectAll(selectAllLabel, rendered, selected, () => {\n                  selection.change(toggleDataTableIds(selected, rendered))\n                })}\n              {columns.map(column => renderHeader(column, headerOptions))}\n            </tr>\n          </thead>\n          {/* biome-ignore lint/a11y/noRedundantRoles: the records layout changes table display, which drops native table semantics. */}\n          <tbody role=\"rowgroup\">\n            {sortedRows.flatMap(({ row, index }) =>\n              renderRow({\n                row,\n                index,\n                columns,\n                layout,\n                renderDetails,\n                expanded,\n                detailsId,\n                toggleDetails: id => {\n                  expansion.change(toggleDataTableId(expanded, id))\n                },\n                expandLabel,\n                collapseLabel,\n                detailsLabel,\n                getRowLabel,\n                name,\n                selectable,\n                selected,\n                selectRowLabel,\n                toggleSelected: id => {\n                  selection.change(toggleDataTableId(selected, id))\n                }\n              })\n            )}\n          </tbody>\n        </table>\n      ) : (\n        children\n      )}\n    </div>\n  )\n}",
-          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+          "styleImport": "import '@santi020k/lumen-react/styles.css'",
+          "parts": [
+            {
+              "name": "DataTableLayoutControls",
+              "props": [],
+              "propsExtends": null
+            },
+            {
+              "name": "DataTableSavedViews",
+              "props": [
+                {
+                  "name": "views",
+                  "optional": false,
+                  "type": "readonly DataTableSavedView[]"
+                },
+                {
+                  "name": "state",
+                  "optional": false,
+                  "type": "DataTableViewState"
+                },
+                {
+                  "name": "activeId",
+                  "optional": true,
+                  "type": "string | undefined"
+                },
+                {
+                  "name": "resetState",
+                  "optional": false,
+                  "type": "DataTableViewState"
+                },
+                {
+                  "name": "onApply",
+                  "optional": false,
+                  "type": "(state: DataTableViewState, id: string | undefined) => void"
+                },
+                {
+                  "name": "onSave",
+                  "optional": false,
+                  "type": "(label: string, state: DataTableViewState) => void"
+                },
+                {
+                  "name": "onUpdate",
+                  "optional": true,
+                  "type": "(id: string, state: DataTableViewState) => void"
+                },
+                {
+                  "name": "onRemove",
+                  "optional": true,
+                  "type": "(id: string) => void"
+                },
+                {
+                  "name": "disabled",
+                  "optional": true,
+                  "type": "boolean"
+                },
+                {
+                  "name": "labels",
+                  "optional": true,
+                  "type": "Partial<{\n    region: string\n    view: string\n    custom: string\n    name: string\n    save: string\n    update: string\n    remove: string\n    reset: string\n  }>"
+                }
+              ],
+              "propsExtends": null
+            },
+            {
+              "name": "DataTableSortControls",
+              "props": [
+                {
+                  "name": "columns",
+                  "optional": false,
+                  "type": "readonly DataTableColumn[]"
+                },
+                {
+                  "name": "sort",
+                  "optional": false,
+                  "type": "DataTableSort | null"
+                },
+                {
+                  "name": "onSortChange",
+                  "optional": false,
+                  "type": "(sort: DataTableSort | null) => void"
+                },
+                {
+                  "name": "disabled",
+                  "optional": true,
+                  "type": "boolean"
+                },
+                {
+                  "name": "label",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "name": "directionLabel",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "name": "ascendingLabel",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "name": "descendingLabel",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "name": "placeholder",
+                  "optional": true,
+                  "type": "string"
+                }
+              ],
+              "propsExtends": "ComponentPropsWithoutRef<'div'>"
+            },
+            {
+              "name": "DataTableView",
+              "props": [
+                {
+                  "name": "layout",
+                  "optional": true,
+                  "type": "DataTableLayoutOptions"
+                },
+                {
+                  "name": "rows",
+                  "optional": false,
+                  "type": "readonly T[]"
+                },
+                {
+                  "name": "columns",
+                  "optional": false,
+                  "type": "readonly DataTableViewColumn<T>[]"
+                },
+                {
+                  "name": "getRowId",
+                  "optional": false,
+                  "type": "(row: T) => string"
+                },
+                {
+                  "name": "children",
+                  "optional": false,
+                  "type": "(view: DataTableViewResult<T>) => ReactNode"
+                },
+                {
+                  "name": "labels",
+                  "optional": true,
+                  "type": "Partial<DataTableViewLabels>"
+                },
+                {
+                  "name": "label",
+                  "optional": false,
+                  "type": "string"
+                },
+                {
+                  "name": "state",
+                  "optional": true,
+                  "type": "DataTableViewState"
+                },
+                {
+                  "name": "defaultState",
+                  "optional": true,
+                  "type": "Partial<DataTableViewState>"
+                },
+                {
+                  "name": "onStateChange",
+                  "optional": true,
+                  "type": "(state: DataTableViewState) => void"
+                },
+                {
+                  "name": "mode",
+                  "optional": true,
+                  "type": "'client' | 'server'"
+                },
+                {
+                  "name": "rowCount",
+                  "optional": true,
+                  "type": "number"
+                },
+                {
+                  "name": "manualSorting",
+                  "optional": true,
+                  "type": "boolean"
+                },
+                {
+                  "name": "disabled",
+                  "optional": true,
+                  "type": "boolean"
+                },
+                {
+                  "name": "toolbar",
+                  "optional": true,
+                  "type": "ReactNode"
+                },
+                {
+                  "name": "searchable",
+                  "optional": true,
+                  "type": "boolean"
+                },
+                {
+                  "name": "selection",
+                  "optional": true,
+                  "type": "DataTableViewSelection<T>"
+                }
+              ],
+              "propsExtends": null
+            }
+          ]
         }
       },
       "frameworks": {
@@ -14636,7 +14854,20 @@
         "distinction": "Use AlertDialog for dangerous confirmations, Sheet or Drawer for edge-aligned supporting work, and Popover for lightweight contextual content."
       },
       "kebab": "dialog",
-      "keyboardInteractions": [],
+      "keyboardInteractions": [
+        {
+          "action": "Open the modal dialog. Focus moves to the control with autofocus, or else the first focusable control.",
+          "key": "Enter, Space on the trigger"
+        },
+        {
+          "action": "Move focus within the open dialog; the rest of the page is inert until it closes.",
+          "key": "Tab, Shift+Tab"
+        },
+        {
+          "action": "Close the dialog and return focus to the control that opened it.",
+          "key": "Escape"
+        }
+      ],
       "keywords": [
         "40rem",
         "alertdialog",
@@ -16699,7 +16930,20 @@
         "distinction": "Use Sheet for a secondary detail workflow and Dialog for a centered, blocking task. For app navigation that is a Sidebar on wide screens, use Sidebar collapse=\"sheet\" instead."
       },
       "kebab": "drawer",
-      "keyboardInteractions": [],
+      "keyboardInteractions": [
+        {
+          "action": "Open the modal dialog. Focus moves to the control with autofocus, or else the first focusable control.",
+          "key": "Enter, Space on the trigger"
+        },
+        {
+          "action": "Move focus within the open dialog; the rest of the page is inert until it closes.",
+          "key": "Tab, Shift+Tab"
+        },
+        {
+          "action": "Close the dialog and return focus to the control that opened it.",
+          "key": "Escape"
+        }
+      ],
       "keywords": [
         "anchored",
         "and",
@@ -17007,7 +17251,35 @@
           "props": [],
           "propsExtends": "ComponentPropsWithoutRef<'menu'> & SurfaceProps & Omit<DropdownMenuOptions, 'id'>",
           "source": "export type DropdownMenuProps = ComponentPropsWithoutRef<'menu'> & SurfaceProps & Omit<DropdownMenuOptions, 'id'>\n\nexport const DropdownMenu = ({\n  children,\n  className,\n  collisionPadding,\n  defaultOpen,\n  glass = false,\n  offset,\n  onOpenChange,\n  open,\n  placement,\n  positioning,\n  ...props\n}: DropdownMenuProps) => {\n  const menu = useDropdownMenu({ collisionPadding, defaultOpen, offset, onOpenChange, open, placement, positioning })\n\n  return (\n    <DropdownMenuContext value={menu}>\n      <menu\n        {...menu.rootProps}\n        {...props}\n        className={composeClassName('ui-menu', glassSurfaceClass('ui-menu', glass), className)}\n        data-surface={resolveSurface(glass)}\n        data-ui-dropdown-menu\n      >\n        {children}\n      </menu>\n    </DropdownMenuContext>\n  )\n}",
-          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+          "styleImport": "import '@santi020k/lumen-react/styles.css'",
+          "parts": [
+            {
+              "name": "DropdownMenuContent",
+              "props": [],
+              "propsExtends": "ComponentPropsWithoutRef<'div'>"
+            },
+            {
+              "name": "DropdownMenuItem",
+              "props": [
+                {
+                  "name": "status",
+                  "optional": true,
+                  "type": "string | undefined"
+                }
+              ],
+              "propsExtends": "ComponentPropsWithoutRef<'button'>"
+            },
+            {
+              "name": "DropdownMenuSeparator",
+              "props": [],
+              "propsExtends": "ComponentPropsWithoutRef<'div'>"
+            },
+            {
+              "name": "DropdownMenuTrigger",
+              "props": [],
+              "propsExtends": "ComponentPropsWithoutRef<'button'>"
+            }
+          ]
         }
       },
       "frameworks": {
@@ -18463,7 +18735,50 @@
           ],
           "propsExtends": "ComponentPropsWithRef<'ul'>",
           "source": "export interface FeatureGridProps extends ComponentPropsWithRef<'ul'> {\n  /** Most columns shown on wide containers. Narrow containers drop to fewer columns. */\n  columns?: LumenFeatureGridColumns\n  /** `plain` lays features on the page; `card` frames each feature in a bordered surface. */\n  variant?: LumenFeatureGridVariant\n}\n\nexport const FeatureGrid = ({ className, columns, variant, ...props }: FeatureGridProps) => {\n  const resolvedColumns = resolveLumenFeatureGridColumns(columns)\n  const resolvedVariant = resolveLumenFeatureGridVariant(variant)\n\n  return (\n    <ul\n      className={composeClassName(\n        'ui-feature-grid',\n        `ui-feature-grid--columns-${resolvedColumns}`,\n        `ui-feature-grid--${resolvedVariant}`,\n        className\n      )}\n      data-columns={resolvedColumns}\n      data-slot=\"feature-grid\"\n      data-variant={resolvedVariant}\n      // biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics from lists styled with list-style: none.\n      role=\"list\"\n      {...props}\n    />\n  )\n}",
-          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+          "styleImport": "import '@santi020k/lumen-react/styles.css'",
+          "parts": [
+            {
+              "name": "FeatureGridItem",
+              "props": [
+                {
+                  "name": "children",
+                  "optional": true,
+                  "type": "ReactNode"
+                },
+                {
+                  "name": "description",
+                  "optional": true,
+                  "type": "ReactNode"
+                },
+                {
+                  "name": "headingLevel",
+                  "optional": true,
+                  "type": "LumenHeadingLevel"
+                },
+                {
+                  "name": "href",
+                  "optional": true,
+                  "type": "string"
+                },
+                {
+                  "name": "icon",
+                  "optional": true,
+                  "type": "ReactNode"
+                },
+                {
+                  "name": "index",
+                  "optional": true,
+                  "type": "ReactNode"
+                },
+                {
+                  "name": "title",
+                  "optional": false,
+                  "type": "ReactNode"
+                }
+              ],
+              "propsExtends": "Omit<ComponentPropsWithRef<'li'>, 'title'>"
+            }
+          ]
         }
       },
       "frameworks": {
@@ -34264,7 +34579,45 @@
           "props": [],
           "propsExtends": "ComponentPropsWithoutRef<'div'> & SurfaceProps & Omit<PopoverOptions, 'id'>",
           "source": "export type PopoverProps = ComponentPropsWithoutRef<'div'> & SurfaceProps & Omit<PopoverOptions, 'id'>\n\nexport const Popover = ({\n  children,\n  className,\n  collisionPadding,\n  defaultOpen,\n  glass = false,\n  offset,\n  onOpenChange,\n  open,\n  placement,\n  positioning,\n  ...props\n}: PopoverProps) => {\n  const popover = usePopover({ collisionPadding, defaultOpen, offset, onOpenChange, open, placement, positioning })\n\n  return (\n    <PopoverContext value={popover}>\n      <div\n        {...popover.rootProps}\n        {...props}\n        className={composeClassName('ui-popover', glassSurfaceClass('ui-popover', glass), className)}\n        data-surface={resolveSurface(glass)}\n        data-ui-popover\n      >\n        {children}\n      </div>\n    </PopoverContext>\n  )\n}",
-          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+          "styleImport": "import '@santi020k/lumen-react/styles.css'",
+          "parts": [
+            {
+              "name": "PopoverPanel",
+              "props": [],
+              "propsExtends": "ComponentPropsWithoutRef<'div'>"
+            },
+            {
+              "name": "PopoverTrigger",
+              "props": [
+                {
+                  "name": "asChild",
+                  "optional": true,
+                  "type": "boolean"
+                },
+                {
+                  "name": "loading",
+                  "optional": true,
+                  "type": "boolean"
+                },
+                {
+                  "name": "size",
+                  "optional": true,
+                  "type": "ButtonSize"
+                },
+                {
+                  "name": "tone",
+                  "optional": true,
+                  "type": "'danger' | 'success'"
+                },
+                {
+                  "name": "variant",
+                  "optional": true,
+                  "type": "ButtonVariant"
+                }
+              ],
+              "propsExtends": "ComponentPropsWithRef<'button'>"
+            }
+          ]
         }
       },
       "frameworks": {
@@ -40700,7 +41053,20 @@
         "distinction": "Use Drawer for navigation or filters that slide in, and Dialog for a centered task that demands focus."
       },
       "kebab": "sheet",
-      "keyboardInteractions": [],
+      "keyboardInteractions": [
+        {
+          "action": "Open the modal dialog. Focus moves to the control with autofocus, or else the first focusable control.",
+          "key": "Enter, Space on the trigger"
+        },
+        {
+          "action": "Move focus within the open dialog; the rest of the page is inert until it closes.",
+          "key": "Tab, Shift+Tab"
+        },
+        {
+          "action": "Close the dialog and return focus to the control that opened it.",
+          "key": "Escape"
+        }
+      ],
       "keywords": [
         "anchored",
         "and",
@@ -44693,7 +45059,7 @@
             "mode": "runtime",
             "setup": "Mount UIPrimitives once in the application's root layout; do not mount it beside each component."
           },
-          "example": "<Table><thead><tr><th>Package</th><th>Status</th></tr></thead><tbody><tr><td>Astro</td><td>Complete</td></tr></tbody></Table>",
+          "example": "<Table><table><thead><tr><th>Package</th><th>Status</th></tr></thead><tbody><tr><td>Astro</td><td>Complete</td></tr></tbody></table></Table>",
           "importStatement": "import { Table } from '@santi020k/lumen-astro'",
           "language": "astro",
           "packageName": "@santi020k/lumen-astro",
@@ -44749,7 +45115,7 @@
             "mode": "registration",
             "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
           },
-          "example": "<lumen-table><thead><tr><th>Package</th><th>Status</th></tr></thead><tbody><tr><td>Astro</td><td>Complete</td></tr></tbody></lumen-table>",
+          "example": "<lumen-table><table><thead><tr><th>Package</th><th>Status</th></tr></thead><tbody><tr><td>Astro</td><td>Complete</td></tr></tbody></table></lumen-table>",
           "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
           "language": "html",
           "packageName": "@santi020k/lumen-elements",
@@ -44766,7 +45132,7 @@
             "mode": "adapter",
             "setup": "The React component exposes the documented data attributes; app-level state must implement the documented interactive and event behavior. Do not mount Astro UIPrimitives."
           },
-          "example": "<Table><thead><tr><th>Package</th><th>Status</th></tr></thead><tbody><tr><td>Astro</td><td>Complete</td></tr></tbody></Table>",
+          "example": "<Table><table><thead><tr><th>Package</th><th>Status</th></tr></thead><tbody><tr><td>Astro</td><td>Complete</td></tr></tbody></table></Table>",
           "importStatement": "import { Table } from '@santi020k/lumen-react'",
           "language": "tsx",
           "packageName": "@santi020k/lumen-react",
@@ -45099,7 +45465,36 @@
           ],
           "propsExtends": "Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'id' | 'onChange'>, Omit<TabsOptions, 'id'>",
           "source": "export interface TabsProps\n  extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'id' | 'onChange'>,\n    Omit<TabsOptions, 'id'> {\n  indicator?: boolean\n  glass?: LumenGlassProp\n}\n\nexport const Tabs = ({\n  children,\n  className,\n  defaultValue,\n  glass = false,\n  indicator = false,\n  onValueChange,\n  orientation,\n  value,\n  ...props\n}: TabsProps) => {\n  const tabs = useTabs({ defaultValue, onValueChange, orientation, value })\n\n  useEffect(() => {\n    if (indicator && tabs.rootRef.current) return bindLumenTabIndicator(tabs.rootRef.current)\n  }, [indicator, tabs.rootRef])\n\n  return (\n    <TabsContext value={tabs}>\n      <div\n        {...tabs.rootProps}\n        {...props}\n        className={composeClassName('ui-tabs', glassClass('ui-tabs', glass), className)}\n        data-ui-tab-indicator={indicator || undefined}\n      >\n        {children}\n      </div>\n    </TabsContext>\n  )\n}",
-          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+          "styleImport": "import '@santi020k/lumen-react/styles.css'",
+          "parts": [
+            {
+              "name": "TabsList",
+              "props": [],
+              "propsExtends": "ComponentPropsWithoutRef<'div'>"
+            },
+            {
+              "name": "TabsPanel",
+              "props": [
+                {
+                  "name": "value",
+                  "optional": false,
+                  "type": "string"
+                }
+              ],
+              "propsExtends": "ComponentPropsWithoutRef<'div'>"
+            },
+            {
+              "name": "TabsTrigger",
+              "props": [
+                {
+                  "name": "value",
+                  "optional": false,
+                  "type": "string"
+                }
+              ],
+              "propsExtends": "ComponentPropsWithoutRef<'button'>"
+            }
+          ]
         }
       },
       "frameworks": {
@@ -47106,7 +47501,30 @@
           ],
           "propsExtends": "ComponentPropsWithoutRef<'aside'>, SurfaceProps",
           "source": "export interface ToastProps extends ComponentPropsWithoutRef<'aside'>, SurfaceProps {\n  /** Use off when another status region already announces the same result. */\n  announce?: 'assertive' | 'off' | 'polite'\n  variant?: AlertVariant\n}\n\nexport const Toast = ({\n  'aria-live': ariaLive,\n  announce,\n  className,\n  glass = false,\n  role,\n  variant = 'default',\n  ...props\n}: ToastProps) => {\n  const announcement = ariaLive ?? announce ?? (variant === 'destructive' ? 'assertive' : 'polite')\n  let announcementRole: 'alert' | 'group' | 'status' = 'status'\n\n  if (announcement === 'off') announcementRole = 'group'\n  else if (announcement === 'assertive') announcementRole = 'alert'\n\n  return (\n    <aside\n      aria-live={announcement}\n      className={composeClassName(\n        'ui-toast',\n        variantClass('ui-toast', variant),\n        glassSurfaceClass('ui-toast', glass),\n        className\n      )}\n      data-surface={resolveSurface(glass)}\n      data-ui-toast\n      data-variant={variant}\n      role={role ?? announcementRole}\n      {...props}\n    />\n  )\n}",
-          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+          "styleImport": "import '@santi020k/lumen-react/styles.css'",
+          "parts": [
+            {
+              "name": "ToastProvider",
+              "props": [
+                {
+                  "name": "children",
+                  "optional": true,
+                  "type": "ReactNode"
+                },
+                {
+                  "name": "maxCount",
+                  "optional": true,
+                  "type": "number"
+                },
+                {
+                  "name": "placement",
+                  "optional": true,
+                  "type": "ToastPlacement"
+                }
+              ],
+              "propsExtends": null
+            }
+          ]
         }
       },
       "frameworks": {
@@ -48242,7 +48660,14 @@
           "props": [],
           "propsExtends": "ComponentPropsWithoutRef<'span'> & Omit<TooltipOptions, 'id'>",
           "source": "export type TooltipProps = ComponentPropsWithoutRef<'span'> & Omit<TooltipOptions, 'id'>\n\nexport const Tooltip = ({\n  children,\n  className,\n  defaultOpen,\n  delay,\n  onBlur,\n  onFocus,\n  onKeyDown,\n  onMouseEnter,\n  onMouseLeave,\n  onOpenChange,\n  open,\n  ...props\n}: TooltipProps) => {\n  const tooltip = useTooltip({ defaultOpen, delay, onOpenChange, open })\n\n  return (\n    <TooltipContext value={tooltip}>\n      {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions lint/a11y/noStaticElementInteractions: tooltip.rootProps tracks focus and Escape from the trigger inside; the wrapper is not interactive. */}\n      <span\n        {...tooltip.rootProps}\n        {...props}\n        className={composeClassName('ui-tooltip', className)}\n        onBlur={composeHandlers(onBlur, tooltip.rootProps.onBlur)}\n        onFocus={composeHandlers(onFocus, tooltip.rootProps.onFocus)}\n        onKeyDown={composeHandlers(onKeyDown, tooltip.rootProps.onKeyDown)}\n        onMouseEnter={composeHandlers(onMouseEnter, tooltip.rootProps.onMouseEnter)}\n        onMouseLeave={composeHandlers(onMouseLeave, tooltip.rootProps.onMouseLeave)}\n      >\n        {children}\n      </span>\n    </TooltipContext>\n  )\n}",
-          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+          "styleImport": "import '@santi020k/lumen-react/styles.css'",
+          "parts": [
+            {
+              "name": "TooltipContent",
+              "props": [],
+              "propsExtends": "ComponentPropsWithoutRef<'span'>"
+            }
+          ]
         }
       },
       "frameworks": {
@@ -54477,7 +54902,20 @@
           "props": [],
           "propsExtends": "ComponentPropsWithoutRef<'ol'>",
           "source": "export type TimelineProps = ComponentPropsWithoutRef<'ol'>\n\nexport const Timeline = ({ className, ...props }: TimelineProps) => (\n  <ol data-slot=\"timeline\" className={composeClassName('ui-timeline', className)} {...props} />\n)",
-          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+          "styleImport": "import '@santi020k/lumen-react/styles.css'",
+          "parts": [
+            {
+              "name": "TimelineItem",
+              "props": [
+                {
+                  "name": "dot",
+                  "optional": true,
+                  "type": "React.ReactNode"
+                }
+              ],
+              "propsExtends": "ComponentPropsWithoutRef<'li'>"
+            }
+          ]
         }
       },
       "frameworks": {
@@ -55176,7 +55614,7 @@
         "crate": "lumen-dioxus",
         "description": "A wrapper that animates a logo mark in with CSS.",
         "docsUrl": "https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#animatedlogo",
-        "example": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        AnimatedLogo { animation: AnimatedLogoAnimation::Sequence, aria_label: \"Lumen\", role: \"img\",\n            svg { \"aria-hidden\": \"true\", view_box: \"0 0 24 24\", width: \"32\", height: \"32\",\n                circle { cx: \"12\", cy: \"12\", r: \"9\", fill: \"none\", stroke: \"currentColor\" }\n            }\n        }\n    }\n}",
+        "example": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        // The canonical Lumen mark: copy apps/docs/public/icon.svg instead of redrawing it.\n        AnimatedLogo { animation: AnimatedLogoAnimation::Sequence, aria_label: \"Lumen UI\", role: \"img\",\n            svg { \"aria-hidden\": \"true\", view_box: \"0 0 64 64\", width: \"32\", height: \"32\",\n                rect { \"data-ui-logo-pop\": \"\", width: \"64\", height: \"64\", rx: \"14\", fill: \"#0f172a\" }\n                path {\n                    \"data-ui-logo-draw\": \"\",\n                    \"pathLength\": \"100\",\n                    style: \"--ui-logo-delay: 300ms;\",\n                    d: \"M15 16V47H24 M33 28V40C33 46 36.5 49 42 49S51 46 51 40V28\",\n                    fill: \"none\",\n                    stroke: \"#f8fafc\",\n                    stroke_width: \"6.5\",\n                    stroke_linecap: \"round\",\n                    stroke_linejoin: \"round\",\n                }\n                circle { \"data-ui-logo-pop\": \"\", style: \"--ui-logo-delay: 700ms;\", cx: \"51\", cy: \"16\", r: \"4\", fill: \"#f59e0b\" }\n            }\n        }\n    }\n}",
         "group": "motion",
         "importStatement": "use lumen_dioxus::prelude::*;",
         "install": "cargo add lumen-dioxus",
@@ -56777,7 +57215,40 @@
           ],
           "propsExtends": "Omit<ComponentPropsWithRef<'ol'>, 'start'>",
           "source": "export interface StepsProps extends Omit<ComponentPropsWithRef<'ol'>, 'start'> {\n  /** `list` stacks numbered steps; `rail` adds a vertical connector between markers. */\n  layout?: LumenStepsLayout\n  /** First number shown. Maps to the native `start` attribute and the visual markers. */\n  start?: number\n}\n\nexport const Steps = ({ className, layout, start, style, ...props }: StepsProps) => {\n  const resolvedLayout = resolveLumenStepsLayout(layout)\n  const resolvedStart = resolveLumenStepsStart(start)\n  const counterOffset = resolveLumenStepsCounterOffset(start)\n  const offsetStyle: LumenCSSProperties = { ...style, '--ui-steps-offset': counterOffset }\n  const stepsStyle = counterOffset === undefined ? style : offsetStyle\n\n  return (\n    <ol\n      className={composeClassName('ui-steps', `ui-steps--${resolvedLayout}`, className)}\n      data-layout={resolvedLayout}\n      data-slot=\"steps\"\n      // biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics from lists styled with list-style: none.\n      role=\"list\"\n      start={resolvedStart === 1 ? undefined : resolvedStart}\n      style={stepsStyle}\n      {...props}\n    />\n  )\n}",
-          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+          "styleImport": "import '@santi020k/lumen-react/styles.css'",
+          "parts": [
+            {
+              "name": "StepsItem",
+              "props": [
+                {
+                  "name": "announceMarker",
+                  "optional": true,
+                  "type": "boolean"
+                },
+                {
+                  "name": "children",
+                  "optional": true,
+                  "type": "ReactNode"
+                },
+                {
+                  "name": "headingLevel",
+                  "optional": true,
+                  "type": "LumenHeadingLevel"
+                },
+                {
+                  "name": "marker",
+                  "optional": true,
+                  "type": "ReactNode"
+                },
+                {
+                  "name": "title",
+                  "optional": false,
+                  "type": "ReactNode"
+                }
+              ],
+              "propsExtends": "Omit<ComponentPropsWithRef<'li'>, 'title'>"
+            }
+          ]
         }
       },
       "frameworks": {
@@ -78350,7 +78821,7 @@
     }
   },
   "meta": {
-    "catalogHash": "0fecd9fb43d6c72cb4b7678cda12f693cd1ccaa0cd6589c927097c239b8c7605",
+    "catalogHash": "4a1643d233857dcad175cca0dbf98fdde4b304d74f60b4f147796233427e813d",
     "componentCount": 239,
     "nativeComponentCount": 164,
     "packages": [

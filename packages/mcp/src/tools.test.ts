@@ -23,6 +23,20 @@ import {
   search
 } from './tools.js'
 
+const webComponentFramework = (result: ReturnType<typeof getComponent>) => {
+  const parsed = webComponentOutputSchema.parse(result.data)
+
+  if (!parsed.found) throw new Error(parsed.message)
+
+  return parsed.component.framework
+}
+
+const listedEntries = (result: ReturnType<typeof listComponents>) =>
+  result.data.categories.flatMap(group => group.components)
+
+const listedNames = (result: ReturnType<typeof listComponents>): string[] =>
+  listedEntries(result).map(entry => entry.name)
+
 describe('lumen-mcp data snapshot', () => {
   it('bundles components, tokens, and rules', () => {
     const data = loadLumenData()
@@ -615,8 +629,18 @@ describe('listComponents', () => {
 
     expect(result.isError).toBeFalsy()
     expect(result.text).toContain('Button')
-    expect(result.data.count).toBe(result.data.components.length)
-    expect(result.data.components[0]).toHaveProperty('description')
+    expect(result.data.count).toBe(listedEntries(result).length)
+    expect(listedEntries(result)[0]).toHaveProperty('description')
+  })
+
+  it('groups compact entries by category so the whole catalog stays small', () => {
+    const result = listComponents({ framework: 'react' })
+    const overlays = result.data.categories.find(group => group.category === 'Overlays')
+
+    expect(overlays?.components.map(entry => entry.name)).toContain('Dialog')
+    expect(Object.keys(listedEntries(result)[0] ?? {}).sort()).toEqual(expect.arrayContaining(['description', 'name']))
+    expect(listedEntries(result).every(entry => !('recipes' in entry) && !('kebab' in entry))).toBe(true)
+    expect(JSON.stringify(result.data).length).toBeLessThan(30_000)
   })
 
   it('filters by framework', () => {
@@ -655,22 +679,20 @@ describe('listComponents', () => {
     }
     const query = 'sentinel'
 
-    expect(listComponents({ framework: 'elements', query }, data).data.components).toHaveLength(0)
+    expect(listComponents({ framework: 'elements', query }, data).data.count).toBe(0)
     expect(search({ framework: 'elements', kind: 'component', query }, data).data.results).toHaveLength(0)
-    expect(
-      listComponents({ framework: 'react', query }, data).data.components.map(component => component.name)
-    ).toEqual(['DataTable'])
+    expect(listedNames(listComponents({ framework: 'react', query }, data))).toEqual(['DataTable'])
     expect(
       search({ framework: 'react', kind: 'component', query }, data).data.results.map(result => result.name)
     ).toEqual(['DataTable'])
-    expect(listComponents({ query }, data).data.components).toHaveLength(1)
+    expect(listComponents({ query }, data).data.count).toBe(1)
   })
 
   it('filters by recipe membership', () => {
     const result = listComponents({ recipe: 'scheduler' })
 
     expect(result.text).toContain('Calendar')
-    expect(result.text).not.toContain('Button (button)')
+    expect(listedNames(result)).not.toContain('Button')
   })
 
   it('normalizes friendly recipe filters', () => {
@@ -687,6 +709,54 @@ describe('listComponents', () => {
 })
 
 describe('getComponent', () => {
+  it('returns React compound parts with their own props', () => {
+    const result = getComponent({ framework: 'react', name: 'DropdownMenu' })
+    const parts = webComponentFramework(result).parts ?? []
+
+    expect(parts.map(part => part.name)).toEqual(
+      expect.arrayContaining([
+        'DropdownMenuContent',
+        'DropdownMenuItem',
+        'DropdownMenuSeparator',
+        'DropdownMenuTrigger'
+      ])
+    )
+    expect(parts.find(part => part.name === 'DropdownMenuItem')).toMatchObject({
+      propsExtends: "ComponentPropsWithoutRef<'button'>"
+    })
+    expect(result.text).toContain('### DropdownMenuItem')
+    expect(getComponent({ detail: 'summary', framework: 'react', name: 'DropdownMenu' }).text).not.toContain('## Parts')
+  })
+
+  it('lists Toast and Tabs parts declared outside the main component module', () => {
+    const partNames = (name: string): string[] =>
+      (webComponentFramework(getComponent({ framework: 'react', name })).parts ?? []).map(part => part.name)
+
+    expect(partNames('Toast')).toContain('ToastProvider')
+    expect(partNames('Tabs')).toEqual(expect.arrayContaining(['TabsList', 'TabsPanel', 'TabsTrigger']))
+    expect(partNames('Button')).toEqual([])
+  })
+
+  it('states the modal keyboard and focus contract for the dialog family', () => {
+    for (const name of ['AlertDialog', 'Dialog', 'Drawer', 'Sheet']) {
+      const parsed = webComponentOutputSchema.parse(getComponent({ framework: 'react', name }).data)
+
+      if (!parsed.found) throw new Error(`Missing ${name}`)
+
+      expect(parsed.component.keyboardInteractions?.map(row => row.key)).toEqual([
+        'Enter, Space on the trigger',
+        'Tab, Shift+Tab',
+        'Escape'
+      ])
+    }
+  })
+
+  it('shows Table wrapping a native table, as the component renders a wrapper', () => {
+    expect(webComponentFramework(getComponent({ framework: 'react', name: 'Table' })).example).toContain(
+      '<Table><table>'
+    )
+  })
+
   it('returns framework-specific usage by default', () => {
     const result = getComponent({ framework: 'astro', name: 'Button' })
 
@@ -1318,14 +1388,16 @@ describe('Dioxus contracts', () => {
     const partial = listComponents({ framework: 'dioxus' }, withoutDioxus('Button'))
 
     expect(all.data.count).toBe(data.components.length)
-    expect(all.data.components.every(component => component.frameworks.includes('dioxus'))).toBe(true)
-    expect(all.text).toContain('astro, elements, react, dioxus')
-    expect(filtered.data.components.map(component => component.name)).toContain('DateRangePicker')
+    expect(
+      listedEntries(all).every(entry => entry.frameworks === undefined || entry.frameworks.includes('dioxus'))
+    ).toBe(true)
+    expect(listedNames(filtered)).toContain('DateRangePicker')
     expect(partial.data.count).toBe(data.components.length - 1)
-    expect(partial.data.components.map(component => component.name)).not.toContain('Button')
-    expect(listComponents({ framework: 'react' }, withoutDioxus('Button')).data.components).toContainEqual(
+    expect(listedNames(partial)).not.toContain('Button')
+    expect(listedEntries(listComponents({ framework: 'react' }, withoutDioxus('Button')))).toContainEqual(
       expect.objectContaining({ frameworks: ['astro', 'elements', 'react'], name: 'Button' })
     )
+    expect(listComponents({ framework: 'react' }, withoutDioxus('Button')).text).toContain('Button — ')
   })
 
   it('searches Dioxus contracts without web-only recipes', () => {

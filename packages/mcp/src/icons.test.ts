@@ -210,6 +210,15 @@ describe('searchIcons', () => {
     expect(iconSearchOutputSchema.parse(report)).toEqual(report)
   })
 
+  it('returns every icon a multi-name query lists before partial matches', () => {
+    const report = search({ limit: 10, query: 'menu, plus folder alert-triangle' })
+    const leading = report.matches.slice(0, 4)
+
+    expect(leading.map(match => match.name)).toEqual(['menu', 'plus', 'folder', 'triangle-exclamation-point'])
+    expect(leading.map(match => match.matchedBy)).toEqual(['exact', 'exact', 'exact', 'replacement'])
+    expect(leading.every(match => match.score === 100)).toBe(true)
+  })
+
   it('normalizes camelCase and spaced queries to canonical names', () => {
     expect(matchNames({ limit: 1, query: 'ArrowLeft' })).toEqual(['arrow-left'])
     expect(matchNames({ limit: 3, query: 'arrow left' })[0]).toBe('arrow-left')

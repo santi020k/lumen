@@ -584,8 +584,22 @@ export const nearestIconNames = (
 
 interface ParsedQuery {
   key: string
+  /** Each whitespace- or comma-separated name when an unprefixed query lists several icons. */
+  names: string[]
   packs: LumenIconPack[]
   prefix: string | null
+}
+
+const listedNames = (query: string): string[] => {
+  const names = new Set<string>()
+
+  for (const token of query.split(/[\s,]+/)) {
+    const key = toIconKey(token)
+
+    if (key) names.add(key)
+  }
+
+  return names.size > 1 ? [...names].slice(0, maxQueryTerms) : []
 }
 
 const parseQuery = (query: string, index: IconIndex, pack: LumenIconPack | undefined): ParsedQuery => {
@@ -596,6 +610,7 @@ const parseQuery = (query: string, index: IconIndex, pack: LumenIconPack | undef
 
   return {
     key,
+    names: separator === -1 ? listedNames(query) : [],
     packs: requested.filter(candidate => prefix !== index.brandPrefix || candidate === 'brand'),
     prefix
   }
@@ -658,6 +673,18 @@ const leadingMatches = (
   add(aliasTarget === undefined ? undefined : index.byKey.lucide.get(aliasTarget), 'web-alias')
 
   for (const pack of parsed.packs) add(index.byKey[pack].get(parsed.key), 'exact')
+
+  // A query that lists several names, such as "menu plus search", returns each named icon first.
+  for (const name of parsed.names) {
+    const alias = index.webAliases.get(name)
+    const renamed = findRemovedWebName(name, index)
+
+    for (const pack of parsed.packs) add(index.byKey[pack].get(name), 'exact')
+
+    add(alias === undefined ? undefined : index.byKey.lucide.get(alias), 'web-alias')
+
+    add(renamed ? entryForName(renamed.replacement, index) : undefined, 'replacement')
+  }
 
   return leading
 }
