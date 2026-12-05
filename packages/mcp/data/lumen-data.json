@@ -125,7 +125,7 @@
       "SearchDialogTrigger": "9fb64f4a13f09f2d7a234917fb1aaa0e66cb8b2b889702a572a93f9b60c52d7a",
       "SearchField": "bca6d80bc54d130a799baf633768884e3c2d62f6863535243e5ecd84049d9919",
       "SectionHeader": "bd59dfe2246ebe49e4c6a1835f83b707b828dd46d8f51973f3957348beb2662f",
-      "Select": "2c7961485afe9b7e374c9cbd59e67e471b45efaead3aaebe99c0d4affa3de5a3",
+      "Select": "1d072222696defe0ea6b26ba556fddd407ce6bebd6beff554e052881d5a6bec6",
       "SelectionBar": "9ab36ece7bc783897b34a8dbd9c8ab174c1ef980696919a8b79f466f4217769a",
       "Separator": "1d64cf9976588e5b22d9ea12e5378fec813b3b84e09069048ad6bd479ccdb780",
       "SettingsRow": "7a3af9b839f3b069c2be0d147821110c9a38a367438d6d1361ac3219098f3483",
@@ -39610,8 +39610,8 @@
             ],
             "setup": "Use useSelect from @santi020k/lumen-react; do not mount Astro UIPrimitives in React."
           },
-          "example": "import { Select } from '@santi020k/lumen-react'\nimport { useSelect } from '@santi020k/lumen-react'\n\nexport function CountrySelect() {\n  const select = useSelect({\n    options: ['United States', 'Canada', 'Mexico'],\n    placeholder: 'Choose a country',\n    onValueChange: (value) => console.log('Selected:', value)\n  })\n\n  return (\n    <div {...select.rootProps}>\n      <button {...select.triggerProps}>{select.triggerText}</button>\n      <select {...select.nativeSelectProps} />\n      <div {...select.listProps}>\n        {select.options.map(option => (\n          <button key={option.value} {...select.getOptionProps(option)}>\n            {option.label}\n          </button>\n        ))}\n      </div>\n    </div>\n  )\n}",
-          "importStatement": "import { Select } from '@santi020k/lumen-react'\nimport { useSelect } from '@santi020k/lumen-react'",
+          "example": "import { Field, Label, Select } from '@santi020k/lumen-react'\n\nexport function CountrySelect() {\n  return (\n    <Field>\n      <Label htmlFor=\"country\">Country</Label>\n      <Select id=\"country\" name=\"country\" options={['United States', 'Canada', 'Mexico']} placeholder=\"Choose a country\" />\n    </Field>\n  )\n}",
+          "importStatement": "import { Field, Label, Select } from '@santi020k/lumen-react'",
           "language": "tsx",
           "packageName": "@santi020k/lumen-react",
           "props": [
@@ -39652,7 +39652,7 @@
         "react": true
       },
       "guidance": {
-        "when": "Use for choosing one value from a controlled list with Lumen’s enhanced presentation. The option list opens below the field inside the nearest scrolling ancestor: in a Dialog it extends the dialog’s scroll area, and an ancestor with overflow: hidden clips it.",
+        "when": "Use for choosing one value from a controlled list with Lumen’s enhanced presentation. Name it like a native select, with a label whose for matches its id or with aria-label; the enhanced trigger and list reuse that name. The option list opens below the field inside the nearest scrolling ancestor: in a Dialog it extends the dialog’s scroll area, and an ancestor with overflow: hidden clips it.",
         "distinction": "Use NativeSelect for platform-native behavior and Combobox when the option list needs text search."
       },
       "kebab": "select",
@@ -39694,6 +39694,7 @@
         "ancestor",
         "and",
         "area",
+        "aria",
         "behavior",
         "below",
         "binary",
@@ -39716,8 +39717,13 @@
         "hidden",
         "hierarchical",
         "inside",
+        "its",
+        "label",
+        "like",
         "list",
         "lumen",
+        "matches",
+        "name",
         "native",
         "nativeselect",
         "nearest",
@@ -39732,6 +39738,7 @@
         "platform",
         "presentation",
         "provides",
+        "reuse",
         "scroll",
         "scrolling",
         "search",
@@ -39739,10 +39746,13 @@
         "selection",
         "single",
         "text",
+        "that",
         "the",
+        "trigger",
         "use",
         "value",
         "when",
+        "whose",
         "with"
       ],
       "name": "Select",
@@ -78930,7 +78940,7 @@
     }
   },
   "meta": {
-    "catalogHash": "cf814425d311d6e21f339eddd00a0ce8ef205fe99e1161dc6499dee7f7419b40",
+    "catalogHash": "4d2cb3fd07694bb5792dee098d763e99a85c080d204fb2c0d44bd2fe961b0eb0",
     "componentCount": 239,
     "nativeComponentCount": 172,
     "packages": [

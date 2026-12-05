@@ -663,6 +663,17 @@ const reactExampleOverrides = {
   Hero: '<Hero eyebrow="Open source" title="Build interfaces that ship" description="Accessible primitives for Astro, React, and Web Components." footnote="pnpm add @santi020k/lumen" actions={<ButtonLink href="/docs">Get started</ButtonLink>} />',
   PageHeader:
     '<PageHeader eyebrow="Workspace" title="Projects" description="Track every active project in one place." actions={<Button>New project</Button>} />',
+  // The component, not the headless hook: a Label for the Select's id also names its enhanced trigger.
+  Select: `import { Field, Label, Select } from '@santi020k/lumen-react'
+
+export function CountrySelect() {
+  return (
+    <Field>
+      <Label htmlFor="country">Country</Label>
+      <Select id="country" name="country" options={['United States', 'Canada', 'Mexico']} placeholder="Choose a country" />
+    </Field>
+  )
+}`,
   SectionHeader:
     '<SectionHeader title="Members" count={12} actions={<Button size="sm" variant="secondary">Invite</Button>} />',
   SiteFooter:

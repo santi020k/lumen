@@ -192,6 +192,10 @@
   `SiteFooter` and `SiteHeader` pass named content as props such as `actions` and `brand`. They used Astro `slot` attributes, which React renders in the wrong place. The `Table`
   `layout="records"` row now names the explicit roles and the `ui-table__label` span each cell needs.
 
+- The React `Select` example uses the `Select` component with a `Label` instead of building a listbox
+  from `useSelect`, and its guidance says a label for its `id`, or `aria-label`, also names the
+  enhanced trigger and list.
+
 - The React `ThemeToggle` contract now pairs the button with `useThemeToggle`, which reads, applies
   and saves the theme, and hook options and controller values print their defaults, such as
   `storageKey = "lumen-theme"`.

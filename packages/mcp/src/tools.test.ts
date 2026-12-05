@@ -127,6 +127,15 @@ describe('lumen-mcp data snapshot', () => {
     expect(header).toContain('actions={<Button>Invite</Button>}')
   })
 
+  it('shows the React Select component with a label rather than a hand-built hook', () => {
+    const select = getComponents({ framework: 'react', names: ['Select'] })
+
+    expect(select.text).toContain('<Label htmlFor="country">Country</Label>')
+    expect(select.text).toContain('<Select id="country"')
+    expect(select.text).not.toContain('select.triggerProps')
+    expect(select.text).toContain('the enhanced trigger and list reuse that name')
+  })
+
   it('wires the React ThemeToggle through useThemeToggle and prints hook defaults', () => {
     const batch = getComponents({ framework: 'react', names: ['ThemeToggle'] })
 
