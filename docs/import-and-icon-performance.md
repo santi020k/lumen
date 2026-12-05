@@ -33,7 +33,7 @@ Gzip totals compress each response locally at level 9; React totals include Reac
 
 These November 6, 2026 measurements use candidate fce87932. The React fixture also includes Field, FieldError and Checkbox. These are development measurements on packed candidates. React's improvement is in the build graph.
 Both Elements costs fell. The fixture checks for an unexpected catalog import and compares the module
-counts on every run. Granular builds allow 45 modules and 75,000 gzip bytes for React or 20,000 for
+counts on every run. Granular builds allow 45 modules and 75,000 gzip bytes for React or 20,300 for
 Elements. Actual route requests on a consumer app depend on its bundler and shared chunks.
 
 ## November 5, 2026 Astro route delivery

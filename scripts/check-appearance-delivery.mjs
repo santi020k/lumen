@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { preprocessCSS, resolveConfig } from 'vite'
 
 import { readFontCatalog, resolveNamedThemes } from './lib/named-themes.mjs'
-import { readSanti020kSiteColors } from './lib/santi020k-site-colors.mjs'
+import { mapSanti020kSiteColors, readSanti020kSiteColors } from './lib/santi020k-site-colors.mjs'
 
 // Read actual CSS in a browser so inherited and aliased colors are checked against the
 // same native RGB values in full and selective installations.
@@ -110,13 +110,20 @@ export const checkAppearanceDelivery = async (browser, repo) => {
   const branded = await css(['styles/themes/santi020k'])
   const full = await css(['styles'])
   const siteColors = await readSanti020kSiteColors()
+  const tokens = JSON.parse(await readFile(join(repo, 'tokens/lumen.tokens.json'), 'utf8'))
+  const defaultBrand = scheme => tokens.color[scheme].brand.$extensions['com.santi020k.lumen'].cssValue
 
   assert.doesNotMatch(
     base,
     new RegExp(`data-lumen-preset="(?:glass|${readingPattern})"|santi020k-dark|ui-card--glass|--glass-bg:`, 'u')
   )
 
-  assert.doesNotMatch(base + branded + glass, new RegExp(`--_(?:${readingPattern})-|@font-face`, 'u'))
+  assert.doesNotMatch(base + branded + glass, new RegExp(`--_(?:${readingPattern})-`, 'u'))
+
+  // The foundation bundles the default Inter faces; every other theme font loads only with its theme.
+  const fontFaces = [...(base + branded + glass).matchAll(/@font-face\s*\{[^}]*font-family:\s*"([^"]+)"/gu)]
+
+  assert.deepEqual([...new Set(fontFaces.map(([, family]) => family))], ['Lumen Inter'])
 
   assertIsolatedReadings(readings)
 
@@ -184,7 +191,7 @@ export const checkAppearanceDelivery = async (browser, repo) => {
 
       assert.equal(plain.filter, 'none')
 
-      assert.equal(plain.brand, scheme === 'light' ? '193 79% 26%' : '185 56% 72%')
+      assert.equal(plain.brand, defaultBrand(scheme))
 
       // An optional preset applies only when its stylesheet is installed, and a nested default resets it.
       assert.deepEqual(await read(base, theme, 'paper'), plain)
@@ -195,7 +202,7 @@ export const checkAppearanceDelivery = async (browser, repo) => {
 
       assert.equal(solidPaper.filter, 'none')
 
-      assert.equal(solidPaper.nestedBrand, '193 79% 26%')
+      assert.equal(solidPaper.nestedBrand, defaultBrand('light'))
 
       const brandTheme = `santi020k-${scheme}`
       const brandOnly = await read(base + branded, brandTheme, '')
@@ -208,11 +215,10 @@ export const checkAppearanceDelivery = async (browser, repo) => {
 
       const published = siteColors[scheme]
 
-      assert.deepEqual(colors, {
-        ...published,
-        brand: scheme === 'dark' ? published.accent : published.brand,
-        'ink-muted': scheme === 'light' ? published['ink-soft'] : published['ink-muted']
-      })
+      // The shared stylesheet takes its santi020k block from this mapping; --ui-website-brand is checked below.
+      const mapped = mapSanti020kSiteColors(published, scheme)
+
+      assert.deepEqual(colors, Object.fromEntries(Object.keys(published).map(role => [role, mapped[role]])))
 
       assert.equal(
         await page
