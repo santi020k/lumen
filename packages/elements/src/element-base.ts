@@ -26,9 +26,12 @@ const mergeClassNames = (...classNames: (boolean | string | null | undefined)[])
 export class LumenElement extends HTMLElement {
   static config: LumenElementConfig
 
-  static get observedAttributes() {
+  static get observedAttributes(): string[] {
     // biome-ignore lint/complexity/noThisInStatic: `this` resolves to the subclass, whose own config declares its attributes.
-    return this.config.observedAttributes ?? Object.keys(this.config.attributeClasses ?? {})
+    const { attributeClasses = {}, observedAttributes = [] } = this.config
+
+    // Attributes that select a class stay observed, so the class follows later changes.
+    return [...new Set([...observedAttributes, ...Object.keys(attributeClasses)])]
   }
 
   connectedCallback() {

@@ -51,10 +51,12 @@ export const scalarObservedAttributeNames = [
   'visual-size'
 ] as const
 
+/**
+ * Attributes almost every element observes. Renders write `role`, `aria-live` and `aria-label`, so
+ * those stay out of this shared list: an element that reacts to one observes it in its own list and
+ * writes it only when the value changes.
+ */
 export const observedAttributeNames = [
-  'announce',
-  'aria-live',
-  'role',
   'target-id',
   'start-date',
   'end-date',
