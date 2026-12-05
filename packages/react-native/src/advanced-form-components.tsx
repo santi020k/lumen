@@ -13,7 +13,7 @@ import { LumenFieldGroup } from './additional-components.js'
 import { LumenAccessoryTextField, LumenButton, LumenTextField } from './foundation-primitives.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
 import { LumenStaticIconButton } from './icon-primitives.js'
-import { LumenListBoxOption, LumenListBoxPanel, LumenListBoxStatus } from './list-box.js'
+import { LumenListBoxOptionRow, LumenListBoxPanel, LumenListBoxStatus } from './list-box.js'
 import type { LumenTextInputRef } from './native-ref-types.js'
 import {
   lumenOTPMetrics,
@@ -580,7 +580,7 @@ const LumenAutocompleteControl = ({
             {status ? null : (
               <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 240 }}>
                 {options.map(option => (
-                  <LumenListBoxOption
+                  <LumenListBoxOptionRow
                     accessibilityHint={option.description}
                     accessibilityLabel={option.label}
                     accessibilityRole="button"

@@ -60,6 +60,9 @@ describe('React Native playground model', () => {
       'Popover',
       'Selection bar',
       'Speed dial',
+      'Toolbar',
+      'Theme toggle',
+      'Language toggle',
       'Text link'
     ])
 
@@ -75,7 +78,8 @@ describe('React Native playground model', () => {
       'Icon button',
       'Button',
       'Button group',
-      'Share button'
+      'Share button',
+      'Toggle button'
     ])
   })
 

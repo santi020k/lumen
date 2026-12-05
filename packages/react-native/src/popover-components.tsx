@@ -5,7 +5,6 @@ import {
   Dimensions,
   type HostInstance,
   I18nManager,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -14,6 +13,7 @@ import {
 } from 'react-native'
 
 import { LumenControlContentContext, useLumenControlContentColor } from './control-content-context.js'
+import { LumenOverlayModal } from './overlay-modal.js'
 import { type LumenPopoverAnchor, type LumenPopoverPlacement, resolveLumenPopoverPosition } from './popover-recipes.js'
 import { LumenText } from './primitives.js'
 import { resolveLumenBorderWidth, resolveLumenCardBorderColor, resolveLumenOverlayShadowStyle } from './recipes.js'
@@ -98,7 +98,7 @@ const PopoverPanel = ({
   })
 
   return (
-    <Modal
+    <LumenOverlayModal
       accessibilityLabel={label}
       animationType="none"
       onRequestClose={dismiss}
@@ -169,7 +169,7 @@ const PopoverPanel = ({
           </View>
         </Animated.View>
       </View>
-    </Modal>
+    </LumenOverlayModal>
   )
 }
 

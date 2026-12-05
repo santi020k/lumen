@@ -12,7 +12,6 @@ import {
   Easing,
   type HostInstance,
   I18nManager,
-  Modal,
   Platform,
   Pressable,
   View,
@@ -24,6 +23,7 @@ import { LumenButton, LumenText } from './foundation-primitives.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
 import { getLumenIconGraphic, type LumenIconName } from './icons.generated.js'
 import type { LumenViewRef } from './native-ref-types.js'
+import { LumenOverlayModal } from './overlay-modal.js'
 import { resolveLumenKeyName } from './radio-keyboard.js'
 import {
   resolveLumenBorderWidth,
@@ -439,7 +439,7 @@ const SpeedDialMenu = ({
   }
 
   return (
-    <Modal
+    <LumenOverlayModal
       accessibilityLabel={label}
       animationType="none"
       onRequestClose={dismiss}
@@ -508,7 +508,7 @@ const SpeedDialMenu = ({
           ))}
         </View>
       </View>
-    </Modal>
+    </LumenOverlayModal>
   )
 }
 

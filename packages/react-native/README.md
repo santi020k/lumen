@@ -1558,3 +1558,77 @@ const [bio, setBio] = useState('')
   action that repeats an earlier value is left out.
   Outside press, Back, Escape, and the accessibility escape close it; focus moves to the first action and
   back to the trigger. Every animation is off under reduced motion.
+
+## Utility components
+
+`LumenAnimatedNumber`, `LumenChangeSummary`, `LumenToolbar`, `LumenThemeToggle`, `LumenLanguageToggle`,
+`LumenSecretValue`, `LumenListBox`, and `LumenToastViewport` follow the web components of the same names.
+Odometer planning, secret masks and labels, and locale labels come from the `@santi020k/lumen-core`
+`odometer`, `secret-value`, and `language` entry points.
+
+```tsx
+const toast = useToast()
+
+<LumenToolbar label="Text formatting">
+  <LumenToggleButton icon="letter-b" iconOnly label="Bold" pressed={bold} onPressedChange={setBold} />
+  <LumenDivider />
+  <LumenIconButton label="Insert link" name="link" onPress={insertLink} />
+</LumenToolbar>
+<LumenAnimatedNumber decimals={1} suffix="%" value={99.8} />
+<LumenSecretValue autoHideAfter={30_000} label="API key" loadValue={fetchKey} onCopy={Clipboard.setStringAsync} />
+<LumenListBox label="Team members" multiple options={members} value={selected} onValueChange={setSelected} />
+<LumenToastViewport insets={safeAreaInsets} toast={toast} />
+```
+
+- `LumenAnimatedNumber` counts from `from` (0) to `value` with `variant="count"`, or rolls each digit on
+  its own reel with `variant="odometer"`, over a theme `duration` (`slow`, or `scene` for the odometer).
+  Later values animate from the displayed one, and odometer reels keep their place value, so 999 to 1,000
+  adds a thousands reel. Assistive technology reads only the final formatted value, the number always reads
+  left to right, and reduced motion shows the final value at once. The number takes its alignment from the
+  host's layout.
+- `LumenChangeSummary` lists host-reported `items` (`{ id, label, before, after, changed }`) under a
+  `label` heading and optional `summary`. Changed rows strike the old value; unchanged rows recede. Each
+  row reads as one sentence, and repeated items are kept.
+- `LumenToolbar` frames its children in a row or column (`orientation`) named by `label`. Inside it,
+  `LumenButton` without a `size`, `LumenIconButton`, and `LumenToggleButton` take the compact 32pt toolbar
+  size with hit slop up to the platform minimum, `LumenToggleGroup` drops its frame, and `LumenDivider`
+  runs across the toolbar. Overlays opened from it, such as popovers, sheets, dialogs, menus, and tours,
+  keep their controls at the normal size. On the web, toggles fill on hover like the web toolbar, arrow
+  keys, Home, and End move focus between controls, and Tab leaves the toolbar from one stop, following the
+  right-to-left direction; text fields inside keep their own arrow keys.
+- `LumenThemeToggle` is a 44pt round button, with 2dp of hit slop on Android for the 48dp target, that
+  reports the next scheme through `onSchemeChange`; the host applies it. `scheme` defaults to the theme's
+  scheme, and the dark scheme reads as pressed.
+- `LumenLanguageToggle` cycles through `locales` (`{ label, value }`, English and Español by default) and
+  shows the next one. Its accessible name comes from `labelTemplate`, with `{current}` and `{next}`. Blank
+  and repeated locales are dropped. A `hitSlop` you pass replaces the toggles' default slop.
+- `LumenSecretValue` takes a supplied `value` or a `loadValue` promise that runs on reveal. Every rejection
+  of the current load, timeouts and aborts included, shows the error row and reaches `onLoadError`; only a
+  load that a hide, another reveal, a new `label`, or an unmount superseded is dropped. `autoHideAfter`
+  hides the value again, capped at the 2,147,483,647 ms timer limit, and `cacheOnHide` keeps a loaded one.
+  When the app leaves the foreground (`hidesWhenInactive`), a revealed value or an error hides, but a load
+  keeps running, because it may be a credential prompt; a value it returns meanwhile appears once the app is
+  active again. The `label` names the source: a new label hides the field and drops its value, so change the
+  React `key` to switch sources under one label. iOS and Android screen readers hear the label with the
+  value, as in "API key, Value hidden". The value can't be selected on iOS and Android; the copy action
+  appears while revealed when you pass `onCopy`, which writes the value, for example with `expo-clipboard`.
+  Each copy shows its result for two seconds; a copy that settles after the value hid or changed, or after a
+  later copy, shows nothing. An error thrown by `onStateChange` or `onLoadError` is reported like any
+  uncaught error. Lumen never logs the value or a load error.
+- `LumenListBox` keeps `options` (`{ label, value, description?, disabled?, section? }`) visible inside a
+  scrolling frame of `maxHeight` (288). Consecutive options with one `section` share a header. Selection
+  is controlled (`value`, `onValueChange`) or uncontrolled (`defaultValue`), single or `multiple`. Native
+  screen readers read the options as radio buttons or checkboxes, and hear `requiredLabel` ("Required")
+  with each option of a `required` list; on the web the list is a listbox with arrow keys, Home, End,
+  Space, and typeahead. `loading` and an empty list show status rows; on the web the empty row is a
+  disabled option and a loading list leaves the tab order. `disabled` blocks selection and fades each
+  option once.
+- `LumenToastViewport` renders a `useToast` queue over the app. Render it once, last in the root view; it
+  passes touches through outside the toasts. Toasts sit 16pt inside the safe-area `insets` at a
+  `placement` edge, at most `maxCount` (3) at once, and pause while touched, hovered, or focused. A toast
+  `action` (`{ label, onPress }`) draws a small button, `announce` sets how it is announced (destructive
+  toasts are assertive, also after an update makes one destructive), and toasts with an action stay while a
+  native screen reader runs. Creating a toast with a queued id moves it to the newest place and announces
+  it again, while `update` keeps its place. Durations past the 2,147,483,647 ms timer limit are capped.
+  Generated ids never reuse an id you passed. The `toast` prop needs only `toasts`, `dismiss`, `pause`,
+  and `resume`, so the whole `useToast()` result fits.

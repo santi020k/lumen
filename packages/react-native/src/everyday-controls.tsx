@@ -19,6 +19,7 @@ import { resolveLumenCheckboxBox } from './selection-recipes.js'
 import { LumenCheckIconGraphic } from './static-icons/check.generated.js'
 import type { LumenTheme } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
+import { lumenToolbarMetrics, resolveLumenToolbarHitSlop, useLumenToolbarScope } from './toolbar-context.js'
 
 const touchSize = (): number => (Platform.OS === 'android' ? 48 : 44)
 const toggleValue = (values: readonly string[], value: string): string[] =>
@@ -58,11 +59,16 @@ export const LumenToggleButton = ({
   defaultPressed = false,
   onPressedChange,
   disabled = false,
+  hitSlop,
+  onHoverIn,
+  onHoverOut,
   ref,
   style,
   ...props
 }: LumenToggleButtonProps): ReactElement => {
   const theme = useLumenTheme()
+  const toolbar = useLumenToolbarScope()
+  const [hovered, setHovered] = useState(false)
   const [internal, setInternal] = useState(defaultPressed)
   const selected = pressed ?? internal
   const semantics = resolveLumenToggleAccessibility(Platform.OS, selected, disabled)
@@ -76,6 +82,20 @@ export const LumenToggleButton = ({
       accessibilityRole={semantics.accessibilityRole}
       accessibilityState={semantics.accessibilityState}
       disabled={disabled}
+      // Inside a toolbar the 32pt control reaches the touch target through its slop.
+      hitSlop={
+        hitSlop === undefined && toolbar ? resolveLumenToolbarHitSlop(Platform.OS, toolbar.orientation) : hitSlop
+      }
+      onHoverIn={event => {
+        setHovered(true)
+
+        onHoverIn?.(event)
+      }}
+      onHoverOut={event => {
+        setHovered(false)
+
+        onHoverOut?.(event)
+      }}
       onPress={() => {
         if (disabled) return
         if (pressed === undefined) setInternal(!selected)
@@ -85,48 +105,110 @@ export const LumenToggleButton = ({
         {
           alignItems: 'center',
           justifyContent: 'center',
-          minHeight: touchSize(),
-          minWidth: touchSize(),
+          minHeight: toolbar ? lumenToolbarMetrics.controlSize : touchSize(),
+          minWidth: toolbar ? lumenToolbarMetrics.controlSize : touchSize(),
           opacity: disabled ? 0.6 : 1
         },
         typeof style === 'function' ? style(state) : style
       ]}
     >
-      {({ pressed: down }) => (
-        <View
-          pointerEvents="none"
-          style={{
-            minHeight: 36,
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 8,
-            paddingVertical: 7,
-            paddingHorizontal: 12,
-            borderRadius: theme.radii.sm,
-            borderWidth: resolveLumenBorderWidth(theme),
-            borderColor:
-              selected || down ? mixLumenColors(theme.colors.brand, theme.colors.surface, 0.28) : 'transparent',
-            backgroundColor: selected || down ? theme.colors.brandSoft : 'transparent'
-          }}
-        >
-          {icon ? (
-            <LumenIcon name={icon} size="sm" color={selected || down ? theme.colors.ink : theme.colors.inkSoft} />
-          ) : null}
-          {!iconOnly || !icon ? (
-            <LumenText
-              style={{
-                color: selected || down ? theme.colors.ink : theme.colors.inkSoft,
-                fontSize: 14,
-                fontWeight: '600'
-              }}
-            >
-              {label}
-            </LumenText>
-          ) : null}
-        </View>
-      )}
+      {({ pressed: down }) =>
+        toolbar ? (
+          <ToolbarToggleContent
+            active={down || (hovered && !disabled)}
+            icon={icon}
+            iconOnly={iconOnly}
+            label={label}
+            selected={selected}
+          />
+        ) : (
+          <View
+            pointerEvents="none"
+            style={{
+              minHeight: 36,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+              paddingVertical: 7,
+              paddingHorizontal: 12,
+              borderRadius: theme.radii.sm,
+              borderWidth: resolveLumenBorderWidth(theme),
+              borderColor:
+                selected || down ? mixLumenColors(theme.colors.brand, theme.colors.surface, 0.28) : 'transparent',
+              backgroundColor: selected || down ? theme.colors.brandSoft : 'transparent'
+            }}
+          >
+            {icon ? (
+              <LumenIcon name={icon} size="sm" color={selected || down ? theme.colors.ink : theme.colors.inkSoft} />
+            ) : null}
+            {!iconOnly || !icon ? (
+              <LumenText
+                style={{
+                  color: selected || down ? theme.colors.ink : theme.colors.inkSoft,
+                  fontSize: 14,
+                  fontWeight: '600'
+                }}
+              >
+                {label}
+              </LumenText>
+            ) : null}
+          </View>
+        )
+      }
     </Pressable>
+  )
+}
+
+interface ToolbarToggleContentProps {
+  /** Pressed, or hovered on the web. */
+  active: boolean
+  icon: LumenIconName | undefined
+  iconOnly: boolean
+  label: string
+  selected: boolean
+}
+
+/**
+ * The toggle at the compact toolbar size (web `.ui-toolbar .ui-toggle`): a 32pt control with 8pt side
+ * padding, border included, and 13pt medium text. Rest reads ink-soft on no fill; hover or a press fills it
+ * muted with ink, like a ghost button; on fills it brand-soft with brand content, deepening 10% toward the
+ * brand while hovered or pressed.
+ */
+const ToolbarToggleContent = ({ active, icon, iconOnly, label, selected }: ToolbarToggleContentProps): ReactElement => {
+  const theme = useLumenTheme()
+  let backgroundColor = active ? theme.colors.surfaceMuted : 'transparent'
+  let color = active ? theme.colors.ink : theme.colors.inkSoft
+
+  if (selected) {
+    backgroundColor = active ? mixLumenColors(theme.colors.brand, theme.colors.brandSoft, 0.1) : theme.colors.brandSoft
+    color = theme.colors.brand
+  }
+
+  return (
+    <View
+      pointerEvents="none"
+      style={{
+        alignItems: 'center',
+        alignSelf: 'stretch',
+        backgroundColor,
+        borderColor: 'transparent',
+        borderRadius: theme.radii.sm,
+        borderWidth: resolveLumenBorderWidth(theme),
+        flexDirection: 'row',
+        flexGrow: 1,
+        gap: lumenToolbarMetrics.contentGap,
+        justifyContent: 'center',
+        minHeight: lumenToolbarMetrics.controlSize,
+        minWidth: lumenToolbarMetrics.controlSize,
+        paddingHorizontal: lumenToolbarMetrics.togglePaddingHorizontal - resolveLumenBorderWidth(theme)
+      }}
+    >
+      {icon ? <LumenIcon color={color} name={icon} size="sm" /> : null}
+      {!iconOnly || !icon ? (
+        <LumenText style={{ color, fontSize: lumenToolbarMetrics.fontSize, fontWeight: '500' }}>{label}</LumenText>
+      ) : null}
+    </View>
   )
 }
 
@@ -156,6 +238,7 @@ export const LumenToggleGroup = ({
   ...props
 }: LumenToggleGroupProps): ReactElement => {
   const theme = useLumenTheme()
+  const toolbar = useLumenToolbarScope()
   const [internal, setInternal] = useState<readonly string[]>(defaultValue)
   const selected = value ?? internal
   assertLumenUniqueValues(items, 'LumenToggleGroup')
@@ -166,17 +249,24 @@ export const LumenToggleGroup = ({
       role="group"
       accessibilityLabel={label}
       style={[
-        {
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          alignSelf: 'flex-start',
-          gap: 4,
-          padding: 4,
-          borderWidth: resolveLumenBorderWidth(theme),
-          borderColor: theme.colors.line,
-          borderRadius: theme.radii.md,
-          backgroundColor: theme.colors.surface
-        },
+        // Inside a toolbar a group is spacing, not a box: it drops its frame and keeps the 2pt control gap.
+        toolbar
+          ? {
+              alignItems: 'center',
+              flexDirection: toolbar.orientation === 'horizontal' ? 'row' : 'column',
+              gap: lumenToolbarMetrics.controlGap
+            }
+          : {
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              alignSelf: 'flex-start',
+              gap: 4,
+              padding: 4,
+              borderWidth: resolveLumenBorderWidth(theme),
+              borderColor: theme.colors.line,
+              borderRadius: theme.radii.md,
+              backgroundColor: theme.colors.surface
+            },
         style
       ]}
     >

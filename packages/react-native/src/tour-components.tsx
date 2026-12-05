@@ -12,7 +12,6 @@ import {
   AccessibilityInfo,
   type HostInstance,
   I18nManager,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -24,6 +23,7 @@ import {
 } from 'react-native'
 
 import { LumenStaticIconButton } from './icon-primitives.js'
+import { LumenOverlayModal } from './overlay-modal.js'
 import { resolveLumenScrimColor } from './overlay-recipes.js'
 import { LumenButton, LumenText } from './primitives.js'
 import { resolveLumenBorderWidth, resolveLumenOverlayShadowStyle } from './recipes.js'
@@ -337,7 +337,7 @@ const TourOverlay = ({
   const panel = layout?.panel ?? viewport
 
   return (
-    <Modal
+    <LumenOverlayModal
       transparent
       visible
       onRequestClose={close}
@@ -395,7 +395,7 @@ const TourOverlay = ({
           />
         </View>
       </View>
-    </Modal>
+    </LumenOverlayModal>
   )
 }
 

@@ -13,7 +13,6 @@ import {
   AccessibilityInfo,
   type HostInstance,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -30,6 +29,7 @@ import {
 import { lumenGhostIconButtonMetrics, resolveLumenGhostIconButtonAppearance } from './ghost-icon-button-recipes.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
 import { LumenStaticIcon } from './icon-primitives.js'
+import { LumenOverlayModal } from './overlay-modal.js'
 import {
   type LumenMenuPosition,
   type LumenOverlayDividers,
@@ -190,7 +190,12 @@ export const LumenAlertDialog = ({
   const reducedMotion = useOverlayReducedMotion(visible)
 
   return (
-    <Modal animationType={reducedMotion ? 'none' : 'fade'} onRequestClose={onDismiss} transparent visible={visible}>
+    <LumenOverlayModal
+      animationType={reducedMotion ? 'none' : 'fade'}
+      onRequestClose={onDismiss}
+      transparent
+      visible={visible}
+    >
       <View
         accessibilityViewIsModal
         style={{
@@ -259,7 +264,7 @@ export const LumenAlertDialog = ({
           </ScrollView>
         </View>
       </View>
-    </Modal>
+    </LumenOverlayModal>
   )
 }
 
@@ -562,7 +567,7 @@ const SheetModal = (props: SheetModalProps): ReactElement => {
   }
 
   return (
-    <Modal
+    <LumenOverlayModal
       accessibilityLabel={props.accessibilityLabel ?? props.title}
       animationType={getSheetAnimation(centered, reducedMotion)}
       onRequestClose={dismiss}
@@ -607,7 +612,7 @@ const SheetModal = (props: SheetModalProps): ReactElement => {
           </SheetBody>
         </SheetPanel>
       </KeyboardAvoidingView>
-    </Modal>
+    </LumenOverlayModal>
   )
 }
 
@@ -817,7 +822,7 @@ export const LumenMenu = ({
       >
         {trigger}
       </Pressable>
-      <Modal
+      <LumenOverlayModal
         animationType={reducedMotion ? 'none' : 'fade'}
         onRequestClose={() => {
           setVisible(false)
@@ -899,7 +904,7 @@ export const LumenMenu = ({
             ))}
           </View>
         </Pressable>
-      </Modal>
+      </LumenOverlayModal>
     </>
   )
 }

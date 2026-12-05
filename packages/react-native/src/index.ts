@@ -12,6 +12,7 @@ export type {
   LumenFunnelDatum
 } from '@santi020k/lumen-core/charts'
 export type { LumenMediaViewportValue } from '@santi020k/lumen-core/media-workspace'
+export type { LumenAnimatedNumberVariant } from '@santi020k/lumen-core/odometer'
 export {
   createEmptyLumenPhoneNumber,
   getLumenPhoneCountries,
@@ -21,6 +22,7 @@ export {
   type LumenPhoneNumber,
   resolveLumenPhoneNumber
 } from '@santi020k/lumen-core/phone'
+export type { LumenSecretValueLabels, LumenSecretValueState } from '@santi020k/lumen-core/secret-value'
 export type { LumenTimerAnnounce, LumenTimerFormat, LumenTimerMode, LumenTimerUnit } from '@santi020k/lumen-core/timer'
 export {
   LumenButtonGroup,
@@ -33,6 +35,7 @@ export {
   LumenTextarea,
   type LumenTextareaProps,
   LumenToast,
+  type LumenToastAnnouncement,
   type LumenToastProps
 } from './additional-components.js'
 export {
@@ -248,6 +251,7 @@ export {
   type LumenTabsHookOptions,
   type LumenThemeToggleController,
   type LumenThemeToggleOptions,
+  type LumenToastAction,
   type LumenToastDetail,
   type LumenToastHookController,
   type LumenToastHookOptions,
@@ -536,6 +540,7 @@ export {
   lumenSpacing,
   lumenSprings
 } from './tokens.generated.js'
+export type { LumenToolbarOrientation } from './toolbar-context.js'
 export { LumenTooltip, type LumenTooltipProps } from './tooltip-components.js'
 export { LumenTour, type LumenTourProps } from './tour-components.js'
 export {
@@ -570,6 +575,34 @@ export {
 export { LumenTreeModel, type LumenTreeNode, type LumenTreeRow } from './tree-recipes.js'
 export { LumenTreeSelect, type LumenTreeSelectProps } from './tree-select-components.js'
 export { LumenTreeSelectModel } from './tree-select-recipes.js'
+export {
+  LumenLanguageToggle,
+  type LumenLanguageToggleProps,
+  LumenThemeToggle,
+  type LumenThemeToggleProps,
+  LumenToolbar,
+  type LumenToolbarProps
+} from './utility-action-components.js'
+export {
+  LumenAnimatedNumber,
+  type LumenAnimatedNumberProps,
+  LumenChangeSummary,
+  type LumenChangeSummaryProps
+} from './utility-display-components.js'
+export { LumenToastViewport, type LumenToastViewportProps } from './utility-feedback-components.js'
+export {
+  LumenListBox,
+  type LumenListBoxProps,
+  LumenSecretValue,
+  type LumenSecretValueProps
+} from './utility-form-components.js'
+export type {
+  LumenAnimatedNumberDuration,
+  LumenChangeSummaryItem,
+  LumenListBoxOption,
+  LumenToastPlacement,
+  LumenToastViewportInsets
+} from './utility-recipes.js'
 export {
   LumenGauge,
   type LumenGaugeProps,

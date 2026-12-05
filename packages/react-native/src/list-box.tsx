@@ -29,7 +29,7 @@ export const LumenListBoxPanel = ({ children, style, ...props }: LumenListBoxPan
   )
 }
 
-export interface LumenListBoxOptionProps extends Omit<PressableProps, 'children' | 'disabled' | 'style'> {
+export interface LumenListBoxOptionRowProps extends Omit<PressableProps, 'children' | 'disabled' | 'style'> {
   /** Draws the muted fill without a press, for the keyboard's active suggestion. */
   active?: boolean | undefined
   description?: string | undefined
@@ -44,14 +44,14 @@ export interface LumenListBoxOptionProps extends Omit<PressableProps, 'children'
  * The caller supplies the accessibility role, name and state, so each list keeps its own semantics.
  * Internal to the package.
  */
-export const LumenListBoxOption = ({
+export const LumenListBoxOptionRow = ({
   active = false,
   description,
   disabled,
   label,
   selected,
   ...props
-}: LumenListBoxOptionProps): ReactElement => {
+}: LumenListBoxOptionRowProps): ReactElement => {
   const theme = useLumenTheme()
   const fontFamily = resolveLumenFontFamilyStyle(theme, Platform.OS)
   const appearance = resolveLumenListOptionAppearance(theme, { active, disabled, selected })
@@ -105,7 +105,8 @@ export const LumenListBoxOption = ({
   )
 }
 
-export interface LumenListBoxStatusProps extends Pick<TextProps, 'accessibilityLiveRegion' | 'accessibilityRole'> {
+export interface LumenListBoxStatusProps
+  extends Pick<TextProps, 'accessibilityLiveRegion' | 'accessibilityRole' | 'aria-disabled' | 'role'> {
   children: string
 }
 
