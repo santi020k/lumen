@@ -567,7 +567,14 @@ export const lumenStylingContracts = {
     stability: 'stable'
   },
   Code: {
-    customProperties: ['--ui-code-bg', '--ui-code-border', '--ui-code-fg', '--ui-code-header-bg', '--ui-code-muted'],
+    customProperties: [
+      '--ui-code-bg',
+      '--ui-code-border',
+      '--ui-code-copy-bg',
+      '--ui-code-fg',
+      '--ui-code-header-bg',
+      '--ui-code-muted'
+    ],
     parts: ['scroll-cue'],
     rootSlot: 'code',
     stability: 'stable'

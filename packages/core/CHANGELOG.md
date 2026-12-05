@@ -8,7 +8,7 @@
   static web icon exports. Import the current names (`CircleExclamationPoint`, `Trash`, `LetterB`);
   `docs/releases/v6.0.0.md` lists every rename.
 
-- Remove deprecated core aliases. Use `lumenCssColorTokens.light` and `.dark` instead of `lumenColors` and `lumenDarkColors`, `lumenChartCssColorTokens.light` and `.dark` instead of `lumenChart` and `lumenDarkChart` (now exported from the root entry), `lumenLocales`, `LumenLocale`, and `resolveLumenLocale` instead of `lumenDateLocales`, `LumenDateLocale`, and `resolveLumenDateLocale`. `exportThemeFigmaVariables` is no longer public; export a complete Figma variable collection with `exportLumenThemePackFigma`, or use `exportThemeBuilderValue(tokens, scheme, 'figma')` for the single-mode theme builder output.
+- Remove deprecated core aliases. Use `lumenCssColorTokens.light` and `.dark` instead of `lumenColors` and `lumenDarkColors`, `lumenChartCssColorTokens.light` and `.dark` instead of `lumenChart` and `lumenDarkChart` (now exported from the root entry), and `resolveLumenLocale` instead of `resolveLumenDateLocale`. `exportThemeFigmaVariables` is no longer public; export a complete Figma variable collection with `exportLumenThemePackFigma`, or use `exportThemeBuilderValue(tokens, scheme, 'figma')` for the single-mode theme builder output.
 
 - Remove legacy icon name aliases. The runtime icon registry no longer resolves former Lucide names such as `alert-triangle`, `triangle-alert`, `trash-2`, `home`, or `bold`; use the canonical Lucide names (`triangle-exclamation-point`, `trash`, `house`, `letter-b`), and `lumenIconNames` lists only canonical names. Run `lumen doctor` to find `removed-icon-name` usages.
 
@@ -863,6 +863,10 @@
   React and Web Components adapters import them so a granular build doesn't load the root entry.
 
 ### Patch Changes
+
+- Code headers and copy buttons read `--ui-code-header-bg` and `--ui-code-copy-bg`, so overriding
+  either variable restyles them. Both default to `transparent`, the Lumen 6 Code design, and Code
+  metadata now lists `--ui-code-copy-bg`.
 
 - Keep the `brand` color from `createThemeFromHue` readable as text. Links and pressed controls use
   it, but dark themes put it below 4.5:1 on `canvas`, `surface`, `surface-muted` and `brand-soft`

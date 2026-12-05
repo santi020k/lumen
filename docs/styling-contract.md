@@ -47,7 +47,7 @@ focus treatment does not replace public Link or ButtonLink geometry.
 
 `CopyButton` exposes stable `copy-idle`, `copy-copied`, and `copy-error` parts
 for visible state presentation. `Code` also exposes its documented color variables, including `--ui-code-bg`, `--ui-code-border`,
-`--ui-code-fg`, `--ui-code-header-bg`, and `--ui-code-muted`.
+`--ui-code-copy-bg`, `--ui-code-fg`, `--ui-code-header-bg`, and `--ui-code-muted`.
 
 ## Stable parts
 
