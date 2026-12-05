@@ -93,7 +93,21 @@ import {
   splitLumenOdometer,
   tokenizeLumenCode
 } from '@santi020k/lumen-core'
-import { ChevronLeft, ChevronRight, Moon, MoveHorizontal, Star, Sun } from '@santi020k/lumen-core/icon-data'
+import {
+  Calendar as CalendarIcon,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  CodeXml,
+  Copy,
+  Eye,
+  EyeOff,
+  Moon,
+  MoveHorizontal,
+  Star,
+  Sun,
+  Upload
+} from '@santi020k/lumen-core/icon-data'
 import {
   createLumenRevealController,
   type LumenRevealAnimation,
@@ -387,12 +401,6 @@ const emptyChartValues: number[] = []
 
 const variantClass = (base: string, variant: string, defaultVariant = 'default') =>
   variant === defaultVariant ? false : `${base}--${variant}`
-
-const renderLucideIcon = (name: string, className: string) => {
-  const icon = getLumenIcon(name)
-
-  return icon ? renderIconSvg(icon, className) : null
-}
 
 const normalizeOption = (option: SelectOption): Option =>
   typeof option === 'string' ? { label: option, value: option } : option
@@ -2583,8 +2591,8 @@ const CodeCopyButton = ({
         title={accessibleLabel}
         type="button"
       >
-        {renderLucideIcon('copy', 'ui-code__copy-icon')}
-        {renderLucideIcon('check', 'ui-code__check-icon')}
+        {renderIconSvg(Copy, 'ui-code__copy-icon')}
+        {renderIconSvg(Check, 'ui-code__check-icon')}
         {appearance === 'editorial' && <span className="ui-code__copy-text">{accessibleLabel}</span>}
       </button>
       <span aria-live="polite" className="ui-sr-only" role="status">
@@ -2713,7 +2721,7 @@ const renderCodeHeader = ({
     <figcaption className="ui-code__header">
       <span aria-hidden="true" className={appearance === 'editorial' ? 'ui-code__symbol' : 'ui-code__dots'}>
         {appearance === 'editorial' ? (
-          renderLucideIcon('code-xml', 'ui-code__symbol-icon')
+          renderIconSvg(CodeXml, 'ui-code__symbol-icon')
         ) : (
           <>
             <span className="ui-code__dot ui-code__dot--red" />
@@ -3394,7 +3402,7 @@ export const DatePicker = ({
           <span data-ui-date-picker-value>
             {formatDatePickerDisplayValue(selectedValue, placeholderText, locale, formatDate)}
           </span>
-          {renderLucideIcon('calendar', 'ui-icon__svg lucide-calendar ui-date-picker__icon')}
+          {renderIconSvg(CalendarIcon, 'ui-icon__svg lucide-calendar ui-date-picker__icon')}
         </button>
         <div
           aria-label={dateLabels.chooseDate}
@@ -4152,10 +4160,10 @@ const PasswordFieldControl = ({
       variant="ghost"
     >
       <span aria-hidden="true" className="ui-password-field__icon" data-ui-password-icon="show">
-        {renderLucideIcon('eye', 'ui-icon__svg lucide-eye')}
+        {renderIconSvg(Eye, 'ui-icon__svg lucide-eye')}
       </span>
       <span aria-hidden="true" className="ui-password-field__icon" data-ui-password-icon="hide">
-        {renderLucideIcon('eye-off', 'ui-icon__svg lucide-eye-off')}
+        {renderIconSvg(EyeOff, 'ui-icon__svg lucide-eye-off')}
       </span>
     </Button>
   </div>
@@ -7935,7 +7943,7 @@ export const FileUpload = ({
         defaultValue={undefined}
         value={undefined}
       />
-      {renderLucideIcon('upload', 'ui-icon__svg lucide-upload ui-file-upload__icon')}
+      {renderIconSvg(Upload, 'ui-icon__svg lucide-upload ui-file-upload__icon')}
       <span className="ui-file-upload__prompt">{children ?? label}</span>
       {hint && <span className="ui-file-upload__hint">{hint}</span>}
       <span aria-live="polite" className="ui-file-upload__files" data-ui-file-upload-files>

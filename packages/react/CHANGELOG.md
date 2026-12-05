@@ -792,9 +792,10 @@
   app sets a different font on `body`, set `--ui-font` to that font.
 
 - Stop `ThemeToggle`, `Calendar`, `Rating`, `Transfer`, `Cascader`, `FilterBar`, `DataTable`,
-  `DateRangeCalendar`, `DateRangeInput` and `WorldMap` from bundling the whole icon catalog. Their
-  built-in icons looked names up at runtime, so an app that rendered only a `ThemeToggle` shipped
-  about 172 KB of gzipped icon data; it now ships 2.6 KB. The icons and markup are unchanged.
+  `DateRangeCalendar`, `DateRangeInput`, `WorldMap`, `DatePicker`, `PasswordField`, `FileUpload` and
+  `Code` from bundling the whole icon catalog. Their built-in icons looked names up at runtime, so
+  an app that rendered only a `ThemeToggle` shipped about 172 KB of gzipped icon data; it now ships
+  2.6 KB. The icons and markup are unchanged.
 
 - Size `Anchor` index numbers and descriptions at 0.75rem, one step below their links, and round the
   `WorldMap` hover label with the theme's `--ui-radius`. Both rules read tokens that Lumen never

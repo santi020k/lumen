@@ -164,6 +164,15 @@ const measurements = [
     raw: 8_000,
     gzip: 3_500
   },
+  // Each of these drew a built-in icon by name; with the catalog the four came to about 180 KB gzip apiece.
+  {
+    label: 'React Code, DatePicker, FileUpload and PasswordField consumer',
+    contents: "export { Code, DatePicker, FileUpload, PasswordField } from '@santi020k/lumen-react'",
+    resolveDirectory: 'packages/react',
+    packageName: '@santi020k/lumen-react',
+    raw: 54_000,
+    gzip: 19_500
+  },
   {
     label: 'Elements VirtualList consumer',
     contents:
