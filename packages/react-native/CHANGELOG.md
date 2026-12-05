@@ -356,9 +356,11 @@
     with an `angle` in CSS degrees and `light` and `dark` stops. `createLumenTheme` resolves it for the
     scheme to `appearance.brandGradient` (`LumenBrandGradient`). Primary `LumenButton` and
     `LumenIconButton` actions, the composer's send action, solid neutral badges, `LumenProgress`, selected
-    calendar days and the web switch track draw it with `react-native-svg` over their solid `brandSolid`
-    fill. Set `brandGradient: null` to keep solid fills. iOS Increase Contrast, Android High contrast
-    text, and `prefers-contrast: more` or forced colors on the web renderer also show the solid fill.
+    calendar days and the web switch track draw it as a CSS `linear-gradient` background over their solid
+    `brandSolid` fill: `experimental_backgroundImage` on React Native 0.86 and 0.87, and `backgroundImage`
+    from 0.88 and on the web. The `/foundations` entry stays free of SVG. Set `brandGradient: null` to keep
+    solid fills. iOS Increase Contrast, Android High contrast text, and `prefers-contrast: more` or forced
+    colors on the web renderer also show the solid fill.
   - **Glow elevation:** `LumenThemeElevation` adds `'glow'`, a brand-tinted hairline and bloom. The dark
     scheme adds a faint inner top highlight. Menus, dialogs and sheets use its large level.
   - **Types:** `LumenThemeFontId` adds `'geist'`. The root and `/foundations` entry points export

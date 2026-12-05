@@ -798,43 +798,16 @@ export const resolveLumenBadgeBrandGradient = (
 ): LumenBrandGradient | undefined =>
   variant === 'solid' && tone === 'neutral' ? theme.appearance?.brandGradient : undefined
 
-export interface LumenGradientLine {
-  x1: number
-  y1: number
-  x2: number
-  y2: number
-}
-
 /**
- * The CSS `linear-gradient` line for an angle across a `width` by `height` box: it passes through the
- * center, and its ends sit where perpendicular lines touch the nearest corners, so 135 degrees starts
- * at the top-left corner and ends at the bottom-right one. Coordinates share the box's units.
+ * The CSS `linear-gradient` for a brand gradient, with evenly spaced stops. React Native's
+ * `backgroundImage` and the web renderer both take it. Returns `undefined` when the angle isn't finite
+ * or there are fewer than two stops, so the host keeps its solid fill.
  */
-export const resolveLumenGradientLine = (angle: number, width: number, height: number): LumenGradientLine => {
-  const radians = (angle * Math.PI) / 180
-  const directionX = Math.sin(radians)
-  const directionY = -Math.cos(radians)
-  const half = (Math.abs(width * directionX) + Math.abs(height * directionY)) / 2
-  const centerX = width / 2
-  const centerY = height / 2
+export const resolveLumenGradientImage = (gradient: LumenBrandGradient): string | undefined => {
+  if (!Number.isFinite(gradient.angle) || gradient.stops.length < 2) return undefined
 
-  return {
-    x1: centerX - directionX * half,
-    y1: centerY - directionY * half,
-    x2: centerX + directionX * half,
-    y2: centerY + directionY * half
-  }
+  return `linear-gradient(${gradient.angle}deg, ${gradient.stops.join(', ')})`
 }
-
-/** Gradient stops spread evenly from 0 to 1, like CSS stops without positions. */
-export const resolveLumenGradientStops = (
-  stops: readonly string[]
-): readonly { color: string; key: string; offset: number }[] =>
-  stops.map((color, index) => ({
-    color,
-    key: `${index}-${color}`,
-    offset: stops.length > 1 ? index / (stops.length - 1) : 0
-  }))
 
 export const resolveLumenAriaInvalid = (error: boolean | string | undefined): true | undefined =>
   error ? true : undefined

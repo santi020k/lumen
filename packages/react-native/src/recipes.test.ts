@@ -14,8 +14,7 @@ import {
   resolveLumenDisabledButtonColors,
   resolveLumenFieldChrome,
   resolveLumenFontFamilyStyle,
-  resolveLumenGradientLine,
-  resolveLumenGradientStops,
+  resolveLumenGradientImage,
   resolveLumenIconButtonSize,
   resolveLumenIconSize,
   resolveLumenOverlayShadowStyle,
@@ -628,40 +627,24 @@ describe('Lumen React Native brand gradients', () => {
     expect(resolveLumenBadgeBrandGradient(lumenLightTheme, 'neutral', 'solid')).toBeUndefined()
   })
 
-  it('follows the CSS angle convention across the measured box', () => {
-    const close = (line: ReturnType<typeof resolveLumenGradientLine>, expected: [number, number, number, number]) => {
-      expect(line.x1).toBeCloseTo(expected[0])
-      expect(line.y1).toBeCloseTo(expected[1])
-      expect(line.x2).toBeCloseTo(expected[2])
-      expect(line.y2).toBeCloseTo(expected[3])
-    }
-
-    // 0 degrees points up, 90 right, 180 down and 270 left.
-    close(resolveLumenGradientLine(0, 120, 40), [60, 40, 60, 0])
-    close(resolveLumenGradientLine(90, 120, 40), [0, 20, 120, 20])
-    close(resolveLumenGradientLine(180, 120, 40), [60, 0, 60, 40])
-    close(resolveLumenGradientLine(270, 120, 40), [120, 20, 0, 20])
-    // 135 degrees runs corner to corner in a square.
-    close(resolveLumenGradientLine(135, 1, 1), [0, 0, 1, 1])
-
-    // In a wide box the line keeps its 135 degree direction; its ends project onto the corners.
-    const wide = resolveLumenGradientLine(135, 120, 40)
-    const half = (120 + 40) / 4
-
-    close(wide, [60 - half, 20 - half, 60 + half, 20 + half])
-    expect(wide.x2 - wide.x1).toBeCloseTo(wide.y2 - wide.y1)
-    // The perpendiculars through the ends touch the top-left and bottom-right corners.
-    expect(wide.x1 + wide.y1).toBeCloseTo(0)
-    expect(120 - wide.x2 + (40 - wide.y2)).toBeCloseTo(0)
+  it('writes a CSS linear gradient with evenly spaced stops', () => {
+    expect(resolveLumenGradientImage(gradient)).toBe(
+      `linear-gradient(135deg, ${auraTheme.brandGradient.light.join(', ')})`
+    )
+    expect(resolveLumenGradientImage({ angle: -90, stops: ['#111111', '#222222'] })).toBe(
+      'linear-gradient(-90deg, #111111, #222222)'
+    )
+    expect(resolveLumenGradientImage({ angle: 22.5, stops: ['#111111', '#111111'] })).toBe(
+      'linear-gradient(22.5deg, #111111, #111111)'
+    )
   })
 
-  it('spreads stops evenly with stable keys', () => {
-    expect(resolveLumenGradientStops(['#111111', '#222222', '#333333'])).toEqual([
-      { color: '#111111', key: '0-#111111', offset: 0 },
-      { color: '#222222', key: '1-#222222', offset: 0.5 },
-      { color: '#333333', key: '2-#333333', offset: 1 }
-    ])
-    expect(resolveLumenGradientStops(['#111111', '#111111']).map(stop => stop.key)).toEqual(['0-#111111', '1-#111111'])
-    expect(resolveLumenGradientStops(['#111111'])).toEqual([{ color: '#111111', key: '0-#111111', offset: 0 }])
+  it('leaves the solid fill when the gradient cannot draw', () => {
+    expect(resolveLumenGradientImage({ angle: 135, stops: ['#111111'] })).toBeUndefined()
+    expect(resolveLumenGradientImage({ angle: 135, stops: [] })).toBeUndefined()
+    expect(resolveLumenGradientImage({ angle: Number.NaN, stops: ['#111111', '#222222'] })).toBeUndefined()
+    expect(
+      resolveLumenGradientImage({ angle: Number.POSITIVE_INFINITY, stops: ['#111111', '#222222'] })
+    ).toBeUndefined()
   })
 })

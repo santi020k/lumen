@@ -88,12 +88,21 @@ try {
 
       if (preset === 'Aura') {
         // Aura draws its three-stop gradient over a brand-solid fallback and keeps the on-brand label.
-        const colors = auraTheme[scheme === 'Dark' ? 'dark' : 'light']
+        const mode = scheme === 'Dark' ? 'dark' : 'light'
+        const colors = auraTheme[mode]
         const action = page.getByRole('button', { name: 'Validate note' })
+        const gradient = `linear-gradient(135deg, ${auraTheme.brandGradient[mode].map(rgb).join(', ')})`
 
         await expect(action).toHaveCSS('background-color', rgb(colors.brandSolid))
 
-        await expect(action.locator('stop')).toHaveCount(auraTheme.brandGradient.light.length)
+        // One decorative layer inside the action draws the CSS gradient over the solid fill.
+        const images = await action.evaluate(element =>
+          [...element.querySelectorAll('div')]
+            .map(child => getComputedStyle(child).backgroundImage)
+            .filter(image => image !== 'none')
+        )
+
+        assert.deepEqual(images, [gradient])
 
         await expect(action.getByText('Validate note')).toHaveCSS('color', rgb(colors.onBrand))
       }

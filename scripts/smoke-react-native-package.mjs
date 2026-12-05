@@ -115,6 +115,15 @@ try {
     assert.ok(packedFonts.includes(`'../fonts/${file}'`), `dist/theme-fonts.js must reference ../fonts/${file}`)
   }
 
+  // The foundations entry draws brand gradients with the platform background image, not an SVG renderer.
+  const packedBrandFill = await readFile(join(installedPackageDirectory, 'dist', 'brand-fill.js'), 'utf8')
+
+  assert.ok(
+    packedBrandFill.includes('experimental_backgroundImage'),
+    'dist/brand-fill.js must set the background image'
+  )
+  assert.ok(!packedBrandFill.includes('react-native-svg'), 'dist/brand-fill.js must not import react-native-svg')
+
   await assert.rejects(
     access(join(consumerDirectory, 'node_modules', '@react-native-community', 'datetimepicker', 'package.json')),
     { code: 'ENOENT' },
