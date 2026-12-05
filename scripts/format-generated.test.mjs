@@ -44,6 +44,25 @@ test('returns files Biome does not format unchanged', () => {
   assert.equal(formatGenerated('packages/swift/Tokens.generated.swift', swift), swift)
 })
 
+test('leaves generated names that Biome ignores unformatted, whether or not they exist', () => {
+  const source = 'export const value = {"a": "b"};\n'
+
+  assert.equal(isBiomeFormatted('packages/arkui/src/main/ets/icons/IconNames.generated.ts'), false)
+
+  assert.equal(isBiomeFormatted('packages/example/schema.gen.json'), false)
+
+  assert.equal(isBiomeFormatted('packages/example/__generated__/types.ts'), false)
+
+  assert.equal(isBiomeFormatted('packages/example/generated.ts'), true)
+
+  assert.equal(isBiomeFormatted('packages/example/regenerated.ts'), true)
+
+  // An existing file and a missing one with the same kind of name must come back identical.
+  assert.equal(formatGenerated('packages/core/src/foundations.generated.ts', source), source)
+
+  assert.equal(formatGenerated('packages/example/missing.generated.ts', source), source)
+})
+
 test('reports invalid input with the output path', () => {
   assert.throws(() => formatGenerated('packages/example/broken.json', '{"a":'), /packages\/example\/broken\.json/u)
 })

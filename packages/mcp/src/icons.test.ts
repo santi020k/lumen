@@ -115,12 +115,12 @@ describe('icon snapshot', () => {
       'LumenIconName("'
     )
 
+    // Biome ignores `*.generated.*`, so the ArkUI catalog keeps the generator's double-quoted strings.
     const arkui = generatedIdentifiers(
       readRepositoryFile('packages/arkui/src/main/ets/icons/IconNames.generated.ts'),
       '  ',
       ' = ',
-      "= '",
-      "'"
+      '= "'
     )
 
     const reactNative = generatedIdentifiers(
