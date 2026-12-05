@@ -126,6 +126,10 @@ shares the Lumen major version; no earlier version was published to crates.io.
 
 ### Fixed
 
+- Keep the generated `ThemeBuilder` `brand` color readable as text, as Lumen core does. It keeps
+  its hue and saturation and moves its lightness until it reaches 4.5:1 on `canvas`, `surface`,
+  `surface-muted` and `brand-soft`, so hue 264 in the dark scheme gives `264 88% 70%` instead of
+  `264 88% 60%`.
 - Give every component root in `assets/lumen.css` the theme font. 89 roots, including `Stat`,
   `DataTable`, the charts and the layout primitives, set no font, so without a `body` font they
   rendered in the browser's default font. Parts still inherit and code keeps its mono font.

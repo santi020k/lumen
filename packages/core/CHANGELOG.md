@@ -856,6 +856,14 @@
 
 ### Patch Changes
 
+- Keep the `brand` color from `createThemeFromHue` readable as text. Links and pressed controls use
+  it, but dark themes put it below 4.5:1 on `canvas`, `surface`, `surface-muted` and `brand-soft`
+  for blue and violet hues (3.37:1 on `brand-soft` at the default hue 264), and light themes did for
+  most hues. `brand` keeps its hue and saturation and moves its lightness only as far as an
+  unrounded 4.5:1 needs: lighter for 121 dark hues (up to 72% from 60%, `264 88% 70%` at hue 264)
+  and darker for 300 light hues (down to 24% from 53%). Every web `ThemeBuilder` and
+  `lumen create web` pick this up; the other tokens don't change.
+
 - Keep a pressed chart datum under the pointer. A pointer press on an interactive chart scrolled the
   pressed point to the center of a horizontally scrolling plot, so on narrow screens the release
   landed on another element and the click never activated the datum. Keyboard selection, synced

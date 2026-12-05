@@ -1,4 +1,5 @@
 import { lumenCssColorTokens, lumenRadii, lumenSpacing } from './foundations.generated.js'
+import { clampHslPercentage, fitContrast, formatHslChannels, type HslChannels, normalizeHue } from './hsl-fit.js'
 import { type LumenThemePreset, lumenThemePresetDefinitions } from './theme-presets.generated.js'
 import { lumenFont, lumenRadius } from './tokens.js'
 
@@ -342,8 +343,6 @@ export const parseThemeCss = (css: string): LumenThemeTokens => {
   return tokens
 }
 
-const normalizeHue = (hue: number): number => ((Math.round(hue) % 360) + 360) % 360
-
 const replaceTrailingIntegerPercentage = (value: string, replacement: number): string => {
   if (!value.endsWith('%')) return value
 
@@ -562,20 +561,28 @@ export interface LumenThemeFromHueOptions {
  * Derives a complete token set from a single brand hue.
  * Neutral surfaces pick up a faint tint of the hue; the accent sits 150deg
  * away on the wheel. Status colors stay fixed for recognizability.
- * Mirrored by the ThemeBuilder runtime enhancement in lumen-astro.
+ * `brand` keeps its hue and saturation, and its lightness moves from the seed
+ * until it reads as text on `canvas`, `surface`, `surface-muted` and `brand-soft`.
+ * The lumen-astro ThemeBuilder runtime calls this through `createThemeBuilderTokens`;
+ * `theme_builder_tokens_from_hue` in lumen-dioxus mirrors it.
  */
 export const createThemeFromHue = (hue: number, options: LumenThemeFromHueOptions = {}): LumenThemeTokens => {
   const h = normalizeHue(hue)
   const accentHue = normalizeHue(options.accentHue ?? h + 150)
 
   if (options.scheme === 'dark') {
+    const canvas = `${h} 24% 8%`
+    const surface = `${h} 18% 11%`
+    const surfaceMuted = `${h} 16% 15%`
+    const brandSoft = `${h} 80% 16%`
+
     return {
       accent: `${accentHue} 70% 48%`,
-      brand: `${h} 88% 60%`,
-      'brand-soft': `${h} 80% 16%`,
+      brand: fitBrandText({ h, s: 88, l: 60 }, [canvas, surface, surfaceMuted, brandSoft], 1),
+      'brand-soft': brandSoft,
       'brand-solid': `${h} 88% 46%`,
       'on-brand': '0 0% 100%',
-      canvas: `${h} 24% 8%`,
+      canvas,
       danger: '0 84% 65%',
       ink: `${h} 20% 96%`,
       'ink-muted': `${h} 10% 62%`,
@@ -583,8 +590,8 @@ export const createThemeFromHue = (hue: number, options: LumenThemeFromHueOption
       line: `${h} 14% 26%`,
       'on-danger': `${h} 24% 8%`,
       success: '142 69% 45%',
-      surface: `${h} 18% 11%`,
-      'surface-muted': `${h} 16% 15%`,
+      surface,
+      'surface-muted': surfaceMuted,
       'surface-strong': `${h} 14% 22%`,
       warning: '38 92% 55%',
       ...createGlassThemeTokens(h, 'dark'),
@@ -592,13 +599,18 @@ export const createThemeFromHue = (hue: number, options: LumenThemeFromHueOption
     }
   }
 
+  const canvas = `${h} 20% 99%`
+  const surface = `${h} 20% 100%`
+  const surfaceMuted = `${h} 16% 96%`
+  const brandSoft = `${h} 90% 96%`
+
   return {
     accent: `${accentHue} 70% 40%`,
-    brand: `${h} 85% 53%`,
-    'brand-soft': `${h} 90% 96%`,
+    brand: fitBrandText({ h, s: 85, l: 53 }, [canvas, surface, surfaceMuted, brandSoft], -1),
+    'brand-soft': brandSoft,
     'brand-solid': `${h} 85% 45%`,
     'on-brand': '0 0% 100%',
-    canvas: `${h} 20% 99%`,
+    canvas,
     danger: '0 84% 60%',
     ink: `${h} 40% 11%`,
     'ink-muted': `${h} 10% 48%`,
@@ -606,16 +618,14 @@ export const createThemeFromHue = (hue: number, options: LumenThemeFromHueOption
     line: `${h} 14% 86%`,
     'on-danger': '0 0% 0%',
     success: '142 71% 36%',
-    surface: `${h} 20% 100%`,
-    'surface-muted': `${h} 16% 96%`,
+    surface,
+    'surface-muted': surfaceMuted,
     'surface-strong': `${h} 14% 91%`,
     warning: '38 92% 50%',
     ...createGlassThemeTokens(h),
     ...createStructureTokens(h)
   }
 }
-
-const clampHslPercentage = (value: number): number => (Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0)
 
 const hueToUnitRgb = (hue: number, chroma: number, secondary: number): [number, number, number] => {
   if (hue < 60) return [chroma, secondary, 0]
@@ -659,14 +669,25 @@ const getRelativeLuminance = ([r, g, b]: [number, number, number]): number => {
   return 0.2126 * (red ?? 0) + 0.7152 * (green ?? 0) + 0.0722 * (blue ?? 0)
 }
 
-export const getContrastRatio = (foreground: string, background: string): number => {
+/** The WCAG contrast ratio before `getContrastRatio` rounds it, as axe compares it. */
+const getUnroundedContrastRatio = (foreground: string, background: string): number => {
   const foregroundLuminance = getRelativeLuminance(hslToRgb(foreground))
   const backgroundLuminance = getRelativeLuminance(hslToRgb(background))
   const lighter = Math.max(foregroundLuminance, backgroundLuminance)
   const darker = Math.min(foregroundLuminance, backgroundLuminance)
 
-  return Number(((lighter + 0.05) / (darker + 0.05)).toFixed(2))
+  return (lighter + 0.05) / (darker + 0.05)
 }
+
+export const getContrastRatio = (foreground: string, background: string): number =>
+  Number(getUnroundedContrastRatio(foreground, background).toFixed(2))
+
+/** WCAG AA for normal text: `brand` colors links and the text of pressed and selected controls. */
+const brandTextContrast = 4.5
+
+/** Fits on the unrounded ratio, so a brand never passes only because 4.495:1 rounds to 4.5:1. */
+const fitBrandText = (seed: HslChannels, backgrounds: readonly string[], direction: 1 | -1): string =>
+  formatHslChannels(fitContrast(seed, backgrounds, direction, brandTextContrast, getUnroundedContrastRatio))
 
 export const scoreThemeContrast = (
   tokens: LumenThemeTokens,

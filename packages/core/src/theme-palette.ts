@@ -1,7 +1,16 @@
+import { fitContrast as fitHslContrast, type HslChannels } from './hsl-fit.js'
 import { getContrastRatio, type LumenSemanticColorTokenName, lumenSemanticColorTokenNames } from './theme.js'
 import { auditLumenTheme, type LumenThemeAudit, type LumenThemeAuditFinding } from './theme-audit.js'
 import { themeBuilderHexToHsl } from './theme-builder.js'
 import { createLumenThemePack, type LumenThemePack } from './theme-pack.js'
+
+/** Palettes fit on the rounded ratio their audit reports. */
+const fitContrast = (
+  color: HslChannels,
+  backgrounds: readonly string[],
+  direction: 1 | -1,
+  minimum: number
+): HslChannels => fitHslContrast(color, backgrounds, direction, minimum, getContrastRatio)
 
 /** `brand` fills actions with the brand color; `ink` keeps actions monochrome. */
 export type LumenPaletteActions = 'brand' | 'ink'
@@ -143,21 +152,6 @@ const parseChoice = <Choice extends string>(
   if (!match) throw new TypeError(`Expected ${label} as ${choices.join(' or ')}.`)
 
   return match
-}
-
-/**
- * Walks lightness one step at a time from the seed until the color reaches the target contrast against
- * every background, so the result stays as close to the seed as the contrast target allows.
- */
-const fitContrast = (color: Hsl, backgrounds: readonly string[], direction: 1 | -1, minimum: number): Hsl => {
-  for (let lightness = Math.round(clamp(color.l, 0, 100)); lightness >= 0 && lightness <= 100; lightness += direction) {
-    const candidate = { ...color, l: lightness }
-    const channels = format(candidate)
-
-    if (backgrounds.every(background => getContrastRatio(channels, background) >= minimum)) return candidate
-  }
-
-  return { ...color, l: direction === 1 ? 100 : 0 }
 }
 
 /** A filled action keeps whichever label (light or dark) needs the smaller lightness shift from the seed. */
