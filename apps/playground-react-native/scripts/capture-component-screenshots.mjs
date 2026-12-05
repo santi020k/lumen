@@ -72,7 +72,18 @@ const phoneExampleSlugs = [
   'tag-group',
   'descriptions',
   'status-dot',
-  'timer'
+  'timer',
+  'input-group',
+  'character-count',
+  'error-summary',
+  'filter-bar',
+  'selection-bar',
+  'attachment',
+  'attachment-list',
+  'floating-badge',
+  'stat-group',
+  'steps',
+  'speed-dial'
 ]
 const baseURL = process.env.LUMEN_REACT_NATIVE_URL ?? 'http://127.0.0.1:8081/'
 const readOption = name => process.argv.find(argument => argument.startsWith(`--${name}=`))?.slice(`--${name}=`.length)
@@ -111,6 +122,12 @@ try {
     url.searchParams.set('embed', 'true')
 
     url.searchParams.set('scheme', scheme)
+
+    // A busy attachment's progress sweep is mid-flight at an arbitrary point when captured; reduced motion holds
+    // it as a static bar so the capture is reproducible.
+    await page.emulateMedia({
+      reducedMotion: ['attachment', 'attachment-list'].includes(component.slug) ? 'reduce' : 'no-preference'
+    })
 
     await page.goto(url.href, { waitUntil: 'load' })
 
@@ -160,6 +177,13 @@ try {
         await page.getByRole('button', { name: 'Show help explicitly', exact: true }).click()
 
         await page.getByText('Host visibility: shown', { exact: true }).waitFor()
+      }
+
+      if (component.slug === 'speed-dial') {
+        await page.getByRole('button', { name: 'Create', exact: true }).click()
+        await page.getByRole('menu', { name: 'Create', exact: true }).waitFor()
+        // The actions stagger in over about 400 ms; let them settle before the capture.
+        await page.waitForTimeout(700)
       }
 
       if (component.slug === 'tour') {

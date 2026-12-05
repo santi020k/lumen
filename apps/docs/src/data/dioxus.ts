@@ -164,7 +164,16 @@ fn main() {
     println!("{html}");
 }`
 
-export const dioxusThemePresets = ['Default', 'Classic', 'Paper', 'Luminous', 'Voltage', 'Signal', 'Studio'] as const
+export const dioxusThemePresets = [
+  'Default',
+  'Classic',
+  'Paper',
+  'Luminous',
+  'Voltage',
+  'Signal',
+  'Studio',
+  'Aura'
+] as const
 
 export const dioxusThemeExample = `use dioxus::prelude::*;
 use lumen_dioxus::prelude::*;
@@ -222,6 +231,11 @@ export const dioxusRendererNotes: DioxusRendererNote[] = [
   {
     description: 'Glass surfaces need backdrop-filter, which Dioxus Native draws only with its Skia renderer.',
     title: 'Glass'
+  },
+  {
+    description:
+      'The Aura brand gradient is a plain three-stop linear-gradient layered over the solid brand color, and the glow elevation is made of box shadows. Dioxus Native draws both; a renderer that cannot draw the gradient shows the solid brand color.',
+    title: 'Brand gradients'
   },
   {
     description:

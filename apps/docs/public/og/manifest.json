@@ -9132,7 +9132,7 @@
     },
     "/docs/fonts": {
       "alt": "Fonts & Typography: Self-Hosted Variable Fonts — Documentation social preview from Lumen UI",
-      "description": "Use Lumen's self-hosted Inter, compare four variable font families, change typography with one CSS token, and set up SwiftUI, Compose, and React Native fonts.",
+      "description": "Use Lumen's self-hosted Inter, compare five variable font families, change typography with one CSS token, and set up SwiftUI, Compose, and React Native fonts.",
       "images": [
         {
           "format": "webp",
@@ -12685,7 +12685,7 @@
     },
     "/guides/build-an-astro-starter": {
       "alt": "Build with the free Lumen Astro starter — Product guides social preview from Lumen UI",
-      "description": "Run a free Astro starter with landing, storefront, dashboard, portfolio, and blog templates. Customize eleven Lumen themes and test the interactive examples.",
+      "description": "Run a free Astro starter with landing, storefront, dashboard, portfolio, and blog templates. Customize twelve Lumen themes and test the interactive examples.",
       "images": [
         {
           "format": "webp",
@@ -13110,7 +13110,7 @@
     },
     "/templates": {
       "alt": "Free Astro Templates & App UI Recipes — Templates social preview from Lumen UI",
-      "description": "Free Astro templates for landing pages, stores, dashboards, portfolios, and blogs in eleven Lumen themes, plus Astro, React, and Web Components recipes.",
+      "description": "Free Astro templates for landing pages, stores, dashboards, portfolios, and blogs in twelve Lumen themes, plus Astro, React, and Web Components recipes.",
       "images": [
         {
           "format": "webp",

@@ -52,6 +52,9 @@ public struct LumenTheme: Sendable {
     private(set) var named: LumenNamedTheme? = nil
     /// The named theme's bundled family, resolved once when the theme is built; nil uses system fonts.
     private(set) var fontFamily: String? = nil
+    /// Set by the theme environment when the system asks for increased contrast. Brand fills then
+    /// stay solid.
+    private(set) var increasedContrast = false
     public let colors: LumenColorPalette
     public let scheme: LumenColorScheme
     public let appearance: LumenAppearance
@@ -111,6 +114,7 @@ public struct LumenTheme: Sendable {
                                scheme: scheme, appearance: appearance, textStyles: textStyles)
         theme.named = named
         theme.fontFamily = fontFamily
+        theme.increasedContrast = true
         return theme
     }
 
@@ -262,11 +266,13 @@ public struct LumenNamedTheme: Sendable {
     let borderWidth: CGFloat?
     let density: LumenThemeDensity
     let flatCards: Bool
+    let brandGradient: LumenBrandGradient?
 
     /// `typography`, `controlShape`, `elevation`, `borderWidth` and `density` are optional treatments;
     /// their defaults keep Lumen's foundation fonts, rounded controls, v6 depth, borders and spacing.
     /// `flatCards` preserves full card borders and omits card shadows without flattening overlays.
-    /// `borderWidth` is 1 to 3 points.
+    /// `borderWidth` is 1 to 3 points. `brandGradient` paints large filled brand surfaces, such as
+    /// primary actions, over `brandSolid`; ink actions can't also take a gradient.
     public init(
         light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil,
         serifHeadings: Bool = false, inkActions: Bool = false,
@@ -275,9 +281,11 @@ public struct LumenNamedTheme: Sendable {
         lightStatusText: Color? = nil, darkStatusText: Color? = nil,
         typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded,
         elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil,
-        density: LumenThemeDensity = .comfortable, flatCards: Bool = false
+        density: LumenThemeDensity = .comfortable, flatCards: Bool = false,
+        brandGradient: LumenBrandGradient? = nil
     ) {
         if let borderWidth { precondition((1...3).contains(borderWidth), "Named theme borders are 1 to 3 points") }
+        precondition(brandGradient == nil || !inkActions, "Ink actions can't also take a brand gradient")
         self.light = light
         self.dark = dark
         self.radii = radii
@@ -295,17 +303,33 @@ public struct LumenNamedTheme: Sendable {
         self.borderWidth = borderWidth
         self.density = density
         self.flatCards = flatCards
+        self.brandGradient = brandGradient
     }
 
     /// Derive an app theme from a named appearance while retaining its shape, type, elevation and action treatments.
+    ///
+    /// The brand gradient stays while both schemes keep their `brandSolid`. A new solid brand drops
+    /// it, so filled actions follow the new brand; set a matching one with `overridingBrandGradient(_:)`.
     public func overridingColors(_ transform: (LumenColorPalette, LumenColorScheme) -> LumenColorPalette) -> Self {
-        Self(light: transform(light, .light), dark: transform(dark, .dark), radii: radii,
+        let derivedLight = transform(light, .light)
+        let derivedDark = transform(dark, .dark)
+        let keepsBrand = derivedLight.brandSolid == light.brandSolid && derivedDark.brandSolid == dark.brandSolid
+        return rebuilt(light: derivedLight, dark: derivedDark, brandGradient: keepsBrand ? brandGradient : nil)
+    }
+
+    /// Set or remove the brand gradient while keeping the colors and every other treatment.
+    public func overridingBrandGradient(_ brandGradient: LumenBrandGradient?) -> Self {
+        rebuilt(light: light, dark: dark, brandGradient: brandGradient)
+    }
+
+    private func rebuilt(light: LumenColorPalette, dark: LumenColorPalette, brandGradient: LumenBrandGradient?) -> Self {
+        Self(light: light, dark: dark, radii: radii,
              serifHeadings: serifHeadings, inkActions: inkActions,
              lightChartBrand: lightChartBrand, darkChartBrand: darkChartBrand,
              lightOnSuccess: lightOnSuccess, darkOnSuccess: darkOnSuccess,
              lightStatusText: lightStatusText, darkStatusText: darkStatusText,
              typography: typography, controlShape: controlShape, elevation: elevation,
-             borderWidth: borderWidth, density: density, flatCards: flatCards)
+             borderWidth: borderWidth, density: density, flatCards: flatCards, brandGradient: brandGradient)
     }
 }
 

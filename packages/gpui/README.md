@@ -13,7 +13,7 @@ token crate; this crate adds the runtime pieces that need `gpui-kit`:
   replace `gpui-component`'s light and dark themes, so its own mode switches and
   system-appearance sync keep Lumen's colors.
 - `LumenAssets` serves the Lucide catalog next to `gpui-kit`'s icons, and `LumenIcon` names one.
-- `LumenThemePicker` switches the seven presets and light or dark mode.
+- `LumenThemePicker` switches the eight presets and light or dark mode.
 - `Reasoning`, `ToolActivity`, `ApprovalCard`, `StreamMessage`, `PromptComposer`, and `Stat`
   follow the same contracts as Lumen's web, Dioxus, and native components.
 

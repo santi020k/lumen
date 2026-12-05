@@ -11,7 +11,7 @@ func themePresets() {
     let lumenLight = PlaygroundThemePreset.lumen.theme(for: .light)
     let lumenDark = PlaygroundThemePreset.lumen.theme(for: .dark)
 
-    #expect(PlaygroundThemePreset.allCases.map(\.title) == ["Lumen", "Classic", "Glass", "Paper", "Luminous", "Voltage", "Signal", "Studio", "santi020k"])
+    #expect(PlaygroundThemePreset.allCases.map(\.title) == ["Lumen", "Classic", "Glass", "Paper", "Luminous", "Voltage", "Signal", "Studio", "Aura", "santi020k"])
     #expect(lumenLight.scheme == .light)
     #expect(lumenLight.colors.brand == LumenColors.light.brand)
     #expect(lumenLight.colors.canvas == LumenColors.light.canvas)
@@ -27,6 +27,13 @@ func themePresets() {
         #expect(studio.colors.brandSolid == studio.colors.ink)
         #expect(studio.colors.brand != studio.colors.ink)
         #expect(studio.colors.accent != studio.colors.brand)
+
+        let aura = PlaygroundThemePreset.aura.theme(for: scheme)
+        #expect(aura.scheme == scheme)
+        // Gradient actions keep the solid brand as their fallback, and the coral accent stays separate.
+        #expect(aura.colors.brand == aura.colors.brandSolid)
+        #expect(aura.colors.accent != aura.colors.brandSolid)
+        #expect(aura.colors.canvas != PlaygroundThemePreset.lumen.theme(for: scheme).colors.canvas)
     }
 }
 
@@ -39,6 +46,7 @@ struct PlaygroundLaunchConfigurationTests {
         }
         #expect(PlaygroundLaunchConfiguration(arguments: ["--theme", "retired"]).themePreset == .lumen)
         #expect(PlaygroundLaunchConfiguration(arguments: ["--theme", "Studio"]).themePreset == .studio)
+        #expect(PlaygroundLaunchConfiguration(arguments: ["--theme", "Aura"]).themePreset == .aura)
         #expect(PlaygroundLaunchConfiguration(arguments: ["--theme", "field"]).themePreset == .lumen)
         #expect(PlaygroundLaunchConfiguration(arguments: ["--theme"]).themePreset == .lumen)
     }

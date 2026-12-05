@@ -32,7 +32,9 @@
     transform: scaleX(0);
     transform-origin: left;
     /* Public color hook: set --ui-scroll-progress-color on the root instead of styling the bar part. */
-    background: var(--ui-scroll-progress-color, hsl(var(--brand-solid)));
+    background-color: var(--ui-scroll-progress-color, hsl(var(--brand-solid)));
+    /* The color hook is not an image: setting it invalidates the gradient layer and leaves the color. */
+    background-image: var(--ui-scroll-progress-color, var(--_ui-brand-fill-off, var(--ui-brand-fill, none)));
     will-change: transform;
   }
 }

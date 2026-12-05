@@ -137,7 +137,7 @@ font automatically. Core also exposes the same font assets independently of comp
 }
 ```
 
-Use `inter`, `manrope`, `bricolage-grotesque`, or `montserrat` for the face stylesheet. Each registers
+Use `inter`, `manrope`, `bricolage-grotesque`, `montserrat`, or `geist` for the face stylesheet. Each registers
 normal-style variable faces with `font-display: swap` and Latin/Latin Extended subsets; it does not
 select a family or change the palette. The browser fetches a face when text uses it. Importing the
 JavaScript root or `/tokens` does not load fonts or CSS.
@@ -169,7 +169,7 @@ Bounded metric normalization and segmented-meter rules use `/status-display`.
 
 ## Shared web styles
 
-The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](#palettes) instead of a theme.
+The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](#palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
 
 Core publishes the generated web foundation, full stylesheet, and component CSS. Adapter exports
 forward these files without installing CLI tooling. `styles/manifest.json` records component style
@@ -245,7 +245,13 @@ const pack = lumenPaletteToThemePack('Brand', palette)
 ```
 
 - Validate seeds or palettes from forms or storage with `parseLumenPaletteSeeds` and `parseLumenPalette`.
-- `auditLumenPalette` reports contrast findings for both schemes.
+- `auditLumenPalette` reports contrast findings for both schemes, including any point along a gradient where
+  `on-brand` falls below the target.
+- Pass `brandGradient: { to, via?, angle? }` for a [brand gradient](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
+  `brand` is the first stop, the middle stop is the Oklab midpoint unless `via` is given, and the angle defaults to
+  135. The 17 colors don't change; the result gains `gradient` with `light` and `dark` stops, and
+  `exportLumenPaletteCss` writes `--ui-brand-fill`. `actions: 'ink'` with a gradient throws a `TypeError`, and theme
+  packs use the solid brand.
 - `lumenPaletteStarters` offers Field, Clay, KinJar and Studio seeds, which are starting points based on the
   retired Field, Clay and KinJar themes and the Lumen 5 Studio preset. For the dense Lumen 6 Studio
   look, use the Studio product theme instead.

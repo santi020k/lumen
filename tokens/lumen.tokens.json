@@ -326,6 +326,64 @@
           "elevation": "ring",
           "borderWidth": 1,
           "density": "compact"
+        },
+        "aura": {
+          "light": {
+            "canvas": "248 33% 98%",
+            "surface": "0 0% 100%",
+            "surface-muted": "248 30% 96%",
+            "surface-strong": "248 24% 91%",
+            "line": "246 14% 56%",
+            "ink": "246 32% 12%",
+            "ink-soft": "246 16% 30%",
+            "ink-muted": "246 12% 40%",
+            "brand-solid": "245 67% 55%",
+            "brand-soft": "248 80% 95%",
+            "on-brand": "0 0% 100%",
+            "accent": "12 78% 44%",
+            "danger": "352 72% 44%",
+            "on-danger": "0 0% 100%",
+            "success": "152 62% 26%",
+            "warning": "30 90% 32%"
+          },
+          "dark": {
+            "canvas": "246 30% 6%",
+            "surface": "246 24% 9%",
+            "surface-muted": "246 20% 12%",
+            "surface-strong": "246 18% 17%",
+            "line": "246 12% 44%",
+            "ink": "246 40% 97%",
+            "ink-soft": "246 20% 80%",
+            "ink-muted": "246 14% 66%",
+            "brand-solid": "241 87% 77%",
+            "brand-soft": "246 50% 16%",
+            "on-brand": "248 50% 12%",
+            "accent": "12 85% 66%",
+            "danger": "354 85% 70%",
+            "on-danger": "354 50% 10%",
+            "success": "152 52% 58%",
+            "warning": "38 88% 62%"
+          },
+          "radii": {
+            "sm": 8,
+            "md": 12,
+            "lg": 20
+          },
+          "serifHeadings": false,
+          "typography": {
+            "font": "geist",
+            "headingWeight": 600,
+            "headingTracking": -0.03
+          },
+          "controlShape": "rounded",
+          "elevation": "glow",
+          "borderWidth": 1,
+          "density": "comfortable",
+          "brandGradient": {
+            "angle": 135,
+            "light": ["262 72% 52%", "245 67% 55%", "222 82% 46%"],
+            "dark": ["262 88% 76%", "241 87% 77%", "222 90% 70%"]
+          }
         }
       },
       "themePresets": {

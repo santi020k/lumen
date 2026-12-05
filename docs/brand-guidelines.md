@@ -53,12 +53,18 @@ outline, secondary and ghost controls stay flat. Elevation uses layered contact 
 shadows, and dark mode lights the top edge of raised surfaces instead of deepening the shadow.
 Avoid gradients and drop shadows on other ordinary controls.
 
+The gradient rule covers the default look and every theme except Aura. Aura is the deliberate
+exception: its violet-to-blue gradient appears only on filled brand surfaces, such as primary
+buttons, checked switches and progress bars, and never on text, borders, focus rings, outline or
+ghost controls, or status tones. A generated palette can opt into the same treatment with
+`brandGradient`; see [brand gradient fills](appearance-presets.md#brand-gradient-fills).
+
 Lumen Classic is the opt-in previous identity: warm paper, deep cyan/teal actions, Montserrat,
 and 6/10/12px corners. Use `data-lumen-preset="classic"` to retain that appearance.
 
 These are the default foundations, not a docs-only preset. The same semantic palette and font
-mapping reach the web and native adapters. Paper, Luminous, Voltage, Signal, Classic, Studio and the
-santi020k themes retain their separate identities. Product colors come from generated palettes
+mapping reach the web and native adapters. Paper, Luminous, Voltage, Signal, Classic, Studio, Aura
+and the santi020k themes retain their separate identities. Product colors come from generated palettes
 rather than new color-only themes; see [custom palettes](appearance-presets.md#custom-palettes).
 The docs shell follows the selected Lumen typography; santi020k modes retain Theme 4 typography.
 
@@ -117,7 +123,7 @@ The default Lumen identity stays precise, tactile, and editorial across all thre
 | ---------- | ------------------------ | ------------------------------------------------------------------------------------- | -------------------------------------------------- |
 | Product    | Voltage, Studio or Lumen | Compact controls, open metric strips, grouped rows, one focal work area               | Immediate feedback, quiet secondary actions        |
 | Editorial  | Paper                    | Confident headings, generous reading rhythm, image-led features, unboxed lists        | Subtle disclosures and purposeful navigation       |
-| Expressive | Signal                   | Selective color and shape emphasis, bold focal content, restrained supporting regions | Tactile press feedback and short state transitions |
+| Expressive | Signal or Aura           | Selective color and shape emphasis, bold focal content, restrained supporting regions | Tactile press feedback and short state transitions |
 
 Choose a direction for the whole screen before styling individual components. Compare the same
 content at phone and desktop widths in both schemes; a theme must not change information order or

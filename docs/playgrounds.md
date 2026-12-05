@@ -58,9 +58,10 @@ privacy declarations, signed release candidates, staged testing, and production 
 ## Appearance comparison
 
 In the Apple, Compose and React Native phone playgrounds, open **Settings → Appearance**
-and select **Lumen**, **Classic**, **Glass**, **Paper**, **Luminous**, **Voltage**, **Signal**, **Studio** or **santi020k**. Change the appearance separately
+and select **Lumen**, **Classic**, **Glass**, **Paper**, **Luminous**, **Voltage**, **Signal**, **Studio**, **Aura** or **santi020k**. Change the appearance separately
 to compare the same screen in light and dark. Try Paper's serif headings and small corners,
-Studio's compact flat surfaces, and the ink-colored action in santi020k.
+Studio's compact flat surfaces, Aura's gradient primary button and glow, and the ink-colored action
+in santi020k.
 Open the scoped preview, enter a draft, then dismiss and reopen the sheet to check the draft.
 
 Glass uses the shared rounded appearance. Apple Settings includes an explicit supporting material

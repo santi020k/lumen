@@ -46,6 +46,12 @@ test('offers the explicit Lumen foundation and independent starting modes only i
       appearance: 'studio',
       scheme: 'dark'
     })
+    expect(readTarget(platform, '6.0.0', 'aura', 'light')).toEqual({
+      platform,
+      version: '6.0.0',
+      appearance: 'aura',
+      scheme: 'light'
+    })
     for (const version of ['5.0.0', '4.4.0'] as const) {
       expect(appearancesFor(version).some(option => option.value === 'lumen')).toBe(false)
       expect(readTarget(platform, version, 'lumen')).toBeNull()
@@ -88,6 +94,9 @@ test('rejects unknown releases and unavailable appearances at the message bounda
     ['astro', '6.0.0', 'clay'],
     ['react', '6.0.0', 'field'],
     ['compose', '6.0.0', 'studio'],
+    ['react', '5.0.0', 'aura'],
+    ['astro', '4.4.0', 'aura'],
+    ['swiftui-ios', '6.0.0', 'aura'],
     ['swiftui-ios', '6.0.0', 'signal']
   ]) {
     expect(readTarget(platform, version, appearance)).toBeNull()

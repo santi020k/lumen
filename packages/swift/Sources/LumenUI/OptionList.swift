@@ -108,9 +108,9 @@ struct LumenOptionListSurface: ViewModifier {
             .padding(LumenOptionListMetrics.surfacePadding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .clipShape(shape)
-            .background {
-                shape.fill(theme.colors.surface).lumenShadow(theme.depthShadow(.md))
-            }
+            .modifier(LumenSurfaceDepth(shape: shape, level: .md, fill: theme.colors.surface,
+                                        borderWidth: theme.appearance.borderWidth,
+                                        edgeHeight: theme.surfaceRadius(.md)))
             .overlay {
                 shape.strokeBorder(theme.cardBorder(increasedContrast: contrast == .increased),
                                    lineWidth: theme.appearance.borderWidth)

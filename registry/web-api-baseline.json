@@ -124,7 +124,7 @@
     "MediaThumbnail": "560cfdb2359e6da1d9521d24f902783ed4d17a14d26d85f865ac5e1ca275b158",
     "MediaViewport": "d4512d59b159443c0c2b2ebab40cce5158e4d384e8d4686a681cf54277b733c4",
     "Mentions": "b6cd8872e4647ecc452bdcedd719626d0425d2514b6223c519059658ca1a7b2e",
-    "Menubar": "0d0173baf8940458dbc71af961f651ab1ee5ba924f8c8810d35d5ba66207eb59",
+    "Menubar": "85ee2c22ed52c90ef160eae6706ae11e2c2888baedfda2a030fcfdf796aa253b",
     "Message": "0e981ff747a53eaaabd62f7858a1f599832807f30fb910eed08485e544520453",
     "MessageActions": "c9e07176a5d1310eeef5aefea97cd57addcc75f1cceaed1a3eabbb6b6fc3b2c9",
     "MessageScroller": "dc781ed46a7d289f5bc58cd5040b64a2f3ae53d0e070b0c922a2e3e4d2b7586d",
@@ -220,7 +220,7 @@
     "Toggle": "c9a351ef5949715f57567e74d8266cac1b24065bce9b8d086e92007d5ce5537f",
     "ToggleGroup": "bdec1b6646bb08d4667ca863e1a3464841a86efa3c713c21dcfde1250e029338",
     "ToolActivity": "0f848addd16ca374b7855a4f26fcc5ef754b42c4baed9902f1fa051c38d4b964",
-    "Toolbar": "38dd14397d0205abf664b798249286a57e0fb180a73510f0580c3dc001124436",
+    "Toolbar": "ba02e93e7b517b918cdc0c73f4ff0c67b687395164ce582b20cb8d594ca394e8",
     "Tooltip": "0aeeac2548edd717cc2979702f5c77297f216ddc56cc10984d305fba06b6162f",
     "Tour": "5369e03dde9bfac55289febea34015578c7404b8631e75c69e515dbbc83911c8",
     "Transfer": "dc4da4e6ce045b313358a32b843f031dd9bb125b11cdcebd2483a3636b466412",
@@ -262,6 +262,7 @@
         "./styles/critical.css": "./styles/critical.css",
         "./styles/effects/glass.css": "./styles/effects/glass.css",
         "./styles/foundation.css": "./styles/foundation.css",
+        "./styles/themes/aura.css": "./styles/themes/aura.css",
         "./styles/themes/classic.css": "./styles/themes/classic.css",
         "./styles/themes/luminous.css": "./styles/themes/luminous.css",
         "./styles/themes/paper.css": "./styles/themes/paper.css",
@@ -812,6 +813,10 @@
           "import": "./dist/anchor.js",
           "types": "./dist/anchor.d.ts"
         },
+        "./character-count": {
+          "import": "./dist/character-count.js",
+          "types": "./dist/character-count.d.ts"
+        },
         "./charts": {
           "import": "./dist/charts.js",
           "types": "./dist/charts.d.ts"
@@ -828,6 +833,10 @@
           "import": "./dist/components.js",
           "types": "./dist/components.d.ts"
         },
+        "./content-lists": {
+          "import": "./dist/content-lists.js",
+          "types": "./dist/content-lists.d.ts"
+        },
         "./data": {
           "import": "./dist/data.js",
           "types": "./dist/data.d.ts"
@@ -838,6 +847,10 @@
         },
         "./fonts/*.css": "./fonts/*.css",
         "./fonts/*.woff2": "./fonts/*.woff2",
+        "./forms": {
+          "import": "./dist/forms.js",
+          "types": "./dist/forms.d.ts"
+        },
         "./icon-data": {
           "import": "./dist/icon-data.generated.js",
           "types": "./dist/icon-data.generated.d.ts"
@@ -892,6 +905,10 @@
           "import": "./dist/schedule.js",
           "types": "./dist/schedule.d.ts"
         },
+        "./selection-bar": {
+          "import": "./dist/selection-bar.js",
+          "types": "./dist/selection-bar.d.ts"
+        },
         "./status-display": {
           "import": "./dist/status-display.js",
           "types": "./dist/status-display.d.ts"
@@ -904,6 +921,7 @@
         "./styles/manifest.json": "./styles/manifest.json",
         "./styles/motion.css": "./styles/motion.css",
         "./styles/route-motion.css": "./styles/route-motion.css",
+        "./styles/themes/aura.css": "./styles/themes/aura.css",
         "./styles/themes/classic.css": "./styles/themes/classic.css",
         "./styles/themes/luminous.css": "./styles/themes/luminous.css",
         "./styles/themes/paper.css": "./styles/themes/paper.css",
@@ -1192,6 +1210,7 @@
         "LumenPaletteActions",
         "LumenPaletteAudit",
         "LumenPaletteContrast",
+        "LumenPaletteGradient",
         "LumenPaletteSeeds",
         "LumenPaletteStarter",
         "LumenPaletteStarterName",
@@ -2217,6 +2236,7 @@
         "LumenPaletteActions",
         "LumenPaletteAudit",
         "LumenPaletteContrast",
+        "LumenPaletteGradient",
         "LumenPaletteSeeds",
         "LumenPaletteStarter",
         "LumenPaletteStarterName",
@@ -2298,6 +2318,7 @@
         "LumenShadowTokenName",
         "LumenShareInput",
         "LumenShareLink",
+        "LumenShareResultDetail",
         "LumenShareTarget",
         "LumenSidebarCollapse",
         "LumenSidebarCollapseAttributes",
@@ -2701,6 +2722,7 @@
         "lumenMeterMaxSegments",
         "lumenMotion",
         "lumenMotionTokenNames",
+        "lumenNativeShareResults",
         "lumenNumberFormats",
         "lumenNumberNotations",
         "lumenNumberSignDisplays",
@@ -2736,6 +2758,8 @@
         "lumenSemanticColorTokenNames",
         "lumenShadow",
         "lumenShadowTokenNames",
+        "lumenShareResultEventName",
+        "lumenShareStartEventName",
         "lumenShareTargetLabels",
         "lumenShareTargetOpensNewTab",
         "lumenShareTargets",
@@ -2862,6 +2886,7 @@
         "readLumenRootTheme",
         "readLumenSecretValueLabels",
         "readLumenSelectionCountLabel",
+        "readLumenShareResult",
         "readLumenStoredTheme",
         "registerLumenIconPack",
         "removeLumenDescribedBy",
@@ -2966,6 +2991,7 @@
         "resolveLumenTimerMode",
         "resolveLumenTimerUnits",
         "resolveLumenWorldMapCountryLabel",
+        "restoreLumenShareFocus",
         "restoreLumenStoredTheme",
         "runLumenViewTransition",
         "sanitizeLumenPhoneInput",
@@ -3002,14 +3028,7 @@
       ],
       "experimental": [],
       "deprecated": [],
-      "unclassified": [
-        "LumenShareResultDetail",
-        "lumenNativeShareResults",
-        "lumenShareResultEventName",
-        "lumenShareStartEventName",
-        "readLumenShareResult",
-        "restoreLumenShareFocus"
-      ]
+      "unclassified": []
     },
     "elements": {
       "entrypoint": "packages/elements/src/index.ts",
@@ -3125,6 +3144,7 @@
         "./styles/critical.css": "./styles/critical.css",
         "./styles/effects/glass.css": "./styles/effects/glass.css",
         "./styles/foundation.css": "./styles/foundation.css",
+        "./styles/themes/aura.css": "./styles/themes/aura.css",
         "./styles/themes/classic.css": "./styles/themes/classic.css",
         "./styles/themes/luminous.css": "./styles/themes/luminous.css",
         "./styles/themes/paper.css": "./styles/themes/paper.css",
@@ -3749,6 +3769,7 @@
         "./styles/foundation.css": "./styles/foundation.css",
         "./styles/motion.css": "./styles/motion.css",
         "./styles/route-motion.css": "./styles/route-motion.css",
+        "./styles/themes/aura.css": "./styles/themes/aura.css",
         "./styles/themes/classic.css": "./styles/themes/classic.css",
         "./styles/themes/luminous.css": "./styles/themes/luminous.css",
         "./styles/themes/paper.css": "./styles/themes/paper.css",
@@ -4517,6 +4538,7 @@
         "./styles/data-table-view.css": "./styles/data-table-view.css",
         "./styles/effects/glass.css": "./styles/effects/glass.css",
         "./styles/foundation.css": "./styles/foundation.css",
+        "./styles/themes/aura.css": "./styles/themes/aura.css",
         "./styles/themes/classic.css": "./styles/themes/classic.css",
         "./styles/themes/luminous.css": "./styles/themes/luminous.css",
         "./styles/themes/paper.css": "./styles/themes/paper.css",

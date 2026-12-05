@@ -247,9 +247,9 @@ struct LumenPanelChrome: ViewModifier {
         let border = usesCardBorder ? theme.cardBorder(increasedContrast: contrast == .increased) : theme.colors.line
         content
             .clipShape(shape)
-            .background {
-                shape.fill(theme.colors.surface).lumenShadow(depth.flatMap { theme.depthShadow($0) })
-            }
+            .modifier(LumenSurfaceDepth(shape: shape, level: depth, fill: theme.colors.surface,
+                                        borderWidth: theme.appearance.borderWidth,
+                                        edgeHeight: theme.surfaceRadius(radius)))
             .overlay {
                 shape.strokeBorder(border, lineWidth: theme.appearance.borderWidth)
                     .allowsHitTesting(false)

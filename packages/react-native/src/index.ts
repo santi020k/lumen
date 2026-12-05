@@ -482,11 +482,13 @@ export {
 export {
   createLumenTheme,
   type LumenAppearance,
+  type LumenBrandGradient,
   type LumenChartColorPalette,
   type LumenColorPalette,
   type LumenControlShape,
   type LumenSurfaceMaterial,
   type LumenTheme,
+  type LumenThemeBrandGradient,
   type LumenThemeDefinition,
   type LumenThemeDensity,
   type LumenThemeElevation,
@@ -579,3 +581,34 @@ export {
   LumenSlider,
   type LumenSliderProps
 } from './value-components.js'
+export {
+  LumenSelectionBar,
+  type LumenSelectionBarProps,
+  LumenSpeedDial,
+  type LumenSpeedDialAction,
+  type LumenSpeedDialProps
+} from './workflow-action-components.js'
+export {
+  LumenAttachment,
+  LumenAttachmentList,
+  type LumenAttachmentListProps,
+  type LumenAttachmentProps,
+  LumenFloatingBadge,
+  type LumenFloatingBadgeProps,
+  LumenStatGroup,
+  type LumenStatGroupProps,
+  LumenSteps,
+  type LumenStepsItem,
+  type LumenStepsProps
+} from './workflow-data-components.js'
+export {
+  LumenCharacterCount,
+  type LumenCharacterCountProps,
+  LumenErrorSummary,
+  type LumenErrorSummaryProps,
+  LumenFilterBar,
+  type LumenFilterBarProps,
+  LumenInputGroup,
+  type LumenInputGroupProps
+} from './workflow-form-components.js'
+export type { LumenFilterBarFilter, LumenSpeedDialDirection } from './workflow-recipes.js'

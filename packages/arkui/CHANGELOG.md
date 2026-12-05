@@ -20,8 +20,10 @@
   date/phone/color controls, charts, tables and trees, navigation, overlays, media, offline QR,
   Tour, Mentions, and AI surfaces. Add controlled examples shared by documentation and the
   native HAR consumer.
-- Bundle and register Inter, Manrope, Bricolage Grotesque, and Montserrat from the canonical
-  font catalog, with system fallback and application-owned custom families.
+- Bundle and register Inter, Manrope, Bricolage Grotesque, Montserrat, and Geist from the
+  canonical font catalog, with system fallback and application-owned custom families. Select Geist
+  with `LumenFontFamily.Geist`. ArkUI has no named themes yet, so Aura's gradient and glow elevation
+  don't apply.
 - Keep ArkUI unpublished and labeled pilot until final-revision native/device verification and
   supported delivery are established. API 12 remains the compatibility minimum.
 

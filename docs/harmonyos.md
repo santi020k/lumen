@@ -130,7 +130,7 @@ pnpm run playground:harmony         # Metro server for debug builds
 [`packages/arkui`](../packages/arkui/README.md) is a HarmonyOS library module written in ArkTS.
 It doesn't use React Native. Source coverage now includes all 120 incoming phone/tablet native
 registry components, the complete shared icon catalog, and bundled Inter, Manrope, Bricolage
-Grotesque and Montserrat registration. This includes Tour, Mentions and the additional everyday
+Grotesque, Montserrat and Geist registration. This includes Tour, Mentions and the additional everyday
 components being integrated into Lumen 6. Wearables are outside its declared scope.
 
 The [native playground](../apps/playground-arkui/README.md) builds a HAR and a consuming app with

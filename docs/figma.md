@@ -104,6 +104,13 @@ The retired Field, Clay and KinJar modes are labelled **Legacy** and their speci
 [legacy migration reference](https://www.figma.com/design/luQW2pTQ3jGGxSFPAAsfa9?node-id=811-604).
 They are not supported v6 named themes; use their palette starters when migrating.
 
+The **Aura** product theme (`data-lumen-preset="aura"`) has no library mode yet. Figma COLOR
+variables can't hold a gradient and the plugin writes no paint styles, so Figma represents Aura's
+filled brand surfaces with the solid `brandSolid` color, the middle of its violet-to-blue gradient.
+Until a mode exists, compare Aura frames with the `aura` reading theme in the canonical token
+document and `styles/themes/aura.css`: Geist, 8/12/20px radii, rounded controls and brand-tinted
+`glow` elevation. Gradient paint and effect styles are later work.
+
 The existing santi020k Light and Dark **Color** modes retain their pinned values for older designs.
 For a new branded frame, use **Theme → santi020k**, **Theme extension → Inherit**, and
 **Color → Light** or **Dark** to change its colors, type and corner treatments together.

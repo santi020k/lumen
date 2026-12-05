@@ -7,6 +7,7 @@ export const templateThemeFamilies = [
   { label: 'Luminous', value: 'luminous', preset: 'luminous' },
   { label: 'Voltage', value: 'voltage', preset: 'voltage' },
   { label: 'Studio', value: 'studio', preset: 'studio' },
+  { label: 'Aura', value: 'aura', preset: 'aura' },
   { label: 'Signal', value: 'signal', preset: 'signal' },
   { label: 'Glass', value: 'glass', preset: 'glass' },
   { label: 'Santi020k', value: 'santi020k', preset: null },

@@ -31,7 +31,8 @@ all-features = true
 default = []
 # Bundles the canonical Lucide interface icon catalog as compact SVG assets for GPUI AssetSource.
 icons = []
-# Bundles Lumen's four variable TrueType fonts (Inter, Manrope, Bricolage Grotesque, Montserrat).
+# Bundles Lumen's five variable TrueType fonts (Inter, Manrope, Bricolage Grotesque, Montserrat,
+# and Geist).
 fonts = []
 
 [lints.rust]

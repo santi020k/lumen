@@ -9,6 +9,7 @@ import {
   dioxusMemberName,
   findMajorMismatches,
   formatMismatch,
+  gpuiCeMemberName,
   gpuiMemberName,
   gpuiThemeMemberName,
   isChangesetFileName,
@@ -37,6 +38,7 @@ const sources = (overrides = {}) => ({
   changesets: [],
   composeVersion: '6.1.0',
   dioxusVersion: '6.0.1',
+  gpuiCeVersion: '6.0.3',
   gpuiThemeVersion: '6.0.0',
   gpuiVersion: '6.0.2',
   packageManifests: [
@@ -79,7 +81,7 @@ test('accepts a family that shares the umbrella major with different minors and 
 
   assert.deepEqual(result.notes, [])
 
-  assert.equal(result.summary, 'All 8 Lumen release members share major 6; no pending Changeset makes a major release.')
+  assert.equal(result.summary, 'All 9 Lumen release members share major 6; no pending Changeset makes a major release.')
 })
 
 test('reports npm package drift from the umbrella major', () => {
@@ -122,6 +124,12 @@ test('reports GPUI crate drift', () => {
   assert.deepEqual(result.errors[0]?.split('\n').slice(1, -1), [`${gpuiMemberName} 0.1.0 (expected major 6)`])
 })
 
+test('reports lumen-gpui-ce crate drift', () => {
+  const result = checkPackageMajors(sources({ gpuiCeVersion: '0.3.0' }))
+
+  assert.deepEqual(result.errors[0]?.split('\n').slice(1, -1), [`${gpuiCeMemberName} 0.3.0 (expected major 6)`])
+})
+
 test('reports Swift tag drift and tags without the v prefix', () => {
   for (const swiftTag of ['v5.0.0', '6.2.0', 'version-6']) {
     const result = checkPackageMajors(sources({ swiftTag }))
@@ -138,17 +146,19 @@ test('lists every mismatch in one report', () => {
     sources({
       composeVersion: '5.0.0',
       dioxusVersion: '1.0.0',
+      gpuiCeVersion: '0.3.0',
       gpuiThemeVersion: '5.1.0',
       gpuiVersion: '7.0.0',
       packageManifests: withPackageVersion('@santi020k/lumen-core', '5.9.9')
     })
   )
 
-  assert.deepEqual(result.errors[0]?.split('\n').slice(1, 6), [
+  assert.deepEqual(result.errors[0]?.split('\n').slice(1, 7), [
     '@santi020k/lumen-core 5.9.9 (expected major 6)',
     `${composeMemberName} 5.0.0 (expected major 6)`,
     `${dioxusMemberName} 1.0.0 (expected major 6)`,
     `${gpuiMemberName} 7.0.0 (expected major 6)`,
+    `${gpuiCeMemberName} 0.3.0 (expected major 6)`,
     `${gpuiThemeMemberName} 5.1.0 (expected major 6)`
   ])
 })
@@ -163,7 +173,7 @@ test('ignores private packages and packages outside the Lumen family', () => {
 
   assert.deepEqual(
     members.filter(member => member.kind !== 'npm').map(member => member.kind),
-    ['compose', 'dioxus', 'gpui', 'gpui-theme', 'swift']
+    ['compose', 'dioxus', 'gpui', 'gpui-ce', 'gpui-theme', 'swift']
   )
 })
 
@@ -229,7 +239,10 @@ test('rejects a partial major release in pending Changesets', () => {
     /lumenComposeVersion.*packages\/dioxus\/Cargo\.toml, packages\/gpui-theme\/Cargo\.toml, /u
   )
 
-  assert.match(lines.at(-1) ?? '', /and packages\/gpui\/Cargo\.toml to 7\.0\.0 by hand.*sync-gpui-version\.mjs/u)
+  assert.match(
+    lines.at(-1) ?? '',
+    /packages\/gpui\/Cargo\.toml, and packages\/gpui-ce\/Cargo\.toml to 7\.0\.0 by hand.*sync-gpui-version\.mjs/u
+  )
 })
 
 test('accepts a major release for every npm package across several changesets', () => {

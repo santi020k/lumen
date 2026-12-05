@@ -8,11 +8,11 @@ license = "MIT"
 authors = ["Santiago Molina (https://santi020k.com)"]
 repository = "https://github.com/santi020k/lumen"
 homepage = "https://lumen.santi020k.com/docs/frameworks/gpui"
+documentation = "https://docs.rs/lumen-gpui-ce"
 readme = "README.md"
 keywords = ["gpui", "gpui-ce", "ui", "design-system", "lumen"]
 categories = ["gui"]
 include = ["src/**", "examples/**", "tests/**", "README.md", "CHANGELOG.md", "LICENSE"]
-publish = false
 
 [dependencies]
 gpui = { package = "gpui-ce", version = "0.3" }

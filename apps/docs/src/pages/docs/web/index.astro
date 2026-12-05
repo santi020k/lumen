@@ -71,6 +71,17 @@ const setupSteps = [
 ] as const
 
 const basicThemeSetups = themeSetups.slice(0, 2)
+const brandFillExample = `/* The solid brand stays the fallback. */
+.launch-panel {
+  --brand-solid: 245 67% 55%;
+  --on-brand: 0 0% 100%;
+  --ui-brand-fill: linear-gradient(
+    135deg,
+    hsl(262 72% 52%),
+    hsl(245 67% 55%),
+    hsl(222 82% 46%)
+  );
+}`
 const websiteThemeSetup = themeSetups.find(setup => setup.label === 'santi020k website theme')
 ---
 
@@ -256,8 +267,9 @@ const websiteThemeSetup = themeSetups.find(setup => setup.label === 'santi020k w
       <p>
         Lumen includes cool neutral light and dark schemes with graphite actions and violet focus. Paper adds warm surfaces and serif article headings.
         Luminous brings cyan-teal actions and pill buttons, Voltage suits dense product interfaces,
-        Studio keeps pro tools quiet with pure grays and 32px controls, and Signal uses bold borders
-        and offset shadows.{' '}
+        Studio keeps pro tools quiet with pure grays and 32px controls, Aura lights AI and developer
+        tools with gradient actions and glowing layers, and Signal uses bold borders and offset
+        shadows.{' '}
         <Link href="/docs/classic">Lumen Classic</Link> keeps the Lumen 5 default: warm paper neutrals,
         deep teal actions, and Montserrat. Import the{' '}
         <Link href="https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#web">stylesheet for your chosen theme</Link>{' '}
@@ -303,6 +315,52 @@ const websiteThemeSetup = themeSetups.find(setup => setup.label === 'santi020k w
         </Card>
       ))}
     </div>
+    <Stack as="section" gap="group" aria-labelledby="brand-gradient-fills" class="brand-fill">
+      <h3 id="brand-gradient-fills">Aura and brand gradient fills</h3>
+      <p>
+        Aura is the expressive theme for AI products, developer tools and launch pages. It pairs Geist
+        headings at weight 600 with 8, 12 and 20px radii, comfortable density and glow elevation:
+        cards, menus and dialogs pick up a brand-tinted hairline and soft light. Its filled brand
+        surfaces use a violet-to-blue gradient.
+      </p>
+      <p>
+        The gradient comes from one public custom property, <code>--ui-brand-fill</code>. It holds an
+        image, normally a <code>linear-gradient</code>, and it is unset by default, so every other
+        theme looks exactly as before. The default Button and IconButton, the default Badge, a checked
+        Switch, Progress, Meter, ScrollProgress, RouteProgress, the SpeedDial trigger and selected
+        Calendar and RangeCalendar days layer it over their solid <code>--brand-solid</code> color.
+        Focus rings, borders, links, text and charts keep the solid brand.
+      </p>
+      <p>
+        When a visitor asks for more contrast, every gradient gives way to the solid fill, and forced
+        colors replace it with system colors. A browser that can't draw the gradient shows the solid
+        color too, so keep <code>--brand-solid</code> close to the gradient's middle color and check
+        the label on both. The <Link href="/docs/palettes">palette generator</Link> can add a gradient
+        to your own colors. Figma variables hold only solid colors, so inside Figma the brand stays
+        solid.
+      </p>
+      <div class="theme-comparison" aria-label="Aura brand fills in light and dark">
+        {(['light', 'dark'] as const).map(scheme => (
+          <figure class="theme-comparison__sample" data-lumen-preset="aura" data-lumen-scheme={scheme}>
+            <figcaption>Aura {scheme} · gradient over a solid fallback</figcaption>
+            <Card>
+              <Stack gap="group">
+                <Stack direction="horizontal" justify="between" align="center" wrap>
+                  <strong>Release assistant</strong>
+                  <Badge>Beta</Badge>
+                </Stack>
+                <Progress value={64} aria-label={`Release notes drafted, Aura ${scheme}`} />
+                <label class="brand-fill__switch">
+                  <Switch name={`docs-aura-${scheme}-notify`} checked /> Notify reviewers
+                </label>
+                <Button type="button">Generate notes</Button>
+              </Stack>
+            </Card>
+          </figure>
+        ))}
+      </div>
+      <CodeBlock code={brandFillExample} codeLabel="Brand gradient fill" lang="css" />
+    </Stack>
     {websiteThemeSetup && (
       <Stack as="section" gap="group" aria-labelledby="website-theme-title">
         <h3 id="website-theme-title">{websiteThemeSetup.label}</h3>
@@ -527,6 +585,8 @@ const websiteThemeSetup = themeSetups.find(setup => setup.label === 'santi020k w
   .theme-comparison { display: grid; gap: 1rem; margin-bottom: 1rem; }
   .theme-comparison__sample { display: grid; gap: 1rem; min-width: 0; margin: 0; padding: 1.5rem; border: 1px solid hsl(var(--line)); border-radius: 1rem; background: hsl(var(--canvas)); color: hsl(var(--ink)); }
   .theme-comparison__sample figcaption { color: hsl(var(--ink-soft)); font-size: 0.875rem; }
+  .brand-fill { margin-bottom: 1.5rem; }
+  .brand-fill__switch { display: inline-flex; align-items: center; gap: 0.75rem; }
   .theme-comparison__note { margin-bottom: 1.5rem; color: hsl(var(--ink-soft)); font-size: 0.875rem; line-height: 1.6; }
   @media (min-width: 48rem) { .theme-comparison { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 

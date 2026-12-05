@@ -51,8 +51,9 @@ _Real Lumen components with illustrative data. [Open the web playground →](htt
 ## Start building
 
 **Start with a free Astro project.** The [Lumen Astro starter](https://lumen.santi020k.com/starters/astro)
-includes landing page, storefront, dashboard, portfolio, and blog templates with eleven Lumen theme
-families, including the dense Studio theme for pro tools, and light/dark modes. Use it for personal or
+includes landing page, storefront, dashboard, portfolio, and blog templates with twelve Lumen theme
+families, including the dense Studio theme for pro tools and the gradient-led Aura theme, and
+light/dark modes. Use it for personal or
 commercial projects under the MIT license.
 
 [View the source](https://github.com/santi020k/lumen/tree/main/examples/astro-starter) ·
@@ -102,7 +103,7 @@ for tokens, icons, integrations, and focused native packages.
 ## Typography included
 
 Lumen's web foundation self-hosts variable Inter, so the default needs no font service or extra
-setup. Theme fonts include Manrope, Bricolage Grotesque, and Montserrat; each ships with its open
+setup. Theme fonts include Manrope, Bricolage Grotesque, Montserrat, and Geist; each ships with its open
 license and loads when used. Choose a family independently with a `fonts/<family>.css` import from
 `@santi020k/lumen` or `@santi020k/lumen-core`, then set `--ui-font` in your application CSS.
 

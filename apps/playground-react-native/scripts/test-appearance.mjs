@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 
 import { chromium, expect } from '@playwright/test'
+import { auraTheme } from '@santi020k/lumen-react-native/themes/aura'
 import { santi020kTheme } from '@santi020k/lumen-react-native/themes/santi020k'
 import { studioTheme } from '@santi020k/lumen-react-native/themes/studio'
 
@@ -30,10 +31,12 @@ try {
     await note.fill('Keep my appearance review draft')
 
     const scenarios = ['Light', 'Dark'].flatMap(scheme =>
-      ['Lumen', 'Classic', 'Glass', 'Paper', 'Luminous', 'Voltage', 'Signal', 'Studio', 'santi020k'].map(preset => ({
-        preset,
-        scheme
-      }))
+      ['Lumen', 'Classic', 'Glass', 'Paper', 'Luminous', 'Voltage', 'Signal', 'Studio', 'Aura', 'santi020k'].map(
+        preset => ({
+          preset,
+          scheme
+        })
+      )
     )
 
     for (const { preset, scheme } of scenarios) {
@@ -83,6 +86,27 @@ try {
         await expect(action.getByText('Validate note')).toHaveCSS('color', rgb(colors.onBrand))
       }
 
+      if (preset === 'Aura') {
+        // Aura draws its three-stop gradient over a brand-solid fallback and keeps the on-brand label.
+        const mode = scheme === 'Dark' ? 'dark' : 'light'
+        const colors = auraTheme[mode]
+        const action = page.getByRole('button', { name: 'Validate note' })
+        const gradient = `linear-gradient(135deg, ${auraTheme.brandGradient[mode].map(rgb).join(', ')})`
+
+        await expect(action).toHaveCSS('background-color', rgb(colors.brandSolid))
+
+        // One decorative layer inside the action draws the CSS gradient over the solid fill.
+        const images = await action.evaluate(element =>
+          [...element.querySelectorAll('div')]
+            .map(child => getComputedStyle(child).backgroundImage)
+            .filter(image => image !== 'none')
+        )
+
+        assert.deepEqual(images, [gradient])
+
+        await expect(action.getByText('Validate note')).toHaveCSS('color', rgb(colors.onBrand))
+      }
+
       const canvas = await page.locator('body').evaluate(element => element.scrollWidth)
 
       assert.ok(canvas <= width, `Settings overflow at ${width}px with ${preset}`)
@@ -104,6 +128,7 @@ try {
       'voltage',
       'signal',
       'studio',
+      'aura',
       'santi020k'
     ]) {
       url.searchParams.set('theme', preset)

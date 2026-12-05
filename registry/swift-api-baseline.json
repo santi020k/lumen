@@ -229,6 +229,50 @@
           "precise": "s:7LumenUI0A10AppearanceV8materialAA0A15SurfaceMaterialOvp"
         },
         {
+          "declaration": "@MainActor struct LumenAttachment<Leading, Trailing> where Leading : View, Trailing : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenAttachment"
+          ],
+          "precise": "s:7LumenUI0A10AttachmentV"
+        },
+        {
+          "declaration": "@MainActor init(_ name: String, meta: String? = nil, busy: Bool = false, busyLabel: String = \"Uploading\", action: (() -> Void)? = nil, @ViewBuilder leading: () -> Leading, @ViewBuilder trailing: () -> Trailing)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAttachment",
+            "init(_:meta:busy:busyLabel:action:leading:trailing:)"
+          ],
+          "precise": "s:7LumenUI0A10AttachmentV_4meta4busy0E5Label6action7leading8trailingACyxq_GSS_SSSgSbSSyycSgxyXEq_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenAttachment",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10AttachmentV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ name: String, meta: String? = nil, icon: LumenIconName = .file, busy: Bool = false, busyLabel: String = \"Uploading\", action: (() -> Void)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAttachment",
+            "init(_:meta:icon:busy:busyLabel:action:)"
+          ],
+          "precise": "s:7LumenUI0A10AttachmentVAA05SwiftB09EmptyViewVRszAFRs_rlE_4meta4icon4busy0I5Label6actionACyA2FGSS_SSSgAA0A8IconNameOSbSSyycSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ name: String, meta: String? = nil, icon: LumenIconName = .file, busy: Bool = false, busyLabel: String = \"Uploading\", action: (() -> Void)? = nil, @ViewBuilder trailing: () -> Trailing)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAttachment",
+            "init(_:meta:icon:busy:busyLabel:action:trailing:)"
+          ],
+          "precise": "s:7LumenUI0A10AttachmentVAA05SwiftB09EmptyViewVRszrlE_4meta4icon4busy0I5Label6action8trailingACyAFq_GSS_SSSgAA0A8IconNameOSbSSyycSgq_yXEtcfc"
+        },
+        {
           "declaration": "enum LumenAvatarSize",
           "kind": "swift.enum",
           "path": [
@@ -707,6 +751,50 @@
           "precise": "s:7LumenUI0A10ErrorStateVA2A0A12IllustrationVRszrlE_11description4kind6layout9reference0I5Label7actionsACyAEq_GAA0A11TextContentO_ANSgAA0acD4KindOAA0acD6LayoutOSSSgANq_yXEtcfc"
         },
         {
+          "declaration": "struct LumenFieldError",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFieldError"
+          ],
+          "precise": "s:7LumenUI0A10FieldErrorV"
+        },
+        {
+          "declaration": "init(name: String, message: String, focusable: Bool = true)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFieldError",
+            "init(name:message:focusable:)"
+          ],
+          "precise": "s:7LumenUI0A10FieldErrorV4name7message9focusableACSS_SSSbtcfc"
+        },
+        {
+          "declaration": "let name: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFieldError",
+            "name"
+          ],
+          "precise": "s:7LumenUI0A10FieldErrorV4nameSSvp"
+        },
+        {
+          "declaration": "let message: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFieldError",
+            "message"
+          ],
+          "precise": "s:7LumenUI0A10FieldErrorV7messageSSvp"
+        },
+        {
+          "declaration": "let focusable: Bool",
+          "kind": "swift.property",
+          "path": [
+            "LumenFieldError",
+            "focusable"
+          ],
+          "precise": "s:7LumenUI0A10FieldErrorV9focusableSbvp"
+        },
+        {
           "declaration": "@MainActor struct LumenFieldGroup<Content> where Content : View",
           "kind": "swift.struct",
           "path": [
@@ -740,6 +828,50 @@
             "body"
           ],
           "precise": "s:7LumenUI0A10FieldGroupV4bodyQrvp"
+        },
+        {
+          "declaration": "struct LumenFormErrors",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFormErrors"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV"
+        },
+        {
+          "declaration": "let form: [String]",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormErrors",
+            "form"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV4formSaySSGvp"
+        },
+        {
+          "declaration": "init(fields: [LumenFieldError] = [], form: [String] = [])",
+          "kind": "swift.init",
+          "path": [
+            "LumenFormErrors",
+            "init(fields:form:)"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV6fields4formACSayAA0A10FieldErrorVG_SaySSGtcfc"
+        },
+        {
+          "declaration": "let fields: [LumenFieldError]",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormErrors",
+            "fields"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV6fieldsSayAA0A10FieldErrorVGvp"
+        },
+        {
+          "declaration": "var isEmpty: Bool { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormErrors",
+            "isEmpty"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV7isEmptySbvp"
         },
         {
           "declaration": "@MainActor struct LumenIconButton",
@@ -793,6 +925,59 @@
             "init(name:label:intent:tone:size:role:loading:loadingAccessibilityValue:disabled:action:)"
           ],
           "precise": "s:7LumenUI0A10IconButtonV4name5label6intent4tone4size4role7loading0K18AccessibilityValue8disabled6actionAcA0aC4NameO_AA0A11TextContentOAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeO05SwiftB00D4RoleVSgSbAQSbyyctcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenInputGroup<Leading, Trailing> where Leading : View, Trailing : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenInputGroup"
+          ],
+          "precise": "s:7LumenUI0A10InputGroupV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, text: Binding<String>, placeholder: String? = nil, leadingText: String? = nil, trailingText: String? = nil, invalid: Bool = false, readOnly: Bool = false, disabled: Bool = false, @ViewBuilder leading: () -> Leading, @ViewBuilder trailing: () -> Trailing)",
+          "kind": "swift.init",
+          "path": [
+            "LumenInputGroup",
+            "init(_:text:placeholder:leadingText:trailingText:invalid:readOnly:disabled:leading:trailing:)"
+          ],
+          "precise": "s:7LumenUI0A10InputGroupV_4text11placeholder11leadingText08trailingH07invalid8readOnly8disabled0G00I0ACyxq_GSS_05SwiftB07BindingVySSGSSSgA2RS3bxyXEq_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenInputGroup",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10InputGroupV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, text: Binding<String>, placeholder: String? = nil, leadingText: String? = nil, trailingText: String? = nil, invalid: Bool = false, readOnly: Bool = false, disabled: Bool = false, @ViewBuilder leading: () -> Leading)",
+          "kind": "swift.init",
+          "path": [
+            "LumenInputGroup",
+            "init(_:text:placeholder:leadingText:trailingText:invalid:readOnly:disabled:leading:)"
+          ],
+          "precise": "s:7LumenUI0A10InputGroupVAA05SwiftB09EmptyViewVRs_rlE_4text11placeholder11leadingText08trailingK07invalid8readOnly8disabled0J0ACyxAFGSS_AD7BindingVySSGSSSgA2SS3bxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, text: Binding<String>, placeholder: String? = nil, leadingText: String? = nil, trailingText: String? = nil, invalid: Bool = false, readOnly: Bool = false, disabled: Bool = false)",
+          "kind": "swift.init",
+          "path": [
+            "LumenInputGroup",
+            "init(_:text:placeholder:leadingText:trailingText:invalid:readOnly:disabled:)"
+          ],
+          "precise": "s:7LumenUI0A10InputGroupVAA05SwiftB09EmptyViewVRszAFRs_rlE_4text11placeholder11leadingText08trailingK07invalid8readOnly8disabledACyA2FGSS_AD7BindingVySSGSSSgA2RS3btcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, text: Binding<String>, placeholder: String? = nil, leadingText: String? = nil, trailingText: String? = nil, invalid: Bool = false, readOnly: Bool = false, disabled: Bool = false, @ViewBuilder trailing: () -> Trailing)",
+          "kind": "swift.init",
+          "path": [
+            "LumenInputGroup",
+            "init(_:text:placeholder:leadingText:trailingText:invalid:readOnly:disabled:trailing:)"
+          ],
+          "precise": "s:7LumenUI0A10InputGroupVAA05SwiftB09EmptyViewVRszrlE_4text11placeholder11leadingText08trailingK07invalid8readOnly8disabled0L0ACyAFq_GSS_AD7BindingVySSGSSSgA2SS3bq_yXEtcfc"
         },
         {
           "declaration": "struct LumenKanbanCard",
@@ -927,13 +1112,31 @@
           "precise": "s:7LumenUI0A10NamedThemeV16overridingColorsyAcA0A12ColorPaletteVAF_AA0aG6SchemeOtXEF"
         },
         {
-          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable, flatCards: Bool = false)",
+          "declaration": "func overridingBrandGradient(_ brandGradient: LumenBrandGradient?) -> LumenNamedTheme",
+          "kind": "swift.method",
+          "path": [
+            "LumenNamedTheme",
+            "overridingBrandGradient(_:)"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV23overridingBrandGradientyAcA0afG0VSgF"
+        },
+        {
+          "declaration": "static let aura: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "aura"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV4auraACvpZ"
+        },
+        {
+          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable, flatCards: Bool = false, brandGradient: LumenBrandGradient? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenNamedTheme",
-            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:flatCards:)"
+            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:flatCards:brandGradient:)"
           ],
-          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7density9flatCardsAcA0A12ColorPaletteV_AvA0aD5RadiiVSgS2b05SwiftB05ColorVSgA1_A1_A1_A1_A1_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOSbtcfc"
+          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7density9flatCards13brandGradientAcA0A12ColorPaletteV_AwA0aD5RadiiVSgS2b05SwiftB05ColorVSgA2_A2_A2_A2_A2_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOSbAA0aM8GradientVSgtcfc"
         },
         {
           "declaration": "static let paper: LumenNamedTheme",
@@ -3374,6 +3577,32 @@
           "precise": "s:7LumenUI0A11StatDensityO7defaultyA2CmF"
         },
         {
+          "declaration": "enum LumenStepsLayout",
+          "kind": "swift.enum",
+          "path": [
+            "LumenStepsLayout"
+          ],
+          "precise": "s:7LumenUI0A11StepsLayoutO"
+        },
+        {
+          "declaration": "case list",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStepsLayout",
+            "list"
+          ],
+          "precise": "s:7LumenUI0A11StepsLayoutO4listyA2CmF"
+        },
+        {
+          "declaration": "case rail",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStepsLayout",
+            "rail"
+          ],
+          "precise": "s:7LumenUI0A11StepsLayoutO4railyA2CmF"
+        },
+        {
           "declaration": "enum LumenSurfaceTone",
           "kind": "swift.enum",
           "path": [
@@ -3750,6 +3979,50 @@
             "record"
           ],
           "precise": "s:7LumenUI0A11TreeGridRowV6recordAA0acD6RecordVvp"
+        },
+        {
+          "declaration": "struct LumenActiveFilter",
+          "kind": "swift.struct",
+          "path": [
+            "LumenActiveFilter"
+          ],
+          "precise": "s:7LumenUI0A12ActiveFilterV"
+        },
+        {
+          "declaration": "init(id: String, label: String, value: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenActiveFilter",
+            "init(id:label:value:)"
+          ],
+          "precise": "s:7LumenUI0A12ActiveFilterV2id5label5valueACSS_S2Stcfc"
+        },
+        {
+          "declaration": "let id: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenActiveFilter",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A12ActiveFilterV2idSSvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenActiveFilter",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A12ActiveFilterV5labelSSvp"
+        },
+        {
+          "declaration": "let value: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenActiveFilter",
+            "value"
+          ],
+          "precise": "s:7LumenUI0A12ActiveFilterV5valueSSvp"
         },
         {
           "declaration": "enum LumenAlertVariant",
@@ -4539,6 +4812,32 @@
           "precise": "s:7LumenUI0A12DescriptionsV5items7columns5labelACSayAA0A15DescriptionItemVG_SiSStcfc"
         },
         {
+          "declaration": "@MainActor struct LumenErrorSummary",
+          "kind": "swift.struct",
+          "path": [
+            "LumenErrorSummary"
+          ],
+          "precise": "s:7LumenUI0A12ErrorSummaryV"
+        },
+        {
+          "declaration": "@MainActor init(_ heading: String = \"There is a problem\", errors: LumenFormErrors, focusOnAppear: Bool = true, onSelectError: ((LumenFieldError) -> Void)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenErrorSummary",
+            "init(_:errors:focusOnAppear:onSelectError:)"
+          ],
+          "precise": "s:7LumenUI0A12ErrorSummaryV_6errors13focusOnAppear08onSelectC0ACSS_AA0A10FormErrorsVSbyAA0a5FieldC0VcSgtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenErrorSummary",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A12ErrorSummaryV4bodyQrvp"
+        },
+        {
           "declaration": "struct LumenHeatmapDatum",
           "kind": "swift.struct",
           "path": [
@@ -4977,6 +5276,41 @@
             "init(label:series:heading:description:summary:labels:showData:selection:)"
           ],
           "precise": "s:7LumenUI0A12ScatterChartV5label6series7heading11description7summary6labels8showData9selectionACSS_SayAA0aD6SeriesVGSSSgA2oA0aD6LabelsVSb05SwiftB07BindingVyAA0aD9SelectionVSgGSgtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenSelectionBar<Actions> where Actions : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSelectionBar"
+          ],
+          "precise": "s:7LumenUI0A12SelectionBarV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSelectionBar",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A12SelectionBarV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(count: Int, label: ((Int) -> String)? = nil, regionLabel: String = \"Selection actions\", clearLabel: String = \"Clear selection\", clearedLabel: String = \"Selection cleared\", announceDelay: Double = 0.75, onClear: (() -> Void)? = nil, @ViewBuilder actions: () -> Actions)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSelectionBar",
+            "init(count:label:regionLabel:clearLabel:clearedLabel:announceDelay:onClear:actions:)"
+          ],
+          "precise": "s:7LumenUI0A12SelectionBarV5count5label11regionLabel05clearH007clearedH013announceDelay7onClear7actionsACyxGSi_SSSicSgS3SSdyycSgxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(count: Int, label: ((Int) -> String)? = nil, regionLabel: String = \"Selection actions\", clearLabel: String = \"Clear selection\", clearedLabel: String = \"Selection cleared\", announceDelay: Double = 0.75, onClear: (() -> Void)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSelectionBar",
+            "init(count:label:regionLabel:clearLabel:clearedLabel:announceDelay:onClear:)"
+          ],
+          "precise": "s:7LumenUI0A12SelectionBarVAA05SwiftB09EmptyViewVRszrlE5count5label11regionLabel05clearK007clearedK013announceDelay7onClearACyAFGSi_SSSicSgS3SSdyycSgtcfc"
         },
         {
           "declaration": "enum LumenStreamStatus",
@@ -5647,6 +5981,68 @@
           "precise": "s:7LumenUI0A13BoxPlotLabelsV8outliersSSvp"
         },
         {
+          "declaration": "struct LumenBrandGradient",
+          "kind": "swift.struct",
+          "path": [
+            "LumenBrandGradient"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV"
+        },
+        {
+          "declaration": "func linearGradient(for scheme: LumenColorScheme, size: CGSize = CGSize(width: 1, height: 1)) -> LinearGradient",
+          "kind": "swift.method",
+          "path": [
+            "LumenBrandGradient",
+            "linearGradient(for:size:)"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV06linearD03for4size05SwiftB006LinearD0VAA0A11ColorSchemeO_So6CGSizeVtF"
+        },
+        {
+          "declaration": "let dark: [Color]",
+          "kind": "swift.property",
+          "path": [
+            "LumenBrandGradient",
+            "dark"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV4darkSay05SwiftB05ColorVGvp"
+        },
+        {
+          "declaration": "init(angle: Double, light: [Color], dark: [Color])",
+          "kind": "swift.init",
+          "path": [
+            "LumenBrandGradient",
+            "init(angle:light:dark:)"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5angle5light4darkACSd_Say05SwiftB05ColorVGAJtcfc"
+        },
+        {
+          "declaration": "let angle: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenBrandGradient",
+            "angle"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5angleSdvp"
+        },
+        {
+          "declaration": "let light: [Color]",
+          "kind": "swift.property",
+          "path": [
+            "LumenBrandGradient",
+            "light"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5lightSay05SwiftB05ColorVGvp"
+        },
+        {
+          "declaration": "func stops(for scheme: LumenColorScheme) -> [Color]",
+          "kind": "swift.method",
+          "path": [
+            "LumenBrandGradient",
+            "stops(for:)"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5stops3forSay05SwiftB05ColorVGAA0aH6SchemeO_tF"
+        },
+        {
           "declaration": "struct LumenButtonMetrics",
           "kind": "swift.struct",
           "path": [
@@ -5953,6 +6349,32 @@
             "init(data:label:domain:heading:description:labels:referenceLabel:valueLabel:showData:)"
           ],
           "precise": "s:7LumenUI0A13DumbbellChartV4data5label6domain7heading11description6labels14referenceLabel05valueL08showDataACSayAA0A15ComparisonDatumVG_SSSNySdGSgSSSgArA0aD6LabelsVSSARSbtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenFloatingBadge<Anchor> where Anchor : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFloatingBadge"
+          ],
+          "precise": "s:7LumenUI0A13FloatingBadgeV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFloatingBadge",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A13FloatingBadgeV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(count: Int, max: Int = 99, showZero: Bool = false, label: String? = nil, @ViewBuilder anchor: () -> Anchor)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFloatingBadge",
+            "init(count:max:showZero:label:anchor:)"
+          ],
+          "precise": "s:7LumenUI0A13FloatingBadgeV5count3max8showZero5label6anchorACyxGSi_SiSbSSSgxyXEtcfc"
         },
         {
           "declaration": "@MainActor struct LumenLollipopChart",
@@ -7000,6 +7422,32 @@
           "precise": "s:7LumenUI0A14ApprovalStatusO8rejectedyA2CmF"
         },
         {
+          "declaration": "@MainActor struct LumenAttachmentList<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenAttachmentList"
+          ],
+          "precise": "s:7LumenUI0A14AttachmentListV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAttachmentList",
+            "init(_:content:)"
+          ],
+          "precise": "s:7LumenUI0A14AttachmentListV_7contentACyxGSS_xyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenAttachmentList",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A14AttachmentListV4bodyQrvp"
+        },
+        {
           "declaration": "enum LumenBarChartLayout",
           "kind": "swift.enum",
           "path": [
@@ -7183,6 +7631,32 @@
             "loading"
           ],
           "precise": "s:7LumenUI0A14CarouselStatusO7loadingyA2CmF"
+        },
+        {
+          "declaration": "@MainActor struct LumenCharacterCount",
+          "kind": "swift.struct",
+          "path": [
+            "LumenCharacterCount"
+          ],
+          "precise": "s:7LumenUI0A14CharacterCountV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenCharacterCount",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A14CharacterCountV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(text: String, max: Int, announceAt: [Int] = [20, 10, 0], remainingLabel: ((Int) -> String)? = nil, overLabel: ((Int) -> String)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenCharacterCount",
+            "init(text:max:announceAt:remainingLabel:overLabel:)"
+          ],
+          "precise": "s:7LumenUI0A14CharacterCountV4text3max10announceAt14remainingLabel04overJ0ACSS_SiSaySiGSSSicSgAJtcfc"
         },
         {
           "declaration": "struct LumenChartReference",
@@ -7922,6 +8396,15 @@
           "precise": "s:7LumenUI0A14ThemeElevationO"
         },
         {
+          "declaration": "case glow",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeElevation",
+            "glow"
+          ],
+          "precise": "s:7LumenUI0A14ThemeElevationO4glowyA2CmF"
+        },
+        {
           "declaration": "case ring",
           "kind": "swift.enum.case",
           "path": [
@@ -8570,6 +9053,59 @@
             "title"
           ],
           "precise": "s:7LumenUI0A15SelectionOptionV5titleSSvp"
+        },
+        {
+          "declaration": "struct LumenSpeedDialAction",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSpeedDialAction"
+          ],
+          "precise": "s:7LumenUI0A15SpeedDialActionV"
+        },
+        {
+          "declaration": "init(_ label: String, value: String? = nil, icon: LumenIconName? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSpeedDialAction",
+            "init(_:value:icon:)"
+          ],
+          "precise": "s:7LumenUI0A15SpeedDialActionV_5value4iconACSS_SSSgAA0A8IconNameOSgtcfc"
+        },
+        {
+          "declaration": "var id: String { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpeedDialAction",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A15SpeedDialActionV2idSSvp"
+        },
+        {
+          "declaration": "let icon: LumenIconName?",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpeedDialAction",
+            "icon"
+          ],
+          "precise": "s:7LumenUI0A15SpeedDialActionV4iconAA0A8IconNameOSgvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpeedDialAction",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A15SpeedDialActionV5labelSSvp"
+        },
+        {
+          "declaration": "let value: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpeedDialAction",
+            "value"
+          ],
+          "precise": "s:7LumenUI0A15SpeedDialActionV5valueSSvp"
         },
         {
           "declaration": "enum LumenSurfaceMaterial",
@@ -10019,6 +10555,50 @@
           "precise": "s:7LumenUI0A18MediaViewportValueV8applying_7maxZoomAcA0acD6ActionO_SdtF"
         },
         {
+          "declaration": "enum LumenSpeedDialDirection",
+          "kind": "swift.enum",
+          "path": [
+            "LumenSpeedDialDirection"
+          ],
+          "precise": "s:7LumenUI0A18SpeedDialDirectionO"
+        },
+        {
+          "declaration": "case up",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSpeedDialDirection",
+            "up"
+          ],
+          "precise": "s:7LumenUI0A18SpeedDialDirectionO2upyA2CmF"
+        },
+        {
+          "declaration": "case down",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSpeedDialDirection",
+            "down"
+          ],
+          "precise": "s:7LumenUI0A18SpeedDialDirectionO4downyA2CmF"
+        },
+        {
+          "declaration": "case left",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSpeedDialDirection",
+            "left"
+          ],
+          "precise": "s:7LumenUI0A18SpeedDialDirectionO4leftyA2CmF"
+        },
+        {
+          "declaration": "case right",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSpeedDialDirection",
+            "right"
+          ],
+          "precise": "s:7LumenUI0A18SpeedDialDirectionO5rightyA2CmF"
+        },
+        {
           "declaration": "enum LumenStatTrendDirection",
           "kind": "swift.enum",
           "path": [
@@ -11321,6 +11901,50 @@
           "precise": "s:7LumenUI0A4StatV4bodyQrvp"
         },
         {
+          "declaration": "struct LumenStep",
+          "kind": "swift.struct",
+          "path": [
+            "LumenStep"
+          ],
+          "precise": "s:7LumenUI0A4StepV"
+        },
+        {
+          "declaration": "init(id: String? = nil, title: String, body: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStep",
+            "init(id:title:body:)"
+          ],
+          "precise": "s:7LumenUI0A4StepV2id5title4bodyACSSSg_SSAGtcfc"
+        },
+        {
+          "declaration": "let id: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenStep",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A4StepV2idSSvp"
+        },
+        {
+          "declaration": "let body: String?",
+          "kind": "swift.property",
+          "path": [
+            "LumenStep",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A4StepV4bodySSSgvp"
+        },
+        {
+          "declaration": "let title: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenStep",
+            "title"
+          ],
+          "precise": "s:7LumenUI0A4StepV5titleSSvp"
+        },
+        {
           "declaration": "@MainActor struct LumenTabs<Value, Content> where Value : Hashable, Content : View",
           "kind": "swift.struct",
           "path": [
@@ -11598,6 +12222,41 @@
             "body"
           ],
           "precise": "s:7LumenUI0A5ImageV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor struct LumenSteps<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSteps"
+          ],
+          "precise": "s:7LumenUI0A5StepsV"
+        },
+        {
+          "declaration": "@MainActor init(_ steps: [LumenStep], start: Int = 1, layout: LumenStepsLayout = .list, @ViewBuilder content: @escaping (LumenStep) -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSteps",
+            "init(_:start:layout:content:)"
+          ],
+          "precise": "s:7LumenUI0A5StepsV_5start6layout7contentACyxGSayAA0A4StepVG_SiAA0aC6LayoutOxAIctcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSteps",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A5StepsV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ steps: [LumenStep], start: Int = 1, layout: LumenStepsLayout = .list)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSteps",
+            "init(_:start:layout:)"
+          ],
+          "precise": "s:7LumenUI0A5StepsVAA05SwiftB09EmptyViewVRszrlE_5start6layoutACyAFGSayAA0A4StepVG_SiAA0aC6LayoutOtcfc"
         },
         {
           "declaration": "@MainActor struct LumenTable",
@@ -38945,6 +39604,41 @@
           "precise": "s:7LumenUI0A9ElevationO7resting14CoreFoundation7CGFloatVvpZ"
         },
         {
+          "declaration": "@MainActor struct LumenFilterBar<Controls, Actions> where Controls : View, Actions : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFilterBar"
+          ],
+          "precise": "s:7LumenUI0A9FilterBarV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Filters\", filters: [LumenActiveFilter] = [], isExpanded: Binding<Bool>? = nil, resultLabel: String? = nil, pending: Bool = false, resetLabel: String = \"Reset filters\", removeLabel: @escaping (LumenActiveFilter) -> String = { \"Remove \\($0.label): \\($0.value)\" }, onRemoveFilter: ((String) -> Void)? = nil, onReset: (() -> Void)? = nil, @ViewBuilder controls: () -> Controls, @ViewBuilder actions: () -> Actions)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFilterBar",
+            "init(_:filters:isExpanded:resultLabel:pending:resetLabel:removeLabel:onRemoveFilter:onReset:controls:actions:)"
+          ],
+          "precise": "s:7LumenUI0A9FilterBarV_7filters10isExpanded11resultLabel7pending05resetI006removeI008onRemoveC00M5Reset8controls7actionsACyxq_GSS_SayAA0a6ActiveC0VG05SwiftB07BindingVySbGSgSSSgSbS2SAPcySScSgyycSgxyXEq_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFilterBar",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A9FilterBarV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Filters\", filters: [LumenActiveFilter] = [], isExpanded: Binding<Bool>? = nil, resultLabel: String? = nil, pending: Bool = false, resetLabel: String = \"Reset filters\", removeLabel: @escaping (LumenActiveFilter) -> String = { \"Remove \\($0.label): \\($0.value)\" }, onRemoveFilter: ((String) -> Void)? = nil, onReset: (() -> Void)? = nil, @ViewBuilder controls: () -> Controls)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFilterBar",
+            "init(_:filters:isExpanded:resultLabel:pending:resetLabel:removeLabel:onRemoveFilter:onReset:controls:)"
+          ],
+          "precise": "s:7LumenUI0A9FilterBarVAA05SwiftB09EmptyViewVRs_rlE_7filters10isExpanded11resultLabel7pending05resetL006removeL008onRemoveC00P5Reset8controlsACyxAFGSS_SayAA0a6ActiveC0VGAD7BindingVySbGSgSSSgSbS2SARcySScSgyycSgxyXEtcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenHistogram",
           "kind": "swift.struct",
           "path": [
@@ -39047,6 +39741,58 @@
             "init(label:values:tone:area:)"
           ],
           "precise": "s:7LumenUI0A9SparklineV5label6values4tone4areaACSS_SaySdGAA0A9ChartToneOSbtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenSpeedDial",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSpeedDial"
+          ],
+          "precise": "s:7LumenUI0A9SpeedDialV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Actions\", actions: [LumenSpeedDialAction], direction: LumenSpeedDialDirection = .up, isExpanded: Binding<Bool>? = nil, onAction: @escaping (String) -> Void)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSpeedDial",
+            "init(_:actions:direction:isExpanded:onAction:)"
+          ],
+          "precise": "s:7LumenUI0A9SpeedDialV_7actions9direction10isExpanded8onActionACSS_SayAA0acdJ0VGAA0acD9DirectionO05SwiftB07BindingVySbGSgySSctcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpeedDial",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A9SpeedDialV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor struct LumenStatGroup<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenStatGroup"
+          ],
+          "precise": "s:7LumenUI0A9StatGroupV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, dividers: Bool = false, minimumWidth: CGFloat = 160, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStatGroup",
+            "init(_:dividers:minimumWidth:content:)"
+          ],
+          "precise": "s:7LumenUI0A9StatGroupV_8dividers12minimumWidth7contentACyxGSS_Sb14CoreFoundation7CGFloatVxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenStatGroup",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A9StatGroupV4bodyQrvp"
         },
         {
           "declaration": "struct LumenStatTrend",
@@ -39965,6 +40711,50 @@
           "precise": "s:7LumenUI0A10AppearanceV8materialAA0A15SurfaceMaterialOvp"
         },
         {
+          "declaration": "@MainActor struct LumenAttachment<Leading, Trailing> where Leading : View, Trailing : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenAttachment"
+          ],
+          "precise": "s:7LumenUI0A10AttachmentV"
+        },
+        {
+          "declaration": "@MainActor init(_ name: String, meta: String? = nil, busy: Bool = false, busyLabel: String = \"Uploading\", action: (() -> Void)? = nil, @ViewBuilder leading: () -> Leading, @ViewBuilder trailing: () -> Trailing)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAttachment",
+            "init(_:meta:busy:busyLabel:action:leading:trailing:)"
+          ],
+          "precise": "s:7LumenUI0A10AttachmentV_4meta4busy0E5Label6action7leading8trailingACyxq_GSS_SSSgSbSSyycSgxyXEq_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenAttachment",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10AttachmentV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ name: String, meta: String? = nil, icon: LumenIconName = .file, busy: Bool = false, busyLabel: String = \"Uploading\", action: (() -> Void)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAttachment",
+            "init(_:meta:icon:busy:busyLabel:action:)"
+          ],
+          "precise": "s:7LumenUI0A10AttachmentVAA05SwiftB09EmptyViewVRszAFRs_rlE_4meta4icon4busy0I5Label6actionACyA2FGSS_SSSgAA0A8IconNameOSbSSyycSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ name: String, meta: String? = nil, icon: LumenIconName = .file, busy: Bool = false, busyLabel: String = \"Uploading\", action: (() -> Void)? = nil, @ViewBuilder trailing: () -> Trailing)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAttachment",
+            "init(_:meta:icon:busy:busyLabel:action:trailing:)"
+          ],
+          "precise": "s:7LumenUI0A10AttachmentVAA05SwiftB09EmptyViewVRszrlE_4meta4icon4busy0I5Label6action8trailingACyAFq_GSS_SSSgAA0A8IconNameOSbSSyycSgq_yXEtcfc"
+        },
+        {
           "declaration": "enum LumenAvatarSize",
           "kind": "swift.enum",
           "path": [
@@ -40443,6 +41233,50 @@
           "precise": "s:7LumenUI0A10ErrorStateVA2A0A12IllustrationVRszrlE_11description4kind6layout9reference0I5Label7actionsACyAEq_GAA0A11TextContentO_ANSgAA0acD4KindOAA0acD6LayoutOSSSgANq_yXEtcfc"
         },
         {
+          "declaration": "struct LumenFieldError",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFieldError"
+          ],
+          "precise": "s:7LumenUI0A10FieldErrorV"
+        },
+        {
+          "declaration": "init(name: String, message: String, focusable: Bool = true)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFieldError",
+            "init(name:message:focusable:)"
+          ],
+          "precise": "s:7LumenUI0A10FieldErrorV4name7message9focusableACSS_SSSbtcfc"
+        },
+        {
+          "declaration": "let name: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFieldError",
+            "name"
+          ],
+          "precise": "s:7LumenUI0A10FieldErrorV4nameSSvp"
+        },
+        {
+          "declaration": "let message: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFieldError",
+            "message"
+          ],
+          "precise": "s:7LumenUI0A10FieldErrorV7messageSSvp"
+        },
+        {
+          "declaration": "let focusable: Bool",
+          "kind": "swift.property",
+          "path": [
+            "LumenFieldError",
+            "focusable"
+          ],
+          "precise": "s:7LumenUI0A10FieldErrorV9focusableSbvp"
+        },
+        {
           "declaration": "@MainActor struct LumenFieldGroup<Content> where Content : View",
           "kind": "swift.struct",
           "path": [
@@ -40476,6 +41310,50 @@
             "body"
           ],
           "precise": "s:7LumenUI0A10FieldGroupV4bodyQrvp"
+        },
+        {
+          "declaration": "struct LumenFormErrors",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFormErrors"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV"
+        },
+        {
+          "declaration": "let form: [String]",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormErrors",
+            "form"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV4formSaySSGvp"
+        },
+        {
+          "declaration": "init(fields: [LumenFieldError] = [], form: [String] = [])",
+          "kind": "swift.init",
+          "path": [
+            "LumenFormErrors",
+            "init(fields:form:)"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV6fields4formACSayAA0A10FieldErrorVG_SaySSGtcfc"
+        },
+        {
+          "declaration": "let fields: [LumenFieldError]",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormErrors",
+            "fields"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV6fieldsSayAA0A10FieldErrorVGvp"
+        },
+        {
+          "declaration": "var isEmpty: Bool { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormErrors",
+            "isEmpty"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV7isEmptySbvp"
         },
         {
           "declaration": "@MainActor struct LumenIconButton",
@@ -40529,6 +41407,59 @@
             "init(name:label:intent:tone:size:role:loading:loadingAccessibilityValue:disabled:action:)"
           ],
           "precise": "s:7LumenUI0A10IconButtonV4name5label6intent4tone4size4role7loading0K18AccessibilityValue8disabled6actionAcA0aC4NameO_AA0A11TextContentOAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeO05SwiftB00D4RoleVSgSbAQSbyyctcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenInputGroup<Leading, Trailing> where Leading : View, Trailing : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenInputGroup"
+          ],
+          "precise": "s:7LumenUI0A10InputGroupV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, text: Binding<String>, placeholder: String? = nil, leadingText: String? = nil, trailingText: String? = nil, invalid: Bool = false, readOnly: Bool = false, disabled: Bool = false, @ViewBuilder leading: () -> Leading, @ViewBuilder trailing: () -> Trailing)",
+          "kind": "swift.init",
+          "path": [
+            "LumenInputGroup",
+            "init(_:text:placeholder:leadingText:trailingText:invalid:readOnly:disabled:leading:trailing:)"
+          ],
+          "precise": "s:7LumenUI0A10InputGroupV_4text11placeholder11leadingText08trailingH07invalid8readOnly8disabled0G00I0ACyxq_GSS_05SwiftB07BindingVySSGSSSgA2RS3bxyXEq_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenInputGroup",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10InputGroupV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, text: Binding<String>, placeholder: String? = nil, leadingText: String? = nil, trailingText: String? = nil, invalid: Bool = false, readOnly: Bool = false, disabled: Bool = false, @ViewBuilder leading: () -> Leading)",
+          "kind": "swift.init",
+          "path": [
+            "LumenInputGroup",
+            "init(_:text:placeholder:leadingText:trailingText:invalid:readOnly:disabled:leading:)"
+          ],
+          "precise": "s:7LumenUI0A10InputGroupVAA05SwiftB09EmptyViewVRs_rlE_4text11placeholder11leadingText08trailingK07invalid8readOnly8disabled0J0ACyxAFGSS_AD7BindingVySSGSSSgA2SS3bxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, text: Binding<String>, placeholder: String? = nil, leadingText: String? = nil, trailingText: String? = nil, invalid: Bool = false, readOnly: Bool = false, disabled: Bool = false)",
+          "kind": "swift.init",
+          "path": [
+            "LumenInputGroup",
+            "init(_:text:placeholder:leadingText:trailingText:invalid:readOnly:disabled:)"
+          ],
+          "precise": "s:7LumenUI0A10InputGroupVAA05SwiftB09EmptyViewVRszAFRs_rlE_4text11placeholder11leadingText08trailingK07invalid8readOnly8disabledACyA2FGSS_AD7BindingVySSGSSSgA2RS3btcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, text: Binding<String>, placeholder: String? = nil, leadingText: String? = nil, trailingText: String? = nil, invalid: Bool = false, readOnly: Bool = false, disabled: Bool = false, @ViewBuilder trailing: () -> Trailing)",
+          "kind": "swift.init",
+          "path": [
+            "LumenInputGroup",
+            "init(_:text:placeholder:leadingText:trailingText:invalid:readOnly:disabled:trailing:)"
+          ],
+          "precise": "s:7LumenUI0A10InputGroupVAA05SwiftB09EmptyViewVRszrlE_4text11placeholder11leadingText08trailingK07invalid8readOnly8disabled0L0ACyAFq_GSS_AD7BindingVySSGSSSgA2SS3bq_yXEtcfc"
         },
         {
           "declaration": "struct LumenKanbanCard",
@@ -40663,13 +41594,31 @@
           "precise": "s:7LumenUI0A10NamedThemeV16overridingColorsyAcA0A12ColorPaletteVAF_AA0aG6SchemeOtXEF"
         },
         {
-          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable, flatCards: Bool = false)",
+          "declaration": "func overridingBrandGradient(_ brandGradient: LumenBrandGradient?) -> LumenNamedTheme",
+          "kind": "swift.method",
+          "path": [
+            "LumenNamedTheme",
+            "overridingBrandGradient(_:)"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV23overridingBrandGradientyAcA0afG0VSgF"
+        },
+        {
+          "declaration": "static let aura: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "aura"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV4auraACvpZ"
+        },
+        {
+          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable, flatCards: Bool = false, brandGradient: LumenBrandGradient? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenNamedTheme",
-            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:flatCards:)"
+            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:flatCards:brandGradient:)"
           ],
-          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7density9flatCardsAcA0A12ColorPaletteV_AvA0aD5RadiiVSgS2b05SwiftB05ColorVSgA1_A1_A1_A1_A1_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOSbtcfc"
+          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7density9flatCards13brandGradientAcA0A12ColorPaletteV_AwA0aD5RadiiVSgS2b05SwiftB05ColorVSgA2_A2_A2_A2_A2_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOSbAA0aM8GradientVSgtcfc"
         },
         {
           "declaration": "static let paper: LumenNamedTheme",
@@ -43110,6 +44059,32 @@
           "precise": "s:7LumenUI0A11StatDensityO7defaultyA2CmF"
         },
         {
+          "declaration": "enum LumenStepsLayout",
+          "kind": "swift.enum",
+          "path": [
+            "LumenStepsLayout"
+          ],
+          "precise": "s:7LumenUI0A11StepsLayoutO"
+        },
+        {
+          "declaration": "case list",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStepsLayout",
+            "list"
+          ],
+          "precise": "s:7LumenUI0A11StepsLayoutO4listyA2CmF"
+        },
+        {
+          "declaration": "case rail",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStepsLayout",
+            "rail"
+          ],
+          "precise": "s:7LumenUI0A11StepsLayoutO4railyA2CmF"
+        },
+        {
           "declaration": "enum LumenSurfaceTone",
           "kind": "swift.enum",
           "path": [
@@ -43486,6 +44461,50 @@
             "record"
           ],
           "precise": "s:7LumenUI0A11TreeGridRowV6recordAA0acD6RecordVvp"
+        },
+        {
+          "declaration": "struct LumenActiveFilter",
+          "kind": "swift.struct",
+          "path": [
+            "LumenActiveFilter"
+          ],
+          "precise": "s:7LumenUI0A12ActiveFilterV"
+        },
+        {
+          "declaration": "init(id: String, label: String, value: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenActiveFilter",
+            "init(id:label:value:)"
+          ],
+          "precise": "s:7LumenUI0A12ActiveFilterV2id5label5valueACSS_S2Stcfc"
+        },
+        {
+          "declaration": "let id: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenActiveFilter",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A12ActiveFilterV2idSSvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenActiveFilter",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A12ActiveFilterV5labelSSvp"
+        },
+        {
+          "declaration": "let value: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenActiveFilter",
+            "value"
+          ],
+          "precise": "s:7LumenUI0A12ActiveFilterV5valueSSvp"
         },
         {
           "declaration": "enum LumenAlertVariant",
@@ -44275,6 +45294,32 @@
           "precise": "s:7LumenUI0A12DescriptionsV5items7columns5labelACSayAA0A15DescriptionItemVG_SiSStcfc"
         },
         {
+          "declaration": "@MainActor struct LumenErrorSummary",
+          "kind": "swift.struct",
+          "path": [
+            "LumenErrorSummary"
+          ],
+          "precise": "s:7LumenUI0A12ErrorSummaryV"
+        },
+        {
+          "declaration": "@MainActor init(_ heading: String = \"There is a problem\", errors: LumenFormErrors, focusOnAppear: Bool = true, onSelectError: ((LumenFieldError) -> Void)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenErrorSummary",
+            "init(_:errors:focusOnAppear:onSelectError:)"
+          ],
+          "precise": "s:7LumenUI0A12ErrorSummaryV_6errors13focusOnAppear08onSelectC0ACSS_AA0A10FormErrorsVSbyAA0a5FieldC0VcSgtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenErrorSummary",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A12ErrorSummaryV4bodyQrvp"
+        },
+        {
           "declaration": "struct LumenHeatmapDatum",
           "kind": "swift.struct",
           "path": [
@@ -44713,6 +45758,41 @@
             "init(label:series:heading:description:summary:labels:showData:selection:)"
           ],
           "precise": "s:7LumenUI0A12ScatterChartV5label6series7heading11description7summary6labels8showData9selectionACSS_SayAA0aD6SeriesVGSSSgA2oA0aD6LabelsVSb05SwiftB07BindingVyAA0aD9SelectionVSgGSgtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenSelectionBar<Actions> where Actions : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSelectionBar"
+          ],
+          "precise": "s:7LumenUI0A12SelectionBarV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSelectionBar",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A12SelectionBarV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(count: Int, label: ((Int) -> String)? = nil, regionLabel: String = \"Selection actions\", clearLabel: String = \"Clear selection\", clearedLabel: String = \"Selection cleared\", announceDelay: Double = 0.75, onClear: (() -> Void)? = nil, @ViewBuilder actions: () -> Actions)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSelectionBar",
+            "init(count:label:regionLabel:clearLabel:clearedLabel:announceDelay:onClear:actions:)"
+          ],
+          "precise": "s:7LumenUI0A12SelectionBarV5count5label11regionLabel05clearH007clearedH013announceDelay7onClear7actionsACyxGSi_SSSicSgS3SSdyycSgxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(count: Int, label: ((Int) -> String)? = nil, regionLabel: String = \"Selection actions\", clearLabel: String = \"Clear selection\", clearedLabel: String = \"Selection cleared\", announceDelay: Double = 0.75, onClear: (() -> Void)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSelectionBar",
+            "init(count:label:regionLabel:clearLabel:clearedLabel:announceDelay:onClear:)"
+          ],
+          "precise": "s:7LumenUI0A12SelectionBarVAA05SwiftB09EmptyViewVRszrlE5count5label11regionLabel05clearK007clearedK013announceDelay7onClearACyAFGSi_SSSicSgS3SSdyycSgtcfc"
         },
         {
           "declaration": "enum LumenStreamStatus",
@@ -45295,6 +46375,68 @@
           "precise": "s:7LumenUI0A13BoxPlotLabelsV8outliersSSvp"
         },
         {
+          "declaration": "struct LumenBrandGradient",
+          "kind": "swift.struct",
+          "path": [
+            "LumenBrandGradient"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV"
+        },
+        {
+          "declaration": "func linearGradient(for scheme: LumenColorScheme, size: CGSize = CGSize(width: 1, height: 1)) -> LinearGradient",
+          "kind": "swift.method",
+          "path": [
+            "LumenBrandGradient",
+            "linearGradient(for:size:)"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV06linearD03for4size05SwiftB006LinearD0VAA0A11ColorSchemeO_So6CGSizeVtF"
+        },
+        {
+          "declaration": "let dark: [Color]",
+          "kind": "swift.property",
+          "path": [
+            "LumenBrandGradient",
+            "dark"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV4darkSay05SwiftB05ColorVGvp"
+        },
+        {
+          "declaration": "init(angle: Double, light: [Color], dark: [Color])",
+          "kind": "swift.init",
+          "path": [
+            "LumenBrandGradient",
+            "init(angle:light:dark:)"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5angle5light4darkACSd_Say05SwiftB05ColorVGAJtcfc"
+        },
+        {
+          "declaration": "let angle: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenBrandGradient",
+            "angle"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5angleSdvp"
+        },
+        {
+          "declaration": "let light: [Color]",
+          "kind": "swift.property",
+          "path": [
+            "LumenBrandGradient",
+            "light"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5lightSay05SwiftB05ColorVGvp"
+        },
+        {
+          "declaration": "func stops(for scheme: LumenColorScheme) -> [Color]",
+          "kind": "swift.method",
+          "path": [
+            "LumenBrandGradient",
+            "stops(for:)"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5stops3forSay05SwiftB05ColorVGAA0aH6SchemeO_tF"
+        },
+        {
           "declaration": "struct LumenButtonMetrics",
           "kind": "swift.struct",
           "path": [
@@ -45601,6 +46743,32 @@
             "init(data:label:domain:heading:description:labels:referenceLabel:valueLabel:showData:)"
           ],
           "precise": "s:7LumenUI0A13DumbbellChartV4data5label6domain7heading11description6labels14referenceLabel05valueL08showDataACSayAA0A15ComparisonDatumVG_SSSNySdGSgSSSgArA0aD6LabelsVSSARSbtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenFloatingBadge<Anchor> where Anchor : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFloatingBadge"
+          ],
+          "precise": "s:7LumenUI0A13FloatingBadgeV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFloatingBadge",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A13FloatingBadgeV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(count: Int, max: Int = 99, showZero: Bool = false, label: String? = nil, @ViewBuilder anchor: () -> Anchor)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFloatingBadge",
+            "init(count:max:showZero:label:anchor:)"
+          ],
+          "precise": "s:7LumenUI0A13FloatingBadgeV5count3max8showZero5label6anchorACyxGSi_SiSbSSSgxyXEtcfc"
         },
         {
           "declaration": "@MainActor struct LumenLollipopChart",
@@ -46648,6 +47816,32 @@
           "precise": "s:7LumenUI0A14ApprovalStatusO8rejectedyA2CmF"
         },
         {
+          "declaration": "@MainActor struct LumenAttachmentList<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenAttachmentList"
+          ],
+          "precise": "s:7LumenUI0A14AttachmentListV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAttachmentList",
+            "init(_:content:)"
+          ],
+          "precise": "s:7LumenUI0A14AttachmentListV_7contentACyxGSS_xyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenAttachmentList",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A14AttachmentListV4bodyQrvp"
+        },
+        {
           "declaration": "enum LumenBarChartLayout",
           "kind": "swift.enum",
           "path": [
@@ -46831,6 +48025,32 @@
             "loading"
           ],
           "precise": "s:7LumenUI0A14CarouselStatusO7loadingyA2CmF"
+        },
+        {
+          "declaration": "@MainActor struct LumenCharacterCount",
+          "kind": "swift.struct",
+          "path": [
+            "LumenCharacterCount"
+          ],
+          "precise": "s:7LumenUI0A14CharacterCountV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenCharacterCount",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A14CharacterCountV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(text: String, max: Int, announceAt: [Int] = [20, 10, 0], remainingLabel: ((Int) -> String)? = nil, overLabel: ((Int) -> String)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenCharacterCount",
+            "init(text:max:announceAt:remainingLabel:overLabel:)"
+          ],
+          "precise": "s:7LumenUI0A14CharacterCountV4text3max10announceAt14remainingLabel04overJ0ACSS_SiSaySiGSSSicSgAJtcfc"
         },
         {
           "declaration": "struct LumenChartReference",
@@ -47702,6 +48922,15 @@
           "precise": "s:7LumenUI0A14ThemeElevationO"
         },
         {
+          "declaration": "case glow",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeElevation",
+            "glow"
+          ],
+          "precise": "s:7LumenUI0A14ThemeElevationO4glowyA2CmF"
+        },
+        {
           "declaration": "case ring",
           "kind": "swift.enum.case",
           "path": [
@@ -48350,6 +49579,59 @@
             "title"
           ],
           "precise": "s:7LumenUI0A15SelectionOptionV5titleSSvp"
+        },
+        {
+          "declaration": "struct LumenSpeedDialAction",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSpeedDialAction"
+          ],
+          "precise": "s:7LumenUI0A15SpeedDialActionV"
+        },
+        {
+          "declaration": "init(_ label: String, value: String? = nil, icon: LumenIconName? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSpeedDialAction",
+            "init(_:value:icon:)"
+          ],
+          "precise": "s:7LumenUI0A15SpeedDialActionV_5value4iconACSS_SSSgAA0A8IconNameOSgtcfc"
+        },
+        {
+          "declaration": "var id: String { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpeedDialAction",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A15SpeedDialActionV2idSSvp"
+        },
+        {
+          "declaration": "let icon: LumenIconName?",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpeedDialAction",
+            "icon"
+          ],
+          "precise": "s:7LumenUI0A15SpeedDialActionV4iconAA0A8IconNameOSgvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpeedDialAction",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A15SpeedDialActionV5labelSSvp"
+        },
+        {
+          "declaration": "let value: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpeedDialAction",
+            "value"
+          ],
+          "precise": "s:7LumenUI0A15SpeedDialActionV5valueSSvp"
         },
         {
           "declaration": "enum LumenSurfaceMaterial",
@@ -49773,6 +51055,50 @@
           "precise": "s:7LumenUI0A18MediaViewportValueV8applying_7maxZoomAcA0acD6ActionO_SdtF"
         },
         {
+          "declaration": "enum LumenSpeedDialDirection",
+          "kind": "swift.enum",
+          "path": [
+            "LumenSpeedDialDirection"
+          ],
+          "precise": "s:7LumenUI0A18SpeedDialDirectionO"
+        },
+        {
+          "declaration": "case up",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSpeedDialDirection",
+            "up"
+          ],
+          "precise": "s:7LumenUI0A18SpeedDialDirectionO2upyA2CmF"
+        },
+        {
+          "declaration": "case down",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSpeedDialDirection",
+            "down"
+          ],
+          "precise": "s:7LumenUI0A18SpeedDialDirectionO4downyA2CmF"
+        },
+        {
+          "declaration": "case left",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSpeedDialDirection",
+            "left"
+          ],
+          "precise": "s:7LumenUI0A18SpeedDialDirectionO4leftyA2CmF"
+        },
+        {
+          "declaration": "case right",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSpeedDialDirection",
+            "right"
+          ],
+          "precise": "s:7LumenUI0A18SpeedDialDirectionO5rightyA2CmF"
+        },
+        {
           "declaration": "enum LumenStatTrendDirection",
           "kind": "swift.enum",
           "path": [
@@ -51049,6 +52375,50 @@
           "precise": "s:7LumenUI0A4StatV4bodyQrvp"
         },
         {
+          "declaration": "struct LumenStep",
+          "kind": "swift.struct",
+          "path": [
+            "LumenStep"
+          ],
+          "precise": "s:7LumenUI0A4StepV"
+        },
+        {
+          "declaration": "init(id: String? = nil, title: String, body: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStep",
+            "init(id:title:body:)"
+          ],
+          "precise": "s:7LumenUI0A4StepV2id5title4bodyACSSSg_SSAGtcfc"
+        },
+        {
+          "declaration": "let id: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenStep",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A4StepV2idSSvp"
+        },
+        {
+          "declaration": "let body: String?",
+          "kind": "swift.property",
+          "path": [
+            "LumenStep",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A4StepV4bodySSSgvp"
+        },
+        {
+          "declaration": "let title: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenStep",
+            "title"
+          ],
+          "precise": "s:7LumenUI0A4StepV5titleSSvp"
+        },
+        {
           "declaration": "@MainActor struct LumenTabs<Value, Content> where Value : Hashable, Content : View",
           "kind": "swift.struct",
           "path": [
@@ -51326,6 +52696,41 @@
             "body"
           ],
           "precise": "s:7LumenUI0A5ImageV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor struct LumenSteps<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSteps"
+          ],
+          "precise": "s:7LumenUI0A5StepsV"
+        },
+        {
+          "declaration": "@MainActor init(_ steps: [LumenStep], start: Int = 1, layout: LumenStepsLayout = .list, @ViewBuilder content: @escaping (LumenStep) -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSteps",
+            "init(_:start:layout:content:)"
+          ],
+          "precise": "s:7LumenUI0A5StepsV_5start6layout7contentACyxGSayAA0A4StepVG_SiAA0aC6LayoutOxAIctcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSteps",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A5StepsV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ steps: [LumenStep], start: Int = 1, layout: LumenStepsLayout = .list)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSteps",
+            "init(_:start:layout:)"
+          ],
+          "precise": "s:7LumenUI0A5StepsVAA05SwiftB09EmptyViewVRszrlE_5start6layoutACyAFGSayAA0A4StepVG_SiAA0aC6LayoutOtcfc"
         },
         {
           "declaration": "@MainActor struct LumenTable",
@@ -78637,6 +80042,41 @@
           "precise": "s:7LumenUI0A9ElevationO7resting14CoreFoundation7CGFloatVvpZ"
         },
         {
+          "declaration": "@MainActor struct LumenFilterBar<Controls, Actions> where Controls : View, Actions : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFilterBar"
+          ],
+          "precise": "s:7LumenUI0A9FilterBarV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Filters\", filters: [LumenActiveFilter] = [], isExpanded: Binding<Bool>? = nil, resultLabel: String? = nil, pending: Bool = false, resetLabel: String = \"Reset filters\", removeLabel: @escaping (LumenActiveFilter) -> String = { \"Remove \\($0.label): \\($0.value)\" }, onRemoveFilter: ((String) -> Void)? = nil, onReset: (() -> Void)? = nil, @ViewBuilder controls: () -> Controls, @ViewBuilder actions: () -> Actions)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFilterBar",
+            "init(_:filters:isExpanded:resultLabel:pending:resetLabel:removeLabel:onRemoveFilter:onReset:controls:actions:)"
+          ],
+          "precise": "s:7LumenUI0A9FilterBarV_7filters10isExpanded11resultLabel7pending05resetI006removeI008onRemoveC00M5Reset8controls7actionsACyxq_GSS_SayAA0a6ActiveC0VG05SwiftB07BindingVySbGSgSSSgSbS2SAPcySScSgyycSgxyXEq_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFilterBar",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A9FilterBarV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Filters\", filters: [LumenActiveFilter] = [], isExpanded: Binding<Bool>? = nil, resultLabel: String? = nil, pending: Bool = false, resetLabel: String = \"Reset filters\", removeLabel: @escaping (LumenActiveFilter) -> String = { \"Remove \\($0.label): \\($0.value)\" }, onRemoveFilter: ((String) -> Void)? = nil, onReset: (() -> Void)? = nil, @ViewBuilder controls: () -> Controls)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFilterBar",
+            "init(_:filters:isExpanded:resultLabel:pending:resetLabel:removeLabel:onRemoveFilter:onReset:controls:)"
+          ],
+          "precise": "s:7LumenUI0A9FilterBarVAA05SwiftB09EmptyViewVRs_rlE_7filters10isExpanded11resultLabel7pending05resetL006removeL008onRemoveC00P5Reset8controlsACyxAFGSS_SayAA0a6ActiveC0VGAD7BindingVySbGSgSSSgSbS2SARcySScSgyycSgxyXEtcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenHistogram",
           "kind": "swift.struct",
           "path": [
@@ -78739,6 +80179,58 @@
             "init(label:values:tone:area:)"
           ],
           "precise": "s:7LumenUI0A9SparklineV5label6values4tone4areaACSS_SaySdGAA0A9ChartToneOSbtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenSpeedDial",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSpeedDial"
+          ],
+          "precise": "s:7LumenUI0A9SpeedDialV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Actions\", actions: [LumenSpeedDialAction], direction: LumenSpeedDialDirection = .up, isExpanded: Binding<Bool>? = nil, onAction: @escaping (String) -> Void)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSpeedDial",
+            "init(_:actions:direction:isExpanded:onAction:)"
+          ],
+          "precise": "s:7LumenUI0A9SpeedDialV_7actions9direction10isExpanded8onActionACSS_SayAA0acdJ0VGAA0acD9DirectionO05SwiftB07BindingVySbGSgySSctcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpeedDial",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A9SpeedDialV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor struct LumenStatGroup<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenStatGroup"
+          ],
+          "precise": "s:7LumenUI0A9StatGroupV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, dividers: Bool = false, minimumWidth: CGFloat = 160, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStatGroup",
+            "init(_:dividers:minimumWidth:content:)"
+          ],
+          "precise": "s:7LumenUI0A9StatGroupV_8dividers12minimumWidth7contentACyxGSS_Sb14CoreFoundation7CGFloatVxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenStatGroup",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A9StatGroupV4bodyQrvp"
         },
         {
           "declaration": "struct LumenStatTrend",
@@ -79641,6 +81133,50 @@
           "precise": "s:7LumenUI0A10AppearanceV8materialAA0A15SurfaceMaterialOvp"
         },
         {
+          "declaration": "@MainActor struct LumenAttachment<Leading, Trailing> where Leading : View, Trailing : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenAttachment"
+          ],
+          "precise": "s:7LumenUI0A10AttachmentV"
+        },
+        {
+          "declaration": "@MainActor init(_ name: String, meta: String? = nil, busy: Bool = false, busyLabel: String = \"Uploading\", action: (() -> Void)? = nil, @ViewBuilder leading: () -> Leading, @ViewBuilder trailing: () -> Trailing)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAttachment",
+            "init(_:meta:busy:busyLabel:action:leading:trailing:)"
+          ],
+          "precise": "s:7LumenUI0A10AttachmentV_4meta4busy0E5Label6action7leading8trailingACyxq_GSS_SSSgSbSSyycSgxyXEq_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenAttachment",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10AttachmentV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ name: String, meta: String? = nil, icon: LumenIconName = .file, busy: Bool = false, busyLabel: String = \"Uploading\", action: (() -> Void)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAttachment",
+            "init(_:meta:icon:busy:busyLabel:action:)"
+          ],
+          "precise": "s:7LumenUI0A10AttachmentVAA05SwiftB09EmptyViewVRszAFRs_rlE_4meta4icon4busy0I5Label6actionACyA2FGSS_SSSgAA0A8IconNameOSbSSyycSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ name: String, meta: String? = nil, icon: LumenIconName = .file, busy: Bool = false, busyLabel: String = \"Uploading\", action: (() -> Void)? = nil, @ViewBuilder trailing: () -> Trailing)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAttachment",
+            "init(_:meta:icon:busy:busyLabel:action:trailing:)"
+          ],
+          "precise": "s:7LumenUI0A10AttachmentVAA05SwiftB09EmptyViewVRszrlE_4meta4icon4busy0I5Label6action8trailingACyAFq_GSS_SSSgAA0A8IconNameOSbSSyycSgq_yXEtcfc"
+        },
+        {
           "declaration": "enum LumenAvatarSize",
           "kind": "swift.enum",
           "path": [
@@ -79932,6 +81468,50 @@
           "precise": "s:7LumenUI0A10ErrorStateV4bodyQrvp"
         },
         {
+          "declaration": "struct LumenFieldError",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFieldError"
+          ],
+          "precise": "s:7LumenUI0A10FieldErrorV"
+        },
+        {
+          "declaration": "init(name: String, message: String, focusable: Bool = true)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFieldError",
+            "init(name:message:focusable:)"
+          ],
+          "precise": "s:7LumenUI0A10FieldErrorV4name7message9focusableACSS_SSSbtcfc"
+        },
+        {
+          "declaration": "let name: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFieldError",
+            "name"
+          ],
+          "precise": "s:7LumenUI0A10FieldErrorV4nameSSvp"
+        },
+        {
+          "declaration": "let message: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFieldError",
+            "message"
+          ],
+          "precise": "s:7LumenUI0A10FieldErrorV7messageSSvp"
+        },
+        {
+          "declaration": "let focusable: Bool",
+          "kind": "swift.property",
+          "path": [
+            "LumenFieldError",
+            "focusable"
+          ],
+          "precise": "s:7LumenUI0A10FieldErrorV9focusableSbvp"
+        },
+        {
           "declaration": "@MainActor struct LumenFieldGroup<Content> where Content : View",
           "kind": "swift.struct",
           "path": [
@@ -79965,6 +81545,50 @@
             "body"
           ],
           "precise": "s:7LumenUI0A10FieldGroupV4bodyQrvp"
+        },
+        {
+          "declaration": "struct LumenFormErrors",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFormErrors"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV"
+        },
+        {
+          "declaration": "let form: [String]",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormErrors",
+            "form"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV4formSaySSGvp"
+        },
+        {
+          "declaration": "init(fields: [LumenFieldError] = [], form: [String] = [])",
+          "kind": "swift.init",
+          "path": [
+            "LumenFormErrors",
+            "init(fields:form:)"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV6fields4formACSayAA0A10FieldErrorVG_SaySSGtcfc"
+        },
+        {
+          "declaration": "let fields: [LumenFieldError]",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormErrors",
+            "fields"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV6fieldsSayAA0A10FieldErrorVGvp"
+        },
+        {
+          "declaration": "var isEmpty: Bool { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormErrors",
+            "isEmpty"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV7isEmptySbvp"
         },
         {
           "declaration": "@MainActor struct LumenIconButton",
@@ -80152,13 +81776,31 @@
           "precise": "s:7LumenUI0A10NamedThemeV16overridingColorsyAcA0A12ColorPaletteVAF_AA0aG6SchemeOtXEF"
         },
         {
-          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable, flatCards: Bool = false)",
+          "declaration": "func overridingBrandGradient(_ brandGradient: LumenBrandGradient?) -> LumenNamedTheme",
+          "kind": "swift.method",
+          "path": [
+            "LumenNamedTheme",
+            "overridingBrandGradient(_:)"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV23overridingBrandGradientyAcA0afG0VSgF"
+        },
+        {
+          "declaration": "static let aura: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "aura"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV4auraACvpZ"
+        },
+        {
+          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable, flatCards: Bool = false, brandGradient: LumenBrandGradient? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenNamedTheme",
-            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:flatCards:)"
+            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:flatCards:brandGradient:)"
           ],
-          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7density9flatCardsAcA0A12ColorPaletteV_AvA0aD5RadiiVSgS2b05SwiftB05ColorVSgA1_A1_A1_A1_A1_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOSbtcfc"
+          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7density9flatCards13brandGradientAcA0A12ColorPaletteV_AwA0aD5RadiiVSgS2b05SwiftB05ColorVSgA2_A2_A2_A2_A2_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOSbAA0aM8GradientVSgtcfc"
         },
         {
           "declaration": "static let paper: LumenNamedTheme",
@@ -81928,6 +83570,32 @@
           "precise": "s:7LumenUI0A11StatDensityO7defaultyA2CmF"
         },
         {
+          "declaration": "enum LumenStepsLayout",
+          "kind": "swift.enum",
+          "path": [
+            "LumenStepsLayout"
+          ],
+          "precise": "s:7LumenUI0A11StepsLayoutO"
+        },
+        {
+          "declaration": "case list",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStepsLayout",
+            "list"
+          ],
+          "precise": "s:7LumenUI0A11StepsLayoutO4listyA2CmF"
+        },
+        {
+          "declaration": "case rail",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStepsLayout",
+            "rail"
+          ],
+          "precise": "s:7LumenUI0A11StepsLayoutO4railyA2CmF"
+        },
+        {
           "declaration": "enum LumenSurfaceTone",
           "kind": "swift.enum",
           "path": [
@@ -82822,6 +84490,32 @@
           "precise": "s:7LumenUI0A12ControlShapeO7roundedyA2CmF"
         },
         {
+          "declaration": "@MainActor struct LumenErrorSummary",
+          "kind": "swift.struct",
+          "path": [
+            "LumenErrorSummary"
+          ],
+          "precise": "s:7LumenUI0A12ErrorSummaryV"
+        },
+        {
+          "declaration": "@MainActor init(_ heading: String = \"There is a problem\", errors: LumenFormErrors, focusOnAppear: Bool = true, onSelectError: ((LumenFieldError) -> Void)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenErrorSummary",
+            "init(_:errors:focusOnAppear:onSelectError:)"
+          ],
+          "precise": "s:7LumenUI0A12ErrorSummaryV_6errors13focusOnAppear08onSelectC0ACSS_AA0A10FormErrorsVSbyAA0a5FieldC0VcSgtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenErrorSummary",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A12ErrorSummaryV4bodyQrvp"
+        },
+        {
           "declaration": "struct LumenHeatmapDatum",
           "kind": "swift.struct",
           "path": [
@@ -83465,6 +85159,68 @@
           "precise": "s:7LumenUI0A13BoxPlotLabelsV8outliersSSvp"
         },
         {
+          "declaration": "struct LumenBrandGradient",
+          "kind": "swift.struct",
+          "path": [
+            "LumenBrandGradient"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV"
+        },
+        {
+          "declaration": "func linearGradient(for scheme: LumenColorScheme, size: CGSize = CGSize(width: 1, height: 1)) -> LinearGradient",
+          "kind": "swift.method",
+          "path": [
+            "LumenBrandGradient",
+            "linearGradient(for:size:)"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV06linearD03for4size05SwiftB006LinearD0VAA0A11ColorSchemeO_So6CGSizeVtF"
+        },
+        {
+          "declaration": "let dark: [Color]",
+          "kind": "swift.property",
+          "path": [
+            "LumenBrandGradient",
+            "dark"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV4darkSay05SwiftB05ColorVGvp"
+        },
+        {
+          "declaration": "init(angle: Double, light: [Color], dark: [Color])",
+          "kind": "swift.init",
+          "path": [
+            "LumenBrandGradient",
+            "init(angle:light:dark:)"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5angle5light4darkACSd_Say05SwiftB05ColorVGAJtcfc"
+        },
+        {
+          "declaration": "let angle: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenBrandGradient",
+            "angle"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5angleSdvp"
+        },
+        {
+          "declaration": "let light: [Color]",
+          "kind": "swift.property",
+          "path": [
+            "LumenBrandGradient",
+            "light"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5lightSay05SwiftB05ColorVGvp"
+        },
+        {
+          "declaration": "func stops(for scheme: LumenColorScheme) -> [Color]",
+          "kind": "swift.method",
+          "path": [
+            "LumenBrandGradient",
+            "stops(for:)"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5stops3forSay05SwiftB05ColorVGAA0aH6SchemeO_tF"
+        },
+        {
           "declaration": "struct LumenButtonMetrics",
           "kind": "swift.struct",
           "path": [
@@ -83745,6 +85501,32 @@
             "init(data:label:domain:heading:description:labels:referenceLabel:valueLabel:showData:)"
           ],
           "precise": "s:7LumenUI0A13DumbbellChartV4data5label6domain7heading11description6labels14referenceLabel05valueL08showDataACSayAA0A15ComparisonDatumVG_SSSNySdGSgSSSgArA0aD6LabelsVSSARSbtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenFloatingBadge<Anchor> where Anchor : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFloatingBadge"
+          ],
+          "precise": "s:7LumenUI0A13FloatingBadgeV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFloatingBadge",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A13FloatingBadgeV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(count: Int, max: Int = 99, showZero: Bool = false, label: String? = nil, @ViewBuilder anchor: () -> Anchor)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFloatingBadge",
+            "init(count:max:showZero:label:anchor:)"
+          ],
+          "precise": "s:7LumenUI0A13FloatingBadgeV5count3max8showZero5label6anchorACyxGSi_SiSbSSSgxyXEtcfc"
         },
         {
           "declaration": "@MainActor struct LumenLollipopChart",
@@ -84547,6 +86329,32 @@
           "precise": "s:7LumenUI0A14ApprovalStatusO8rejectedyA2CmF"
         },
         {
+          "declaration": "@MainActor struct LumenAttachmentList<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenAttachmentList"
+          ],
+          "precise": "s:7LumenUI0A14AttachmentListV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAttachmentList",
+            "init(_:content:)"
+          ],
+          "precise": "s:7LumenUI0A14AttachmentListV_7contentACyxGSS_xyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenAttachmentList",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A14AttachmentListV4bodyQrvp"
+        },
+        {
           "declaration": "enum LumenBarChartLayout",
           "kind": "swift.enum",
           "path": [
@@ -84686,6 +86494,32 @@
             "loading"
           ],
           "precise": "s:7LumenUI0A14CarouselStatusO7loadingyA2CmF"
+        },
+        {
+          "declaration": "@MainActor struct LumenCharacterCount",
+          "kind": "swift.struct",
+          "path": [
+            "LumenCharacterCount"
+          ],
+          "precise": "s:7LumenUI0A14CharacterCountV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenCharacterCount",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A14CharacterCountV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(text: String, max: Int, announceAt: [Int] = [20, 10, 0], remainingLabel: ((Int) -> String)? = nil, overLabel: ((Int) -> String)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenCharacterCount",
+            "init(text:max:announceAt:remainingLabel:overLabel:)"
+          ],
+          "precise": "s:7LumenUI0A14CharacterCountV4text3max10announceAt14remainingLabel04overJ0ACSS_SiSaySiGSSSicSgAJtcfc"
         },
         {
           "declaration": "struct LumenChartReference",
@@ -85196,6 +87030,15 @@
             "LumenThemeElevation"
           ],
           "precise": "s:7LumenUI0A14ThemeElevationO"
+        },
+        {
+          "declaration": "case glow",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeElevation",
+            "glow"
+          ],
+          "precise": "s:7LumenUI0A14ThemeElevationO4glowyA2CmF"
         },
         {
           "declaration": "case ring",
@@ -87385,6 +89228,50 @@
           "precise": "s:7LumenUI0A4StatV4bodyQrvp"
         },
         {
+          "declaration": "struct LumenStep",
+          "kind": "swift.struct",
+          "path": [
+            "LumenStep"
+          ],
+          "precise": "s:7LumenUI0A4StepV"
+        },
+        {
+          "declaration": "init(id: String? = nil, title: String, body: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStep",
+            "init(id:title:body:)"
+          ],
+          "precise": "s:7LumenUI0A4StepV2id5title4bodyACSSSg_SSAGtcfc"
+        },
+        {
+          "declaration": "let id: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenStep",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A4StepV2idSSvp"
+        },
+        {
+          "declaration": "let body: String?",
+          "kind": "swift.property",
+          "path": [
+            "LumenStep",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A4StepV4bodySSSgvp"
+        },
+        {
+          "declaration": "let title: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenStep",
+            "title"
+          ],
+          "precise": "s:7LumenUI0A4StepV5titleSSvp"
+        },
+        {
           "declaration": "@MainActor struct LumenText",
           "kind": "swift.struct",
           "path": [
@@ -87584,6 +89471,41 @@
             "body"
           ],
           "precise": "s:7LumenUI0A5ImageV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor struct LumenSteps<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSteps"
+          ],
+          "precise": "s:7LumenUI0A5StepsV"
+        },
+        {
+          "declaration": "@MainActor init(_ steps: [LumenStep], start: Int = 1, layout: LumenStepsLayout = .list, @ViewBuilder content: @escaping (LumenStep) -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSteps",
+            "init(_:start:layout:content:)"
+          ],
+          "precise": "s:7LumenUI0A5StepsV_5start6layout7contentACyxGSayAA0A4StepVG_SiAA0aC6LayoutOxAIctcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSteps",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A5StepsV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ steps: [LumenStep], start: Int = 1, layout: LumenStepsLayout = .list)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSteps",
+            "init(_:start:layout:)"
+          ],
+          "precise": "s:7LumenUI0A5StepsVAA05SwiftB09EmptyViewVRszrlE_5start6layoutACyAFGSayAA0A4StepVG_SiAA0aC6LayoutOtcfc"
         },
         {
           "declaration": "struct LumenTheme",
@@ -114058,6 +115980,32 @@
           "precise": "s:7LumenUI0A9SparklineV5label6values4tone4areaACSS_SaySdGAA0A9ChartToneOSbtcfc"
         },
         {
+          "declaration": "@MainActor struct LumenStatGroup<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenStatGroup"
+          ],
+          "precise": "s:7LumenUI0A9StatGroupV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, dividers: Bool = false, minimumWidth: CGFloat = 160, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStatGroup",
+            "init(_:dividers:minimumWidth:content:)"
+          ],
+          "precise": "s:7LumenUI0A9StatGroupV_8dividers12minimumWidth7contentACyxGSS_Sb14CoreFoundation7CGFloatVxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenStatGroup",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A9StatGroupV4bodyQrvp"
+        },
+        {
           "declaration": "struct LumenStatTrend",
           "kind": "swift.struct",
           "path": [
@@ -114781,6 +116729,50 @@
           "precise": "s:7LumenUI0A10AppearanceV8materialAA0A15SurfaceMaterialOvp"
         },
         {
+          "declaration": "@MainActor struct LumenAttachment<Leading, Trailing> where Leading : View, Trailing : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenAttachment"
+          ],
+          "precise": "s:7LumenUI0A10AttachmentV"
+        },
+        {
+          "declaration": "@MainActor init(_ name: String, meta: String? = nil, busy: Bool = false, busyLabel: String = \"Uploading\", action: (() -> Void)? = nil, @ViewBuilder leading: () -> Leading, @ViewBuilder trailing: () -> Trailing)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAttachment",
+            "init(_:meta:busy:busyLabel:action:leading:trailing:)"
+          ],
+          "precise": "s:7LumenUI0A10AttachmentV_4meta4busy0E5Label6action7leading8trailingACyxq_GSS_SSSgSbSSyycSgxyXEq_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenAttachment",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10AttachmentV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ name: String, meta: String? = nil, icon: LumenIconName = .file, busy: Bool = false, busyLabel: String = \"Uploading\", action: (() -> Void)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAttachment",
+            "init(_:meta:icon:busy:busyLabel:action:)"
+          ],
+          "precise": "s:7LumenUI0A10AttachmentVAA05SwiftB09EmptyViewVRszAFRs_rlE_4meta4icon4busy0I5Label6actionACyA2FGSS_SSSgAA0A8IconNameOSbSSyycSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ name: String, meta: String? = nil, icon: LumenIconName = .file, busy: Bool = false, busyLabel: String = \"Uploading\", action: (() -> Void)? = nil, @ViewBuilder trailing: () -> Trailing)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAttachment",
+            "init(_:meta:icon:busy:busyLabel:action:trailing:)"
+          ],
+          "precise": "s:7LumenUI0A10AttachmentVAA05SwiftB09EmptyViewVRszrlE_4meta4icon4busy0I5Label6action8trailingACyAFq_GSS_SSSgAA0A8IconNameOSbSSyycSgq_yXEtcfc"
+        },
+        {
           "declaration": "enum LumenAvatarSize",
           "kind": "swift.enum",
           "path": [
@@ -115259,6 +117251,50 @@
           "precise": "s:7LumenUI0A10ErrorStateVA2A0A12IllustrationVRszrlE_11description4kind6layout9reference0I5Label7actionsACyAEq_GAA0A11TextContentO_ANSgAA0acD4KindOAA0acD6LayoutOSSSgANq_yXEtcfc"
         },
         {
+          "declaration": "struct LumenFieldError",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFieldError"
+          ],
+          "precise": "s:7LumenUI0A10FieldErrorV"
+        },
+        {
+          "declaration": "init(name: String, message: String, focusable: Bool = true)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFieldError",
+            "init(name:message:focusable:)"
+          ],
+          "precise": "s:7LumenUI0A10FieldErrorV4name7message9focusableACSS_SSSbtcfc"
+        },
+        {
+          "declaration": "let name: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFieldError",
+            "name"
+          ],
+          "precise": "s:7LumenUI0A10FieldErrorV4nameSSvp"
+        },
+        {
+          "declaration": "let message: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFieldError",
+            "message"
+          ],
+          "precise": "s:7LumenUI0A10FieldErrorV7messageSSvp"
+        },
+        {
+          "declaration": "let focusable: Bool",
+          "kind": "swift.property",
+          "path": [
+            "LumenFieldError",
+            "focusable"
+          ],
+          "precise": "s:7LumenUI0A10FieldErrorV9focusableSbvp"
+        },
+        {
           "declaration": "@MainActor struct LumenFieldGroup<Content> where Content : View",
           "kind": "swift.struct",
           "path": [
@@ -115292,6 +117328,50 @@
             "body"
           ],
           "precise": "s:7LumenUI0A10FieldGroupV4bodyQrvp"
+        },
+        {
+          "declaration": "struct LumenFormErrors",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFormErrors"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV"
+        },
+        {
+          "declaration": "let form: [String]",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormErrors",
+            "form"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV4formSaySSGvp"
+        },
+        {
+          "declaration": "init(fields: [LumenFieldError] = [], form: [String] = [])",
+          "kind": "swift.init",
+          "path": [
+            "LumenFormErrors",
+            "init(fields:form:)"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV6fields4formACSayAA0A10FieldErrorVG_SaySSGtcfc"
+        },
+        {
+          "declaration": "let fields: [LumenFieldError]",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormErrors",
+            "fields"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV6fieldsSayAA0A10FieldErrorVGvp"
+        },
+        {
+          "declaration": "var isEmpty: Bool { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormErrors",
+            "isEmpty"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV7isEmptySbvp"
         },
         {
           "declaration": "@MainActor struct LumenIconButton",
@@ -115345,6 +117425,59 @@
             "init(name:label:intent:tone:size:role:loading:loadingAccessibilityValue:disabled:action:)"
           ],
           "precise": "s:7LumenUI0A10IconButtonV4name5label6intent4tone4size4role7loading0K18AccessibilityValue8disabled6actionAcA0aC4NameO_AA0A11TextContentOAA0aD6IntentOAA0aD4ToneOSgAA0A11ControlSizeO05SwiftB00D4RoleVSgSbAQSbyyctcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenInputGroup<Leading, Trailing> where Leading : View, Trailing : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenInputGroup"
+          ],
+          "precise": "s:7LumenUI0A10InputGroupV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, text: Binding<String>, placeholder: String? = nil, leadingText: String? = nil, trailingText: String? = nil, invalid: Bool = false, readOnly: Bool = false, disabled: Bool = false, @ViewBuilder leading: () -> Leading, @ViewBuilder trailing: () -> Trailing)",
+          "kind": "swift.init",
+          "path": [
+            "LumenInputGroup",
+            "init(_:text:placeholder:leadingText:trailingText:invalid:readOnly:disabled:leading:trailing:)"
+          ],
+          "precise": "s:7LumenUI0A10InputGroupV_4text11placeholder11leadingText08trailingH07invalid8readOnly8disabled0G00I0ACyxq_GSS_05SwiftB07BindingVySSGSSSgA2RS3bxyXEq_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenInputGroup",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10InputGroupV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, text: Binding<String>, placeholder: String? = nil, leadingText: String? = nil, trailingText: String? = nil, invalid: Bool = false, readOnly: Bool = false, disabled: Bool = false, @ViewBuilder leading: () -> Leading)",
+          "kind": "swift.init",
+          "path": [
+            "LumenInputGroup",
+            "init(_:text:placeholder:leadingText:trailingText:invalid:readOnly:disabled:leading:)"
+          ],
+          "precise": "s:7LumenUI0A10InputGroupVAA05SwiftB09EmptyViewVRs_rlE_4text11placeholder11leadingText08trailingK07invalid8readOnly8disabled0J0ACyxAFGSS_AD7BindingVySSGSSSgA2SS3bxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, text: Binding<String>, placeholder: String? = nil, leadingText: String? = nil, trailingText: String? = nil, invalid: Bool = false, readOnly: Bool = false, disabled: Bool = false)",
+          "kind": "swift.init",
+          "path": [
+            "LumenInputGroup",
+            "init(_:text:placeholder:leadingText:trailingText:invalid:readOnly:disabled:)"
+          ],
+          "precise": "s:7LumenUI0A10InputGroupVAA05SwiftB09EmptyViewVRszAFRs_rlE_4text11placeholder11leadingText08trailingK07invalid8readOnly8disabledACyA2FGSS_AD7BindingVySSGSSSgA2RS3btcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, text: Binding<String>, placeholder: String? = nil, leadingText: String? = nil, trailingText: String? = nil, invalid: Bool = false, readOnly: Bool = false, disabled: Bool = false, @ViewBuilder trailing: () -> Trailing)",
+          "kind": "swift.init",
+          "path": [
+            "LumenInputGroup",
+            "init(_:text:placeholder:leadingText:trailingText:invalid:readOnly:disabled:trailing:)"
+          ],
+          "precise": "s:7LumenUI0A10InputGroupVAA05SwiftB09EmptyViewVRszrlE_4text11placeholder11leadingText08trailingK07invalid8readOnly8disabled0L0ACyAFq_GSS_AD7BindingVySSGSSSgA2SS3bq_yXEtcfc"
         },
         {
           "declaration": "struct LumenKanbanCard",
@@ -115479,13 +117612,31 @@
           "precise": "s:7LumenUI0A10NamedThemeV16overridingColorsyAcA0A12ColorPaletteVAF_AA0aG6SchemeOtXEF"
         },
         {
-          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable, flatCards: Bool = false)",
+          "declaration": "func overridingBrandGradient(_ brandGradient: LumenBrandGradient?) -> LumenNamedTheme",
+          "kind": "swift.method",
+          "path": [
+            "LumenNamedTheme",
+            "overridingBrandGradient(_:)"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV23overridingBrandGradientyAcA0afG0VSgF"
+        },
+        {
+          "declaration": "static let aura: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "aura"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV4auraACvpZ"
+        },
+        {
+          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable, flatCards: Bool = false, brandGradient: LumenBrandGradient? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenNamedTheme",
-            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:flatCards:)"
+            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:flatCards:brandGradient:)"
           ],
-          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7density9flatCardsAcA0A12ColorPaletteV_AvA0aD5RadiiVSgS2b05SwiftB05ColorVSgA1_A1_A1_A1_A1_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOSbtcfc"
+          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7density9flatCards13brandGradientAcA0A12ColorPaletteV_AwA0aD5RadiiVSgS2b05SwiftB05ColorVSgA2_A2_A2_A2_A2_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOSbAA0aM8GradientVSgtcfc"
         },
         {
           "declaration": "static let paper: LumenNamedTheme",
@@ -117926,6 +120077,32 @@
           "precise": "s:7LumenUI0A11StatDensityO7defaultyA2CmF"
         },
         {
+          "declaration": "enum LumenStepsLayout",
+          "kind": "swift.enum",
+          "path": [
+            "LumenStepsLayout"
+          ],
+          "precise": "s:7LumenUI0A11StepsLayoutO"
+        },
+        {
+          "declaration": "case list",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStepsLayout",
+            "list"
+          ],
+          "precise": "s:7LumenUI0A11StepsLayoutO4listyA2CmF"
+        },
+        {
+          "declaration": "case rail",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStepsLayout",
+            "rail"
+          ],
+          "precise": "s:7LumenUI0A11StepsLayoutO4railyA2CmF"
+        },
+        {
           "declaration": "enum LumenSurfaceTone",
           "kind": "swift.enum",
           "path": [
@@ -118302,6 +120479,50 @@
             "record"
           ],
           "precise": "s:7LumenUI0A11TreeGridRowV6recordAA0acD6RecordVvp"
+        },
+        {
+          "declaration": "struct LumenActiveFilter",
+          "kind": "swift.struct",
+          "path": [
+            "LumenActiveFilter"
+          ],
+          "precise": "s:7LumenUI0A12ActiveFilterV"
+        },
+        {
+          "declaration": "init(id: String, label: String, value: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenActiveFilter",
+            "init(id:label:value:)"
+          ],
+          "precise": "s:7LumenUI0A12ActiveFilterV2id5label5valueACSS_S2Stcfc"
+        },
+        {
+          "declaration": "let id: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenActiveFilter",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A12ActiveFilterV2idSSvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenActiveFilter",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A12ActiveFilterV5labelSSvp"
+        },
+        {
+          "declaration": "let value: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenActiveFilter",
+            "value"
+          ],
+          "precise": "s:7LumenUI0A12ActiveFilterV5valueSSvp"
         },
         {
           "declaration": "enum LumenAlertVariant",
@@ -119091,6 +121312,32 @@
           "precise": "s:7LumenUI0A12DescriptionsV5items7columns5labelACSayAA0A15DescriptionItemVG_SiSStcfc"
         },
         {
+          "declaration": "@MainActor struct LumenErrorSummary",
+          "kind": "swift.struct",
+          "path": [
+            "LumenErrorSummary"
+          ],
+          "precise": "s:7LumenUI0A12ErrorSummaryV"
+        },
+        {
+          "declaration": "@MainActor init(_ heading: String = \"There is a problem\", errors: LumenFormErrors, focusOnAppear: Bool = true, onSelectError: ((LumenFieldError) -> Void)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenErrorSummary",
+            "init(_:errors:focusOnAppear:onSelectError:)"
+          ],
+          "precise": "s:7LumenUI0A12ErrorSummaryV_6errors13focusOnAppear08onSelectC0ACSS_AA0A10FormErrorsVSbyAA0a5FieldC0VcSgtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenErrorSummary",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A12ErrorSummaryV4bodyQrvp"
+        },
+        {
           "declaration": "struct LumenHeatmapDatum",
           "kind": "swift.struct",
           "path": [
@@ -119529,6 +121776,41 @@
             "init(label:series:heading:description:summary:labels:showData:selection:)"
           ],
           "precise": "s:7LumenUI0A12ScatterChartV5label6series7heading11description7summary6labels8showData9selectionACSS_SayAA0aD6SeriesVGSSSgA2oA0aD6LabelsVSb05SwiftB07BindingVyAA0aD9SelectionVSgGSgtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenSelectionBar<Actions> where Actions : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSelectionBar"
+          ],
+          "precise": "s:7LumenUI0A12SelectionBarV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSelectionBar",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A12SelectionBarV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(count: Int, label: ((Int) -> String)? = nil, regionLabel: String = \"Selection actions\", clearLabel: String = \"Clear selection\", clearedLabel: String = \"Selection cleared\", announceDelay: Double = 0.75, onClear: (() -> Void)? = nil, @ViewBuilder actions: () -> Actions)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSelectionBar",
+            "init(count:label:regionLabel:clearLabel:clearedLabel:announceDelay:onClear:actions:)"
+          ],
+          "precise": "s:7LumenUI0A12SelectionBarV5count5label11regionLabel05clearH007clearedH013announceDelay7onClear7actionsACyxGSi_SSSicSgS3SSdyycSgxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(count: Int, label: ((Int) -> String)? = nil, regionLabel: String = \"Selection actions\", clearLabel: String = \"Clear selection\", clearedLabel: String = \"Selection cleared\", announceDelay: Double = 0.75, onClear: (() -> Void)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSelectionBar",
+            "init(count:label:regionLabel:clearLabel:clearedLabel:announceDelay:onClear:)"
+          ],
+          "precise": "s:7LumenUI0A12SelectionBarVAA05SwiftB09EmptyViewVRszrlE5count5label11regionLabel05clearK007clearedK013announceDelay7onClearACyAFGSi_SSSicSgS3SSdyycSgtcfc"
         },
         {
           "declaration": "enum LumenStreamStatus",
@@ -120111,6 +122393,68 @@
           "precise": "s:7LumenUI0A13BoxPlotLabelsV8outliersSSvp"
         },
         {
+          "declaration": "struct LumenBrandGradient",
+          "kind": "swift.struct",
+          "path": [
+            "LumenBrandGradient"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV"
+        },
+        {
+          "declaration": "func linearGradient(for scheme: LumenColorScheme, size: CGSize = CGSize(width: 1, height: 1)) -> LinearGradient",
+          "kind": "swift.method",
+          "path": [
+            "LumenBrandGradient",
+            "linearGradient(for:size:)"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV06linearD03for4size05SwiftB006LinearD0VAA0A11ColorSchemeO_So6CGSizeVtF"
+        },
+        {
+          "declaration": "let dark: [Color]",
+          "kind": "swift.property",
+          "path": [
+            "LumenBrandGradient",
+            "dark"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV4darkSay05SwiftB05ColorVGvp"
+        },
+        {
+          "declaration": "init(angle: Double, light: [Color], dark: [Color])",
+          "kind": "swift.init",
+          "path": [
+            "LumenBrandGradient",
+            "init(angle:light:dark:)"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5angle5light4darkACSd_Say05SwiftB05ColorVGAJtcfc"
+        },
+        {
+          "declaration": "let angle: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenBrandGradient",
+            "angle"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5angleSdvp"
+        },
+        {
+          "declaration": "let light: [Color]",
+          "kind": "swift.property",
+          "path": [
+            "LumenBrandGradient",
+            "light"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5lightSay05SwiftB05ColorVGvp"
+        },
+        {
+          "declaration": "func stops(for scheme: LumenColorScheme) -> [Color]",
+          "kind": "swift.method",
+          "path": [
+            "LumenBrandGradient",
+            "stops(for:)"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5stops3forSay05SwiftB05ColorVGAA0aH6SchemeO_tF"
+        },
+        {
           "declaration": "struct LumenButtonMetrics",
           "kind": "swift.struct",
           "path": [
@@ -120417,6 +122761,32 @@
             "init(data:label:domain:heading:description:labels:referenceLabel:valueLabel:showData:)"
           ],
           "precise": "s:7LumenUI0A13DumbbellChartV4data5label6domain7heading11description6labels14referenceLabel05valueL08showDataACSayAA0A15ComparisonDatumVG_SSSNySdGSgSSSgArA0aD6LabelsVSSARSbtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenFloatingBadge<Anchor> where Anchor : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFloatingBadge"
+          ],
+          "precise": "s:7LumenUI0A13FloatingBadgeV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFloatingBadge",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A13FloatingBadgeV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(count: Int, max: Int = 99, showZero: Bool = false, label: String? = nil, @ViewBuilder anchor: () -> Anchor)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFloatingBadge",
+            "init(count:max:showZero:label:anchor:)"
+          ],
+          "precise": "s:7LumenUI0A13FloatingBadgeV5count3max8showZero5label6anchorACyxGSi_SiSbSSSgxyXEtcfc"
         },
         {
           "declaration": "@MainActor struct LumenLollipopChart",
@@ -121464,6 +123834,32 @@
           "precise": "s:7LumenUI0A14ApprovalStatusO8rejectedyA2CmF"
         },
         {
+          "declaration": "@MainActor struct LumenAttachmentList<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenAttachmentList"
+          ],
+          "precise": "s:7LumenUI0A14AttachmentListV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAttachmentList",
+            "init(_:content:)"
+          ],
+          "precise": "s:7LumenUI0A14AttachmentListV_7contentACyxGSS_xyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenAttachmentList",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A14AttachmentListV4bodyQrvp"
+        },
+        {
           "declaration": "enum LumenBarChartLayout",
           "kind": "swift.enum",
           "path": [
@@ -121647,6 +124043,32 @@
             "loading"
           ],
           "precise": "s:7LumenUI0A14CarouselStatusO7loadingyA2CmF"
+        },
+        {
+          "declaration": "@MainActor struct LumenCharacterCount",
+          "kind": "swift.struct",
+          "path": [
+            "LumenCharacterCount"
+          ],
+          "precise": "s:7LumenUI0A14CharacterCountV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenCharacterCount",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A14CharacterCountV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(text: String, max: Int, announceAt: [Int] = [20, 10, 0], remainingLabel: ((Int) -> String)? = nil, overLabel: ((Int) -> String)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenCharacterCount",
+            "init(text:max:announceAt:remainingLabel:overLabel:)"
+          ],
+          "precise": "s:7LumenUI0A14CharacterCountV4text3max10announceAt14remainingLabel04overJ0ACSS_SiSaySiGSSSicSgAJtcfc"
         },
         {
           "declaration": "struct LumenChartReference",
@@ -122518,6 +124940,15 @@
           "precise": "s:7LumenUI0A14ThemeElevationO"
         },
         {
+          "declaration": "case glow",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeElevation",
+            "glow"
+          ],
+          "precise": "s:7LumenUI0A14ThemeElevationO4glowyA2CmF"
+        },
+        {
           "declaration": "case ring",
           "kind": "swift.enum.case",
           "path": [
@@ -123166,6 +125597,59 @@
             "title"
           ],
           "precise": "s:7LumenUI0A15SelectionOptionV5titleSSvp"
+        },
+        {
+          "declaration": "struct LumenSpeedDialAction",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSpeedDialAction"
+          ],
+          "precise": "s:7LumenUI0A15SpeedDialActionV"
+        },
+        {
+          "declaration": "init(_ label: String, value: String? = nil, icon: LumenIconName? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSpeedDialAction",
+            "init(_:value:icon:)"
+          ],
+          "precise": "s:7LumenUI0A15SpeedDialActionV_5value4iconACSS_SSSgAA0A8IconNameOSgtcfc"
+        },
+        {
+          "declaration": "var id: String { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpeedDialAction",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A15SpeedDialActionV2idSSvp"
+        },
+        {
+          "declaration": "let icon: LumenIconName?",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpeedDialAction",
+            "icon"
+          ],
+          "precise": "s:7LumenUI0A15SpeedDialActionV4iconAA0A8IconNameOSgvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpeedDialAction",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A15SpeedDialActionV5labelSSvp"
+        },
+        {
+          "declaration": "let value: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpeedDialAction",
+            "value"
+          ],
+          "precise": "s:7LumenUI0A15SpeedDialActionV5valueSSvp"
         },
         {
           "declaration": "enum LumenSurfaceMaterial",
@@ -124589,6 +127073,50 @@
           "precise": "s:7LumenUI0A18MediaViewportValueV8applying_7maxZoomAcA0acD6ActionO_SdtF"
         },
         {
+          "declaration": "enum LumenSpeedDialDirection",
+          "kind": "swift.enum",
+          "path": [
+            "LumenSpeedDialDirection"
+          ],
+          "precise": "s:7LumenUI0A18SpeedDialDirectionO"
+        },
+        {
+          "declaration": "case up",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSpeedDialDirection",
+            "up"
+          ],
+          "precise": "s:7LumenUI0A18SpeedDialDirectionO2upyA2CmF"
+        },
+        {
+          "declaration": "case down",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSpeedDialDirection",
+            "down"
+          ],
+          "precise": "s:7LumenUI0A18SpeedDialDirectionO4downyA2CmF"
+        },
+        {
+          "declaration": "case left",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSpeedDialDirection",
+            "left"
+          ],
+          "precise": "s:7LumenUI0A18SpeedDialDirectionO4leftyA2CmF"
+        },
+        {
+          "declaration": "case right",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSpeedDialDirection",
+            "right"
+          ],
+          "precise": "s:7LumenUI0A18SpeedDialDirectionO5rightyA2CmF"
+        },
+        {
           "declaration": "enum LumenStatTrendDirection",
           "kind": "swift.enum",
           "path": [
@@ -125865,6 +128393,50 @@
           "precise": "s:7LumenUI0A4StatV4bodyQrvp"
         },
         {
+          "declaration": "struct LumenStep",
+          "kind": "swift.struct",
+          "path": [
+            "LumenStep"
+          ],
+          "precise": "s:7LumenUI0A4StepV"
+        },
+        {
+          "declaration": "init(id: String? = nil, title: String, body: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStep",
+            "init(id:title:body:)"
+          ],
+          "precise": "s:7LumenUI0A4StepV2id5title4bodyACSSSg_SSAGtcfc"
+        },
+        {
+          "declaration": "let id: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenStep",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A4StepV2idSSvp"
+        },
+        {
+          "declaration": "let body: String?",
+          "kind": "swift.property",
+          "path": [
+            "LumenStep",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A4StepV4bodySSSgvp"
+        },
+        {
+          "declaration": "let title: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenStep",
+            "title"
+          ],
+          "precise": "s:7LumenUI0A4StepV5titleSSvp"
+        },
+        {
           "declaration": "@MainActor struct LumenTabs<Value, Content> where Value : Hashable, Content : View",
           "kind": "swift.struct",
           "path": [
@@ -126142,6 +128714,41 @@
             "body"
           ],
           "precise": "s:7LumenUI0A5ImageV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor struct LumenSteps<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSteps"
+          ],
+          "precise": "s:7LumenUI0A5StepsV"
+        },
+        {
+          "declaration": "@MainActor init(_ steps: [LumenStep], start: Int = 1, layout: LumenStepsLayout = .list, @ViewBuilder content: @escaping (LumenStep) -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSteps",
+            "init(_:start:layout:content:)"
+          ],
+          "precise": "s:7LumenUI0A5StepsV_5start6layout7contentACyxGSayAA0A4StepVG_SiAA0aC6LayoutOxAIctcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSteps",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A5StepsV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ steps: [LumenStep], start: Int = 1, layout: LumenStepsLayout = .list)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSteps",
+            "init(_:start:layout:)"
+          ],
+          "precise": "s:7LumenUI0A5StepsVAA05SwiftB09EmptyViewVRszrlE_5start6layoutACyAFGSayAA0A4StepVG_SiAA0aC6LayoutOtcfc"
         },
         {
           "declaration": "@MainActor struct LumenTable",
@@ -153453,6 +156060,41 @@
           "precise": "s:7LumenUI0A9ElevationO7resting14CoreFoundation7CGFloatVvpZ"
         },
         {
+          "declaration": "@MainActor struct LumenFilterBar<Controls, Actions> where Controls : View, Actions : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFilterBar"
+          ],
+          "precise": "s:7LumenUI0A9FilterBarV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Filters\", filters: [LumenActiveFilter] = [], isExpanded: Binding<Bool>? = nil, resultLabel: String? = nil, pending: Bool = false, resetLabel: String = \"Reset filters\", removeLabel: @escaping (LumenActiveFilter) -> String = { \"Remove \\($0.label): \\($0.value)\" }, onRemoveFilter: ((String) -> Void)? = nil, onReset: (() -> Void)? = nil, @ViewBuilder controls: () -> Controls, @ViewBuilder actions: () -> Actions)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFilterBar",
+            "init(_:filters:isExpanded:resultLabel:pending:resetLabel:removeLabel:onRemoveFilter:onReset:controls:actions:)"
+          ],
+          "precise": "s:7LumenUI0A9FilterBarV_7filters10isExpanded11resultLabel7pending05resetI006removeI008onRemoveC00M5Reset8controls7actionsACyxq_GSS_SayAA0a6ActiveC0VG05SwiftB07BindingVySbGSgSSSgSbS2SAPcySScSgyycSgxyXEq_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFilterBar",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A9FilterBarV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Filters\", filters: [LumenActiveFilter] = [], isExpanded: Binding<Bool>? = nil, resultLabel: String? = nil, pending: Bool = false, resetLabel: String = \"Reset filters\", removeLabel: @escaping (LumenActiveFilter) -> String = { \"Remove \\($0.label): \\($0.value)\" }, onRemoveFilter: ((String) -> Void)? = nil, onReset: (() -> Void)? = nil, @ViewBuilder controls: () -> Controls)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFilterBar",
+            "init(_:filters:isExpanded:resultLabel:pending:resetLabel:removeLabel:onRemoveFilter:onReset:controls:)"
+          ],
+          "precise": "s:7LumenUI0A9FilterBarVAA05SwiftB09EmptyViewVRs_rlE_7filters10isExpanded11resultLabel7pending05resetL006removeL008onRemoveC00P5Reset8controlsACyxAFGSS_SayAA0a6ActiveC0VGAD7BindingVySbGSgSSSgSbS2SARcySScSgyycSgxyXEtcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenHistogram",
           "kind": "swift.struct",
           "path": [
@@ -153555,6 +156197,58 @@
             "init(label:values:tone:area:)"
           ],
           "precise": "s:7LumenUI0A9SparklineV5label6values4tone4areaACSS_SaySdGAA0A9ChartToneOSbtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenSpeedDial",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSpeedDial"
+          ],
+          "precise": "s:7LumenUI0A9SpeedDialV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String = \"Actions\", actions: [LumenSpeedDialAction], direction: LumenSpeedDialDirection = .up, isExpanded: Binding<Bool>? = nil, onAction: @escaping (String) -> Void)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSpeedDial",
+            "init(_:actions:direction:isExpanded:onAction:)"
+          ],
+          "precise": "s:7LumenUI0A9SpeedDialV_7actions9direction10isExpanded8onActionACSS_SayAA0acdJ0VGAA0acD9DirectionO05SwiftB07BindingVySbGSgySSctcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSpeedDial",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A9SpeedDialV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor struct LumenStatGroup<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenStatGroup"
+          ],
+          "precise": "s:7LumenUI0A9StatGroupV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, dividers: Bool = false, minimumWidth: CGFloat = 160, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStatGroup",
+            "init(_:dividers:minimumWidth:content:)"
+          ],
+          "precise": "s:7LumenUI0A9StatGroupV_8dividers12minimumWidth7contentACyxGSS_Sb14CoreFoundation7CGFloatVxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenStatGroup",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A9StatGroupV4bodyQrvp"
         },
         {
           "declaration": "struct LumenStatTrend",
@@ -154457,6 +157151,50 @@
           "precise": "s:7LumenUI0A10AppearanceV8materialAA0A15SurfaceMaterialOvp"
         },
         {
+          "declaration": "@MainActor struct LumenAttachment<Leading, Trailing> where Leading : View, Trailing : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenAttachment"
+          ],
+          "precise": "s:7LumenUI0A10AttachmentV"
+        },
+        {
+          "declaration": "@MainActor init(_ name: String, meta: String? = nil, busy: Bool = false, busyLabel: String = \"Uploading\", action: (() -> Void)? = nil, @ViewBuilder leading: () -> Leading, @ViewBuilder trailing: () -> Trailing)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAttachment",
+            "init(_:meta:busy:busyLabel:action:leading:trailing:)"
+          ],
+          "precise": "s:7LumenUI0A10AttachmentV_4meta4busy0E5Label6action7leading8trailingACyxq_GSS_SSSgSbSSyycSgxyXEq_yXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenAttachment",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10AttachmentV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ name: String, meta: String? = nil, icon: LumenIconName = .file, busy: Bool = false, busyLabel: String = \"Uploading\", action: (() -> Void)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAttachment",
+            "init(_:meta:icon:busy:busyLabel:action:)"
+          ],
+          "precise": "s:7LumenUI0A10AttachmentVAA05SwiftB09EmptyViewVRszAFRs_rlE_4meta4icon4busy0I5Label6actionACyA2FGSS_SSSgAA0A8IconNameOSbSSyycSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ name: String, meta: String? = nil, icon: LumenIconName = .file, busy: Bool = false, busyLabel: String = \"Uploading\", action: (() -> Void)? = nil, @ViewBuilder trailing: () -> Trailing)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAttachment",
+            "init(_:meta:icon:busy:busyLabel:action:trailing:)"
+          ],
+          "precise": "s:7LumenUI0A10AttachmentVAA05SwiftB09EmptyViewVRszrlE_4meta4icon4busy0I5Label6action8trailingACyAFq_GSS_SSSgAA0A8IconNameOSbSSyycSgq_yXEtcfc"
+        },
+        {
           "declaration": "enum LumenAvatarSize",
           "kind": "swift.enum",
           "path": [
@@ -154748,6 +157486,50 @@
           "precise": "s:7LumenUI0A10ErrorStateV4bodyQrvp"
         },
         {
+          "declaration": "struct LumenFieldError",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFieldError"
+          ],
+          "precise": "s:7LumenUI0A10FieldErrorV"
+        },
+        {
+          "declaration": "init(name: String, message: String, focusable: Bool = true)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFieldError",
+            "init(name:message:focusable:)"
+          ],
+          "precise": "s:7LumenUI0A10FieldErrorV4name7message9focusableACSS_SSSbtcfc"
+        },
+        {
+          "declaration": "let name: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFieldError",
+            "name"
+          ],
+          "precise": "s:7LumenUI0A10FieldErrorV4nameSSvp"
+        },
+        {
+          "declaration": "let message: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFieldError",
+            "message"
+          ],
+          "precise": "s:7LumenUI0A10FieldErrorV7messageSSvp"
+        },
+        {
+          "declaration": "let focusable: Bool",
+          "kind": "swift.property",
+          "path": [
+            "LumenFieldError",
+            "focusable"
+          ],
+          "precise": "s:7LumenUI0A10FieldErrorV9focusableSbvp"
+        },
+        {
           "declaration": "@MainActor struct LumenFieldGroup<Content> where Content : View",
           "kind": "swift.struct",
           "path": [
@@ -154781,6 +157563,50 @@
             "body"
           ],
           "precise": "s:7LumenUI0A10FieldGroupV4bodyQrvp"
+        },
+        {
+          "declaration": "struct LumenFormErrors",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFormErrors"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV"
+        },
+        {
+          "declaration": "let form: [String]",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormErrors",
+            "form"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV4formSaySSGvp"
+        },
+        {
+          "declaration": "init(fields: [LumenFieldError] = [], form: [String] = [])",
+          "kind": "swift.init",
+          "path": [
+            "LumenFormErrors",
+            "init(fields:form:)"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV6fields4formACSayAA0A10FieldErrorVG_SaySSGtcfc"
+        },
+        {
+          "declaration": "let fields: [LumenFieldError]",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormErrors",
+            "fields"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV6fieldsSayAA0A10FieldErrorVGvp"
+        },
+        {
+          "declaration": "var isEmpty: Bool { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormErrors",
+            "isEmpty"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV7isEmptySbvp"
         },
         {
           "declaration": "@MainActor struct LumenIconButton",
@@ -154968,13 +157794,31 @@
           "precise": "s:7LumenUI0A10NamedThemeV16overridingColorsyAcA0A12ColorPaletteVAF_AA0aG6SchemeOtXEF"
         },
         {
-          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable, flatCards: Bool = false)",
+          "declaration": "func overridingBrandGradient(_ brandGradient: LumenBrandGradient?) -> LumenNamedTheme",
+          "kind": "swift.method",
+          "path": [
+            "LumenNamedTheme",
+            "overridingBrandGradient(_:)"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV23overridingBrandGradientyAcA0afG0VSgF"
+        },
+        {
+          "declaration": "static let aura: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "aura"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV4auraACvpZ"
+        },
+        {
+          "declaration": "init(light: LumenColorPalette, dark: LumenColorPalette, radii: LumenThemeRadii? = nil, serifHeadings: Bool = false, inkActions: Bool = false, lightChartBrand: Color? = nil, darkChartBrand: Color? = nil, lightOnSuccess: Color? = nil, darkOnSuccess: Color? = nil, lightStatusText: Color? = nil, darkStatusText: Color? = nil, typography: LumenThemeTypography? = nil, controlShape: LumenControlShape = .rounded, elevation: LumenThemeElevation? = nil, borderWidth: CGFloat? = nil, density: LumenThemeDensity = .comfortable, flatCards: Bool = false, brandGradient: LumenBrandGradient? = nil)",
           "kind": "swift.init",
           "path": [
             "LumenNamedTheme",
-            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:flatCards:)"
+            "init(light:dark:radii:serifHeadings:inkActions:lightChartBrand:darkChartBrand:lightOnSuccess:darkOnSuccess:lightStatusText:darkStatusText:typography:controlShape:elevation:borderWidth:density:flatCards:brandGradient:)"
           ],
-          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7density9flatCardsAcA0A12ColorPaletteV_AvA0aD5RadiiVSgS2b05SwiftB05ColorVSgA1_A1_A1_A1_A1_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOSbtcfc"
+          "precise": "s:7LumenUI0A10NamedThemeV5light4dark5radii13serifHeadings10inkActions0E10ChartBrand0flM00E9OnSuccess0fnO00E10StatusText0fpQ010typography12controlShape9elevation11borderWidth7density9flatCards13brandGradientAcA0A12ColorPaletteV_AwA0aD5RadiiVSgS2b05SwiftB05ColorVSgA2_A2_A2_A2_A2_AA0aD10TypographyVSgAA0a7ControlT0OAA0aD9ElevationOSg14CoreFoundation7CGFloatVSgAA0aD7DensityOSbAA0aM8GradientVSgtcfc"
         },
         {
           "declaration": "static let paper: LumenNamedTheme",
@@ -156810,6 +159654,32 @@
             "default"
           ],
           "precise": "s:7LumenUI0A11StatDensityO7defaultyA2CmF"
+        },
+        {
+          "declaration": "enum LumenStepsLayout",
+          "kind": "swift.enum",
+          "path": [
+            "LumenStepsLayout"
+          ],
+          "precise": "s:7LumenUI0A11StepsLayoutO"
+        },
+        {
+          "declaration": "case list",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStepsLayout",
+            "list"
+          ],
+          "precise": "s:7LumenUI0A11StepsLayoutO4listyA2CmF"
+        },
+        {
+          "declaration": "case rail",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenStepsLayout",
+            "rail"
+          ],
+          "precise": "s:7LumenUI0A11StepsLayoutO4railyA2CmF"
         },
         {
           "declaration": "enum LumenSurfaceTone",
@@ -157802,6 +160672,32 @@
           "precise": "s:7LumenUI0A12ControlShapeO7roundedyA2CmF"
         },
         {
+          "declaration": "@MainActor struct LumenErrorSummary",
+          "kind": "swift.struct",
+          "path": [
+            "LumenErrorSummary"
+          ],
+          "precise": "s:7LumenUI0A12ErrorSummaryV"
+        },
+        {
+          "declaration": "@MainActor init(_ heading: String = \"There is a problem\", errors: LumenFormErrors, focusOnAppear: Bool = true, onSelectError: ((LumenFieldError) -> Void)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenErrorSummary",
+            "init(_:errors:focusOnAppear:onSelectError:)"
+          ],
+          "precise": "s:7LumenUI0A12ErrorSummaryV_6errors13focusOnAppear08onSelectC0ACSS_AA0A10FormErrorsVSbyAA0a5FieldC0VcSgtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenErrorSummary",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A12ErrorSummaryV4bodyQrvp"
+        },
+        {
           "declaration": "struct LumenHeatmapDatum",
           "kind": "swift.struct",
           "path": [
@@ -158480,6 +161376,68 @@
           "precise": "s:7LumenUI0A13BoxPlotLabelsV8outliersSSvp"
         },
         {
+          "declaration": "struct LumenBrandGradient",
+          "kind": "swift.struct",
+          "path": [
+            "LumenBrandGradient"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV"
+        },
+        {
+          "declaration": "func linearGradient(for scheme: LumenColorScheme, size: CGSize = CGSize(width: 1, height: 1)) -> LinearGradient",
+          "kind": "swift.method",
+          "path": [
+            "LumenBrandGradient",
+            "linearGradient(for:size:)"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV06linearD03for4size05SwiftB006LinearD0VAA0A11ColorSchemeO_So6CGSizeVtF"
+        },
+        {
+          "declaration": "let dark: [Color]",
+          "kind": "swift.property",
+          "path": [
+            "LumenBrandGradient",
+            "dark"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV4darkSay05SwiftB05ColorVGvp"
+        },
+        {
+          "declaration": "init(angle: Double, light: [Color], dark: [Color])",
+          "kind": "swift.init",
+          "path": [
+            "LumenBrandGradient",
+            "init(angle:light:dark:)"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5angle5light4darkACSd_Say05SwiftB05ColorVGAJtcfc"
+        },
+        {
+          "declaration": "let angle: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenBrandGradient",
+            "angle"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5angleSdvp"
+        },
+        {
+          "declaration": "let light: [Color]",
+          "kind": "swift.property",
+          "path": [
+            "LumenBrandGradient",
+            "light"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5lightSay05SwiftB05ColorVGvp"
+        },
+        {
+          "declaration": "func stops(for scheme: LumenColorScheme) -> [Color]",
+          "kind": "swift.method",
+          "path": [
+            "LumenBrandGradient",
+            "stops(for:)"
+          ],
+          "precise": "s:7LumenUI0A13BrandGradientV5stops3forSay05SwiftB05ColorVGAA0aH6SchemeO_tF"
+        },
+        {
           "declaration": "struct LumenButtonMetrics",
           "kind": "swift.struct",
           "path": [
@@ -158760,6 +161718,32 @@
             "init(data:label:domain:heading:description:labels:referenceLabel:valueLabel:showData:)"
           ],
           "precise": "s:7LumenUI0A13DumbbellChartV4data5label6domain7heading11description6labels14referenceLabel05valueL08showDataACSayAA0A15ComparisonDatumVG_SSSNySdGSgSSSgArA0aD6LabelsVSSARSbtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenFloatingBadge<Anchor> where Anchor : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFloatingBadge"
+          ],
+          "precise": "s:7LumenUI0A13FloatingBadgeV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFloatingBadge",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A13FloatingBadgeV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(count: Int, max: Int = 99, showZero: Bool = false, label: String? = nil, @ViewBuilder anchor: () -> Anchor)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFloatingBadge",
+            "init(count:max:showZero:label:anchor:)"
+          ],
+          "precise": "s:7LumenUI0A13FloatingBadgeV5count3max8showZero5label6anchorACyxGSi_SiSbSSSgxyXEtcfc"
         },
         {
           "declaration": "@MainActor struct LumenLollipopChart",
@@ -159562,6 +162546,32 @@
           "precise": "s:7LumenUI0A14ApprovalStatusO8rejectedyA2CmF"
         },
         {
+          "declaration": "@MainActor struct LumenAttachmentList<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenAttachmentList"
+          ],
+          "precise": "s:7LumenUI0A14AttachmentListV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAttachmentList",
+            "init(_:content:)"
+          ],
+          "precise": "s:7LumenUI0A14AttachmentListV_7contentACyxGSS_xyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenAttachmentList",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A14AttachmentListV4bodyQrvp"
+        },
+        {
           "declaration": "enum LumenBarChartLayout",
           "kind": "swift.enum",
           "path": [
@@ -159701,6 +162711,32 @@
             "loading"
           ],
           "precise": "s:7LumenUI0A14CarouselStatusO7loadingyA2CmF"
+        },
+        {
+          "declaration": "@MainActor struct LumenCharacterCount",
+          "kind": "swift.struct",
+          "path": [
+            "LumenCharacterCount"
+          ],
+          "precise": "s:7LumenUI0A14CharacterCountV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenCharacterCount",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A14CharacterCountV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(text: String, max: Int, announceAt: [Int] = [20, 10, 0], remainingLabel: ((Int) -> String)? = nil, overLabel: ((Int) -> String)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenCharacterCount",
+            "init(text:max:announceAt:remainingLabel:overLabel:)"
+          ],
+          "precise": "s:7LumenUI0A14CharacterCountV4text3max10announceAt14remainingLabel04overJ0ACSS_SiSaySiGSSSicSgAJtcfc"
         },
         {
           "declaration": "struct LumenChartReference",
@@ -160211,6 +163247,15 @@
             "LumenThemeElevation"
           ],
           "precise": "s:7LumenUI0A14ThemeElevationO"
+        },
+        {
+          "declaration": "case glow",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenThemeElevation",
+            "glow"
+          ],
+          "precise": "s:7LumenUI0A14ThemeElevationO4glowyA2CmF"
         },
         {
           "declaration": "case ring",
@@ -162496,6 +165541,50 @@
           "precise": "s:7LumenUI0A4StatV4bodyQrvp"
         },
         {
+          "declaration": "struct LumenStep",
+          "kind": "swift.struct",
+          "path": [
+            "LumenStep"
+          ],
+          "precise": "s:7LumenUI0A4StepV"
+        },
+        {
+          "declaration": "init(id: String? = nil, title: String, body: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStep",
+            "init(id:title:body:)"
+          ],
+          "precise": "s:7LumenUI0A4StepV2id5title4bodyACSSSg_SSAGtcfc"
+        },
+        {
+          "declaration": "let id: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenStep",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A4StepV2idSSvp"
+        },
+        {
+          "declaration": "let body: String?",
+          "kind": "swift.property",
+          "path": [
+            "LumenStep",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A4StepV4bodySSSgvp"
+        },
+        {
+          "declaration": "let title: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenStep",
+            "title"
+          ],
+          "precise": "s:7LumenUI0A4StepV5titleSSvp"
+        },
+        {
           "declaration": "@MainActor struct LumenText",
           "kind": "swift.struct",
           "path": [
@@ -162695,6 +165784,41 @@
             "body"
           ],
           "precise": "s:7LumenUI0A5ImageV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor struct LumenSteps<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSteps"
+          ],
+          "precise": "s:7LumenUI0A5StepsV"
+        },
+        {
+          "declaration": "@MainActor init(_ steps: [LumenStep], start: Int = 1, layout: LumenStepsLayout = .list, @ViewBuilder content: @escaping (LumenStep) -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSteps",
+            "init(_:start:layout:content:)"
+          ],
+          "precise": "s:7LumenUI0A5StepsV_5start6layout7contentACyxGSayAA0A4StepVG_SiAA0aC6LayoutOxAIctcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSteps",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A5StepsV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(_ steps: [LumenStep], start: Int = 1, layout: LumenStepsLayout = .list)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSteps",
+            "init(_:start:layout:)"
+          ],
+          "precise": "s:7LumenUI0A5StepsVAA05SwiftB09EmptyViewVRszrlE_5start6layoutACyAFGSayAA0A4StepVG_SiAA0aC6LayoutOtcfc"
         },
         {
           "declaration": "struct LumenTheme",
@@ -189167,6 +192291,32 @@
             "init(label:values:tone:area:)"
           ],
           "precise": "s:7LumenUI0A9SparklineV5label6values4tone4areaACSS_SaySdGAA0A9ChartToneOSbtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenStatGroup<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenStatGroup"
+          ],
+          "precise": "s:7LumenUI0A9StatGroupV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, dividers: Bool = false, minimumWidth: CGFloat = 160, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenStatGroup",
+            "init(_:dividers:minimumWidth:content:)"
+          ],
+          "precise": "s:7LumenUI0A9StatGroupV_8dividers12minimumWidth7contentACyxGSS_Sb14CoreFoundation7CGFloatVxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenStatGroup",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A9StatGroupV4bodyQrvp"
         },
         {
           "declaration": "struct LumenStatTrend",

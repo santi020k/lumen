@@ -124,7 +124,7 @@ for captured browser/native evidence and its limits.
   evidence. Complete those captures on accessible hosts, and verify icon-only
   labels with platform assistive technology. Screenshot inspection is not screen-reader acceptance.
 - **P2: Broaden native visual themes.** The initial native tone matrix uses Lumen's light/dark
-  palette. Extend it to Paper, Voltage, Signal, Studio and consumer overrides before claiming visual
+  palette. Extend it to Paper, Voltage, Signal, Studio, Aura and consumer overrides before claiming visual
   acceptance across every native theme.
 
 - **P2: Distinguish editorial secondary headings.** The product templates now use domain table
@@ -189,10 +189,6 @@ Renderer-independent number localization is included in the
 - **P2: More GPUI widgets.** Port `MessageActions`, `PromptSuggestions`, and `SourceCitation` from
   the Dioxus AI set to both `lumen-gpui` and `lumen-gpui-ce`, keeping their shared
   `src/ai/state.rs` identical.
-- **P2: Publish `lumen-gpui-ce`.** The crate builds from the repository only (`publish = false`).
-  Give it release wiring like `lumen-gpui`'s (version sync, shared-major check, release manifest
-  entry, publish workflow) and a manual first upload, then add it to the
-  [GPUI release runbook](gpui-release.md).
 
 ### Consumer adoption tooling
 
@@ -308,16 +304,14 @@ recipes are covered by the [v6 web interaction additions](releases/v6.0.0.md#web
 - Keep full-browser interaction checks focused on behavior contracts; keep pixel regression on one
   deterministic browser and operating system.
 
-### Themes for 6.1
+### Themes
 
-The [gradient fills and Aura plan](gradient-fills-and-aura.md) holds the design, the registration
-checklist and the acceptance criteria.
+Brand gradient fills, the `glow` elevation and the Aura theme shipped in 6.0.0; the
+[design record](gradient-fills-and-aura.md) keeps the decisions.
 
-- **P2: Brand gradient fills.** Add an optional `brandGradient` to named themes and
-  `createLumenPalette`, drawn on large filled brand surfaces, with `brandSolid` as the fallback.
-  Existing themes must render unchanged.
-- **P2: Aura theme and `glow` elevation.** A gradient-led theme with brand-tinted elevation,
-  8/12/20px radii and a new display font, across web, Dioxus, SwiftUI, Compose and React Native.
+- **P3: Gradient follow-ups.** Carry `brandGradient` in theme packs, so
+  `lumenPaletteToThemePack` and its Figma and native exports keep the gradient; add Figma gradient
+  paint and glow effect styles and an Aura library mode; and give ArkUI named themes.
 - **P3: Mono theme.** A monospace, square, flat and compact theme for developer and AI tools. It
   needs a mono font in the catalog and its own plan.
 

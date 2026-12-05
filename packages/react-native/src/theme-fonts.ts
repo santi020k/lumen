@@ -1,5 +1,6 @@
 // Asset references stay in this optional entrypoint so apps bundle the fonts only when they import it.
 import bricolageGrotesqueAsset from '../fonts/BricolageGrotesque.ttf'
+import geistAsset from '../fonts/Geist.ttf'
 import interAsset from '../fonts/Inter.ttf'
 import manropeAsset from '../fonts/Manrope.ttf'
 import montserratAsset from '../fonts/Montserrat.ttf'
@@ -27,6 +28,7 @@ export const lumenThemeFonts: Readonly<Record<LumenThemeFontId, LumenThemeFont>>
     source: bricolageGrotesqueAsset,
     weights: [200, 800]
   },
+  geist: { family: 'Geist', file: 'Geist.ttf', source: geistAsset, weights: [100, 900] },
   inter: { family: 'Inter', file: 'Inter.ttf', source: interAsset, weights: [100, 900] },
   manrope: { family: 'Manrope', file: 'Manrope.ttf', source: manropeAsset, weights: [200, 800] },
   montserrat: { family: 'Montserrat', file: 'Montserrat.ttf', source: montserratAsset, weights: [100, 900] }
