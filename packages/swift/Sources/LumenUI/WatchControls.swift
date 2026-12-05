@@ -114,6 +114,7 @@ public extension LumenWatchActionRow where Leading == EmptyView {
 /// A controlled watch toggle that retains native activation and selected-state semantics.
 public struct LumenWatchToggle: View {
     @Binding private var isOn: Bool
+    @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenTheme) private var theme
 
     private let title: LumenTextContent
@@ -143,8 +144,16 @@ public struct LumenWatchToggle: View {
 
     public var body: some View {
         Toggle(isOn: $isOn) {
+            // Outside a List the native watch switch responds only on its small track, so make
+            // the whole label area flip the value too. VoiceOver can press the focused row's
+            // center to activate it, and that point lies in the label.
             LumenWatchControlLabel(title: title, detail: detail)
                 .frame(minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    guard enabled, isEnabled else { return }
+                    isOn.toggle()
+                }
         }
         .tint(theme.colors.brandSolid)
         .disabled(!enabled)
@@ -256,7 +265,11 @@ public struct LumenWatchValueStepper: View {
         LumenButton(size: .sm, disabled: !canAdjust) {
             guard enabled, isEnabled, canAdjust else { return }
             let next = nextValue()
-            if next != value { value = next }
+            guard next != value else { return }
+            value = next
+            // VoiceOver keeps focus on this button after activation but does not reread its
+            // changed value, so announce it as the adjustable gestures already speak it.
+            lumenAnnouncePolitely(formatValue(next))
         } label: {
             LumenIcon(name: name, size: .md)
                 .frame(maxWidth: .infinity, minHeight: 44)
