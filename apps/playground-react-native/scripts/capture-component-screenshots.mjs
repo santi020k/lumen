@@ -123,6 +123,8 @@ try {
     if (component.slug === 'popover') {
       await page.getByRole('button', { name: 'Notification preferences', exact: true }).click()
       await page.getByRole('dialog', { name: 'Notification preferences', exact: true }).waitFor()
+      // The panel fades in over 120 ms; let it settle so a busy machine cannot capture it mid-fade.
+      await page.waitForTimeout(500)
       await page.screenshot({ path: join(outputDirectory, `${component.slug}.png`) })
       continue
     }
