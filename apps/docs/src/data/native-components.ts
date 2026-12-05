@@ -11528,12 +11528,97 @@ const everydayDefinitions: ComponentDefinition[] = [
     accessibility: 'Each header is a button with expanded state; collapsed content is hidden.',
     category: 'Layout',
     examples: {
-      android:
-        'var expanded by remember { mutableStateOf(setOf("details")) }\nLumenAccordion(\n    items = listOf(LumenAccordionItem("details", "Workspace details")),\n    expanded = expanded, onExpandedChange = { expanded = it }\n) { LumenText("Your workspace settings stay on this device.") }',
-      apple:
-        'LumenAccordion(items: [.init(id: "details", title: "Release details")], expanded: $expanded) { _ in\n    LumenText("Review the release before publishing.")\n}',
-      'react-native':
-        '<LumenAccordion items={[{ value: "delivery", title: "Delivery" }]} defaultValue={["delivery"]} renderContent={() => "Arrives in 3 days."} />'
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun AccountAccordion() {
+    var expanded by remember { mutableStateOf(setOf("account")) }
+    LumenAccordion(
+        items = listOf(
+            LumenAccordionItem("account", "Account details", "Your workspace profile"),
+            LumenAccordionItem("billing", "Billing and invoices"),
+            LumenAccordionItem("locked", "Managed by your organization", disabled = true)
+        ),
+        expanded = expanded,
+        onExpandedChange = { expanded = it },
+        type = LumenAccordionType.Single
+    ) { item ->
+        LumenText(
+            if (item.value == "account") "Update your display name and contact preferences in Settings."
+            else "Your next invoice is available at the start of each month."
+        )
+    }
+}`,
+          description:
+            'A single-open accordion that keeps one section expanded, with a disabled section the organization manages.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct AccordionExample: View {
+    @State private var expanded: Set<String> = ["platforms"]
+
+    private let items: [LumenAccordionItem] = [
+        .init(id: "platforms", title: "Where can I use Lumen?"),
+        .init(id: "themes", title: "Can I customize the theme?"),
+        .init(id: "archive", title: "Archived guidance", isDisabled: true)
+    ]
+
+    var body: some View {
+        LumenAccordion(items: items, expanded: $expanded, mode: .single) { item in
+            LumenText(.verbatim(item.id == "platforms"
+                ? "Use the same component vocabulary on web, iPhone, iPad and Mac."
+                : "Adjust the semantic tokens to match your product."))
+        }
+    }
+}`,
+          description:
+            'A single-expansion FAQ accordion with one disabled section, controlled through a bound set of expanded IDs.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenAccordion } from '@santi020k/lumen-react-native'
+import { useState } from 'react'
+
+const answers: Record<string, string> = {
+  shipping: 'Orders arrive within three business days.',
+  returns: 'Return an unused item within 30 days for a full refund.',
+  warranty: 'Every device includes a two-year limited warranty.'
+}
+
+export function OrderFaq() {
+  const [open, setOpen] = useState<string[]>(['shipping'])
+
+  return (
+    <LumenAccordion
+      type="single"
+      value={open}
+      onValueChange={setOpen}
+      items={[
+        { value: 'shipping', title: 'Shipping', description: 'When your order arrives' },
+        { value: 'returns', title: 'Returns' },
+        { value: 'warranty', title: 'Warranty' }
+      ]}
+      renderContent={item => answers[item.value]}
+    />
+  )
+}`,
+          description: 'A controlled single-mode FAQ accordion that keeps one answer open at a time.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
     },
     exports: { android: 'LumenAccordion', apple: 'LumenAccordion', 'react-native': 'LumenAccordion' },
     guidance: 'Use single mode for one open section at a time. Keep titles short and put detail in the body.',
@@ -11589,10 +11674,78 @@ const everydayDefinitions: ComponentDefinition[] = [
     accessibility: 'Exposes pressed state; icon-only buttons keep the label as their name.',
     category: 'Actions',
     examples: {
-      android:
-        'var pressed by remember { mutableStateOf(false) }\nLumenToggleButton("Bold", pressed, onPressedChange = { pressed = it })',
-      apple: 'LumenToggleButton("Italic", isPressed: $italic, icon: .italic)',
-      'react-native': '<LumenToggleButton label="Bold" pressed={bold} onPressedChange={setBold} />'
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun FavoriteToggle() {
+    var favorite by remember { mutableStateOf(false) }
+    LumenToggleButton(
+        label = "Favorite",
+        pressed = favorite,
+        onPressedChange = { favorite = it },
+        icon = LumenIconName.Star
+    )
+}`,
+          description: 'A pressed-state Favorite button with a star icon that reports its new pressed value.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct ToggleButtonExample: View {
+    @State private var isBold = true
+    @State private var isItalic = false
+
+    var body: some View {
+        HStack {
+            LumenToggleButton("Bold", isPressed: $isBold)
+            LumenToggleButton("Italic", isPressed: $isItalic, icon: .italic, iconOnly: true)
+            LumenToggleButton("Unavailable", isPressed: .constant(false), disabled: true)
+        }
+    }
+}`,
+          description:
+            'A text toggle, an icon-only toggle with an accessible name, and a disabled toggle in one toolbar row.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenToggleButton } from '@santi020k/lumen-react-native'
+import { useState } from 'react'
+import { View } from 'react-native'
+
+export function FormattingToolbar() {
+  const [italic, setItalic] = useState(false)
+  const [underline, setUnderline] = useState(true)
+
+  return (
+    <View style={{ flexDirection: 'row', gap: 8 }}>
+      <LumenToggleButton label="Italic" icon="italic" pressed={italic} onPressedChange={setItalic} />
+      <LumenToggleButton
+        label="Underline"
+        icon="underline"
+        iconOnly
+        pressed={underline}
+        onPressedChange={setUnderline}
+      />
+    </View>
+  )
+}`,
+          description:
+            'Two controlled formatting toggles, one with a visible label and one icon-only button that keeps its label as the accessible name.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
     },
     exports: { android: 'LumenToggleButton', apple: 'LumenToggleButton', 'react-native': 'LumenToggleButton' },
     guidance: 'Use it for formatting or view options. Use a toggle switch for settings.',
@@ -11616,12 +11769,78 @@ const everydayDefinitions: ComponentDefinition[] = [
     accessibility: 'Named group; each item exposes pressed state.',
     category: 'Actions',
     examples: {
-      android:
-        'var pressed by remember { mutableStateOf(setOf("bold")) }\nLumenToggleGroup(\n    "Formatting", listOf(LumenToggleOption("bold", "Bold"), LumenToggleOption("italic", "Italic")),\n    pressed = pressed, onPressedChange = { pressed = it }\n)',
-      apple:
-        'LumenToggleGroup("Formatting", selection: $formatting, items: [\n    .init(id: "italic", label: "Italic", icon: .italic),\n    .init(id: "underline", label: "Underline", icon: .underline)\n])',
-      'react-native':
-        '<LumenToggleGroup label="Formatting" items={[{ value: "italic", label: "Italic" }]} value={formats} onValueChange={setFormats} />'
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun FormattingToolbar() {
+    var pressed by remember { mutableStateOf(setOf("italic")) }
+    LumenToggleGroup(
+        label = "Text formatting",
+        items = listOf(
+            LumenToggleOption("italic", "Italic", LumenIconName.Italic),
+            LumenToggleOption("underline", "Underline", LumenIconName.Underline),
+            LumenToggleOption("strikethrough", "Strikethrough", LumenIconName.Strikethrough)
+        ),
+        pressed = pressed,
+        onPressedChange = { pressed = it }
+    )
+}`,
+          description: 'A text-formatting toolbar whose buttons stay pressed independently.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct ToggleGroupExample: View {
+    @State private var formatting: Set<String> = ["bold"]
+
+    var body: some View {
+        LumenToggleGroup("Text formatting", selection: $formatting, items: [
+            .init(id: "bold", label: "Bold"),
+            .init(id: "italic", label: "Italic", icon: .italic),
+            .init(id: "underline", label: "Underline", icon: .underline),
+            .init(id: "locked", label: "Locked", isDisabled: true)
+        ])
+    }
+}`,
+          description: 'A framed formatting group whose buttons toggle independently, with one disabled option.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenToggleGroup } from '@santi020k/lumen-react-native'
+import { useState } from 'react'
+
+export function TextFormatting() {
+  const [formats, setFormats] = useState<string[]>(['italic'])
+
+  return (
+    <LumenToggleGroup
+      label="Text formatting"
+      value={formats}
+      onValueChange={setFormats}
+      items={[
+        { value: 'italic', label: 'Italic', icon: 'italic' },
+        { value: 'underline', label: 'Underline', icon: 'underline' },
+        { value: 'strikethrough', label: 'Strikethrough', icon: 'strikethrough' }
+      ]}
+    />
+  )
+}`,
+          description: 'A controlled toolbar of independent text-formatting toggles inside one labelled group.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
     },
     exports: { android: 'LumenToggleGroup', apple: 'LumenToggleGroup', 'react-native': 'LumenToggleGroup' },
     guidance: 'Items are independent. Use a segmented control when exactly one option must be chosen.',
@@ -11646,12 +11865,86 @@ const everydayDefinitions: ComponentDefinition[] = [
       'The group has a visible label and error hint; each checkbox also reads the group name, requirement, and error alongside its own description.',
     category: 'Forms',
     examples: {
-      android:
-        'var selected by remember { mutableStateOf(setOf("email")) }\nLumenCheckboxGroup(\n    "Delivery", listOf(LumenSelectionOption("email", "Email"), LumenSelectionOption("push", "Push")),\n    selected = selected, onSelectedChange = { selected = it }, required = true\n)',
-      apple:
-        'LumenCheckboxGroup("Channels", selection: $channels, options: [\n    .init("Email", value: "email"), .init("Community", value: "community")\n], required: true)',
-      'react-native':
-        '<LumenCheckboxGroup label="Channels" options={[{ value: "email", label: "Email" }]} value={channels} onValueChange={setChannels} />'
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun DeliveryMethods() {
+    var selected by remember { mutableStateOf(setOf("email")) }
+    LumenCheckboxGroup(
+        label = "Delivery methods",
+        options = listOf(
+            LumenSelectionOption("email", "Email", "A daily summary"),
+            LumenSelectionOption("push", "Push notifications"),
+            LumenSelectionOption("sms", "SMS", enabled = false)
+        ),
+        selected = selected,
+        onSelectedChange = { selected = it },
+        description = "Choose every channel you want to use.",
+        required = true,
+        errorMessage = if (selected.isEmpty()) "Choose at least one delivery method." else null
+    )
+}`,
+          description: 'A required group of delivery channels that shows an error when nothing is selected.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct CheckboxGroupExample: View {
+    @State private var channels: Set<String> = ["email"]
+
+    var body: some View {
+        LumenCheckboxGroup("Release channels", selection: $channels, options: [
+            .init("Email", value: "email", description: "A concise release summary."),
+            .init("Community", value: "community", description: "Discussion and examples."),
+            .init("Archived channel", value: "archived", isDisabled: true)
+        ], description: "Choose how you hear about changes.",
+           errorMessage: channels.isEmpty ? "Choose at least one channel." : nil,
+           required: true)
+    }
+}`,
+          description: 'A required group of release channels that shows its error when nothing is selected.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenCheckboxGroup } from '@santi020k/lumen-react-native'
+import { useState } from 'react'
+
+export function NotificationChannels() {
+  const [channels, setChannels] = useState<string[]>(['email'])
+
+  return (
+    <LumenCheckboxGroup
+      label="Notifications"
+      description="Choose where to receive updates."
+      required
+      value={channels}
+      onValueChange={setChannels}
+      options={[
+        { value: 'email', label: 'Email', description: 'A daily summary' },
+        { value: 'push', label: 'Push', description: 'Time-sensitive updates' },
+        { value: 'sms', label: 'SMS', disabled: true }
+      ]}
+      {...(channels.length === 0 ? { errorMessage: 'Choose at least one channel.' } : {})}
+    />
+  )
+}`,
+          description:
+            'A required notification-channel group with descriptions, a disabled option, and a host-owned validation message when nothing is selected.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
     },
     exports: { android: 'LumenCheckboxGroup', apple: 'LumenCheckboxGroup', 'react-native': 'LumenCheckboxGroup' },
     guidance: 'Use it for several choices from a short list. Show the error on the group, not on each option.',
@@ -11675,12 +11968,80 @@ const everydayDefinitions: ComponentDefinition[] = [
     accessibility: 'The whole card is one checkbox, and its description is the hint.',
     category: 'Forms',
     examples: {
-      android:
-        'var checked by remember { mutableStateOf(true) }\nLumenCheckboxCard(\n    "Activity summaries", checked, onCheckedChange = { checked = it },\n    description = "Receive a digest of your team updates."\n)',
-      apple:
-        'LumenCheckboxCard("Release updates", isOn: $subscribed,\n    description: "Receive a concise release summary.", icon: .bell)',
-      'react-native':
-        '<LumenCheckboxCard label="Priority support" description="One business day" checked={support} onCheckedChange={setSupport} />'
+      android: [
+        {
+          code: `import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import com.santi020k.lumen.*
+
+@Composable
+fun ActivitySummariesCard() {
+    var checked by remember { mutableStateOf(true) }
+    LumenCheckboxCard(
+        label = "Activity summaries",
+        checked = checked,
+        onCheckedChange = { checked = it },
+        modifier = Modifier.fillMaxWidth(),
+        description = "Receive a digest of your team's updates.",
+        icon = LumenIconName.Bell
+    )
+}`,
+          description: 'A full-width checkbox card with an icon and description for an optional notification digest.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct CheckboxCardExample: View {
+    @State private var notify = true
+    @State private var preview = false
+
+    var body: some View {
+        VStack(spacing: LumenSpacing.md) {
+            LumenCheckboxCard("Release notifications", isOn: $notify,
+                              description: "Send the team a summary when a release is ready.", icon: .bell) {
+                LumenText("Delivered by email", variant: .caption, tone: .muted)
+            }
+            LumenCheckboxCard("Private preview", isOn: $preview,
+                              description: "Available to the review team.", variant: .soft)
+        }
+    }
+}`,
+          description: 'An outline checkbox card with an icon and caption add-on above a soft card without one.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenCheckboxCard, LumenText } from '@santi020k/lumen-react-native'
+import { useState } from 'react'
+
+export function PrioritySupportOption() {
+  const [checked, setChecked] = useState(true)
+
+  return (
+    <LumenCheckboxCard
+      label="Priority support"
+      description="Get help from our team within one business day."
+      icon="headphones"
+      checked={checked}
+      onCheckedChange={setChecked}
+      addon={<LumenText tone="muted">$9/mo</LumenText>}
+    />
+  )
+}`,
+          description:
+            'A controlled add-on card with an icon, supporting description, and a non-interactive price addon.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
     },
     exports: { android: 'LumenCheckboxCard', apple: 'LumenCheckboxCard', 'react-native': 'LumenCheckboxCard' },
     guidance: 'Use it when each choice needs a description or an icon.',
@@ -11704,12 +12065,77 @@ const everydayDefinitions: ComponentDefinition[] = [
     accessibility: 'Named radio group; each card exposes selected state.',
     category: 'Forms',
     examples: {
-      android:
-        'var plan by remember { mutableStateOf<String?>("team") }\nLumenRadioCardGroup(\n    "Plan", listOf(LumenSelectionCardOption("personal", "Personal"), LumenSelectionCardOption("team", "Team")),\n    value = plan, onValueChange = { plan = it }\n)',
-      apple:
-        'LumenRadioCardGroup("Plan", selection: $plan, options: [\n    .init(id: "personal", label: "Personal"),\n    .init(id: "team", label: "Team", description: "Share work with your team.")\n])',
-      'react-native':
-        '<LumenRadioCardGroup label="Delivery" options={[{ value: "standard", label: "Standard" }]} value={delivery} onValueChange={setDelivery} />'
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun WorkspacePlanPicker() {
+    var plan by remember { mutableStateOf<String?>("team") }
+    LumenRadioCardGroup(
+        label = "Workspace plan",
+        options = listOf(
+            LumenSelectionCardOption("personal", "Personal", "For individual projects"),
+            LumenSelectionCardOption("team", "Team", "For a shared workspace"),
+            LumenSelectionCardOption("enterprise", "Enterprise", "Contact your administrator", disabled = true)
+        ),
+        value = plan,
+        onValueChange = { plan = it }
+    )
+}`,
+          description: 'A workspace plan picker built from radio cards, with one plan unavailable.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct RadioCardExample: View {
+    @State private var plan = "team"
+
+    var body: some View {
+        LumenRadioCardGroup("Workspace plan", selection: $plan, options: [
+            .init(id: "personal", label: "Personal", description: "A focused space for one creator.", icon: .user),
+            .init(id: "team", label: "Team", description: "Shared work and review for your team.", icon: .users),
+            .init(id: "enterprise", label: "Enterprise", description: "Contact the workspace owner.", isDisabled: true)
+        ])
+    }
+}`,
+          description: 'A workspace plan picker with one selected card and one disabled card.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenRadioCardGroup } from '@santi020k/lumen-react-native'
+import { useState } from 'react'
+
+export function ShippingMethod() {
+  const [method, setMethod] = useState('standard')
+
+  return (
+    <LumenRadioCardGroup
+      label="Shipping"
+      value={method}
+      onValueChange={setMethod}
+      options={[
+        { value: 'standard', label: 'Standard', description: '3–5 business days · Free', icon: 'package' },
+        { value: 'express', label: 'Express', description: '1–2 business days · $12', icon: 'truck' },
+        { value: 'same-day', label: 'Same day', description: 'Not available in your area', disabled: true }
+      ]}
+    />
+  )
+}`,
+          description: 'A controlled shipping-method picker with icon cards, descriptions, and one unavailable option.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
     },
     exports: { android: 'LumenRadioCardGroup', apple: 'LumenRadioCardGroup', 'react-native': 'LumenRadioCardGroup' },
     guidance: 'Use it when options need descriptions or icons. Use a radio group for short labels.',
@@ -11734,11 +12160,80 @@ const everydayDefinitions: ComponentDefinition[] = [
       'Named group; remove buttons are named, and focus moves to a remaining removable tag or the group after removal.',
     category: 'Data display',
     examples: {
-      android:
-        'var tags by remember { mutableStateOf(listOf(LumenTag("design", "Design"), LumenTag("mobile", "Mobile"))) }\nLumenTagGroup("Filters", tags, onRemove = { value -> tags = tags.filter { it.value != value } })',
-      apple: 'LumenTagGroup("Topics", tags: tags, onRemove: { id in\n    tags.removeAll { $0.id == id }\n})',
-      'react-native':
-        '<LumenTagGroup label="Topics" tags={tags} onRemove={value => setTags(current => current.filter(tag => tag.value !== value))} />'
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun ProjectFilters() {
+    var tags by remember {
+        mutableStateOf(listOf(LumenTag("design", "Design"), LumenTag("mobile", "Mobile"), LumenTag("planned", "Planned")))
+    }
+    LumenTagGroup(
+        label = "Project filters",
+        tags = tags,
+        onRemove = { value -> tags = tags.filterNot { it.value == value } }
+    )
+}`,
+          description: 'Removable project filter tags that the host removes from its own list.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct TagGroupExample: View {
+    @State private var tags: [LumenTagItem] = [
+        .init(id: "swift", label: "SwiftUI"),
+        .init(id: "design", label: "Design systems"),
+        .init(id: "native", label: "Native", removable: false),
+        .init(id: "archived", label: "Archived", isDisabled: true)
+    ]
+
+    var body: some View {
+        LumenTagGroup("Project topics", tags: tags, onRemove: { id in
+            tags.removeAll { $0.id == id }
+        })
+    }
+}`,
+          description:
+            'Host-owned topic tags: removing a tag deletes it from state, while the fixed and disabled tags stay.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { type LumenTag, LumenTagGroup } from '@santi020k/lumen-react-native'
+import { useState } from 'react'
+
+export function TopicTags() {
+  const [tags, setTags] = useState<LumenTag[]>([
+    { value: 'design', label: 'Design' },
+    { value: 'native', label: 'Native' },
+    { value: 'release', label: 'Release', removable: false }
+  ])
+
+  return (
+    <LumenTagGroup
+      label="Topics"
+      tags={tags}
+      onRemove={value => {
+        setTags(current => current.filter(tag => tag.value !== value))
+      }}
+    />
+  )
+}`,
+          description:
+            'A host-owned list of topic tags where removable tags drop out of state and one tag stays pinned.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
     },
     exports: { android: 'LumenTagGroup', apple: 'LumenTagGroup', 'react-native': 'LumenTagGroup' },
     guidance: 'The host owns the tags and removes them in onRemove (value in React Native/Compose, id in SwiftUI).',
@@ -11758,12 +12253,71 @@ const everydayDefinitions: ComponentDefinition[] = [
     accessibility: 'Each item reads its term before its detail.',
     category: 'Data display',
     examples: {
-      android:
-        'LumenDescriptions(\n    listOf(LumenDescriptionItem("Workspace", "Atlas"), LumenDescriptionItem("Plan", "Team")),\n    columns = 2, label = "Workspace details"\n)',
-      apple:
-        'LumenDescriptions(items: [\n    .init("Project", value: "Lumen UI"), .init("Release", value: "6.0.0")\n], columns: 2, label: "Project details")',
-      'react-native':
-        '<LumenDescriptions label="Order" columns={2} items={[{ label: "Status", value: "Ready" }, { label: "Number", value: "1042" }]} />'
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun WorkspaceDetails() {
+    val details = remember {
+        listOf(
+            LumenDescriptionItem("Workspace", "Atlas"),
+            LumenDescriptionItem("Plan", "Team"),
+            LumenDescriptionItem("Region", "Colombia"),
+            LumenDescriptionItem("Billing", "Monthly")
+        )
+    }
+    LumenDescriptions(details, columns = 2, label = "Workspace details")
+}`,
+          description: 'A two-column list of workspace details that pairs each term with its value.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct DescriptionsExample: View {
+    var body: some View {
+        LumenDescriptions(items: [
+            .init("Project", value: "Lumen UI"),
+            .init("Owner", value: "Design systems"),
+            .init("Release", value: "6.0.0"),
+            .init("Status", value: "In review")
+        ], columns: 2, label: "Project details")
+    }
+}`,
+          description: 'Four project details laid out as term and value pairs in a framed two-column grid.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenDescriptions } from '@santi020k/lumen-react-native'
+
+export function OrderSummary({ orderId, delivery }: { orderId: string; delivery: string }) {
+  return (
+    <LumenDescriptions
+      label="Order details"
+      columns={2}
+      items={[
+        { label: 'Order', value: \`#\${orderId}\` },
+        { label: 'Status', value: 'Processing' },
+        { label: 'Delivery', value: delivery },
+        { label: 'Payment', value: 'Visa · 4242' }
+      ]}
+    />
+  )
+}`,
+          description: 'A two-column order summary that pairs each term with its value.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
     },
     exports: { android: 'LumenDescriptions', apple: 'LumenDescriptions', 'react-native': 'LumenDescriptions' },
     guidance: 'Use it for read-only record facts. Use a table for comparable rows.',
@@ -11783,9 +12337,81 @@ const everydayDefinitions: ComponentDefinition[] = [
     accessibility: 'Decorative unless labeled.',
     category: 'Data display',
     examples: {
-      android: 'LumenStatusDot(tone = LumenStatusDotTone.Success, label = "Available", pulse = true)',
-      apple: 'LumenStatusDot(tone: .success, pulse: true, label: "Available")',
-      'react-native': '<LumenStatusDot tone="success" pulse label="Connected" />'
+      android: [
+        {
+          code: `import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import com.santi020k.lumen.*
+
+@Composable
+fun SyncStatus() {
+    var live by remember { mutableStateOf(true) }
+    Row(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md), verticalAlignment = Alignment.CenterVertically) {
+        LumenStatusDot(tone = if (live) LumenStatusDotTone.Success else LumenStatusDotTone.Warning, pulse = live)
+        LumenText(if (live) "Syncing live" else "Sync paused")
+        LumenButton(onClick = { live = !live }, intent = LumenButtonIntent.Secondary) {
+            LumenText(if (live) "Pause" else "Resume")
+        }
+    }
+}`,
+          description:
+            'A decorative status dot beside visible status text that pulses while sync is live and turns amber when paused.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct StatusDotExample: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: LumenSpacing.md) {
+            HStack(spacing: LumenSpacing.sm) {
+                // No label: the visible text names the status, so the dot stays decorative.
+                LumenStatusDot(tone: .success, pulse: true)
+                LumenText("Deploys available")
+            }
+            HStack(spacing: LumenSpacing.lg) {
+                LumenStatusDot(tone: .warning, label: "Degraded")
+                LumenStatusDot(tone: .danger, label: "Offline")
+            }
+        }
+    }
+}`,
+          description:
+            'A decorative pulsing success dot beside visible status text, then standalone labeled warning and danger dots.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenStatusDot, LumenText } from '@santi020k/lumen-react-native'
+import { View } from 'react-native'
+
+type SyncState = 'synced' | 'syncing' | 'offline'
+
+const tones = { synced: 'success', syncing: 'brand', offline: 'danger' } as const
+const labels = { synced: 'All changes saved', syncing: 'Syncing…', offline: 'Offline' }
+
+export function SyncStatus({ state }: { state: SyncState }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      <LumenStatusDot tone={tones[state]} pulse={state === 'syncing'} />
+      <LumenText>{labels[state]}</LumenText>
+    </View>
+  )
+}`,
+          description:
+            'A sync indicator whose dot tone follows the state and pulses while syncing, with the visible text carrying the meaning.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
     },
     exports: { android: 'LumenStatusDot', apple: 'LumenStatusDot', 'react-native': 'LumenStatusDot' },
     guidance: 'Pair it with visible text, or give it a label when it stands alone.',

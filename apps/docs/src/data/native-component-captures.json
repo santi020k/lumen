@@ -2,6 +2,22 @@
   "schemaVersion": 1,
   "captures": [
     {
+      "alt": "Accordion rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/accordion-dark.webp",
+        "sha256": "253225d9b44aa3128904d11610ed3a3f74ad8b29220ebf20789f8adca1be5f98",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "69a31a360ea87e0984ef417c78160840760fac8a7ab7174efef07474338d0f4a",
+      "slug": "accordion",
+      "src": "/native-components/android/accordion.webp",
+      "width": 900
+    },
+    {
       "alt": "Adaptive list detail scaffold rendered in the Android phone emulator Lumen playground",
       "device": "Android phone emulator",
       "dark": {
@@ -370,6 +386,38 @@
       "width": 900
     },
     {
+      "alt": "Checkbox card rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/checkbox-card-dark.webp",
+        "sha256": "61cd462e093229aadcca760398e60748135c3689fe0cd81e8ae759604fb98181",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "8f8e52bda07a863d7b6b7307ccc43ec53a5e655006d1b4f026b4797640486fad",
+      "slug": "checkbox-card",
+      "src": "/native-components/android/checkbox-card.webp",
+      "width": 900
+    },
+    {
+      "alt": "Checkbox group rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/checkbox-group-dark.webp",
+        "sha256": "21a1582e65d775fbd057a0592739e8947e5cad4f8316c4ef482681c4ade022aa",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "7d2d7a6fe25b2e3e71bd2d0e355c015438147da7b90ef042ba132ae6f613c282",
+      "slug": "checkbox-group",
+      "src": "/native-components/android/checkbox-group.webp",
+      "width": 900
+    },
+    {
       "alt": "Chip rendered in the Android phone emulator Lumen playground",
       "device": "Android phone emulator",
       "dark": {
@@ -479,6 +527,22 @@
       "sha256": "715364c1fc5b8e931d3ed2d6be9cef2fce8ce65816fd0451ecb6e6867d923834",
       "slug": "date-range-field",
       "src": "/native-components/android/date-range-field.webp",
+      "width": 900
+    },
+    {
+      "alt": "Descriptions rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/descriptions-dark.webp",
+        "sha256": "5467b18c60f6f34a1351da0bfd1263ecd72dc2661fe1f2062e6eae694363a54a",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "ac538ae5901478f2d5707b43e1b815879ff478e8a0c89bc5d700ed074537c19d",
+      "slug": "descriptions",
+      "src": "/native-components/android/descriptions.webp",
       "width": 900
     },
     {
@@ -1106,6 +1170,22 @@
       }
     },
     {
+      "alt": "Popover rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/popover-dark.webp",
+        "sha256": "c5b857f15e907ec1edd090b3f6590b6f8037728b847cc0a08e58142d1475d842",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "776499aa842327892ae88fcc1d9185b2bbdae92fca08ceea38e6a276c6658537",
+      "slug": "popover",
+      "src": "/native-components/android/popover.webp",
+      "width": 900
+    },
+    {
       "alt": "Progress rendered in the Android phone emulator Lumen playground",
       "device": "Android phone emulator",
       "dark": {
@@ -1183,6 +1263,22 @@
       "sha256": "7344a0a0e767b46a36e2f67924d4e646ce5084fe4b71b69213707a0d190bbad3",
       "slug": "qr-code",
       "src": "/native-components/android/qr-code.webp",
+      "width": 900
+    },
+    {
+      "alt": "Radio card rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/radio-card-dark.webp",
+        "sha256": "a78fa644480af46fdf7b1c37e66ab717c652f4330d3592c3a181b5aa0b27e13f",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "1c7670abb24bc030b556d35d1f36afab5358d5b0b228751f54f0f3236502d28c",
+      "slug": "radio-card",
+      "src": "/native-components/android/radio-card.webp",
       "width": 900
     },
     {
@@ -1506,6 +1602,22 @@
       "width": 900
     },
     {
+      "alt": "Status dot rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/status-dot-dark.webp",
+        "sha256": "dd7de75d4ce87530e0e02ee7247266ed99fd97a1914137e8d34745cf1c514096",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "50a1b058a98d86f6a598b064125ee4bdd505c74d60ff316f5b02b6b233030eb7",
+      "slug": "status-dot",
+      "src": "/native-components/android/status-dot.webp",
+      "width": 900
+    },
+    {
       "alt": "Stepper rendered in the Android phone emulator Lumen playground",
       "device": "Android phone emulator",
       "dark": {
@@ -1599,6 +1711,22 @@
       "sha256": "d9fdc6a4397c4095cb5f13455a6119f111f9f99952c2de41efc88eeef4c984a6",
       "slug": "tabs",
       "src": "/native-components/android/tabs.webp",
+      "width": 900
+    },
+    {
+      "alt": "Tag group rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/tag-group-dark.webp",
+        "sha256": "712eb37b4b0a660067922205a3599f6b40a2334e3490ec9e72a9c0a5b10db036",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "d488a603236a657642d4325c95d56c06e50e504bc1ee72c2921638f121a2bc1a",
+      "slug": "tag-group",
+      "src": "/native-components/android/tag-group.webp",
       "width": 900
     },
     {
@@ -1698,6 +1826,22 @@
       "width": 900
     },
     {
+      "alt": "Timer rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/timer-dark.webp",
+        "sha256": "b4492049bf0115d0166570aaf5f16e7fcb23245251c170fd76f609a59ebbdff6",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "0a84d73b3bb593c087c3a00a6a0d349d35f98cccd38ea17fe0841cf59fa66e9a",
+      "slug": "timer",
+      "src": "/native-components/android/timer.webp",
+      "width": 900
+    },
+    {
       "alt": "Toast rendered in the Android phone emulator Lumen playground",
       "device": "Android phone emulator",
       "dark": {
@@ -1727,6 +1871,38 @@
       "sha256": "658c0747243f65ae09343126e6084d4f67497cf6dc94e141d30652bb40805d7a",
       "slug": "toggle",
       "src": "/native-components/android/toggle.webp",
+      "width": 900
+    },
+    {
+      "alt": "Toggle button rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/toggle-button-dark.webp",
+        "sha256": "f0c10e376686e0f5b9052ff427ac5a22a827a4e27b05d7a345be746b64837b13",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "5c800373684033d8e8db5bda480f36b47d0ebfded91475c82fdc11612c330fd9",
+      "slug": "toggle-button",
+      "src": "/native-components/android/toggle-button.webp",
+      "width": 900
+    },
+    {
+      "alt": "Toggle group rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/toggle-group-dark.webp",
+        "sha256": "d3684ecc17bcc9ad569f4a627533a665dcc6b7ff65d269e76b984cbb5f78e396",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "133718066d13ebc510aba00db0bdb66cc48858095e6f235adc76644a503eec32",
+      "slug": "toggle-group",
+      "src": "/native-components/android/toggle-group.webp",
       "width": 900
     },
     {
@@ -1952,6 +2128,22 @@
       "slug": "wearable-value-stepper",
       "src": "/native-components/android/wearable-value-stepper.webp",
       "width": 454
+    },
+    {
+      "alt": "Accordion rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/accordion-dark.webp",
+        "sha256": "733bcdec4fc12f56f3411a880e59b9e48518b8f98b5f37a0a2142e8aca7d538f",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "235cee2997ce9864f74e4663f7effa36ead6e4a3c3336893b3841bdf7ebf8d6e",
+      "slug": "accordion",
+      "src": "/native-components/apple/accordion.webp",
+      "width": 900
     },
     {
       "alt": "Agenda rendered in the iPhone simulator Lumen playground",
@@ -2290,6 +2482,38 @@
       "width": 900
     },
     {
+      "alt": "Checkbox card rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/checkbox-card-dark.webp",
+        "sha256": "2668f8c7198c868d64ab704aa3632782096fc5c1f1bcee5d8abb9cf3e5eb339f",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "a251c2d20456df51a7db38512070237626d181e65fb68e21f1a857bf803af139",
+      "slug": "checkbox-card",
+      "src": "/native-components/apple/checkbox-card.webp",
+      "width": 900
+    },
+    {
+      "alt": "Checkbox group rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/checkbox-group-dark.webp",
+        "sha256": "cd4db2bff4d6ad0b02c5c446c71683e0fc663709a5e5b4117c2122b73abc1366",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "fad0a3100c6ce256bb1e4e4a0da2bc213cbd90e7f14fe52917e4c1b8e7e37646",
+      "slug": "checkbox-group",
+      "src": "/native-components/apple/checkbox-group.webp",
+      "width": 900
+    },
+    {
       "alt": "Chip rendered in the iPhone simulator Lumen playground",
       "device": "iPhone simulator",
       "dark": {
@@ -2399,6 +2623,22 @@
       "sha256": "dd12ceaa790124c3a46f5b4bce6c2fa815c4bbb11814ee9ba3f18d672d73bfea",
       "slug": "date-range-field",
       "src": "/native-components/apple/date-range-field.webp",
+      "width": 900
+    },
+    {
+      "alt": "Descriptions rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/descriptions-dark.webp",
+        "sha256": "e2e1442b349066fc7df3696bc991c0cbe788d6a84211b9c0e231ac2fff3e3adf",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "298323dfca0c43e0f6924aef37a796635be5f36e1d5ee217c94bdad09c2ffaaf",
+      "slug": "descriptions",
+      "src": "/native-components/apple/descriptions.webp",
       "width": 900
     },
     {
@@ -2994,6 +3234,22 @@
       }
     },
     {
+      "alt": "Popover rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/popover-dark.webp",
+        "sha256": "7ac0fa97306f67d048fe12abcec20bb1b7201c7b869f0e55ebd647dc4e64966d",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "3c9f9510a4997e2e4fb01827d9b341d4ac0bd09dd42e846825ef0d24c4889a83",
+      "slug": "popover",
+      "src": "/native-components/apple/popover.webp",
+      "width": 900
+    },
+    {
       "alt": "Progress rendered in the iPhone simulator Lumen playground",
       "device": "iPhone simulator",
       "dark": {
@@ -3055,6 +3311,22 @@
       "sha256": "dca839f8afee2217e27c1f8f03560752e3b67d7b5c6687460e2fb8c943644707",
       "slug": "qr-code",
       "src": "/native-components/apple/qr-code.webp",
+      "width": 900
+    },
+    {
+      "alt": "Radio card rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/radio-card-dark.webp",
+        "sha256": "af9ec55fd723057f82bdedd8cb1255a42b54d3d56ad435963cac8bf01b7a11c9",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "7f2932b464f97a32ac948eaf2e52f44ee59b18d6a0d93bd81326be472d133964",
+      "slug": "radio-card",
+      "src": "/native-components/apple/radio-card.webp",
       "width": 900
     },
     {
@@ -3388,6 +3660,22 @@
       "width": 900
     },
     {
+      "alt": "Status dot rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/status-dot-dark.webp",
+        "sha256": "1b7265112e525d9c69c71a79c1a6dd437a91ef053aaa1937c70b145d6570da71",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "29d8113f36e5e0e03ed9c056f2578d502c369829466d7559ecbec2877214276b",
+      "slug": "status-dot",
+      "src": "/native-components/apple/status-dot.webp",
+      "width": 900
+    },
+    {
       "alt": "Stepper rendered in the iPhone simulator Lumen playground",
       "device": "iPhone simulator",
       "dark": {
@@ -3510,6 +3798,22 @@
       "width": 900
     },
     {
+      "alt": "Tag group rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/tag-group-dark.webp",
+        "sha256": "7739a987780be6f7a7e20759d9accb0fb7d006f524fc0c56113f41c1f0a83521",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "4cd8405dd6986d655a6929ceb180879bb166acb839c9e7673305514d8bbac6e2",
+      "slug": "tag-group",
+      "src": "/native-components/apple/tag-group.webp",
+      "width": 900
+    },
+    {
       "alt": "Text rendered in the iPhone simulator Lumen playground",
       "device": "iPhone simulator",
       "dark": {
@@ -3606,6 +3910,22 @@
       "width": 900
     },
     {
+      "alt": "Timer rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/timer-dark.webp",
+        "sha256": "b9159c3568116e80e050a5be361217631c269d06c94943331eb62336e5c85171",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "1fa349821909594bb5cde48c5724b0c574f2c7783c166acd4efb86fe6064e8e9",
+      "slug": "timer",
+      "src": "/native-components/apple/timer.webp",
+      "width": 900
+    },
+    {
       "alt": "Toast rendered in the iPhone simulator Lumen playground",
       "device": "iPhone simulator",
       "dark": {
@@ -3635,6 +3955,38 @@
       "sha256": "24d00f78faed4be4078c34fd735d687fe5ddf4e4fef67ae59f81b59b4aa62f65",
       "slug": "toggle",
       "src": "/native-components/apple/toggle.webp",
+      "width": 900
+    },
+    {
+      "alt": "Toggle button rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/toggle-button-dark.webp",
+        "sha256": "0bb84e8b2605ad22f3522f0c456c113b55608dc19ae413f6eee2be01f087d0de",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "f5d9cb9e7aa95d30745e6f4176d3f961a5f136b41bd9c89a613aed0a436f75f8",
+      "slug": "toggle-button",
+      "src": "/native-components/apple/toggle-button.webp",
+      "width": 900
+    },
+    {
+      "alt": "Toggle group rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/toggle-group-dark.webp",
+        "sha256": "dbb4239dc59dd86112d336c8c94f0a02a94da5b971162a21424626a5711d6c9b",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "0cfece82b4c70b87aaf356a40dbb39a4b6c2e5a2b90bc1cba9928658fc028a26",
+      "slug": "toggle-group",
+      "src": "/native-components/apple/toggle-group.webp",
       "width": 900
     },
     {
@@ -3926,6 +4278,22 @@
       "width": 900
     },
     {
+      "alt": "Accordion rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "dark": {
+        "src": "/native-components/react-native/accordion-dark.webp",
+        "sha256": "a7d3f3b3116a09876697ed380f1b85ace8dd69897edd98039d8b8f1b944b7d33",
+        "width": 652,
+        "height": 922
+      },
+      "height": 922,
+      "platform": "react-native",
+      "sha256": "331aaeb3ae70186e4316b2d635c33d9d5973a82434e2b91bff8beb9dda36724b",
+      "slug": "accordion",
+      "src": "/native-components/react-native/accordion.webp",
+      "width": 652
+    },
+    {
       "alt": "Adaptive modal rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
       "height": 633,
@@ -4146,6 +4514,38 @@
       "width": 780
     },
     {
+      "alt": "Checkbox card rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "dark": {
+        "src": "/native-components/react-native/checkbox-card-dark.webp",
+        "sha256": "9b9d516cbdab075b598e1276a7a54c18b3efc5f66c4b563a3a4d307fecb7d68a",
+        "width": 652,
+        "height": 402
+      },
+      "height": 402,
+      "platform": "react-native",
+      "sha256": "e39ed7643cddc8de977f9c3ce2c88cee5f6575e1dfb411e9f2d7b580b9e24441",
+      "slug": "checkbox-card",
+      "src": "/native-components/react-native/checkbox-card.webp",
+      "width": 652
+    },
+    {
+      "alt": "Checkbox group rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "dark": {
+        "src": "/native-components/react-native/checkbox-group-dark.webp",
+        "sha256": "dd0b290a9371fe1105a163bf24ef1c2031586f13cad07377d190a1797bd796b6",
+        "width": 652,
+        "height": 478
+      },
+      "height": 478,
+      "platform": "react-native",
+      "sha256": "535ba10fdc1b5d80f4c1c959b1766624a06c6810267b3caf006337dd057618df",
+      "slug": "checkbox-group",
+      "src": "/native-components/react-native/checkbox-group.webp",
+      "width": 652
+    },
+    {
       "alt": "Chip rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
       "height": 633,
@@ -4224,6 +4624,22 @@
       "slug": "date-range-field",
       "src": "/native-components/react-native/date-range-field.webp",
       "width": 780
+    },
+    {
+      "alt": "Descriptions rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "dark": {
+        "src": "/native-components/react-native/descriptions-dark.webp",
+        "sha256": "b5f86780db8f8c01a4c59267d61596c17cc3638c83163e6c3e49b28c577a54d2",
+        "width": 652,
+        "height": 310
+      },
+      "height": 310,
+      "platform": "react-native",
+      "sha256": "b82ead47dd292b3533e69f56a331c8f20419bf3aa881cf007bbd8951b2004881",
+      "slug": "descriptions",
+      "src": "/native-components/react-native/descriptions.webp",
+      "width": 652
     },
     {
       "alt": "Disclosure rendered in the Expo web renderer Lumen playground",
@@ -4606,6 +5022,22 @@
       "width": 780
     },
     {
+      "alt": "Popover rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "dark": {
+        "src": "/native-components/react-native/popover-dark.webp",
+        "sha256": "e73a626cde43651b970c196443173f681fdbe9cb0838f29c82ffe06859b73001",
+        "width": 780,
+        "height": 1800
+      },
+      "height": 1800,
+      "platform": "react-native",
+      "sha256": "4f54234a2d49273ca770b74fc49fd763c201623b5b56824086be9595bbcd3523",
+      "slug": "popover",
+      "src": "/native-components/react-native/popover.webp",
+      "width": 780
+    },
+    {
       "alt": "Progress rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
       "height": 633,
@@ -4644,6 +5076,22 @@
       "slug": "qr-code",
       "src": "/native-components/react-native/qr-code.webp",
       "width": 358
+    },
+    {
+      "alt": "Radio card rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "dark": {
+        "src": "/native-components/react-native/radio-card-dark.webp",
+        "sha256": "4c38313764215571f9d68748ecec42d581ba6df7d93916cd9c209a21a86c3fa1",
+        "width": 652,
+        "height": 572
+      },
+      "height": 572,
+      "platform": "react-native",
+      "sha256": "fbf078fb25395dcee1147f3bcd956a93f8d43bd1784eeaa669fd1766c74a1e8b",
+      "slug": "radio-card",
+      "src": "/native-components/react-native/radio-card.webp",
+      "width": 652
     },
     {
       "alt": "Radio group rendered in the Expo web renderer Lumen playground",
@@ -4866,6 +5314,22 @@
       "width": 780
     },
     {
+      "alt": "Status dot rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "dark": {
+        "src": "/native-components/react-native/status-dot-dark.webp",
+        "sha256": "e4397fa9d1e1e49f0c74d792f732dd09b8332b2863cfd51f4a474ff3e109aa1e",
+        "width": 652,
+        "height": 448
+      },
+      "height": 448,
+      "platform": "react-native",
+      "sha256": "8ef091fafb1100d9027a71c4bf6ab553f44f65b7dd65d32e5d524526654b0e0e",
+      "slug": "status-dot",
+      "src": "/native-components/react-native/status-dot.webp",
+      "width": 652
+    },
+    {
       "alt": "Stepper rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
       "height": 580,
@@ -4914,6 +5378,22 @@
       "slug": "tabs",
       "src": "/native-components/react-native/tabs.webp",
       "width": 780
+    },
+    {
+      "alt": "Tag group rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "dark": {
+        "src": "/native-components/react-native/tag-group-dark.webp",
+        "sha256": "06427cbb2651e25d33f4df00697bc3797e590861490bda44d3692b6dc0843b72",
+        "width": 652,
+        "height": 200
+      },
+      "height": 200,
+      "platform": "react-native",
+      "sha256": "08065cc1fda6ca687c88480778f28720c827fae5c658ad71451d1f121ce9239c",
+      "slug": "tag-group",
+      "src": "/native-components/react-native/tag-group.webp",
+      "width": 652
     },
     {
       "alt": "Text rendered in the Expo web renderer Lumen playground",
@@ -4976,6 +5456,22 @@
       "width": 648
     },
     {
+      "alt": "Timer rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "dark": {
+        "src": "/native-components/react-native/timer-dark.webp",
+        "sha256": "217c844fbb0a8c54f5019ef528062cc74bd894d674430f81fed884024d0ba847",
+        "width": 652,
+        "height": 456
+      },
+      "height": 456,
+      "platform": "react-native",
+      "sha256": "9078e54334d60b17624e1930f9f26c1bb0db59c2d364649c9d0136fdb6293f12",
+      "slug": "timer",
+      "src": "/native-components/react-native/timer.webp",
+      "width": 652
+    },
+    {
       "alt": "Toast rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
       "height": 1800,
@@ -4994,6 +5490,38 @@
       "slug": "toggle",
       "src": "/native-components/react-native/toggle.webp",
       "width": 780
+    },
+    {
+      "alt": "Toggle button rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "dark": {
+        "src": "/native-components/react-native/toggle-button-dark.webp",
+        "sha256": "6c1f383ee426ee21ac5bad49a5898185c12f13820dab65a0142ca72aad9f5a07",
+        "width": 652,
+        "height": 88
+      },
+      "height": 88,
+      "platform": "react-native",
+      "sha256": "1368d792c6310e6114b6df1374bed4b75b1d96cd6795aa602ebac4ed4ad0f293",
+      "slug": "toggle-button",
+      "src": "/native-components/react-native/toggle-button.webp",
+      "width": 652
+    },
+    {
+      "alt": "Toggle group rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "dark": {
+        "src": "/native-components/react-native/toggle-group-dark.webp",
+        "sha256": "c441df072c61f66c1cfb534ef9f4ac8dacd6b1527f372411e2e4fa6a916511f4",
+        "width": 652,
+        "height": 204
+      },
+      "height": 204,
+      "platform": "react-native",
+      "sha256": "85e225bb161e4d2391bcd2142929525671049f25aaa452c0d5a255a4567223d0",
+      "slug": "toggle-group",
+      "src": "/native-components/react-native/toggle-group.webp",
+      "width": 652
     },
     {
       "alt": "Tool activity rendered in the Expo web renderer Lumen playground",
