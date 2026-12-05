@@ -124,6 +124,9 @@ The supported tier includes:
 Use `LumenWearActionRow` for a labeled action with optional detail and a decorative leading slot.
 Use `LumenWearToggle` for a controlled boolean setting. Both rows wrap their text and provide one
 target at least 48 dp tall; disabled controls remain discoverable and do not request changes.
+Pass localized `onLabel` and `offLabel` to a toggle so TalkBack announces each change while the row
+keeps focus. Without them, TalkBack reads its own on/off wording on focus but says nothing when the
+switch changes.
 
 ```kotlin
 LumenWearActionRow(
@@ -134,7 +137,9 @@ LumenWearActionRow(
 LumenWearToggle(
     label = "Reminders",
     checked = reminders,
-    onCheckedChange = { reminders = it }
+    onCheckedChange = { reminders = it },
+    onLabel = stringResource(R.string.state_on),
+    offLabel = stringResource(R.string.state_off)
 )
 LumenWearValueStepper(
     label = "Focus duration",

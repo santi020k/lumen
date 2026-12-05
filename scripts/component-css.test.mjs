@@ -704,30 +704,72 @@ const sourceFiles = async (dir, pattern) => {
   return nested.flat()
 }
 
-test('starter templates and docs read only --ui-* custom properties that something defines', async () => {
-  const stylesheets = [
-    'packages/lumen/styles.css',
-    ...(await sourceFiles('packages/lumen/styles', /\.css$/u)),
-    ...(await sourceFiles('apps/docs/src/styles', /\.css$/u))
-  ]
-  const declared = declaredCustomProperties((await Promise.all(stylesheets.map(read))).join('\n'))
-  const sources = [
-    ...(await sourceFiles('packages/lumen/templates', /\.(?:astro|css|mdx?|tsx?)$/u)),
-    ...(await sourceFiles('apps/docs/src', /\.(?:astro|css|mdx?|tsx?)$/u))
+// Project source mixes CSS with scripts, so only stylesheets drop comments: a glob such as '*.md' would
+// otherwise open a comment that swallows real declarations.
+const projectSource = async file => {
+  const source = await read(file)
+
+  return file.endsWith('.css') ? stripCssComments(source) : source
+}
+
+// Besides CSS declarations, inline style objects, setProperty calls and [name, value] pairs declare names.
+const projectDeclarations = source =>
+  new Set(
+    [
+      ...source.matchAll(/(?<![\w-])(--[\w-]+)\s*[:{]/gu),
+      ...source.matchAll(/['"`](--[\w-]+)['"`]\s*[:,]/gu),
+      ...source.matchAll(/setProperty\(\s*['"`](--[\w-]+)/gu)
+    ].map(([, name]) => name)
+  )
+
+const projectReads = (source, fallback) =>
+  new Set(
+    [...source.matchAll(fallback ? /var\(\s*(--[\w-]+)\s*,/gu : /var\(\s*(--[\w-]+)\s*\)/gu)].map(([, name]) => name)
+  )
+
+test('starter templates and docs read only custom properties that Lumen or the project defines', async () => {
+  const libraryCss = (
+    await Promise.all(
+      ['packages/lumen/styles.css', ...(await sourceFiles('packages/lumen/styles', /\.css$/u))].map(read)
+    )
+  ).join('\n')
+  const library = declaredCustomProperties(libraryCss)
+  // A --ui-* name the library itself reads with a fallback is a public component hook.
+  const hooks = projectReads(stripCssComments(libraryCss), true)
+  const templates = await readdir(new URL('../packages/lumen/templates/astro/', import.meta.url))
+  const projects = [
+    'apps/docs/src',
+    'apps/templates/src',
+    'examples/astro-starter/src',
+    'packages/templates/src',
+    ...templates.map(name => `packages/lumen/templates/astro/${name}`)
   ]
   const missing = []
+  let scanned = 0
 
-  // Copied template and example code taught --ui-radius-md and --ui-surface, which Lumen never defined.
-  for (const file of sources) {
-    const source = await read(file)
-    const own = declaredCustomProperties(source)
+  // Copied code taught --ui-radius-md, --ui-surface and --font-mono, which Lumen never defined, and
+  // fallbacks hid --ui-ease-out, --ui-duration-standard and --ui-font-size-sm.
+  for (const project of projects) {
+    const files = await sourceFiles(project, /\.(?:astro|css|mdx?|tsx?)$/u)
+    const sources = await Promise.all(files.map(projectSource))
+    const declared = new Set(library)
 
-    for (const name of varsWithoutFallback(source)) {
-      if (name.startsWith('--ui-') && !declared.has(name) && !own.has(name)) missing.push(`${file}: ${name}`)
+    for (const source of sources) for (const name of projectDeclarations(source)) declared.add(name)
+
+    for (const [index, source] of sources.entries()) {
+      for (const name of projectReads(source, false)) if (!declared.has(name)) missing.push(`${files[index]}: ${name}`)
+
+      for (const name of projectReads(source, true)) {
+        if (name.startsWith('--ui-') && !declared.has(name) && !hooks.has(name)) {
+          missing.push(`${files[index]}: ${name} (fallback)`)
+        }
+      }
     }
+
+    scanned += files.length
   }
 
-  assert(sources.length > 100)
+  assert(scanned > 500)
 
   assert.deepEqual(missing, [])
 })

@@ -109,7 +109,13 @@ fun LumenWearActionRow(
     }
 }
 
-/** A controlled switch with one full-row target and a decorative state indicator. */
+/**
+ * A controlled switch with one full-row target and a decorative state indicator.
+ *
+ * Pass localized [onLabel] and [offLabel] to expose the current state as text. TalkBack then
+ * announces each change while the row keeps focus; without them, it reads the platform's own
+ * on/off wording on focus but stays silent when the switch changes.
+ */
 @Composable
 fun LumenWearToggle(
     label: String,
@@ -117,9 +123,12 @@ fun LumenWearToggle(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     detail: String? = null,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    onLabel: String? = null,
+    offLabel: String? = null
 ) {
     val colors = LocalLumenTheme.current.colors
+    val stateLabel = if (checked) onLabel else offLabel
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -133,6 +142,7 @@ fun LumenWearToggle(
                 role = Role.Switch,
                 onValueChange = onCheckedChange
             )
+            .semantics { if (stateLabel != null) stateDescription = stateLabel }
             .padding(LumenSpacing.Sm),
         horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
         verticalAlignment = Alignment.CenterVertically
