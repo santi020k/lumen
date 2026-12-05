@@ -19,10 +19,11 @@ Optional Cargo features:
 
 ## Apply a preset in `gpui-kit` / `gpui-component`
 
-Every preset (`Default`, `Studio`, `Paper`, `Luminous`, `Voltage`, `Signal`, `Classic`) embeds
-both `Light` and `Dark` modes with 100+ `ThemeConfigColors` keys (buttons, tables, lists, tabs,
-switches, sliders, scrollbars, charts, status bar) plus a harmonized Zed/GPUI `highlight` syntax
-theme:
+Every preset (`Default`, `Studio`, `Paper`, `Luminous`, `Voltage`, `Signal`, `Classic`, `Aura`)
+embeds both `Light` and `Dark` modes with 100+ `ThemeConfigColors` keys (buttons, tables, lists,
+tabs, switches, sliders, scrollbars, charts, status bar) plus a harmonized Zed/GPUI `highlight`
+syntax theme. `gpui-component` colors are flat, so Aura's buttons use its solid brand color instead
+of the web gradient:
 
 ```rust
 use std::rc::Rc;
