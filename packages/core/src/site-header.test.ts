@@ -515,6 +515,22 @@ describe('createLumenSiteHeaderController with collapse="sheet"', () => {
     expect(document.activeElement).toBe(element('#docs'))
   })
 
+  it('moves focus from the toggle to the first link when the header widens before the open toggle event', () => {
+    const { panel, root, toggle } = mountSheet()
+
+    toggle.focus()
+    // The browser queues `toggle`, so the sheet can be open while focus is still on its toggle.
+    openPopovers.add(panel)
+    panel.setAttribute('data-test-popover-open', '')
+
+    widen(root)
+    window.dispatchEvent(new Event('resize'))
+
+    expect(root.dataset.state).toBe('closed')
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(element('#docs'))
+  })
+
   it('does not open while the header is wide enough to show the navigation inline', () => {
     const { controller, root } = mountSheet()
 
