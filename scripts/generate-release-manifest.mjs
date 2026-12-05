@@ -3,7 +3,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { formatGenerated } from './format-generated.mjs'
 import { readCrateVersion } from './sync-dioxus-version.mjs'
-import { readCrateVersion as readGpuiThemeVersion } from './sync-gpui-version.mjs'
+import { readCrateVersion as readGpuiCrateVersion } from './sync-gpui-version.mjs'
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -72,8 +72,14 @@ const composeVersion = /^lumenComposeVersion=(.+)$/m.exec(gradleProperties)?.[1]
 if (!composeVersion) throw new Error('Unable to resolve lumenComposeVersion from Gradle properties.')
 
 const dioxusVersion = readCrateVersion(await readFile(join(repositoryRoot, 'packages', 'dioxus', 'Cargo.toml'), 'utf8'))
-const gpuiThemeVersion = readGpuiThemeVersion(
-  await readFile(join(repositoryRoot, 'packages', 'gpui-theme', 'Cargo.toml'), 'utf8')
+const gpuiVersion = readGpuiCrateVersion(
+  await readFile(join(repositoryRoot, 'packages', 'gpui', 'Cargo.toml'), 'utf8'),
+  'packages/gpui/Cargo.toml'
+)
+
+const gpuiThemeVersion = readGpuiCrateVersion(
+  await readFile(join(repositoryRoot, 'packages', 'gpui-theme', 'Cargo.toml'), 'utf8'),
+  'packages/gpui-theme/Cargo.toml'
 )
 
 const manifest = {
@@ -86,6 +92,10 @@ const manifest = {
     dioxus: {
       crate: 'lumen-dioxus',
       version: dioxusVersion
+    },
+    gpui: {
+      crate: 'lumen-gpui',
+      version: gpuiVersion
     },
     gpuiTheme: {
       crate: 'lumen-gpui-theme',

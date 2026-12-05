@@ -9,6 +9,10 @@
       "crate": "lumen-dioxus",
       "version": "6.0.0"
     },
+    "gpui": {
+      "crate": "lumen-gpui",
+      "version": "6.0.0"
+    },
     "gpuiTheme": {
       "crate": "lumen-gpui-theme",
       "version": "6.0.0"

@@ -1,27 +1,72 @@
-// Keeps the lumen-gpui-theme version in the documentation in step with packages/gpui-theme/Cargo.toml.
+// Keeps the documented versions of the lumen-gpui-theme and lumen-gpui crates in step with their manifests,
+// packages/gpui-theme/Cargo.toml and packages/gpui/Cargo.toml.
 //
-// Documentation pins the crate as `lumen-gpui-theme = "<major>.<minor>"`, Cargo's default caret
-// requirement. Run without flags to rewrite stale requirements, with --check to fail on drift, or
-// with --print to write the crate version to stdout (used by the publish workflow).
+// Documentation pins each crate as `<crate> = "<major>.<minor>"`, Cargo's default caret requirement, or as
+// `<crate> = { version = "<major>.<minor>", … }`. Run without flags to rewrite stale requirements for both
+// crates, with --check to fail on drift, or with --print to write the lumen-gpui-theme version to stdout (used
+// by the publish workflows). `--crate <name>` limits any mode to one crate, so `--print --crate lumen-gpui`
+// prints the lumen-gpui version.
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import process from 'node:process'
 import { fileURLToPath } from 'node:url'
+import { parseArgs } from 'node:util'
+
+/**
+ * @typedef {{
+ *   documentationPaths: readonly string[],
+ *   manifestPath: string,
+ *   name: string,
+ *   requirementPrefix: string
+ * }} GpuiCrate
+ * @typedef {{ check: boolean, crateName: string | undefined, print: boolean }} CliOptions
+ */
 
 const root = fileURLToPath(new URL('../', import.meta.url))
-const manifestPath = join(root, 'packages/gpui-theme/Cargo.toml')
 
-export const documentationPaths = [
-  'README.md',
-  'docs/ai-usage.md',
-  'docs/gpui-release.md',
-  'packages/gpui-theme/README.md',
-  'skills/lumen-ui/references/gpui.md'
-]
+/** @type {GpuiCrate} */
+const gpuiThemeCrate = {
+  documentationPaths: [
+    'README.md',
+    'docs/ai-usage.md',
+    'docs/gpui-release.md',
+    'packages/gpui-theme/README.md',
+    // lumen-gpui depends on the theme as `lumen-gpui-theme = { version = "<major>.<minor>", path = … }`.
+    'packages/gpui/Cargo.toml',
+    'skills/lumen-ui/references/gpui.md'
+  ],
+  manifestPath: 'packages/gpui-theme/Cargo.toml',
+  name: 'lumen-gpui-theme',
+  requirementPrefix: 'lumen-gpui-theme = '
+}
 
-const requirementPrefix = 'lumen-gpui-theme = '
+/** @type {GpuiCrate} */
+const gpuiCrate = {
+  documentationPaths: ['docs/gpui-release.md', 'packages/gpui/README.md', 'skills/lumen-ui/references/gpui.md'],
+  manifestPath: 'packages/gpui/Cargo.toml',
+  name: 'lumen-gpui',
+  requirementPrefix: 'lumen-gpui = '
+}
 
-/** Reads `version = "x.y.z"` from the `[package]` table with a line scan. */
-export const readCrateVersion = manifest => {
+/**
+ * Every crate whose documented requirement this script keeps in step. Neither requirement prefix occurs inside
+ * the other crate's requirement, so one crate's scan never rewrites the other's.
+ *
+ * @type {readonly GpuiCrate[]}
+ */
+export const gpuiCrates = [gpuiThemeCrate, gpuiCrate]
+
+const previewLength = 80
+const versionKey = 'version = "'
+
+/**
+ * Reads `version = "x.y.z"` from the `[package]` table with a line scan.
+ *
+ * @param {string} manifest The Cargo.toml source.
+ * @param {string} [manifestPath] Names the manifest in the error.
+ * @returns {string}
+ */
+export const readCrateVersion = (manifest, manifestPath = gpuiThemeCrate.manifestPath) => {
   let inPackage = false
 
   for (const rawLine of manifest.split('\n')) {
@@ -44,67 +89,97 @@ export const readCrateVersion = manifest => {
     if (value.length > 2 && value.startsWith('"') && value.endsWith('"')) return value.slice(1, -1)
   }
 
-  throw new Error('packages/gpui-theme/Cargo.toml must define [package] version.')
+  throw new Error(`${manifestPath} must define [package] version.`)
 }
 
-/** The caret requirement documentation should show, such as `6.0` for 6.0.0. */
-export const documentedRequirement = version => {
+/**
+ * The caret requirement documentation should show, such as `6.0` for 6.0.0.
+ *
+ * @param {string} version
+ * @param {string} [crateName] Names the crate in the error.
+ * @returns {string}
+ */
+export const documentedRequirement = (version, crateName = gpuiThemeCrate.name) => {
   const [major, minor] = version.split('.')
 
   if (!/^\d+$/u.test(major ?? '') || !/^\d+$/u.test(minor ?? '')) {
-    throw new Error(`Invalid lumen-gpui-theme version: ${version}`)
+    throw new Error(`Invalid ${crateName} version: ${version.slice(0, previewLength)}`)
   }
 
   return `${major}.${minor}`
 }
 
-/** Index of the quoted value of `version = "` inside an inline table on the same line, or -1. */
-const tableVersionStart = (source, tableStart) => {
-  const lineEnd = source.indexOf('\n', tableStart)
-  const tableEnd = source.indexOf('}', tableStart)
-  const limit = Math.min(lineEnd < 0 ? source.length : lineEnd, tableEnd < 0 ? source.length : tableEnd)
-  const key = source.indexOf('version = "', tableStart)
+/**
+ * Finds the next `needle` at or after a position. Callers pass non-decreasing positions, so the source is
+ * scanned for each needle at most once in total.
+ *
+ * @param {string} source
+ * @param {string} needle
+ * @returns {(position: number) => number} The index, or the source length when there is none.
+ */
+const forwardSearch = (source, needle) => {
+  let found = -1
 
-  return key >= 0 && key < limit ? key + 'version = "'.length : -1
+  return position => {
+    if (found < position) {
+      const index = source.indexOf(needle, position)
+
+      found = index < 0 ? source.length : index
+    }
+
+    return found
+  }
 }
 
-/** Rewrites every `lumen-gpui-theme = "…"` requirement with a linear scan. */
-export const syncRequirements = (source, requirement) => {
+/**
+ * Rewrites every `<prefix>"…"` requirement with a linear scan. It handles plain and escaped (`\"`) quoted
+ * values and the `version` key of an inline table. A value must close on its own line, so an unterminated
+ * requirement can't swallow the text after it.
+ *
+ * @param {string} source
+ * @param {string} requirement The value to write, such as `6.0`.
+ * @param {string} [prefix] The text that starts a requirement, such as `lumen-gpui = `.
+ * @returns {string}
+ */
+export const syncRequirements = (source, requirement, prefix = gpuiThemeCrate.requirementPrefix) => {
+  const nextLineEnd = forwardSearch(source, '\n')
+  const nextTableStart = forwardSearch(source, '{')
+  const nextTableEnd = forwardSearch(source, '}')
+  const nextVersionKey = forwardSearch(source, versionKey)
   let output = ''
   let cursor = 0
 
   for (;;) {
-    const start = source.indexOf(requirementPrefix, cursor)
+    const start = source.indexOf(prefix, cursor)
 
     if (start < 0) break
 
-    const afterPrefix = start + requirementPrefix.length
-    const escaped = source.startsWith('\\"', afterPrefix)
-    const quote = escaped ? '\\"' : '"'
-    const tableVersion = source.startsWith('{', afterPrefix) ? tableVersionStart(source, afterPrefix) : -1
+    const afterPrefix = start + prefix.length
+    const lineEnd = nextLineEnd(afterPrefix)
+    let closingQuote = '"'
+    let valueStart = -1
 
-    if (tableVersion >= 0) {
-      const tableValueEnd = source.indexOf('"', tableVersion)
+    if (source.startsWith('{', afterPrefix)) {
+      // The key belongs to this inline table only before the line, its `}`, or a nested `{` ends it.
+      const tableLimit = Math.min(lineEnd, nextTableEnd(afterPrefix + 1), nextTableStart(afterPrefix + 1))
+      const key = nextVersionKey(afterPrefix + 1)
 
-      if (tableValueEnd < 0) break
-
-      output += `${source.slice(cursor, tableVersion)}${requirement}`
-      cursor = tableValueEnd
-
-      continue
+      if (key < tableLimit) valueStart = key + versionKey.length
+    } else if (source.startsWith('\\"', afterPrefix)) {
+      closingQuote = '\\"'
+      valueStart = afterPrefix + closingQuote.length
+    } else if (source.startsWith('"', afterPrefix)) {
+      valueStart = afterPrefix + 1
     }
 
-    if (!source.startsWith(quote, afterPrefix)) {
+    const valueEnd = valueStart < 0 ? -1 : source.indexOf(closingQuote, valueStart)
+
+    if (valueEnd < 0 || valueEnd > lineEnd) {
       output += source.slice(cursor, afterPrefix)
       cursor = afterPrefix
 
       continue
     }
-
-    const valueStart = afterPrefix + quote.length
-    const valueEnd = source.indexOf(quote, valueStart)
-
-    if (valueEnd < 0) break
 
     output += `${source.slice(cursor, valueStart)}${requirement}`
     cursor = valueEnd
@@ -113,52 +188,140 @@ export const syncRequirements = (source, requirement) => {
   return output + source.slice(cursor)
 }
 
-const main = async () => {
-  const version = readCrateVersion(await readFile(manifestPath, 'utf8'))
+/**
+ * Reads the command-line flags. Unknown flags and a `--crate` without a value fail.
+ *
+ * @param {readonly string[]} argv The arguments after the script path.
+ * @returns {CliOptions}
+ */
+export const parseCliOptions = argv => {
+  const { values } = parseArgs({
+    allowPositionals: false,
+    args: [...argv],
+    options: {
+      check: { type: 'boolean' },
+      crate: { type: 'string' },
+      print: { type: 'boolean' }
+    },
+    strict: true
+  })
 
-  if (process.argv.includes('--print')) {
-    process.stdout.write(`${version}\n`)
+  return { check: values.check === true, crateName: values.crate, print: values.print === true }
+}
+
+/**
+ * The crates a run covers: the `--crate` one, else lumen-gpui-theme for --print and every crate otherwise.
+ *
+ * @param {CliOptions} options
+ * @returns {GpuiCrate[]}
+ */
+export const selectCrates = ({ crateName, print }) => {
+  if (crateName === undefined) return print ? [gpuiThemeCrate] : [...gpuiCrates]
+
+  const selected = gpuiCrates.find(crate => crate.name === crateName)
+
+  if (!selected) {
+    throw new Error(
+      `Unknown --crate ${JSON.stringify(crateName.slice(0, previewLength))}. Use one of: ${gpuiCrates.map(crate => crate.name).join(', ')}.`
+    )
+  }
+
+  return [selected]
+}
+
+/**
+ * @param {GpuiCrate} crate
+ * @returns {Promise<string>}
+ */
+const readVersion = async crate =>
+  readCrateVersion(await readFile(join(root, crate.manifestPath), 'utf8'), crate.manifestPath)
+
+/**
+ * @param {string} path
+ * @param {readonly GpuiCrate[]} crates
+ * @returns {Promise<string>}
+ */
+const readDocumentation = (path, crates) =>
+  readFile(join(root, path), 'utf8').catch(error => {
+    if (error?.code === 'ENOENT') {
+      const owners = crates.filter(crate => crate.documentationPaths.includes(path)).map(crate => crate.name)
+
+      throw new Error(`${path} documents the ${owners.join(' and ')} version but does not exist.`)
+    }
+
+    throw error
+  })
+
+const main = async () => {
+  const options = parseCliOptions(process.argv.slice(2))
+  const crates = selectCrates(options)
+  const versions = await Promise.all(crates.map(readVersion))
+
+  if (options.print) {
+    process.stdout.write(`${versions[0]}\n`)
 
     return
   }
 
-  const check = process.argv.includes('--check')
-  const requirement = documentedRequirement(version)
-  const stale = []
+  const paths = [...new Set(crates.flatMap(crate => crate.documentationPaths))]
+  const originals = await Promise.all(paths.map(path => readDocumentation(path, crates)))
+  /** @type {Map<string, string>} */
+  const current = new Map(paths.map((path, index) => [path, originals[index] ?? '']))
+  /** @type {string[]} */
+  const staleReports = []
+  /** @type {string[]} */
+  const summaries = []
 
-  for (const path of documentationPaths) {
-    const absolutePath = join(root, path)
+  for (const [index, crate] of crates.entries()) {
+    const requirement = documentedRequirement(versions[index] ?? '', crate.name)
+    /** @type {string[]} */
+    const stale = []
 
-    const source = await readFile(absolutePath, 'utf8').catch(error => {
-      if (error?.code === 'ENOENT') {
-        throw new Error(`${path} documents the lumen-gpui-theme version but does not exist.`)
-      }
+    for (const path of crate.documentationPaths) {
+      const source = current.get(path) ?? ''
+      const synced = syncRequirements(source, requirement, crate.requirementPrefix)
 
-      throw error
-    })
+      if (synced === source) continue
 
-    const synced = syncRequirements(source, requirement)
-
-    if (synced === source) continue
-
-    if (check) {
       stale.push(path)
-    } else {
-      await writeFile(absolutePath, synced)
+
+      current.set(path, synced)
+    }
+
+    summaries.push(`${crate.name} ${requirement}`)
+
+    if (stale.length > 0) {
+      staleReports.push(
+        `These files document a stale ${crate.name} version (expected "${requirement}"): ${stale.join(', ')}.`
+      )
     }
   }
 
-  if (stale.length) {
-    process.stderr.write(
-      `These files document a stale lumen-gpui-theme version (expected "${requirement}"): ${stale.join(', ')}. Run \`node scripts/sync-gpui-version.mjs\`.\n`
-    )
+  if (options.check && staleReports.length > 0) {
+    process.stderr.write(`${staleReports.join('\n')}\nRun \`node scripts/sync-gpui-version.mjs\`.\n`)
 
     process.exitCode = 1
 
     return
   }
 
-  process.stdout.write(`${check ? 'Checked' : 'Synced'} lumen-gpui-theme ${requirement} in the documentation.\n`)
+  if (!options.check) {
+    await Promise.all(
+      paths
+        .filter((path, index) => current.get(path) !== originals[index])
+        .map(path => writeFile(join(root, path), current.get(path) ?? ''))
+    )
+  }
+
+  process.stdout.write(`${options.check ? 'Checked' : 'Synced'} ${summaries.join(' and ')} in the documentation.\n`)
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await main()
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  try {
+    await main()
+  } catch (error) {
+    process.stderr.write(`sync-gpui-version: ${error instanceof Error ? error.message : String(error)}\n`)
+
+    process.exitCode = 1
+  }
+}
