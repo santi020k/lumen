@@ -685,8 +685,9 @@ export interface LumenActionState {
 
 export interface LumenActionAppearance extends LumenButtonColors {
   /**
-   * The brand gradient drawn over `backgroundColor`. Only enabled, idle primary actions without a tone
-   * or ink fill take it; their border turns transparent so the gradient reaches the outer edge.
+   * The brand gradient drawn over `backgroundColor`. Primary actions without a tone or ink fill take
+   * it, including while loading; disabled ones don't. Their border turns transparent so the gradient
+   * reaches the outer edge.
    */
   brandGradient?: LumenBrandGradient
   opacity: number
@@ -743,15 +744,18 @@ const resolveLumenEnabledActionColors = (
 }
 
 /**
- * The brand gradient an action draws over its fill: enabled, idle primary actions without a tone or an
- * ink fill, in a theme with a brand gradient. Disabled and loading actions keep their solid fill, and
- * pressing keeps the gradient.
+ * The brand gradient an action draws over its fill: primary actions without a tone or an ink fill, in
+ * a theme with a brand gradient. Like the web `.ui-button--loading`, a loading action keeps the gradient
+ * under its loading fade, and pressing keeps it too. A disabled action that isn't loading takes the
+ * neutral disabled palette, so it stays solid.
  */
 export const resolveLumenActionBrandGradient = (
   theme: LumenTheme,
   state: Pick<LumenActionState, 'disabled' | 'intent' | 'loading' | 'tone'>
 ): LumenBrandGradient | undefined => {
-  if (state.intent !== 'primary' || state.disabled || state.loading || state.tone) return undefined
+  const neutral = state.disabled && !state.loading
+
+  if (state.intent !== 'primary' || neutral || state.tone) return undefined
 
   return theme.appearance?.inkActions ? undefined : theme.appearance?.brandGradient
 }

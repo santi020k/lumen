@@ -215,7 +215,8 @@ const definitionGradientAppearance = (
 
 const definitionAppearance = (
   definition: LumenThemeDefinition | undefined,
-  scheme: LumenColorScheme
+  scheme: LumenColorScheme,
+  { recolored }: { recolored: boolean }
 ): Partial<LumenAppearance> => {
   if (!definition) return {}
 
@@ -225,9 +226,19 @@ const definitionAppearance = (
     ...definitionStatusAppearance(definition, scheme),
     ...definitionStructureAppearance(definition),
     ...definitionTypographyAppearance(definition.typography),
-    ...definitionGradientAppearance(definition.brandGradient, scheme)
+    ...(recolored ? {} : definitionGradientAppearance(definition.brandGradient, scheme))
   }
 }
+
+const sameColor = (left: string, right: string): boolean => left.toLowerCase() === right.toLowerCase()
+
+/**
+ * Whether application color overrides replace the brand fill or its label. The definition's gradient
+ * was fitted to its own `brandSolid` and `onBrand`, so a new pair drops it, like the web palette reset.
+ */
+const recolorsBrandFill = (base: LumenColorPalette, overrides: Partial<LumenColorPalette> | undefined): boolean =>
+  (overrides?.brandSolid !== undefined && !sameColor(overrides.brandSolid, base.brandSolid)) ||
+  (overrides?.onBrand !== undefined && !sameColor(overrides.onBrand, base.onBrand))
 
 // Every foundation preset (default and Glass) uses Inter, as on the web; a definition brings its own typography.
 const defaultFontAppearance = (options: LumenThemeOptions): Pick<LumenAppearance, 'fontFamily'> => {
@@ -242,7 +253,9 @@ export const createLumenTheme = (scheme: LumenColorScheme, options: LumenThemeOp
   const spacing = preset.spacingScale
   const elevation = preset.elevationScale
   const definition = options.definition
-  const colors = { ...lumenColorTokens[scheme], ...preset.colors[scheme], ...definition?.[scheme], ...options.colors }
+  const baseColors = { ...lumenColorTokens[scheme], ...preset.colors[scheme], ...definition?.[scheme] }
+  const colors = { ...baseColors, ...options.colors }
+  const recolored = recolorsBrandFill(baseColors, options.colors)
   const chartBrand = definition?.chartBrand?.[scheme]
 
   const chartColors = chartBrand
@@ -262,7 +275,8 @@ export const createLumenTheme = (scheme: LumenColorScheme, options: LumenThemeOp
       borderWidth: preset.borderWidth,
       material: preset.material,
       ...defaultFontAppearance(options),
-      ...definitionAppearance(definition, scheme),
+      ...definitionAppearance(definition, scheme, { recolored }),
+      // An explicit `appearance.brandGradient` survives a recolor.
       ...options.appearance
     },
     chartColors: { ...lumenChartColorTokens[scheme], ...chartColors, ...options.chartColors },

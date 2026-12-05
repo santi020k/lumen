@@ -360,7 +360,10 @@
     `brandSolid` fill: `experimental_backgroundImage` on React Native 0.86 and 0.87, and `backgroundImage`
     from 0.88 and on the web. The `/foundations` entry stays free of SVG. Set `brandGradient: null` to keep
     solid fills. iOS Increase Contrast, Android High contrast text, and `prefers-contrast: more` or forced
-    colors on the web renderer also show the solid fill.
+    colors on the web renderer also show the solid fill. Loading actions and unavailable selected calendar
+    days keep the gradient under their fades; disabled actions stay solid.
+  - **Recoloring:** `createLumenTheme` drops a definition's `brandGradient` when `colors` replaces
+    `brandSolid` or `onBrand` with a different value. A gradient passed in `appearance.brandGradient` stays.
   - **Glow elevation:** `LumenThemeElevation` adds `'glow'`, a brand-tinted hairline and bloom. The dark
     scheme adds a faint inner top highlight. Menus, dialogs and sheets use its large level.
   - **Types:** `LumenThemeFontId` adds `'geist'`. The root and `/foundations` entry points export
