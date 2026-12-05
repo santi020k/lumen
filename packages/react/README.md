@@ -138,6 +138,18 @@ WOFF2 URLs for optional preloads. For a custom font, keep your application's fon
 `--ui-font` at the desired theme boundary. See the
 [font guide](https://lumen.santi020k.com/docs/fonts) for complete examples and font licenses.
 
+Lumen styles its components, not the document. Paint the page once so plain text and the canvas
+follow the active theme:
+
+```css
+body {
+  margin: 0;
+  background: hsl(var(--canvas));
+  color: hsl(var(--ink));
+  font-family: var(--ui-font);
+}
+```
+
 ## Selective imports
 
 Production builds compact component JavaScript without renaming identifiers or changing the

@@ -19,6 +19,9 @@ export function SaveAction() {
 }
 ```
 
+Lumen styles components, not the document. Paint the page once:
+`body { margin: 0; background: hsl(var(--canvas)); color: hsl(var(--ink)); font-family: var(--ui-font); }`.
+
 Use only exported component entries; some components still need a root import. Include CSS for
 conditional content and compound children. Full styles.css remains supported as an alternative.
 Root imports or catalog fallbacks do not prove selective JavaScript delivery; measure the consumer.
@@ -28,3 +31,7 @@ enhancement runtime. Available hooks include behavior for dialogs, popovers, dro
 selects, tooltips, toasts, calendars, forms, data views, editors, schedules, resizable panes, and
 other behavior-heavy primitives. `CodeTabs` owns its React state, copy controls, persistence, and
 cross-instance synchronization. Inspect the current package exports before selecting a hook.
+
+Import icons known at build time from the static entrypoint:
+`import { Icon, Search } from '@santi020k/lumen-react/icons'`, then `<Icon icon={Search} />`.
+`<Icon name="search" />` from the root loads the runtime registry, which bundles every icon.

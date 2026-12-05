@@ -24,6 +24,9 @@ defineLumenButton()
 <lumen-card><lumen-button>Continue</lumen-button></lumen-card>
 ```
 
+Lumen styles components, not the document. Paint the page once:
+`body { margin: 0; background: hsl(var(--canvas)); color: hsl(var(--ink)); font-family: var(--ui-font); }`.
+
 Import CSS from a bundler entry, not a literal package path in an unbundled browser script. Full
 styles.css and `defineLumenElements` remain available. Components without a public granular export
 use a catalog fallback, which still traverses the catalog even when registering selected names.
