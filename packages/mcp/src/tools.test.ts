@@ -1546,7 +1546,8 @@ describe('getComponents', () => {
 
   it('folds a prop API reference row into the prop with its allowed values', () => {
     const [badge] = getComponents({ framework: 'react', names: ['Badge'] }).data.components
-    const variant = badge && 'props' in badge ? badge.props?.find(prop => prop.name === 'variant') : undefined
+    // typesFile is React-only, so it narrows the entry to a web component and its props to BatchProp.
+    const variant = badge && 'typesFile' in badge ? badge.props?.find(prop => prop.name === 'variant') : undefined
 
     expect(variant).toMatchObject({ defaultValue: '"default"', type: 'BadgeVariant' })
     expect(variant?.values).toContain('"secondary"')
