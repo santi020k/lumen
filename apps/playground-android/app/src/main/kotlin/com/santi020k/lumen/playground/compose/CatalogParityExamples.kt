@@ -4,13 +4,17 @@ import androidx.compose.runtime.Composable
 
 internal val parityExampleNames = setOf("Timeline", "Table", "Stepper", "Breadcrumb", "Mentions", "Rating", "Data table", "Tour", "Command", "Tree grid", "Carousel", "Tooltip", "Tree select", "Transfer", "Color picker", "Schedule", "Tree", "QR code", "Cascader", "Calendar", "Agenda", "Kanban board", "Kanban column",
     "Message", "Stream message", "Prompt composer", "Reasoning", "Message actions", "Prompt suggestions", "Tool activity",
-    "Approval card", "Source citation", "Timer") + everydayExampleNames
+    "Approval card", "Source citation", "Timer") + everydayExampleNames + workflowExampleNames
 
 @Composable
 internal fun CatalogParityExamples(names: List<String>) {
     for (name in names) {
         if (name in everydayExampleNames) {
             EverydayParityExample(name)
+            continue
+        }
+        if (name in workflowExampleNames) {
+            WorkflowParityExample(name)
             continue
         }
         when (name) {
