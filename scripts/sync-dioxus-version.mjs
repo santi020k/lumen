@@ -3,6 +3,7 @@
 // Documentation pins the crate as `lumen-dioxus = "<major>.<minor>"`, Cargo's default caret
 // requirement. Run without flags to rewrite stale requirements, with --check to fail on drift, or
 // with --print to write the crate version to stdout (used by the publish workflow).
+import { realpathSync } from 'node:fs'
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -166,4 +167,5 @@ const main = async () => {
   process.stdout.write(`${check ? 'Checked' : 'Synced'} lumen-dioxus ${requirement} in the documentation.\n`)
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await main()
+// Node resolves the main module's symlinks, such as macOS /var -> /private/var, so compare real paths.
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) await main()
