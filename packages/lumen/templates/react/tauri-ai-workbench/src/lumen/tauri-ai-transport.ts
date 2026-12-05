@@ -1,4 +1,4 @@
-interface TauriConversationAttachment {
+export interface TauriConversationAttachment {
   id: string
   name: string
 }
@@ -9,7 +9,7 @@ export interface TauriConversationSource {
   href: string
 }
 
-type TauriToolStatus = 'queued' | 'running' | 'success' | 'error' | 'canceled'
+export type TauriToolStatus = 'queued' | 'running' | 'success' | 'error' | 'canceled'
 
 export interface TauriConversationTool {
   id: string
@@ -45,7 +45,7 @@ export type TauriAiStreamFrame =
   | { event: 'done' }
   | { event: 'error'; data: { message: string } }
 
-interface TauriConversationRequest {
+export interface TauriConversationRequest {
   prompt: string
   history: readonly {
     role: 'user' | 'assistant'
@@ -63,10 +63,10 @@ export interface TauriChannelLike<T> {
 }
 
 /** Structural match for the `Channel` constructor from `@tauri-apps/api/core`. */
-type TauriChannelConstructor = new <T>() => TauriChannelLike<T>
+export type TauriChannelConstructor = new <T>() => TauriChannelLike<T>
 
 /** Structural match for `invoke` from `@tauri-apps/api/core`. */
-type TauriInvokeFn = (command: string, args?: Record<string, unknown>) => Promise<unknown>
+export type TauriInvokeFn = (command: string, args?: Record<string, unknown>) => Promise<unknown>
 
 /** Pass `{ Channel, invoke }` imported from `@tauri-apps/api/core`. */
 export interface TauriIpcRuntime {
