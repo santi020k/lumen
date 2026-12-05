@@ -147,3 +147,37 @@ for the field and both named actions; native-only substitutes fail. Browser regr
 working implementations and deliberately broken combined filters or adapter substitutions.
 The host registers Input and Button once for the Elements trial. Scratch still receives native
 HTML/React instructions and no component package; the shared product requirements remain equal.
+
+## Build ledger
+
+The home page and `/guides/measure-ai-ui-token-usage#build-ledger` show the AI tokens and Git
+changes behind Lumen. `apps/docs/src/data/ai-build-ledger.ts` holds the snapshot; update its numbers,
+dates and revision together.
+
+- Codex: the last cumulative `total_token_usage` in each `~/.codex/sessions` rollout whose
+  `session_meta` cwd is the repository or one of its worktrees. Add back usage lost when a resumed
+  session's counter restarts, and subtract the parent total a forked thread starts with. Subagent and
+  automatic review sessions are separate rollouts and count once each.
+- Claude Code: assistant `message.usage` in `~/.claude/projects/*santi020k-lumen*/**/*.jsonl`,
+  including subagent transcripts, deduplicated by message and request id. Claude Code keeps about
+  30 days of local logs, so older usage is missing.
+- Antigravity: the `gen_metadata` usage of each model call in
+  `~/.gemini/antigravity{,-cli}/conversations/<id>.db` for conversations whose workspace is the
+  repository or one of its worktrees. Conversations without a local database are unavailable.
+- Git: `git log --numstat --no-merges` on the release branch; binary files are excluded and generated
+  sources are included.
+
+Totals add cached input, uncached input and output; keep cached input visible, because it is most of
+the total. Read only numeric usage fields and session metadata, never prompts, transcripts or
+credential files. The ledger is a lower bound for one machine. It describes work that went into
+Lumen; it is not evidence that Lumen saves a consumer's tokens.
+
+## App-scale pilot
+
+[`examples/ai-benchmark`](../examples/ai-benchmark/README.md) records one app-sized build per approach:
+isolated headless Claude Code agents with the same spec, model, effort, tools and preinstalled
+scaffold. One wrote every component itself, one used `@santi020k/lumen-react` with its README and
+types, and two used the `lumen-ui` skill and local MCP server, before and after the fixes those runs
+prompted. It extends the question to a multi-screen application, where reuse could outweigh
+discovery. With one run per approach it is a pilot, not a result under this protocol; run three or
+more per approach before publishing a claim.

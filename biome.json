@@ -33,7 +33,9 @@
       "!apps/figma-plugin/.verification",
       "!apps/playground-harmony/.harmony-check",
       "!apps/playground-arkui/.native-build",
-      "!apps/playground-react-native/.expo"
+      "!apps/playground-react-native/.expo",
+      "!examples/ai-benchmark/apps",
+      "!examples/ai-benchmark/harness"
     ]
   },
   "vcs": {

@@ -1,0 +1,440 @@
+{
+  "schema": 1,
+  "name": "Fieldnote app-scale pilot",
+  "measuredOn": "2026-12-04",
+  "client": "Claude Code 2.1.326 (headless --print, stream-json)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "budgetCapUsd": 40,
+  "runsPerArm": 1,
+  "tools": ["Read", "Write", "Edit", "Glob", "Grep", "Bash(pnpm run build, pnpm run typecheck, ls)"],
+  "skillAndMcpArmsAlsoHave": ["Skill", "lumen MCP server"],
+  "isolation": "Fresh git-initialized fixture copy with dependencies installed; --no-session-persistence, --strict-mcp-config; vanilla and lumen-docs use --setting-sources \"\" and no slash commands; MCP arms use --setting-sources project for .claude/skills, which also lists built-in skills.",
+  "fixture": {
+    "react": "19.3.0",
+    "vite": "8.4.0",
+    "typescript": "~6.0.3",
+    "seed": "harness/fixture/src/data.ts"
+  },
+  "lumenPackages": {
+    "v1": {
+      "note": "Local 6.0.0 candidates packed from release/v6.0.0 at 7b5727756",
+      "coreSha256": "5acf8efae73e75a5f64fb377d35e4f8e498d8ebf6b5e8a499ececbd011dc3093",
+      "reactSha256": "e5bf1d428d8ad317e340590facce7fac35f3283483b4b1839cad74e70501fed2",
+      "mcpDataSha256Prefix": "1b5bc2e015658bbc"
+    },
+    "v2": {
+      "note": "Local 6.0.0 candidates packed from feature/ai-build-ledger (base f4a8794a8) with the icon fix, skill and MCP changes in this folder's commit",
+      "coreSha256": "bf24471a6140b79dc92bf88bd287feff3f3805133ac3af5bbf062ea423d68d4c",
+      "reactSha256": "86b63780e036509e88d10f4ea1e1051d2e9ae1fe1a18885a311234f11a3c5b38",
+      "mcpDataSha256": "f8ea08425d694863486612de7e9e57c909d3efa742a2229b356af518e7c612f0"
+    }
+  },
+  "measurement": {
+    "tokens": "Final result event usage of each run: input, cache creation and cache read input, and output. total adds all four; uncachedInput is input plus cache creation.",
+    "peakContextTokens": "Largest single model request: input plus cache creation plus cache read.",
+    "checks": "harness/verify.mjs in Chrome at 1440x900 and 390x844: behavior checks, axe-core wcag2a/aa, wcag21a/aa, wcag22aa in light and dark, horizontal overflow, distinct computed style values across pages.",
+    "bundleAfterIconFix": "Unchanged app source rebuilt against the v2 React tarball, to isolate the library icon fix."
+  },
+  "limitations": [
+    "One run per approach; repeat at least three times before treating a difference as real.",
+    "One model, effort, client and app.",
+    "Token totals are not bills; most tokens are cache reads and the CLI cost estimate uses list API prices.",
+    "Wall time measured on a shared development machine.",
+    "Local unpublished packages and MCP server builds."
+  ],
+  "arms": [
+    {
+      "id": "vanilla",
+      "prompt": "prompts/vanilla.txt",
+      "lumen": null,
+      "guidance": "none",
+      "status": "success",
+      "usage": {
+        "input": 50,
+        "cacheCreate": 99086,
+        "cacheRead": 1536179,
+        "output": 88989,
+        "thinking": 31503,
+        "total": 1724304,
+        "uncachedInput": 99136
+      },
+      "numTurns": 49,
+      "modelRequests": 25,
+      "peakContextTokens": 104236,
+      "toolCalls": 48,
+      "tools": {
+        "Bash": 8,
+        "Write": 27,
+        "Edit": 12,
+        "Grep": 1
+      },
+      "filesReadFromNodeModules": 0,
+      "durationMs": 769935,
+      "cliCostEstimateUsd": 2.88,
+      "protectedFilesChanged": [],
+      "build": "pass",
+      "checks": {
+        "nav-Dashboard-1440": true,
+        "nav-Projects-1440": true,
+        "nav-Settings-1440": true,
+        "theme-toggle": true,
+        "dialog-focus-trap": true,
+        "dialog-escape-closes": true,
+        "dialog-focus-restored": true,
+        "dialog-validation": true,
+        "create-project": true,
+        "search-empty-clear": true,
+        "row-actions-menu": true,
+        "settings-tabs-keyboard": true,
+        "notification-switches": true,
+        "nav-Dashboard-390": true,
+        "nav-Projects-390": true,
+        "nav-Settings-390": true,
+        "mobile-drawer-trap": true,
+        "mobile-drawer-restore": true
+      },
+      "checksPassed": 18,
+      "checksTotal": 18,
+      "axe": {
+        "1440-Dashboard-light": [],
+        "1440-Projects-light": [],
+        "1440-Settings-light": [],
+        "1440-Dashboard-dark": [],
+        "1440-Projects-dark": [],
+        "390-Dashboard-light": [],
+        "390-Projects-light": [],
+        "390-Settings-light": []
+      },
+      "axeViolationNodes": 0,
+      "maxOverflowPx": 0,
+      "runtimeErrors": 0,
+      "code": {
+        "files": 27,
+        "tsLines": 2186,
+        "cssLines": 1767,
+        "totalLines": 3953
+      },
+      "bundleGzipBytes": {
+        "jsGzipBytes": 80277,
+        "cssGzipBytes": 6677
+      },
+      "bundleGzipBytesAfterIconFix": null,
+      "consistency": {
+        "colors": 11,
+        "backgrounds": 24,
+        "fontSizes": 14,
+        "fontWeights": 5,
+        "radii": 6,
+        "shadows": 1,
+        "spacing": 17,
+        "buttons": 7,
+        "fields": 1
+      }
+    },
+    {
+      "id": "lumen-docs",
+      "prompt": "prompts/lumen-docs.txt",
+      "lumen": "v1",
+      "guidance": "package README and type declarations",
+      "status": "success",
+      "usage": {
+        "input": 236,
+        "cacheCreate": 261683,
+        "cacheRead": 20504304,
+        "output": 83835,
+        "thinking": 24879,
+        "total": 20850058,
+        "uncachedInput": 261919
+      },
+      "numTurns": 154,
+      "modelRequests": 118,
+      "peakContextTokens": 266833,
+      "toolCalls": 153,
+      "tools": {
+        "Bash": 43,
+        "Read": 14,
+        "Grep": 52,
+        "Glob": 1,
+        "Write": 17,
+        "Edit": 26
+      },
+      "filesReadFromNodeModules": 10,
+      "durationMs": 850574,
+      "cliCostEstimateUsd": 7.87,
+      "protectedFilesChanged": [],
+      "build": "pass",
+      "checks": {
+        "nav-Dashboard-1440": true,
+        "nav-Projects-1440": true,
+        "nav-Settings-1440": true,
+        "theme-toggle": true,
+        "dialog-focus-trap": true,
+        "dialog-escape-closes": true,
+        "dialog-focus-restored": true,
+        "dialog-validation": true,
+        "create-project": true,
+        "search-empty-clear": true,
+        "row-actions-menu": true,
+        "settings-tabs-keyboard": true,
+        "notification-switches": true,
+        "nav-Dashboard-390": true,
+        "nav-Projects-390": true,
+        "nav-Settings-390": true,
+        "mobile-drawer-trap": true,
+        "mobile-drawer-restore": true
+      },
+      "checksPassed": 18,
+      "checksTotal": 18,
+      "axe": {
+        "1440-Dashboard-light": [],
+        "1440-Projects-light": [],
+        "1440-Settings-light": [],
+        "1440-Dashboard-dark": [],
+        "1440-Projects-dark": [],
+        "390-Dashboard-light": [],
+        "390-Projects-light": [],
+        "390-Settings-light": []
+      },
+      "axeViolationNodes": 0,
+      "maxOverflowPx": 0,
+      "runtimeErrors": 0,
+      "code": {
+        "files": 16,
+        "tsLines": 1426,
+        "cssLines": 446,
+        "totalLines": 1872
+      },
+      "bundleGzipBytes": {
+        "jsGzipBytes": 249617,
+        "cssGzipBytes": 19377
+      },
+      "bundleGzipBytesAfterIconFix": {
+        "jsGzipBytes": 90826,
+        "cssGzipBytes": 19503
+      },
+      "consistency": {
+        "colors": 7,
+        "backgrounds": 9,
+        "fontSizes": 9,
+        "fontWeights": 7,
+        "radii": 5,
+        "shadows": 5,
+        "spacing": 20,
+        "buttons": 7,
+        "fields": 1
+      }
+    },
+    {
+      "id": "lumen-mcp",
+      "prompt": "prompts/lumen-mcp.txt",
+      "lumen": "v1",
+      "guidance": "lumen-ui skill and local Lumen MCP server",
+      "status": "success",
+      "usage": {
+        "input": 118,
+        "cacheCreate": 219718,
+        "cacheRead": 7674151,
+        "output": 60298,
+        "thinking": 15950,
+        "total": 7954285,
+        "uncachedInput": 219836
+      },
+      "numTurns": 89,
+      "modelRequests": 59,
+      "peakContextTokens": 219720,
+      "toolCalls": 87,
+      "tools": {
+        "Skill": 1,
+        "Bash": 25,
+        "mcp__lumen__lumen_get_rules": 1,
+        "mcp__lumen__lumen_check_compatibility": 1,
+        "mcp__lumen__lumen_get_setup": 1,
+        "mcp__lumen__lumen_get_component": 13,
+        "Grep": 7,
+        "Read": 5,
+        "mcp__lumen__lumen_search_icons": 6,
+        "mcp__lumen__lumen_get_tokens": 1,
+        "Glob": 1,
+        "Write": 12,
+        "Edit": 9,
+        "mcp__lumen__lumen_validate": 4
+      },
+      "filesReadFromNodeModules": 1,
+      "durationMs": 540267,
+      "cliCostEstimateUsd": 4.5,
+      "protectedFilesChanged": [],
+      "build": "pass",
+      "checks": {
+        "nav-Dashboard-1440": true,
+        "nav-Projects-1440": true,
+        "nav-Settings-1440": true,
+        "theme-toggle": true,
+        "dialog-focus-trap": true,
+        "dialog-escape-closes": true,
+        "dialog-focus-restored": true,
+        "dialog-validation": true,
+        "create-project": true,
+        "search-empty-clear": true,
+        "row-actions-menu": true,
+        "settings-tabs-keyboard": true,
+        "notification-switches": true,
+        "nav-Dashboard-390": true,
+        "nav-Projects-390": true,
+        "nav-Settings-390": true,
+        "mobile-drawer-trap": true,
+        "mobile-drawer-restore": true
+      },
+      "checksPassed": 18,
+      "checksTotal": 18,
+      "axe": {
+        "1440-Dashboard-light": [],
+        "1440-Projects-light": [],
+        "1440-Settings-light": [],
+        "1440-Dashboard-dark": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 2
+          }
+        ],
+        "1440-Projects-dark": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 2
+          }
+        ],
+        "390-Dashboard-light": [],
+        "390-Projects-light": [],
+        "390-Settings-light": []
+      },
+      "axeViolationNodes": 4,
+      "maxOverflowPx": 0,
+      "runtimeErrors": 0,
+      "code": {
+        "files": 13,
+        "tsLines": 1362,
+        "cssLines": 269,
+        "totalLines": 1631
+      },
+      "bundleGzipBytes": {
+        "jsGzipBytes": 251465,
+        "cssGzipBytes": 22133
+      },
+      "bundleGzipBytesAfterIconFix": {
+        "jsGzipBytes": 256017,
+        "cssGzipBytes": 22386
+      },
+      "consistency": {
+        "colors": 8,
+        "backgrounds": 10,
+        "fontSizes": 8,
+        "fontWeights": 6,
+        "radii": 5,
+        "shadows": 5,
+        "spacing": 17,
+        "buttons": 7,
+        "fields": 1
+      }
+    },
+    {
+      "id": "lumen-mcp-v2",
+      "prompt": "prompts/lumen-mcp-v2.txt",
+      "lumen": "v2",
+      "guidance": "lumen-ui skill and local Lumen MCP server",
+      "status": "success",
+      "usage": {
+        "input": 146,
+        "cacheCreate": 165535,
+        "cacheRead": 6960856,
+        "output": 57326,
+        "thinking": 11031,
+        "total": 7183863,
+        "uncachedInput": 165681
+      },
+      "numTurns": 94,
+      "modelRequests": 73,
+      "peakContextTokens": 165537,
+      "toolCalls": 92,
+      "tools": {
+        "Skill": 1,
+        "Bash": 27,
+        "mcp__lumen__lumen_check_compatibility": 1,
+        "mcp__lumen__lumen_get_setup": 2,
+        "mcp__lumen__lumen_list_components": 1,
+        "Grep": 24,
+        "mcp__lumen__lumen_get_component": 12,
+        "mcp__lumen__lumen_get_tokens": 1,
+        "Read": 7,
+        "mcp__lumen__lumen_search_icons": 1,
+        "Glob": 1,
+        "Write": 9,
+        "Edit": 2,
+        "mcp__lumen__lumen_validate": 3
+      },
+      "filesReadFromNodeModules": 6,
+      "durationMs": 508848,
+      "cliCostEstimateUsd": 3.86,
+      "protectedFilesChanged": [],
+      "build": "pass",
+      "checks": {
+        "nav-Dashboard-1440": true,
+        "nav-Projects-1440": true,
+        "nav-Settings-1440": true,
+        "theme-toggle": true,
+        "dialog-focus-trap": true,
+        "dialog-escape-closes": true,
+        "dialog-focus-restored": true,
+        "dialog-validation": true,
+        "create-project": true,
+        "search-empty-clear": true,
+        "row-actions-menu": true,
+        "settings-tabs-keyboard": true,
+        "notification-switches": true,
+        "nav-Dashboard-390": true,
+        "nav-Projects-390": true,
+        "nav-Settings-390": true,
+        "mobile-drawer-trap": true,
+        "mobile-drawer-restore": true
+      },
+      "checksPassed": 18,
+      "checksTotal": 18,
+      "axe": {
+        "1440-Dashboard-light": [],
+        "1440-Projects-light": [],
+        "1440-Settings-light": [],
+        "1440-Dashboard-dark": [],
+        "1440-Projects-dark": [],
+        "390-Dashboard-light": [],
+        "390-Projects-light": [],
+        "390-Settings-light": []
+      },
+      "axeViolationNodes": 0,
+      "maxOverflowPx": 0,
+      "runtimeErrors": 0,
+      "code": {
+        "files": 9,
+        "tsLines": 1306,
+        "cssLines": 360,
+        "totalLines": 1666
+      },
+      "bundleGzipBytes": {
+        "jsGzipBytes": 91353,
+        "cssGzipBytes": 21608
+      },
+      "bundleGzipBytesAfterIconFix": null,
+      "consistency": {
+        "colors": 8,
+        "backgrounds": 12,
+        "fontSizes": 11,
+        "fontWeights": 6,
+        "radii": 6,
+        "shadows": 5,
+        "spacing": 16,
+        "buttons": 6,
+        "fields": 1
+      }
+    }
+  ]
+}

@@ -1,6 +1,9 @@
 version: "0.2"
 language: en
 words:
+  - Fieldnote
+  - numstat
+  - rollouts
   - CLDR
   - datefield
   - LDML
@@ -972,6 +975,9 @@ ignorePaths:
   - packages/dioxus/src/icons/brand.rs
   - packages/dioxus/src/icons/lucide.rs
   - packages/gpui-theme/src/icons/lucide.rs
+  # Benchmark evidence kept verbatim as the agents and harness produced it; the README stays spell-checked.
+  - examples/ai-benchmark/apps/**
+  - examples/ai-benchmark/harness/**
   # Generated Unicode locale data and Intl reference translations; generators remain spell-checked.
   - packages/dioxus/src/content/unit_locales_data.rs
   - packages/dioxus/src/content/localized_number_fixtures.rs

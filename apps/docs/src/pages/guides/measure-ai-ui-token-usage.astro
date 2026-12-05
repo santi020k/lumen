@@ -4,6 +4,8 @@ import '../../styles/ai-guides.css'
 import { Alert, Badge, ButtonLink, Code, Container, Link, Prose, Stack, Table } from '@santi020k/lumen-astro'
 
 import report from '../../../public/benchmarks/ai-efficiency-2026-10-04.json'
+import { aiBuildLedger, clientTotal } from '../../data/ai-build-ledger'
+import { aiBuildPilot } from '../../data/ai-build-pilot'
 import { getGuide } from '../../data/guides'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import { siteTitleSuffix } from '../../lib/seo'
@@ -37,6 +39,13 @@ const rows = tasks.flatMap(task =>
 )
 
 const passed = report.runs.filter(run => run.status === 'passed').length
+
+const exact = new Intl.NumberFormat('en-US')
+const date = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'short', timeZone: 'UTC', year: 'numeric' })
+const formatDate = (value: string): string => date.format(new Date(`${value}T00:00:00Z`))
+const ledger = aiBuildLedger
+const cachedShare = Math.round((ledger.totals.cachedInputTokens / ledger.totals.tokens) * 100)
+const pilot = aiBuildPilot
 
 const command = `pnpm install --frozen-lockfile
 pnpm --filter @santi020k/lumen-react... run build
@@ -183,6 +192,129 @@ pnpm run eval:ai-efficiency --model <model-id> --effort <reasoning-effort> \\
             outside the repository. <code>results.json</code> records the comparison and source hashes.
             Read <Link href="https://github.com/santi020k/lumen/blob/main/docs/ai-efficiency.md" newTab>the full protocol</Link>{' '}
             before interpreting or publishing results. Rechecking saved output is verification, not a new generation.
+          </p>
+        </Prose>
+      </Stack>
+      <Stack as="section" gap="group" aria-labelledby="build-ledger">
+        <Prose>
+          <h2 id="build-ledger">What went into Lumen: the build ledger.</h2>
+          <p>
+            The home page shows the AI tokens and Git changes behind Lumen. We read the usage that
+            Codex, Claude Code, and Antigravity record locally on the maintainer's development Mac,
+            matched sessions by the repository folder and its worktrees, and counted each session
+            or model call once. Totals add cached input, uncached input, and output. They are
+            client-reported usage, not invoices.
+          </p>
+        </Prose>
+        <Table aria-label="AI build ledger by client, scroll horizontally when needed" role="region" tabindex="0">
+          <table>
+            <caption>Measured {formatDate(ledger.measuredOn)} · Tokens include cached input.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Client</th>
+                <th scope="col">Recorded</th>
+                <th scope="col">Total tokens</th>
+                <th scope="col">Uncached input</th>
+                <th scope="col">Output</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ledger.clients.map(client => (
+                <tr>
+                  <th scope="row">{client.client}</th>
+                  <td>{formatDate(client.from)} – {formatDate(client.to)}</td>
+                  <td>{exact.format(clientTotal(client))}</td>
+                  <td>{exact.format(client.uncachedInputTokens)}</td>
+                  <td>{exact.format(client.outputTokens)}</td>
+                </tr>
+              ))}
+              <tr>
+                <th scope="row">All clients</th>
+                <td>{formatDate(ledger.git.firstCommit)} – {formatDate(ledger.measuredOn)}</td>
+                <td>{exact.format(ledger.totals.tokens)}</td>
+                <td>{exact.format(ledger.totals.uncachedInputTokens)}</td>
+                <td>{exact.format(ledger.totals.outputTokens)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </Table>
+        <Prose>
+          <ul>
+            {ledger.clients.map(client => <li><strong>{client.client}:</strong> {client.coverage}</li>)}
+          </ul>
+          <p>
+            Read the total as a lower bound. Other machines, cloud tasks, and deleted logs are not
+            included. About {cachedShare}% of it is cached input that models re-read between turns,
+            so it says more about the volume of work than about cost.
+          </p>
+          <p>
+            Line counts come from <code>git log --numstat --no-merges</code> at revision{' '}
+            <code>{ledger.git.revision}</code>: {exact.format(ledger.git.linesAdded)} lines added and{' '}
+            {exact.format(ledger.git.linesDeleted)} deleted across {exact.format(ledger.git.commits)}{' '}
+            commits since {formatDate(ledger.git.firstCommit)}. They exclude binary files and include
+            generated platform sources, such as native tokens and icons.
+          </p>
+        </Prose>
+      </Stack>
+      <Stack as="section" gap="group" aria-labelledby="app-pilot">
+        <Prose>
+          <h2 id="app-pilot">An app-sized pilot: where the tokens went.</h2>
+          <p>
+            We also gave isolated Claude Code agents one three-page app to build, a project tracker
+            with a dashboard, a filtered table, dialogs, menus, toasts, and settings tabs. Each agent
+            got the same spec, scaffold, model (<code>{pilot.model}</code>, {pilot.effort} effort),
+            and tools. Only the UI approach changed. This is a pilot with {pilot.runsPerArm} run per
+            approach, so read it as a map of costs, not a measured saving.
+          </p>
+        </Prose>
+        <Table aria-label="App-sized pilot by approach, scroll horizontally when needed" role="region" tabindex="0">
+          <table>
+            <caption>{formatDate(pilot.measuredOn)} · {pilot.client} · Tokens include cached input.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Approach</th>
+                <th scope="col">Total tokens</th>
+                <th scope="col">Turns</th>
+                <th scope="col">Peak context</th>
+                <th scope="col">Checks passed</th>
+                <th scope="col">Source lines</th>
+                <th scope="col">Distinct backgrounds</th>
+              </tr>
+            </thead>
+            <tbody>
+              {pilot.arms.map(arm => (
+                <tr>
+                  <th scope="row">{arm.label}</th>
+                  <td>{exact.format(arm.totalTokens)}</td>
+                  <td>{exact.format(arm.turns)}</td>
+                  <td>{exact.format(arm.peakContextTokens)}</td>
+                  <td>{arm.checksPassed}/{pilot.checksTotal}</td>
+                  <td>{exact.format(arm.sourceLines)}</td>
+                  <td>{arm.distinctBackgrounds}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Table>
+        <Prose>
+          <p>
+            Every app passed the same 18 browser checks, and the Lumen apps used less than half the
+            code and fewer distinct styles. Tokens told a different story. Writing every component
+            from scratch kept context small. The agent that learned Lumen from its README and type
+            declarations re-read about 175 KB of documentation on every later turn. The skill and MCP
+            server replaced most of that reading but still cost several times the vanilla run.
+          </p>
+          <p>
+            The runs also found Lumen bugs, which we fixed: React components that bundled the whole
+            icon catalog, MCP icon advice that did the same, and setup that never said to paint the
+            page. After the fixes, the MCP server sent half as much and the app shipped 91 KB of
+            JavaScript instead of 251 KB, but total tokens moved little. With one run per approach,
+            these are directions to investigate, not a saving to quote.
+          </p>
+          <p>
+            <Link href="https://github.com/santi020k/lumen/tree/main/examples/ai-benchmark" newTab>The pilot folder</Link>{' '}
+            holds every app the agents wrote, the prompts, the harness, and the full results with
+            browser checks, bundle sizes, and limitations.
           </p>
         </Prose>
       </Stack>

@@ -30,6 +30,7 @@ import {
 import androidPlaygroundPreview from '../../../playground-android/Store/Screenshots/phone-04-components-dark.png'
 import applePlaygroundPreview from '../../../playground-apple/Store/Screenshots/iphone-02-examples-light.png'
 import FigmaCommunityLink from '../components/FigmaCommunityLink.astro'
+import HomeBuildLedger from '../components/HomeBuildLedger.astro'
 import HomeLumenSix from '../components/HomeLumenSix.astro'
 import HomeParityShowcase from '../components/HomeParityShowcase.astro'
 import HomeWorkbench from '../components/HomeWorkbench.astro'
@@ -320,6 +321,8 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
         </Card>
       </ScrollReveal>
     </section>
+
+    <HomeBuildLedger />
 
     <section class="home-section home-container home-playgrounds" id="playgrounds" aria-labelledby="playgrounds-title">
       <div class="home-playgrounds__experience">

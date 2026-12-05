@@ -1,0 +1,195 @@
+# AI build benchmark: Fieldnote
+
+Can a coding agent build a multi-page app with fewer tokens when it uses Lumen instead of writing
+every component itself? This folder records one pilot answer. Isolated Claude Code agents built the
+same app from the same spec and scaffold, and only the UI approach differed. The results include
+everything the agents produced, the harness that measured them, and the changes Lumen made because
+of what the runs showed.
+
+This is a pilot: one run per approach, one model, one task. It shows where tokens went. It doesn't
+establish a general saving. Follow [marketing claim C-16](../../docs/marketing/STRATEGY.md) before
+quoting any number from it.
+
+## The task
+
+Fieldnote is a three-page project tracker built with Vite 8, React 19 and strict TypeScript:
+
+- An app shell with navigation, a light and dark theme toggle, and a focus-trapping mobile drawer.
+- A dashboard with four stat tiles, per-project progress, recent activity and an over-budget banner.
+- A projects table with search, a status filter, sorting, an empty state, a create and edit dialog
+  with validation, row action menus, a delete confirmation and toasts.
+- Settings tabs for profile, notifications and appearance, with theme and density choices.
+
+The full prompt for each approach is in [prompts/](prompts/). Seed data, dependencies and build
+configuration are fixed: agents may not edit `package.json`, `tsconfig.json`, `vite.config.ts`,
+`index.html` or `src/data.ts`. Done means `pnpm run build` passes.
+
+## Approaches
+
+| Approach       | UI approach                                                     | Lumen guidance available                                   |
+| -------------- | --------------------------------------------------------------- | ---------------------------------------------------------- |
+| `vanilla`      | No UI library: every component and all CSS written by the agent | None                                                       |
+| `lumen-docs`   | `@santi020k/lumen-react` 6.0.0 for every component it provides  | The package README and type declarations in `node_modules` |
+| `lumen-mcp`    | Same as `lumen-docs`                                            | The `lumen-ui` skill and the local Lumen MCP server        |
+| `lumen-mcp-v2` | Same as `lumen-docs`                                            | The skill and MCP server after the fixes listed below      |
+
+## Controls
+
+- Claude Code 2.1.326 in headless mode (`--print`), model `claude-opus-5-5`, effort `high`, a 40 USD
+  budget cap, and the same tools: Read, Write, Edit, Glob, Grep and Bash limited to `pnpm run build`,
+  `pnpm run typecheck` and `ls`. The skill and MCP approaches also get the Skill tool and the
+  `lumen` MCP server.
+- Every run starts in a fresh git-initialized copy of [harness/fixture](harness/fixture) with
+  dependencies already installed. No session persistence, no user settings, memory or CLAUDE.md
+  (`--setting-sources ""` and `--strict-mcp-config`). A probe run confirmed that the agent saw no
+  prior context.
+- Lumen packages are local 6.0.0 release candidates packed from the release branch. v1 runs used
+  tarballs from `7b5727756`; v2 used tarballs and the MCP server from the change that adds this
+  folder. Both are recorded in [results.json](results.json).
+- The skill approaches use `--setting-sources project` so the agent can load `.claude/skills`. That
+  also exposes Claude Code's built-in skills and slash commands, which add a little listing
+  context the other approaches don't have.
+
+## Measurements
+
+Token counts come from the final `result` event of each run's stream-JSON transcript, which totals
+every model request. Peak context is the largest single request: uncached input, cache writes and
+cache reads. Turns, tool calls and the files read come from the same transcript.
+
+[harness/verify.mjs](harness/verify.mjs) then builds each app and checks it in Chrome at 1440 and
+390 px wide:
+
+- 18 behavior checks: navigation, theme toggle, dialog focus containment, Escape and focus return,
+  validation, create with toast, search empty state, row menu, keyboard tabs, switches, and the
+  mobile drawer.
+- axe-core WCAG 2.0, 2.1 and 2.2 A and AA rules in light and dark themes, and horizontal overflow.
+- Visual consistency: distinct text colors, backgrounds, font sizes, weights, radii, shadows and
+  spacing values used across all three pages. Fewer distinct values means a more consistent UI.
+- Source lines and gzip bundle sizes.
+
+Focus containment counts focus on any page element outside an open dialog as an escape. A native
+modal `<dialog>` lets Tab move into the browser's own UI after its last control; headless Chrome
+reports that as the document body, so the check accepts it.
+
+## Results
+
+| Measure                            | vanilla   | lumen-docs | lumen-mcp | lumen-mcp-v2 |
+| ---------------------------------- | --------- | ---------- | --------- | ------------ |
+| Total tokens                       | 1,724,304 | 20,850,058 | 7,954,285 | 7,183,863    |
+| Cache reads                        | 1,536,179 | 20,504,304 | 7,674,151 | 6,960,856    |
+| Uncached input and cache writes    | 99,136    | 261,919    | 219,836   | 165,681      |
+| Output tokens                      | 88,989    | 83,835     | 60,298    | 57,326       |
+| Agent turns                        | 49        | 154        | 89        | 94           |
+| Peak context per request           | 104,236   | 266,833    | 219,720   | 165,537      |
+| Tool calls                         | 48        | 153        | 87        | 92           |
+| Wall time (minutes)                | 12.8      | 14.2       | 9.0       | 8.5          |
+| Behavior checks passed             | 18/18     | 18/18      | 18/18     | 18/18        |
+| axe violations (nodes)             | 0         | 0          | 4         | 0            |
+| Source lines (TS + CSS)            | 3,953     | 1,872      | 1,631     | 1,666        |
+| Hand-written CSS lines             | 1,767     | 446        | 269       | 360          |
+| JS gzip, as built                  | 80.3 KB   | 249.6 KB   | 251.5 KB  | 91.4 KB      |
+| JS gzip, rebuilt with the icon fix | —         | 90.8 KB    | 256.0 KB  | —            |
+| Distinct text colors               | 11        | 7          | 8         | 8            |
+| Distinct backgrounds               | 24        | 9          | 10        | 12           |
+| Distinct font sizes                | 14        | 9          | 8         | 11           |
+
+All four apps build. The four axe nodes in `lumen-mcp` are its dark-mode page heading and
+description. That app never painted a page background, so axe measured its light text against the
+default white canvas. On screen the canvas was dark only because the browser follows the root
+`color-scheme`.
+
+## What the runs showed
+
+**Writing every component is cheap in tokens; reading about components is not.** The vanilla agent
+wrote twice as much code but never read a file it didn't create. Its context stayed near 100K tokens
+across 49 turns. The docs-only Lumen agent made 109 read, search and shell calls, against 9 for
+vanilla. It read the whole 101 KB package README and the 73 KB component declarations, and both
+stayed in context for every later turn. That is where its 20.9 million tokens went: 98 percent of
+them were cache reads of that context.
+
+**The skill and MCP server cut that to 8.0 million, still well above vanilla.** Usage contracts replaced
+most declaration reading. The agent still read the README and `.d.ts` files to fill gaps the
+contracts didn't cover: compound parts such as `DialogHeader`, per-component CSS imports, and
+truncated import statements. The MCP results were large too: 31K characters of theme tokens for
+every theme, 44K across six icon searches that returned snippets for every platform, 15K of rules
+the server told it to read, and 10K of setup.
+
+**Lumen produced less code and a more consistent UI.** Both Lumen apps used less than half the
+source lines and at most a quarter of the CSS. They also used fewer distinct colors, backgrounds and font sizes
+across pages. The vanilla app invented 24 background values.
+
+**The runs found three Lumen bugs.**
+
+1. `ThemeToggle`, `Calendar`, `Rating`, `Transfer`, `Cascader`, `DataTable` and other React
+   components looked icons up by name, which bundled the whole 172 KB (gzip) icon catalog into any
+   app that rendered them. They now import only their own icons. `scripts/check-bundle-size.mjs`
+   guards a `ThemeToggle` consumer at 2.6 KB.
+2. MCP icon search recommended `<Icon name="…">`, which loads the same catalog. The MCP-built app
+   kept 256 KB of JS after the fix because of it. Icon search now takes a `framework` and returns the
+   static import for React.
+3. Nothing in the skill or MCP setup said that Lumen styles components but not the document. The
+   React README, the skill references and MCP setup now give the page base.
+
+## Changes made for v2
+
+- `lumen-ui` skill: trust compatible usage contracts instead of re-reading declarations; call
+  setup once with every planned component; request contracts together; pass `framework` to icon
+  search; skip `lumen_get_rules` unless the docs index is needed; paint the page once.
+- MCP server: compact theme summaries by default, icon results for one framework with React's
+  static import, complete multi-line imports in setup, React and Elements usage contracts with the
+  component stylesheet and related parts such as `DialogHeader` but without Astro-only attributes,
+  the page base in setup, and server instructions that no longer require reading the rules when a
+  skill is loaded. Details are in the `@santi020k/lumen-mcp` changelog.
+- React adapter: static icon imports inside components (bug 1).
+
+**v2 halved what the MCP server sent, but total tokens moved little.** MCP results went
+from about 154K characters to 73K, and peak context fell from 220K to 166K tokens. The app had no axe
+violations, painted its own page, and used static icons, so its JavaScript was 91 KB instead of
+251 KB. Total tokens moved from 7.95 to 7.18 million. With one run each, that difference is within
+normal run-to-run variation. The agent still made 58 read, search and shell calls (115K characters),
+most of them into the package, to confirm compound-part props, the Dialog's focus behavior and CSS details the
+contracts don't state. Those gaps are the next thing to close.
+
+## Limitations
+
+- One run per approach. Agent runs vary; repeat each approach at least three times before treating
+  a difference as real. [docs/ai-efficiency.md](../../docs/ai-efficiency.md) has the stricter
+  protocol for that.
+- One model, one effort level, one client and one app. Other models read and plan differently.
+- Token totals are not bills. Most tokens are cache reads, which providers price far below other
+  input, and subscriptions don't bill per token. The CLI's cost estimates are in
+  [results.json](results.json) for reference only.
+- Wall time was measured on a shared development machine.
+- The skill and MCP approaches ran against local, unpublished packages and server builds.
+- The checks cover the requirements in the prompt. They don't replace human visual review or
+  assistive-technology testing.
+
+## Reproduce
+
+You need Claude Code with an authenticated account, Node 22, pnpm and Chrome. Runs use account
+usage.
+
+1. Copy [harness/fixture](harness/fixture) to `$BENCH_DIR/<approach>` for each approach and run
+   `pnpm install`. For the Lumen approaches, add `@santi020k/lumen-react` to the copy's
+   dependencies first.
+2. For the MCP approaches, copy the repository's `skills/` folder to `<approach>/.claude/skills`,
+   build `packages/mcp`, and save
+   [harness/mcp-lumen.example.json](harness/mcp-lumen.example.json) as `$BENCH_DIR/mcp-lumen.json`
+   (and `mcp-lumen-v2.json` for v2) with the server path filled in.
+3. `git init` and commit each copy, so protected-file changes are detectable.
+4. Run each approach: `BENCH_DIR=… harness/run-arm.sh <approach>`.
+5. Measure: `BENCH_DIR=… node harness/metrics.mjs <approach>`, then
+   `node harness/verify.mjs $BENCH_DIR/<approach> $BENCH_DIR/verify-<approach>`, then
+   `BENCH_DIR=… node harness/summarize.mjs vanilla lumen lumen-mcp lumen-mcp-v2`.
+   `harness/result-sizes.mjs <transcript>` lists the largest tool results in a run.
+
+## Files
+
+- [apps/](apps/) holds each agent's final source, unedited, except that the Lumen apps' tarball
+  dependency is replaced by `^6.0.0`. The repository's lint and spelling checks skip it.
+- [prompts/](prompts/) holds the exact prompts.
+- [results.json](results.json) holds per-run usage, checks, sizes, consistency counts and
+  provenance.
+- [harness/](harness/) holds the fixture, runner, metrics, verifier and summary scripts.
+
+Raw transcripts stay local: they contain machine paths and session metadata.
