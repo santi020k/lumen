@@ -8115,7 +8115,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
 
   #refreshData(): void {
     // An upgrade reports authored attributes before connectedCallback, which renders and sets up the
-    // table itself. Setting up here too would leave a second, never-aborted set of row controllers.
+    // table itself, so skip the duplicate render and setup until then.
     if (!this.isConnected || !this.abortController) return
     this.abortController.abort()
     this.#renderData()
