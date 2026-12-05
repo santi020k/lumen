@@ -570,8 +570,9 @@ icon with a progress indicator using the selected intent's foreground color, and
 activation. Use a styled native button when its visual content must change beyond that fixed
 icon-to-progress transition.
 
-`LumenButton` also disables activation while loading and overlays progress on its existing label.
-Keep the label unchanged to preserve its width and height; changing the label text is an
+`LumenButton` also disables activation while loading and keeps its label visible beside a leading
+progress indicator, as the web Button does. The button keeps its height and widens by the indicator
+and its gap; reserve that width when nearby layout must not move. Changing the label text is an
 application-owned layout change. Supply localized `loadingAccessibilityValue` when needed.
 
 Use `.lumenControlDensity(.regular)` or `.lumenControlDensity(.compact)` on a view hierarchy only
