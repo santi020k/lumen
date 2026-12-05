@@ -38,6 +38,7 @@ import {
   LumenIllustration,
   LumenImage,
   LumenLineChart,
+  LumenLink,
   LumenListRow,
   LumenLollipopChart,
   LumenMenu,
@@ -876,6 +877,7 @@ export const ComponentsScreen = ({
   const [showBanner, setShowBanner] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [designSelected, setDesignSelected] = useState(true)
+  const [linkOpened, setLinkOpened] = useState(false)
   const [dialogVisible, setDialogVisible] = useState(initialComponent === 'Alert dialog')
   const [sheetVisible, setSheetVisible] = useState(initialComponent === 'Sheet')
   const [activeTab, setActiveTab] = useState('overview')
@@ -1117,7 +1119,7 @@ export const ComponentsScreen = ({
     },
     {
       key: 'buttons',
-      names: ['Button', 'Button group', 'Chip'],
+      names: ['Button', 'Button group', 'Chip', 'Text link'],
       title: 'Buttons',
       description: 'Press each intent and inspect disabled and loading states.',
       content: (
@@ -1205,6 +1207,22 @@ export const ComponentsScreen = ({
                 selected={saved}
               />
               <LumenChip disabled label="Research" onPress={() => undefined} selected={false} />
+            </View>
+          </Visibility>
+          <Visibility visible={showExample('Text link')}>
+            <View style={styles.stack} testID="component-text-link">
+              <LumenLink href="https://lumen.santi020k.com/docs">Read the documentation</LumenLink>
+              <LumenLink
+                onPress={() => {
+                  setLinkOpened(true)
+                }}
+              >
+                Open release notes
+              </LumenLink>
+              <LumenLink disabled>Archived guide</LumenLink>
+              <LumenText tone="muted" variant="caption">
+                {linkOpened ? 'Opened release notes in the app' : 'No in-app link opened'}
+              </LumenText>
             </View>
           </Visibility>
         </>

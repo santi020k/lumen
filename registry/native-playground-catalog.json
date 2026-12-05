@@ -207,6 +207,11 @@
         "id": "adaptive-modal",
         "label": "Adaptive modal",
         "category": "navigation"
+      },
+      {
+        "id": "text-link",
+        "label": "Text link",
+        "category": "actions"
       }
     ],
     "swiftUI": [

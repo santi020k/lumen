@@ -54,10 +54,17 @@ describe('React Native playground model', () => {
       'Menu',
       'Share button',
       'Tooltip',
-      'Command'
+      'Command',
+      'Toggle button',
+      'Toggle group',
+      'Popover',
+      'Selection bar',
+      'Speed dial',
+      'Text link'
     ])
 
     expect(getVisibleComponentNames('command', 'actions', false)).toEqual(['Command'])
+    expect(getVisibleComponentNames('text-link', 'actions', true)).toEqual(['Text link'])
     expect(getVisibleComponentNames('tooltip', 'actions', false)).toEqual(['Tooltip'])
   })
 
