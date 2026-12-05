@@ -106,9 +106,26 @@ const optionalConsumerAudit = async (root: string, version: string): Promise<Lum
   return inspectLumenConsumerUpgrade(root, version)
 }
 
+/** Rejects migrations the Lumen 6 CLI no longer ships; JavaScript callers bypass the narrowed type. */
+export function assertLumenMigrationVersion(version: string): asserts version is LumenMigrationVersion {
+  if (version === 'v5') return
+
+  if (version === 'v2' || version === 'v3' || version === 'v4') {
+    throw new Error(
+      `The ${version} migration was removed in Lumen 6. Run it with the Lumen 5 CLI first: npx @santi020k/lumen@5 migrate ${version} --dry-run`
+    )
+  }
+
+  throw new Error(
+    `Unsupported Lumen migration ${version}. Lumen 6 supports v5 only; upgrade to Lumen 6, then run lumen doctor and lumen audit-consumer --version 6.0.0.`
+  )
+}
+
 export const migrateLumenVersion = async (
   options: LumenVersionMigrationOptions
 ): Promise<LumenVersionMigrationReport> => {
+  assertLumenMigrationVersion(options.version)
+
   const root = resolve(options.cwd ?? process.cwd())
 
   if (!(await lstat(root)).isDirectory()) throw new Error('Migration --cwd must be a project directory.')
@@ -141,6 +158,6 @@ export const formatLumenVersionMigration = (report: LumenVersionMigrationReport)
     `Scanned ${report.filesScanned} source files.`,
     ...(report.dependencies ? [formatConsumerRollout(report.dependencies)] : []),
     ...(report.consumerAudit ? [formatLumenConsumerUpgradeAudit(report.consumerAudit)] : []),
-    'V5 performs no automatic source rewrites. Review async Astro readiness and separately installed CLI; delivery and recipes are optional adoption. The candidate contract does not establish publication availability.',
-    'Use --dependencies to inventory or upgrade npm packages to their individual bundled release-manifest versions through the existing pnpm rollout. Native Swift/Maven pins remain application-owned.'
+    'V5 performs no automatic source rewrites. Review async Astro readiness and separately installed CLI; delivery and recipes are optional adoption. The approved contract does not establish registry availability.',
+    'Use --dependencies to inventory or upgrade npm packages to the Lumen 5.0.0 package versions recorded in the v5 contract through the existing pnpm rollout. Projects already on Lumen 5 skip this step: upgrade to Lumen 6, then run lumen doctor and lumen audit-consumer --version 6.0.0. Native Swift/Maven pins remain application-owned.'
   ].join('\n')

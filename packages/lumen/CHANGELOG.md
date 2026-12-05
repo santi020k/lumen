@@ -30,8 +30,15 @@
 - Retire `lumen migrate v4`. Like `v2` and `v3`, it now points to the Lumen 5 CLI
   (`npx @santi020k/lumen@5 migrate v4 --dry-run`). The v4 source rewrites, the `.lumen/migrations-v4.json`
   ledger, and the bundled `v4-migration.json` contract are removed, and `LumenMigrationVersion` is now
-  `'v5'` only. `lumen migrate v5` is unchanged. Consumer upgrade audits now link the v3-to-v4, v4-to-v5,
-  and v5-to-v6 guides.
+  `'v5'` only, and `migrateLumenVersion` rejects other versions at runtime. `lumen migrate v5` is
+  unchanged, and `lumen migrate v6` explains that Lumen 6 has no source migration and points to
+  `lumen doctor` and `lumen audit-consumer . --version 6.0.0`. Consumer upgrade audits now link the
+  v3-to-v4, v4-to-v5, and v5-to-v6 guides.
+
+- `lumen audit-consumer --version 6.0.0` adds advisory reviews for React and Elements theme toggles and
+  `theme-change` listeners, React and Elements trees, React `DataTableView`, React DataTable
+  `onSortChange` handlers and Tour `hidden={false}`, and flags the removed `ui-button--disabled`,
+  `ui-toggle--pressed` and `data-ui-theme-hue` names in stylesheets, markup and scripts.
 
 - `lumen doctor` drops the Lumen 1.0 `removed-surface-glass` and `removed-datatable-event` rules and the
   Lumen 2.1 `removed-root-export` rule. It adds `removed-core-export` errors for the deprecated core aliases

@@ -224,6 +224,12 @@ describe('CLI option validation', () => {
     expect(stdout).not.toContain('v4|v5')
   })
 
+  it.skipIf(!existsSync(distCliPath))('explains that Lumen 6 has no v6 source migration', async () => {
+    await expect(execFileAsync(process.execPath, [binPath, 'migrate', 'v6', '--dry-run'])).rejects.toThrow(
+      'run lumen doctor and lumen audit-consumer . --version 6.0.0'
+    )
+  })
+
   it.skipIf(!existsSync(distCliPath)).each(['v2', 'v3', 'v4'])(
     'points the removed %s migration to the Lumen 5 CLI',
     async version => {
