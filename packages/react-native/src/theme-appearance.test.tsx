@@ -518,7 +518,7 @@ describe('aura brand gradient fills', () => {
     })
   })
 
-  it('keeps secondary, disabled, loading and tone actions on solid fills', () => {
+  it('keeps secondary, disabled and tone actions solid and fades the gradient while loading', () => {
     const root = render(
       auraTheme,
       <>
@@ -540,17 +540,19 @@ describe('aura brand gradient fills', () => {
       </>
     )
 
-    expect(fillsOf(root.container)).toHaveLength(0)
-
     const [, , loading] = pressableNodes(root)
 
     if (!loading) throw new Error('Expected the loading button')
 
+    // Like the web `.ui-button--loading`, the loading action keeps its gradient under the loading fade.
+    expect(fillsOf(root.container)).toEqual(fillsOf(loading))
+    expect(fillsOf(loading)).toHaveLength(1)
     expect(styleOf(loading)).toMatchObject({
       backgroundColor: aura.colors.brandSolid,
-      borderColor: aura.colors.brandSolid,
+      borderColor: 'transparent',
       opacity: 0.8
     })
+    expect(styleOf(fillOf(loading))).toMatchObject({ backgroundImage: imageOf(stops), bottom: -1, top: -1 })
   })
 
   it('fills primary icon actions and solid neutral badges, but not soft badges', () => {

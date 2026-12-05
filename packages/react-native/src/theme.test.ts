@@ -515,6 +515,42 @@ describe('Lumen Aura', () => {
     ).toEqual({ angle: 90, stops: ['#112233', '#445566'] })
   })
 
+  it('drops the gradient when application colors replace the brand fill or its label', () => {
+    const gradient = { angle: 135, stops: auraTheme.brandGradient.light }
+    const custom = { angle: 90, stops: ['#0A7F5A', '#0B5E8C'] }
+
+    const brand = createLumenTheme('light', { colors: { brandSolid: '#0A7F5A' }, definition: auraTheme })
+    const label = createLumenTheme('dark', { colors: { onBrand: '#000000' }, definition: auraTheme })
+
+    expect(brand.colors.brandSolid).toBe('#0A7F5A')
+    expect(brand.appearance).not.toHaveProperty('brandGradient')
+    // The rest of the definition's look stays.
+    expect(brand.appearance).toMatchObject({ elevation: 'glow', fontFamily: 'Geist' })
+    expect(label.appearance).not.toHaveProperty('brandGradient')
+
+    // Repeating the definition's own colors, in any case, or changing other roles keeps the gradient.
+    const same = createLumenTheme('light', {
+      colors: {
+        brandSolid: auraTheme.light.brandSolid.toLowerCase(),
+        onBrand: auraTheme.light.onBrand,
+        accent: '#0A7F5A',
+        brand: '#0A7F5A'
+      },
+      definition: auraTheme
+    })
+
+    expect(same.appearance?.brandGradient).toEqual(gradient)
+
+    // A gradient the caller passes explicitly survives the recolor.
+    const explicit = createLumenTheme('light', {
+      appearance: { brandGradient: custom },
+      colors: { brandSolid: '#0A7F5A' },
+      definition: auraTheme
+    })
+
+    expect(explicit.appearance?.brandGradient).toEqual(custom)
+  })
+
   it('lights each level with a brand hairline, light ambient shadows and a dark bloom', () => {
     const light = createLumenTheme('light', { definition: auraTheme })
     const dark = createLumenTheme('dark', { definition: auraTheme })

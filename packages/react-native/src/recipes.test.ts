@@ -546,7 +546,7 @@ describe('Lumen React Native brand gradients', () => {
   const gradient = { angle: 135, stops: auraTheme.brandGradient.light }
   const primary = { disabled: false, intent: 'primary', loading: false, pressed: false } as const
 
-  it('fills only enabled, idle primary actions without a tone or ink fill', () => {
+  it('fills only primary actions without a disabled palette, a tone or an ink fill', () => {
     expect(resolveLumenActionBrandGradient(aura, primary)).toEqual(gradient)
     expect(resolveLumenActionBrandGradient(auraDark, primary)).toEqual({
       angle: 135,
@@ -558,7 +558,11 @@ describe('Lumen React Native brand gradients', () => {
     }
 
     expect(resolveLumenActionBrandGradient(aura, { ...primary, disabled: true })).toBeUndefined()
-    expect(resolveLumenActionBrandGradient(aura, { ...primary, loading: true })).toBeUndefined()
+    // Loading keeps the gradient, as the web loading button does, even when it is also disabled.
+    expect(resolveLumenActionBrandGradient(aura, { ...primary, loading: true })).toEqual(gradient)
+    expect(resolveLumenActionBrandGradient(aura, { ...primary, disabled: true, loading: true })).toEqual(gradient)
+    expect(resolveLumenActionBrandGradient(aura, { ...primary, intent: 'secondary', loading: true })).toBeUndefined()
+    expect(resolveLumenActionBrandGradient(aura, { ...primary, loading: true, tone: 'danger' })).toBeUndefined()
     expect(resolveLumenActionBrandGradient(aura, { ...primary, tone: 'danger' })).toBeUndefined()
     expect(resolveLumenActionBrandGradient(aura, { ...primary, tone: 'success' })).toBeUndefined()
     expect(
@@ -588,17 +592,27 @@ describe('Lumen React Native brand gradients', () => {
     })
   })
 
-  it('keeps disabled, loading, tone and secondary actions on their solid palettes', () => {
+  it('keeps the gradient under the loading fade', () => {
     const loading = resolveLumenActionAppearance(aura, { ...primary, disabled: true, loading: true })
+
+    expect(loading).toMatchObject({
+      backgroundColor: aura.colors.brandSolid,
+      borderColor: 'transparent',
+      brandGradient: gradient,
+      color: aura.colors.onBrand,
+      opacity: 0.8
+    })
+  })
+
+  it('keeps disabled, tone and secondary actions on their solid palettes', () => {
     const disabled = resolveLumenActionAppearance(aura, { ...primary, disabled: true })
     const danger = resolveLumenActionAppearance(aura, { ...primary, tone: 'danger' })
     const secondary = resolveLumenActionAppearance(aura, { ...primary, intent: 'secondary' })
 
-    expect(loading).toMatchObject({ backgroundColor: aura.colors.brandSolid, borderColor: aura.colors.brandSolid })
     expect(disabled).toMatchObject({ backgroundColor: aura.colors.surfaceMuted, borderColor: aura.colors.line })
     expect(danger).toMatchObject({ backgroundColor: aura.colors.danger, borderColor: aura.colors.danger })
 
-    for (const appearance of [loading, disabled, danger, secondary]) {
+    for (const appearance of [disabled, danger, secondary]) {
       expect(appearance).not.toHaveProperty('brandGradient')
     }
 

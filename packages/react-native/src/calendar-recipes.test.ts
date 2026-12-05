@@ -134,7 +134,7 @@ describe('calendar day appearance', () => {
     )
   })
 
-  it('draws a gradient theme over available selected days and keeps unavailable ones solid', () => {
+  it('draws a gradient theme over selected days and fades it with an unavailable one', () => {
     const aura = createLumenTheme('dark', { definition: auraTheme })
     const gradient = { angle: 135, stops: auraTheme.brandGradient.dark }
 
@@ -146,9 +146,12 @@ describe('calendar day appearance', () => {
     expect(resolveLumenCalendarDayAppearance(aura, { ...rest, selected: true, pressed: true }).brandGradient).toEqual(
       gradient
     )
-    expect(resolveLumenCalendarDayAppearance(aura, { ...rest, selected: true, disabled: true })).not.toHaveProperty(
-      'brandGradient'
-    )
+    // Web `td[aria-disabled]` only lowers the opacity, so the selected fill keeps its gradient.
+    expect(resolveLumenCalendarDayAppearance(aura, { ...rest, selected: true, disabled: true })).toMatchObject({
+      backgroundColor: aura.colors.brandSolid,
+      brandGradient: gradient,
+      opacity: 0.42
+    })
     expect(resolveLumenCalendarDayAppearance(aura, { ...rest, today: true })).not.toHaveProperty('brandGradient')
     expect(resolveLumenCalendarDayAppearance(theme, { ...rest, selected: true })).not.toHaveProperty('brandGradient')
   })

@@ -231,7 +231,7 @@ export interface LumenCalendarDayState {
 
 export interface LumenCalendarDayAppearance {
   backgroundColor: string
-  /** The theme's brand gradient over an available selected day's `brandSolid` fill. */
+  /** The theme's brand gradient over a selected day's `brandSolid` fill. */
   brandGradient?: LumenBrandGradient
   color: string
   fontWeight: number
@@ -264,7 +264,8 @@ const calendarDayMarker = (theme: LumenTheme, state: LumenCalendarDayState): str
  * semibold today with a brand dot, a solid brand fill for the selection with on-brand text and dot,
  * the muted surface while pressed and a 42% fade for unavailable days. Event days reuse the dot in
  * muted ink; today's brand dot takes precedence, and events stay in the accessible name. A theme with
- * a brand gradient draws it over an available selected day; an unavailable selection stays solid.
+ * a brand gradient draws it over every selected day. Like the web, an unavailable selection keeps the
+ * gradient and only fades with the cell.
  */
 export const resolveLumenCalendarDayAppearance = (
   theme: LumenTheme,
@@ -275,7 +276,7 @@ export const resolveLumenCalendarDayAppearance = (
   if (state.selected) backgroundColor = theme.colors.brandSolid
   else if (state.pressed && !state.disabled) backgroundColor = theme.colors.surfaceMuted
 
-  const brandGradient = state.selected && !state.disabled ? theme.appearance?.brandGradient : undefined
+  const brandGradient = state.selected ? theme.appearance?.brandGradient : undefined
 
   return {
     backgroundColor,

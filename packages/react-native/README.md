@@ -618,6 +618,24 @@ scope. Themes resolve from Lumen foundations for the selected scheme. Applicatio
 to `createLumenTheme` take precedence over the definition. A complete `theme` on the provider takes
 precedence over its other settings.
 
+Recoloring the brand fill drops the definition's brand gradient, as the web palette reset does. When
+`colors` replaces `brandSolid` or `onBrand` with a different value, the resolved theme has no
+`appearance.brandGradient`, so actions fill with your solid color. Pass `appearance.brandGradient` to
+draw your own gradient instead. If you spread a resolved theme and replace its colors yourself, drop
+or replace its `appearance.brandGradient` too:
+
+```tsx
+import { createLumenTheme } from '@santi020k/lumen-react-native'
+import { auraTheme } from '@santi020k/lumen-react-native/themes/aura'
+
+const solid = createLumenTheme('light', { definition: auraTheme, colors: { brandSolid: '#0A7F5A' } })
+const custom = createLumenTheme('light', {
+  definition: auraTheme,
+  colors: { brandSolid: '#0A7F5A' },
+  appearance: { brandGradient: { angle: 135, stops: ['#0A7F5A', '#08664A', '#0B5E8C'] } }
+})
+```
+
 ### Default typography
 
 The default and Glass presets and `santi020kTheme` use bundled Inter on iOS, as on the web.
@@ -685,8 +703,9 @@ These surfaces draw the gradient:
 - the selected `LumenCalendar` day;
 - the `LumenSwitch` track while on, on the web renderer.
 
-Disabled, loading and tone actions, other variants and native iOS and Android switches keep their
-solid colors. Pressed actions keep the gradient with the usual press feedback. A definition with
+Disabled and tone actions, other variants and native iOS and Android switches keep their solid
+colors. Pressed and loading actions keep the gradient under their usual press and loading fades, and
+an unavailable selected calendar day keeps it under the day's fade, as on the web. A definition with
 `brandGradient: null`, or with fewer than two stops, keeps solid fills everywhere:
 
 ```tsx
