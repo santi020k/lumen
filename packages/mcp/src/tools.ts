@@ -18,7 +18,7 @@ import {
   lumenComponentFrameworks,
   lumenNativePlatforms
 } from './data.js'
-import { resolveImportStatements } from './imports.js'
+import { mergeImportStatements, resolveImportStatements } from './imports.js'
 import { normalize } from './normalize.js'
 import { type LumenThemeSummary, resolveTheme, themeSummary } from './themes.js'
 
@@ -1133,6 +1133,197 @@ export const getComponent = (
       found: true
     },
     text: formatComponentUsage(scopedComponent, framework, frameworkDetail, detail, related)
+  }
+}
+
+/** Most names one lumen_get_components call reads. */
+export const maxBatchComponents = 30
+
+export type BatchDetailLevel = Exclude<ComponentDetailLevel, 'source'>
+
+/** A recipe that already composes several of the requested components for the selected framework. */
+export interface BatchRecipeSuggestion {
+  description: string
+  install: string
+  matches: string[]
+  name: string
+}
+
+type BatchComponent = NonNullable<ReturnType<typeof getComponent>['data']['component']>
+
+const maxRecipeSuggestions = 5
+
+const batchImports = (component: LumenComponentSnapshot, framework: ComponentFrameworkFilter, data: LumenData) => {
+  if (framework === 'dioxus') {
+    return { imports: component.dioxus?.importStatement ? [component.dioxus.importStatement] : [] }
+  }
+
+  const detail = webFrameworkDetail(component, framework, data)
+
+  return {
+    imports: detail.importStatement.split('\n'),
+    packageName: detail.packageName,
+    ...(detail.behavior?.hook ? { hook: detail.behavior.hook } : {}),
+    ...(detail.styleImport === undefined ? {} : { styleImport: detail.styleImport })
+  }
+}
+
+/** A part such as DialogContent, or the component itself: the name, then nothing or an uppercase letter. */
+const extendsComponentName = (name: string, component: string): boolean =>
+  name.startsWith(component) && (name.length === component.length || isUppercaseLetter(name.charAt(component.length)))
+
+/**
+ * Examples also import nearby components, such as Button inside a Dialog example. From Lumen's own
+ * packages keep only the requested components, their parts, `use<Component>` hooks and declared hooks.
+ */
+const batchNameFilter =
+  (components: ReadonlySet<string>, hooks: ReadonlySet<string>, packages: ReadonlySet<string>) =>
+  (module: string, name: string): boolean => {
+    if (![...packages].some(packageName => module === packageName || module.startsWith(`${packageName}/`))) return true
+
+    if (hooks.has(name)) return true
+
+    const bare = name.startsWith('use') ? name.slice('use'.length) : name
+
+    return [...components].some(component => extendsComponentName(bare, component))
+  }
+
+const batchStyles = (framework: ComponentFrameworkFilter, styleImports: readonly string[], data: LumenData) => {
+  if (framework === 'dioxus') return { styles: [] }
+
+  const { styles } = data.setup.targets[framework]
+  const unique = [...new Set(styleImports)]
+
+  if (styles.mode === 'selective' && styles.foundation) return { styles: [`import '${styles.foundation}'`, ...unique] }
+
+  if (styles.mode === 'automatic')
+    return { styleNote: styles.notes[0] ?? 'Components import their own styles.', styles: unique }
+
+  return { styles: unique }
+}
+
+const suggestRecipes = (
+  names: ReadonlySet<string>,
+  framework: ComponentFrameworkFilter,
+  data: LumenData
+): BatchRecipeSuggestion[] => {
+  if (framework === 'dioxus' || names.size < 2) return []
+
+  return data.recipes
+    .filter(recipe => recipe.frameworks?.includes(framework))
+    .map(recipe => ({ matches: (recipe.components ?? []).filter(name => names.has(name)), recipe }))
+    .filter(({ matches }) => matches.length >= 2)
+    .sort((a, b) => b.matches.length - a.matches.length || a.recipe.name.localeCompare(b.recipe.name))
+    .slice(0, maxRecipeSuggestions)
+    .map(({ matches, recipe }) => ({
+      description: recipe.description,
+      install: `pnpm exec ${recipe.install[framework]}`,
+      matches,
+      name: recipe.name
+    }))
+}
+
+const formatBatchText = (
+  framework: ComponentFrameworkFilter,
+  result: {
+    imports: string[]
+    missing: { message: string }[]
+    recipes: BatchRecipeSuggestion[]
+    styleNote?: string
+    styles: string[]
+  },
+  texts: readonly string[]
+) =>
+  [
+    `# ${texts.length} Lumen component contract(s) for ${framework}`,
+    '',
+    '## Imports',
+    '```ts',
+    ...result.imports,
+    ...result.styles,
+    '```',
+    ...(result.styleNote ? [result.styleNote] : []),
+    ...(result.recipes.length > 0
+      ? [
+          '',
+          '## Recipes that already compose these components',
+          ...result.recipes.map(recipe => `- ${recipe.name} (${recipe.matches.join(', ')}): \`${recipe.install}\``)
+        ]
+      : []),
+    ...(result.missing.length > 0 ? ['', '## Not found', ...result.missing.map(entry => `- ${entry.message}`)] : []),
+    ...texts.flatMap(text => ['', '---', '', text])
+  ].join('\n')
+
+/**
+ * Several component contracts in one call: each component at summary or usage detail, one merged
+ * import block with the stylesheets in load order, and recipes that already compose the set.
+ */
+export const getComponents = (
+  args: {
+    detail?: BatchDetailLevel | undefined
+    framework?: ComponentFrameworkFilter | undefined
+    names: readonly string[]
+  },
+  data: LumenData = loadLumenData()
+): LumenToolResult<{
+  components: BatchComponent[]
+  framework: ComponentFrameworkFilter
+  imports: string[]
+  missing: { message: string; name: string }[]
+  recipes: BatchRecipeSuggestion[]
+  styleNote?: string
+  styles: string[]
+}> => {
+  const framework = args.framework ?? 'astro'
+  const detail = args.detail ?? 'usage'
+  const components: BatchComponent[] = []
+  const texts: string[] = []
+  const missing: { message: string; name: string }[] = []
+  const seen = new Set<string>()
+  const importLines: string[] = []
+  const styleImports: string[] = []
+  const hooks = new Set<string>()
+  const packages = new Set<string>()
+
+  for (const name of args.names.slice(0, maxBatchComponents)) {
+    const resolved = resolveComponent(name, data)
+
+    if (resolved && seen.has(resolved.name)) continue
+
+    const result = getComponent({ detail, framework, name }, data)
+
+    if (!resolved || !result.data.component) {
+      missing.push({ message: result.data.message ?? `Unknown component "${name}".`, name })
+
+      continue
+    }
+
+    seen.add(resolved.name)
+    components.push(result.data.component)
+    texts.push(result.text)
+
+    const contract = batchImports(resolved, framework, data)
+
+    importLines.push(...contract.imports)
+
+    if ('styleImport' in contract && contract.styleImport) styleImports.push(contract.styleImport)
+
+    if ('hook' in contract && contract.hook) hooks.add(contract.hook)
+
+    if ('packageName' in contract) packages.add(contract.packageName)
+  }
+
+  const summary = {
+    imports: mergeImportStatements(importLines, batchNameFilter(seen, hooks, packages)),
+    missing,
+    recipes: suggestRecipes(seen, framework, data),
+    ...batchStyles(framework, styleImports, data)
+  }
+
+  return {
+    data: { components, framework, ...summary },
+    ...(components.length === 0 ? { isError: true } : {}),
+    text: formatBatchText(framework, summary, texts)
   }
 }
 

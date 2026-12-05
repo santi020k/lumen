@@ -7014,7 +7014,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction: 'Use Accordion when several related disclosures need shared structure.'
   },
   Combobox: {
-    when: 'Use when people need to search and choose from a controlled list of options.',
+    when: 'Use when people need to search and choose from a controlled list of options. The option list opens below the field inside the nearest scrolling ancestor: in a Dialog it extends the dialog’s scroll area, and an ancestor with overflow: hidden clips it.',
     distinction: 'Use Select for selection without text search or Autocomplete when free-form values are allowed.'
   },
   ContextNavigation: {
@@ -7029,7 +7029,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   Dialog: {
     when: 'Use for a focused task or decision that temporarily interrupts the page. The default stays centered. In v6, opt into layout="responsive" for a centered desktop panel that becomes a bottom drawer at 40rem and below, or layout="fullscreen" for a viewport-filling task.',
     distinction:
-      'Use AlertDialog for dangerous confirmations, Sheet or Drawer for edge-aligned supporting work, and Popover for lightweight contextual content.'
+      'Use AlertDialog for dangerous confirmations, Sheet or Drawer for edge-aligned supporting work, and Popover for lightweight contextual content. The dialog opens in the top layer and scrolls its own content; DropdownMenu, Popover and DatePicker panels inside it also open in the top layer, while a Select or Combobox list stays inside the dialog’s scroll area.'
   },
   DialogForm: {
     when: 'Use for a short form inside Dialog or AlertDialog, such as renaming or creating a record. It blocks every way to close the dialog while the request runs, fills the ErrorSummary, focuses the first error, and closes on success.',
@@ -7169,7 +7169,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
       'Use RadioGroup for form choices, Select when space is limited, or ToggleGroup when multiple options may be active.'
   },
   Select: {
-    when: 'Use for choosing one value from a controlled list with Lumen’s enhanced presentation.',
+    when: 'Use for choosing one value from a controlled list with Lumen’s enhanced presentation. The option list opens below the field inside the nearest scrolling ancestor: in a Dialog it extends the dialog’s scroll area, and an ancestor with overflow: hidden clips it.',
     distinction: 'Use NativeSelect for platform-native behavior and Combobox when the option list needs text search.'
   },
   SettingsRow: {

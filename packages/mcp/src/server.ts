@@ -5,6 +5,7 @@ import { checkCompatibility } from './compatibility.js'
 import {
   compatibilityOutputSchema,
   componentOutputSchema,
+  componentsOutputSchema,
   nativeComponentOutputSchema,
   recipeOutputSchema
 } from './contracts.js'
@@ -33,6 +34,7 @@ import {
   diffCatalog,
   getCatalogManifest,
   getComponent,
+  getComponents,
   getMeta,
   getNativeComponent,
   getRecipe,
@@ -41,6 +43,7 @@ import {
   type LumenToolResult,
   listComponents,
   listNativeComponents,
+  maxBatchComponents,
   resolveNativeComponent,
   search
 } from './tools.js'
@@ -430,6 +433,32 @@ export const createLumenServer = (): McpServer => {
       outputSchema: componentOutputSchema
     },
     args => toMcpResult(getComponent(args))
+  )
+
+  server.registerTool(
+    'lumen_get_components',
+    {
+      annotations: { ...readOnlyAnnotations, title: 'Read several Lumen component contracts' },
+      description:
+        'Read every component a screen needs in one call: each contract with imports, styles, props, parts, ' +
+        'behavior, keyboard support and an example, plus one merged import block with stylesheets in load ' +
+        'order and recipes that already compose the set. Prefer it to repeated lumen_get_component calls.',
+      inputSchema: z.strictObject({
+        detail: z
+          .enum(['summary', 'usage'])
+          .default('usage')
+          .meta({ description: 'summary is compact; usage adds props, parts, examples and behavior.' }),
+        framework: z
+          .enum(lumenComponentFrameworks)
+          .default('astro')
+          .meta({ description: 'Framework contract to return; dioxus is the lumen-dioxus Rust crate.' }),
+        names: z.array(z.string().trim().min(1).max(80)).min(1).max(maxBatchComponents).meta({
+          description: 'Component names, for example ["Dialog", "Select", "Toast"]. Parts come with their component.'
+        })
+      }),
+      outputSchema: componentsOutputSchema
+    },
+    args => toMcpResult(getComponents(args))
   )
 
   server.registerTool(
