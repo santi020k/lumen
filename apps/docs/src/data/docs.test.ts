@@ -376,6 +376,7 @@ describe('component docs snippets', () => {
     'apps/store-assets/lumen-playground-mark.svg',
     'apps/playground-android/app/src/main/res/drawable/app_icon_foreground.xml',
     'apps/playground-android/wear/src/main/res/drawable/app_icon.xml',
+    'apps/playground-android/Store/feature-graphic.svg',
     'apps/playground-arkui/harmony/AppScope/resources/base/media/app_icon.svg',
     'packages/dioxus/examples/shared/sections/motion.rs'
   ])('draws the canonical monogram in hand-maintained mark %s', file => {

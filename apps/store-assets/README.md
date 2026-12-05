@@ -55,7 +55,9 @@ directory.
 Check the generated icon at small sizes, Apple opaque backgrounds, Android adaptive masks, Expo
 splash backgrounds, and the HarmonyOS layered icon and start window. Confirm every app still uses
 the same mark. The Android adaptive foreground and Wear icon are vector drawables that copy the
-canonical path by hand; `apps/docs/src/data/docs.test.ts` checks them. Keep required tracked
+canonical path by hand, and the Google Play feature graphic
+(`apps/playground-android/Store/feature-graphic.svg`) copies the logo lockup;
+`apps/docs/src/data/docs.test.ts` checks them. Keep required tracked
 asset catalogs and app resources with the source change; omit temporary captures and build output.
 App Store and Google Play submission follow the [playground publication guide](../../docs/playground-publication.md).
 
