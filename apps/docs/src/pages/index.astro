@@ -10,7 +10,6 @@ import {
   Icon,
   Image,
   Link,
-  Marker,
   RevealGroup,
   ScrollReveal,
   Stack,
@@ -98,8 +97,6 @@ const playgroundLinks: readonly PlaygroundLink[] = [
 
 interface UseCase {
   category: string
-  description: string
-  featured?: boolean
   href: string
   desktop: {
     height: number
@@ -125,7 +122,6 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
         {
           ...project,
           desktop: { height: 1000, src: project.image, width: 1440 },
-          featured: name === 'Astro Doctor',
           mobile: { height: 844, src: project.mobileImage, width: 390 }
         }
       ]
@@ -146,17 +142,12 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
           <span>Lumen 6 brings a sharper default design</span>
           <Icon name="arrow-right" />
         </Link>
-        <Eyebrow class="home-hero__eyebrow">
-          <Marker variant="success">Open source</Marker>
-          <span>{componentCount} primitives</span>
-        </Eyebrow>
         <h1>
           The UI library<br />
           built for <em>AI.</em>
         </h1>
         <p class="home-hero__lede">
-          Accessible components for web and native apps, with skills and precise API guidance
-          for your coding agent.
+          Accessible components for web and native apps, with guidance your coding agent can follow.
         </p>
         <div class="home-hero__actions">
           <ButtonLink class="home-button-lg" href="/guides/build-ui-with-ai" showArrow variant="primary">
@@ -177,11 +168,6 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
       </Stack>
 
       <ScrollReveal animation="scale" class="home-hero__product" delay={140}>
-        <div class="home-hero__product-label" aria-hidden="true">
-          <span>Actual primitives</span>
-          <i></i>
-          <span>Live canvas</span>
-        </div>
         <HomeWorkbench />
       </ScrollReveal>
     </section>
@@ -205,13 +191,7 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
             <h2 id="platforms-title">One screen.<br />Web, iOS, Android, and Rust.</h2>
           </div>
           <div class="home-section__aside">
-            <p>
-              Describe a screen once. Build it on each platform with the same component names, tokens,
-              and accessibility contract, while every platform keeps its own native behavior.
-            </p>
-            <ButtonLink href="/docs/foundations" showArrow variant="inline">
-              Explore shared foundations
-            </ButtonLink>
+            <ButtonLink href="/docs/parity" showArrow variant="inline">Compare platform coverage</ButtonLink>
           </div>
         </div>
       </ScrollReveal>
@@ -224,12 +204,11 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     <section class="home-section home-container home-ai" id="ai-native" aria-labelledby="ai-title">
       <ScrollReveal animation="slide-up">
         <div class="home-section__head home-ai__copy">
-          <Eyebrow>Built for AI-assisted development</Eyebrow>
-          <h2 id="ai-title">Give your agent the pieces.<br />Keep your focus on the product.</h2>
+          <Eyebrow>For coding agents</Eyebrow>
+          <h2 id="ai-title">Give your agent<br />the pieces.</h2>
           <p>
-            Compose existing components, retrieve only the API guidance you need, and follow a
-            shared design language. The portable skill and MCP catalog guide your agent from a
-            product request to implementation and verification.
+            The Lumen skill and MCP server point your coding agent to the right components, tokens,
+            and API details.
           </p>
           <div class="home-ai__actions">
             <ButtonLink href="/docs/ai-skill" showArrow variant="primary">
@@ -239,11 +218,6 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
               Add live MCP context
             </ButtonLink>
           </div>
-          <p class="home-ai__note">
-            Lumen is designed to reduce repetitive UI code and unnecessary AI context. Token use still
-            depends on your model, task, tools, and retries.{' '}
-            <Link href="/guides/measure-ai-ui-token-usage">See how we measure it</Link>.
-          </p>
         </div>
       </ScrollReveal>
       <ScrollReveal animation="scale" delay={100}>
@@ -269,9 +243,8 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
           </div>
         </Card>
       </ScrollReveal>
+      <HomeBuildLedger />
     </section>
-
-    <HomeBuildLedger />
 
     <section class="home-section home-container home-playgrounds" id="playgrounds" aria-labelledby="playgrounds-title">
       <div class="home-playgrounds__experience">
@@ -279,8 +252,7 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
           <Eyebrow>The Lumen playgrounds</Eyebrow>
           <h2 id="playgrounds-title">Great UI.<br /><span>In your hands.</span></h2>
           <p class="home-playgrounds__lede">
-            Try real components on the device you build for. Switch themes, explore the patterns,
-            then take the source into your own project.
+            Try real components on the device you build for.
           </p>
           <div class="home-playgrounds__launch">
             <ButtonLink class="home-button-lg" href="/docs/web/playground" showArrow>
@@ -306,8 +278,8 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
           <p class="home-playgrounds__assurance">
             <Icon decorative name="circle-check" size="sm" />
             <span>
-              Free & open source. No account required.{' '}
-              <Link href={figmaCommunityFiles.playgrounds} newTab>Open the playgrounds in Figma</Link>
+              Free, no account needed.{' '}
+              <Link href={figmaCommunityFiles.playgrounds} newTab>Also in Figma</Link>
             </span>
           </p>
         </ScrollReveal>
@@ -346,13 +318,9 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
         <div class="home-section__head home-section__head--split">
           <div>
             <Eyebrow>Lumen in production</Eyebrow>
-            <h2 id="use-cases-title">One system.<br />Very different products.</h2>
+            <h2 id="use-cases-title">Our own products.<br />One system.</h2>
           </div>
           <div class="home-section__aside">
-            <p>
-              Three of our own products share one foundation and keep their own identity, on desktop
-              and on mobile.
-            </p>
             <ButtonLink href="/community" showArrow variant="inline">See the showcase</ButtonLink>
           </div>
         </div>
@@ -360,13 +328,7 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
 
       <RevealGroup class="home-use-cases__grid" stagger={45}>
         {useCases.map(useCase => (
-          <Card
-            as="article"
-            class:list={[
-              'home-use-case',
-              { 'home-use-case--featured': useCase.featured }
-            ]}
-          >
+          <Card as="article" class="home-use-case">
             <div class="home-use-case__stage">
               <div class="home-use-case__browser">
                 <div class="home-use-case__browser-bar" aria-hidden="true">
@@ -396,15 +358,14 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
                 <span>{useCase.stack}</span>
               </div>
               <h3>{useCase.name}</h3>
-              <p>{useCase.description}</p>
               <ButtonLink
-                ariaLabel={`Open ${useCase.name} in a new tab`}
+                ariaLabel={`Visit ${useCase.name} (opens in a new tab)`}
                 href={useCase.href}
                 newTab
                 showArrow
                 variant="inline"
               >
-                Experience the project
+                Visit
               </ButtonLink>
             </div>
           </Card>
@@ -460,7 +421,7 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     max-width: 100%;
     align-items: center;
     gap: .6rem;
-    margin-bottom: 1.25rem;
+    margin-bottom: 1.75rem;
     padding: .3rem .85rem .3rem .3rem;
     border: 1px solid hsl(var(--line));
     border-radius: 999px;
@@ -482,12 +443,6 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     flex-shrink: 0;
   }
 
-  .home-hero__eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: .65rem;
-    margin-bottom: 1.5rem;
-  }
 
   .home-hero h1 {
     max-width: 20ch;
@@ -522,7 +477,7 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
   }
 
   .home-hero__lede {
-    max-width: 42rem;
+    max-width: 36rem;
     margin: 1.8rem 0 0;
     color: hsl(var(--ink-soft));
     font-size: clamp(1rem, 1.7vw, 1.22rem);
@@ -564,23 +519,7 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     filter: blur(55px);
   }
 
-  .home-hero__product-label {
-    display: flex;
-    align-items: center;
-    gap: .65rem;
-    margin: 0 0 .8rem .5rem;
-    color: hsl(var(--ink-muted));
-    font-size: .66rem;
-    font-weight: 700;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-  }
 
-  .home-hero__product-label i {
-    width: 2.5rem;
-    height: 1px;
-    background: hsl(var(--line));
-  }
 
   .home-proof {
     border-top: 1px solid hsl(var(--line) / .7);
@@ -662,20 +601,13 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     gap: 1rem;
   }
 
-  .home :global(.home-section__aside p) {
-    margin: 0;
-    color: hsl(var(--ink-soft));
-    font-size: .95rem;
-    line-height: 1.7;
-  }
-
   .home-use-cases {
     padding-bottom: var(--home-section-space);
   }
 
   .home-use-cases__grid {
     display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1rem;
     margin-top: var(--home-content-gap);
   }
@@ -683,7 +615,6 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
   .home-use-case {
     display: flex;
     min-width: 0;
-    grid-column: span 6;
     flex-direction: column;
     overflow: hidden;
     border-color: hsl(var(--line) / .78);
@@ -692,29 +623,18 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     padding: 0;
   }
 
-  .home-use-case--featured {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: minmax(0, 1.65fr) minmax(18rem, .75fr);
-  }
 
   .home-use-case__stage {
     position: relative;
-    min-height: 24rem;
+    min-height: 17rem;
     overflow: hidden;
     border-bottom: 1px solid hsl(var(--line) / .72);
     background:
       radial-gradient(circle at 78% 28%, hsl(var(--brand) / .2), transparent 34%),
       linear-gradient(145deg, hsl(var(--surface-muted)), hsl(var(--surface-strong)));
-    padding: clamp(1.4rem, 3vw, 2.5rem) clamp(2.1rem, 5vw, 4.5rem) clamp(2rem, 4vw, 3.5rem)
-      clamp(1.1rem, 2.5vw, 2rem);
+    padding: 1.5rem 3.25rem 2.25rem 1.25rem;
   }
 
-  .home-use-case--featured .home-use-case__stage {
-    min-height: 31rem;
-    border-right: 1px solid hsl(var(--line) / .72);
-    border-bottom: 0;
-  }
 
   .home-use-case__stage::before {
     position: absolute;
@@ -812,52 +732,41 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
 
   .home-use-case__body {
     display: flex;
-    min-height: 16rem;
+    flex: 1;
     flex-direction: column;
     align-items: flex-start;
-    padding: clamp(1.25rem, 2.5vw, 1.8rem);
+    gap: .9rem;
+    padding: 1.25rem 1.4rem 1.4rem;
   }
 
-  .home-use-case--featured .home-use-case__body {
-    min-height: 0;
-    padding: clamp(1.6rem, 3.5vw, 2.8rem);
-  }
 
   .home-use-case__meta {
     display: flex;
     width: 100%;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: .75rem;
+    gap: .5rem .75rem;
   }
 
   .home-use-case__meta > span {
-    overflow: hidden;
     color: hsl(var(--ink-muted));
     font-size: .62rem;
     font-weight: 750;
     letter-spacing: .04em;
-    text-overflow: ellipsis;
     text-transform: uppercase;
-    white-space: nowrap;
   }
 
   .home-use-case h3 {
-    margin: 1.3rem 0 0;
+    margin: 0;
     color: hsl(var(--ink));
     font-family: var(--app-font-display), sans-serif;
-    font-size: clamp(1.3rem, 2.1vw, 1.7rem);
+    font-size: clamp(1.2rem, 1.8vw, 1.45rem);
     font-weight: 750;
     letter-spacing: -.02em;
     line-height: 1.15;
   }
 
-  .home-use-case__body > p {
-    margin: .7rem 0 1.25rem;
-    color: hsl(var(--ink-soft));
-    font-size: .82rem;
-    line-height: 1.65;
-  }
 
   .home-use-case__body > :global(.ui-button-link) {
     margin-top: auto;
@@ -1089,9 +998,6 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     padding: .65rem .9rem;
   }
 
-  .home-ai__copy > .home-ai__note {
-    font-size: .8rem;
-  }
 
   .home-playgrounds__apps {
     display: flex;
@@ -1136,13 +1042,26 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
       max-width: 34rem;
     }
 
-    .home-use-case {
-      grid-column: span 6;
+    .home-use-cases__grid {
+      grid-template-columns: minmax(0, 1fr);
     }
 
-    .home-use-case--featured {
-      grid-column: 1 / -1;
-      grid-template-columns: minmax(0, 1.25fr) minmax(17rem, .75fr);
+    .home-use-case {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    }
+
+    .home-use-case__stage {
+      border-right: 1px solid hsl(var(--line) / .72);
+      border-bottom: 0;
+    }
+
+    .home-use-case__body {
+      justify-content: center;
+    }
+
+    .home-use-case__body > :global(.ui-button-link) {
+      margin-top: 0;
     }
 
     .home-ai {
@@ -1196,27 +1115,13 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
       font-size: .98rem;
     }
 
-    .home-use-cases__grid {
-      grid-template-columns: 1fr;
+    .home-use-case {
+      display: flex;
     }
 
-    .home-use-case,
-    .home-use-case--featured {
-      grid-column: auto;
-    }
-
-    .home-use-case--featured {
-      grid-template-columns: 1fr;
-    }
-
-    .home-use-case--featured .home-use-case__stage {
-      min-height: 24rem;
+    .home-use-case__stage {
       border-right: 0;
       border-bottom: 1px solid hsl(var(--line) / .72);
-    }
-
-    .home-use-case__body {
-      min-height: 0;
     }
 
     .home-ai__agent-flow {

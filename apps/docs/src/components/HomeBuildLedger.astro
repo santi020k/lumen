@@ -1,5 +1,5 @@
 ---
-import { ButtonLink, Card, Eyebrow, Link, Meter, ScrollReveal, Stat, StatGroup } from '@santi020k/lumen-astro'
+import { ButtonLink, Card, Meter, Stat, StatGroup } from '@santi020k/lumen-astro'
 
 import { aiBuildLedger, clientTotal, compactCount } from '../data/ai-build-ledger'
 
@@ -16,89 +16,108 @@ const shares = clients.map((client, index) => ({
 }))
 ---
 
-<section class="home-section home-container home-ledger" id="ai-ledger" aria-labelledby="ledger-title">
-  <ScrollReveal animation="slide-up">
-    <div class="home-section__head home-section__head--split">
-      <div>
-        <Eyebrow>The work behind the pieces</Eyebrow>
-        <h2 id="ledger-title">{compactCount(totals.tokens)} AI tokens went into Lumen.<br />Your agent builds on the result.</h2>
-      </div>
-      <div class="home-section__aside">
-        <p>
-          We build Lumen with Codex, Claude Code, and Antigravity. Each component, token, and native
-          adapter is designed, reviewed, and tested here, so your agent can compose it instead of
-          starting from a blank file.
-        </p>
-        <ButtonLink href="/guides/measure-ai-ui-token-usage#build-ledger" showArrow variant="inline">
-          See how we counted
-        </ButtonLink>
-      </div>
-    </div>
-  </ScrollReveal>
-
+<div class="home-ledger" id="ai-ledger">
   <Card class="home-ledger__panel">
-    <StatGroup class="home-ledger__stats" dividers>
-      <Stat label="AI tokens processed" value={compactCount(totals.tokens)} />
-      <Stat label="tokens written by models" value={compactCount(totals.outputTokens)} />
-      <Stat label="lines added" value={`+${compactCount(git.linesAdded)}`} />
-      <Stat label="lines deleted" value={`−${compactCount(git.linesDeleted)}`} />
-      <Stat label="commits" value={exact.format(git.commits)} />
-    </StatGroup>
+    <div class="home-ledger__head">
+      <h3 id="ledger-title">The work behind the pieces</h3>
+      <ButtonLink href="/guides/measure-ai-ui-token-usage#build-ledger" showArrow variant="inline">
+        See how we counted
+      </ButtonLink>
+    </div>
 
-    <ul class="home-ledger__clients" aria-label="AI tokens by client">
-      {shares.map(item => (
-        <li>
-          <span class="home-ledger__client" id={item.id}>{item.client}</span>
-          <Meter
-            aria-labelledby={item.id}
-            max={100}
-            value={item.share}
-            valueLabel="{value}% of AI tokens"
-          />
-          <span class="home-ledger__total">{item.total}</span>
-        </li>
-      ))}
-    </ul>
+    <div class="home-ledger__body">
+      <StatGroup aria-labelledby="ledger-title" class="home-ledger__stats">
+        <Stat label="AI tokens" value={compactCount(totals.tokens)} variant="bare" />
+        <Stat label="lines added" value={`+${compactCount(git.linesAdded)}`} variant="bare" />
+        <Stat label="commits" value={exact.format(git.commits)} variant="bare" />
+      </StatGroup>
+
+      <ul class="home-ledger__clients" aria-label="AI tokens by client">
+        {shares.map(item => (
+          <li>
+            <span class="home-ledger__client" id={item.id}>{item.client}</span>
+            <Meter
+              aria-labelledby={item.id}
+              max={100}
+              value={item.share}
+              valueLabel="{value}% of AI tokens"
+            />
+            <span class="home-ledger__total">{item.total}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
 
     <p class="home-ledger__note">
-      From local client logs on one development Mac, {formatDate(git.firstCommit)} to{' '}
-      {formatDate(aiBuildLedger.measuredOn)}. It's a lower bound: Claude Code keeps about 30 days of
-      logs and older Antigravity usage isn't stored. Most tokens are cached input, so this measures
-      work, not cost. Reading Lumen's guidance still costs your agent tokens;{' '}
-      <Link href="/guides/measure-ai-ui-token-usage#app-pilot">see what our app-sized pilot found</Link>.
+      Logs from one Mac, {formatDate(git.firstCommit)} to {formatDate(aiBuildLedger.measuredOn)}. A lower
+      bound: most tokens are cached input, and lines include generated sources. It measures our work,
+      not your cost.
     </p>
   </Card>
-</section>
+</div>
 
 <style>
   .home-ledger {
+    grid-column: 1 / -1;
     scroll-margin-top: 5rem;
   }
 
   .home-ledger :global(.home-ledger__panel) {
     display: grid;
-    gap: clamp(1.25rem, 3vw, 2rem);
-    margin-top: clamp(1.5rem, 4vw, 2.5rem);
+    gap: clamp(1.25rem, 2.5vw, 1.75rem);
     border-color: hsl(var(--line));
+    background:
+      radial-gradient(circle at 100% 0%, hsl(var(--brand) / .08), transparent 40%),
+      hsl(var(--surface));
     box-shadow: none;
     padding: clamp(1.25rem, 3vw, 2rem);
   }
 
+  .home-ledger__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem 1.5rem;
+  }
+
+  .home-ledger__head h3 {
+    margin: 0;
+    color: hsl(var(--ink));
+    font-family: var(--app-font-display), sans-serif;
+    font-size: clamp(1.1rem, 1.8vw, 1.3rem);
+    font-weight: 700;
+    letter-spacing: -.01em;
+  }
+
+  .home-ledger__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.25rem, 4vw, 3.5rem);
+  }
+
   .home-ledger :global(.home-ledger__stats) {
-    --ui-stat-group-min-width: 9.5rem;
+    --ui-stat-group-min-width: 7.5rem;
   }
 
   .home-ledger :global(.home-ledger__stats .ui-stat-value) {
     color: hsl(var(--ink));
     font-family: var(--app-font-display), sans-serif;
-    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    font-size: clamp(1.75rem, 3.4vw, 2.5rem);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+    letter-spacing: -.02em;
+  }
+
+  .home-ledger :global(.home-ledger__stats .ui-stat-label) {
+    color: hsl(var(--ink-muted));
+    font-size: .8rem;
   }
 
   .home-ledger__clients {
     display: grid;
-    gap: .75rem;
+    gap: .7rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -106,33 +125,46 @@ const shares = clients.map((client, index) => ({
 
   .home-ledger__clients > li {
     display: grid;
-    grid-template-columns: 7.5rem minmax(0, 1fr) 3.5rem;
+    grid-template-columns: 6.5rem minmax(0, 1fr) 3.5rem;
     align-items: center;
     gap: 1rem;
   }
 
   .home-ledger__client {
     color: hsl(var(--ink));
-    font-size: .875rem;
+    font-size: .8125rem;
     font-weight: 700;
   }
 
   .home-ledger__total {
     color: hsl(var(--ink-soft));
-    font-size: .875rem;
+    font-size: .8125rem;
     font-variant-numeric: tabular-nums;
     text-align: end;
   }
 
   .home-ledger__note {
-    max-width: 52rem;
     margin: 0;
+    border-top: 1px solid hsl(var(--line) / .7);
+    padding-top: 1rem;
     color: hsl(var(--ink-muted));
-    font-size: .8125rem;
-    line-height: 1.65;
+    font-size: .78rem;
+    line-height: 1.6;
   }
 
   @media (max-width: 760px) {
+    .home-ledger__body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .home-ledger :global(.home-ledger__stats) {
+      --ui-stat-group-min-width: 5rem;
+    }
+
+    .home-ledger :global(.home-ledger__stats .ui-stat-value) {
+      font-size: 1.5rem;
+    }
+
     .home-ledger__clients > li {
       grid-template-columns: minmax(0, 1fr) auto;
       gap: .35rem 1rem;
