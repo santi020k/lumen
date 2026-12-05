@@ -137,6 +137,22 @@
       "types": "./dist/timer.d.ts",
       "import": "./dist/timer.js"
     },
+    "./character-count": {
+      "types": "./dist/character-count.d.ts",
+      "import": "./dist/character-count.js"
+    },
+    "./content-lists": {
+      "types": "./dist/content-lists.d.ts",
+      "import": "./dist/content-lists.js"
+    },
+    "./forms": {
+      "types": "./dist/forms.d.ts",
+      "import": "./dist/forms.js"
+    },
+    "./selection-bar": {
+      "types": "./dist/selection-bar.d.ts",
+      "import": "./dist/selection-bar.js"
+    },
     "./status-display": {
       "types": "./dist/status-display.d.ts",
       "import": "./dist/status-display.js"

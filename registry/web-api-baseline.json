@@ -812,6 +812,10 @@
           "import": "./dist/anchor.js",
           "types": "./dist/anchor.d.ts"
         },
+        "./character-count": {
+          "import": "./dist/character-count.js",
+          "types": "./dist/character-count.d.ts"
+        },
         "./charts": {
           "import": "./dist/charts.js",
           "types": "./dist/charts.d.ts"
@@ -828,6 +832,10 @@
           "import": "./dist/components.js",
           "types": "./dist/components.d.ts"
         },
+        "./content-lists": {
+          "import": "./dist/content-lists.js",
+          "types": "./dist/content-lists.d.ts"
+        },
         "./data": {
           "import": "./dist/data.js",
           "types": "./dist/data.d.ts"
@@ -838,6 +846,10 @@
         },
         "./fonts/*.css": "./fonts/*.css",
         "./fonts/*.woff2": "./fonts/*.woff2",
+        "./forms": {
+          "import": "./dist/forms.js",
+          "types": "./dist/forms.d.ts"
+        },
         "./icon-data": {
           "import": "./dist/icon-data.generated.js",
           "types": "./dist/icon-data.generated.d.ts"
@@ -891,6 +903,10 @@
         "./schedule": {
           "import": "./dist/schedule.js",
           "types": "./dist/schedule.d.ts"
+        },
+        "./selection-bar": {
+          "import": "./dist/selection-bar.js",
+          "types": "./dist/selection-bar.d.ts"
         },
         "./status-display": {
           "import": "./dist/status-display.js",
