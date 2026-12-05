@@ -1,6 +1,6 @@
 import * as z from 'zod'
 
-import { type LumenData, type LumenIconPack, loadLumenData, lumenIconPacks } from './data.js'
+import { type LumenData, type LumenIconPack, type LumenSetupTarget, loadLumenData, lumenIconPacks } from './data.js'
 import type { LumenToolResult } from './tools.js'
 
 /** Icon discovery for `lumen_search_icons` and icon-name checks for `lumen_validate`. */
@@ -16,6 +16,22 @@ const maxSuggestionKeyLength = 64
 const iconMatchKinds = ['exact', 'replacement', 'web-alias', 'name', 'keyword'] as const
 
 type IconMatchKind = (typeof iconMatchKinds)[number]
+
+/** Targets with a canonical icon usage: the lumen_get_setup targets except GPUI. */
+export const lumenIconFrameworks = [
+  'astro',
+  'react',
+  'elements',
+  'dioxus',
+  'react-native',
+  'swiftui',
+  'compose',
+  'harmonyos',
+  'widgetkit',
+  'wearos'
+] as const satisfies readonly LumenSetupTarget[]
+
+export type LumenIconFramework = (typeof lumenIconFrameworks)[number]
 
 const textSchema = z.string().trim()
 
@@ -33,30 +49,45 @@ const iconUsageSchema = z.strictObject({
   widgetkit: z.null()
 })
 
-export const iconSearchOutputSchema = z.strictObject({
+const iconMatchFields = {
+  matchedBy: z.enum(iconMatchKinds),
+  name: textSchema,
+  pack: z.enum(lumenIconPacks),
+  score: z.number()
+}
+
+const iconReportFields = {
   limit: z.int().min(1).max(maxLimit),
-  matches: z.array(
-    z.strictObject({
-      matchedBy: z.enum(iconMatchKinds),
-      name: textSchema,
-      pack: z.enum(lumenIconPacks),
-      score: z.number(),
-      usage: iconUsageSchema
-    })
-  ),
   notes: z.array(textSchema),
   pack: z.enum(lumenIconPacks).optional(),
   query: textSchema,
   removedAlias: textSchema.optional(),
   replacedBy: textSchema.optional(),
   total: z.int().min(0)
+}
+
+/** Without `framework`, each match carries usage for every target. */
+const allTargetsReportSchema = z.strictObject({
+  ...iconReportFields,
+  matches: z.array(z.strictObject({ ...iconMatchFields, usage: iconUsageSchema }))
 })
+
+/** With `framework`, each match carries one snippet for that target; `null` where the catalog is unsupported. */
+const targetReportSchema = z.strictObject({
+  ...iconReportFields,
+  framework: z.enum(lumenIconFrameworks),
+  matches: z.array(z.strictObject({ ...iconMatchFields, code: textSchema.nullable() }))
+})
+
+export const iconSearchOutputSchema = z.union([allTargetsReportSchema, targetReportSchema])
 
 export type IconSearchReport = z.infer<typeof iconSearchOutputSchema>
 
-type IconMatch = IconSearchReport['matches'][number]
+type AllTargetsReport = z.infer<typeof allTargetsReportSchema>
 
-export type IconUsage = IconMatch['usage']
+type TargetReport = z.infer<typeof targetReportSchema>
+
+export type IconUsage = z.infer<typeof iconUsageSchema>
 
 interface IconEntry {
   /** Words from removed names that now point to this icon, such as `alert` for circle-exclamation-point. */
@@ -78,6 +109,8 @@ interface IconPackInfo {
 interface IconIndex {
   brandPrefix: string
   byKey: Record<LumenIconPack, ReadonlyMap<string, IconEntry>>
+  /** Web component names, which a React icon import would shadow. */
+  componentNames: ReadonlySet<string>
   entries: Record<LumenIconPack, readonly IconEntry[]>
   packs: Record<LumenIconPack, IconPackInfo>
   removedNative: ReadonlyMap<string, string>
@@ -237,6 +270,7 @@ const iconIndex = (data: LumenData): IconIndex => {
       brand: new Map(brand.map(entry => [entry.key, entry])),
       lucide: new Map(lucide.map(entry => [entry.key, entry]))
     },
+    componentNames: new Set(data.components.map(component => component.name)),
     entries: { brand, lucide },
     packs,
     removedNative: new Map(Object.entries(data.icons.removedAliases.native)),
@@ -321,6 +355,34 @@ const iconUsage = (entry: IconEntry): IconUsage => {
     wearos: `import com.santi020k.lumen.LumenIcon\nimport com.santi020k.lumen.LumenIconName\n\nLumenIcon(name = LumenIconName.${pascalIdentifier(entry.name)})`,
     widgetkit: null
   }
+}
+
+/**
+ * React usage: Lucide icons import their definition from the static entrypoint so bundles keep only the
+ * icons they use; an export that shares a component's name, such as Calendar, gets an Icon suffix.
+ * Brand icons have no static export and resolve by name after registerLumenBrandIcons().
+ */
+const reactIconCode = (entry: IconEntry, index: IconIndex): string => {
+  if (entry.pack === 'brand') return `import { Icon } from '@santi020k/lumen-react'\n\n<Icon name="${entry.name}" />`
+
+  const exportName = pascalIdentifier(entry.name)
+  const binding = index.componentNames.has(exportName) ? `${exportName}Icon` : exportName
+  const specifier = binding === exportName ? exportName : `${exportName} as ${binding}`
+
+  return `import { Icon, ${specifier} } from '@santi020k/lumen-react/icons'\n\n<Icon icon={${binding}} />`
+}
+
+const targetIconCode: Record<LumenIconFramework, (entry: IconEntry, index: IconIndex) => string | null> = {
+  astro: entry => iconUsage(entry).web,
+  compose: entry => iconUsage(entry).compose,
+  dioxus: entry => iconUsage(entry).dioxus,
+  elements: entry => iconUsage(entry).elements,
+  harmonyos: entry => iconUsage(entry).harmonyos,
+  react: reactIconCode,
+  'react-native': entry => iconUsage(entry).reactNative,
+  swiftui: entry => iconUsage(entry).swiftui,
+  wearos: entry => iconUsage(entry).wearos,
+  widgetkit: () => null
 }
 
 // --- Ranking ---------------------------------------------------------------------------------------
@@ -522,8 +584,22 @@ export const nearestIconNames = (
 
 interface ParsedQuery {
   key: string
+  /** Each whitespace- or comma-separated name when an unprefixed query lists several icons. */
+  names: string[]
   packs: LumenIconPack[]
   prefix: string | null
+}
+
+const listedNames = (query: string): string[] => {
+  const names = new Set<string>()
+
+  for (const token of query.split(/[\s,]+/)) {
+    const key = toIconKey(token)
+
+    if (key) names.add(key)
+  }
+
+  return names.size > 1 ? [...names].slice(0, maxQueryTerms) : []
 }
 
 const parseQuery = (query: string, index: IconIndex, pack: LumenIconPack | undefined): ParsedQuery => {
@@ -534,6 +610,7 @@ const parseQuery = (query: string, index: IconIndex, pack: LumenIconPack | undef
 
   return {
     key,
+    names: separator === -1 ? listedNames(query) : [],
     packs: requested.filter(candidate => prefix !== index.brandPrefix || candidate === 'brand'),
     prefix
   }
@@ -597,33 +674,129 @@ const leadingMatches = (
 
   for (const pack of parsed.packs) add(index.byKey[pack].get(parsed.key), 'exact')
 
+  // A query that lists several names, such as "menu plus search", returns each named icon first.
+  for (const name of parsed.names) {
+    const alias = index.webAliases.get(name)
+    const renamed = findRemovedWebName(name, index)
+
+    for (const pack of parsed.packs) add(index.byKey[pack].get(name), 'exact')
+
+    add(alias === undefined ? undefined : index.byKey.lucide.get(alias), 'web-alias')
+
+    add(renamed ? entryForName(renamed.replacement, index) : undefined, 'replacement')
+  }
+
   return leading
 }
 
-const searchNotes = (index: IconIndex, matches: readonly IconMatch[], removed: RemovedLookup | null): string[] => {
+const harmonyOsNote =
+  'HarmonyOS ArkUI: import LumenIcon and LumenIconName from @santi020k/lumen-arkui; the unpublished pilot includes the shared Lucide and brand catalog. Set label for meaningful icons and leave decorative icons unlabeled.'
+
+const widgetKitNote =
+  'WidgetKit: canonical icon usage is unavailable (null). The focused LumenWidgetUI product uses LumenWidgetIcon(systemName:) with SF Symbols; Lucide and brand names are not SF Symbol identifiers.'
+
+const wearOsNote =
+  'Wear OS: lumen-compose-wear exposes the Compose foundation dependency. Use its public LumenIcon and LumenIconName for canonical icons inside the wearable theme.'
+
+const webBrandNote =
+  'Brand icons: call registerLumenBrandIcons() from @santi020k/lumen-icons-brand once before rendering brand: names.'
+
+const bundledBrandNote = 'Brand icons: this adapter bundles them.'
+
+/** Usage notes for one target, when lumen_search_icons gets `framework`. */
+const targetNotes: Record<LumenIconFramework, { brand: string | null; usage: string }> = {
+  astro: {
+    brand: webBrandNote,
+    usage:
+      'Astro: import { Icon } from @santi020k/lumen-astro; it renders the named icon at build time. Pass label for meaningful icons.'
+  },
+  compose: {
+    brand: bundledBrandNote,
+    usage:
+      'Compose: LumenIcon and LumenIconName come from com.santi020k.lumen; LumenIcon(imageVector:) takes an app-provided ImageVector.'
+  },
+  dioxus: {
+    brand: 'Brand icons: enable the lumen-dioxus brand-icons feature.',
+    usage:
+      'Dioxus: icons comes from lumen_dioxus::prelude; Icon { name: "…" } lookups need the default icon-names feature.'
+  },
+  elements: {
+    brand: webBrandNote,
+    usage: 'Web Components: <lumen-icon> renders after defineLumenElements() from @santi020k/lumen-elements/define.'
+  },
+  harmonyos: { brand: null, usage: harmonyOsNote },
+  react: {
+    brand:
+      'Brand icons have no static export: call registerLumenBrandIcons() from @santi020k/lumen-icons-brand once, then render <Icon name> from @santi020k/lumen-react.',
+    usage:
+      'React: static exports from @santi020k/lumen-react/icons keep only the imported icons in the bundle. Use <Icon name> from @santi020k/lumen-react only for names chosen at runtime; it loads the registry with the whole catalog. Pass label for meaningful icons; unlabeled icons are decorative.'
+  },
+  'react-native': {
+    brand: bundledBrandNote,
+    usage:
+      'React Native: LumenIcon from @santi020k/lumen-react-native takes the name, or import Lumen<Name>IconGraphic from @santi020k/lumen-react-native/icons/<name> and pass it to LumenIcon icon={...} from @santi020k/lumen-react-native/graphics.'
+  },
+  swiftui: {
+    brand: bundledBrandNote,
+    usage: 'SwiftUI: LumenIcon and LumenIconName come from LumenUI; LumenIcon(systemName:) still takes SF Symbols.'
+  },
+  wearos: { brand: null, usage: wearOsNote },
+  widgetkit: { brand: null, usage: widgetKitNote }
+}
+
+const catalogNote = (index: IconIndex): string => {
   const { brand, lucide } = index.packs
 
-  const notes = [
-    `Catalog: Lucide ${lucide.version} (${lucide.count} icons) and Font Awesome Free brands ${brand.version} (${brand.count} icons, prefix ${index.brandPrefix}:).`,
-    'Web: import Icon from @santi020k/lumen-astro or @santi020k/lumen-react; Web Components render <lumen-icon> after defineLumenElements().',
-    'Native: LumenIcon from @santi020k/lumen-react-native takes the same name, or pair a per-icon graphic with LumenIcon icon={...} from @santi020k/lumen-react-native/graphics. ' +
-      'SwiftUI and Compose use LumenIconName; LumenIcon(systemName:) still takes SF Symbols on SwiftUI and LumenIcon(imageVector:) an app-provided ImageVector on Compose.',
-    'Dioxus: icons comes from lumen_dioxus::prelude; name lookups need the default icon-names feature.',
-    'HarmonyOS ArkUI: import LumenIcon and LumenIconName from @santi020k/lumen-arkui; the unpublished pilot includes the shared Lucide and brand catalog. Set label for meaningful icons and leave decorative icons unlabeled.',
-    'WidgetKit: canonical icon usage is unavailable (null). The focused LumenWidgetUI product uses LumenWidgetIcon(systemName:) with SF Symbols; Lucide and brand names are not SF Symbol identifiers.',
-    'Wear OS: lumen-compose-wear exposes the Compose foundation dependency. Use its public LumenIcon and LumenIconName for canonical icons inside the wearable theme.'
-  ]
+  return `Catalog: Lucide ${lucide.version} (${lucide.count} icons) and Font Awesome Free brands ${brand.version} (${brand.count} icons, prefix ${index.brandPrefix}:).`
+}
 
-  if (matches.some(match => match.pack === 'brand')) {
-    notes.push(
-      'Brand icons: call registerLumenBrandIcons() from @santi020k/lumen-icons-brand once on the web and enable the lumen-dioxus brand-icons feature; React Native, SwiftUI application, Compose, and ArkUI adapters bundle them.'
-    )
-  }
+const searchNotes = (
+  index: IconIndex,
+  hasBrand: boolean,
+  removed: RemovedLookup | null,
+  framework: LumenIconFramework | undefined
+): string[] => {
+  const notes = framework
+    ? [catalogNote(index), targetNotes[framework].usage]
+    : [
+        catalogNote(index),
+        'Web: Astro imports Icon from @santi020k/lumen-astro; React imports Icon and the PascalCase icon from @santi020k/lumen-react/icons; Web Components render <lumen-icon> after defineLumenElements(). Pass framework for one snippet per match.',
+        'Native: LumenIcon from @santi020k/lumen-react-native takes the same name, or pair a per-icon graphic with LumenIcon icon={...} from @santi020k/lumen-react-native/graphics. ' +
+          'SwiftUI and Compose use LumenIconName; LumenIcon(systemName:) still takes SF Symbols on SwiftUI and LumenIcon(imageVector:) an app-provided ImageVector on Compose.',
+        'Dioxus: icons comes from lumen_dioxus::prelude; name lookups need the default icon-names feature.',
+        harmonyOsNote,
+        widgetKitNote,
+        wearOsNote
+      ]
+
+  const brandNote = framework
+    ? targetNotes[framework].brand
+    : 'Brand icons: call registerLumenBrandIcons() from @santi020k/lumen-icons-brand once on the web and enable the lumen-dioxus brand-icons feature; React Native, SwiftUI application, Compose, and ArkUI adapters bundle them.'
+
+  if (hasBrand && brandNote) notes.push(brandNote)
 
   if (removed) notes.unshift(`Lumen 6 removed "${removed.removed}"; use "${removed.replacement}".`)
 
   return notes
 }
+
+// Text lists one line per match; multi-line snippets join their non-empty lines.
+const singleLine = (code: string): string =>
+  code
+    .split('\n')
+    .filter(line => line.trim() !== '')
+    .join('; ')
+
+const formatMatchLines = (report: IconSearchReport): string[] =>
+  'framework' in report
+    ? report.matches.map(
+        match =>
+          `- ${match.name} (${match.pack}, ${match.matchedBy}): ${match.code === null ? 'no canonical usage on this target' : singleLine(match.code)}`
+      )
+    : report.matches.map(
+        match =>
+          `- ${match.name} (${match.pack}, ${match.matchedBy}): ${match.usage.web} | ${match.usage.elements} | ${match.usage.swiftui} | ${match.usage.compose}`
+      )
 
 const formatSearch = (report: IconSearchReport): string => {
   const lines: string[] = []
@@ -641,13 +814,11 @@ const formatSearch = (report: IconSearchReport): string => {
   }
 
   const shown = report.total > report.matches.length ? ` (showing ${report.matches.length})` : ''
+  const target = 'framework' in report ? ` for ${report.framework}` : ''
 
   lines.push(
-    `${report.total} icon match(es) for "${report.query}"${shown}:`,
-    ...report.matches.map(
-      match =>
-        `- ${match.name} (${match.pack}, ${match.matchedBy}): ${match.usage.web} | ${match.usage.elements} | ${match.usage.swiftui} | ${match.usage.compose}`
-    ),
+    `${report.total} icon match(es) for "${report.query}"${target}${shown}:`,
+    ...formatMatchLines(report),
     '',
     ...report.notes
   )
@@ -655,9 +826,50 @@ const formatSearch = (report: IconSearchReport): string => {
   return lines.join('\n')
 }
 
+interface RankedMatch {
+  entry: IconEntry
+  matchedBy: IconMatchKind
+  score: number
+}
+
+const buildReport = (
+  ranked: readonly RankedMatch[],
+  fields: Omit<AllTargetsReport, 'matches'>,
+  index: IconIndex,
+  framework: LumenIconFramework | undefined
+): IconSearchReport => {
+  if (!framework) {
+    return {
+      ...fields,
+      matches: ranked.map(({ entry, matchedBy, score }) => ({
+        matchedBy,
+        name: entry.name,
+        pack: entry.pack,
+        score,
+        usage: iconUsage(entry)
+      }))
+    }
+  }
+
+  const matches: TargetReport['matches'] = ranked.map(({ entry, matchedBy, score }) => ({
+    code: targetIconCode[framework](entry, index),
+    matchedBy,
+    name: entry.name,
+    pack: entry.pack,
+    score
+  }))
+
+  return { ...fields, framework, matches }
+}
+
 /** Rank canonical Lumen icon names for a name, former name, or keyword query. */
 export const searchIcons = (
-  args: { limit?: number | undefined; pack?: LumenIconPack | undefined; query: string },
+  args: {
+    framework?: LumenIconFramework | undefined
+    limit?: number | undefined
+    pack?: LumenIconPack | undefined
+    query: string
+  },
   data: LumenData = loadLumenData()
 ): LumenToolResult<IconSearchReport> => {
   const query = args.query.trim().slice(0, maxIconQueryLength)
@@ -665,8 +877,10 @@ export const searchIcons = (
   const packField = args.pack ? { pack: args.pack } : {}
 
   if (!query) {
+    const empty = { limit, matches: [], notes: [], ...packField, query, total: 0 }
+
     return {
-      data: { limit, matches: [], notes: [], ...packField, query, total: 0 },
+      data: args.framework ? { ...empty, framework: args.framework } : empty,
       isError: true,
       text: 'Provide a non-empty icon name or keyword.'
     }
@@ -685,30 +899,34 @@ export const searchIcons = (
     .sort(compareRanked)
 
   // Leading matches score 100; ranked scores stay below them.
-  const all = [
+  const all: RankedMatch[] = [
     ...leading.map(match => ({ ...match, score: 100 })),
     ...ranked.map(({ entry, matchedBy, score }) => ({ entry, matchedBy, score: Math.min(99, score) }))
   ]
 
-  const matches = all.slice(0, limit).map(
-    ({ entry, matchedBy, score }): IconMatch => ({
-      matchedBy,
-      name: entry.name,
-      pack: entry.pack,
-      score,
-      usage: iconUsage(entry)
-    })
-  )
+  const shown = all.slice(0, limit)
 
-  const report: IconSearchReport = {
-    limit,
-    matches,
-    notes: all.length === 0 ? [] : searchNotes(index, matches, removed),
-    ...packField,
-    query,
-    ...(removed ? { removedAlias: removed.removed, replacedBy: removed.replacement } : {}),
-    total: all.length
-  }
+  const report = buildReport(
+    shown,
+    {
+      limit,
+      notes:
+        all.length === 0
+          ? []
+          : searchNotes(
+              index,
+              shown.some(match => match.entry.pack === 'brand'),
+              removed,
+              args.framework
+            ),
+      ...packField,
+      query,
+      ...(removed ? { removedAlias: removed.removed, replacedBy: removed.replacement } : {}),
+      total: all.length
+    },
+    index,
+    args.framework
+  )
 
   return { data: report, text: formatSearch(report) }
 }

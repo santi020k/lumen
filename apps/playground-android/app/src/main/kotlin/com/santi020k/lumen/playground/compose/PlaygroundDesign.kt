@@ -178,12 +178,13 @@ internal fun PlaygroundMark(size: Dp = 36.dp, label: String? = null) {
     Box(
         modifier = Modifier
             .size(size)
-            .clip(RoundedCornerShape(size * 0.28f))
+            .clip(RoundedCornerShape(size * 0.22f))
             .background(colorResource(R.color.app_icon_background))
             .then(labelModifier),
         contentAlignment = Alignment.Center
     ) {
-        // The 108-unit adaptive foreground keeps its artwork inside the central 72 units.
+        // The 108-unit adaptive foreground maps the 64-unit mark onto its central 72 units, so a 1.5x
+        // image fills the tile like apps/docs/public/icon.svg (corner radius 14/64).
         Image(
             painter = painterResource(R.drawable.app_icon_foreground),
             contentDescription = null,

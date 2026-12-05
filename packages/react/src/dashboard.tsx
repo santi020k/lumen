@@ -1,9 +1,11 @@
 'use client'
 
 import { composeClassName, type LumenActiveFilter } from '@santi020k/lumen-core'
+import { X } from '@santi020k/lumen-core/icon-data'
 import type { ComponentPropsWithRef, ReactNode } from 'react'
 
-import { Button, Icon } from './components.js'
+import { Button } from './components.js'
+import { IconView } from './icon-view.js'
 
 export interface FilterBarProps extends ComponentPropsWithRef<'section'> {
   label?: string
@@ -77,7 +79,7 @@ export const FilterBar = ({
             }}
           >
             {`${filter.label}: ${filter.value}`}
-            <Icon name="x" />
+            <IconView icon={X} />
           </Button>
         ) : (
           <span key={filter.id}>{`${filter.label}: ${filter.value}`}</span>

@@ -104,7 +104,7 @@ for (const width of [390, 1440]) {
     await page.evaluate(() => document.fonts.ready)
 
     const layout = await page.evaluate(() => {
-      const section = document.querySelector('.home-principles')
+      const section = document.querySelector('.home-use-cases')
       const footer = document.querySelector('.docs-site-footer')
 
       if (!section || !footer) throw new Error('Missing homepage section or footer')

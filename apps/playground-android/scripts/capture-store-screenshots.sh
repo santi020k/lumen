@@ -80,10 +80,11 @@ ${adb} shell settings put global sysui_demo_allowed 1
 ${adb} shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null
 ${adb} shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941 >/dev/null
 ${adb} shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged true >/dev/null
+# Emulators report no cellular service; hide that slot so a satellite glyph cannot replace Wi-Fi.
+# Send this before showing Wi-Fi: on a fresh boot, hiding mobile after Wi-Fi also drops the Wi-Fi glyph.
+${adb} shell am broadcast -a com.android.systemui.demo -e command network -e mobile hide -e satellite hide >/dev/null
 # "fully true" marks the demo Wi-Fi network as validated; without it current SystemUI hides Wi-Fi.
 ${adb} shell am broadcast -a com.android.systemui.demo -e command network -e wifi show -e level 4 -e fully true >/dev/null
-# Emulators report no cellular service; hide that slot so a satellite glyph cannot replace Wi-Fi.
-${adb} shell am broadcast -a com.android.systemui.demo -e command network -e mobile hide -e satellite hide >/dev/null
 
 for index in "${!destinations[@]}"; do
   destination="${destinations[$index]}"

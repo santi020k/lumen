@@ -2,6 +2,7 @@
   "extends": "astro/tsconfigs/strictest",
   "compilerOptions": {
     "noEmit": true,
+    "types": ["node"],
     "plugins": [
       {
         "name": "@astrojs/ts-plugin"

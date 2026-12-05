@@ -91,6 +91,7 @@ import {
   splitLumenOdometer,
   tokenizeLumenCode
 } from '@santi020k/lumen-core'
+import { ChevronLeft, ChevronRight, Moon, Star, Sun } from '@santi020k/lumen-core/icon-data'
 import {
   createLumenRevealController,
   type LumenRevealAnimation,
@@ -668,11 +669,11 @@ export const Calendar = ({
       <input {...calendar.inputProps} />
       <div className="ui-calendar__header">
         <button {...calendar.previousProps} type="button">
-          <Icon name="chevron-left" />
+          <IconView icon={ChevronLeft} />
         </button>
         <strong {...calendar.labelProps}>{calendar.label}</strong>
         <button {...calendar.nextProps} type="button">
-          <Icon name="chevron-right" />
+          <IconView icon={ChevronRight} />
         </button>
       </div>
       <table {...calendar.gridProps}>
@@ -6865,8 +6866,8 @@ export type ThemeToggleProps = ComponentPropsWithoutRef<'button'>
 export const ThemeToggle = ({ className, type = 'button', ...props }: ThemeToggleProps) => (
   <button className={composeClassName('ui-theme-toggle', className)} data-slot="theme-toggle" type={type} {...props}>
     <span className="ui-sr-only">Toggle color theme</span>
-    <Icon data-slot="theme-toggle-sun" className="ui-theme-toggle__sun" name="sun" />
-    <Icon data-slot="theme-toggle-moon" className="ui-theme-toggle__moon" name="moon" />
+    <IconView data-slot="theme-toggle-sun" className="ui-theme-toggle__sun" icon={Sun} />
+    <IconView data-slot="theme-toggle-moon" className="ui-theme-toggle__moon" icon={Moon} />
   </button>
 )
 
@@ -7409,7 +7410,7 @@ export const Rating = ({ className, value = 0, max = 5, readonly = false, ...pro
           disabled={readonly}
           aria-label={`Rate ${star} out of ${max}`}
         >
-          <Icon name="star" />
+          <IconView icon={Star} />
         </button>
       ))}
     </div>
@@ -8516,7 +8517,7 @@ const TransferState = ({
           type="button"
           variant="outline"
         >
-          <Icon name="chevron-right" />
+          <IconView icon={ChevronRight} />
         </Button>
         <Button
           aria-label={`Move to ${sourceTitle}`}
@@ -8529,7 +8530,7 @@ const TransferState = ({
           type="button"
           variant="outline"
         >
-          <Icon name="chevron-left" />
+          <IconView icon={ChevronLeft} />
         </Button>
       </div>
       <TransferList
@@ -8884,7 +8885,7 @@ const CascaderMenu = ({
                       type="button"
                     >
                       <span>{option.label}</span>
-                      {option.nextId && <Icon name="chevron-right" size="sm" />}
+                      {option.nextId && <IconView icon={ChevronRight} size="sm" />}
                     </button>
                   </li>
                 )

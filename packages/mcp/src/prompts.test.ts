@@ -77,6 +77,19 @@ describe('Lumen workflow prompts', () => {
     })
   })
 
+  it('asks icon searches for one target snippet and tokens without theme detail', () => {
+    const react = buildPromptText({ request: 'A toolbar', target: 'react' })
+    const detected = buildPromptText({ request: 'A toolbar' })
+
+    expect(react).toContain('lumen_search_icons with framework "react"')
+    expect(react).toContain('pass theme only when applying one')
+    expect(reviewPromptText({ scope: 'src/App.tsx', target: 'react' })).toContain(
+      'lumen_search_icons with framework "react"'
+    )
+    expect(buildPromptText({ request: 'A toolbar', target: 'gpui' })).not.toContain('lumen_search_icons with framework')
+    expect(detected).not.toContain('lumen_search_icons with framework')
+  })
+
   it('routes native targets to native contracts and off the web validator', () => {
     const text = buildPromptText({ request: 'A settings list', target: 'swiftui' })
 

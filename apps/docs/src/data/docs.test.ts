@@ -366,9 +366,28 @@ describe('component docs snippets', () => {
       expect(source).not.toContain('font-family=')
     }
 
+    // The brand guide keeps the tile free of an inner border in every theme.
+    expect(componentSource).toContain('<rect width="64" height="64" rx="14"')
+    expect(componentSource.match(/<rect /g)).toHaveLength(1)
+
     expect(
       readFileSync(join(publicDirectory, '../../../examples/astro-starter/src/assets/lumen-icon.svg'), 'utf8')
     ).toBe(logoSources[1])
+  })
+
+  it.each([
+    'apps/store-assets/lumen-playground-icon.svg',
+    'apps/store-assets/lumen-playground-mark.svg',
+    'apps/playground-android/app/src/main/res/drawable/app_icon_foreground.xml',
+    'apps/playground-android/wear/src/main/res/drawable/app_icon.xml',
+    'apps/playground-android/Store/feature-graphic.svg',
+    'apps/playground-arkui/harmony/AppScope/resources/base/media/app_icon.svg',
+    'packages/dioxus/examples/shared/sections/motion.rs'
+  ])('draws the canonical monogram in hand-maintained mark %s', file => {
+    const source = readFileSync(join(publicDirectory, '../../..', file), 'utf8')
+
+    expect(source).toContain('M15 16V47H24 M33 28V40C33 46 36.5 49 42 49S51 46 51 40V28')
+    expect(source).not.toMatch(/M305[ ,]0L21[ ,]0/)
   })
 
   it('keeps Toast as the single documented notification entry point', () => {

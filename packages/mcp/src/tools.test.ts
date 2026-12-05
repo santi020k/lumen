@@ -3,6 +3,7 @@ import * as fs from 'node:fs'
 
 import { describe, expect, test as it } from 'vitest'
 
+import { webComponentOutputSchema } from './contracts.js'
 import { type LumenData, loadLumenData } from './data.js'
 import {
   diagnose,
@@ -21,6 +22,20 @@ import {
   resolveRecipe,
   search
 } from './tools.js'
+
+const webComponentFramework = (result: ReturnType<typeof getComponent>) => {
+  const parsed = webComponentOutputSchema.parse(result.data)
+
+  if (!parsed.found) throw new Error(parsed.message)
+
+  return parsed.component.framework
+}
+
+const listedEntries = (result: ReturnType<typeof listComponents>) =>
+  result.data.categories.flatMap(group => group.components)
+
+const listedNames = (result: ReturnType<typeof listComponents>): string[] =>
+  listedEntries(result).map(entry => entry.name)
 
 describe('lumen-mcp data snapshot', () => {
   it('bundles components, tokens, and rules', () => {
@@ -614,8 +629,18 @@ describe('listComponents', () => {
 
     expect(result.isError).toBeFalsy()
     expect(result.text).toContain('Button')
-    expect(result.data.count).toBe(result.data.components.length)
-    expect(result.data.components[0]).toHaveProperty('description')
+    expect(result.data.count).toBe(listedEntries(result).length)
+    expect(listedEntries(result)[0]).toHaveProperty('description')
+  })
+
+  it('groups compact entries by category so the whole catalog stays small', () => {
+    const result = listComponents({ framework: 'react' })
+    const overlays = result.data.categories.find(group => group.category === 'Overlays')
+
+    expect(overlays?.components.map(entry => entry.name)).toContain('Dialog')
+    expect(Object.keys(listedEntries(result)[0] ?? {}).sort()).toEqual(expect.arrayContaining(['description', 'name']))
+    expect(listedEntries(result).every(entry => !('recipes' in entry) && !('kebab' in entry))).toBe(true)
+    expect(JSON.stringify(result.data).length).toBeLessThan(30_000)
   })
 
   it('filters by framework', () => {
@@ -654,22 +679,20 @@ describe('listComponents', () => {
     }
     const query = 'sentinel'
 
-    expect(listComponents({ framework: 'elements', query }, data).data.components).toHaveLength(0)
+    expect(listComponents({ framework: 'elements', query }, data).data.count).toBe(0)
     expect(search({ framework: 'elements', kind: 'component', query }, data).data.results).toHaveLength(0)
-    expect(
-      listComponents({ framework: 'react', query }, data).data.components.map(component => component.name)
-    ).toEqual(['DataTable'])
+    expect(listedNames(listComponents({ framework: 'react', query }, data))).toEqual(['DataTable'])
     expect(
       search({ framework: 'react', kind: 'component', query }, data).data.results.map(result => result.name)
     ).toEqual(['DataTable'])
-    expect(listComponents({ query }, data).data.components).toHaveLength(1)
+    expect(listComponents({ query }, data).data.count).toBe(1)
   })
 
   it('filters by recipe membership', () => {
     const result = listComponents({ recipe: 'scheduler' })
 
     expect(result.text).toContain('Calendar')
-    expect(result.text).not.toContain('Button (button)')
+    expect(listedNames(result)).not.toContain('Button')
   })
 
   it('normalizes friendly recipe filters', () => {
@@ -686,6 +709,54 @@ describe('listComponents', () => {
 })
 
 describe('getComponent', () => {
+  it('returns React compound parts with their own props', () => {
+    const result = getComponent({ framework: 'react', name: 'DropdownMenu' })
+    const parts = webComponentFramework(result).parts ?? []
+
+    expect(parts.map(part => part.name)).toEqual(
+      expect.arrayContaining([
+        'DropdownMenuContent',
+        'DropdownMenuItem',
+        'DropdownMenuSeparator',
+        'DropdownMenuTrigger'
+      ])
+    )
+    expect(parts.find(part => part.name === 'DropdownMenuItem')).toMatchObject({
+      propsExtends: "ComponentPropsWithoutRef<'button'>"
+    })
+    expect(result.text).toContain('### DropdownMenuItem')
+    expect(getComponent({ detail: 'summary', framework: 'react', name: 'DropdownMenu' }).text).not.toContain('## Parts')
+  })
+
+  it('lists Toast and Tabs parts declared outside the main component module', () => {
+    const partNames = (name: string): string[] =>
+      (webComponentFramework(getComponent({ framework: 'react', name })).parts ?? []).map(part => part.name)
+
+    expect(partNames('Toast')).toContain('ToastProvider')
+    expect(partNames('Tabs')).toEqual(expect.arrayContaining(['TabsList', 'TabsPanel', 'TabsTrigger']))
+    expect(partNames('Button')).toEqual([])
+  })
+
+  it('states the modal keyboard and focus contract for the dialog family', () => {
+    for (const name of ['AlertDialog', 'Dialog', 'Drawer', 'Sheet']) {
+      const parsed = webComponentOutputSchema.parse(getComponent({ framework: 'react', name }).data)
+
+      if (!parsed.found) throw new Error(`Missing ${name}`)
+
+      expect(parsed.component.keyboardInteractions?.map(row => row.key)).toEqual([
+        'Enter, Space on the trigger',
+        'Tab, Shift+Tab',
+        'Escape'
+      ])
+    }
+  })
+
+  it('shows Table wrapping a native table, as the component renders a wrapper', () => {
+    expect(webComponentFramework(getComponent({ framework: 'react', name: 'Table' })).example).toContain(
+      '<Table><table>'
+    )
+  })
+
   it('returns framework-specific usage by default', () => {
     const result = getComponent({ framework: 'astro', name: 'Button' })
 
@@ -732,6 +803,74 @@ describe('getComponent', () => {
         tagName: 'lumen-date-range-picker'
       }
     })
+  })
+
+  const webDetail = (args: Parameters<typeof getComponent>[0]) => {
+    const result = getComponent(args)
+    const parsed = webComponentOutputSchema.parse(result.data)
+
+    if (!parsed.found) throw new Error(`Missing ${args.name}`)
+
+    return { component: parsed.component, text: result.text }
+  }
+
+  it('scopes React usage to its component stylesheet, React contract, and related parts', () => {
+    const { component, text } = webDetail({ framework: 'react', name: 'Dialog' })
+    const attributes = component.apiReference?.map(row => row.attribute) ?? []
+
+    expect(component.framework).toMatchObject({
+      styleImport: "import '@santi020k/lumen-react/styles/components/dialog.css'",
+      styleNote: "Import '@santi020k/lumen-react/styles/foundation.css' once at the application entry."
+    })
+    expect(text).toContain("Styles: import '@santi020k/lumen-react/styles/components/dialog.css'")
+    expect(text).not.toContain('lumen-react/styles.css')
+    expect(component).not.toHaveProperty('files')
+    expect(attributes).toEqual(expect.arrayContaining(['glass', 'layout']))
+
+    for (const astroOnly of [
+      'data-ui-dialog-trigger',
+      'data-ui-dialog-close',
+      'class, className',
+      '...native attributes'
+    ])
+      expect(attributes).not.toContain(astroOnly)
+
+    expect(component.relatedComponents).toEqual([
+      'DialogHeader',
+      'DialogTitle',
+      'DialogBody',
+      'DialogFooter',
+      'DialogClose',
+      'DialogForm'
+    ])
+    expect(text).toContain('Related components: DialogHeader, DialogTitle')
+  })
+
+  it('keeps markup hooks the Elements example uses and omits Astro files', () => {
+    const { component } = webDetail({ framework: 'elements', name: 'Dialog' })
+
+    expect(component.apiReference?.map(row => row.attribute)).toContain('data-ui-dialog-trigger')
+    expect(component.framework.styleImport).toBe("import '@santi020k/lumen-elements/styles/components/dialog.css'")
+    expect(component).not.toHaveProperty('files')
+  })
+
+  it('keeps Astro files, automatic styles, and the full source contract', () => {
+    const astro = webDetail({ framework: 'astro', name: 'Dialog' }).component
+    const source = webDetail({ detail: 'source', framework: 'react', name: 'Dialog' }).component
+
+    expect(astro.files).toContain('packages/astro/components/Dialog.astro')
+    expect(astro.framework.styleImport).toBeUndefined()
+    expect(astro.framework.styleNote).toContain('automatically')
+    expect(source.files).toContain('packages/astro/components/Dialog.astro')
+    expect(source.apiReference?.map(row => row.attribute)).toContain('data-ui-dialog-trigger')
+  })
+
+  it('returns complete multi-line import statements', () => {
+    const { component } = webDetail({ framework: 'react', name: 'DropdownMenu' })
+
+    expect(component.framework.importStatement).toContain('DropdownMenuContent')
+    expect(component.framework.importStatement).toContain("} from '@santi020k/lumen-react'")
+    expect(component.framework.importStatement).not.toMatch(/\{$/mu)
   })
 
   it('supports a compact summary detail', () => {
@@ -950,20 +1089,24 @@ describe('getTokens and getRules', () => {
   it('returns tokens', () => {
     const result = getTokens()
 
+    if (!('tokens' in result.data)) throw new Error('Expected the default token output.')
+
+    const { tokens } = result.data
+
     expect(result.text).toContain('Semantic token names')
-    expect(result.data.tokens.semantic).toContain('brand')
-    expect(result.data.tokens.presets.names).toEqual(['default', 'glass'])
+    expect(tokens.semantic).toContain('brand')
+    expect(tokens.presets.names).toEqual(['default', 'glass'])
     expect(result.text).toContain('data-lumen-preset')
-    expect(result.data.tokens.chart.series1).toBeDefined()
+    expect(tokens.chart.series1).toBeDefined()
     expect(result.text).toContain('Data visualization tokens')
-    expect(result.data.tokens.spacing.md).toBe(12)
-    expect(result.data.tokens.spacingRoles).toEqual({ group: 'lg', inset: 'xl', related: 'sm', section: '2xl' })
+    expect(tokens.spacing.md).toBe(12)
+    expect(tokens.spacingRoles).toEqual({ group: 'lg', inset: 'xl', related: 'sm', section: '2xl' })
     expect(result.text).toContain('--ui-space-section')
     expect(result.text).toContain('surfaces own padding')
   })
 
-  it('labels every native theme API, including GPUI', () => {
-    const { text } = getTokens()
+  it('labels every native theme API in theme detail, including GPUI', () => {
+    const { text } = getTokens({ theme: 'studio' })
 
     expect(text).toContain('GPUI LumenPreset::Studio')
     expect(text).not.toContain('undefined LumenPreset')
@@ -1245,14 +1388,16 @@ describe('Dioxus contracts', () => {
     const partial = listComponents({ framework: 'dioxus' }, withoutDioxus('Button'))
 
     expect(all.data.count).toBe(data.components.length)
-    expect(all.data.components.every(component => component.frameworks.includes('dioxus'))).toBe(true)
-    expect(all.text).toContain('astro, elements, react, dioxus')
-    expect(filtered.data.components.map(component => component.name)).toContain('DateRangePicker')
+    expect(
+      listedEntries(all).every(entry => entry.frameworks === undefined || entry.frameworks.includes('dioxus'))
+    ).toBe(true)
+    expect(listedNames(filtered)).toContain('DateRangePicker')
     expect(partial.data.count).toBe(data.components.length - 1)
-    expect(partial.data.components.map(component => component.name)).not.toContain('Button')
-    expect(listComponents({ framework: 'react' }, withoutDioxus('Button')).data.components).toContainEqual(
+    expect(listedNames(partial)).not.toContain('Button')
+    expect(listedEntries(listComponents({ framework: 'react' }, withoutDioxus('Button')))).toContainEqual(
       expect.objectContaining({ frameworks: ['astro', 'elements', 'react'], name: 'Button' })
     )
+    expect(listComponents({ framework: 'react' }, withoutDioxus('Button')).text).toContain('Button — ')
   })
 
   it('searches Dioxus contracts without web-only recipes', () => {

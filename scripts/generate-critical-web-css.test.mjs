@@ -29,7 +29,10 @@ test('critical CSS outputs stay identical, focused, and materially smaller', asy
 
   assert.match(canonical, /\.ui-table__label/u)
 
-  assert.doesNotMatch(canonical, /\.ui-animated-portrait/u)
+  // The base theme-font rule names the portrait root, but none of its component rules may load.
+  assert.doesNotMatch(canonical, /\.ui-animated-portrait(?:__|\s*\{)/u)
+
+  assert.match(canonical, /\.ui-animated-portrait,/u)
 
   assert.ok(Buffer.byteLength(canonical) < Buffer.byteLength(full) * 0.7)
 })

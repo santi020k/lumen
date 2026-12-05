@@ -5,6 +5,7 @@ import { promisify } from 'node:util'
 import { describe, expect, test as it } from 'vitest'
 
 import { loadLumenData } from './data.js'
+import { getSetup } from './setup.js'
 import { getTokens } from './tools.js'
 
 const repoRoot = new URL('../../../', import.meta.url)
@@ -30,11 +31,19 @@ const adapterDirectories: Record<string, string> = {
 
 const hslChannels = /^\d{1,3} \d{1,3}% \d{1,3}%$/
 
+const defaultTokens = () => {
+  const { data } = getTokens()
+
+  if (!('tokens' in data)) throw new Error('Expected the default token output.')
+
+  return data.tokens
+}
+
 describe('lumen_get_tokens themes', () => {
-  const { themes } = getTokens().data.tokens
+  const { themes } = loadLumenData().tokens
 
   it('keeps the core preset names and lists each theme once', () => {
-    const { tokens } = getTokens().data
+    const tokens = defaultTokens()
     const ids = themes.map(theme => theme.id)
 
     expect(tokens.presets.names).toEqual(['default', 'glass'])
@@ -244,11 +253,68 @@ describe('lumen_get_tokens themes', () => {
 
     expect(text).toContain(`## Themes (${themes.length})`)
     expect(text).toContain('lumen_get_setup')
-    expect(text).toContain('React Native paperTheme')
     expect(text).toContain('data-lumen-preset="voltage"')
     expect(text).toContain('data-lumen-preset="studio"')
     expect(text).toContain('data-lumen-preset="aura"')
     expect(text).toContain('--ui-brand-fill')
+    expect(text).not.toContain('React Native paperTheme')
+  })
+
+  it('lists compact theme summaries by default', () => {
+    const tokens = defaultTokens()
+
+    expect(JSON.stringify(tokens).length).toBeLessThan(8000)
+    expect(tokens.themes.map(theme => theme.id)).toEqual(themes.map(theme => theme.id))
+
+    for (const summary of tokens.themes) {
+      expect(Object.keys(summary).sort()).toEqual([
+        'description',
+        'id',
+        'kind',
+        'label',
+        'presetAttribute',
+        'stylesheet',
+        'themeAttribute'
+      ])
+    }
+  })
+
+  it('returns one theme in full when a theme is named', () => {
+    const paper = themes.find(theme => theme.id === 'paper')
+    const result = getTokens({ theme: 'paper' })
+
+    expect(result.isError).toBeUndefined()
+    expect(result.data).toEqual({ found: true, theme: paper })
+    expect(result.text).toContain('# Paper theme (paper)')
+    expect(result.text).toContain('React Native paperTheme')
+    expect(result.text).toContain('Colors (HSL channels)')
+    expect(result.text).toContain("import '@santi020k/lumen-react/styles/themes/paper.css'")
+    expect(JSON.stringify(result.data).length).toBeLessThan(JSON.stringify(defaultTokens()).length)
+  })
+
+  it('matches a theme by label, case and surrounding space', () => {
+    const result = getTokens({ theme: '  Santi020k Mono ' })
+
+    expect(result.data).toMatchObject({ found: true, theme: { id: 'santi020k-mono' } })
+  })
+
+  it('names the valid theme ids for an unknown theme', () => {
+    const result = getTokens({ theme: 'neon' })
+
+    expect(result.isError).toBe(true)
+    expect(result.data).toEqual({
+      found: false,
+      message: result.text,
+      themes: themes.map(theme => theme.id)
+    })
+    expect(result.text).toBe(`Unknown theme "neon". Theme ids: ${themes.map(theme => theme.id).join(', ')}.`)
+  })
+
+  it('resolves themes the same way in lumen_get_setup', () => {
+    expect(getSetup({ target: 'react', theme: 'Paper' }).data).toMatchObject({
+      found: true,
+      setup: { theme: { id: 'paper' } }
+    })
   })
 
   it('builds theme metadata from the canonical scoped Santi palettes', async () => {

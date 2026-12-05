@@ -26,6 +26,41 @@ test('uses canonical routes and final descriptions while keeping branding out of
   expect(metadata.alt).toContain('SwiftUI')
 })
 
+test('drops a description lead-in that repeats the card heading but keeps the page description', () => {
+  const description = 'Timer for SwiftUI: Display countdowns and elapsed time. Examples and API reference.'
+  const metadata = getSocialCardMetadata({
+    ...page('/docs/apple/components/timer', 'Timer for SwiftUI - Lumen UI'),
+    description
+  })
+
+  expect(metadata.cardDescription).toBe('Display countdowns and elapsed time. Examples and API reference.')
+  expect(metadata.description).toBe(description)
+})
+
+test('drops a lead-in that names the start of a longer heading', () => {
+  const metadata = getSocialCardMetadata({
+    ...page('/docs/components/site-header', 'Site Header Component for Astro & React - Lumen UI'),
+    description: 'Site header: Builds a public website header with responsive navigation.'
+  })
+
+  expect(metadata.cardDescription).toBe('Builds a public website header with responsive navigation.')
+})
+
+test.each([
+  ['a lead-in that is not the heading', 'Button for SwiftUI', 'Accessible by default: Build a native button.'],
+  ['a lead-in that ends inside a heading word', 'Tabs for SwiftUI', 'Tab: Switch between related panels.'],
+  ['a colon without a following space', 'Button for SwiftUI', 'Button for SwiftUI:Run native actions.'],
+  ['a lead-in with nothing after it', 'Button for SwiftUI', 'Button for SwiftUI: '],
+  ['no lead-in', 'Button for SwiftUI', 'Build an accessible button with native usage and API guidance.']
+])('keeps the full card description for %s', (_case, heading, description) => {
+  const metadata = getSocialCardMetadata({
+    ...page('/docs/apple/components/button', `${heading} - Lumen UI`),
+    description
+  })
+
+  expect(metadata.cardDescription).toBe(description)
+})
+
 test('uses concise homepage artwork copy without changing canonical page metadata', () => {
   const home = page('/', 'Lumen UI - Accessible Components for AI Coding Agents')
   const metadata = getSocialCardMetadata(home)

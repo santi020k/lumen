@@ -34,14 +34,22 @@ Treat Astro as the reference surface, while following the user's existing stack.
      results do not cover the requirement. Read `detail: "usage"` for the selected contracts; request source only
      to resolve a specific missing detail. Reuse retrieved contracts within the same matching
      catalog version instead of listing the full catalog for every component.
-   - When Lumen MCP is connected, read snapshot metadata, diagnostics, and agent rules, and compare
-     resolved installed versions with `lumen_check_compatibility` for the chosen adapter.
+   - When Lumen MCP is connected, compare resolved installed versions with
+     `lumen_check_compatibility` for the chosen adapter. This skill already carries the agent rules;
+     call `lumen_get_rules` only when you need the full documentation index.
      For Astro, React, Elements, and Dioxus, search with the target framework, then read the selected
      component's usage contract and tokens. For a project without Lumen yet, call `lumen_get_setup`
      for the target and its supported package-manager and theme options instead of guessing install
      commands, style imports, or runtime setup.
      Retain the catalog manifest when the client supports caching so a later catalog diff identifies
      only the contracts that changed.
+   - Keep context lean: every result stays in context for the rest of the task. Plan the screens
+     first, call `lumen_get_setup` once with every component you expect to use, and request the
+     remaining usage contracts together. When compatibility matches, treat those contracts as the
+     installed API; search an installed declaration only for one missing detail instead of reading
+     the package README, whole declaration files, or compiled source. Pass `framework` to
+     `lumen_search_icons`, collect icon needs into few searches, and call `lumen_get_tokens` without
+     a theme unless you are applying one.
    - For native targets, prefer `lumen_list_native_components` and `lumen_get_native_component`.
      WidgetKit uses `platform: "swiftui"`, Wear OS uses `platform: "compose"`, and the ArkUI pilot
      uses `platform: "harmonyos"`. React Native on HarmonyOS still uses `platform: "react-native"`.
@@ -106,7 +114,8 @@ Treat Astro as the reference surface, while following the user's existing stack.
   parallel tab controller.
 - Use accessible names, native semantics, visible focus, keyboard paths, and meaningful empty,
   loading, error, success, disabled, and destructive states.
-- Use canonical Lucide names: web `Icon name="search"`, Dioxus `icons::lucide::SEARCH`, and the
+- Use canonical Lucide names: web `Icon name="search"` (React build-time icons: `Icon icon={Search}`
+  from `@santi020k/lumen-react/icons`), Dioxus `icons::lucide::SEARCH`, and the
   React Native, SwiftUI, Compose, and ArkUI `LumenIcon` name catalogs (`LumenIconName` in SwiftUI,
   Compose, and ArkUI). WidgetKit uses its documented SF Symbol treatments.
   Check the selected product's public icon contract before using app-provided graphics,

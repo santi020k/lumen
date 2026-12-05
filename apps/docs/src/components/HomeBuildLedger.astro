@@ -1,0 +1,146 @@
+---
+import { ButtonLink, Card, Eyebrow, Link, Meter, ScrollReveal, Stat, StatGroup } from '@santi020k/lumen-astro'
+
+import { aiBuildLedger, clientTotal, compactCount } from '../data/ai-build-ledger'
+
+const { clients, git, totals } = aiBuildLedger
+const exact = new Intl.NumberFormat('en-US')
+const date = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'long', timeZone: 'UTC', year: 'numeric' })
+const formatDate = (value: string): string => date.format(new Date(`${value}T00:00:00Z`))
+
+const shares = clients.map((client, index) => ({
+  client: client.client,
+  id: `ledger-client-${index}`,
+  share: Math.round((clientTotal(client) / totals.tokens) * 1000) / 10,
+  total: compactCount(clientTotal(client))
+}))
+---
+
+<section class="home-section home-container home-ledger" id="ai-ledger" aria-labelledby="ledger-title">
+  <ScrollReveal animation="slide-up">
+    <div class="home-section__head home-section__head--split">
+      <div>
+        <Eyebrow>The work behind the pieces</Eyebrow>
+        <h2 id="ledger-title">{compactCount(totals.tokens)} AI tokens went into Lumen.<br />Your agent builds on the result.</h2>
+      </div>
+      <div class="home-section__aside">
+        <p>
+          We build Lumen with Codex, Claude Code, and Antigravity. Each component, token, and native
+          adapter is designed, reviewed, and tested here, so your agent can compose it instead of
+          starting from a blank file.
+        </p>
+        <ButtonLink href="/guides/measure-ai-ui-token-usage#build-ledger" showArrow variant="inline">
+          See how we counted
+        </ButtonLink>
+      </div>
+    </div>
+  </ScrollReveal>
+
+  <Card class="home-ledger__panel">
+    <StatGroup class="home-ledger__stats" dividers>
+      <Stat label="AI tokens processed" value={compactCount(totals.tokens)} />
+      <Stat label="tokens written by models" value={compactCount(totals.outputTokens)} />
+      <Stat label="lines added" value={`+${compactCount(git.linesAdded)}`} />
+      <Stat label="lines deleted" value={`−${compactCount(git.linesDeleted)}`} />
+      <Stat label="commits" value={exact.format(git.commits)} />
+    </StatGroup>
+
+    <ul class="home-ledger__clients" aria-label="AI tokens by client">
+      {shares.map(item => (
+        <li>
+          <span class="home-ledger__client" id={item.id}>{item.client}</span>
+          <Meter
+            aria-labelledby={item.id}
+            max={100}
+            value={item.share}
+            valueLabel="{value}% of AI tokens"
+          />
+          <span class="home-ledger__total">{item.total}</span>
+        </li>
+      ))}
+    </ul>
+
+    <p class="home-ledger__note">
+      From local client logs on one development Mac, {formatDate(git.firstCommit)} to{' '}
+      {formatDate(aiBuildLedger.measuredOn)}. It's a lower bound: Claude Code keeps about 30 days of
+      logs and older Antigravity usage isn't stored. Most tokens are cached input, so this measures
+      work, not cost. Reading Lumen's guidance still costs your agent tokens;{' '}
+      <Link href="/guides/measure-ai-ui-token-usage#app-pilot">see what our app-sized pilot found</Link>.
+    </p>
+  </Card>
+</section>
+
+<style>
+  .home-ledger {
+    scroll-margin-top: 5rem;
+  }
+
+  .home-ledger :global(.home-ledger__panel) {
+    display: grid;
+    gap: clamp(1.25rem, 3vw, 2rem);
+    margin-top: clamp(1.5rem, 4vw, 2.5rem);
+    border-color: hsl(var(--line));
+    box-shadow: none;
+    padding: clamp(1.25rem, 3vw, 2rem);
+  }
+
+  .home-ledger :global(.home-ledger__stats) {
+    --ui-stat-group-min-width: 9.5rem;
+  }
+
+  .home-ledger :global(.home-ledger__stats .ui-stat-value) {
+    color: hsl(var(--ink));
+    font-family: var(--app-font-display), sans-serif;
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .home-ledger__clients {
+    display: grid;
+    gap: .75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .home-ledger__clients > li {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr) 3.5rem;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .home-ledger__client {
+    color: hsl(var(--ink));
+    font-size: .875rem;
+    font-weight: 700;
+  }
+
+  .home-ledger__total {
+    color: hsl(var(--ink-soft));
+    font-size: .875rem;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  .home-ledger__note {
+    max-width: 52rem;
+    margin: 0;
+    color: hsl(var(--ink-muted));
+    font-size: .8125rem;
+    line-height: 1.65;
+  }
+
+  @media (max-width: 760px) {
+    .home-ledger__clients > li {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: .35rem 1rem;
+    }
+
+    .home-ledger__clients > li > :global(.ui-meter) {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+</style>

@@ -16,7 +16,9 @@ import {
   lumenNativeSetupPlatforms,
   lumenSetupTargets
 } from './data.js'
+import { resolveImportStatements } from './imports.js'
 import { normalize } from './normalize.js'
+import { resolveTheme } from './themes.js'
 import { type LumenToolResult, resolveComponent, resolveNativeComponent, resolveRecipe } from './tools.js'
 
 export const lumenPackageManagers = ['pnpm', 'npm', 'yarn', 'bun'] as const
@@ -68,6 +70,8 @@ interface LumenSetupComponent {
 }
 
 export interface LumenSetupDetails {
+  /** Web targets: how dark mode, the theme switch, named presets and density are applied. */
+  appearance: string[]
   availableThemes: string[]
   cli: null | {
     commands: { command: string; purpose: string }[]
@@ -83,7 +87,8 @@ export interface LumenSetupDetails {
   recipe: null | { command: string; instructions: string[]; name: string }
   requirements: string[]
   runtime: { code: LumenSetupCode | null; steps: string[] }
-  styles: { imports: string[]; notes: string[] }
+  /** `pageBase` paints the document: React and Elements style only component roots. */
+  styles: { imports: string[]; notes: string[]; pageBase: LumenSetupCode | null }
   target: LumenSetupTarget
   theme: null | {
     code: LumenSetupCode | null
@@ -107,6 +112,7 @@ export const lumenSetupOutputSchema = z.union([
   z.strictObject({
     found: z.literal(true),
     setup: z.strictObject({
+      appearance: textsSchema,
       availableThemes: textsSchema,
       cli: z
         .strictObject({
@@ -140,7 +146,7 @@ export const lumenSetupOutputSchema = z.union([
       recipe: z.strictObject({ command: textSchema, instructions: textsSchema, name: textSchema }).nullable(),
       requirements: textsSchema,
       runtime: z.strictObject({ code: codeSchema.nullable(), steps: textsSchema }),
-      styles: z.strictObject({ imports: textsSchema, notes: textsSchema }),
+      styles: z.strictObject({ imports: textsSchema, notes: textsSchema, pageBase: codeSchema.nullable() }),
       target: z.enum(lumenSetupTargets),
       theme: z
         .strictObject({
@@ -161,6 +167,25 @@ const isWebTarget = (target: LumenSetupTarget): target is WebTarget =>
   target === 'astro' || target === 'react' || target === 'elements'
 
 const isNativeTarget = (target: LumenSetupTarget): target is NativeTarget => target in lumenNativeSetupPlatforms
+
+const themeSwitchNotes: Record<WebTarget, string> = {
+  astro: 'For a theme switch, render <ThemeToggle /> with UIPrimitives mounted.',
+  elements: 'For a theme switch, render <lumen-theme-toggle> after registering ThemeToggle.',
+  react:
+    'For a theme switch, wire the hook: const { toggleTheme } = useThemeToggle(); <ThemeToggle onClick={toggleTheme} />. ThemeToggle alone only renders the button.'
+}
+
+// Verified against packages/core/styles/foundation.css, packages/core/src/theme-toggle.ts and the
+// density rules in packages/lumen/styles.css. Native targets theme through their own setup steps.
+const appearanceNotes = (target: LumenSetupTarget): string[] =>
+  isWebTarget(target)
+    ? [
+        'Light is the default. Dark mode is data-theme="dark" on <html>, or on a container to scope it. The CSS does not follow prefers-color-scheme: to match the system, set data-theme from matchMedia("(prefers-color-scheme: dark)") yourself.',
+        `${themeSwitchNotes[target]} It sets data-theme and the dark class on <html> and saves the choice in localStorage under "lumen-theme".`,
+        'Named presets add their stylesheet and data-lumen-preset="<id>" on <html> (pass theme for exact steps); they switch to dark with the same data-theme="dark", or data-lumen-scheme="dark".',
+        'Density: data-ui-density="compact", "comfortable" or "spacious" on <html> or any container sets control heights, padding and gaps, not text size. Unset keeps each component\'s default.'
+      ]
+    : []
 
 const unique = (values: readonly string[]): string[] => [...new Set(values)]
 
@@ -229,9 +254,6 @@ const resolveNativeName = (name: string, data: LumenData): LumenNativeComponentS
   data.nativeComponents.find(
     component => compact(component.name) === compact(name) || compact(component.id) === compact(name)
   )
-
-const resolveTheme = (name: string, data: LumenData): LumenThemeSnapshot | undefined =>
-  data.tokens.themes.find(theme => compact(theme.id) === compact(name) || compact(theme.label) === compact(name))
 
 const themeAvailable = (theme: LumenThemeSnapshot, target: LumenSetupTarget): boolean =>
   isWebTarget(target) ? true : theme.native.some(entry => entry.platform === target)
@@ -469,7 +491,7 @@ const webComponentSetup = (
   const stylesheet = data.setup.componentStylesheets[component.name]
 
   return {
-    imports: unique(detail.importStatement.split('\n').filter(Boolean)),
+    imports: unique(resolveImportStatements(detail.importStatement, detail.example)),
     name: component.name,
     packageName: detail.packageName,
     setup: detail.behavior ? [detail.behavior.setup] : [],
@@ -527,8 +549,21 @@ const componentSetups = (
   }))
 }
 
-const styleSetup = (snapshot: LumenSetupTargetSnapshot, components: LumenSetupComponent[]) => {
+// The foundation sets fonts and colors on component roots only, so React and Elements apps paint the document.
+const pageBaseCss: LumenSetupCode = {
+  code: 'body {\n  margin: 0;\n  background: hsl(var(--canvas));\n  color: hsl(var(--ink));\n  font-family: var(--ui-font);\n}',
+  language: 'css'
+}
+
+const pageBaseNote = 'Add pageBase once to the global stylesheet: Lumen styles component roots, not the document body.'
+
+const styleSetup = (
+  target: LumenSetupTarget,
+  snapshot: LumenSetupTargetSnapshot,
+  components: LumenSetupComponent[]
+): LumenSetupDetails['styles'] => {
   const { componentPrefix, foundation, full, mode, notes } = snapshot.styles
+  const pageBase = target === 'react' || target === 'elements' ? pageBaseCss : null
 
   if (mode === 'selective' && foundation) {
     return {
@@ -539,19 +574,22 @@ const styleSetup = (snapshot: LumenSetupTargetSnapshot, components: LumenSetupCo
           ? [
               `Add import '${componentPrefix}<component>.css' for each component you render, or import '${full}' for the complete catalog instead.`
             ]
-          : [])
-      ]
+          : []),
+        ...(pageBase ? [pageBaseNote] : [])
+      ],
+      pageBase
     }
   }
 
   if (mode === 'automatic' && foundation) {
     return {
       imports: [],
-      notes: [...notes, `For hand-written Lumen markup outside components, import '${foundation}' once.`]
+      notes: [...notes, `For hand-written Lumen markup outside components, import '${foundation}' once.`],
+      pageBase: null
     }
   }
 
-  return { imports: [], notes: notes.length > 0 ? notes : ['No stylesheet import is needed.'] }
+  return { imports: [], notes: notes.length > 0 ? notes : ['No stylesheet import is needed.'], pageBase: null }
 }
 
 const runtimeSetup = (
@@ -864,11 +902,13 @@ const verificationSteps = (
     ],
     elements: [
       'Confirm defineLumenElements() runs once before any lumen-* tag renders.',
-      'Confirm every rendered component, including conditional and runtime-inserted content, has its CSS imported.'
+      'Confirm every rendered component, including conditional and runtime-inserted content, has its CSS imported.',
+      'Confirm the page base paints the body with canvas, ink and --ui-font in light and dark schemes.'
     ],
     react: [
       'Confirm interactive components use their documented hooks and that no Astro UIPrimitives is mounted.',
-      'Confirm every rendered component, including conditional and runtime-inserted content, has its CSS imported.'
+      'Confirm every rendered component, including conditional and runtime-inserted content, has its CSS imported.',
+      'Confirm the page base paints the body with canvas, ink and --ui-font in light and dark schemes.'
     ],
     'react-native': [
       'Confirm one LumenProvider wraps the application root.',
@@ -938,6 +978,7 @@ const buildDetails = (
   }
 
   return {
+    appearance: appearanceNotes(target),
     availableThemes: data.tokens.themes.filter(entry => themeAvailable(entry, target)).map(entry => entry.id),
     cli,
     components,
@@ -961,7 +1002,7 @@ const buildDetails = (
         : null,
     requirements: requirementLines(snapshot),
     runtime: runtimeSetup(target, snapshot, inputs),
-    styles: styleSetup(snapshot, components),
+    styles: styleSetup(target, snapshot, components),
     target,
     theme,
     verification: verificationSteps(target, packageManager, snapshot, data, inputs.theme)
@@ -1006,7 +1047,9 @@ const formatSetup = (setup: LumenSetupDetails): string => {
     )
   }
 
-  sections.push(...setup.styles.notes)
+  sections.push(...setup.styles.notes, ...(setup.styles.pageBase ? fence(setup.styles.pageBase) : []))
+
+  if (setup.appearance.length > 0) sections.push('', '## Appearance', ...setup.appearance.map(line => `- ${line}`))
 
   sections.push(
     '',

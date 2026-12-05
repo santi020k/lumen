@@ -209,7 +209,7 @@ const services = [
       <Stat variant="bare" label="Subtotal" value="$0.00" data-cart-total />
       <div class="starter-shipping" data-shipping data-threshold={freeShippingThreshold}>
         <p class="starter-shipping-message" data-shipping-message>
-          Free shipping on orders over
+          Free shipping on orders over{' '}
           <FormattedNumber currency="USD" format="currency" maximumFractionDigits={0} value={freeShippingThreshold} />.
         </p>
         <Progress

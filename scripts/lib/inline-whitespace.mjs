@@ -5,28 +5,33 @@
  * inserts the explicit `{' '}` that Astro documents as the fix.
  */
 
-export interface InlineWhitespaceGap {
-  /** Offset where `{' '}` restores the space: the end of the line that loses it. */
-  offset: number
-  line: number
-  column: number
-  /** Readable context, such as `One⏎<code>`. */
-  context: string
-}
+/**
+ * @typedef {object} InlineWhitespaceGap
+ * @property {number} offset Offset where `{' '}` restores the space: the end of the line that loses it.
+ * @property {number} line
+ * @property {number} column
+ * @property {string} context Readable context, such as `One⏎<code>`.
+ */
 
-type FoundGap = Pick<InlineWhitespaceGap, 'context' | 'offset'>
+/** @typedef {Pick<InlineWhitespaceGap, 'context' | 'offset'>} FoundGap */
 
-interface Located {
-  type: string
-  start: number
-  end: number
-}
+/**
+ * @param {unknown} value
+ * @returns {value is Record<string, unknown>}
+ */
+const isRecord = value => typeof value === 'object' && value !== null
 
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null
+/**
+ * @param {unknown} value
+ * @returns {value is readonly unknown[]}
+ */
+const isList = value => Array.isArray(value)
 
-const isList = (value: unknown): value is readonly unknown[] => Array.isArray(value)
-
-const isLocated = (value: unknown): value is Located =>
+/**
+ * @param {unknown} value
+ * @returns {value is { type: string, start: number, end: number }}
+ */
+const isLocated = value =>
   isRecord(value) && typeof value.type === 'string' && typeof value.start === 'number' && typeof value.end === 'number'
 
 // Phrasing elements that sit inside running text. A space before a block element or a line break
@@ -65,14 +70,32 @@ const inlineTags = new Set([
 const opaqueTags = new Set(['math', 'pre', 'script', 'style', 'svg', 'template', 'textarea'])
 const opaqueAttributes = new Set(['is:raw', 'set:html', 'set:text'])
 
+// Lumen glyphs that sit beside a label in a flex row whose gap provides the spacing, such as
+// `.ui-badge:has(> :is(.ui-status-dot, .ui-icon))`.
+const glyphComponents = new Set(['Icon', 'StatusDot'])
+
+// Lumen components that lay their children out in an inline-flex row with a gap (`.ui-button`), so
+// a space between their direct children is never visible.
+const gappedRowComponents = new Set(['Button', 'ButtonLink'])
+
 // No space belongs after an opening bracket or before closing punctuation, so JSX's removal is wanted
 // there: `(\n<code>x</code>)` and `</Link>\n, so` render correctly.
 const openingPunctuation = new Set(['(', '[', '{', '“', '‘'])
 const closingPunctuation = new Set(['.', ',', ';', ':', '!', '?', ')', ']', '}', '”', '’', '"', "'", '%', '…'])
-const isSpace = (character: string | undefined): boolean => character !== undefined && /\s/u.test(character)
 
-/** Whether prose ending in `content` (leading whitespace kept) takes a space before the next inline element. */
-const takesSpaceAfter = (content: string): boolean => {
+/**
+ * @param {string | undefined} character
+ * @returns {boolean}
+ */
+const isSpace = character => character !== undefined && /\s/u.test(character)
+
+/**
+ * Whether prose ending in `content` (leading whitespace kept) takes a space before the next inline element.
+ *
+ * @param {string} content
+ * @returns {boolean}
+ */
+const takesSpaceAfter = content => {
   const last = content.at(-1) ?? ''
 
   if (openingPunctuation.has(last)) return false
@@ -84,8 +107,13 @@ const takesSpaceAfter = (content: string): boolean => {
   return true
 }
 
-/** Whether prose starting with `content` (trailing whitespace kept) takes a space after the previous inline element. */
-const takesSpaceBefore = (content: string): boolean => {
+/**
+ * Whether prose starting with `content` (trailing whitespace kept) takes a space after the previous inline element.
+ *
+ * @param {string} content
+ * @returns {boolean}
+ */
+const takesSpaceBefore = content => {
   const first = content.at(0) ?? ''
 
   if (first === '/') return isSpace(content.at(1))
@@ -93,20 +121,30 @@ const takesSpaceBefore = (content: string): boolean => {
   return !closingPunctuation.has(first)
 }
 
-const nameOf = (value: unknown): string | undefined => {
-  if (!isRecord(value)) return undefined
+/**
+ * @param {unknown} value
+ * @returns {string | undefined}
+ */
+const nameOf = value => {
+  if (!isRecord(value)) return
   if (value.type === 'JSXIdentifier' && typeof value.name === 'string') return value.name
   if (value.type === 'JSXNamespacedName') return `${nameOf(value.namespace) ?? ''}:${nameOf(value.name) ?? ''}`
   if (value.type === 'JSXMemberExpression') return `${nameOf(value.object) ?? ''}.${nameOf(value.property) ?? ''}`
-
-  return undefined
 }
 
-const elementName = (node: Record<string, unknown>): string =>
-  nameOf(isRecord(node.openingElement) ? node.openingElement.name : undefined) ?? ''
+/**
+ * @param {Record<string, unknown>} node
+ * @returns {string}
+ */
+const elementName = node => nameOf(isRecord(node.openingElement) ? node.openingElement.name : undefined) ?? ''
 
-/** `{' '}` and other whitespace-only string expressions already provide the space. */
-const isExplicitSpace = (node: Record<string, unknown>): boolean => {
+/**
+ * `{' '}` and other whitespace-only string expressions already provide the space.
+ *
+ * @param {Record<string, unknown>} node
+ * @returns {boolean}
+ */
+const isExplicitSpace = node => {
   if (node.type !== 'JSXExpressionContainer' || !isRecord(node.expression)) return false
 
   const { expression } = node
@@ -118,15 +156,25 @@ const isExplicitSpace = (node: Record<string, unknown>): boolean => {
   return false
 }
 
-const hasAttribute = (node: Record<string, unknown>, name: string): boolean => {
+/**
+ * @param {Record<string, unknown>} node
+ * @param {string} name
+ * @returns {boolean}
+ */
+const hasAttribute = (node, name) => {
   const opening = node.openingElement
   const attributes = isRecord(opening) && isList(opening.attributes) ? opening.attributes : []
 
   return attributes.some(attribute => isRecord(attribute) && nameOf(attribute.name) === name)
 }
 
-/** Whether a sibling renders inline, so the space next to it is visible. */
-const isInlineSibling = (node: unknown): boolean => {
+/**
+ * Whether a sibling renders inline, so the space next to it is visible.
+ *
+ * @param {unknown} node
+ * @returns {boolean}
+ */
+const isInlineSibling = node => {
   if (!isRecord(node)) return false
   if (node.type === 'JSXFragment') return true
   if (node.type === 'JSXExpressionContainer') {
@@ -136,18 +184,27 @@ const isInlineSibling = (node: unknown): boolean => {
 
   const name = elementName(node)
 
-  // Slotted content renders elsewhere, and Lumen places an `Icon` beside its label in a flex row
-  // whose gap provides the spacing.
-  if (name === 'Icon' || hasAttribute(node, 'slot')) return false
+  // Slotted content renders elsewhere, and glyphs get their spacing from the row they sit in.
+  if (glyphComponents.has(name) || hasAttribute(node, 'slot')) return false
 
   // Components and member expressions such as `<Link>` or `<Icons.Star>` usually render inline in prose.
   return inlineTags.has(name) || /^[A-Z]/u.test(name) || name.includes('.')
 }
 
-const textOf = (node: unknown): string | undefined =>
+/**
+ * @param {unknown} node
+ * @returns {string | undefined}
+ */
+const textOf = node =>
   isRecord(node) && node.type === 'JSXText' && typeof node.raw === 'string' ? node.raw : undefined
 
-const gapsInChildren = (children: readonly unknown[], source: string, gaps: FoundGap[]): void => {
+/**
+ * @param {readonly unknown[]} children
+ * @param {string} source
+ * @param {FoundGap[]} gaps
+ * @returns {void}
+ */
+const gapsInChildren = (children, source, gaps) => {
   for (const [index, child] of children.entries()) {
     const raw = textOf(child)
 
@@ -179,13 +236,16 @@ const gapsInChildren = (children: readonly unknown[], source: string, gaps: Foun
 /**
  * Lists the line breaks that JSX whitespace rules remove between text and an inline element.
  *
- * @param source The `.astro` file contents.
- * @param ast The `ast` returned by `@astrojs/compiler-rs` `parse(source)`.
+ * @param {string} source The `.astro` file contents.
+ * @param {unknown} ast The `ast` returned by `@astrojs/compiler-rs` `parse(source)`.
+ * @returns {InlineWhitespaceGap[]}
  */
-export const findInlineWhitespaceGaps = (source: string, ast: unknown): InlineWhitespaceGap[] => {
-  const found: FoundGap[] = []
+export const findInlineWhitespaceGaps = (source, ast) => {
+  /** @type {FoundGap[]} */
+  const found = []
   // An explicit stack keeps deeply nested templates from overflowing the call stack.
-  const pending: unknown[] = [ast]
+  /** @type {unknown[]} */
+  const pending = [ast]
 
   while (pending.length > 0) {
     const value = pending.pop()
@@ -206,7 +266,9 @@ export const findInlineWhitespaceGaps = (source: string, ast: unknown): InlineWh
       continue
     }
 
-    if (isElement && isList(value.children)) gapsInChildren(value.children, source, found)
+    if (isElement && isList(value.children) && !gappedRowComponents.has(elementName(value))) {
+      gapsInChildren(value.children, source, found)
+    }
 
     // The template root holds top-level text and elements the same way an element does.
     if (value.type === 'AstroRoot' && isList(value.body)) gapsInChildren(value.body, source, found)
@@ -219,7 +281,8 @@ export const findInlineWhitespaceGaps = (source: string, ast: unknown): InlineWh
   found.sort((left, right) => left.offset - right.offset)
 
   // One pass over the source gives every gap its line and column.
-  const gaps: InlineWhitespaceGap[] = []
+  /** @type {InlineWhitespaceGap[]} */
+  const gaps = []
   let line = 1
   let lineStart = 0
   let index = 0
@@ -238,10 +301,17 @@ export const findInlineWhitespaceGaps = (source: string, ast: unknown): InlineWh
   return gaps
 }
 
-/** Inserts `{' '}` at every gap. The result has no gaps left for the same template. */
-export const fixInlineWhitespaceGaps = (source: string, gaps: readonly InlineWhitespaceGap[]): string => {
+/**
+ * Inserts `{' '}` at every gap. The result has no gaps left for the same template.
+ *
+ * @param {string} source
+ * @param {readonly InlineWhitespaceGap[]} gaps
+ * @returns {string}
+ */
+export const fixInlineWhitespaceGaps = (source, gaps) => {
   const offsets = [...new Set(gaps.map(gap => gap.offset))].sort((left, right) => left - right)
-  const parts: string[] = []
+  /** @type {string[]} */
+  const parts = []
   let previous = 0
 
   for (const offset of offsets) {

@@ -151,6 +151,15 @@ const measurements = [
     raw: 5_500,
     gzip: 2_500
   },
+  // Internal icons use granular icon data. A name lookup here pulled the whole icon catalog (172 KB gzip).
+  {
+    label: 'React ThemeToggle consumer',
+    contents: "export { ThemeToggle } from '@santi020k/lumen-react'",
+    resolveDirectory: 'packages/react',
+    packageName: '@santi020k/lumen-react',
+    raw: 8_000,
+    gzip: 3_500
+  },
   {
     label: 'Elements VirtualList consumer',
     contents:

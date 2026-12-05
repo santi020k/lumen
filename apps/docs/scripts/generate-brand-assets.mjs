@@ -22,6 +22,14 @@ for (const [name, size] of [
   await sharp(icon).resize(size, size).png().toFile(resolve(publicRoot, name))
 }
 
+// Maskable icons are cropped to a circle as small as 80% of the tile, so use the native transparent
+// mark, which keeps the monogram and point of light inside that safe zone, on the full-bleed tile.
+await sharp(resolve(root, '../../apps/store-assets/lumen-playground-mark.svg'))
+  .resize(512, 512)
+  .flatten({ background: '#0f172a' })
+  .png()
+  .toFile(resolve(publicRoot, 'icon-maskable-512.png'))
+
 await copyFile(resolve(publicRoot, 'favicon-32x32.png'), resolve(pluginAssets, 'icon.png'))
 
 await copyFile(resolve(publicRoot, 'logo.svg'), resolve(pluginAssets, 'logo.svg'))

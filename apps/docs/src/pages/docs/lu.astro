@@ -68,7 +68,7 @@ const examples = [
     compact
     eyebrow="Lu mascot"
     title="Meet Lu."
-    description="Lu is Lumen’s calm, curious companion. Use the same ivory lantern, cyan details, and warm flame across your websites and projects."
+    description="Lu is Lumen’s calm, curious guide on Lumen-owned surfaces. It shows up on lost pages, empty searches, and agent workflows, and the text beside it always carries the message."
   />
 
   <section class="lu-guide-section" id="preview">
@@ -77,11 +77,30 @@ const examples = [
     <Card class="lu-guide-preview"><LuDemo /></Card>
   </section>
 
-  <section class="lu-guide-section" id="setup">
-    <h2>Use the shared player</h2>
+  <section class="lu-guide-section" id="where-lu-appears">
+    <h2>Where Lu appears</h2>
+    <p>Lu has a few specific jobs on this site. Each time, nearby text carries the message.</p>
+    <Typography class="lu-guide-list">
+    <ul>
+      <li>On the 404 page, Lu’s thinking pose sits with the message “This path has gone dark.”</li>
+      <li>When docs search finds nothing, a small thinking Lu appears beside the “No results” text.</li>
+      <li>On the homepage, a small idle Lu peeks over the top edge of the AI workflow card.</li>
+    </ul>
+    </Typography>
     <p>
-      Lu is an optional entry point in <code>@santi020k/lumen</code>. Import its player,
-      stylesheet, and artwork only where you use the mascot. The player has no runtime dependencies.
+      Use Lu on Lumen-owned surfaces when the text already explains what happened and a guide adds
+      warmth: a lost page, an empty search, a wait on an agent, or a success the user caused. Show
+      one Lu per view, prefer a still pose, and keep it out of tables, forms, toolbars, and dialogs
+      that ask for a decision.
+    </p>
+  </section>
+
+  <section class="lu-guide-section" id="setup">
+    <h2>Use Lu in a Lumen-branded project</h2>
+    <p>
+      Lu is an optional entry point in <code>@santi020k/lumen</code>, meant for Lumen-branded
+      surfaces such as starters and santi020k projects built on Lumen. Import its player,
+      stylesheet, and artwork only where Lu has a job. The player has no runtime dependencies.
     </p>
     <CodeBlock code="pnpm add @santi020k/lumen" lang="shell" />
     <p>

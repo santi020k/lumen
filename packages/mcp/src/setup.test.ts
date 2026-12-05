@@ -1,10 +1,13 @@
 // Misspelled names exercise the suggestion paths.
 // cspell:ignore Buton Dialg jarr papr schedulr zzzzqqq
 // cspell:words bunx
+import { readFile } from 'node:fs/promises'
+
 import { Client, InMemoryTransport } from '@modelcontextprotocol/client'
 import { describe, expect, test as it } from 'vitest'
 
 import { type LumenData, type LumenSetupTarget, loadLumenData, lumenSetupTargets } from './data.js'
+import { parseImportStatements } from './imports.js'
 import { createLumenServer } from './server.js'
 import {
   getSetup,
@@ -119,7 +122,7 @@ describe('lumen_get_setup targets', () => {
     expect(reactNative.install.commands[0]).toContain('@santi020k/lumen-react-native@')
     expect(reactNative.install.commands[0]).toContain('"react-native-svg@>=12 <16"')
     expect(reactNative.runtime.code?.code).toContain('<LumenProvider')
-    expect(reactNative.styles).toEqual({ imports: [], notes: ['No stylesheet import is needed.'] })
+    expect(reactNative.styles).toEqual({ imports: [], notes: ['No stylesheet import is needed.'], pageBase: null })
 
     expect(swift.install.commands).toEqual([])
     expect(swift.install.snippets[0]?.language).toBe('swift')
@@ -180,6 +183,25 @@ describe('lumen_get_setup package managers', () => {
 
       expect(new Set(installs.map(install => JSON.stringify(install))).size).toBe(1)
     }
+  })
+})
+
+describe('lumen_get_setup appearance', () => {
+  it('states dark mode, the theme switch, presets and density for web targets', () => {
+    const react = setupFor({ target: 'react' }).appearance.join('\n')
+
+    expect(react).toContain('data-theme="dark"')
+    expect(react).toContain('prefers-color-scheme')
+    expect(react).toContain('useThemeToggle')
+    expect(react).toContain('data-lumen-preset')
+    expect(react).toContain('data-ui-density="compact"')
+    expect(setupFor({ target: 'astro' }).appearance.join('\n')).toContain('UIPrimitives')
+    expect(setupFor({ target: 'elements' }).appearance.join('\n')).toContain('<lumen-theme-toggle>')
+    expect(getSetup({ target: 'react' }).text).toContain('## Appearance')
+  })
+
+  it('leaves native targets to their own theme setup', () => {
+    expect(setupFor({ target: 'swiftui' }).appearance).toEqual([])
   })
 })
 
@@ -279,6 +301,46 @@ describe('lumen_get_setup components and recipes', () => {
       "import { useDialog } from '@santi020k/lumen-react'"
     )
     expect(setup.runtime.steps.join(' ')).toContain('useDialog (Dialog)')
+  })
+
+  it('returns complete import statements for multi-line examples such as DropdownMenu', () => {
+    const imports = setupFor({ components: ['DropdownMenu'], target: 'react' }).components[0]?.imports ?? []
+
+    expect(imports).not.toContain('import {')
+    expect(imports.join('\n')).toContain('DropdownMenuContent')
+    expect(imports.every(statement => statement.endsWith("from '@santi020k/lumen-react'"))).toBe(true)
+  })
+
+  it.each(['astro', 'react', 'elements'] as const)('returns only complete %s component imports', target => {
+    const data = loadLumenData()
+
+    for (const component of data.components.filter(candidate => candidate.frameworks[target])) {
+      for (const statement of setupFor({ components: [component.name], target }).components[0]?.imports ?? []) {
+        expect(parseImportStatements(statement)).toEqual({ incomplete: false, statements: [statement] })
+      }
+    }
+  })
+
+  it('adds a page base that paints the document for React and Elements', async () => {
+    const foundation = await readFile(new URL('../../core/styles/foundation.css', import.meta.url), 'utf8')
+
+    for (const token of ['--canvas:', '--ink:', '--ui-font:']) expect(foundation).toContain(token)
+
+    for (const target of ['react', 'elements'] as const) {
+      const setup = setupFor({ components: ['Button'], target })
+
+      expect(setup.styles.pageBase).toEqual({
+        code: 'body {\n  margin: 0;\n  background: hsl(var(--canvas));\n  color: hsl(var(--ink));\n  font-family: var(--ui-font);\n}',
+        language: 'css'
+      })
+      expect(setup.styles.notes.at(-1)).toContain('Add pageBase once')
+      expect(setup.verification.join(' ')).toContain('page base paints the body')
+      expect(getSetup({ components: ['Button'], target }).text).toContain('```css\nbody {')
+    }
+
+    for (const target of lumenSetupTargets.filter(candidate => candidate !== 'react' && candidate !== 'elements')) {
+      expect(setupFor({ target }).styles.pageBase).toBeNull()
+    }
   })
 
   it('keeps Astro CSS automatic and reports which components need the runtime', () => {

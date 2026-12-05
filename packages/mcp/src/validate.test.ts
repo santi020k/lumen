@@ -81,6 +81,57 @@ describe('validateCode', () => {
     expect(ruleIds("import { Gizmo } from '@santi020k/lumen-react'\n<Gizmo />")).toEqual(['unknown-component'])
   })
 
+  it('accepts exported React compound parts without catalog warnings', () => {
+    const report = validate(
+      [
+        "import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Tabs, TabsList, TabsPanel, TabsTrigger, ToastProvider } from '@santi020k/lumen-react'",
+        '<ToastProvider>',
+        '  <DropdownMenu><DropdownMenuTrigger>Actions</DropdownMenuTrigger><DropdownMenuContent><DropdownMenuItem>Edit</DropdownMenuItem></DropdownMenuContent></DropdownMenu>',
+        '  <Tabs defaultValue="a"><TabsList><TabsTrigger value="a">A</TabsTrigger></TabsList><TabsPanel value="a">Panel</TabsPanel></Tabs>',
+        '</ToastProvider>'
+      ].join('\n')
+    )
+
+    expect(report.issues).toEqual([])
+    expect(report.componentsChecked).toEqual(['DropdownMenu', 'Tabs'])
+  })
+
+  it('still warns about an invented part name', () => {
+    expect(ruleIds("import { DropdownMenuGizmo } from '@santi020k/lumen-react'\n<DropdownMenuGizmo />")).toEqual([
+      'unknown-component'
+    ])
+  })
+
+  it('accepts the native table that Table wraps, and only inside it', () => {
+    const imports = "import { Table } from '@santi020k/lumen-react'\n"
+    const wrapped = '<Table aria-label="Projects"><table><tbody><tr><td>Docs</td></tr></tbody></table></Table>'
+
+    expect(ruleIds(`${imports}${wrapped}`)).toEqual([])
+    expect(ruleIds(`${imports}${wrapped}\n<table><tbody><tr><td>Loose</td></tr></tbody></table>`)).toEqual([
+      'native-element'
+    ])
+    expect(ruleIds(`import { Table as T } from '@santi020k/lumen-react'\n<T><table /></T>`)).toEqual([])
+  })
+
+  it('accepts the native dialog child of lumen-dialog', () => {
+    const code =
+      'defineLumenElements()\n<lumen-dialog id="profile"><dialog aria-label="Profile"><p>Body</p></dialog></lumen-dialog>'
+
+    expect(ruleIds(code, 'elements')).toEqual([])
+    expect(ruleIds('defineLumenElements()\n<dialog aria-label="Loose"></dialog>', 'elements')).toEqual([
+      'native-element'
+    ])
+  })
+
+  it('stays fast with many unclosed wrappers', () => {
+    const imports = "import { Table } from '@santi020k/lumen-react'\n"
+    const code = `${imports}${'<Table>'.repeat(2000)}<table />`
+    const started = performance.now()
+
+    expect(ruleIds(code)).toEqual([])
+    expect(performance.now() - started).toBeLessThan(2000)
+  })
+
   it('reports missing required props unless props are spread', () => {
     const imports = "---\nimport { Sparkline } from '@santi020k/lumen-astro'\n---\n"
 

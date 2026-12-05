@@ -4,10 +4,12 @@ import {
   isLumenDateRangeValid as isCalendarRangeValid,
   parseLumenDate as parseCalendarDate
 } from '@santi020k/lumen-core'
+import { ChevronLeft, ChevronRight } from '@santi020k/lumen-core/icon-data'
 import { type ComponentPropsWithoutRef, useEffect, useRef, useState } from 'react'
 
-import { Button, Icon } from './components.js'
+import { Button } from './components.js'
 import { useCalendar } from './hooks.js'
+import { IconView } from './icon-view.js'
 
 export interface CalendarRange {
   start: string
@@ -104,11 +106,11 @@ const RangeMonth = ({
       <div {...calendar.rootProps}>
         <div className="ui-calendar__header">
           <button {...calendar.previousProps} type="button">
-            <Icon name="chevron-left" />
+            <IconView icon={ChevronLeft} />
           </button>
           <strong {...calendar.labelProps}>{calendar.label}</strong>
           <button {...calendar.nextProps} type="button">
-            <Icon name="chevron-right" />
+            <IconView icon={ChevronRight} />
           </button>
         </div>
         {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: calendar.gridProps gives the table the grid role, which supports aria-multiselectable. */}

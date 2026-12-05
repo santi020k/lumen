@@ -378,6 +378,60 @@ const parseReactComponents = (source, componentNames) => {
   )
 }
 
+const isUppercaseLetter = char => char >= 'A' && char <= 'Z'
+
+// Public symbols of a web package, as registry/web-api-baseline.json records them.
+const webApiSymbols = (source, packageKey) => {
+  if (!source) return []
+
+  const symbols = JSON.parse(source).packages?.[packageKey]?.symbols
+
+  return Array.isArray(symbols) ? symbols.filter(symbol => typeof symbol === 'string') : []
+}
+
+// Compound parts: public React components whose names extend a catalog component, such as
+// DropdownMenuItem for DropdownMenu or ToastProvider for Toast. Catalog components keep their own
+// entries, and exported types never declare a component, so neither becomes a part.
+const parseReactParts = (source, symbols, componentNames) => {
+  const catalog = new Set(componentNames)
+  const roots = componentNames.toSorted((left, right) => right.length - left.length)
+  const owners = new Map()
+
+  for (const symbol of symbols) {
+    if (catalog.has(symbol) || !isUppercaseLetter(symbol.charAt(0))) continue
+
+    const root = roots.find(name => symbol.startsWith(name) && isUppercaseLetter(symbol.charAt(name.length)))
+
+    if (root) owners.set(symbol, root)
+  }
+
+  const parsed = parseReactComponents(source, [...owners.keys()])
+  const parts = new Map()
+
+  for (const [name, root] of owners) {
+    const part = parsed.get(name)
+
+    if (!part?.available) continue
+
+    parts.set(root, [...(parts.get(root) ?? []), { name, props: part.props.props, propsExtends: part.props.extends }])
+  }
+
+  return parts
+}
+
+// Every React source module, so parts declared outside the reactSource list are found too.
+const readReactSources = async directory => {
+  if (!(await exists(directory))) return ''
+
+  const fileNames = (await readdir(directory))
+    .filter(fileName => fileName.endsWith('.tsx') && !fileName.endsWith('.test.tsx'))
+    .sort()
+
+  const sources = await Promise.all(fileNames.map(fileName => readFile(join(directory, fileName), 'utf8')))
+
+  return sources.join('\n')
+}
+
 const propertyName = (property, sourceFile) => property.name?.getText(sourceFile).replaceAll(/['"]/g, '')
 
 const unwrapExpression = expression => {
@@ -901,6 +955,21 @@ const elementsExampleOverrides = {
 </lumen-error-state>`
 }
 
+// Multi-line imports stay whole, each collapsed to the one line lumen_get_component and lumen_get_setup print.
+const exampleImportStatements = source => {
+  const sourceFile = ts.createSourceFile('example.tsx', source, ts.ScriptTarget.Latest, false, ts.ScriptKind.TSX)
+
+  return sourceFile.statements
+    .filter(statement => ts.isImportDeclaration(statement))
+    .map(statement => statement.getText(sourceFile).replaceAll(/\s+/gu, ' ').replaceAll(', }', ' }'))
+}
+
+const hookImportStatements = (example, hookName) => {
+  const statements = exampleImportStatements(example)
+
+  return statements.length > 0 ? statements.join('\n') : `import { ${hookName} } from '@santi020k/lumen-react'`
+}
+
 const reactExampleForComponent = (name, hook, fallback) => {
   const override = Reflect.get(reactExampleOverrides, name)
 
@@ -1061,7 +1130,7 @@ const buildFrameworkDetails = ({
   const geometryImport = worldMapImport(name)
 
   const reactImports = hook
-    ? (reactExample.match(/^import .+$/gm)?.join('\n') ?? `import { ${hook.name} } from '@santi020k/lumen-react'`)
+    ? hookImportStatements(reactExample, hook.name)
     : `import { ${reactImportsList.join(', ')} } from '@santi020k/lumen-react'`
 
   return {
@@ -1251,7 +1320,9 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/react/src/scroll-motion.tsx'))
   ].join('\n'),
   readme: await readIfExists(p('README.md')),
+  reactPartsSource: await readReactSources(p('packages/react/src')),
   rules: await readIfExists(p('llms.txt')),
+  webApiBaseline: await readIfExists(p('registry/web-api-baseline.json')),
   platformTokensSource: await readIfExists(p('tokens/lumen.tokens.json')),
   tokensSource: await readIfExists(p('packages/core/src/tokens.ts'))
 })
@@ -1512,6 +1583,7 @@ const buildContextData = async (files, registry, names) => {
     elementComponents: parseElementComponents(files.elementsSource, names),
     reactComponents: parseReactComponents(files.reactSource, names),
     reactHooks: new Map(docsData.reactHooksReference.map(hook => [hook.name, hook])),
+    reactParts: parseReactParts(files.reactPartsSource, webApiSymbols(files.webApiBaseline, 'react'), names),
     recipesByComponent: mapRecipesByComponent(registry),
     registryComponents: new Map((registry.components ?? []).map(component => [component.name, component]))
   }
@@ -2006,6 +2078,10 @@ const main = async () => {
       runtimeBypass: behavior?.astroRuntimeBypass,
       runtimeRequired: behavior?.astro === 'ui-primitives'
     })
+
+    const reactParts = ctx.reactParts.get(name)
+
+    if (reactParts) frameworkDetails.react = { ...frameworkDetails.react, parts: reactParts }
 
     return {
       apiReference: doc.apiReference,

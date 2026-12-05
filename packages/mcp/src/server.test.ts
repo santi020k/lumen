@@ -63,7 +63,29 @@ describe('Lumen MCP protocol server', () => {
         name: '@santi020k/lumen-mcp',
         version: loadLumenData().meta.serverVersion
       })
-      expect(client.getInstructions()).toContain('lumen://rules')
+
+      const instructions = client.getInstructions() ?? ''
+
+      expect(instructions).toContain('lumen_check_compatibility')
+      expect(instructions).toContain('lumen://meta')
+      expect(instructions).toContain('lumen://diagnostics')
+      expect(instructions).toContain('Read lumen://rules only when no Lumen skill is loaded')
+      expect(instructions).toContain('lumen_search_icons with framework')
+      expect(instructions).not.toContain('before generating')
+    })
+  })
+
+  it('tells clients that a loaded skill replaces the rules tool and resource', async () => {
+    await withClient(async client => {
+      const { tools } = await client.listTools()
+      const { resources } = await client.listResources()
+
+      expect(tools.find(tool => tool.name === 'lumen_get_rules')?.description).toContain(
+        'A loaded Lumen skill already carries these rules'
+      )
+      expect(resources.find(resource => resource.uri === 'lumen://rules')?.description).toContain(
+        'not needed when a Lumen skill is loaded'
+      )
     })
   })
 
@@ -91,12 +113,13 @@ describe('Lumen MCP protocol server', () => {
       expect(result.isError).toBe(false)
       expect(iconSearchOutputSchema.safeParse(structured).success).toBe(true)
       expect(structured).toMatchObject({ limit: 3, removedAlias: 'trash-2', replacedBy: 'trash' })
-      expect(iconSearchOutputSchema.parse(structured).matches[0]).toMatchObject({
-        matchedBy: 'replacement',
-        name: 'trash',
-        pack: 'lucide',
-        usage: { swiftui: 'LumenIcon(name: .trash)', web: '<Icon name="trash" />' }
-      })
+      expect(iconSearchOutputSchema.parse(structured)).not.toHaveProperty('framework')
+      const matches: readonly { name: string }[] = iconSearchOutputSchema.parse(structured).matches
+      const trash = matches.find(match => match.name === 'trash')
+
+      expect(trash).toMatchObject({ matchedBy: 'replacement', name: 'trash', pack: 'lucide' })
+      expect(trash).toHaveProperty('usage.swiftui', 'LumenIcon(name: .trash)')
+      expect(trash).toHaveProperty('usage.web', '<Icon name="trash" />')
       expect(resultText(result)).toContain('"trash-2" was removed in Lumen 6. Use "trash" instead.')
 
       const brand = await client.callTool({ arguments: { pack: 'brand', query: 'github' }, name: 'lumen_search_icons' })
@@ -104,6 +127,28 @@ describe('Lumen MCP protocol server', () => {
       expect(brand.isError).toBe(false)
       expect(iconSearchOutputSchema.safeParse(resultStructuredContent(brand)).success).toBe(true)
       expect(resultStructuredContent(brand)).toMatchObject({ pack: 'brand' })
+
+      const react = await client.callTool({
+        arguments: { framework: 'react', limit: 3, query: 'trash-2' },
+        name: 'lumen_search_icons'
+      })
+      const reactStructured = resultStructuredContent(react)
+
+      expect(react.isError).toBe(false)
+      expect(iconSearchOutputSchema.safeParse(reactStructured).success).toBe(true)
+      expect(reactStructured).toMatchObject({ framework: 'react', removedAlias: 'trash-2', replacedBy: 'trash' })
+      expect(reactStructured.matches).toEqual(
+        expect.arrayContaining([
+          {
+            code: "import { Icon, Trash } from '@santi020k/lumen-react/icons'\n\n<Icon icon={Trash} />",
+            matchedBy: 'replacement',
+            name: 'trash',
+            pack: 'lucide',
+            score: 100
+          }
+        ])
+      )
+      expect(JSON.stringify(reactStructured).length).toBeLessThan(JSON.stringify(structured).length / 2)
 
       const none = await client.callTool({ arguments: { query: 'qwertyzzz' }, name: 'lumen_search_icons' })
 
@@ -222,7 +267,8 @@ describe('Lumen MCP protocol server', () => {
         }),
         client.callTool({ arguments: {}, name: 'lumen_get_meta' }),
         client.callTool({ arguments: {}, name: 'lumen_get_tokens' }),
-        client.callTool({ arguments: {}, name: 'lumen_get_rules' })
+        client.callTool({ arguments: {}, name: 'lumen_get_rules' }),
+        client.callTool({ arguments: { theme: 'paper' }, name: 'lumen_get_tokens' })
       ])
       const [
         listResult,
@@ -232,7 +278,8 @@ describe('Lumen MCP protocol server', () => {
         searchResult,
         metaResult,
         tokensResult,
-        rulesResult
+        rulesResult,
+        themeResult
       ] = discoveryResults
 
       expect(resultText(listResult)).toContain('Button')
@@ -242,7 +289,9 @@ describe('Lumen MCP protocol server', () => {
       expect(resultText(searchResult)).toContain('DatePicker')
       expect(resultText(metaResult)).toContain('Catalog hash')
       expect(resultText(tokensResult)).toContain('Lumen design tokens')
+      expect(JSON.stringify(resultStructuredContent(tokensResult)).length).toBeLessThan(8000)
       expect(resultText(rulesResult)).toContain('@santi020k/lumen')
+      expect(resultStructuredContent(themeResult)).toMatchObject({ found: true, theme: { id: 'paper' } })
 
       for (const result of discoveryResults) {
         expect(result.isError).toBe(false)
@@ -264,10 +313,31 @@ describe('Lumen MCP protocol server', () => {
     })
   })
 
+  it('reports an unknown token theme with the valid ids', async () => {
+    await withClient(async client => {
+      const result = await client.callTool({ arguments: { theme: 'neon' }, name: 'lumen_get_tokens' })
+
+      expect(result.isError).toBe(true)
+      const structured = resultStructuredContent(result)
+
+      expect(structured).toMatchObject({ found: false })
+      expect(structured).toHaveProperty('themes', expect.arrayContaining(['paper']))
+      expect(resultText(result)).toContain('Unknown theme "neon". Theme ids: default, glass')
+    })
+  })
+
   it.each([
     {
       arguments: { kind: 'everything', query: 'button' },
       name: 'lumen_search'
+    },
+    {
+      arguments: { framework: 'gpui', query: 'trash' },
+      name: 'lumen_search_icons'
+    },
+    {
+      arguments: { theme: '   ' },
+      name: 'lumen_get_tokens'
     },
     {
       arguments: { name: 'Button', platform: 'ios' },
