@@ -84,6 +84,7 @@ struct PlaygroundSettingsView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.openURL) private var openURL
     @Binding var themePreference: PlaygroundThemePreference
     @Binding var themePreset: PlaygroundThemePreset
     @State private var locale = PlaygroundRuntimeLocale.english
@@ -330,19 +331,16 @@ struct PlaygroundSettingsView: View {
         }
     }
 
-    /// Settings rows take a control rather than a destination, so each resource keeps a trailing
-    /// external link whose accessible name repeats the row title.
+    /// Each resource is a navigation row that opens its page in the browser.
     private func resourceRow(
         _ title: String,
         detail: LocalizedStringKey,
         icon: LumenIconName,
         destination: URL
     ) -> some View {
-        LumenSettingsRow(LocalizedStringKey(title), description: detail, icon: icon) {
-            LumenLink("Open", destination: destination, showsExternalIndicator: true)
-                .font(theme.textStyles.label)
-                .accessibilityLabel(Text(verbatim: "Open \(title)"))
-        }
+        LumenSettingsRow(LocalizedStringKey(title), description: detail, icon: icon,
+                         action: { openURL(destination) })
+            .accessibilityHint("Opens in your browser")
     }
 
     private var appVersion: String {
@@ -393,7 +391,7 @@ struct PlaygroundSettingsSection<Rows: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.md) {
-            PlaygroundSectionHeader(title, description: description)
+            LumenSectionHeader(title, subtitle: description)
             LumenSettingsGroup { rows }
             if let footer {
                 LumenText(footer, variant: .caption, tone: .muted)
