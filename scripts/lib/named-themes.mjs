@@ -96,7 +96,8 @@ const rgbHex = rgb =>
 const gradientSamples = [0, 0.25, 0.5, 0.75, 1]
 
 // A brand gradient is an angle and two or three stops per scheme. Two stops gain their Oklab midpoint, so
-// natives that interpolate in sRGB and the web, which interpolates in Oklab, draw the same gradient.
+// every adapter can interpolate in sRGB and still draw the Oklab path. The web omits `in oklab` for the same
+// reason: older browsers and Dioxus Native drop a gradient with an interpolation space.
 // The scheme's on-brand label must pass 4.5:1 at five points of every segment in both color spaces.
 const resolveBrandGradient = (name, gradient, colors) => {
   if (gradient === undefined) return
@@ -492,7 +493,7 @@ const readingCss = (source, name, recipe, style, fonts, foundation) => {
     const stops = gradientCss.get(style)?.[scheme]
 
     const fill = stops
-      ? [`    --_${name}-brand-fill: linear-gradient(in oklab ${style.brandGradient.angle}deg, ${stops.join(', ')});`]
+      ? [`    --_${name}-brand-fill: linear-gradient(${style.brandGradient.angle}deg, ${stops.join(', ')});`]
       : []
 
     css = updateBlock(css, scheme, [

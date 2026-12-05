@@ -56,7 +56,7 @@
     --_aura-glow-md-depth: 0 0 transparent;
     --_aura-glow-lg-light: 0 24px 56px -16px;
     --_aura-glow-lg-alpha: 0.28;
-    --_aura-brand-fill: linear-gradient(in oklab 135deg, hsl(262 72% 52%), hsl(245 67% 55%), hsl(222 82% 46%));
+    --_aura-brand-fill: linear-gradient(135deg, hsl(262 72% 52%), hsl(245 67% 55%), hsl(222 82% 46%));
     /* END:generated-light */
   }
 
@@ -91,7 +91,7 @@
     --_aura-glow-md-depth: 0 12px 32px -12px hsl(0 0% 0% / 0.6);
     --_aura-glow-lg-light: 0 0 48px -12px;
     --_aura-glow-lg-alpha: 0.4;
-    --_aura-brand-fill: linear-gradient(in oklab 135deg, hsl(262 88% 76%), hsl(241 87% 77%), hsl(222 90% 70%));
+    --_aura-brand-fill: linear-gradient(135deg, hsl(262 88% 76%), hsl(241 87% 77%), hsl(222 90% 70%));
     /* END:generated-dark */
   }
 
