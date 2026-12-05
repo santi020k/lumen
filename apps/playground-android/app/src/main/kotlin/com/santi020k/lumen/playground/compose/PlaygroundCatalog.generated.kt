@@ -42,6 +42,9 @@ internal val playgroundSections = listOf(
             "Popover",
             "Selection bar",
             "Speed dial",
+            "Toolbar",
+            "Theme toggle",
+            "Language toggle",
             "Floating action button",
             "Swipe actions"
         )
@@ -84,7 +87,9 @@ internal val playgroundSections = listOf(
             "Input group",
             "Character count",
             "Error summary",
-            "Filter bar"
+            "Filter bar",
+            "Secret value",
+            "List box"
         )
     ),
     PlaygroundSection(
@@ -106,6 +111,7 @@ internal val playgroundSections = listOf(
             "Timer",
             "Status dot",
             "Floating badge",
+            "Toast viewport",
             "Pull to refresh"
         )
     ),
@@ -158,7 +164,9 @@ internal val playgroundSections = listOf(
             "Attachment",
             "Attachment list",
             "Stat group",
-            "Steps"
+            "Steps",
+            "Animated number",
+            "Change summary"
         )
     ),
     PlaygroundSection(

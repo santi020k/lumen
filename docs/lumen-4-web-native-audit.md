@@ -16,9 +16,9 @@ supported Apple form factors. Wear and WidgetKit intentionally use separate, sma
   editing remains deferred by the user; its plain model and limited SwiftUI/Compose subset do not
   close that gap.
 
-Reviewed 235 web entries: 128 counterparts, 57 compositions,
+Reviewed 235 web entries: 136 counterparts, 49 compositions,
 48 platform/host boundaries and 2 gaps. The 23 counterparts added in Lumen 4 and the nine AI
-counterparts, ten everyday counterparts and eleven workflow counterparts added in Lumen 6 have dedicated native contracts, controlled examples and focused
+counterparts, ten everyday counterparts, eleven workflow counterparts and eight utility counterparts added in Lumen 6 have dedicated native contracts, controlled examples and focused
 behavior checks. Full catalog captures and combined
 validation are tracked in [the completion plan](archive/native-catalog-parity-plan.md); this source audit
 alone does not qualify a release. MultiSelect and RangeSlider remain additional shared contracts.
@@ -130,7 +130,7 @@ or store update is implied by this audit.
 | `Label`             | Composition     | `text` plus host slots/state; no matching standalone export.                                                                                                          |
 | `Link`              | Platform / host | OS navigation, URL opening and named native scroll targets. SwiftUI also exports LumenLink.                                                                           |
 | `LineChart`         | Counterpart     | `line-chart`                                                                                                                                                          |
-| `ListBox`           | Composition     | `multi-select` plus host slots/state; no matching standalone export.                                                                                                  |
+| `ListBox`           | Counterpart     | `list-box`; host owns the options and the selected values.                                                                                                            |
 | `LoadMore`          | Composition     | `button` plus native lazy-list paging (SwiftUI `onAppear`, Compose `LazyListState`, React Native `onEndReached`) with consumer-owned fetching and announcements.      |
 | `Marker`            | Composition     | `badge` plus host slots/state; no matching standalone export.                                                                                                         |
 | `Menubar`           | Platform / host | Platform shortcut and menu APIs; LumenMenu covers contextual actions.                                                                                                 |
@@ -185,10 +185,10 @@ or store update is implied by this audit.
 | `Terminal`          | Platform / host | Web terminal window for shell sessions; native hosts render monospaced text and own copy operations.                                                                  |
 | `Textarea`          | Counterpart     | `textarea`                                                                                                                                                            |
 | `ThemeBuilder`      | Platform / host | Development token authoring; canonical native token generation.                                                                                                       |
-| `ThemeToggle`       | Composition     | `toggle` plus host slots/state; no matching standalone export.                                                                                                        |
+| `ThemeToggle`       | Counterpart     | `theme-toggle`; host applies the light or dark scheme.                                                                                                                |
 | `TimeField`         | Counterpart     | `time-field`                                                                                                                                                          |
 | `Toast`             | Counterpart     | `toast`                                                                                                                                                               |
-| `ToastViewport`     | Composition     | `toast` plus host slots/state; no matching standalone export.                                                                                                         |
+| `ToastViewport`     | Counterpart     | `toast-viewport`; host shows toasts through its queue.                                                                                                                |
 | `Toggle`            | Counterpart     | `toggle-button`; native `toggle` is the switch that matches web `Switch`.                                                                                             |
 | `ToggleGroup`       | Counterpart     | `toggle-group`; host owns the pressed values.                                                                                                                         |
 | `Tooltip`           | Counterpart     | `tooltip`; Controlled accessible help with native dismissal.                                                                                                          |
@@ -196,9 +196,9 @@ or store update is implied by this audit.
 | `TreeGrid`          | Counterpart     | `tree-grid`; Controlled hierarchical records and retained host state.                                                                                                 |
 | `Typography`        | Counterpart     | `text`                                                                                                                                                                |
 | `VirtualList`       | Platform / host | Native scrolling/lazy-list containers with stable record identities.                                                                                                  |
-| `LanguageToggle`    | Composition     | `segmented-control` plus host slots/state; no matching standalone export.                                                                                             |
+| `LanguageToggle`    | Counterpart     | `language-toggle`; host applies the chosen locale.                                                                                                                    |
 | `Particles`         | Composition     | `graphic` plus host slots/state; no matching standalone export.                                                                                                       |
-| `AnimatedNumber`    | Composition     | `text` plus host slots/state; no matching standalone export.                                                                                                          |
+| `AnimatedNumber`    | Counterpart     | `animated-number`; host supplies the final value and format.                                                                                                          |
 | `RevealGroup`       | Composition     | `surface` plus host slots/state; no matching standalone export.                                                                                                       |
 | `ScrollReveal`      | Composition     | `surface` plus host slots/state; no matching standalone export.                                                                                                       |
 | `SplitText`         | Platform / host | Web DOM span splitting for reveal motion; native text animation remains adapter-owned.                                                                                |
@@ -226,7 +226,7 @@ or store update is implied by this audit.
 | `Tour`              | Counterpart     | `tour`; Controlled guidance using measured host targets and recovery for missing targets.                                                                             |
 | `Anchor`            | Platform / host | OS navigation, URL opening and named native scroll targets. SwiftUI also exports LumenLink.                                                                           |
 | `Segmented`         | Counterpart     | `segmented-control`                                                                                                                                                   |
-| `Toolbar`           | Composition     | `button-group` plus host slots/state; no matching standalone export.                                                                                                  |
+| `Toolbar`           | Counterpart     | `toolbar`; host supplies the controls and their state.                                                                                                                |
 | `Descriptions`      | Counterpart     | `descriptions`; host formats the values.                                                                                                                              |
 | `DescriptionItem`   | Composition     | `text` plus host slots/state; no matching standalone export.                                                                                                          |
 | `DescriptionTerm`   | Composition     | `text` plus host slots/state; no matching standalone export.                                                                                                          |
@@ -254,7 +254,7 @@ or store update is implied by this audit.
 | `DumbbellChart`     | Counterpart     | `dumbbell-chart`                                                                                                                                                      |
 | `Histogram`         | Counterpart     | `histogram`                                                                                                                                                           |
 | `WaterfallChart`    | Counterpart     | `waterfall-chart`                                                                                                                                                     |
-| `ChangeSummary`     | Composition     | `list-row` plus host slots/state; no matching standalone export.                                                                                                      |
+| `ChangeSummary`     | Counterpart     | `change-summary`; host decides what changed and the summary text.                                                                                                     |
 | `FilterBar`         | Counterpart     | `filter-bar`; host owns the filter controls, values and result text.                                                                                                  |
 | `ChartMotion`       | Platform / host | Web SVG interpolation; native chart animation remains adapter-owned.                                                                                                  |
 | `MotionGroup`       | Platform / host | Web keyed DOM geometry; native layout transitions remain adapter-owned.                                                                                               |
@@ -272,7 +272,7 @@ or store update is implied by this audit.
 | `StreamMessage`     | Counterpart     | `stream-message`; host owns streamed text, status labels, actions and sources.                                                                                        |
 | `ToolActivity`      | Counterpart     | `tool-activity`; host owns tool execution, status labels and results.                                                                                                 |
 | `WorldMap`          | Gap             | Web-only SVG visualization; native map renderers are not implemented. Consumers own travel data and routing.                                                          |
-| `SecretValue`       | Composition     | `text-field` plus host reveal, loading and copy state; native secure-entry and keychain APIs stay platform-owned.                                                     |
+| `SecretValue`       | Counterpart     | `secret-value`; host loads the value and owns secure storage.                                                                                                         |
 | `Reasoning`         | Counterpart     | `reasoning`; host owns reasoning text and stream status.                                                                                                              |
 | `MessageActions`    | Counterpart     | `message-actions`; host owns retry, rating persistence and, on React Native, the clipboard.                                                                           |
 | `PromptSuggestions` | Counterpart     | `prompt-suggestions`; host fills and submits its own composer.                                                                                                        |

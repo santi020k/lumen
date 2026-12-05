@@ -1681,6 +1681,94 @@
         "swiftUI": "LumenSpeedDial",
         "compose": "LumenSpeedDial"
       }
+    },
+    {
+      "id": "animated-number",
+      "tier": "shared",
+      "contract": "Formatted number that counts up or rolls odometer reels on first appearance",
+      "accessibility": "Exposes only the final formatted value to assistive technology; motion is decorative and static under reduced motion",
+      "symbols": {
+        "reactNative": "LumenAnimatedNumber",
+        "swiftUI": "LumenAnimatedNumber",
+        "compose": "LumenAnimatedNumber"
+      }
+    },
+    {
+      "id": "theme-toggle",
+      "tier": "shared",
+      "contract": "Round icon button that switches the host between its light and dark schemes",
+      "accessibility": "Named \"Toggle color theme\" and exposes the dark scheme as its pressed or selected state",
+      "symbols": {
+        "reactNative": "LumenThemeToggle",
+        "swiftUI": "LumenThemeToggle",
+        "compose": "LumenThemeToggle"
+      }
+    },
+    {
+      "id": "language-toggle",
+      "tier": "shared",
+      "contract": "Pill button that cycles to the next locale and shows that locale label",
+      "accessibility": "Named from a template that reads the current and next locale; the host applies the chosen locale",
+      "symbols": {
+        "reactNative": "LumenLanguageToggle",
+        "swiftUI": "LumenLanguageToggle",
+        "compose": "LumenLanguageToggle"
+      }
+    },
+    {
+      "id": "toolbar",
+      "tier": "shared",
+      "contract": "Framed row or column of compact controls with hairline group separators",
+      "accessibility": "Named toolbar container that keeps each control reachable with its own name and state",
+      "symbols": {
+        "reactNative": "LumenToolbar",
+        "swiftUI": "LumenToolbar",
+        "compose": "LumenToolbar"
+      }
+    },
+    {
+      "id": "secret-value",
+      "tier": "shared",
+      "contract": "Read-only masked value with show, hide, optional async loading, auto-hide, and copy",
+      "accessibility": "Toggle exposes expanded state, loading and hiding are announced politely, and the mask never reveals the value length",
+      "symbols": {
+        "reactNative": "LumenSecretValue",
+        "swiftUI": "LumenSecretValue",
+        "compose": "LumenSecretValue"
+      }
+    },
+    {
+      "id": "change-summary",
+      "tier": "shared",
+      "contract": "Static before and after review list for host-decided changes",
+      "accessibility": "Titled section whose rows read the field, change state, before, and after values in order",
+      "symbols": {
+        "reactNative": "LumenChangeSummary",
+        "swiftUI": "LumenChangeSummary",
+        "compose": "LumenChangeSummary"
+      }
+    },
+    {
+      "id": "toast-viewport",
+      "tier": "shared",
+      "contract": "Safe-area notification host that stacks, times, pauses, and dismisses toasts",
+      "accessibility": "Toasts announce by tone, pause while touched or focused, and stay dismissible from a named button",
+      "symbols": {
+        "reactNative": "LumenToastViewport",
+        "swiftUI": "LumenToastViewport",
+        "compose": "LumenToastViewport"
+      }
+    },
+    {
+      "id": "list-box",
+      "tier": "shared",
+      "contract": "Always-visible single or multiple selection list with sections, empty, and loading states",
+      "accessibility": "Named list whose options expose selected and disabled states; loading is announced as busy",
+      "symbols": {
+        "reactNative": "LumenListBox",
+        "swiftUI": "LumenListBox",
+        "compose": "LumenListBox"
+      }
     }
   ],
   "platformComponents": [

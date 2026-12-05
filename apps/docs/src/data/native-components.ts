@@ -13495,6 +13495,189 @@ export function CreateMenu({ onCreate }: { onCreate: (kind: string) => void }) {
   }
 ]
 
+const utilityDefinitions: ComponentDefinition[] = [
+  {
+    accessibility: 'Assistive technology reads only the final formatted value.',
+    category: 'Data display',
+    examples: {
+      android: 'LumenAnimatedNumber(...)',
+      apple: 'LumenAnimatedNumber(...)',
+      'react-native': '<LumenAnimatedNumber />'
+    },
+    exports: { android: 'LumenAnimatedNumber', apple: 'LumenAnimatedNumber', 'react-native': 'LumenAnimatedNumber' },
+    guidance:
+      'Use it for headline metrics. Keep the final value meaningful on its own, because reduced motion shows it at once.',
+    name: 'Animated number',
+    slug: 'animated-number',
+    summary: 'Count a formatted number up, or roll odometer reels, the first time it appears.',
+    properties: [
+      property(
+        'value / variant / duration',
+        'final number / count or odometer / motion length',
+        'required / count / slow (count), scene (odometer)',
+        'Use it for headline metrics.'
+      )
+    ]
+  },
+  {
+    accessibility: 'A titled section whose rows read the field, its state, and both values in order.',
+    category: 'Data display',
+    examples: {
+      android: 'LumenChangeSummary(...)',
+      apple: 'LumenChangeSummary(...)',
+      'react-native': '<LumenChangeSummary />'
+    },
+    exports: { android: 'LumenChangeSummary', apple: 'LumenChangeSummary', 'react-native': 'LumenChangeSummary' },
+    guidance: 'The host decides what changed and writes the summary text. Use it on confirmation and audit screens.',
+    name: 'Change summary',
+    slug: 'change-summary',
+    summary: 'Review before and after values for the changes the host reports.',
+    properties: [
+      property(
+        'items / label / summary',
+        'changed fields / heading / count text',
+        'required / Changes / none',
+        'The host decides what changed and writes the summary text.'
+      )
+    ]
+  },
+  {
+    accessibility: 'A named toolbar; each control keeps its own name and pressed state.',
+    category: 'Actions',
+    examples: {
+      android: 'LumenToolbar(...)',
+      apple: 'LumenToolbar(...)',
+      'react-native': '<LumenToolbar />'
+    },
+    exports: { android: 'LumenToolbar', apple: 'LumenToolbar', 'react-native': 'LumenToolbar' },
+    guidance:
+      'Split related controls with separators. Keep labels short, and use icon buttons with names for dense editors.',
+    name: 'Toolbar',
+    slug: 'toolbar',
+    summary: 'Group compact buttons and toggles in one framed row or column.',
+    properties: [
+      property(
+        'label / orientation / content',
+        'accessible name / row or column / controls',
+        'Toolbar / horizontal / required',
+        'Split related controls with separators.'
+      )
+    ]
+  },
+  {
+    accessibility: 'Named Toggle color theme; the dark scheme reads as pressed.',
+    category: 'Actions',
+    examples: {
+      android: 'LumenThemeToggle(...)',
+      apple: 'LumenThemeToggle(...)',
+      'react-native': '<LumenThemeToggle />'
+    },
+    exports: { android: 'LumenThemeToggle', apple: 'LumenThemeToggle', 'react-native': 'LumenThemeToggle' },
+    guidance: 'The host owns the scheme and applies it. Use a segmented control when people also need a system option.',
+    name: 'Theme toggle',
+    slug: 'theme-toggle',
+    summary: 'Switch between the light and dark scheme with one round button.',
+    properties: [
+      property(
+        'scheme / onSchemeChange / label',
+        'current scheme / change callback / accessible name',
+        'required / required / Toggle color theme',
+        'The host owns the scheme and applies it.'
+      )
+    ]
+  },
+  {
+    accessibility: 'The label reads the current and the next language.',
+    category: 'Actions',
+    examples: {
+      android: 'LumenLanguageToggle(...)',
+      apple: 'LumenLanguageToggle(...)',
+      'react-native': '<LumenLanguageToggle />'
+    },
+    exports: { android: 'LumenLanguageToggle', apple: 'LumenLanguageToggle', 'react-native': 'LumenLanguageToggle' },
+    guidance: 'Use it for two or three locales. The host applies the locale; use a select for longer lists.',
+    name: 'Language toggle',
+    slug: 'language-toggle',
+    summary: 'Cycle to the next locale with a pill that shows that locale.',
+    properties: [
+      property(
+        'value / locales / labelTemplate',
+        'current locale / label and value pairs / accessible name template',
+        'first locale / English, Español / Change language from {current} to {next}',
+        'Use it for two or three locales.'
+      )
+    ]
+  },
+  {
+    accessibility: 'The toggle exposes expanded state, and loading, hiding, and copy results are announced.',
+    category: 'Forms',
+    examples: {
+      android: 'LumenSecretValue(...)',
+      apple: 'LumenSecretValue(...)',
+      'react-native': '<LumenSecretValue />'
+    },
+    exports: { android: 'LumenSecretValue', apple: 'LumenSecretValue', 'react-native': 'LumenSecretValue' },
+    guidance:
+      'Load secrets on demand with loadValue and hide them after a delay. The mask never shows the value length.',
+    name: 'Secret value',
+    slug: 'secret-value',
+    summary: 'Show a masked value, such as an API key, with show, hide, and copy actions.',
+    properties: [
+      property(
+        'label / value or loadValue / autoHideAfter',
+        'field name / secret or loader / auto-hide delay',
+        'required / required / never',
+        'Load secrets on demand with loadValue and hide them after a delay.'
+      )
+    ]
+  },
+  {
+    accessibility: 'A named list whose options expose selected and disabled states.',
+    category: 'Forms',
+    examples: {
+      android: 'LumenListBox(...)',
+      apple: 'LumenListBox(...)',
+      'react-native': '<LumenListBox />'
+    },
+    exports: { android: 'LumenListBox', apple: 'LumenListBox', 'react-native': 'LumenListBox' },
+    guidance: 'Use it when options should stay visible. Use a select for long lists in tight space.',
+    name: 'List box',
+    slug: 'list-box',
+    summary: 'Pick one or more options from an always-visible list.',
+    properties: [
+      property(
+        'options / value / multiple',
+        'options and sections / selected values / multiple selection',
+        'required / none / false',
+        'Use it when options should stay visible.'
+      )
+    ]
+  },
+  {
+    accessibility: 'Toasts announce by tone, pause while touched, and keep a named dismiss button.',
+    category: 'Feedback',
+    examples: {
+      android: 'LumenToastViewport(...)',
+      apple: 'LumenToastViewport(...)',
+      'react-native': '<LumenToastViewport />'
+    },
+    exports: { android: 'LumenToastViewport', apple: 'LumenToastViewport', 'react-native': 'LumenToastViewport' },
+    guidance:
+      'Render one viewport at the app root and show toasts through its queue. Keep messages short and actions optional.',
+    name: 'Toast viewport',
+    slug: 'toast-viewport',
+    summary: 'Stack timed notifications above the app inside the safe area.',
+    properties: [
+      property(
+        'placement / maxCount / duration',
+        'screen edge / visible toasts / auto-dismiss',
+        'bottom-center / 3 / 5000 ms',
+        'Render one viewport at the app root and show toasts through its queue.'
+      )
+    ]
+  }
+]
+
 const nativeDefinitions: ComponentDefinition[] = [
   ...sharedDefinitions,
   ...additionalDefinitions,
@@ -13505,7 +13688,8 @@ const nativeDefinitions: ComponentDefinition[] = [
   ...catalogParityDefinitions,
   ...aiDefinitions,
   ...everydayDefinitions,
-  ...workflowDefinitions
+  ...workflowDefinitions,
+  ...utilityDefinitions
 ]
 
 const definedSlugs = new Set(nativeDefinitions.map(definition => definition.slug))

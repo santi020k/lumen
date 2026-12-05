@@ -65,6 +65,9 @@ enum PlaygroundCatalog {
                 "Popover",
                 "Selection bar",
                 "Speed dial",
+                "Toolbar",
+                "Theme toggle",
+                "Language toggle",
                 "Link"
             ]
         ),
@@ -106,6 +109,8 @@ enum PlaygroundCatalog {
                 "Character count",
                 "Error summary",
                 "Filter bar",
+                "Secret value",
+                "List box",
                 "Shortcut recorder",
                 "Symbol picker"
             ]
@@ -127,7 +132,8 @@ enum PlaygroundCatalog {
                 "Timeline",
                 "Timer",
                 "Status dot",
-                "Floating badge"
+                "Floating badge",
+                "Toast viewport"
             ]
         ),
         (
@@ -178,7 +184,9 @@ enum PlaygroundCatalog {
                 "Attachment",
                 "Attachment list",
                 "Stat group",
-                "Steps"
+                "Steps",
+                "Animated number",
+                "Change summary"
             ]
         ),
         (

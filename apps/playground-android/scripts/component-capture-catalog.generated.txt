@@ -19,6 +19,9 @@ Toggle group
 Popover
 Selection bar
 Speed dial
+Toolbar
+Theme toggle
+Language toggle
 Floating action button
 Swipe actions
 Text field
@@ -56,6 +59,8 @@ Input group
 Character count
 Error summary
 Filter bar
+Secret value
+List box
 Badge
 Divider
 Spinner
@@ -71,6 +76,7 @@ Timeline
 Timer
 Status dot
 Floating badge
+Toast viewport
 Pull to refresh
 Card
 Sparkline
@@ -118,6 +124,8 @@ Attachment
 Attachment list
 Stat group
 Steps
+Animated number
+Change summary
 Message
 Stream message
 Prompt composer
