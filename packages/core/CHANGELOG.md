@@ -93,7 +93,7 @@
   `lumenDataTableDefaults` so every adapter places columns the same way. Only the first
   `record: 'title'` column is the title. Without one, the first non-secondary column without a slot
   is the title, and a title cell never hides as secondary. A table with no title keeps its secondary
-  columns visible (pass `hasTitle: false` to the class helpers), and the expand toggle sits in the
+  columns visible (pass `false` as the class helpers' third `hasTitle` argument), and the expand toggle sits in the
   title cell or the first non-secondary column. `getLumenDataTableRecordRows` now skips loading and
   empty-state rows (`isLumenDataTablePlaceholderRow`), so sorting, expansion and selection ignore
   them.

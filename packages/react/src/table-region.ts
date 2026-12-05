@@ -1,10 +1,19 @@
+import type { AriaRole } from 'react'
+
+interface TableRegionAuthoredProps {
+  'aria-label'?: string | undefined
+  'aria-labelledby'?: string | undefined
+  role?: AriaRole | undefined
+  tabIndex?: number | undefined
+}
+
 /**
  * A sticky header caps the table frame's height and scrolls it, so the frame takes the scroll-cue
  * viewport's region semantics: keyboard users can focus and scroll it, and it has a name. Spread
- * the authored props after these so their `role`, `tabIndex` and names win.
+ * these after the authored props: authored values win, and an explicit `undefined` keeps the default.
  */
-export const stickyTableRegionProps = (label: string | undefined, labelledBy: string | undefined) => ({
-  'aria-label': label ?? (labelledBy ? undefined : 'Table'),
-  role: 'region',
-  tabIndex: 0
+export const stickyTableRegionProps = (props: TableRegionAuthoredProps) => ({
+  'aria-label': props['aria-label'] ?? (props['aria-labelledby'] ? undefined : 'Table'),
+  role: props.role ?? 'region',
+  tabIndex: props.tabIndex ?? 0
 })

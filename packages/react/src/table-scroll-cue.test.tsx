@@ -93,7 +93,7 @@ afterEach(async () => {
 describe('Table wrapper props', () => {
   it('maps the condensed layout and sticky header onto the wrapper', () => {
     expect(renderToStaticMarkup(<Table layout="condensed" stickyHeader />)).toBe(
-      '<div aria-label="Table" role="region" tabindex="0" class="ui-table-wrap ui-table-wrap--condensed ui-table-wrap--sticky-header" data-slot="table"></div>'
+      '<div class="ui-table-wrap ui-table-wrap--condensed ui-table-wrap--sticky-header" data-slot="table" aria-label="Table" role="region" tabindex="0"></div>'
     )
     expect(renderToStaticMarkup(<Table />)).toBe('<div class="ui-table-wrap" data-slot="table"></div>')
   })
@@ -127,6 +127,30 @@ describe('Table wrapper props', () => {
     expect(plain?.hasAttribute('role')).toBe(false)
     expect(plain?.hasAttribute('tabindex')).toBe(false)
     expect(plain?.hasAttribute('aria-label')).toBe(false)
+  })
+
+  it('keeps the sticky region defaults when a wrapper passes undefined props', () => {
+    const host = document.createElement('div')
+    const unset: { label?: string; tab?: number } = {}
+
+    host.innerHTML = renderToStaticMarkup(
+      <>
+        <Table stickyHeader aria-label={unset.label} tabIndex={unset.tab} />
+        <DataTable
+          stickyHeader
+          aria-label={unset.label}
+          tabIndex={unset.tab}
+          columns={[{ key: 'name', header: 'Name' }]}
+          rows={[]}
+        />
+      </>
+    )
+
+    for (const frame of host.children) {
+      expect(frame.getAttribute('aria-label')).toBe('Table')
+      expect(frame.getAttribute('role')).toBe('region')
+      expect(frame.getAttribute('tabindex')).toBe('0')
+    }
   })
 
   it('renders the Astro scroll-cue markup, hidden until measured', () => {

@@ -8579,7 +8579,9 @@ class LumenDataTableBehaviorElement extends LumenElement {
       'loading',
       'loading-label',
       'loading-rows',
-      'sticky-header'
+      'sticky-header',
+      'aria-label',
+      'aria-labelledby'
     ]
   }
 

@@ -263,6 +263,13 @@ describe('DataTable loading and empty states', () => {
     expect(element('.ui-table__empty').getAttribute('colspan')).toBe('4')
   })
 
+  it('renders no empty row for empty={null}', async () => {
+    await render({ rows: [], empty: null })
+
+    expect(container.querySelector('.ui-table__empty')).toBeNull()
+    expect(bodyRows()).toHaveLength(0)
+  })
+
   it('replaces the empty row with hidden placeholder rows while loading', async () => {
     await render({ rows: [], loading: true, selectable: true })
 
