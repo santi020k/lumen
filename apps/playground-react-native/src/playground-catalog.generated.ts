@@ -43,7 +43,9 @@ export const componentCategories: readonly ComponentCategoryDefinition[] = [
       "Command",
       "Toggle button",
       "Toggle group",
-      "Popover"
+      "Popover",
+      "Selection bar",
+      "Speed dial"
     ],
     value: 'actions'
   },
@@ -81,7 +83,11 @@ export const componentCategories: readonly ComponentCategoryDefinition[] = [
       "Mentions",
       "Checkbox group",
       "Checkbox card",
-      "Radio card"
+      "Radio card",
+      "Input group",
+      "Character count",
+      "Error summary",
+      "Filter bar"
     ],
     value: 'forms'
   },
@@ -103,6 +109,7 @@ export const componentCategories: readonly ComponentCategoryDefinition[] = [
       "Timeline",
       "Timer",
       "Status dot",
+      "Floating badge",
       "Refresh control"
     ],
     value: 'feedback'
@@ -152,7 +159,11 @@ export const componentCategories: readonly ComponentCategoryDefinition[] = [
       "Tree grid",
       "Accordion",
       "Descriptions",
-      "Tag group"
+      "Tag group",
+      "Attachment",
+      "Attachment list",
+      "Stat group",
+      "Steps"
     ],
     value: 'data'
   },
