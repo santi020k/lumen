@@ -231,6 +231,22 @@ test('wraps noninteractive trigger content in a keyboard-usable button', async (
   expect(element('[role="dialog"]').hidden).toBe(false)
 })
 
+test('ignores same-line whitespace around a single trigger element', async () => {
+  await run(() => {
+    root.render(
+      <Popconfirm>
+        {' '}
+        <button type="button">Delete</button>{' '}
+      </Popconfirm>
+    )
+  })
+  await click('[data-ui-trigger]')
+
+  expect(element('[data-ui-trigger]').tagName).toBe('BUTTON')
+  expect(element('[data-ui-trigger]').textContent).toBe('Delete')
+  expect(element('[role="dialog"]').hidden).toBe(false)
+})
+
 test('joins interpolated text into one trigger label that opens and confirms', async () => {
   const name = 'record'
   const onConfirm = vi.fn()

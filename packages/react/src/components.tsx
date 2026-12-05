@@ -8147,12 +8147,15 @@ const popconfirmTriggerChild = (children: ReactNode): ReactNode => {
   // Interpolated text such as `Delete {name}` arrives as several text children: join it into one label.
   if (items.length > 0 && items.every(isPopconfirmTextChild)) return items.join('')
 
-  if (items.length !== 1)
+  // Same-line JSX such as `<Popconfirm> <Button /> </Popconfirm>` adds whitespace text around the element.
+  const elements = items.filter(item => typeof item !== 'string' || item.trim() !== '')
+
+  if (elements.length !== 1)
     throw new TypeError(
       'Popconfirm accepts one trigger element, or text and number children only. Wrap other content in one element.'
     )
 
-  return items[0]
+  return elements[0]
 }
 
 const restorePopconfirmFocus = (panel: HTMLElement | null, trigger: HTMLElement | null, hadFocus: boolean): void => {
