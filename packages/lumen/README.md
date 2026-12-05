@@ -124,6 +124,7 @@ only the faces and Latin or Latin Extended subsets used by the page.
 | Luminous                 | Manrope             |
 | Signal                   | Bricolage Grotesque |
 | Classic                  | Montserrat          |
+| Aura                     | Geist               |
 
 The named-theme stylesheets register their own fonts. To use one of these families without adopting
 its palette, import its face stylesheet and set the existing font token:
@@ -136,7 +137,7 @@ its palette, import its face stylesheet and set the existing font token:
 }
 ```
 
-The family IDs are `inter`, `manrope`, `bricolage-grotesque`, and `montserrat`. Face stylesheets only
+The family IDs are `inter`, `manrope`, `bricolage-grotesque`, `montserrat`, and `geist`. Face stylesheets only
 register fonts; they do not change a theme or select a family. Lumen's private family names avoid
 replacing an application's own font registration. To use a custom font, load it through your app's
 existing font pipeline and override `--ui-font` at the intended theme boundary.
@@ -208,7 +209,7 @@ Lumen 5 wrappers use verified selective component entries and their required CSS
 register only the selected constructor. Unavailable selective entries carry a catalog-fallback
 comment. See [selective installation](../../docs/selective-installation.md) for automatic Astro CSS,
 manual markup setup, source doctor version evidence, and the full stylesheet convenience option.
-For selective styles, add Paper, Luminous, Voltage, Signal, Classic, Studio, santi020k or glass using the [appearance imports](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#web).
+For selective styles, add Paper, Luminous, Voltage, Signal, Classic, Studio, Aura, santi020k or glass using the [appearance imports](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#web).
 
 Use `lumen add <component>` for a local Astro wrapper, `--target react` for a React wrapper, or
 `--target elements` for a custom-elements starter. Recipe availability varies by family; the editorial family supports Astro. With `--fail-on-conflict`, existing target files are checked before any recipe

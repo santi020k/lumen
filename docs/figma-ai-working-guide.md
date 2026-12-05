@@ -234,6 +234,13 @@ and use **Theme extension** for Signal and santi020k Mono; do not delete or repu
 space. Keep Inherit as the extension's default and preserve its aliases to the main collection.
 This is the observed limit for this workspace, not a claim about every Figma plan.
 
+The Aura product theme has no mode yet. Because **Theme** is full, add Aura as a **Theme extension**
+mode, like Signal and santi020k Mono, when the library is next refreshed. Bind its filled brand
+surfaces to `brand-solid`: COLOR variables can't hold Aura's violet-to-blue gradient, and the plugin
+writes no paint styles. Take its values from the `aura` reading theme in
+[`tokens/lumen.tokens.json`](../tokens/lumen.tokens.json) and approximate its `glow` elevation with
+brand-tinted effect values.
+
 For a supported main appearance, set **Theme** to that appearance, **Theme extension** to
 Inherit, and **Color** to Light or Dark. For Signal or santi020k Mono, select that extension mode and use
 **Color** for its scheme. Children inherit these choices. A nested main appearance must explicitly
@@ -260,8 +267,9 @@ contrast on the actual resolved pair, including the retained website color modes
 - Runtime default: `"Lumen Inter", "Inter", ui-sans-serif, system-ui, sans-serif`.
 - Current canonical Figma interface family and local interface text styles: `Inter`.
 - Preserve variable-bound theme typography. Classic retains Montserrat, Signal uses Bricolage
-  Grotesque, and Luminous and Kinjar use Manrope according to their release sources. Do not flatten
-  those bindings to Inter when refreshing the default.
+  Grotesque, and Luminous and Kinjar use Manrope according to their release sources. Aura uses
+  Geist, the fifth bundled theme font, once it has a mode. Do not flatten those bindings to Inter
+  when refreshing the default.
 - Preserve intentional code specimens and their code-only style; the v6 interface-style migration
   excludes `Code/md`.
 - Read the [font catalog](../fonts/lumen.fonts.json) and theme stylesheets before changing a family.
