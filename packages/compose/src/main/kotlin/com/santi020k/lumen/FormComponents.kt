@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -61,6 +62,16 @@ data class LumenSearchFieldState(val showClearAction: Boolean) {
 internal fun lumenSwitchUncheckedBorder(colors: LumenColorPalette, defaultTheme: Boolean): Color =
     if (defaultTheme) colors.inkMuted else colors.line
 
+/**
+ * A labeled switch row with one toggle target.
+ *
+ * TalkBack reads the visible [label] and [description] once. With [showLabel] off, [label] stays
+ * the row's accessible name.
+ *
+ * Pass localized [onLabel] and [offLabel] to expose the current state as text. TalkBack then
+ * announces each change while the row keeps focus; without them, it reads the platform's own
+ * on/off wording on focus but stays silent when the switch changes.
+ */
 @Composable
 fun LumenToggle(
     label: String,
@@ -69,10 +80,13 @@ fun LumenToggle(
     modifier: Modifier = Modifier,
     description: String? = null,
     showLabel: Boolean = true,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    onLabel: String? = null,
+    offLabel: String? = null
 ) {
     val colors = LocalLumenTheme.current.colors
     val widthModifier = if (showLabel) Modifier.fillMaxWidth() else Modifier
+    val stateLabel = if (checked) onLabel else offLabel
 
     Row(
         modifier = modifier
@@ -84,7 +98,12 @@ fun LumenToggle(
                 role = Role.Switch,
                 onValueChange = onCheckedChange
             )
-            .semantics(mergeDescendants = true) { contentDescription = label },
+            .semantics(mergeDescendants = true) {
+                // A visible label already names the row through its merged Text; repeating it as a
+                // content description makes TalkBack read the label twice.
+                if (!showLabel) contentDescription = label
+                if (stateLabel != null) stateDescription = stateLabel
+            },
         horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Lg),
         verticalAlignment = Alignment.CenterVertically
     ) {

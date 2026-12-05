@@ -839,7 +839,9 @@ private fun SettingsGroupExample(notificationsEnabled: Boolean, onNotificationsC
                     label = "Demo automatic updates",
                     checked = notificationsEnabled,
                     showLabel = false,
-                    onCheckedChange = onNotificationsChange
+                    onCheckedChange = onNotificationsChange,
+                    onLabel = "On",
+                    offLabel = "Off"
                 )
             }
         },
@@ -917,7 +919,9 @@ private fun FormsExample(
                 label = "Demo notification preference",
                 description = "Example state only. The playground does not register for notifications.",
                 checked = notificationsEnabled,
-                onCheckedChange = onNotificationsChange
+                onCheckedChange = onNotificationsChange,
+                onLabel = "On",
+                offLabel = "Off"
             )
         }
         if (visibleName == null || visibleName == "Settings row") {

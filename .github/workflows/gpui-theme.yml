@@ -6,6 +6,7 @@ on:
     paths:
       - .github/workflows/gpui-theme.yml
       - .github/workflows/publish-gpui-theme.yml
+      - .github/workflows/publish-gpui.yml
       - packages/gpui-theme/**
       - packages/gpui/**
       - tokens/**
@@ -24,6 +25,7 @@ on:
     paths:
       - .github/workflows/gpui-theme.yml
       - .github/workflows/publish-gpui-theme.yml
+      - .github/workflows/publish-gpui.yml
       - packages/gpui-theme/**
       - packages/gpui/**
       - tokens/**

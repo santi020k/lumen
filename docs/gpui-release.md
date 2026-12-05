@@ -1,11 +1,19 @@
-# lumen-gpui-theme release runbook
+# GPUI crates release runbook
 
-`lumen-gpui-theme` is Lumen's zero-dependency Rust crate for [GPUI](https://www.gpui.rs) and
-[`gpui-component`](https://longbridge.github.io/gpui-component/). Like the npm packages, the
-Compose artifacts, and `lumen-dioxus`, it shares the Lumen major version and publishes to
-[crates.io](https://crates.io/crates/lumen-gpui-theme). This runbook does not authorize publishing,
-tagging, or changing crates.io settings; each of those external actions needs the maintainer's
-explicit approval.
+Lumen publishes two GPUI crates to crates.io:
+
+- `lumen-gpui-theme` is the zero-dependency crate for [GPUI](https://www.gpui.rs) and
+  [`gpui-component`](https://longbridge.github.io/gpui-component/): tokens, `ThemeSet` JSON,
+  palettes, fonts, and icons.
+- `lumen-gpui` builds on `gpui-kit` 0.12 and `lumen-gpui-theme`: setup, live theme switching, the
+  theme picker, and the AI workbench widgets. Its release is described in
+  [`lumen-gpui`](#lumen-gpui) below.
+
+Like the npm packages, the Compose artifacts, and `lumen-dioxus`, both crates share the Lumen major
+version. This runbook does not authorize publishing, tagging, or changing crates.io settings; each
+of those external actions needs the maintainer's explicit approval.
+
+The sections up to [`lumen-gpui`](#lumen-gpui) cover `lumen-gpui-theme`.
 
 Consumers depend on it as:
 
@@ -129,9 +137,83 @@ OIDC publishing.
 - docs.rs built the documentation with `all-features = true` (`fonts` and `icons` documented).
 - The smoke-test step of `publish-gpui-theme.yml` passed.
 
+## lumen-gpui
+
+Consumers depend on it with `gpui-kit`:
+
+```toml
+[dependencies]
+gpui-kit = "0.12"
+lumen-gpui = "6.0"
+```
+
+### lumen-gpui versioning
+
+- The version lives in `packages/gpui/Cargo.toml`. `node scripts/sync-gpui-version.mjs` keeps the
+  documented `lumen-gpui` requirements in step with it, and keeps the crate's own
+  `lumen-gpui-theme` dependency requirement in step with `packages/gpui-theme/Cargo.toml`.
+  `node scripts/sync-gpui-version.mjs --print --crate lumen-gpui` prints its version.
+- It follows the same shared-major policy as `lumen-gpui-theme`, and `check:package-majors` checks
+  it. A `gpui-kit` release with breaking changes waits for the next Lumen major.
+- Record user-visible changes in `packages/gpui/CHANGELOG.md`.
+- `registry/release-manifest.json` lists the crate version under `release.gpui`.
+
+### lumen-gpui automated release
+
+The Release workflow's **Create and launch lumen-gpui release** step runs after the GPUI theme
+step. When the crate version is new on crates.io, it creates the immutable `gpui-v<version>` tag
+on the release commit and dispatches `publish-gpui.yml`, which has the same verify, publish, and
+smoke jobs as the theme workflow, with two differences:
+
+- `verify` and `smoke` run on macOS, because `gpui-kit` builds on Zed's `gpui-pre`.
+- Before packaging, `verify` waits until crates.io serves the `lumen-gpui-theme` version from the
+  same commit. `cargo package` resolves that dependency from crates.io, so `lumen-gpui` always
+  publishes after the theme crate it needs.
+
+### lumen-gpui initial publication
+
+`lumen-gpui` needs its own manual first upload, after `lumen-gpui-theme` 6.0.0 is on crates.io.
+
+1. Finish the `lumen-gpui-theme` bootstrap above, then confirm crates.io serves
+   `lumen-gpui-theme` 6.0.0.
+2. On a clean macOS checkout of the same approved, tagged release commit, run the checks without
+   registry credentials:
+
+   ```sh
+   unset CARGO_REGISTRY_TOKEN
+   export CARGO_TARGET_DIR="$(mktemp -d)"
+   cd packages/gpui
+   cargo fmt --check
+   cargo clippy --all-targets --all-features --locked -- -D warnings
+   cargo clippy --lib --no-default-features --locked -- -D warnings
+   cargo test --all-features --locked
+   cargo package --locked
+   ```
+
+3. Use a crates.io API token scoped to `publish-new` for the exact `lumen-gpui` crate name, with a
+   short expiry. Store it in the same Infisical project and environment as the theme token, at path
+   `/release/gpui`, as `CARGO_REGISTRY_TOKEN`, then run the upload from `packages/gpui` exactly as
+   in the theme bootstrap, with `--path /release/gpui`. The same rules apply: no `cargo login`, no
+   token in arguments, shell history, or local files, and no copy in GitHub Actions.
+4. Revoke the token in crates.io right after the upload, then, with authorization, delete it from
+   Infisical.
+5. Tag the published commit as `gpui-v6.0.0` and push the tag.
+6. Add a Trusted Publisher in the crate's crates.io settings: GitHub, owner `santi020k`, repository
+   `lumen`, workflow `publish-gpui.yml`, no environment.
+7. Confirm the release: `cargo add lumen-gpui@=6.0.0` in a scratch project resolves and builds (the
+   smoke job in `publish-gpui.yml` shows the steps).
+
+### lumen-gpui post-release checks
+
+- crates.io shows the version, its README, and the `MIT` license.
+- The smoke job of `publish-gpui.yml` passed.
+- docs.rs built the documentation. It builds on Linux, where `gpui-kit`'s dependencies may need
+  system libraries docs.rs lacks; if the build fails, point `documentation` in
+  `packages/gpui/Cargo.toml` at the GPUI guide in the next release.
+
 ## Recovery
 
 Published crate versions are immutable. If a release is broken, publish a fixed patch version
 through the normal flow. Yank the broken version with
-`cargo yank --version <version> lumen-gpui-theme` only when it is harmful to install; yanking keeps
-existing lock files working. Never move or delete a published `gpui-theme-v*` tag.
+`cargo yank --version <version> <crate>` only when it is harmful to install; yanking keeps
+existing lock files working. Never move or delete a published `gpui-theme-v*` or `gpui-v*` tag.

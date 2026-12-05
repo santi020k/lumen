@@ -3260,7 +3260,9 @@ fun NotificationsToggleExample() {
     LumenToggle(
         label = "Push notifications",
         checked = enabled,
-        onCheckedChange = { enabled = it }
+        onCheckedChange = { enabled = it },
+        onLabel = "On",
+        offLabel = "Off"
     )
 }`,
           id: 'basic',
@@ -3471,7 +3473,13 @@ export function ManagedToggle() {
         'true',
         'Can visually hide a repeated label while preserving its accessible name.'
       ),
-      property('enabled', 'Boolean', 'true', 'Controls native disabled state.')
+      property('enabled', 'Boolean', 'true', 'Controls native disabled state.'),
+      property(
+        { android: 'onLabel / offLabel' },
+        { android: 'String? / String?' },
+        { android: 'null' },
+        'Localized state text. When set, TalkBack announces each change while the row keeps focus.'
+      )
     ],
     platformProperties: {
       harmonyos: [
@@ -8326,7 +8334,13 @@ import com.santi020k.lumen.*
 @Composable
 fun WearToggleExample() {
     var reminders by remember { mutableStateOf(true) }
-    LumenWearToggle("Reminders", checked = reminders, onCheckedChange = { reminders = it })
+    LumenWearToggle(
+        "Reminders",
+        checked = reminders,
+        onCheckedChange = { reminders = it },
+        onLabel = "On",
+        offLabel = "Off"
+    )
 }`
     },
     exports: { apple: 'LumenWatchToggle', android: 'LumenWearToggle' },
@@ -8342,7 +8356,13 @@ fun WearToggleExample() {
         'Keeps state application-owned.'
       ),
       property('detail', 'Optional native text', 'nil / null', 'Adds supporting setting context.'),
-      property('enabled', 'Boolean', 'true', 'Prevents changes while disabled.')
+      property('enabled', 'Boolean', 'true', 'Prevents changes while disabled.'),
+      property(
+        { android: 'onLabel / offLabel' },
+        { android: 'String? / String?' },
+        { android: 'null' },
+        'Localized state text. When set, TalkBack announces each change while the row keeps focus.'
+      )
     ],
     slug: 'wearable-toggle',
     summary: 'Change a controlled boolean setting from a wearable-sized row.'

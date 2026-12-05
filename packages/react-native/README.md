@@ -772,6 +772,14 @@ app target and list them under `UIAppFonts` in `Info.plist`. Their family names 
 
 Start with `createLumenTheme(scheme, { preset: 'glass' })` or `<LumenProvider preset="glass">`. Theme options support custom numeric scales and semantic colors. See [appearance presets](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md) for the opaque material fallback.
 
+### New themes and values in minor releases
+
+A minor release can add theme modules under `@santi020k/lumen-react-native/themes/*`, and new
+members to the `LumenControlShape`, `LumenThemeElevation`, `LumenThemeDensity` and
+`LumenThemeFontId` unions. A check that covers every member, such as a `switch` that assigns the
+remaining value to `never`, stops type-checking until you handle the new one. Give it a fallback
+branch if it should keep compiling across minor upgrades.
+
 ### Retired Field, Clay, KinJar and the Studio preset
 
 Lumen 6 removes the Field, Clay and KinJar themes, their `/themes/field`, `/themes/clay` and

@@ -7,6 +7,31 @@ final class WatchControlsVoiceOverTests: XCTestCase {
     @MainActor
     func testVoiceOverRoutesOffTargetDoubleTapToTheFocusedAction() throws {
         guard #available(watchOS 27.0, *) else { throw requiresVoiceOverService() }
+        // Calibrate the runtime with a native SwiftUI NavigationLink first. On the watchOS 27
+        // simulator, guest VoiceOver resolves the double tap as Activate but performs it as a
+        // press at the gesture location, so an off-target double tap reaches no control at all.
+        var nativeLinkActivated = false
+        try withVoiceOver(component: nil) { app, service, record in
+            let link = app.buttons["Focus session"]
+            let label = app.staticTexts["Components"]
+            _ = try focus(containing: ["Focus session", "button"], service: service, record: record)
+            let offTarget = label.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            record("Native off-target point: \(offTarget.screenPoint); link frame: \(link.frame)")
+            guard !link.frame.contains(offTarget.screenPoint) else {
+                XCTFail("The calibration gesture must land outside the focused native link.")
+                return
+            }
+            offTarget.doubleTap()
+            nativeLinkActivated = app.buttons["Start session"].waitForExistence(timeout: 5)
+            record("Native NavigationLink activated by an off-target double tap: \(nativeLinkActivated)")
+        }
+        guard nativeLinkActivated else {
+            throw XCTSkip("""
+                Guest VoiceOver on this runtime did not route an off-target double tap to a focused native \
+                NavigationLink, so off-target routing cannot be verified for Lumen controls here. On-target \
+                VoiceOver activation is verified by the action row, toggle, and value stepper tests.
+                """)
+        }
         try withVoiceOver(component: "Wearable action row") { app, service, record in
             let action = app.buttons["wearable-action-row"]
             let status = app.staticTexts["wearable-action-result"]
@@ -62,7 +87,7 @@ final class WatchControlsVoiceOverTests: XCTestCase {
             record("Previous returns to action: \(previous)")
             XCTAssertTrue(previous.localizedCaseInsensitiveContains("Start session"))
 
-            activateVoiceOverFocus(in: app, service: service)
+            activateVoiceOverFocus(on: app.buttons["wearable-action-row"], service: service, record: record)
             XCTAssertTrue(element(label: "Session started", in: app).waitForExistence(timeout: 5))
             _ = try focus(containing: ["Session started"], service: service, record: record)
         }
@@ -76,9 +101,9 @@ final class WatchControlsVoiceOverTests: XCTestCase {
             XCTAssertFalse(action.isEnabled)
             let speech = try focus(containing: ["Start session", "button"], service: service, record: record)
             assertDisabledSpeech(speech)
-            activateVoiceOverFocus(in: app, service: service)
+            activateVoiceOverFocus(on: action, service: service, record: record)
+            XCTAssertFalse(element(label: "Session started", in: app).waitForExistence(timeout: 3))
             XCTAssertTrue(element(label: "Ready to start", in: app).exists)
-            XCTAssertFalse(element(label: "Session started", in: app).exists)
         }
     }
 
@@ -95,31 +120,57 @@ final class WatchControlsVoiceOverTests: XCTestCase {
             record("Previous returns to toggle: \(previous)")
             XCTAssertTrue(previous.localizedCaseInsensitiveContains("A moment to pause"))
 
-            activateVoiceOverFocus(in: app, service: service)
+            let toggle = app.switches["wearable-toggle"]
+            activateVoiceOverFocus(on: toggle, service: service, record: record)
             XCTAssertTrue(element(label: "Reminders off", in: app).waitForExistence(timeout: 5))
-            let off = try service.currentSpeech().utterance
-            record("Focused toggle after activation: \(off)")
-            XCTAssertTrue(words(in: off).contains("off"))
+            let off = try rereadActivatedToggle(state: "off", status: "Reminders off", service: service, record: record)
+            XCTAssertTrue(words(in: off).contains("off"), "VoiceOver must expose the toggle's new state.")
+            XCTAssertFalse(words(in: off).contains("on"))
             XCTAssertTrue(off.localizedCaseInsensitiveContains("Reminders"))
+            XCTAssertTrue(off.localizedCaseInsensitiveContains("A moment to pause"))
 
-            activateVoiceOverFocus(in: app, service: service)
+            activateVoiceOverFocus(on: toggle, service: service, record: record)
             XCTAssertTrue(element(label: "Reminders on", in: app).waitForExistence(timeout: 5))
-            let on = try service.currentSpeech().utterance
-            record("Focused toggle after second activation: \(on)")
-            XCTAssertTrue(words(in: on).contains("on"))
+            let on = try rereadActivatedToggle(state: "on", status: "Reminders on", service: service, record: record)
+            XCTAssertTrue(words(in: on).contains("on"), "VoiceOver must expose the toggle's new state.")
+            XCTAssertFalse(words(in: on).contains("off"))
         }
+    }
+
+    /// Rereads the toggle that VoiceOver focused when it was activated.
+    ///
+    /// Guest VoiceOver on the watchOS 27 simulator speaks nothing after a switch changes, whether
+    /// the press lands on the native track or on the label, so the immediate speech is recorded as
+    /// evidence only. Reaching the status that follows the toggle in one move proves that focus
+    /// stayed on the toggle, and moving back rereads the toggle with its current state.
+    @available(watchOS 27.0, *)
+    @MainActor
+    private func rereadActivatedToggle(
+        state: String,
+        status: String,
+        service: XCUIVoiceOverService,
+        record: (String) -> Void
+    ) throws -> String {
+        _ = try latestSpeech(service: service, record: record, timeout: 2) { self.words(in: $0).contains(state) }
+        let next = try service.moveForward().utterance
+        record("Next after activation: \(next)")
+        XCTAssertTrue(next.localizedCaseInsensitiveContains(status), "VoiceOver focus must stay on the activated toggle.")
+        let toggle = try service.moveBackward().utterance
+        record("Toggle reread after activation: \(toggle)")
+        return toggle
     }
 
     @MainActor
     func testDisabledToggleAnnouncesItsStateAndPreservesItsValue() throws {
         guard #available(watchOS 27.0, *) else { throw requiresVoiceOverService() }
         try withVoiceOver(component: "Wearable toggle", arguments: ["--disabled"]) { app, service, record in
-            XCTAssertFalse(app.switches["wearable-toggle"].isEnabled)
+            let toggle = app.switches["wearable-toggle"]
+            XCTAssertFalse(toggle.isEnabled)
             let speech = try focus(containing: ["Reminders", "A moment to pause"], service: service, record: record)
             assertDisabledSpeech(speech)
-            activateVoiceOverFocus(in: app, service: service)
+            activateVoiceOverFocus(on: toggle, service: service, record: record)
+            XCTAssertFalse(element(label: "Reminders off", in: app).waitForExistence(timeout: 3))
             XCTAssertTrue(element(label: "Reminders on", in: app).exists)
-            XCTAssertFalse(element(label: "Reminders off", in: app).exists)
         }
     }
 
@@ -148,19 +199,28 @@ final class WatchControlsVoiceOverTests: XCTestCase {
         guard #available(watchOS 27.0, *) else { throw requiresVoiceOverService() }
         try withVoiceOver(component: "Wearable value stepper") { app, service, record in
             _ = try focus(containing: ["Increase Duration", "button"], service: service, record: record)
-            activateVoiceOverFocus(in: app, service: service)
+            activateVoiceOverFocus(on: app.buttons["Increase Duration"], service: service, record: record)
             assertStepperValue("20 min", in: app)
-            let increased = try service.currentSpeech().utterance
-            record("Focused increase control after activation: \(increased)")
-            XCTAssertTrue(increased.localizedCaseInsensitiveContains("Increase Duration"))
-            XCTAssertTrue(increased.contains("20"), "A VoiceOver user needs the changed value without leaving the focused adjustment button.")
+            let increased = try latestSpeech(service: service, record: record) { $0.contains("20 min") }
+            XCTAssertTrue(increased.contains("20 min"),
+                          "A VoiceOver user needs the changed value without leaving the focused adjustment button.")
+            // One move back reaches the decrease button only if activation kept focus on increase.
+            let previous = try service.moveBackward().utterance
+            record("Previous after increase activation: \(previous)")
+            XCTAssertTrue(previous.localizedCaseInsensitiveContains("Decrease Duration"),
+                          "VoiceOver focus must stay on the activated increase button.")
+            XCTAssertTrue(previous.localizedCaseInsensitiveContains("20 min"))
 
-            _ = try focus(containing: ["Decrease Duration", "button"], direction: .backward, service: service, record: record)
-            activateVoiceOverFocus(in: app, service: service)
+            activateVoiceOverFocus(on: app.buttons["Decrease Duration"], service: service, record: record)
             assertStepperValue("15 min", in: app)
-            let decreased = try service.currentSpeech().utterance
-            record("Focused decrease control after activation: \(decreased)")
-            XCTAssertTrue(decreased.contains("15"))
+            let decreased = try latestSpeech(service: service, record: record) { $0.contains("15 min") }
+            XCTAssertTrue(decreased.contains("15 min"),
+                          "A VoiceOver user needs the changed value without leaving the focused adjustment button.")
+            let next = try service.moveForward().utterance
+            record("Next after decrease activation: \(next)")
+            XCTAssertTrue(next.localizedCaseInsensitiveContains("Increase Duration"),
+                          "VoiceOver focus must stay on the activated decrease button.")
+            XCTAssertTrue(next.localizedCaseInsensitiveContains("15 min"))
         }
     }
 
@@ -218,7 +278,9 @@ final class WatchControlsVoiceOverTests: XCTestCase {
     func testDisabledValueStepperAnnouncesItsStateAndIgnoresVoiceOverAdjustment() throws {
         guard #available(watchOS 27.0, *) else { throw requiresVoiceOverService() }
         try withVoiceOver(component: "Wearable value stepper", arguments: ["--disabled"]) { app, service, record in
-            let speech = try focus(containing: ["Duration", "15"], service: service, record: record)
+            // Focus the adjustable value itself; the buttons also speak "Duration 15 min".
+            let speech = try focus(containing: ["Duration", "15 min"], excluding: ["Increase", "Decrease"],
+                                   service: service, record: record)
             assertDisabledSpeech(speech)
             XCTAssertFalse(app.buttons["Decrease Duration"].isEnabled)
             XCTAssertFalse(app.buttons["Increase Duration"].isEnabled)
@@ -230,15 +292,18 @@ final class WatchControlsVoiceOverTests: XCTestCase {
         }
     }
 
+    /// Launches one controls-only fixture, or the native catalog when `component` is nil.
     @available(watchOS 27.0, *)
     @MainActor
     private func withVoiceOver(
-        component: String,
+        component: String?,
         arguments: [String] = [],
         body: (XCUIApplication, XCUIVoiceOverService, (String) -> Void) throws -> Void
     ) throws {
         let app = XCUIApplication()
-        app.launchArguments = ["--component", component, "--controls-only", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"] + arguments
+        let fixture = component.map { ["--component", $0, "--controls-only"] } ?? []
+        app.launchArguments = fixture + ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"] + arguments
+        let component = component ?? "Native catalog"
         let service = XCUIDevice.shared.voiceOverService
         let initiallyEnabled = service.isEnabled
         var evidence = ["Component: \(component)", "Fixture: \(arguments)", "VoiceOver initially enabled: \(initiallyEnabled)"]
@@ -276,34 +341,118 @@ final class WatchControlsVoiceOverTests: XCTestCase {
         }
     }
 
+    /// Moves VoiceOver focus until its speech contains every fragment and no exclusion.
+    ///
+    /// VoiceOver may already sit past the target when the search starts: its initial focus can
+    /// move before the "VoiceOver on" announcement finishes. When a move repeats the previous
+    /// utterance, focus is at a boundary, so the search reverses once instead of stalling there.
     @available(watchOS 27.0, *)
     @MainActor
     private func focus(
         containing fragments: [String],
-        direction: FocusDirection = .forward,
+        excluding exclusions: [String] = [],
+        direction initialDirection: FocusDirection = .forward,
         service: XCUIVoiceOverService,
         record: (String) -> Void
     ) throws -> String {
-        for attempt in 0..<8 {
+        var direction = initialDirection
+        var previous: String?
+        var reversed = false
+        for attempt in 0..<12 {
             let speech: String
             if attempt == 0 {
-                speech = try service.currentSpeech().utterance
+                speech = try currentOrNextSpeech(direction: direction, service: service, record: record)
             } else {
-                speech = try (direction == .forward ? service.moveForward() : service.moveBackward()).utterance
+                speech = try move(direction, service: service)
             }
-            record("VoiceOver focus \(attempt): \(speech)")
-            if fragments.allSatisfy({ speech.localizedCaseInsensitiveContains($0) }) { return speech }
+            record("VoiceOver focus \(attempt) (\(direction)): \(speech)")
+            if fragments.allSatisfy({ speech.localizedCaseInsensitiveContains($0) }),
+               !exclusions.contains(where: { speech.localizedCaseInsensitiveContains($0) }) {
+                return speech
+            }
+            if attempt > 0, speech == previous, !reversed, !speech.localizedCaseInsensitiveContains("VoiceOver on") {
+                direction = direction.reversed
+                reversed = true
+                record("VoiceOver focus repeated at a boundary; searching \(direction)")
+            }
+            previous = speech
         }
         throw VoiceOverVerificationError.focusNotFound(fragments)
     }
 
+    /// Reads the focused element's speech, or moves once when VoiceOver has not spoken yet.
     @available(watchOS 27.0, *)
     @MainActor
-    private func activateVoiceOverFocus(in app: XCUIApplication, service: XCUIVoiceOverService) {
+    private func currentOrNextSpeech(
+        direction: FocusDirection,
+        service: XCUIVoiceOverService,
+        record: (String) -> Void
+    ) throws -> String {
+        do {
+            return try service.currentSpeech().utterance
+        } catch let error as XCUIVoiceOverService.Error where error.code == .noSpeech {
+            record("No VoiceOver speech before navigation; moving \(direction) to produce speech")
+            return try move(direction, service: service)
+        }
+    }
+
+    @available(watchOS 27.0, *)
+    @MainActor
+    private func move(_ direction: FocusDirection, service: XCUIVoiceOverService) throws -> String {
+        try (direction == .forward ? service.moveForward() : service.moveBackward()).utterance
+    }
+
+    /// Returns VoiceOver's latest utterance once it satisfies `expectation`, or the last one read
+    /// when the timeout ends. Speech that follows an activation can arrive after the UI updates,
+    /// and VoiceOver reports no speech at all until it starts speaking; an empty result means it
+    /// stayed silent for the whole timeout.
+    @available(watchOS 27.0, *)
+    @MainActor
+    private func latestSpeech(
+        service: XCUIVoiceOverService,
+        record: (String) -> Void,
+        timeout: TimeInterval = 5,
+        until expectation: (String) -> Bool
+    ) throws -> String {
+        let deadline = Date().addingTimeInterval(timeout)
+        var speech = try speechIfAvailable(service: service)
+        while !expectation(speech), Date() < deadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+            speech = try speechIfAvailable(service: service)
+        }
+        record("Latest VoiceOver speech: \(speech.isEmpty ? "<none>" : speech)")
+        return speech
+    }
+
+    @available(watchOS 27.0, *)
+    @MainActor
+    private func speechIfAvailable(service: XCUIVoiceOverService) throws -> String {
+        do {
+            return try service.currentSpeech().utterance
+        } catch let error as XCUIVoiceOverService.Error where error.code == .noSpeech {
+            return ""
+        }
+    }
+
+    /// Performs the VoiceOver activation gesture on the control that VoiceOver already focuses.
+    ///
+    /// With VoiceOver on, the synthesized double tap goes to VoiceOver, not to the app: a single
+    /// tap only moves focus, and VoiceOver resolves the double tap as its Activate command. On the
+    /// watchOS 27 simulator, Activate presses the gesture location rather than the focused
+    /// element, so the gesture must land on the focused control. Callers assert exactly one state
+    /// change, which also rules out a direct double tap that would activate the control twice.
+    /// `testVoiceOverRoutesOffTargetDoubleTapToTheFocusedAction` covers off-target routing.
+    @available(watchOS 27.0, *)
+    @MainActor
+    private func activateVoiceOverFocus(
+        on control: XCUIElement,
+        service: XCUIVoiceOverService,
+        record: (String) -> Void
+    ) {
         XCTAssertTrue(service.isEnabled)
-        // Double-tap a screen coordinate, not the target XCUIElement: VoiceOver must route
-        // this gesture to the element established by the preceding speech/focus traversal.
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).doubleTap()
+        let target = control.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        record("VoiceOver double tap at \(target.screenPoint) on \(control.label) \(control.frame)")
+        target.doubleTap()
     }
 
     @MainActor
@@ -340,6 +489,8 @@ private enum VoiceOverVerificationError: Error {
 private enum FocusDirection {
     case forward
     case backward
+
+    var reversed: FocusDirection { self == .forward ? .backward : .forward }
 }
 #else
 final class WatchControlsVoiceOverTests: XCTestCase {

@@ -6,7 +6,7 @@ use lumen_gpui_theme::prelude::*;
 
 #[test]
 fn all_presets_and_schemes_pass_color_and_contrast_invariants() {
-    for preset in LumenPreset::ALL {
+    for &preset in LumenPreset::ALL {
         assert_eq!(LumenPreset::from_slug(preset.slug()), Some(preset));
         let json = preset.theme_set_json();
         assert!(json.contains("\"author\": \"Lumen UI\""));
@@ -100,6 +100,21 @@ fn color_packing_matches_gpui_rgb_and_rgba_conventions() {
 }
 
 #[test]
+fn preset_list_is_a_slice_with_each_preset_once() {
+    // A slice rather than a fixed-length array, so a minor release can add a preset.
+    let presets: &'static [LumenPreset] = LumenPreset::ALL;
+    assert_eq!(presets.len(), 7);
+
+    for (index, preset) in presets.iter().enumerate() {
+        assert!(
+            !presets[..index].contains(preset),
+            "{} is listed twice",
+            preset.slug()
+        );
+    }
+}
+
+#[test]
 fn studio_preset_preserves_dense_desktop_defaults() {
     let studio_dark = LumenPreset::Studio.dark();
     assert_eq!(studio_dark.appearance.density, LumenDensity::Compact);
@@ -172,7 +187,9 @@ fn custom_palette_builder_enforces_wcag_aa_and_aaa_and_exports_json() {
 fn fonts_feature_embeds_valid_truetype_binaries() {
     use lumen_gpui_theme::fonts;
 
-    assert_eq!(fonts::ALL.len(), 4);
+    // A slice rather than a fixed-length array, so a minor release can add a font.
+    let faces: &'static [fonts::LumenFontFace] = fonts::ALL;
+    assert_eq!(faces.len(), 4);
     assert_eq!(fonts::all_font_bytes().len(), 4);
     assert_eq!(
         fonts::font_for_preset(LumenPreset::Luminous).family,

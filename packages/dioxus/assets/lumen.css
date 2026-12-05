@@ -169,7 +169,7 @@
     inset: 0.75rem auto auto 0.75rem;
     padding: 0.25rem 0.5rem;
     background: hsl(var(--surface));
-    border-radius: var(--ui-radius-md);
+    border-radius: var(--ui-radius);
     font-size: 0.875rem;
     pointer-events: none;
   }
@@ -16439,7 +16439,7 @@ lumen-sidebar-trigger {
   .ui-anchor__index,
   .ui-anchor__description {
     color: hsl(var(--ink-soft));
-    font-size: var(--ui-text-xs);
+    font-size: 0.75rem;
   }
   .ui-anchor__index {
     min-width: 2ch;

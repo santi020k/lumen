@@ -662,6 +662,116 @@ test('ThemeToggle ships the glow, angle and spin its hover border references', a
   }
 })
 
+test('Anchor and WorldMap resolve every custom property they read without a fallback', async () => {
+  const foundation = await read('packages/core/styles/foundation.css')
+
+  for (const name of ['anchor', 'world-map']) {
+    const part = await read(`packages/core/styles/parts/${name}.css`)
+    const declared = declaredCustomProperties(foundation + part)
+
+    // --ui-text-xs and --ui-radius-md were never Lumen tokens, so the size and radius fell back to
+    // the property's initial value in every app that did not happen to define them.
+    assert.deepEqual(
+      varsWithoutFallback(part).filter(property => !declared.has(property)),
+      [],
+      name
+    )
+  }
+
+  for (const bundle of [
+    'packages/lumen/styles.css',
+    'packages/core/styles/lumen.css',
+    'packages/dioxus/assets/lumen.css'
+  ]) {
+    assert.doesNotMatch(await read(bundle), /var\(--ui-(?:text-xs|radius-md)\)/u, bundle)
+  }
+})
+
+const sourceFiles = async (dir, pattern) => {
+  const entries = await readdir(new URL(`../${dir}/`, import.meta.url), { withFileTypes: true })
+  const nested = await Promise.all(
+    entries.map(entry => {
+      const path = `${dir}/${entry.name}`
+
+      if (entry.isDirectory()) return entry.name === 'node_modules' ? [] : sourceFiles(path, pattern)
+
+      return pattern.test(entry.name) ? [path] : []
+    })
+  )
+
+  return nested.flat()
+}
+
+// Project source mixes CSS with scripts, so only stylesheets drop comments: a glob such as '*.md' would
+// otherwise open a comment that swallows real declarations.
+const projectSource = async file => {
+  const source = await read(file)
+
+  return file.endsWith('.css') ? stripCssComments(source) : source
+}
+
+// Besides CSS declarations, inline style objects, setProperty calls and [name, value] pairs declare names.
+const projectDeclarations = source =>
+  new Set(
+    [
+      ...source.matchAll(/(?<![\w-])(--[\w-]+)\s*[:{]/gu),
+      ...source.matchAll(/['"`](--[\w-]+)['"`]\s*[:,]/gu),
+      ...source.matchAll(/setProperty\(\s*['"`](--[\w-]+)/gu)
+    ].map(([, name]) => name)
+  )
+
+const projectReads = (source, fallback) =>
+  new Set(
+    [...source.matchAll(fallback ? /var\(\s*(--[\w-]+)\s*,/gu : /var\(\s*(--[\w-]+)\s*\)/gu)].map(([, name]) => name)
+  )
+
+test('starter templates and docs read only custom properties that Lumen or the project defines', async () => {
+  const libraryCss = (
+    await Promise.all(
+      ['packages/lumen/styles.css', ...(await sourceFiles('packages/lumen/styles', /\.css$/u))].map(read)
+    )
+  ).join('\n')
+  const library = declaredCustomProperties(libraryCss)
+  // A --ui-* name the library itself reads with a fallback is a public component hook.
+  const hooks = projectReads(stripCssComments(libraryCss), true)
+  const templates = await readdir(new URL('../packages/lumen/templates/astro/', import.meta.url))
+  const projects = [
+    'apps/docs/src',
+    'apps/templates/src',
+    'examples/astro-starter/src',
+    'packages/templates/src',
+    ...templates.map(name => `packages/lumen/templates/astro/${name}`)
+  ]
+  const missing = []
+  let scanned = 0
+
+  // Copied code taught --ui-radius-md, --ui-surface and --font-mono, which Lumen never defined, and
+  // fallbacks hid --ui-ease-out, --ui-duration-standard and --ui-font-size-sm.
+  for (const project of projects) {
+    const files = await sourceFiles(project, /\.(?:astro|css|mdx?|tsx?)$/u)
+    const sources = await Promise.all(files.map(projectSource))
+    const declared = new Set(library)
+
+    for (const source of sources) for (const name of projectDeclarations(source)) declared.add(name)
+
+    for (const [index, source] of sources.entries()) {
+      for (const name of projectReads(source, false)) if (!declared.has(name)) missing.push(`${files[index]}: ${name}`)
+
+      for (const name of projectReads(source, true)) {
+        if (name.startsWith('--ui-') && !declared.has(name) && !hooks.has(name)) {
+          missing.push(`${files[index]}: ${name} (fallback)`)
+        }
+      }
+    }
+
+    scanned += files.length
+  }
+
+  assert(scanned > 500)
+
+  assert.deepEqual(missing, [])
+})
+
 test('theme font faces point at packaged woff2 files in the umbrella and Core packages', async () => {
   for (const pkg of ['lumen', 'core']) {
     for (const theme of ['luminous', 'voltage', 'signal', 'classic', 'studio']) {

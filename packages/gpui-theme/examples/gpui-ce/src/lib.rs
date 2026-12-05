@@ -153,8 +153,8 @@ impl Render for LumenCeExample {
         let radius = control_radius(spec);
         let scheme_icon = if self.scheme.is_dark() { "sun" } else { "moon" };
         let presets: Vec<AnyElement> = LumenPreset::ALL
-            .into_iter()
-            .map(|preset| self.preset_button(preset, cx))
+            .iter()
+            .map(|&preset| self.preset_button(preset, cx))
             .collect();
         let (status_label, status_tone) = if self.approved {
             ("Approved", palette.success)
