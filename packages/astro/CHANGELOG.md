@@ -676,6 +676,11 @@
 
 ### Patch Changes
 
+- Keep Toast styles on every page of a build made on macOS or Windows. The runtime's toast stylesheet
+  had the same content as the Toast component stylesheet, so the bundler gave both one hash and names
+  that differ only in letter case. A case-insensitive disk kept one file, and pages that asked for the
+  other got a 404. The runtime stylesheet is now `styles/runtime/toast-runtime.css`.
+
 - Render `Label` text without surrounding whitespace. Its slot sat on its own indented line, so Astro 5
   and 6, whose default `compressHTML` keeps a collapsed space, wrapped the label text in spaces. Astro
   7's default output is unchanged.
