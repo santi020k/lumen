@@ -15,12 +15,14 @@ import {
   type ViewStyle
 } from 'react-native'
 
+import { LumenBrandGradientFill } from './brand-fill.js'
 import { LumenControlContentContext, useLumenControlContentColor } from './control-content-context.js'
 import { type LumenFieldContextValue, useLumenFieldContext, useLumenFieldFocus } from './field-context.js'
 import type { LumenActivityIndicatorRef, LumenTextInputRef, LumenTextRef, LumenViewRef } from './native-ref-types.js'
 import { useLumenPressedContent } from './pressed-content.js'
 import {
   resolveLumenActionAppearance,
+  resolveLumenBadgeBrandGradient,
   resolveLumenBadgeColors,
   resolveLumenBadgeOutline,
   resolveLumenButtonSize,
@@ -180,6 +182,7 @@ export const LumenButton = ({
   const press = useLumenPressedContent(onPressIn, onPressOut, isDisabled)
   const colors = resolveLumenActionAppearance(theme, { ...action, pressed: press.pressed })
   const dimensions = resolveLumenButtonSize(theme, size)
+  const borderWidth = resolveLumenControlBorderWidth(theme)
   // react-native-web reads `aria-busy`, not `accessibilityState`, so a loading action reports both.
   const busy = loading || (props['aria-busy'] ?? accessibilityState?.busy ?? false)
 
@@ -206,7 +209,7 @@ export const LumenButton = ({
             backgroundColor: appearance.backgroundColor,
             borderColor: appearance.borderColor,
             borderRadius: resolveLumenControlRadius(theme),
-            borderWidth: resolveLumenControlBorderWidth(theme),
+            borderWidth,
             flexDirection: 'row',
             gap: theme.spacing.sm,
             justifyContent: 'center',
@@ -218,6 +221,14 @@ export const LumenButton = ({
         ]
       }}
     >
+      {colors.brandGradient ? (
+        <LumenBrandGradientFill
+          borderWidth={borderWidth}
+          coverBorder={colors.borderColor === 'transparent'}
+          gradient={colors.brandGradient}
+          radius={resolveLumenControlRadius(theme)}
+        />
+      ) : null}
       {loading ? <LumenSpinner decorative color={colors.color} size="small" /> : null}
       <Text
         style={[
@@ -425,6 +436,9 @@ export const LumenBadge = ({
   const theme = useLumenTheme()
   const colors = resolveLumenBadgeColors(theme, tone, variant)
   const outline = resolveLumenBadgeOutline(theme)
+  const gradient = resolveLumenBadgeBrandGradient(theme, tone, variant)
+  // Offset themes outline badges with the line; otherwise the gradient runs under a transparent edge.
+  const outlined = outline.container.borderColor !== undefined
 
   return (
     <View
@@ -434,7 +448,7 @@ export const LumenBadge = ({
         {
           alignSelf: 'flex-start',
           backgroundColor: colors.backgroundColor,
-          borderColor: colors.borderColor,
+          borderColor: gradient ? 'transparent' : colors.borderColor,
           borderRadius: theme.radii.full,
           borderWidth: 1,
           paddingHorizontal: theme.spacing.sm,
@@ -444,6 +458,14 @@ export const LumenBadge = ({
         style
       ]}
     >
+      {gradient ? (
+        <LumenBrandGradientFill
+          borderWidth={outlined ? resolveLumenControlBorderWidth(theme) : 1}
+          coverBorder={!outlined}
+          gradient={gradient}
+          radius={theme.radii.full}
+        />
+      ) : null}
       <Text
         style={[
           { color: colors.color, fontSize: theme.fontSizes.xs, fontWeight: outline.fontWeight },

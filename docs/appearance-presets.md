@@ -26,6 +26,7 @@ your web adapter, Core, or the umbrella package. Each entry works independently.
 | `styles/themes/signal.css`    | Use `data-lumen-preset="signal"` for an expressive, graphic look: warm light canvas, vermilion actions, a cobalt accent, heavy Bricolage Grotesque headings, ink borders and solid offset shadows. Pressed buttons shift into their shadow unless reduced motion is requested. Dark mode uses warm charcoal surfaces.                                                                                                                                                                                                                                 |
 | `styles/themes/classic.css`   | Use `data-lumen-preset="classic"` to keep the Lumen 5 default look: warm paper neutrals, a deep teal brand, Montserrat, 6/10/12px radii, the v5 shadows and teal chart palette, and the v6 accessible status colors. Controls use the shared v6 shape: 40px fields and buttons, 44px on touch screens and phones. Dark mode uses teal-tinted charcoal surfaces.                                                                                                                                                                                       |
 | `styles/themes/studio.css`    | Use `data-lumen-preset="studio"` for dense, quiet pro tools such as editors, consoles and admin workspaces: pure grays, ink primary actions, one blue for links, selection, focus and the first chart series, a violet accent for the second series, Inter with tabular figures, 4/6/8px radii and flat surfaces with full-strength hairline borders. Menus, popovers and dialogs keep a ring and shadow. Controls are 32px with 13px text on fine pointers; touch screens keep 44px targets and 16px field text. Dark mode uses near-black surfaces. |
+| `styles/themes/aura.css`      | Use `data-lumen-preset="aura"` for AI products, developer tools and launch pages: a faintly violet canvas, a violet-to-blue [brand gradient](#brand-gradient-fills) on filled brand surfaces, a coral accent, Geist headings at weight 600, 8/12/20px radii, rounded controls, 1px borders, raised cards and the [`glow` elevation](#glow-elevation). Dark mode uses deep indigo-black surfaces and a light gradient with a dark label.                                                                                                               |
 | `styles/effects/glass.css`    | Set the component's `glass` prop for a translucent surface with any palette. This entry also supplies the `glass` appearance preset and glass variables.                                                                                                                                                                                                                                                                                                                                                                                              |
 | `styles/themes/santi020k.css` | Set `data-theme="santi020k-light"` or `data-theme="santi020k-dark"` on the document root for the website’s violet palette and editorial components. Set `data-theme="santi020k-mono-light"` or `data-theme="santi020k-mono-dark"` for the monochrome palette: ink on white, white on near-black, ink actions (`--brand-solid` is ink, not violet), and violet kept for charts through `--ui-website-brand`. This entry also styles `Code` with `theme="santi020k"`.                                                                                   |
 
@@ -48,35 +49,36 @@ import '@santi020k/lumen-astro/styles/effects/glass.css'
 </section>
 ```
 
-Paper, Luminous, Voltage, Signal, Classic and Studio have optional web stylesheets. Import any of them from the adapter already in the app.
+Paper, Luminous, Voltage, Signal, Classic, Studio and Aura have optional web stylesheets. Import any of them from the adapter already in the app.
 For example, import `@santi020k/lumen-react/styles/themes/paper.css` and set
 `data-lumen-preset="paper"` on the article or application root. Switch the surrounding
 `data-theme` between `lumen-light` and `lumen-dark`, or set `data-lumen-scheme="dark"`
 on the preset itself. The same markup works for a form. Paper uses system fonts and solid
 surfaces. The Core preset builder accepts `default` and `glass`. Mobile adapters also expose
-Paper, Luminous, Voltage, Signal, Classic, Studio and santi020k as named themes.
+Paper, Luminous, Voltage, Signal, Classic, Studio, Aura and santi020k as named themes.
 
 To choose a product theme, start from the interface rather than the brand color. Luminous is an
 optional bright, friendly look; the Lumen 6 default uses cool
 neutrals, graphite primary actions, violet selection accents and Inter. Voltage suits data-heavy
 tools, tables and dashboards where density and aligned numbers matter. Studio suits pro tools such
 as editors, consoles and admin workspaces that want a quieter, monochrome interface with one blue for
-selection. Signal suits marketing
+selection. Aura suits AI products, developer tools and launch pages that want a bright, lit look with
+a brand gradient. Signal suits marketing
 pages, launches and other expressive surfaces. Classic keeps the Lumen 5 default look for apps that want
 to retain the earlier palette and typography while adopting v6 behavior and accessibility updates.
 Each keeps the same components and semantic token roles, so switching is a stylesheet and attribute
 change.
 
-Luminous, Voltage, Studio, Signal and Classic each self-host one open-licensed font with `@font-face`
-(Manrope for Luminous, Inter for Voltage and Studio, Bricolage Grotesque for Signal and Montserrat
-for Classic, in latin
+Luminous, Voltage, Studio, Signal, Classic and Aura each self-host one open-licensed font with `@font-face`
+(Manrope for Luminous, Inter for Voltage and Studio, Bricolage Grotesque for Signal, Montserrat
+for Classic and Geist for Aura, in latin
 and latin-ext WOFF2 subsets with `font-display: swap`). The browser downloads a file only when
 text in that theme renders. The faces use private family names such as `Lumen Manrope`, so they
 never replace a font your app already loads or installs. The files ship in the `fonts/` directory
 of `@santi020k/lumen-core` and `@santi020k/lumen`, where the stylesheets reference them, and their
-licenses are listed in each package's `FONT_NOTICES.md`. The full `styles.css` includes these five font themes and the system-font Paper theme. The default foundation also bundles Inter, including with selective component imports.
+licenses are listed in each package's `FONT_NOTICES.md`. The full `styles.css` includes these six font themes and the system-font Paper theme. The default foundation also bundles Inter, including with selective component imports.
 A preset nested inside one of these themes starts again from the foundation font, borders,
-shadows and density.
+shadows, density and solid brand fill.
 
 Use `--ui-font` for interface text and `--ui-font-mono` for code and terminal output.
 The monospace token defaults to the system stack and inherits across nested presets,
@@ -135,6 +137,73 @@ React's `useThemeBuilder` accepts controlled `preset`, `radiusScale`, `spacingSc
 `borderWidth` options. `defaultPreset`, `onPresetChange`, `setPreset` and `getPresetProps` support
 local or application-owned preset selection. Passing `undefined` to `setPreset` restores the
 existing generated mode. Existing calls without a preset keep generated color behavior.
+
+### Brand gradient fills
+
+A brand gradient is a capability, not a theme. Aura and [generated palettes](#custom-palettes) can
+paint filled brand surfaces with one; the default look and every other theme keep solid fills.
+
+The web contract is one public custom property, `--ui-brand-fill`. It holds a full `<image>`,
+normally `linear-gradient(<angle>deg, …)`, and is unset by default. Filled brand surfaces
+keep `background-color: hsl(var(--brand-solid))` and layer the property as their
+`background-image`, so with nothing set they render exactly as before. `--brand-solid` remains the
+single brand color: focus rings, borders, links, text and charts keep using it, and it should sit
+near the middle of the gradient.
+
+To set one by hand, write the image on any scope. The value below is Aura's light gradient. Pair it
+with a matching `--brand-solid` and `--on-brand`, and give the dark scheme its own value. For your
+own colors, prefer a [palette](#custom-palettes) with `brandGradient`, which checks the label in
+both schemes.
+
+```css
+.launch-hero {
+  --ui-brand-fill: linear-gradient(135deg, hsl(262 72% 52%), hsl(245 67% 55%), hsl(222 82% 46%));
+}
+```
+
+These surfaces take the gradient:
+
+- Button in the primary and default variants, including icon-only buttons.
+- Badge in the default tone.
+- Switch when checked.
+- The Progress bar and the Meter value.
+- ScrollProgress and RouteProgress. Setting `--ui-scroll-progress-color` or
+  `--ui-route-progress-color` replaces the gradient with that color.
+- The SpeedDial trigger.
+- Selected days in Calendar and RangeCalendar.
+
+Checkbox, Radio, Slider (its native `accent-color` only takes a color), Pill, the Tabs indicator and
+other thin marks stay solid. Disabled buttons keep their flat neutral fill, loading buttons keep the
+gradient, and danger, success and other status tones stay solid. Fills don't change on hover; the
+elevation step gives hover feedback. A nested `data-theme` section inside Aura brings its own colors,
+so it shows its solid brand instead of Aura's gradient.
+
+The solid fill returns automatically when the visitor asks for more contrast
+(`prefers-contrast: more`), in forced-colors mode, and in any renderer that can't draw the image. Keep `--on-brand` readable along the whole gradient, not only at its ends: Aura's
+label is checked at five points on each segment, in both Oklab and sRGB interpolation, and stays at
+or above 4.5:1.
+
+Native adapters carry the gradient in the named theme. Aura's `LumenBrandGradient` in SwiftUI and
+Compose and `brandGradient` in React Native hold the angle and three stops, with `brandSolid` as the
+fallback. Dioxus uses the same CSS as the web. GPUI themes and Figma variables hold only flat colors,
+so they use `brandSolid`, and ArkUI has no named themes yet.
+
+### Glow elevation
+
+Named themes choose one of four elevation modes: `soft` blurred shadows (Luminous), `ring` 1px
+outlines (Voltage and Studio), `offset` solid shadows (Signal) and `glow` (Aura). Glow lights raised
+layers with brand-tinted light instead of only darkening below them:
+
+- **Light scheme:** a brand-tinted 1px hairline, a short neutral contact shadow, and brand-tinted
+  ambient light on the medium and large levels.
+- **Dark scheme:** the same hairline, a lit top edge, and a centered brand bloom on the medium and
+  large levels.
+
+Cards use the small level, so they get the hairline without a bloom; menus, popovers and dialogs use
+the larger levels. The glow follows `--brand-solid`, so a [palette](#custom-palettes) applied over
+Aura changes the glow color along with the rest of the brand. The 1px hairline stays distinct from
+the 2px focus outline. In SwiftUI and Compose it's `LumenThemeElevation.glow` and
+`LumenThemeElevation.Glow`, in React Native `elevation: 'glow'`, and in GPUI `LumenElevation::Glow`.
 
 ### Coordinated web density
 
@@ -258,6 +327,26 @@ preset boundary. It works on top of any style preset, so `data-lumen-preset="lum
 `data-lumen-palette="tide"` keeps Luminous typography, shape and elevation with the Tide colors.
 Chart colors stay with the theme.
 
+Add `brandGradient` to give the palette a [brand gradient](#brand-gradient-fills). `brand` is the
+first stop and `to` the last. The middle stop is the Oklab midpoint unless you pass `via`, and the
+angle defaults to 135 degrees.
+
+```ts
+const dusk = createLumenPalette({ brand: '#7c3aed', brandGradient: { to: '#2563eb' } })
+const duskCss = exportLumenPaletteCss('dusk', dusk)
+```
+
+A gradient never changes the 17 semantic colors: `brand-solid` and `on-brand` are chosen exactly as
+without one, and the generator moves each stop's lightness until that label meets the contrast
+target at every sampled point. The result gains `palette.gradient`, with a `light` and a `dark`
+value, each an `angle` and three `stops`. `exportLumenPaletteCss` writes `--ui-brand-fill` for both
+schemes. A palette without a gradient writes `--ui-brand-fill: initial`, so it never shows Aura's
+gradient, or an outer palette's, under its own label color. `auditLumenPalette` reports any point
+along the gradient where the label falls below the contrast target. `brandGradient` with
+`actions: 'ink'` throws a `TypeError`, because an ink action can't also be a gradient. Theme packs
+don't carry gradients yet, so `lumenPaletteToThemePack` and its Figma and native exports use the
+solid brand.
+
 `lumenPaletteStarters` has four starting points, `field`, `clay`, `kinjar` and `studio`, based on
 the retired Field, Clay and KinJar themes and the Lumen 5 Studio preset. They keep each theme's hues
 and character, not its exact values. For a dense pro-tool look, use the Studio product theme
@@ -279,8 +368,11 @@ Paper pairs warm surfaces with serif titles. Luminous, Voltage, Signal and Studi
 themes and bundle their variable fonts: import `luminousTheme`, `voltageTheme`, `signalTheme` or
 `studioTheme` from `@santi020k/lumen-react-native/themes/<name>`, or use `LumenNamedTheme.luminous`
 in SwiftUI and `LumenNamedThemes.Luminous` in Compose. Studio also keeps its compact controls and flat
-bordered cards on native, with `LumenNamedTheme.studio` and `LumenNamedThemes.Studio`. For generated
-colors on native, see [custom palettes](#custom-palettes).
+bordered cards on native, with `LumenNamedTheme.studio` and `LumenNamedThemes.Studio`. Aura bundles
+Geist and keeps its gradient and glow on native: import `auraTheme` from
+`@santi020k/lumen-react-native/themes/aura`, or use `LumenNamedTheme.aura` in SwiftUI and
+`LumenNamedThemes.Aura` in Compose. For generated colors on native, see
+[custom palettes](#custom-palettes).
 Classic keeps the Lumen 5 default look with bundled Montserrat: import `classicTheme` from
 `@santi020k/lumen-react-native/themes/classic`, or use `LumenNamedTheme.classic` in SwiftUI and
 `LumenNamedThemes.Classic` in Compose. Its success buttons keep a white label in light mode and a

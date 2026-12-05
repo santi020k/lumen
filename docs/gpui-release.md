@@ -48,7 +48,8 @@ lumen-gpui-theme = { version = "6.0", features = ["fonts", "icons"] }
 
 ## Automated release
 
-After the initial publication below, every release runs from GitHub:
+After the one-time [name bootstrap](#initial-publication-one-time-bootstrap), every release runs from
+GitHub, including the first one, 6.0.0:
 
 1. Merge the release pull request into `main` through the normal release process.
 2. The Release workflow tags the umbrella release. Its **Create and launch GPUI theme release** step
@@ -68,70 +69,12 @@ skipped, so reruns are safe.
 
 ## Initial publication (one-time bootstrap)
 
-crates.io only allows Trusted Publishing for a crate that already exists, so the first upload of
-`lumen-gpui-theme` is the documented manual exception to the automated release policy. Preparing a
-bootstrap token does not approve publication or replace the release's validation and review gates.
-
-1. Merge the release that contains `lumen-gpui-theme` 6.0.0 into `main` and let the Release
-   workflow tag the umbrella release. The GPUI theme launch step reports that the crate is not on
-   crates.io yet.
-2. On a clean checkout of the approved, tagged release commit, run the crate checks without
-   injecting registry credentials. Keep build output outside the repository, and do not wrap these
-   checks in `infisical run`:
-
-   ```sh
-   unset CARGO_REGISTRY_TOKEN
-   export CARGO_TARGET_DIR="$(mktemp -d)"
-   cd packages/gpui-theme
-   cargo fmt --check
-   cargo clippy --all-targets --all-features --locked -- -D warnings
-   cargo test --all-features --locked
-   cargo package --locked
-   ```
-
-3. Use a crates.io API token scoped to `publish-new` for the exact `lumen-gpui-theme` crate name,
-   with a short expiry. Store it directly in the repository's Infisical project
-   `89542d7e-c3fa-475a-bbd1-91eeb388cc71` (Lumen UI), environment `prod`, path
-   `/release/gpui-theme`, as the shared secret `CARGO_REGISTRY_TOKEN`. Check the token's scope and
-   expiry in crates.io before use. If it has expired or been revoked, obtain authorization to
-   replace it at the same Infisical location. Record its expiry in the secret metadata so it can be
-   checked before publication.
-
-   After all checks in step 2 pass on that same unchanged checkout, use an authenticated Infisical
-   CLI session to inject the token only into the upload command, still from `packages/gpui-theme`:
-
-   ```sh
-   infisical run \
-     --projectId 89542d7e-c3fa-475a-bbd1-91eeb388cc71 \
-     --env prod \
-     --path /release/gpui-theme \
-     --include-imports=false \
-     --secret-overriding=false \
-     -- cargo publish --locked --no-verify
-   ```
-
-   The explicit environment and path avoid the repository's default `dev` environment. Imports and
-   personal overrides are disabled so the upload uses the shared bootstrap secret. `--no-verify`
-   avoids repeating the package build while the token is present; step 2 already verified it. Do not
-   use `cargo login`, put the token in command arguments or shell history, or write it to local
-   credential files. Do not add this bootstrap secret to GitHub Actions: later releases use Trusted
-   Publishing.
-4. Revoke the token in crates.io immediately after the upload. With authorization, delete the
-   revoked `CARGO_REGISTRY_TOKEN` from the same Infisical project, environment, and path. Deleting
-   the Infisical secret alone does not revoke the provider token. If the upload fails, check
-   crates.io before retrying because an indexing timeout can follow a successful upload.
-5. Tag the published commit as `gpui-theme-v6.0.0` and push the tag, so later releases can compare
-   against it.
-6. In the crate's crates.io settings, add a Trusted Publisher: GitHub, owner `santi020k`,
-   repository `lumen`, workflow `publish-gpui-theme.yml`, no environment. This configuration can
-   only be created after the crate exists; storing the bootstrap token does not configure it.
-7. Confirm the release: `cargo add lumen-gpui-theme@=6.0.0 --features fonts,icons` in a scratch
-   project resolves and runs (the smoke test in `publish-gpui-theme.yml` shows the steps).
-
-A rerun for an already published version skips the authentication and upload steps. Its successful
-smoke test verifies the published crate, but does not establish that Trusted Publishing is
-configured. Confirm the publisher settings separately; the next authorized new version exercises
-OIDC publishing.
+crates.io only allows Trusted Publishing for a crate that already exists. Before the first release,
+follow the [crates.io name bootstrap](crates-io-bootstrap.md): it uploads a `0.0.0` placeholder of
+each GPUI crate by hand and registers `publish-gpui-theme.yml`, `publish-gpui.yml`, and
+`publish-gpui-ce.yml` as their Trusted Publishers. The Release workflow then publishes 6.0.0 of all
+three, theme first. The placeholders are the only manual uploads, and they are yanked once 6.0.0
+ships.
 
 ## Post-release checks
 
@@ -175,36 +118,9 @@ smoke jobs as the theme workflow, with two differences:
 
 ### lumen-gpui initial publication
 
-`lumen-gpui` needs its own manual first upload, after `lumen-gpui-theme` 6.0.0 is on crates.io.
-
-1. Finish the `lumen-gpui-theme` bootstrap above, then confirm crates.io serves
-   `lumen-gpui-theme` 6.0.0.
-2. On a clean macOS checkout of the same approved, tagged release commit, run the checks without
-   registry credentials:
-
-   ```sh
-   unset CARGO_REGISTRY_TOKEN
-   export CARGO_TARGET_DIR="$(mktemp -d)"
-   cd packages/gpui
-   cargo fmt --check
-   cargo clippy --all-targets --all-features --locked -- -D warnings
-   cargo clippy --lib --no-default-features --locked -- -D warnings
-   cargo test --all-features --locked
-   cargo package --locked
-   ```
-
-3. Use a crates.io API token scoped to `publish-new` for the exact `lumen-gpui` crate name, with a
-   short expiry. Store it in the same Infisical project and environment as the theme token, at path
-   `/release/gpui`, as `CARGO_REGISTRY_TOKEN`, then run the upload from `packages/gpui` exactly as
-   in the theme bootstrap, with `--path /release/gpui`. The same rules apply: no `cargo login`, no
-   token in arguments, shell history, or local files, and no copy in GitHub Actions.
-4. Revoke the token in crates.io right after the upload, then, with authorization, delete it from
-   Infisical.
-5. Tag the published commit as `gpui-v6.0.0` and push the tag.
-6. Add a Trusted Publisher in the crate's crates.io settings: GitHub, owner `santi020k`, repository
-   `lumen`, workflow `publish-gpui.yml`, no environment.
-7. Confirm the release: `cargo add lumen-gpui@=6.0.0` in a scratch project resolves and builds (the
-   smoke job in `publish-gpui.yml` shows the steps).
+`lumen-gpui`'s `0.0.0` placeholder is part of the same
+[crates.io name bootstrap](crates-io-bootstrap.md). Its 6.0.0 publication waits for
+`lumen-gpui-theme` 6.0.0 on crates.io.
 
 ### lumen-gpui post-release checks
 
@@ -251,38 +167,9 @@ headless checks; it never opens a window.
 
 ### lumen-gpui-ce initial publication
 
-`lumen-gpui-ce` needs its own manual first upload, after `lumen-gpui-theme` 6.0.0 is on crates.io.
-
-1. Finish the `lumen-gpui-theme` bootstrap above, then confirm crates.io serves
-   `lumen-gpui-theme` 6.0.0.
-2. On a clean macOS checkout of the same approved, tagged release commit, with Rust 1.95 or later,
-   run the checks without registry credentials:
-
-   ```sh
-   unset CARGO_REGISTRY_TOKEN
-   export CARGO_TARGET_DIR="$(mktemp -d)"
-   cmp packages/gpui/src/ai/state.rs packages/gpui-ce/src/ai/state.rs
-   cd packages/gpui-ce
-   cargo fmt --check
-   cargo clippy --all-targets --all-features --locked -- -D warnings
-   cargo clippy --lib --no-default-features --locked -- -D warnings
-   cargo test --all-features --locked
-   cargo package --locked
-   ```
-
-3. Use a crates.io API token scoped to `publish-new` for the exact `lumen-gpui-ce` crate name, with
-   a short expiry. Store it in the same Infisical project and environment as the theme token, at
-   path `/release/gpui-ce`, as `CARGO_REGISTRY_TOKEN`, then run the upload from `packages/gpui-ce`
-   exactly as in the theme bootstrap, with `--path /release/gpui-ce`. The same rules apply: no
-   `cargo login`, no token in arguments, shell history, or local files, and no copy in GitHub
-   Actions.
-4. Revoke the token in crates.io right after the upload, then, with authorization, delete it from
-   Infisical.
-5. Tag the published commit as `gpui-ce-v6.0.0` and push the tag.
-6. Add a Trusted Publisher in the crate's crates.io settings: GitHub, owner `santi020k`, repository
-   `lumen`, workflow `publish-gpui-ce.yml`, no environment.
-7. Confirm the release: `cargo add lumen-gpui-ce@=6.0.0` and `cargo add gpui-ce@0.3 --rename gpui`
-   in a scratch project resolve and build (the smoke job in `publish-gpui-ce.yml` shows the steps).
+`lumen-gpui-ce`'s `0.0.0` placeholder is part of the same
+[crates.io name bootstrap](crates-io-bootstrap.md). Its 6.0.0 publication waits for
+`lumen-gpui-theme` 6.0.0 on crates.io, not for `lumen-gpui`.
 
 ### lumen-gpui-ce post-release checks
 

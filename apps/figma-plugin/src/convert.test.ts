@@ -247,7 +247,7 @@ describe('versioned Astro exports', () => {
   })
 
   it('exports v6 theme imports and excludes those themes from older contracts', () => {
-    for (const appearance of ['classic', 'luminous', 'voltage', 'signal'] as const) {
+    for (const appearance of ['classic', 'luminous', 'voltage', 'signal', 'aura'] as const) {
       expect(supportsAppearance('6.0.0', appearance)).toBe(true)
       expect(supportsAppearance('5.0.0', appearance)).toBe(false)
       expect(supportsAppearance('4.4.0', appearance)).toBe(false)
@@ -282,6 +282,7 @@ describe('versioned Astro exports', () => {
       'voltage',
       'signal',
       'studio',
+      'aura',
       'glass'
     ] as const) {
       for (const scheme of ['light', 'dark'] as const) {
@@ -399,6 +400,7 @@ describe('versioned Astro exports', () => {
       'voltage',
       'signal',
       'studio',
+      'aura',
       'glass',
       'santi020k'
     ])

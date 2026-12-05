@@ -673,8 +673,8 @@ Swift, and Xcode baselines, and use the
 ## Appearance presets
 
 Use `.lumenThemeScope(.paper)`, `.lumenThemeScope(.luminous)`, `.lumenThemeScope(.voltage)`,
-`.lumenThemeScope(.signal)`, `.lumenThemeScope(.classic)`, `.lumenThemeScope(.studio)`, or
-`.lumenThemeScope(.santi020k)` on a view.
+`.lumenThemeScope(.signal)`, `.lumenThemeScope(.classic)`, `.lumenThemeScope(.studio)`,
+`.lumenThemeScope(.aura)`, or `.lumenThemeScope(.santi020k)` on a view.
 At the root the view follows the system. A nested scope follows the nearest Lumen theme. Pass
 `scheme: .light` or `.dark` to pin that subtree, including its controls. A `.lumenSheet` presented
 inside the scope takes its appearance from that scope. Apply the scope outside the presentation
@@ -705,7 +705,7 @@ struct ReadingNotes: View {
 Paper uses a scalable serif title and tighter corners. The santi020k theme gives primary
 buttons an ink fill and uses violet for links and charts. Its status labels in light mode use readable ink while icons and borders carry their status colors.
 
-Luminous, Voltage, Signal, and Studio also bundle a font family and component treatments. Luminous
+Luminous, Voltage, Signal, Studio, and Aura also bundle a font family and component treatments. Luminous
 uses Manrope, pill buttons, and soft brand-tinted card shadows. Voltage uses Inter, hairline ink
 rings, and compact button chrome that keeps the full hit target. Signal uses Bricolage Grotesque,
 1.5 pt outlines, and solid offset shadows on cards and outlined actions. Classic keeps the Lumen 5 default look: warm paper neutrals, a deep teal brand, Montserrat,
@@ -714,7 +714,10 @@ theme for pro tools such as editors, consoles and admin workspaces. It uses Inte
 primary actions, and one blue for links, selection, focus and the first chart series. A violet
 accent leads the second chart series. Its corners are 4, 6 and 8 pt, its controls use the compact
 chrome that keeps the full hit target, and its cards are flat, with full line borders and no
-shadow. LumenUI registers the bundled
+shadow. Aura is a bright theme for AI products, developer tools and launch pages. It uses Geist,
+corners of 8, 12 and 20 pt, rounded controls, and a violet-to-blue brand gradient on primary
+actions. Its glow elevation lights raised layers with the brand color. Dark Aura uses light
+gradient stops under a dark label. LumenUI registers the bundled
 variable fonts for the process on first use and falls back to the system font when registration
 fails. Text keeps Dynamic Type scaling. The fonts are licensed under the SIL Open Font License; see
 [FONT_NOTICES.md](Sources/LumenUI/Resources/FONT_NOTICES.md).
@@ -739,6 +742,50 @@ let harbor = LumenNamedTheme.paper.overridingColors { palette, scheme in
 
 See [appearance presets](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md)
 for shared semantic roles and platform differences.
+
+### Brand gradients and glow
+
+A named theme can paint its large filled brand surfaces with a `LumenBrandGradient`: an angle and
+two or three color stops for each scheme. Primary buttons and icon buttons, the solid brand badge, a
+checked switch, the progress bar and a selected calendar day take it. Disabled actions, status
+tones, and outline, secondary and quiet actions keep their solid colors. Labels keep `onBrand`, and
+shadows stay solid. The angle works as in CSS: 0 runs to the top, 90 to the right, and 135 from the
+top-left corner to the bottom-right corner. To paint your own view with a gradient you created, use
+`stops(for:)` or `linearGradient(for:size:)`, and pass the view's size so the angle matches the web
+at any aspect ratio.
+
+`brandSolid` stays the solid fallback, so make it the middle stop and check that `onBrand` stays
+readable along the whole gradient. When the system asks for increased contrast, every brand fill
+draws `brandSolid` instead, as the web does for `prefers-contrast: more`. A gradient can't combine
+with `inkActions`.
+
+`overridingColors` keeps the gradient while both schemes keep their `brandSolid`, so this accent
+change keeps Aura's gradient:
+
+```swift
+let launch = LumenNamedTheme.aura.overridingColors { palette, scheme in
+    palette.overriding(accent: scheme == .dark ? .mint : .teal)
+}
+```
+
+A new solid brand drops the gradient, so filled actions follow the new brand. Set a matching
+gradient, or remove one, with `overridingBrandGradient(_:)`:
+
+```swift
+// oceanLight and oceanDark are your app's three stops, checked against `onBrand`.
+let ocean = LumenBrandGradient(angle: 135, light: oceanLight, dark: oceanDark)
+let theme = LumenNamedTheme.aura
+    .overridingColors { palette, scheme in
+        let solid = ocean.stops(for: scheme)[1]
+        return palette.overriding(brand: solid, brandSolid: solid)
+    }
+    .overridingBrandGradient(ocean)
+```
+
+Pass `elevation: .glow` for brand-tinted light. In light schemes raised layers get a faint brand
+hairline and a neutral contact shadow, and menus, popovers and hovered actions add brand ambient
+light. Dark schemes add a lit top edge and a centered brand bloom. Cards use the smallest step,
+which has no bloom. Focus rings stay a separate solid outline.
 
 ### New themes and values in minor releases
 
@@ -1227,6 +1274,108 @@ content exceeds the available presentation space, with a 480-point preferred hei
 restores accessibility focus to the anchor. On iOS 16.0–16.3 compact widths retain the system's
 adaptive sheet; iOS 16.4+ requests a popover. Status dots inherit the foreground by default, are
 decorative without a nonblank label, and stop pulsing under Reduce Motion.
+
+## Workflow components
+
+Eleven components cover form feedback, filtering, bulk actions, files and guidance. They share the
+pure rules of `@santi020k/lumen-core`, so counting, error normalization, announcements and numbering
+match the web and the other native adapters. String properties are shown verbatim, so pass
+application-localized text.
+
+`LumenCharacterCount`, `LumenErrorSummary`, `LumenAttachment`, `LumenAttachmentList`,
+`LumenFloatingBadge`, `LumenStatGroup` and `LumenSteps` are available on every Apple platform.
+`LumenInputGroup`, `LumenFilterBar`, `LumenSelectionBar` and `LumenSpeedDial` are available on iOS,
+iPadOS, macOS and visionOS.
+
+```swift
+LumenInputGroup("Website", text: $site, leadingText: "https://", trailingText: ".com")
+LumenInputGroup("Search", text: $query, leading: { LumenIcon(name: .search, size: .sm) })
+
+LumenTextField("Bio", text: $bio)
+LumenCharacterCount(text: bio, max: 160)
+
+LumenErrorSummary(errors: LumenFormErrors(
+    fields: [.init(name: "email", message: "Enter an email address.")],
+    form: ["We couldn't save your profile."]
+)) { error in focusedField = Field(rawValue: error.name) }
+
+LumenFilterBar(filters: filters, resultLabel: "24 projects",
+               onRemoveFilter: { id in filters.removeAll { $0.id == id } },
+               onReset: { filters.removeAll() }) {
+    LumenTextField("Search projects", text: $query)
+}
+```
+
+- `LumenInputGroup` joins one field with muted text addons and leading or trailing slots in a single
+  frame with the shared field focus ring, invalid border and read-only fill. `label` names the field
+  for assistive technologies and is not drawn; addon text joins the field's hint. Pass a slot with
+  its `leading:` or `trailing:` label, or both with trailing-closure syntax. Keyboard modifiers such
+  as `.keyboardType(_:)` applied to the group reach the field.
+- `LumenCharacterCount` counts grapheme clusters (`String.count`) and never truncates. It turns
+  warning at or below the highest `announceAt` threshold below `max` (default 20, 10, 0) and danger
+  over it. Crossing a threshold while typing, going over the limit and coming back within it are
+  announced politely; the first value, deletions and a changed `max` are silent. Pass
+  `remainingLabel` and `overLabel` closures for languages other than English.
+- `LumenErrorSummary` lists form messages first, then field errors; `LumenFormErrors` trims both and
+  drops blank entries, and a field can repeat to list several messages. A field error with
+  `focusable` (the default) calls `onSelectError`, where the host moves focus to that field. When
+  errors appear, including when they return after being cleared, accessibility focus moves to the
+  heading unless `focusOnAppear` is false. With no errors it draws nothing.
+- `LumenFilterBar` toggles its controls from a summary that reports its expanded state; pass
+  `isExpanded` to own it. Active filters are pills, removable with `onRemoveFilter` and named by
+  `removeLabel`; Reset appears with `onReset` while filters are active. A changed `resultLabel` is
+  announced politely. `pending` disables removal and reset. A repeated filter id keeps its first
+  filter only.
+- `LumenSelectionBar` hides at 0 and announces count changes politely at most every `announceDelay`
+  seconds (default 0.75, capped at 60; negative or non-finite values use the default), latest count
+  last, and `clearedLabel` when the count drops to 0. The host
+  places it, for example with `.safeAreaInset(edge: .bottom)`, and empties its selection in
+  `onClear`.
+- `LumenAttachment` is a file row with an icon tile or a custom leading view, a truncated filename,
+  metadata and trailing actions. With `action` the row's summary is one button; trailing actions
+  stay separate. `busy` draws a sweeping upload bar, still under Reduce Motion, and reports
+  `busyLabel`. Inside `LumenAttachmentList`, rows share one frame with hairline dividers.
+- `LumenFloatingBadge` hangs a danger count pill on an anchor's top-trailing corner; counts above
+  `max` read `99+` and zero hides unless `showZero`. It is decorative unless you pass `label`, so put
+  the count in the anchor's own name.
+- `LumenStatGroup` lays stats in as many columns of at least `minimumWidth` points (default 160) as
+  fit, with equal row heights. `dividers: true` puts them on one framed surface split by hairlines.
+- `LumenSteps` numbers `LumenStep` values from `start` (values beyond one million either way fall
+  back to 1), as a list or a `rail` joined by a connector. Titles are headings read with their
+  displayed number, such as "3. Invite your team"; the markers are hidden from assistive
+  technologies. Every step is shown, even when ids repeat.
+- `LumenSpeedDial` is a floating action button whose actions open toward `direction`, nearest first;
+  `left` and `right` mirror under right-to-left layout. Choosing an action, an outside press, Escape
+  and the accessibility escape gesture close it. Focus moves to the first action on open and back to
+  the trigger on close. The actions float over neighboring content, so leave room on that side.
+  Across it they center on the trigger, or line up with its edge to stay inside the window. A
+  repeated action value keeps its first action only.
+
+```swift
+LumenSelectionBar(count: selection.count, onClear: { selection.removeAll() }) {
+    LumenButton("Archive", intent: .secondary, size: .sm) { archive(selection) }
+}
+
+LumenAttachmentList("Files") {
+    LumenAttachment("Report.pdf", meta: "PDF · 2.4 MB", action: { open(report) })
+    LumenAttachment("Photo.heic", meta: "Uploading", icon: .image, busy: true)
+}
+
+LumenFloatingBadge(count: unread) {
+    LumenIconButton(name: .mail, label: "Inbox, \(unread) unread") { showInbox() }
+}
+
+LumenStatGroup("Usage", dividers: true) {
+    LumenStat("Projects", value: "42")
+    LumenStat("Members", value: "18")
+}
+
+LumenSteps([.init(title: "Add the package"), .init(title: "Apply a theme")], layout: .rail)
+
+LumenSpeedDial("Create", actions: [.init("New project", value: "project", icon: .folder)]) { value in
+    create(value)
+}
+```
 
 ## Resources
 

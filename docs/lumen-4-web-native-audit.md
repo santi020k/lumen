@@ -16,9 +16,9 @@ supported Apple form factors. Wear and WidgetKit intentionally use separate, sma
   editing remains deferred by the user; its plain model and limited SwiftUI/Compose subset do not
   close that gap.
 
-Reviewed 235 web entries: 117 counterparts, 68 compositions,
+Reviewed 235 web entries: 128 counterparts, 57 compositions,
 48 platform/host boundaries and 2 gaps. The 23 counterparts added in Lumen 4 and the nine AI
-counterparts and ten everyday counterparts added in Lumen 6 have dedicated native contracts, controlled examples and focused
+counterparts, ten everyday counterparts and eleven workflow counterparts added in Lumen 6 have dedicated native contracts, controlled examples and focused
 behavior checks. Full catalog captures and combined
 validation are tracked in [the completion plan](archive/native-catalog-parity-plan.md); this source audit
 alone does not qualify a release. MultiSelect and RangeSlider remain additional shared contracts.
@@ -47,8 +47,8 @@ or store update is implied by this audit.
 | `Agenda`            | Counterpart     | `agenda`; Grouped native event browsing; host owns formatted dates and availability.                                                                                  |
 | `AppHeader`         | Platform / host | Native navigation bar or toolbar; host owns the title, status, actions and sidebar trigger.                                                                           |
 | `AspectRatio`       | Platform / host | Native layout constraints, stacks, grids and safe-area containers.                                                                                                    |
-| `Attachment`        | Composition     | `list-row` plus host slots/state; no matching standalone export.                                                                                                      |
-| `AttachmentList`    | Composition     | `list-row` plus host slots/state; no matching standalone export.                                                                                                      |
+| `Attachment`        | Counterpart     | `attachment`; host owns files, uploads and opening them.                                                                                                              |
+| `AttachmentList`    | Counterpart     | `attachment-list`; host owns the rows.                                                                                                                                |
 | `AttachmentPreview` | Platform / host | Platform document/media viewer and picker; host owns permissions, upload, retry and file URLs.                                                                        |
 | `Autocomplete`      | Counterpart     | `autocomplete`                                                                                                                                                        |
 | `Avatar`            | Counterpart     | `avatar`                                                                                                                                                              |
@@ -69,7 +69,7 @@ or store update is implied by this audit.
 | `CardHeader`        | Composition     | `card` plus host slots/state; no matching standalone export.                                                                                                          |
 | `CardTitle`         | Composition     | `card` plus host slots/state; no matching standalone export.                                                                                                          |
 | `Carousel`          | Counterpart     | `carousel`; Controlled native paging with localized positions and status guards.                                                                                      |
-| `CharacterCount`    | Composition     | `textarea` plus host-owned grapheme counting and threshold announcements; the native character-limit contract is still open.                                          |
+| `CharacterCount`    | Counterpart     | `character-count`; host owns the text and the limit validation.                                                                                                       |
 | `Chart`             | Composition     | `line-chart` plus host slots/state; no matching standalone export.                                                                                                    |
 | `Checkbox`          | Counterpart     | `checkbox`                                                                                                                                                            |
 | `CheckboxCard`      | Counterpart     | `checkbox-card`; host owns checked state and validation.                                                                                                              |
@@ -98,12 +98,12 @@ or store update is implied by this audit.
 | `DropdownMenu`      | Counterpart     | `menu`                                                                                                                                                                |
 | `Empty`             | Counterpart     | `empty-state`                                                                                                                                                         |
 | `ErrorState`        | Counterpart     | `error-state`                                                                                                                                                         |
-| `ErrorSummary`      | Composition     | `alert` plus host slots/state; no matching standalone export.                                                                                                         |
+| `ErrorSummary`      | Counterpart     | `error-summary`; host owns validation and moves focus to the field.                                                                                                   |
 | `Eyebrow`           | Composition     | `text` plus host slots/state; no matching standalone export.                                                                                                          |
 | `FeatureGrid`       | Composition     | `card` or `surface` rows in a native grid with consumer-owned icons, titles and links; no matching standalone export.                                                 |
 | `Field`             | Composition     | `field-group` plus host slots/state; no matching standalone export.                                                                                                   |
 | `FieldError`        | Composition     | `field-group` plus host slots/state; no matching standalone export.                                                                                                   |
-| `FloatingBadge`     | Composition     | `badge` plus host slots/state; no matching standalone export.                                                                                                         |
+| `FloatingBadge`     | Counterpart     | `floating-badge`; host includes the count in the anchor name.                                                                                                         |
 | `Form`              | Composition     | `field-group` plus host slots/state; no matching standalone export.                                                                                                   |
 | `FormattedDate`     | Platform / host | Locale-aware platform date formatting.                                                                                                                                |
 | `FormattedNumber`   | Platform / host | Locale-aware platform number, currency and unit formatting with the full currency name in the accessibility label.                                                    |
@@ -120,7 +120,7 @@ or store update is implied by this audit.
 | `MediaFilmstrip`    | Counterpart     | `media-filmstrip`; Ordered horizontally scrolling media collection with host-formatted selected count.                                                                |
 | `Illustration`      | Counterpart     | `illustration`                                                                                                                                                        |
 | `Input`             | Counterpart     | `text-field`                                                                                                                                                          |
-| `InputGroup`        | Composition     | `field-group` plus host slots/state; no matching standalone export.                                                                                                   |
+| `InputGroup`        | Counterpart     | `input-group`; host owns the value and validation.                                                                                                                    |
 | `InputOTP`          | Counterpart     | `input-otp`                                                                                                                                                           |
 | `InstallCommand`    | Platform / host | Native monospaced text with a named LumenButton; host owns the command and the clipboard operation.                                                                   |
 | `Item`              | Counterpart     | `list-row`                                                                                                                                                            |
@@ -162,7 +162,7 @@ or store update is implied by this audit.
 | `SearchField`       | Counterpart     | `search-field`                                                                                                                                                        |
 | `SectionHeader`     | Counterpart     | `section-header`                                                                                                                                                      |
 | `Select`            | Counterpart     | `picker`                                                                                                                                                              |
-| `SelectionBar`      | Composition     | `surface` plus `button` actions over a native multi-select list; edit-mode toolbars and safe-area placement stay platform-owned.                                      |
+| `SelectionBar`      | Counterpart     | `selection-bar`; host owns selection and placement above the safe area.                                                                                               |
 | `Separator`         | Counterpart     | `divider`                                                                                                                                                             |
 | `SettingsRow`       | Counterpart     | `settings-row`; web associates the label and description with the control through `controlId`.                                                                        |
 | `Sheet`             | Counterpart     | `sheet`                                                                                                                                                               |
@@ -204,7 +204,7 @@ or store update is implied by this audit.
 | `SplitText`         | Platform / host | Web DOM span splitting for reveal motion; native text animation remains adapter-owned.                                                                                |
 | `Stat`              | Counterpart     | `stat`                                                                                                                                                                |
 | `StatDescription`   | Composition     | `stat` plus host slots/state; no matching standalone export.                                                                                                          |
-| `StatGroup`         | Composition     | `stat` items in a native adaptive grid or stack with host-owned dividers; no matching standalone export.                                                              |
+| `StatGroup`         | Counterpart     | `stat-group`; host owns the stats.                                                                                                                                    |
 | `StatIcon`          | Composition     | `stat` plus host slots/state; no matching standalone export.                                                                                                          |
 | `StatLabel`         | Composition     | `stat` plus host slots/state; no matching standalone export.                                                                                                          |
 | `StatTrend`         | Composition     | `stat` plus host slots/state; no matching standalone export.                                                                                                          |
@@ -221,7 +221,7 @@ or store update is implied by this audit.
 | `CoverImage`        | Composition     | `image` plus host slots/state; no matching standalone export.                                                                                                         |
 | `GradientDivider`   | Composition     | `divider` plus host slots/state; no matching standalone export.                                                                                                       |
 | `Stepper`           | Counterpart     | `stepper`; Host-owned progress with localized state and invalid-ID guards.                                                                                            |
-| `Steps`             | Composition     | `list-row` items with numbered markers and consumer-owned titles and bodies; native lists announce position.                                                          |
+| `Steps`             | Counterpart     | `steps`; host owns titles and bodies.                                                                                                                                 |
 | `FileUpload`        | Platform / host | Platform document/media viewer and picker; host owns permissions, upload, retry and file URLs.                                                                        |
 | `Tour`              | Counterpart     | `tour`; Controlled guidance using measured host targets and recovery for missing targets.                                                                             |
 | `Anchor`            | Platform / host | OS navigation, URL opening and named native scroll targets. SwiftUI also exports LumenLink.                                                                           |
@@ -239,7 +239,7 @@ or store update is implied by this audit.
 | `QRCode`            | Counterpart     | `qr-code`; Offline Unicode encoding with independently decoded rendered output.                                                                                       |
 | `Watermark`         | Platform / host | Native overlay drawing; host owns content and privacy.                                                                                                                |
 | `Affix`             | Platform / host | Native pinned headers, overlays and scroll observation.                                                                                                               |
-| `SpeedDial`         | Composition     | `button-group` plus host slots/state; no matching standalone export.                                                                                                  |
+| `SpeedDial`         | Counterpart     | `speed-dial`; host runs the chosen action.                                                                                                                            |
 | `Grid`              | Platform / host | Native layout constraints, stacks, grids and safe-area containers.                                                                                                    |
 | `ScatterChart`      | Counterpart     | `scatter-chart`                                                                                                                                                       |
 | `Heatmap`           | Counterpart     | `heatmap`                                                                                                                                                             |
@@ -255,7 +255,7 @@ or store update is implied by this audit.
 | `Histogram`         | Counterpart     | `histogram`                                                                                                                                                           |
 | `WaterfallChart`    | Counterpart     | `waterfall-chart`                                                                                                                                                     |
 | `ChangeSummary`     | Composition     | `list-row` plus host slots/state; no matching standalone export.                                                                                                      |
-| `FilterBar`         | Composition     | `search-field` plus host slots/state; no matching standalone export.                                                                                                  |
+| `FilterBar`         | Counterpart     | `filter-bar`; host owns the filter controls, values and result text.                                                                                                  |
 | `ChartMotion`       | Platform / host | Web SVG interpolation; native chart animation remains adapter-owned.                                                                                                  |
 | `MotionGroup`       | Platform / host | Web keyed DOM geometry; native layout transitions remain adapter-owned.                                                                                               |
 | `VisualEffect`      | Platform / host | Web CSS and pointer effects; native rendering uses platform drawing APIs.                                                                                             |

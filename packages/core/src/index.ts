@@ -1016,6 +1016,7 @@ export {
   type LumenPaletteActions,
   type LumenPaletteAudit,
   type LumenPaletteContrast,
+  type LumenPaletteGradient,
   type LumenPaletteSeeds,
   type LumenPaletteStarter,
   type LumenPaletteStarterName,

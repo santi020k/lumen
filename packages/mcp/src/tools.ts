@@ -1645,6 +1645,7 @@ export const getTokens = (data: LumenData = loadLumenData()): LumenToolResult<{ 
     `Theme attribute: ${tokens.themeAttribute} (values: light, dark)`,
     `Appearance presets: ${tokens.presets.names.join(', ')} via ${tokens.presets.attribute}; scheme via ${tokens.presets.schemeAttribute}.`,
     'Glass is explicit on supporting surfaces; native adapters use platform materials or opaque fallbacks.',
+    'Brand gradient fills: Aura, or a generated palette with a gradient, sets --ui-brand-fill (an image, unset by default). Filled brand controls layer it over brand-solid, which stays the fallback for prefers-contrast: more and forced colors.',
     '',
     '## Spacing scale (px at the default 16px root; CSS uses rem)',
     Object.entries(tokens.spacing)

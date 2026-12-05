@@ -24,6 +24,16 @@ const alias = {
   ),
   '@santi020k/lumen-core/ai-surfaces': fileURLToPath(new URL('./packages/core/src/ai-surfaces.ts', import.meta.url)),
   '@santi020k/lumen-core/timer': fileURLToPath(new URL('./packages/core/src/timer.ts', import.meta.url)),
+  '@santi020k/lumen-core/character-count': fileURLToPath(
+    new URL('./packages/core/src/character-count.ts', import.meta.url)
+  ),
+  '@santi020k/lumen-core/content-lists': fileURLToPath(
+    new URL('./packages/core/src/content-lists.ts', import.meta.url)
+  ),
+  '@santi020k/lumen-core/forms': fileURLToPath(new URL('./packages/core/src/forms.ts', import.meta.url)),
+  '@santi020k/lumen-core/selection-bar': fileURLToPath(
+    new URL('./packages/core/src/selection-bar.ts', import.meta.url)
+  ),
   '@santi020k/lumen-core/status-display': fileURLToPath(
     new URL('./packages/core/src/status-display.ts', import.meta.url)
   ),

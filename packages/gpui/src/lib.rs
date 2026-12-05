@@ -131,7 +131,7 @@ pub fn init_with(options: LumenGpuiOptions, cx: &mut App) {
     apply_preset(options.preset, scheme, cx).expect("embedded Lumen ThemeSet JSON is valid");
 }
 
-/// Adds Inter, Manrope, Bricolage Grotesque, and Montserrat to the text system.
+/// Adds Inter, Manrope, Bricolage Grotesque, Montserrat, and Geist to the text system.
 ///
 /// [`init`] calls it with the `fonts` feature and logs a warning instead of failing, so a
 /// rejected font falls back to the system font.

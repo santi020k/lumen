@@ -1560,6 +1560,127 @@
         "swiftUI": "LumenStatusDot",
         "compose": "LumenStatusDot"
       }
+    },
+    {
+      "id": "input-group",
+      "tier": "shared",
+      "contract": "Text field joined with leading or trailing text, icon, or button addons in one frame",
+      "accessibility": "The field keeps its own accessible name; addon text joins its description and addon buttons keep their own names",
+      "symbols": {
+        "reactNative": "LumenInputGroup",
+        "swiftUI": "LumenInputGroup",
+        "compose": "LumenInputGroup"
+      }
+    },
+    {
+      "id": "character-count",
+      "tier": "shared",
+      "contract": "Remaining or over-limit character count for a text field with near and over states",
+      "accessibility": "Counts graphemes and announces only when crossing a threshold or the limit, never on every keystroke",
+      "symbols": {
+        "reactNative": "LumenCharacterCount",
+        "swiftUI": "LumenCharacterCount",
+        "compose": "LumenCharacterCount"
+      }
+    },
+    {
+      "id": "error-summary",
+      "tier": "shared",
+      "contract": "Form-level list of errors whose entries move focus to the invalid field",
+      "accessibility": "A heading names the summary; it can take focus when shown and each entry is an action that focuses its field",
+      "symbols": {
+        "reactNative": "LumenErrorSummary",
+        "swiftUI": "LumenErrorSummary",
+        "compose": "LumenErrorSummary"
+      }
+    },
+    {
+      "id": "filter-bar",
+      "tier": "shared",
+      "contract": "Collapsible filter controls with removable active filters, reset, and a result status",
+      "accessibility": "Expanded state on the summary, named remove buttons, and the result status announced politely",
+      "symbols": {
+        "reactNative": "LumenFilterBar",
+        "swiftUI": "LumenFilterBar",
+        "compose": "LumenFilterBar"
+      }
+    },
+    {
+      "id": "selection-bar",
+      "tier": "shared",
+      "contract": "Bulk-action bar with a pluralized selection count, actions, and clear",
+      "accessibility": "Hidden at zero; count changes are announced politely at most every 750 ms",
+      "symbols": {
+        "reactNative": "LumenSelectionBar",
+        "swiftUI": "LumenSelectionBar",
+        "compose": "LumenSelectionBar"
+      }
+    },
+    {
+      "id": "attachment",
+      "tier": "shared",
+      "contract": "File row with a leading tile, filename, metadata, trailing actions, and busy progress",
+      "accessibility": "Filename and metadata read as one element; a pressable attachment is a button and busy state is exposed",
+      "symbols": {
+        "reactNative": "LumenAttachment",
+        "swiftUI": "LumenAttachment",
+        "compose": "LumenAttachment"
+      }
+    },
+    {
+      "id": "attachment-list",
+      "tier": "shared",
+      "contract": "Framed list of attachments separated by hairline dividers",
+      "accessibility": "Named list whose rows keep their own actions",
+      "symbols": {
+        "reactNative": "LumenAttachmentList",
+        "swiftUI": "LumenAttachmentList",
+        "compose": "LumenAttachmentList"
+      }
+    },
+    {
+      "id": "floating-badge",
+      "tier": "shared",
+      "contract": "Count pill overlaid on the corner of an icon button or avatar",
+      "accessibility": "Decorative by default so the host includes the count in the anchor accessible name",
+      "symbols": {
+        "reactNative": "LumenFloatingBadge",
+        "swiftUI": "LumenFloatingBadge",
+        "compose": "LumenFloatingBadge"
+      }
+    },
+    {
+      "id": "stat-group",
+      "tier": "shared",
+      "contract": "Adaptive grid of stats, optionally joined in one frame with interior dividers",
+      "accessibility": "Named group that keeps each stat accessible summary",
+      "symbols": {
+        "reactNative": "LumenStatGroup",
+        "swiftUI": "LumenStatGroup",
+        "compose": "LumenStatGroup"
+      }
+    },
+    {
+      "id": "steps",
+      "tier": "shared",
+      "contract": "Numbered instructional steps with titles, bodies, and an optional rail connector",
+      "accessibility": "Ordered list whose markers stay decorative and whose titles are headings",
+      "symbols": {
+        "reactNative": "LumenSteps",
+        "swiftUI": "LumenSteps",
+        "compose": "LumenSteps"
+      }
+    },
+    {
+      "id": "speed-dial",
+      "tier": "shared",
+      "contract": "Floating action button that expands labeled actions in a chosen direction",
+      "accessibility": "The trigger exposes expanded state; actions are named menu items and the menu closes on selection, outside press, or back",
+      "symbols": {
+        "reactNative": "LumenSpeedDial",
+        "swiftUI": "LumenSpeedDial",
+        "compose": "LumenSpeedDial"
+      }
     }
   ],
   "platformComponents": [

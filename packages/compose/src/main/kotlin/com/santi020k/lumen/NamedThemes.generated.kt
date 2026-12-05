@@ -297,6 +297,57 @@ object LumenNamedThemes {
         flatCards = true
     )
 
+    val Aura = LumenNamedTheme(
+        light = LumenColorPalette(
+            canvas = Color(0xFFF9F8FC),
+            surface = Color(0xFFFFFFFF),
+            surfaceMuted = Color(0xFFF3F2F8),
+            surfaceStrong = Color(0xFFE4E3EE),
+            line = Color(0xFF827F9F),
+            ink = Color(0xFF171528),
+            inkSoft = Color(0xFF434059),
+            inkMuted = Color(0xFF5C5A72),
+            brand = Color(0xFF4C3FD9),
+            brandSolid = Color(0xFF4C3FD9),
+            brandSoft = Color(0xFFEBE8FC),
+            onBrand = Color(0xFFFFFFFF),
+            accent = Color(0xFFC83C19),
+            success = Color(0xFF196B45),
+            warning = Color(0xFF9B5208),
+            danger = Color(0xFFC11F35),
+            onDanger = Color(0xFFFFFFFF)
+        ),
+        dark = LumenColorPalette(
+            canvas = Color(0xFF0C0B14),
+            surface = Color(0xFF13111C),
+            surfaceMuted = Color(0xFF1A1825),
+            surfaceStrong = Color(0xFF252433),
+            line = Color(0xFF65637E),
+            ink = Color(0xFFF5F4FA),
+            inkSoft = Color(0xFFC4C2D6),
+            inkMuted = Color(0xFF9F9CB4),
+            brand = Color(0xFF9391F7),
+            brandSolid = Color(0xFF9391F7),
+            brandSoft = Color(0xFF18143D),
+            onBrand = Color(0xFF130F2E),
+            accent = Color(0xFFF27C5F),
+            success = Color(0xFF5CCC98),
+            warning = Color(0xFFF3B549),
+            danger = Color(0xFFF4717E),
+            onDanger = Color(0xFF260D0F)
+        ),
+        radii = LumenThemeRadii(sm = 8f, md = 12f, lg = 20f), serifHeadings = false, inkActions = false,
+        lightChartBrand = null, darkChartBrand = null,
+        lightOnSuccess = null, darkOnSuccess = null,
+        lightStatusText = null, darkStatusText = null,
+        typography = LumenThemeTypography(family = "Geist", fontResource = R.font.lumen_geist, headingWeight = 600, headingTracking = -0.03f),
+        controlShape = LumenControlShape.Rounded,
+        elevation = LumenThemeElevation.Glow,
+        borderWidth = 1f,
+        density = LumenThemeDensity.Comfortable,
+        brandGradient = LumenBrandGradient(angle = 135f, light = listOf(Color(0xFF6D2CDD), Color(0xFF4C3FD9), Color(0xFF154FD5)), dark = listOf(Color(0xFFB38CF8), Color(0xFF9391F7), Color(0xFF6E97F7)))
+    )
+
     val Santi020k = LumenNamedTheme(
         light = LumenColorPalette(
             canvas = Color(0xFFFFFFFF),

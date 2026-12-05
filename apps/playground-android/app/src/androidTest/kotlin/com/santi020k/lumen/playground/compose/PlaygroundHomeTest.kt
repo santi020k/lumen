@@ -38,7 +38,7 @@ class PlaygroundHomeTest {
         composeRule.onNodeWithContentDescription("Project readiness").assert(
             SemanticsMatcher.expectValue(SemanticsProperties.ProgressBarRangeInfo, ProgressBarRangeInfo(1f, 0f..2f))
         )
-        composeRule.onNodeWithContentDescription("Ready for a first look").performClick()
+        composeRule.onNodeWithText("Ready for a first look").performClick()
         composeRule.onNodeWithText("Ready").assertIsDisplayed()
         composeRule.onNodeWithText("2 of 2 steps complete").assertIsDisplayed()
         composeRule.onNodeWithText("Weekend project").performTextReplacement("")

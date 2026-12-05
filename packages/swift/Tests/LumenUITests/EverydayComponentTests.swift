@@ -77,6 +77,7 @@ import Testing
     #expect(lumenStatusDotPulse(.nan).opacity == 0)
 }
 
+@MainActor
 @Test func everydayPublicInitializersSupportControlledAndConvenienceForms() {
     let items = [LumenAccordionItem(id: "one", title: "One")]
     _ = LumenAccordion(items: items, expanded: .constant(["one"]), mode: .single) { Text(verbatim: $0.title) }.body

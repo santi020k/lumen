@@ -26,7 +26,8 @@
 @layer lumen.components {
   .ui-meter::-webkit-meter-optimum-value {
     border-radius: 999px;
-    background: hsl(var(--brand));
+    background-color: hsl(var(--brand));
+    background-image: var(--_ui-brand-fill-off, var(--ui-brand-fill, none));
   }
 }
 
@@ -48,7 +49,8 @@
   .ui-meter::-moz-meter-bar {
     border: 0;
     border-radius: 999px;
-    background: hsl(var(--brand));
+    background-color: hsl(var(--brand));
+    background-image: var(--_ui-brand-fill-off, var(--ui-brand-fill, none));
   }
 }
 
@@ -125,7 +127,8 @@
     display: block;
     height: 100%;
     border-radius: 999px;
-    background: hsl(var(--brand));
+    background-color: hsl(var(--brand));
+    background-image: var(--_ui-brand-fill-off, var(--ui-brand-fill, none));
   }
 }
 

@@ -78,7 +78,7 @@ outputs.set(
   banner + canonical.replaceAll('@import "./styles/', '@import "./').replaceAll('url("./fonts/', 'url("../fonts/')
 )
 
-for (const theme of ['paper', 'luminous', 'voltage', 'signal', 'classic', 'studio']) {
+for (const theme of ['paper', 'luminous', 'voltage', 'signal', 'classic', 'studio', 'aura']) {
   const path = `styles/themes/${theme}.css`
 
   outputs.set(`packages/core/${path}`, banner + (await read(`packages/lumen/${path}`)))

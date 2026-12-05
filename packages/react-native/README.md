@@ -661,6 +661,24 @@ scope. Themes resolve from Lumen foundations for the selected scheme. Applicatio
 to `createLumenTheme` take precedence over the definition. A complete `theme` on the provider takes
 precedence over its other settings.
 
+Recoloring the brand fill drops the definition's brand gradient, as the web palette reset does. When
+`colors` replaces `brandSolid` or `onBrand` with a different value, the resolved theme has no
+`appearance.brandGradient`, so actions fill with your solid color. Pass `appearance.brandGradient` to
+draw your own gradient instead. If you spread a resolved theme and replace its colors yourself, drop
+or replace its `appearance.brandGradient` too:
+
+```tsx
+import { createLumenTheme } from '@santi020k/lumen-react-native'
+import { auraTheme } from '@santi020k/lumen-react-native/themes/aura'
+
+const solid = createLumenTheme('light', { definition: auraTheme, colors: { brandSolid: '#0A7F5A' } })
+const custom = createLumenTheme('light', {
+  definition: auraTheme,
+  colors: { brandSolid: '#0A7F5A' },
+  appearance: { brandGradient: { angle: 135, stops: ['#0A7F5A', '#08664A', '#0B5E8C'] } }
+})
+```
+
 ### Default typography
 
 The default and Glass presets and `santi020kTheme` use bundled Inter on iOS, as on the web.
@@ -686,11 +704,11 @@ a deep teal brand, a 10pt base radius and Montserrat with 700 headings. Classic 
 rounded controls, token depth and comfortable density. Register its bundled Montserrat font as
 described below, or set `typography: null` to keep system fonts.
 
-### Luminous, Voltage, Signal and Studio
+### Luminous, Voltage, Signal, Studio and Aura
 
-Import `luminousTheme`, `voltageTheme`, `signalTheme` and `studioTheme` from `/themes/luminous`,
-`/themes/voltage`, `/themes/signal` and `/themes/studio`. Each one also carries typography, control
-shape, depth, outline width and density:
+Import `luminousTheme`, `voltageTheme`, `signalTheme`, `studioTheme` and `auraTheme` from
+`/themes/luminous`, `/themes/voltage`, `/themes/signal`, `/themes/studio` and `/themes/aura`. Each one
+also carries typography, control shape, depth, outline width and density:
 
 | Theme    | Font                              | Actions                        | Depth                       | Density     |
 | -------- | --------------------------------- | ------------------------------ | --------------------------- | ----------- |
@@ -698,12 +716,55 @@ shape, depth, outline width and density:
 | Voltage  | Inter, 600 headings               | Rounded                        | Hairline rings              | Compact     |
 | Signal   | Bricolage Grotesque, 800 headings | Outlined with an offset shadow | Hard offset, 1.5pt outlines | Comfortable |
 | Studio   | Inter, 600 headings               | Rounded, ink fill              | Hairline rings, flat cards  | Compact     |
+| Aura     | Geist, 600 headings               | Rounded, brand gradient fill   | Brand-tinted glow           | Comfortable |
 
 Studio is a dense, quiet theme for pro tools. It uses pure grays and sets `brandSolid` to the ink
 color, so primary actions fill with ink. One blue, shared by `brand` and `chartBrand`, marks links,
 selection, focus and the first chart series, and a violet `accent` keeps the second series distinct.
 Radii are 4, 6 and 8pt. Its `flatCards` flag keeps cards at full-strength borders without a shadow,
 while menus, dialogs and sheets keep a ring and shadow.
+
+Aura is a bright product theme with violet-tinted neutrals, Geist type and 8, 12 and 20pt radii. Its
+primary fills run from violet to blue, and its `'glow'` elevation lifts surfaces with a brand-tinted
+hairline and bloom instead of a gray drop shadow. In the light scheme the small level is a brand hairline
+over a faint ink shadow, and the medium and large levels add wider brand-tinted drops. In the dark
+scheme the small level adds a faint inner top highlight, and the medium and large levels add a brand
+bloom over a black drop. Menus, dialogs and sheets use the large level.
+
+#### Brand gradient fills
+
+A definition's `brandGradient` holds an `angle` in CSS degrees (0 points up, 90 points right) and
+`light` and `dark` stop lists. `createLumenTheme` resolves it for the scheme to
+`appearance.brandGradient`, typed `LumenBrandGradient` (`{ angle, stops }`). Aura's middle stop is
+its `brandSolid`, and its `onBrand` label keeps 4.5:1 contrast across the gradient in both schemes.
+
+These surfaces draw the gradient:
+
+- primary `LumenButton` and `LumenIconButton` actions and the AI composer's send action;
+- the solid neutral `LumenBadge`;
+- the `LumenProgress` bar when it uses the theme color;
+- the selected `LumenCalendar` day;
+- the `LumenSwitch` track while on, on the web renderer.
+
+Disabled and tone actions, other variants and native iOS and Android switches keep their solid
+colors. Pressed and loading actions keep the gradient under their usual press and loading fades, and
+an unavailable selected calendar day keeps it under the day's fade, as on the web. A definition with
+`brandGradient: null`, or with fewer than two stops, keeps solid fills everywhere:
+
+```tsx
+import type { LumenThemeDefinition } from '@santi020k/lumen-react-native'
+import { auraTheme } from '@santi020k/lumen-react-native/themes/aura'
+
+const solidAura = { ...auraTheme, brandGradient: null } satisfies LumenThemeDefinition
+```
+
+Lumen draws the gradient as a CSS `linear-gradient` background on a layer behind the control's
+content, over its solid `brandSolid` background, so it needs no SVG renderer. React Native 0.86 and 0.87
+read it from `experimental_backgroundImage`, 0.88 and later from `backgroundImage`, and the web renderer
+from the CSS `background-image`. These styles need the New Architecture, which every supported React
+Native version uses. The solid color shows wherever the gradient doesn't draw and whenever the person
+asks for more contrast: iOS Increase Contrast, Android High contrast text, or `prefers-contrast: more`
+and forced colors on the web renderer. The gradient is hidden from assistive technology.
 
 `LumenText`, `LumenButton`, `LumenIconButton`, `LumenTextField`, `LumenBadge` and `LumenCard` apply
 these treatments. Heading tracking is stored in em and multiplied by the rendered size. Depth uses the
@@ -1442,3 +1503,58 @@ tree, so form, application, local Lumen theme, and inherited content contexts re
 another provider or context bridge. Outside press, Escape, and Android Back request dismissal.
 Provide `initialFocusRef` for the first panel control; otherwise focus enters a named panel header.
 Focus returns to the trigger on close. Reduced motion disables its entrance animation.
+
+## Workflow components
+
+`LumenInputGroup`, `LumenCharacterCount`, `LumenErrorSummary`, `LumenFilterBar`, `LumenSelectionBar`,
+`LumenAttachment`, `LumenAttachmentList`, `LumenFloatingBadge`, `LumenStatGroup`, `LumenSteps`, and
+`LumenSpeedDial` follow the web components of the same names. Counting, plural copy, error
+normalization, and step numbering come from the `@santi020k/lumen-core` `character-count`,
+`selection-bar`, `forms`, and `content-lists` entry points, so every platform agrees.
+
+```tsx
+const [bio, setBio] = useState('')
+
+<LumenFieldGroup label="Website">
+  <LumenInputGroup label="Website" leadingText="https://" trailingText=".app" value={site} onValueChange={setSite} />
+</LumenFieldGroup>
+<LumenTextarea label="Bio" value={bio} onChangeText={setBio} />
+<LumenCharacterCount text={bio} max={160} />
+<LumenErrorSummary errors={result.errors} onSelectError={error => fieldRefs[error.name]?.current?.focus()} />
+<LumenSelectionBar count={selected.length} actions={<LumenButton size="sm">Archive</LumenButton>} onClear={clear} />
+```
+
+- `LumenInputGroup` is a controlled field (`value`, `onValueChange`) named by `label`, which it doesn't
+  draw; pair it with `LumenFieldGroup` for a visible label. `leadingText` and `trailingText` draw muted
+  addons and are read after the field name; `leading` takes an icon and `trailing` an action that keeps its
+  own name. `invalid`, `readOnly`, and `disabled` follow the text field chrome.
+- `LumenCharacterCount` counts grapheme clusters of the `text` you pass and never truncates. It turns
+  warning at the first `announceAt` threshold below `max` and danger past it. Typing across a threshold,
+  or into or out of the over-limit state, is announced politely; the first render, deletions, and a new
+  `max` stay silent. React Native has no IME composition events, so composed text counts as it arrives.
+- `LumenErrorSummary` accepts the web `errors` shapes, trims them, drops blanks, and lists form-level
+  messages first. Field errors become buttons only with `onSelectError`, which receives the error so the
+  host can focus its field. Whenever errors appear, including a first render with errors after a submit,
+  accessibility focus moves to its heading (`focusOnAppear`).
+- `LumenFilterBar` takes `filters` (`{ id, label, value }`), `onRemoveFilter`, `onReset`, a localized
+  `resultLabel` that is announced when it changes, `pending`, and `open` / `defaultOpen` (true) /
+  `onOpenChange` for its disclosure. Its children are the filter controls. A filter that repeats an
+  earlier `id` is left out.
+- `LumenSelectionBar` hides at a `count` of 0. Count changes are announced at most once per
+  `announceDelay` (750 ms) with the latest count, and returning to 0 announces `clearedLabel`. Place it
+  yourself, for example pinned above the bottom safe area of the screen.
+- `LumenAttachment` reads its `name` and `meta` as one element, a button with `onPress`; `trailing`
+  actions stay separate. `busy` marks it busy and sweeps a bar along its bottom edge, which holds still
+  under reduced motion. Inside `LumenAttachmentList` rows share one frame and dividers.
+- `LumenFloatingBadge` wraps an anchor and shows `count` (capped at `max`, 99, as `99+`; hidden at 0 unless
+  `showZero`). It is decorative unless you pass `label`, so put the count in the anchor's name.
+- `LumenStatGroup` lays `LumenStat` children in equal columns of at least `minimumWidth` (160); with
+  `dividers`, those stats drop their cards and share one frame with interior lines.
+- `LumenSteps` renders `steps` (`{ id?, title, body? }`) as an ordered list from `start`, with hidden
+  markers, an optional `rail`, and `renderBody` for custom content. Each title is a heading that announces
+  its displayed number, such as "4. Install".
+- `LumenSpeedDial` opens `actions` (`{ label, value?, icon? }`) in a `direction` (`up`, `down`, `left`,
+  `right`; left and right mirror in right-to-left layouts) and calls `onAction(value)` after closing. An
+  action that repeats an earlier value is left out.
+  Outside press, Back, Escape, and the accessibility escape close it; focus moves to the first action and
+  back to the trigger. Every animation is off under reduced motion.

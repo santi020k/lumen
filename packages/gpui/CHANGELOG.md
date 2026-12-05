@@ -15,7 +15,7 @@ All notable changes to `lumen-gpui` are documented in this file.
   and dark themes, so its own mode switches and system-appearance sync keep Lumen's colors.
 - `LumenAssets` serves the Lucide catalog next to `gpui-kit`'s icons, and `LumenIcon` names a
   Lucide icon for `gpui-component`'s `Icon` and `Button`.
-- `LumenThemePicker` switches the seven presets and light or dark mode for every window.
+- `LumenThemePicker` switches the eight presets and light or dark mode for every window.
 - AI workbench widgets match Lumen's web, Dioxus, and native contracts: `Reasoning` with
   `ReasoningDisclosure`, `ToolActivity`, `ApprovalCard`, `StreamMessage`, and the
   `PromptComposer` view. `Stat` shows a labeled metric with a trend.

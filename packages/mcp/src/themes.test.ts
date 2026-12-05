@@ -46,7 +46,28 @@ describe('lumen_get_tokens themes', () => {
         .filter(theme => theme.kind === 'stylesheet-theme')
         .map(theme => theme.id)
         .sort()
-    ).toEqual(['classic', 'luminous', 'paper', 'santi020k', 'santi020k-mono', 'signal', 'studio', 'voltage'])
+    ).toEqual(['aura', 'classic', 'luminous', 'paper', 'santi020k', 'santi020k-mono', 'signal', 'studio', 'voltage'])
+  })
+
+  it('describes Aura as a stylesheet theme with self-hosted Geist and every native API', () => {
+    const aura = themes.find(theme => theme.id === 'aura')
+
+    expect(aura).toMatchObject({
+      fonts: { family: 'Geist', selfHosted: true },
+      kind: 'stylesheet-theme',
+      presetAttribute: 'aura',
+      stylesheet: 'styles/themes/aura.css',
+      themeAttribute: null
+    })
+
+    expect(aura?.native.map(entry => [entry.platform, entry.api])).toEqual([
+      ['react-native', 'auraTheme'],
+      ['swiftui', 'LumenNamedTheme.aura'],
+      ['compose', 'LumenNamedThemes.Aura'],
+      ['wearos', 'LumenNamedThemes.Aura'],
+      ['dioxus', 'LumenPreset::Aura'],
+      ['gpui', 'LumenPreset::Aura']
+    ])
   })
 
   it('describes Studio as a stylesheet theme with self-hosted Inter and every native API', () => {
@@ -202,7 +223,7 @@ describe('lumen_get_tokens themes', () => {
         .filter(theme => theme.native.some(entry => entry.platform === 'dioxus'))
         .map(theme => theme.id)
         .sort()
-    ).toEqual(['classic', 'default', 'luminous', 'paper', 'signal', 'studio', 'voltage'])
+    ).toEqual(['aura', 'classic', 'default', 'luminous', 'paper', 'signal', 'studio', 'voltage'])
 
     for (const declaration of declarations) expect(declaration.source).toContain(declaration.text)
 
@@ -226,6 +247,8 @@ describe('lumen_get_tokens themes', () => {
     expect(text).toContain('React Native paperTheme')
     expect(text).toContain('data-lumen-preset="voltage"')
     expect(text).toContain('data-lumen-preset="studio"')
+    expect(text).toContain('data-lumen-preset="aura"')
+    expect(text).toContain('--ui-brand-fill')
   })
 
   it('builds theme metadata from the canonical scoped Santi palettes', async () => {

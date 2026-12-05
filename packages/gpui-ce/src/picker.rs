@@ -16,7 +16,7 @@ use crate::theme::{LumenThemeSelection, current_theme, set_preset, toggle_scheme
 
 type ChangeHandler = Rc<dyn Fn(&LumenThemeSelection, &mut Window, &mut App)>;
 
-/// Toggle buttons for the seven Lumen presets and a light or dark switch. A choice applies to
+/// Toggle buttons for the eight Lumen presets and a light or dark switch. A choice applies to
 /// every window at once.
 ///
 /// ```no_run

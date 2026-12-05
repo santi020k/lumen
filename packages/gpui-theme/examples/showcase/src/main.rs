@@ -241,7 +241,7 @@ impl Render for LumenShowcase {
                             .child(
                                 Alert::success(
                                     "alert-success",
-                                    "All 14 Lumen preset/scheme pairs pass WCAG AA contrast checks.",
+                                    "All 16 Lumen preset/scheme pairs pass WCAG AA contrast checks.",
                                 )
                                 .title("Accessible semantic tokens"),
                             ),

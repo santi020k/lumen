@@ -34,7 +34,7 @@ export const gpuiCrate = {
 export const gpuiGuideHref = '/docs/frameworks/gpui'
 
 export const gpuiSummary =
-  'Zero-dependency Rust crate delivering Lumen’s 7 presets (14 themes), 100+ gpui-component color tokens, Zed-compatible syntax highlighting, pure-Rust custom palettes, bundled OFL variable fonts, and Lucide SVG assets for GPUI desktop apps.'
+  'Zero-dependency Rust crate delivering Lumen’s 8 presets (16 themes), 100+ gpui-component color tokens, Zed-compatible syntax highlighting, pure-Rust custom palettes, bundled OFL variable fonts, and Lucide SVG assets for GPUI desktop apps.'
 
 export const gpuiInstallCommand = `cargo add ${gpuiCrate.name}`
 
@@ -242,13 +242,13 @@ export const gpuiFeatures: readonly GpuiFeatureRow[] = [
     defaultEnabled: 'Default (zero deps)',
     feature: '(core)',
     purpose:
-      'Typed tokens, all 7 presets (14 themes), 100+ gpui-component colors + syntax highlighting, and runtime custom palette generator.'
+      'Typed tokens, all 8 presets (16 themes), 100+ gpui-component colors + syntax highlighting, and runtime custom palette generator.'
   },
   {
     defaultEnabled: 'Optional',
     feature: 'fonts',
     purpose:
-      'Embeds Inter, Manrope, Bricolage Grotesque, and Montserrat variable TTF fonts (OFL 1.1) for cx.text_system().add_fonts(...).'
+      'Embeds Inter, Manrope, Bricolage Grotesque, Montserrat, and Geist variable TTF fonts (OFL 1.1) for cx.text_system().add_fonts(...).'
   },
   {
     defaultEnabled: 'Optional',
@@ -299,5 +299,12 @@ export const gpuiPresets: readonly GpuiPresetRow[] = [
     file: 'themes/lumen-classic.json',
     font: 'Montserrat',
     preset: 'LumenPreset::Classic'
+  },
+  {
+    character:
+      'Bright AI and developer-tool look with Geist type and glow elevation. Its web brand gradient falls back to the solid brand color.',
+    file: 'themes/lumen-aura.json',
+    font: 'Geist',
+    preset: 'LumenPreset::Aura'
   }
 ]

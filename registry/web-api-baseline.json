@@ -270,6 +270,7 @@
         "./styles/critical.css": "./styles/critical.css",
         "./styles/effects/glass.css": "./styles/effects/glass.css",
         "./styles/foundation.css": "./styles/foundation.css",
+        "./styles/themes/aura.css": "./styles/themes/aura.css",
         "./styles/themes/classic.css": "./styles/themes/classic.css",
         "./styles/themes/luminous.css": "./styles/themes/luminous.css",
         "./styles/themes/paper.css": "./styles/themes/paper.css",
@@ -834,6 +835,10 @@
           "import": "./dist/anchor.js",
           "types": "./dist/anchor.d.ts"
         },
+        "./character-count": {
+          "import": "./dist/character-count.js",
+          "types": "./dist/character-count.d.ts"
+        },
         "./charts": {
           "import": "./dist/charts.js",
           "types": "./dist/charts.d.ts"
@@ -850,6 +855,10 @@
           "import": "./dist/components.js",
           "types": "./dist/components.d.ts"
         },
+        "./content-lists": {
+          "import": "./dist/content-lists.js",
+          "types": "./dist/content-lists.d.ts"
+        },
         "./data": {
           "import": "./dist/data.js",
           "types": "./dist/data.d.ts"
@@ -860,6 +869,10 @@
         },
         "./fonts/*.css": "./fonts/*.css",
         "./fonts/*.woff2": "./fonts/*.woff2",
+        "./forms": {
+          "import": "./dist/forms.js",
+          "types": "./dist/forms.d.ts"
+        },
         "./icon-data": {
           "import": "./dist/icon-data.generated.js",
           "types": "./dist/icon-data.generated.d.ts"
@@ -914,6 +927,10 @@
           "import": "./dist/schedule.js",
           "types": "./dist/schedule.d.ts"
         },
+        "./selection-bar": {
+          "import": "./dist/selection-bar.js",
+          "types": "./dist/selection-bar.d.ts"
+        },
         "./status-display": {
           "import": "./dist/status-display.js",
           "types": "./dist/status-display.d.ts"
@@ -926,6 +943,7 @@
         "./styles/manifest.json": "./styles/manifest.json",
         "./styles/motion.css": "./styles/motion.css",
         "./styles/route-motion.css": "./styles/route-motion.css",
+        "./styles/themes/aura.css": "./styles/themes/aura.css",
         "./styles/themes/classic.css": "./styles/themes/classic.css",
         "./styles/themes/luminous.css": "./styles/themes/luminous.css",
         "./styles/themes/paper.css": "./styles/themes/paper.css",
@@ -1223,6 +1241,7 @@
         "LumenPaletteActions",
         "LumenPaletteAudit",
         "LumenPaletteContrast",
+        "LumenPaletteGradient",
         "LumenPaletteSeeds",
         "LumenPaletteStarter",
         "LumenPaletteStarterName",
@@ -2309,6 +2328,7 @@
         "LumenPaletteActions",
         "LumenPaletteAudit",
         "LumenPaletteContrast",
+        "LumenPaletteGradient",
         "LumenPaletteSeeds",
         "LumenPaletteStarter",
         "LumenPaletteStarterName",
@@ -3272,6 +3292,7 @@
         "./styles/critical.css": "./styles/critical.css",
         "./styles/effects/glass.css": "./styles/effects/glass.css",
         "./styles/foundation.css": "./styles/foundation.css",
+        "./styles/themes/aura.css": "./styles/themes/aura.css",
         "./styles/themes/classic.css": "./styles/themes/classic.css",
         "./styles/themes/luminous.css": "./styles/themes/luminous.css",
         "./styles/themes/paper.css": "./styles/themes/paper.css",
@@ -3904,6 +3925,7 @@
         "./styles/foundation.css": "./styles/foundation.css",
         "./styles/motion.css": "./styles/motion.css",
         "./styles/route-motion.css": "./styles/route-motion.css",
+        "./styles/themes/aura.css": "./styles/themes/aura.css",
         "./styles/themes/classic.css": "./styles/themes/classic.css",
         "./styles/themes/luminous.css": "./styles/themes/luminous.css",
         "./styles/themes/paper.css": "./styles/themes/paper.css",
@@ -4676,6 +4698,7 @@
         "./styles/data-table-view.css": "./styles/data-table-view.css",
         "./styles/effects/glass.css": "./styles/effects/glass.css",
         "./styles/foundation.css": "./styles/foundation.css",
+        "./styles/themes/aura.css": "./styles/themes/aura.css",
         "./styles/themes/classic.css": "./styles/themes/classic.css",
         "./styles/themes/luminous.css": "./styles/themes/luminous.css",
         "./styles/themes/paper.css": "./styles/themes/paper.css",

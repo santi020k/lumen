@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -564,7 +565,8 @@ fun LumenStat(
 
     Column(
         modifier = modifier
-            .semantics(mergeDescendants = true) { contentDescription = accessibleText }
+            // One summary replaces the visible label, value, trend and detail, so TalkBack reads each once.
+            .clearAndSetSemantics { contentDescription = accessibleText }
             // With a tile, rows share the widest part's width so the tile closes the label row.
             .then(if (graphic != null) Modifier.width(IntrinsicSize.Max) else Modifier)
             .background(colors.surface, shape)

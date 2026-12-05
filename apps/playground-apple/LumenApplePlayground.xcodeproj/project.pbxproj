@@ -69,6 +69,7 @@
 		A27610862D252E7C15973614 /* LumenUI in Frameworks */ = {isa = PBXBuildFile; productRef = 35416C9E579CDA363A493B7B /* LumenUI */; };
 		A3CA82E708CAD60F5C073498 /* TransferParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = C071B6F5EF2E4F4825BC28DC /* TransferParityExample.swift */; };
 		A70BD02D3F462353F61511A6 /* TooltipParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7746B4DABCDEEE4EBA0E6C29 /* TooltipParityExample.swift */; };
+		A805DBC79BD6DAF33A43B8EA /* WorkflowParityExamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE89AF8B037D40067DB2787E /* WorkflowParityExamples.swift */; };
 		A98C8673AF53E2C9275F8432 /* ScheduleParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EF89347B50B6EABEC242B28 /* ScheduleParityExample.swift */; };
 		AE068C7F33E573F5E263D2F9 /* CatalogParityInteractionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DDD459A59B4A5E78B40659F /* CatalogParityInteractionTests.swift */; };
 		AFDE2918090441041D20839D /* PlaygroundWearablesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68A6C2718CDDBD9CA826EF73 /* PlaygroundWearablesView.swift */; };
@@ -95,6 +96,7 @@
 		EA8330549EDCCDB72343C25B /* PlaygroundCatalog.generated.swift in Sources */ = {isa = PBXBuildFile; fileRef = 665A7EE097F09530030DCF0D /* PlaygroundCatalog.generated.swift */; };
 		EB0BAF57DA9822940D2A710A /* LumenWatchPlaygroundApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DB685E8C1D6ED87B7329F1E /* LumenWatchPlaygroundApp.swift */; };
 		F1B106C6455FF693DCAF83D1 /* WatchAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 402468E775CD9061A7D4D733 /* WatchAssets.xcassets */; };
+		F458470BFD67D93E6D9E857F /* WorkflowParityExamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE89AF8B037D40067DB2787E /* WorkflowParityExamples.swift */; };
 		F6FC73E55CFB20FC5A23B088 /* PlaygroundAdvancedInputsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48D0AE883A9D2E8CA87E712A /* PlaygroundAdvancedInputsView.swift */; };
 		F8E4ABC1A336A6607D841E29 /* PlaygroundShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 581FE601DC8DCCAACDE42246 /* PlaygroundShell.swift */; };
 		FA92D29F3686CB1C24013F88 /* TourParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = A14C5591BD6B49FBACC095C4 /* TourParityExample.swift */; };
@@ -199,6 +201,7 @@
 		D0B29A8B858A3D7AC3B468CF /* DataTableParityExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataTableParityExample.swift; sourceTree = "<group>"; };
 		D98080257A4C04BB0ACA9566 /* LumenWidgetPlayground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LumenWidgetPlayground.swift; sourceTree = "<group>"; };
 		EE69F938031E87BABC3FCC66 /* LumenApplePlaygroundApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LumenApplePlaygroundApp.swift; sourceTree = "<group>"; };
+		EE89AF8B037D40067DB2787E /* WorkflowParityExamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkflowParityExamples.swift; sourceTree = "<group>"; };
 		F3B760A456295F63FEB652B8 /* LumenApplePlaygroundUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LumenApplePlaygroundUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F8C59ED6B26980706A630860 /* QRCodeParityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeParityTests.swift; sourceTree = "<group>"; };
 		FDC5BEEFE1A80AB3992E8138 /* TreeParityExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TreeParityExample.swift; sourceTree = "<group>"; };
@@ -366,6 +369,7 @@
 				3873A95F16EFE199CF8DE7CC /* TreeGridParityExample.swift */,
 				FDC5BEEFE1A80AB3992E8138 /* TreeParityExample.swift */,
 				2B137475D2B5E5290E2B7A32 /* TreeSelectParityExample.swift */,
+				EE89AF8B037D40067DB2787E /* WorkflowParityExamples.swift */,
 			);
 			name = LumenApplePlayground;
 			path = Sources/LumenApplePlayground;
@@ -629,6 +633,7 @@
 				9C0AADAE80963A40CF3F9D3D /* TreeGridParityExample.swift in Sources */,
 				CC49DC4F6F98D56B09B8E001 /* TreeParityExample.swift in Sources */,
 				601DDD093E4DF42D134ABE24 /* TreeSelectParityExample.swift in Sources */,
+				A805DBC79BD6DAF33A43B8EA /* WorkflowParityExamples.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -675,6 +680,7 @@
 				085D5763C1D14A246C896486 /* TreeGridParityExample.swift in Sources */,
 				226AAB82E082BFACE85E0D71 /* TreeParityExample.swift in Sources */,
 				0A78480519D1F79BCCB08A2B /* TreeSelectParityExample.swift in Sources */,
+				F458470BFD67D93E6D9E857F /* WorkflowParityExamples.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

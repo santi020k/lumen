@@ -343,6 +343,14 @@
 }
 
 @layer lumen.tokens {
+  @media (prefers-contrast: more), (forced-colors: active) {
+    :root {
+      --_ui-brand-fill-off: none;
+    }
+  }
+}
+
+@layer lumen.tokens {
   /* Outside a density scope, buttons and fields share one height: 40px with a fine pointer and
      44px on touch screens and narrow viewports. Field text there is 16px, because iOS zooms the
      page when a field under 16px takes focus. */
@@ -1050,15 +1058,17 @@
 
   .ui-button--default,
   .ui-button--primary {
-    background: hsl(var(--brand-solid));
-    border-color: hsl(var(--brand-solid));
+    background-color: hsl(var(--brand-solid));
+    background-image: var(--_ui-brand-fill-off, var(--ui-brand-fill, none));
+    background-origin: border-box;
+    border-color: transparent;
     color: hsl(var(--on-brand));
     box-shadow: var(--ui-button-edge), var(--ui-shadow-sm);
   }
 
   .ui-button--default:hover,
   .ui-button--primary:hover {
-    background: hsl(var(--brand-solid));
+    background-color: hsl(var(--brand-solid));
     box-shadow: var(--ui-button-edge), var(--ui-shadow-md);
   }
 
@@ -1509,7 +1519,9 @@
   }
 
   .ui-badge--default {
-    background: hsl(var(--brand-solid));
+    background-color: hsl(var(--brand-solid));
+    background-image: var(--_ui-brand-fill-off, var(--ui-brand-fill, none));
+    background-origin: border-box;
     color: hsl(var(--on-brand));
   }
 
@@ -2027,7 +2039,8 @@
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: hsl(var(--brand-solid));
+    background-color: hsl(var(--brand-solid));
+    background-image: var(--_ui-brand-fill-off, var(--ui-brand-fill, none));
     transition: width 260ms ease;
   }
 
@@ -3289,7 +3302,8 @@
   }
 
   .ui-calendar td[aria-selected="true"] {
-    background: hsl(var(--brand-solid));
+    background-color: hsl(var(--brand-solid));
+    background-image: var(--_ui-brand-fill-off, var(--ui-brand-fill, none));
     box-shadow: none;
     color: hsl(var(--on-brand));
     font-weight: 600;
@@ -4447,7 +4461,8 @@
   }
 
   .ui-range-calendar .ui-calendar__grid td[data-selected="true"] {
-    background: hsl(var(--brand-solid));
+    background-color: hsl(var(--brand-solid));
+    background-image: var(--_ui-brand-fill-off, var(--ui-brand-fill, none));
     color: hsl(var(--on-brand));
     border-radius: 0.375rem;
     font-weight: 650;
@@ -5290,7 +5305,7 @@
         .ui-button--disabled,
         .ui-button--loading
       ):hover:not(:active) {
-      background: hsl(var(--brand-solid));
+      background-color: hsl(var(--brand-solid));
       border-color: transparent;
       box-shadow: var(--ui-button-edge), var(--ui-shadow-md);
     }

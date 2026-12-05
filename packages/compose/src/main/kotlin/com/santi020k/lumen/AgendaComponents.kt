@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -85,13 +86,14 @@ fun LumenAgenda(label: String, selectedDay: LumenCalendarDay, onSelectedDayChang
     }
 }
 
+// The row's name already says the day, time, label and detail, so the visible text stays out of its semantics.
 @Composable
 private fun RowScope.AgendaRowContent(segment: LumenAgendaSegment, time: String) {
     val colors = LocalLumenTheme.current.colors
-    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(Modifier.weight(1f).clearAndSetSemantics {}, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(segment.event.event.label, color = colors.ink, style = lumenTextStyle(LumenTypography.SmSize, LumenTypography.MediumWeight, 20.sp))
         segment.event.event.detail?.let { Text(it, color = colors.inkMuted, style = lumenTextStyle(13.sp, lineHeight = 19.sp)) }
     }
-    Text(time, color = colors.inkMuted, textAlign = TextAlign.End,
+    Text(time, Modifier.clearAndSetSemantics {}, color = colors.inkMuted, textAlign = TextAlign.End,
         style = lumenTextStyle(13.sp, lineHeight = 19.sp).copy(fontFeatureSettings = "tnum"))
 }

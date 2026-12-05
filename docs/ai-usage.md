@@ -710,7 +710,7 @@ use Lumen's existing web or Rust frontend adapters inside the system webview:
 
 For native GPU-rendered Rust desktop apps built with Zed's **GPUI** and `gpui-kit` /
 `gpui-component`, use `lumen-gpui-theme = "6.0"` (zero required runtime dependencies): typed tokens
-for all seven presets (`Default`, `Studio`, `Paper`, `Luminous`, `Voltage`, `Signal`, `Classic`) in
+for all eight presets (`Default`, `Studio`, `Paper`, `Luminous`, `Voltage`, `Signal`, `Classic`, `Aura`) in
 light and dark modes, 100+ `gpui-component` `ThemeConfigColors` tokens + harmonized Zed/GPUI
 syntax highlighting (`preset.theme_set_json()`), pure-Rust WCAG AA/AAA custom palettes
 (`create_palette`), optional bundled variable TrueType fonts (`fonts` feature), and optional Lucide
@@ -1139,8 +1139,8 @@ The full adapter stylesheet also includes the font declarations. Set ordinary do
 `font-family: var(--ui-font)` so it follows the same typography as public Lumen components.
 
 Theme stylesheets register their own faces. To choose a bundled family independently of a theme,
-import one of `fonts/inter.css`, `fonts/manrope.css`, `fonts/bricolage-grotesque.css`, or
-`fonts/montserrat.css` from `@santi020k/lumen` or `@santi020k/lumen-core`. These imports only register
+import one of `fonts/inter.css`, `fonts/manrope.css`, `fonts/bricolage-grotesque.css`,
+`fonts/montserrat.css`, or `fonts/geist.css` from `@santi020k/lumen` or `@santi020k/lumen-core`. These imports only register
 faces; they do not select a theme or override application typography:
 
 ```css
@@ -1179,10 +1179,10 @@ are registered and an explicit family override is configured. See the font guide
 
 ## Appearance presets
 
-The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance. Set `data-lumen-preset="paper"`, `"luminous"`, `"voltage"`, `"signal"`, `"classic"` or `"studio"` for the optional web palettes; Luminous, Voltage, Signal, Classic and Studio self-host their open-licensed fonts. Classic keeps the Lumen 5 default look. Studio is the dense, quiet theme for pro tools such as editors, consoles and admin workspaces. See [appearance presets](appearance-presets.md) for exact framework APIs. For brand colors, generate a palette with `createLumenPalette` from `@santi020k/lumen-core`, export it with `exportLumenPaletteCss`, and apply it with `data-lumen-palette` on top of any preset. For the retired Field, Clay and KinJar themes or the Lumen 5 Studio colors, start from `lumenPaletteStarters`. Glass remains explicit per supporting surface; React Native and Compose retain solid fallbacks without adding blur dependencies. Customize semantic colors, typography and surface dimensions through public theme APIs.
+The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance. Set `data-lumen-preset="paper"`, `"luminous"`, `"voltage"`, `"signal"`, `"classic"`, `"studio"` or `"aura"` for the optional web palettes; Luminous, Voltage, Signal, Classic, Studio and Aura self-host their open-licensed fonts. Classic keeps the Lumen 5 default look. Studio is the dense, quiet theme for pro tools such as editors, consoles and admin workspaces. Pick Aura for AI products, developer tools and launch pages that want a bright, lit look: Geist, `glow` elevation and a violet-to-blue gradient on filled brand surfaces such as primary buttons, checked switches and progress bars. Don't pick Aura for dense data tools or reading views, and don't paint gradients on other elements by hand; any other theme keeps solid fills. To give a brand palette a gradient, pass `brandGradient: { to }` to `createLumenPalette`; it sets `--ui-brand-fill`, the one public gradient property. High contrast and forced colors fall back to the solid `--brand-solid` automatically. See [appearance presets](appearance-presets.md) for exact framework APIs. For brand colors, generate a palette with `createLumenPalette` from `@santi020k/lumen-core`, export it with `exportLumenPaletteCss`, and apply it with `data-lumen-palette` on top of any preset. For the retired Field, Clay and KinJar themes or the Lumen 5 Studio colors, start from `lumenPaletteStarters`. Glass remains explicit per supporting surface; React Native and Compose retain solid fallbacks without adding blur dependencies. Customize semantic colors, typography and surface dimensions through public theme APIs.
 
 For a native reading screen, scope Paper to the view through the adapter's public named theme.
-Luminous, Voltage, Signal, Classic, Studio and santi020k follow the same pattern. Use the React Native theme subpath for the selected
+Luminous, Voltage, Signal, Classic, Studio, Aura and santi020k follow the same pattern. Use the React Native theme subpath for the selected
 definition. Keep preferred scheme and persisted theme selection in the app.
 See the [mobile examples](appearance-presets.md#named-themes-on-mobile).
 

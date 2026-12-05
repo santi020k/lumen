@@ -11,7 +11,8 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
     (.signal, LumenThemeTypography(family: "Bricolage Grotesque", resource: "BricolageGrotesque",
                                    headingWeight: 800, headingTracking: -0.035)),
     (.classic, LumenThemeTypography(family: "Montserrat", resource: "Montserrat", headingWeight: 700, headingTracking: 0)),
-    (.studio, LumenThemeTypography(family: "Inter", resource: "Inter", headingWeight: 600, headingTracking: -0.02))
+    (.studio, LumenThemeTypography(family: "Inter", resource: "Inter", headingWeight: 600, headingTracking: -0.02)),
+    (.aura, LumenThemeTypography(family: "Geist", resource: "Geist", headingWeight: 600, headingTracking: -0.03))
 ]
 
 @Test func existingNamedThemesKeepDefaultTreatments() {
@@ -66,12 +67,23 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
     #expect(LumenNamedTheme.studio.density == .compact)
     #expect(LumenNamedTheme.studio.flatCards)
     #expect(!LumenNamedTheme.voltage.flatCards)
+    #expect(LumenNamedTheme.aura.radii?.sm == 8)
+    #expect(LumenNamedTheme.aura.radii?.md == 12)
+    #expect(LumenNamedTheme.aura.radii?.lg == 20)
+    #expect(LumenNamedTheme.aura.controlShape == .rounded)
+    #expect(LumenNamedTheme.aura.elevation == .glow)
+    #expect(LumenNamedTheme.aura.borderWidth == 1)
+    #expect(LumenNamedTheme.aura.density == .comfortable)
+    #expect(!LumenNamedTheme.aura.flatCards)
+    #expect(!LumenNamedTheme.aura.inkActions)
+    #expect(LumenNamedTheme.aura.brandGradient?.angle == 135)
 
     for scheme in [LumenColorScheme.light, .dark] {
         let luminous = LumenTheme(.luminous, scheme: scheme)
         let voltage = LumenTheme(.voltage, scheme: scheme)
         let signal = LumenTheme(.signal, scheme: scheme)
         let studio = LumenTheme(.studio, scheme: scheme)
+        let aura = LumenTheme(.aura, scheme: scheme)
         #expect(luminous.buttonRadius == LumenTheme.pillRadius)
         #expect(luminous.controlRadius < LumenTheme.pillRadius)
         #expect(voltage.buttonRadius == voltage.controlRadius)
@@ -84,6 +96,10 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
         #expect(studio.buttonRadius == studio.controlRadius)
         #expect(studio.controlBorderWidth == 1)
         #expect(studio.headingTracking == -0.02)
+        #expect(aura.buttonRadius == aura.controlRadius)
+        #expect(aura.controlBorderWidth == 1)
+        #expect(aura.headingTracking == -0.03)
+        #expect(aura.visibleControlHeight(44) == 44)
     }
 }
 
@@ -160,16 +176,32 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
     #expect(derived.borderWidth == 1.5)
     #expect(derived.density == LumenNamedTheme.signal.density)
     #expect(LumenTheme(derived, scheme: .dark).colors.accent == .teal)
+
+    // The brand gradient stays with its brand: an accent change keeps it, a new solid brand drops it.
+    let accented = LumenNamedTheme.aura.overridingColors { colors, _ in colors.overriding(accent: .teal) }
+    #expect(accented.brandGradient == LumenNamedTheme.aura.brandGradient)
+    #expect(accented.elevation == .glow)
+    let newBrand = LumenNamedTheme.aura.overridingColors { colors, _ in colors.overriding(brandSolid: .teal) }
+    #expect(newBrand.brandGradient == nil)
+    #expect(newBrand.elevation == .glow)
+    #expect(newBrand.typography == LumenNamedTheme.aura.typography)
+    let teal = LumenBrandGradient(angle: 90, light: [.teal, .blue], dark: [.mint, .cyan])
+    #expect(newBrand.overridingBrandGradient(teal).brandGradient == teal)
+    #expect(newBrand.overridingBrandGradient(teal).elevation == .glow)
+    #expect(LumenNamedTheme.aura.overridingBrandGradient(nil).brandGradient == nil)
+    #expect(LumenNamedTheme.signal.overridingBrandGradient(teal).elevation == .offset)
 }
 
 @MainActor @Test func treatedComponentsRenderInEveryNewTheme() {
-    for definition in [LumenNamedTheme.luminous, .voltage, .signal, .studio] {
+    for definition in [LumenNamedTheme.luminous, .voltage, .signal, .studio, .aura] {
         for scheme in [LumenColorScheme.light, .dark] {
             let content = VStack {
                 LumenText("Heading", variant: .title)
                 LumenCard { LumenText("Body") }
                 Button("Save") {}.buttonStyle(LumenButtonStyle(intent: .primary))
                 Button("Cancel") {}.buttonStyle(LumenButtonStyle(intent: .quiet))
+                LumenBadge("New", variant: .solid)
+                LumenProgress(value: 60, label: "Upload")
             }
             .frame(width: 240)
             .lumenThemeScope(definition, scheme: scheme)
@@ -326,5 +358,58 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
         #expect(derived.cardShadow(.sm) == nil)
         #expect(derived.cardBorder(increasedContrast: false) == derived.colors.line)
         #expect(derived.visibleControlHeight(44) == theme.visibleControlHeight(44))
+    }
+}
+
+private func auraContrast(_ first: Color, _ second: Color) throws -> Double {
+    func luminance(_ color: Color) throws -> Double {
+        let rgb = try #require(LumenRGB(color))
+        let channels = [rgb.red, rgb.green, rgb.blue].map { channel in
+            let value = channel / 255
+            return value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+        }
+        return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722
+    }
+    let a = try luminance(first)
+    let b = try luminance(second)
+    return (max(a, b) + 0.05) / (min(a, b) + 0.05)
+}
+
+@Test func auraPairsGeistAndGlowWithAReadableBrandGradient() throws {
+    for scheme in [LumenColorScheme.light, .dark] {
+        let theme = LumenTheme(.aura, scheme: scheme)
+        let colors = theme.colors
+        #expect(theme.fontFamily == "Geist")
+        #expect(theme.controlRadius == 8)
+        #expect([theme.surfaceRadius(.sm), theme.surfaceRadius(.md), theme.surfaceRadius(.lg)] == [8, 12, 20])
+
+        // Primary actions keep brandSolid and its label; the gradient's middle stop is that solid brand.
+        #expect(theme.actionFill == colors.brandSolid)
+        #expect(theme.actionForeground == colors.onBrand)
+        let gradient = try #require(theme.brandGradient)
+        #expect(gradient.angle == 135)
+        #expect(gradient.stops == LumenNamedTheme.aura.brandGradient?.stops(for: scheme))
+        #expect(gradient.stops.count == 3)
+        #expect(gradient.stops[1] == colors.brandSolid)
+        for stop in gradient.stops {
+            #expect(try auraContrast(colors.onBrand, stop) >= 4.5)
+            #expect(stop != colors.accent)
+        }
+
+        // Dark Aura uses light stops under a dark label.
+        let label = try #require(LumenRGB(colors.onBrand))
+        if scheme == .dark {
+            #expect(label.red < 128 && label.green < 128 && label.blue < 128)
+        } else {
+            #expect(label.red > 254 && label.green > 254 && label.blue > 254)
+        }
+
+        // Glow keeps the full card line and casts depth at every step.
+        #expect(theme.elevation == .glow)
+        #expect(theme.cardBorder(increasedContrast: false) == colors.line)
+        for level in [LumenDepthLevel.sm, .md, .lg] {
+            #expect(theme.depthShadow(level) != nil)
+            #expect(theme.glowLayers(level)?.hairline == colors.brandSolid)
+        }
     }
 }

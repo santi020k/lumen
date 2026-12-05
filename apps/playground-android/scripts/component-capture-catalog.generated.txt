@@ -17,6 +17,8 @@ Command
 Toggle button
 Toggle group
 Popover
+Selection bar
+Speed dial
 Floating action button
 Swipe actions
 Text field
@@ -50,6 +52,10 @@ Mentions
 Checkbox group
 Checkbox card
 Radio card
+Input group
+Character count
+Error summary
+Filter bar
 Badge
 Divider
 Spinner
@@ -64,6 +70,7 @@ Stepper
 Timeline
 Timer
 Status dot
+Floating badge
 Pull to refresh
 Card
 Sparkline
@@ -107,6 +114,10 @@ Tree grid
 Accordion
 Descriptions
 Tag group
+Attachment
+Attachment list
+Stat group
+Steps
 Message
 Stream message
 Prompt composer

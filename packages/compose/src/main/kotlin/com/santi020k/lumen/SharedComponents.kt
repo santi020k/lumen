@@ -261,6 +261,8 @@ fun LumenProgress(
 ) {
     val colors = LocalLumenTheme.current.colors
     val progress = LumenProgressValue.resolve(value, max)
+    // The gradient spans the filled part, as the web bar's does.
+    val brush = lumenBrandBrush(LocalLumenNamedTheme.current?.brandGradient)
     val semanticsModifier = Modifier.semantics {
         progressBarRangeInfo = ProgressBarRangeInfo(progress.value, 0f..progress.max)
         if (label != null) contentDescription = label
@@ -278,7 +280,7 @@ fun LumenProgress(
             modifier = Modifier
                 .fillMaxWidth(progress.fraction)
                 .fillMaxHeight()
-                .background(colors.brandSolid)
+                .lumenFill(colors.brandSolid, brush)
         )
     }
 }

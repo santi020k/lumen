@@ -11,18 +11,19 @@ lumen-gpui-theme = "6.0"
 
 Optional Cargo features:
 
-- `fonts`: bundles Lumen's four SIL OFL 1.1 variable TrueType faces (`Inter`, `Manrope`,
-  `Bricolage Grotesque`, `Montserrat`) via `lumen_gpui_theme::fonts::all_font_bytes()` for
+- `fonts`: bundles Lumen's five SIL OFL 1.1 variable TrueType faces (`Inter`, `Manrope`,
+  `Bricolage Grotesque`, `Montserrat`, `Geist`) via `lumen_gpui_theme::fonts::all_font_bytes()` for
   `cx.text_system().add_fonts(...)`.
 - `icons`: bundles the canonical Lucide interface SVG catalog (`icons::lucide::*`) and
   `icons::load_asset_path("icons/lumen/<name>.svg")` for GPUI's `AssetSource`.
 
 ## Apply a preset in `gpui-kit` / `gpui-component`
 
-Every preset (`Default`, `Studio`, `Paper`, `Luminous`, `Voltage`, `Signal`, `Classic`) embeds
-both `Light` and `Dark` modes with 100+ `ThemeConfigColors` keys (buttons, tables, lists, tabs,
-switches, sliders, scrollbars, charts, status bar) plus a harmonized Zed/GPUI `highlight` syntax
-theme:
+Every preset (`Default`, `Studio`, `Paper`, `Luminous`, `Voltage`, `Signal`, `Classic`, `Aura`)
+embeds both `Light` and `Dark` modes with 100+ `ThemeConfigColors` keys (buttons, tables, lists,
+tabs, switches, sliders, scrollbars, charts, status bar) plus a harmonized Zed/GPUI `highlight`
+syntax theme. `gpui-component` colors are flat, so Aura's buttons use its solid brand color instead
+of the web gradient:
 
 ```rust
 use std::rc::Rc;

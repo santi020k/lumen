@@ -10,8 +10,8 @@ export interface StarterTheme {
 }
 
 /**
- * The single list of theme families. `Starter.astro` renders the picker from it and applies the saved
- * choice before paint; `theme.ts` applies later changes. Import each preset's stylesheet in `Starter.astro`.
+ * The single list of theme families. `layouts/StarterLayout.astro` renders the picker from it, applies
+ * the saved choice before paint and imports each preset's stylesheet; `theme.ts` applies later changes.
  */
 export const starterThemes = [
   { value: 'lumen', label: 'Lumen', root: 'lumen', preset: null },
@@ -22,6 +22,7 @@ export const starterThemes = [
   { value: 'luminous', label: 'Luminous', root: 'lumen', preset: 'luminous' },
   { value: 'voltage', label: 'Voltage', root: 'lumen', preset: 'voltage' },
   { value: 'studio', label: 'Studio', root: 'lumen', preset: 'studio' },
+  { value: 'aura', label: 'Aura', root: 'lumen', preset: 'aura' },
   { value: 'signal', label: 'Signal', root: 'lumen', preset: 'signal' },
   { value: 'glass', label: 'Glass', root: 'lumen', preset: 'glass' },
   // Harbor stays last: it is the editable community example in `src/styles/harbor.css`.

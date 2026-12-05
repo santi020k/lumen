@@ -51,7 +51,7 @@ class PlaygroundAdaptiveStateTest {
             }
         }
         rule.onNodeWithText("Weekend project").performScrollTo().performTextReplacement("Tablet draft")
-        rule.onNodeWithContentDescription("Ready for a first look").performScrollTo().performClick()
+        rule.onNodeWithText("Ready for a first look").performScrollTo().performClick()
         for (width in listOf(800, 1280, 600)) {
             rule.runOnIdle { size.value = DpSize(width.dp, 1000.dp) }
             revealText("Tablet draft")

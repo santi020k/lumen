@@ -18,7 +18,7 @@ All notable changes to `lumen-gpui-ce` are documented in this file.
   `LumenIcon` draws an icon from it.
 - `Button`, `Badge`, and `Spinner` are public primitives; `root` paints a themed window root that
   moves focus on Tab and Shift+Tab.
-- `LumenThemePicker` switches the seven presets and light or dark mode for every window.
+- `LumenThemePicker` switches the eight presets and light or dark mode for every window.
 - AI workbench widgets match Lumen's web, Dioxus, `lumen-gpui`, and native contracts: `Reasoning`
   with `ReasoningDisclosure`, `ToolActivity`, `ApprovalCard`, `StreamMessage`, and the
   `PromptComposer` view. `Stat` shows a labeled metric with a trend.
