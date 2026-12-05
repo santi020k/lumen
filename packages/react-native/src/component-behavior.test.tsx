@@ -2257,8 +2257,14 @@ describe('Lumen React Native component behavior', () => {
     nativePlatform.OS = 'web'
     const onValueChange = vi.fn()
     const root = await renderNative(<LumenToggle label="Updates" onValueChange={onValueChange} value={false} />)
-    // The web renderer draws the track itself, so no focusable native input sits inside the row.
-    expect(root.container.queryAll(instance => instance.type === 'Switch')).toHaveLength(0)
+    // The web renderer draws the track itself; the native Switch stays for its ref contract, but it is
+    // disabled and hidden, so the row remains the only focusable control.
+    const nativeSwitches = root.container.queryAll(instance => instance.type === 'Switch')
+    expect(nativeSwitches).toHaveLength(1)
+    const [nativeSwitch] = nativeSwitches
+    if (!nativeSwitch) throw new Error('Expected the hidden native switch.')
+    expect(readProp(nativeSwitch, 'disabled')).toBe(true)
+    expect(readProp(nativeSwitch, 'aria-hidden')).toBe(true)
     const track = root.container.queryAll(
       instance => instance.type === 'View' && readProp(instance, 'pointerEvents') === 'none'
     )[0]
