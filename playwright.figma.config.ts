@@ -6,6 +6,8 @@ export default defineConfig({
   workers: 1,
   reporter: 'list',
   use: { baseURL: 'http://127.0.0.1:4761' },
+  // Each released plugin build is previewed from the same project root. Vite 8.4 allows one
+  // preview process per root unless the lock is bypassed, and these servers serve separate outDirs.
   webServer: [
     {
       command: 'pnpm --filter @santi020k/lumen-figma-plugin exec vite --host 127.0.0.1 --port 4761 --strictPort',
@@ -14,20 +16,20 @@ export default defineConfig({
     },
     {
       command:
-        'pnpm --filter @santi020k/lumen-figma-plugin run verify:generated && pnpm --filter @santi020k/lumen-figma-plugin exec vite preview --outDir .verification/5.0.0/dist --host 127.0.0.1 --port 4762 --strictPort',
+        'pnpm --filter @santi020k/lumen-figma-plugin run verify:generated && pnpm --filter @santi020k/lumen-figma-plugin exec vite preview --bypass-lock --outDir .verification/5.0.0/dist --host 127.0.0.1 --port 4762 --strictPort',
       url: 'http://127.0.0.1:4762',
       timeout: 180_000,
       reuseExistingServer: !process.env.CI
     },
     {
       command:
-        'pnpm --filter @santi020k/lumen-figma-plugin exec vite preview --outDir .verification/4.4.0/dist --host 127.0.0.1 --port 4763 --strictPort',
+        'pnpm --filter @santi020k/lumen-figma-plugin exec vite preview --bypass-lock --outDir .verification/4.4.0/dist --host 127.0.0.1 --port 4763 --strictPort',
       url: 'http://127.0.0.1:4763',
       reuseExistingServer: !process.env.CI
     },
     {
       command:
-        'pnpm --filter @santi020k/lumen-figma-plugin exec vite preview --outDir .verification/6.0.0/dist --host 127.0.0.1 --port 4764 --strictPort',
+        'pnpm --filter @santi020k/lumen-figma-plugin exec vite preview --bypass-lock --outDir .verification/6.0.0/dist --host 127.0.0.1 --port 4764 --strictPort',
       url: 'http://127.0.0.1:4764',
       reuseExistingServer: !process.env.CI
     }
