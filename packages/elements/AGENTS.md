@@ -40,6 +40,9 @@ attributes, example markup and stylesheets. The `lumen-ui` skill
 
 - Themes: import `styles/themes/<name>.css` and set `data-lumen-preset="<name>"`. For brand colors,
   generate a palette with `createLumenPalette` from `@santi020k/lumen-core`.
+- Put the app's default appearance on `<html>` in the root document: `data-theme`,
+  `data-lumen-preset`, `data-lumen-palette` and `data-ui-density`. A user preference may change them at
+  runtime; the defaults in source let a new page or a sibling app match them.
 
 ## Component API
 

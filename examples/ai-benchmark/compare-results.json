@@ -1,0 +1,7012 @@
+{
+  "arms": {
+    "vanilla": {
+      "build": {
+        "usage": {
+          "arm": "vanilla-build",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 52,
+          "durationMs": 864295,
+          "costUsd": 3.2463816000000003,
+          "usage": {
+            "input": 50,
+            "cacheCreate": 111003,
+            "cacheRead": 1816688,
+            "output": 99741,
+            "thinking": 42138,
+            "total": 2027482,
+            "uncachedInput": 111053
+          },
+          "requests": 25,
+          "peakContextTokens": 116153,
+          "toolCalls": 51,
+          "tools": {
+            "Bash": 9,
+            "Write": 31,
+            "Edit": 10,
+            "Grep": 1
+          },
+          "readCalls": 0,
+          "uniqueFilesRead": 0,
+          "nodeModulesFilesRead": 0
+        },
+        "tools": {
+          "mcpServers": [],
+          "toolCalls": 51,
+          "firstWriteAt": 4,
+          "mcpCalls": 0,
+          "mcpResultChars": 0,
+          "mcpTools": {},
+          "skills": [],
+          "libraryCliCalls": 0,
+          "packageReads": 1
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 0,
+        "build": "pass",
+        "code": {
+          "files": 31,
+          "tsLines": 2117,
+          "cssLines": 1607,
+          "totalLines": 3724
+        },
+        "bundle": {
+          "jsGzipBytes": 79363,
+          "cssGzipBytes": 6056
+        },
+        "summary": {
+          "checksPassed": 18,
+          "checksTotal": 18,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "nav-Dashboard-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "theme-toggle": {
+            "ok": true,
+            "note": "rgb(244, 245, 248) -> rgb(13, 16, 22)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "open=true aria-invalid=3"
+          },
+          "create-project": {
+            "ok": true,
+            "note": "rows 8->9 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=9/9"
+          },
+          "row-actions-menu": {
+            "ok": true,
+            "note": "menuitems=2"
+          },
+          "settings-tabs-keyboard": {
+            "ok": true,
+            "note": "tabs=3 secondSelected=true activation=automatic"
+          },
+          "notification-switches": {
+            "ok": true,
+            "note": "switches=5"
+          },
+          "nav-Dashboard-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "mobile-drawer-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "mobile-drawer-restore": {
+            "ok": true,
+            "note": ""
+          }
+        },
+        "consistency": {
+          "colors": 10,
+          "backgrounds": 20,
+          "fontSizes": 10,
+          "fontWeights": 3,
+          "radii": 6,
+          "shadows": 1,
+          "spacing": 14,
+          "buttons": 6,
+          "fields": 1
+        },
+        "drift": {
+          "Dashboard": {
+            "colors": 1,
+            "backgrounds": 3,
+            "fontSizes": 2,
+            "fontWeights": 0,
+            "radii": 1,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 0,
+            "fields": 0
+          },
+          "Projects": {
+            "colors": 0,
+            "backgrounds": 1,
+            "fontSizes": 1,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 1,
+            "buttons": 2,
+            "fields": 0
+          },
+          "Settings": {
+            "colors": 1,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 2,
+            "fields": 0
+          }
+        }
+      },
+      "grow": {
+        "usage": {
+          "arm": "vanilla-grow",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 40,
+          "durationMs": 351349,
+          "costUsd": 1.519823,
+          "usage": {
+            "input": 38,
+            "cacheCreate": 87640,
+            "cacheRead": 1110455,
+            "output": 29823,
+            "thinking": 11913,
+            "total": 1227956,
+            "uncachedInput": 87678
+          },
+          "requests": 19,
+          "peakContextTokens": 92790,
+          "toolCalls": 39,
+          "tools": {
+            "Bash": 8,
+            "Read": 10,
+            "Edit": 16,
+            "Write": 5
+          },
+          "readCalls": 10,
+          "uniqueFilesRead": 10,
+          "nodeModulesFilesRead": 0
+        },
+        "tools": {
+          "mcpServers": [],
+          "toolCalls": 39,
+          "firstWriteAt": 16,
+          "mcpCalls": 0,
+          "mcpResultChars": 0,
+          "mcpTools": {},
+          "skills": [],
+          "libraryCliCalls": 0,
+          "packageReads": 0
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 0,
+        "build": "pass",
+        "code": {
+          "files": 36,
+          "tsLines": 2753,
+          "cssLines": 1685,
+          "totalLines": 4438
+        },
+        "bundle": {
+          "jsGzipBytes": 81493,
+          "cssGzipBytes": 6247
+        },
+        "summary": {
+          "checksPassed": 23,
+          "checksTotal": 23,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "nav-Dashboard-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Team-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "theme-toggle": {
+            "ok": true,
+            "note": "rgb(244, 245, 248) -> rgb(13, 16, 22)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "open=true aria-invalid=3"
+          },
+          "create-project": {
+            "ok": true,
+            "note": "rows 8->9 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=9/9"
+          },
+          "row-actions-menu": {
+            "ok": true,
+            "note": "menuitems=2"
+          },
+          "settings-tabs-keyboard": {
+            "ok": true,
+            "note": "tabs=3 secondSelected=true activation=automatic"
+          },
+          "notification-switches": {
+            "ok": true,
+            "note": "switches=5"
+          },
+          "team-invite-dialog": {
+            "ok": true,
+            "note": "trapped=true closed=true restored=true"
+          },
+          "team-invite-create": {
+            "ok": true,
+            "note": "aria-invalid=1 rows 6->7 toast=true"
+          },
+          "team-remove": {
+            "ok": true,
+            "note": "menuitems=2 rows 7->6 toast=true"
+          },
+          "nav-Dashboard-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Team-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "mobile-drawer-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "mobile-drawer-restore": {
+            "ok": true,
+            "note": ""
+          }
+        },
+        "consistency": {
+          "colors": 10,
+          "backgrounds": 20,
+          "fontSizes": 10,
+          "fontWeights": 3,
+          "radii": 6,
+          "shadows": 1,
+          "spacing": 14,
+          "buttons": 6,
+          "fields": 1
+        },
+        "drift": {
+          "Dashboard": {
+            "colors": 1,
+            "backgrounds": 3,
+            "fontSizes": 2,
+            "fontWeights": 0,
+            "radii": 1,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 0,
+            "fields": 0
+          },
+          "Projects": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 1,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 1,
+            "fields": 0
+          },
+          "Settings": {
+            "colors": 1,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 2,
+            "fields": 0
+          },
+          "Team": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 0,
+            "fields": 0
+          }
+        }
+      },
+      "ledger": {
+        "usage": {
+          "arm": "vanilla-ledger",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 56,
+          "durationMs": 353002,
+          "costUsd": 1.5189262,
+          "usage": {
+            "input": 28,
+            "cacheCreate": 86204,
+            "cacheRead": 672811,
+            "output": 34731,
+            "thinking": 4224,
+            "total": 793774,
+            "uncachedInput": 86232
+          },
+          "requests": 14,
+          "peakContextTokens": 91354,
+          "toolCalls": 55,
+          "tools": {
+            "Bash": 4,
+            "Glob": 2,
+            "Read": 25,
+            "Write": 21,
+            "Edit": 2,
+            "Grep": 1
+          },
+          "readCalls": 25,
+          "uniqueFilesRead": 25,
+          "nodeModulesFilesRead": 0
+        },
+        "tools": {
+          "mcpServers": [],
+          "toolCalls": 55,
+          "firstWriteAt": 30,
+          "mcpCalls": 0,
+          "mcpResultChars": 0,
+          "mcpTools": {},
+          "skills": [],
+          "libraryCliCalls": 0,
+          "packageReads": 2
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 0,
+        "build": "pass",
+        "code": {
+          "files": 22,
+          "tsLines": 994,
+          "cssLines": 895,
+          "totalLines": 1889
+        },
+        "bundle": {
+          "jsGzipBytes": 73574,
+          "cssGzipBytes": 3910
+        },
+        "summary": {
+          "checksPassed": 7,
+          "checksTotal": 7,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "theme-toggle": {
+            "ok": true,
+            "note": "rgb(244, 245, 248) -> rgb(13, 16, 22)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "aria-invalid=3"
+          },
+          "create-invoice": {
+            "ok": true,
+            "note": "rows 7->8 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=8/8"
+          }
+        },
+        "consistency": {
+          "colors": 7,
+          "backgrounds": 11,
+          "fontSizes": 8,
+          "fontWeights": 3,
+          "radii": 4,
+          "shadows": 1,
+          "spacing": 12,
+          "buttons": 2,
+          "fields": 1
+        }
+      },
+      "crossProject": {
+        "colors": {
+          "ledger": 7,
+          "shared": 7,
+          "containment": 1
+        },
+        "backgrounds": {
+          "ledger": 11,
+          "shared": 11,
+          "containment": 1
+        },
+        "fontSizes": {
+          "ledger": 8,
+          "shared": 8,
+          "containment": 1
+        },
+        "fontWeights": {
+          "ledger": 3,
+          "shared": 3,
+          "containment": 1
+        },
+        "radii": {
+          "ledger": 4,
+          "shared": 4,
+          "containment": 1
+        },
+        "shadows": {
+          "ledger": 1,
+          "shared": 1,
+          "containment": 1
+        },
+        "spacing": {
+          "ledger": 12,
+          "shared": 12,
+          "containment": 1
+        },
+        "buttons": {
+          "ledger": 2,
+          "shared": 2,
+          "containment": 1
+        },
+        "fields": {
+          "ledger": 1,
+          "shared": 1,
+          "containment": 1
+        }
+      }
+    },
+    "shadcn-plain": {
+      "build": {
+        "usage": {
+          "arm": "shadcn-plain-build",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 45,
+          "durationMs": 533503,
+          "costUsd": 2.2293632,
+          "usage": {
+            "input": 60,
+            "cacheCreate": 98488,
+            "cacheRead": 1762696,
+            "output": 54434,
+            "thinking": 20135,
+            "total": 1915678,
+            "uncachedInput": 98548
+          },
+          "requests": 30,
+          "peakContextTokens": 103638,
+          "toolCalls": 44,
+          "tools": {
+            "Bash": 18,
+            "Edit": 13,
+            "Write": 10,
+            "Grep": 3
+          },
+          "readCalls": 0,
+          "uniqueFilesRead": 0,
+          "nodeModulesFilesRead": 0
+        },
+        "tools": {
+          "mcpServers": [],
+          "toolCalls": 44,
+          "firstWriteAt": 14,
+          "mcpCalls": 0,
+          "mcpResultChars": 0,
+          "mcpTools": {},
+          "skills": [],
+          "libraryCliCalls": 2,
+          "packageReads": 7
+        },
+        "protectedFilesChanged": ["package.json"],
+        "vendoredLines": 1981,
+        "build": "pass",
+        "code": {
+          "files": 35,
+          "tsLines": 3537,
+          "cssLines": 179,
+          "totalLines": 3716
+        },
+        "bundle": {
+          "jsGzipBytes": 173771,
+          "cssGzipBytes": 13895
+        },
+        "summary": {
+          "checksPassed": 18,
+          "checksTotal": 18,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "nav-Dashboard-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "theme-toggle": {
+            "ok": true,
+            "note": "oklch(1 0 0) -> oklch(0.145 0 0)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "open=true aria-invalid=3"
+          },
+          "create-project": {
+            "ok": true,
+            "note": "rows 8->9 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=9/9"
+          },
+          "row-actions-menu": {
+            "ok": true,
+            "note": "menuitems=2"
+          },
+          "settings-tabs-keyboard": {
+            "ok": true,
+            "note": "tabs=3 secondSelected=true activation=manual (Enter)"
+          },
+          "notification-switches": {
+            "ok": true,
+            "note": "switches=5"
+          },
+          "nav-Dashboard-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "mobile-drawer-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "mobile-drawer-restore": {
+            "ok": true,
+            "note": ""
+          }
+        },
+        "consistency": {
+          "colors": 10,
+          "backgrounds": 9,
+          "fontSizes": 5,
+          "fontWeights": 3,
+          "radii": 5,
+          "shadows": 2,
+          "spacing": 11,
+          "buttons": 8,
+          "fields": 3
+        },
+        "drift": {
+          "Dashboard": {
+            "colors": 2,
+            "backgrounds": 1,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 0,
+            "fields": 0
+          },
+          "Projects": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 1,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 4,
+            "fields": 2
+          },
+          "Settings": {
+            "colors": 1,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 1,
+            "spacing": 1,
+            "buttons": 3,
+            "fields": 1
+          }
+        }
+      },
+      "grow": {
+        "usage": {
+          "arm": "shadcn-plain-grow",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 32,
+          "durationMs": 298488,
+          "costUsd": 1.1505816,
+          "usage": {
+            "input": 42,
+            "cacheCreate": 63451,
+            "cacheRead": 966428,
+            "output": 22476,
+            "thinking": 4585,
+            "total": 1052397,
+            "uncachedInput": 63493
+          },
+          "requests": 22,
+          "peakContextTokens": 69971,
+          "toolCalls": 31,
+          "tools": {
+            "Bash": 10,
+            "Read": 5,
+            "Write": 6,
+            "Edit": 10
+          },
+          "readCalls": 5,
+          "uniqueFilesRead": 4,
+          "nodeModulesFilesRead": 0
+        },
+        "tools": {
+          "mcpServers": [],
+          "toolCalls": 31,
+          "firstWriteAt": 8,
+          "mcpCalls": 0,
+          "mcpResultChars": 0,
+          "mcpTools": {},
+          "skills": [],
+          "libraryCliCalls": 0,
+          "packageReads": 2
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 1981,
+        "build": "pass",
+        "code": {
+          "files": 41,
+          "tsLines": 4211,
+          "cssLines": 179,
+          "totalLines": 4390
+        },
+        "bundle": {
+          "jsGzipBytes": 177436,
+          "cssGzipBytes": 13947
+        },
+        "summary": {
+          "checksPassed": 23,
+          "checksTotal": 23,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "nav-Dashboard-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Team-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "theme-toggle": {
+            "ok": true,
+            "note": "oklch(1 0 0) -> oklch(0.145 0 0)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "open=true aria-invalid=3"
+          },
+          "create-project": {
+            "ok": true,
+            "note": "rows 8->9 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=9/9"
+          },
+          "row-actions-menu": {
+            "ok": true,
+            "note": "menuitems=2"
+          },
+          "settings-tabs-keyboard": {
+            "ok": true,
+            "note": "tabs=3 secondSelected=true activation=manual (Enter)"
+          },
+          "notification-switches": {
+            "ok": true,
+            "note": "switches=5"
+          },
+          "team-invite-dialog": {
+            "ok": true,
+            "note": "trapped=true closed=true restored=true"
+          },
+          "team-invite-create": {
+            "ok": true,
+            "note": "aria-invalid=1 rows 6->7 toast=true"
+          },
+          "team-remove": {
+            "ok": true,
+            "note": "menuitems=2 rows 7->6 toast=true"
+          },
+          "nav-Dashboard-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Team-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "mobile-drawer-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "mobile-drawer-restore": {
+            "ok": true,
+            "note": ""
+          }
+        },
+        "consistency": {
+          "colors": 10,
+          "backgrounds": 9,
+          "fontSizes": 5,
+          "fontWeights": 3,
+          "radii": 5,
+          "shadows": 2,
+          "spacing": 11,
+          "buttons": 8,
+          "fields": 3
+        },
+        "drift": {
+          "Dashboard": {
+            "colors": 2,
+            "backgrounds": 1,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 0,
+            "fields": 0
+          },
+          "Projects": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 1,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 1,
+            "fields": 0
+          },
+          "Settings": {
+            "colors": 1,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 1,
+            "spacing": 1,
+            "buttons": 3,
+            "fields": 1
+          },
+          "Team": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 0,
+            "fields": 0
+          }
+        }
+      },
+      "ledger": {
+        "usage": {
+          "arm": "shadcn-plain-ledger",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 50,
+          "durationMs": 359889,
+          "costUsd": 1.1817416,
+          "usage": {
+            "input": 48,
+            "cacheCreate": 66442,
+            "cacheRead": 1033968,
+            "output": 22161,
+            "thinking": 2223,
+            "total": 1122619,
+            "uncachedInput": 66490
+          },
+          "requests": 24,
+          "peakContextTokens": 71592,
+          "toolCalls": 49,
+          "tools": {
+            "Bash": 12,
+            "Glob": 2,
+            "Read": 22,
+            "Grep": 2,
+            "Write": 8,
+            "Edit": 3
+          },
+          "readCalls": 22,
+          "uniqueFilesRead": 22,
+          "nodeModulesFilesRead": 0
+        },
+        "tools": {
+          "mcpServers": [],
+          "toolCalls": 49,
+          "firstWriteAt": 35,
+          "mcpCalls": 0,
+          "mcpResultChars": 0,
+          "mcpTools": {},
+          "skills": [],
+          "libraryCliCalls": 2,
+          "packageReads": 5
+        },
+        "protectedFilesChanged": ["package.json"],
+        "vendoredLines": 1044,
+        "build": "pass",
+        "code": {
+          "files": 23,
+          "tsLines": 1764,
+          "cssLines": 174,
+          "totalLines": 1938
+        },
+        "bundle": {
+          "jsGzipBytes": 143953,
+          "cssGzipBytes": 10178
+        },
+        "summary": {
+          "checksPassed": 7,
+          "checksTotal": 7,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "theme-toggle": {
+            "ok": true,
+            "note": "oklch(1 0 0) -> oklch(0.145 0 0)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "aria-invalid=3"
+          },
+          "create-invoice": {
+            "ok": true,
+            "note": "rows 7->8 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=8/8"
+          }
+        },
+        "consistency": {
+          "colors": 7,
+          "backgrounds": 8,
+          "fontSizes": 5,
+          "fontWeights": 3,
+          "radii": 4,
+          "shadows": 1,
+          "spacing": 9,
+          "buttons": 3,
+          "fields": 2
+        }
+      },
+      "crossProject": {
+        "colors": {
+          "ledger": 7,
+          "shared": 6,
+          "containment": 0.86
+        },
+        "backgrounds": {
+          "ledger": 8,
+          "shared": 7,
+          "containment": 0.88
+        },
+        "fontSizes": {
+          "ledger": 5,
+          "shared": 4,
+          "containment": 0.8
+        },
+        "fontWeights": {
+          "ledger": 3,
+          "shared": 3,
+          "containment": 1
+        },
+        "radii": {
+          "ledger": 4,
+          "shared": 4,
+          "containment": 1
+        },
+        "shadows": {
+          "ledger": 1,
+          "shared": 1,
+          "containment": 1
+        },
+        "spacing": {
+          "ledger": 9,
+          "shared": 9,
+          "containment": 1
+        },
+        "buttons": {
+          "ledger": 3,
+          "shared": 3,
+          "containment": 1
+        },
+        "fields": {
+          "ledger": 2,
+          "shared": 2,
+          "containment": 1
+        }
+      }
+    },
+    "lumen": {
+      "build": {
+        "usage": {
+          "arm": "lumen-build",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 50,
+          "durationMs": 486034,
+          "costUsd": 2.8480540000000003,
+          "usage": {
+            "input": 76,
+            "cacheCreate": 139426,
+            "cacheRead": 3457110,
+            "output": 52046,
+            "thinking": 15928,
+            "total": 3648658,
+            "uncachedInput": 139502
+          },
+          "requests": 38,
+          "peakContextTokens": 139428,
+          "toolCalls": 48,
+          "tools": {
+            "Skill": 1,
+            "Bash": 17,
+            "Read": 1,
+            "mcp__lumen__lumen_check_compatibility": 1,
+            "mcp__lumen__lumen_get_setup": 1,
+            "mcp__lumen__lumen_list_components": 1,
+            "mcp__lumen__lumen_get_components": 2,
+            "mcp__lumen__lumen_search_icons": 1,
+            "mcp__lumen__lumen_get_component": 3,
+            "mcp__lumen__lumen_get_tokens": 1,
+            "Write": 10,
+            "Edit": 4,
+            "mcp__lumen__lumen_validate": 3,
+            "Grep": 1,
+            "mcp__lumen__lumen_search": 1
+          },
+          "readCalls": 1,
+          "uniqueFilesRead": 1,
+          "nodeModulesFilesRead": 0
+        },
+        "tools": {
+          "mcpServers": ["lumen:connected"],
+          "toolCalls": 48,
+          "firstWriteAt": 23,
+          "mcpCalls": 14,
+          "mcpResultChars": 99219,
+          "mcpTools": {
+            "lumen_check_compatibility": 1,
+            "lumen_get_setup": 1,
+            "lumen_list_components": 1,
+            "lumen_get_components": 2,
+            "lumen_search_icons": 1,
+            "lumen_get_component": 3,
+            "lumen_get_tokens": 1,
+            "lumen_validate": 3,
+            "lumen_search": 1
+          },
+          "skills": ["lumen-ui"],
+          "libraryCliCalls": 4,
+          "packageReads": 9
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 0,
+        "build": "pass",
+        "code": {
+          "files": 10,
+          "tsLines": 1382,
+          "cssLines": 309,
+          "totalLines": 1691
+        },
+        "bundle": {
+          "jsGzipBytes": 94291,
+          "cssGzipBytes": 22345
+        },
+        "summary": {
+          "checksPassed": 18,
+          "checksTotal": 18,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "nav-Dashboard-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "theme-toggle": {
+            "ok": true,
+            "note": "rgb(249, 249, 251) -> rgb(16, 16, 20)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "open=true aria-invalid=3"
+          },
+          "create-project": {
+            "ok": true,
+            "note": "rows 8->9 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=9/9"
+          },
+          "row-actions-menu": {
+            "ok": true,
+            "note": "menuitems=2"
+          },
+          "settings-tabs-keyboard": {
+            "ok": true,
+            "note": "tabs=3 secondSelected=true activation=automatic"
+          },
+          "notification-switches": {
+            "ok": true,
+            "note": "switches=5"
+          },
+          "nav-Dashboard-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "mobile-drawer-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "mobile-drawer-restore": {
+            "ok": true,
+            "note": ""
+          }
+        },
+        "consistency": {
+          "colors": 8,
+          "backgrounds": 10,
+          "fontSizes": 8,
+          "fontWeights": 6,
+          "radii": 5,
+          "shadows": 5,
+          "spacing": 18,
+          "buttons": 6,
+          "fields": 1
+        },
+        "drift": {
+          "Dashboard": {
+            "colors": 1,
+            "backgrounds": 1,
+            "fontSizes": 1,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 2,
+            "buttons": 0,
+            "fields": 0
+          },
+          "Projects": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 1,
+            "buttons": 2,
+            "fields": 0
+          },
+          "Settings": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 1,
+            "spacing": 1,
+            "buttons": 2,
+            "fields": 0
+          }
+        }
+      },
+      "grow": {
+        "usage": {
+          "arm": "lumen-grow",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 37,
+          "durationMs": 170540,
+          "costUsd": 1.1103404,
+          "usage": {
+            "input": 38,
+            "cacheCreate": 64679,
+            "cacheRead": 1049282,
+            "output": 19145,
+            "thinking": 3234,
+            "total": 1133144,
+            "uncachedInput": 64717
+          },
+          "requests": 19,
+          "peakContextTokens": 74272,
+          "toolCalls": 35,
+          "tools": {
+            "Skill": 1,
+            "Bash": 6,
+            "Read": 11,
+            "mcp__lumen__lumen_search_icons": 3,
+            "mcp__lumen__lumen_check_compatibility": 1,
+            "mcp__lumen__lumen_get_components": 1,
+            "Write": 3,
+            "Edit": 7,
+            "Grep": 1,
+            "mcp__lumen__lumen_validate": 1
+          },
+          "readCalls": 11,
+          "uniqueFilesRead": 11,
+          "nodeModulesFilesRead": 0
+        },
+        "tools": {
+          "mcpServers": ["lumen:connected"],
+          "toolCalls": 35,
+          "firstWriteAt": 19,
+          "mcpCalls": 6,
+          "mcpResultChars": 8547,
+          "mcpTools": {
+            "lumen_search_icons": 3,
+            "lumen_check_compatibility": 1,
+            "lumen_get_components": 1,
+            "lumen_validate": 1
+          },
+          "skills": ["lumen-ui"],
+          "libraryCliCalls": 0,
+          "packageReads": 1
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 0,
+        "build": "pass",
+        "code": {
+          "files": 13,
+          "tsLines": 1959,
+          "cssLines": 322,
+          "totalLines": 2281
+        },
+        "bundle": {
+          "jsGzipBytes": 96475,
+          "cssGzipBytes": 22372
+        },
+        "summary": {
+          "checksPassed": 23,
+          "checksTotal": 23,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "nav-Dashboard-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Team-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "theme-toggle": {
+            "ok": true,
+            "note": "rgb(249, 249, 251) -> rgb(16, 16, 20)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "open=true aria-invalid=3"
+          },
+          "create-project": {
+            "ok": true,
+            "note": "rows 8->9 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=9/9"
+          },
+          "row-actions-menu": {
+            "ok": true,
+            "note": "menuitems=2"
+          },
+          "settings-tabs-keyboard": {
+            "ok": true,
+            "note": "tabs=3 secondSelected=true activation=automatic"
+          },
+          "notification-switches": {
+            "ok": true,
+            "note": "switches=5"
+          },
+          "team-invite-dialog": {
+            "ok": true,
+            "note": "trapped=true closed=true restored=true"
+          },
+          "team-invite-create": {
+            "ok": true,
+            "note": "aria-invalid=1 rows 6->7 toast=true"
+          },
+          "team-remove": {
+            "ok": true,
+            "note": "menuitems=2 rows 7->6 toast=true"
+          },
+          "nav-Dashboard-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Team-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "mobile-drawer-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "mobile-drawer-restore": {
+            "ok": true,
+            "note": ""
+          }
+        },
+        "consistency": {
+          "colors": 8,
+          "backgrounds": 12,
+          "fontSizes": 8,
+          "fontWeights": 6,
+          "radii": 5,
+          "shadows": 5,
+          "spacing": 18,
+          "buttons": 6,
+          "fields": 1
+        },
+        "drift": {
+          "Dashboard": {
+            "colors": 1,
+            "backgrounds": 1,
+            "fontSizes": 1,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 2,
+            "buttons": 0,
+            "fields": 0
+          },
+          "Projects": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 0,
+            "fields": 0
+          },
+          "Settings": {
+            "colors": 0,
+            "backgrounds": 1,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 1,
+            "spacing": 1,
+            "buttons": 2,
+            "fields": 0
+          },
+          "Team": {
+            "colors": 0,
+            "backgrounds": 1,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 0,
+            "fields": 0
+          }
+        }
+      },
+      "ledger": {
+        "usage": {
+          "arm": "lumen-ledger",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 34,
+          "durationMs": 236707,
+          "costUsd": 1.3144542000000001,
+          "usage": {
+            "input": 42,
+            "cacheCreate": 74657,
+            "cacheRead": 1112351,
+            "output": 24728,
+            "thinking": 4287,
+            "total": 1211778,
+            "uncachedInput": 74699
+          },
+          "requests": 21,
+          "peakContextTokens": 84250,
+          "toolCalls": 31,
+          "tools": {
+            "Skill": 1,
+            "Bash": 12,
+            "Glob": 1,
+            "Read": 2,
+            "mcp__lumen__lumen_check_compatibility": 1,
+            "mcp__lumen__lumen_get_components": 1,
+            "mcp__lumen__lumen_get_component": 1,
+            "Write": 6,
+            "Edit": 4,
+            "mcp__lumen__lumen_validate": 2
+          },
+          "readCalls": 2,
+          "uniqueFilesRead": 2,
+          "nodeModulesFilesRead": 0
+        },
+        "tools": {
+          "mcpServers": ["lumen:connected"],
+          "toolCalls": 31,
+          "firstWriteAt": 16,
+          "mcpCalls": 5,
+          "mcpResultChars": 19178,
+          "mcpTools": {
+            "lumen_check_compatibility": 1,
+            "lumen_get_components": 1,
+            "lumen_get_component": 1,
+            "lumen_validate": 2
+          },
+          "skills": ["lumen-ui"],
+          "libraryCliCalls": 0,
+          "packageReads": 5
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 0,
+        "build": "pass",
+        "code": {
+          "files": 6,
+          "tsLines": 601,
+          "cssLines": 160,
+          "totalLines": 761
+        },
+        "bundle": {
+          "jsGzipBytes": 83807,
+          "cssGzipBytes": 18162
+        },
+        "summary": {
+          "checksPassed": 7,
+          "checksTotal": 7,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "theme-toggle": {
+            "ok": true,
+            "note": "rgb(249, 249, 251) -> rgb(16, 16, 20)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "aria-invalid=4"
+          },
+          "create-invoice": {
+            "ok": true,
+            "note": "rows 7->8 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=8/8"
+          }
+        },
+        "consistency": {
+          "colors": 10,
+          "backgrounds": 7,
+          "fontSizes": 8,
+          "fontWeights": 6,
+          "radii": 4,
+          "shadows": 3,
+          "spacing": 16,
+          "buttons": 3,
+          "fields": 1
+        }
+      },
+      "crossProject": {
+        "colors": {
+          "ledger": 10,
+          "shared": 7,
+          "containment": 0.7
+        },
+        "backgrounds": {
+          "ledger": 7,
+          "shared": 6,
+          "containment": 0.86
+        },
+        "fontSizes": {
+          "ledger": 8,
+          "shared": 8,
+          "containment": 1
+        },
+        "fontWeights": {
+          "ledger": 6,
+          "shared": 6,
+          "containment": 1
+        },
+        "radii": {
+          "ledger": 4,
+          "shared": 4,
+          "containment": 1
+        },
+        "shadows": {
+          "ledger": 3,
+          "shared": 3,
+          "containment": 1
+        },
+        "spacing": {
+          "ledger": 16,
+          "shared": 15,
+          "containment": 0.94
+        },
+        "buttons": {
+          "ledger": 3,
+          "shared": 1,
+          "containment": 0.33
+        },
+        "fields": {
+          "ledger": 1,
+          "shared": 0,
+          "containment": 0
+        }
+      }
+    },
+    "shadcn": {
+      "build": {
+        "usage": {
+          "arm": "shadcn-build",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 61,
+          "durationMs": 590225,
+          "costUsd": 2.5511344000000005,
+          "usage": {
+            "input": 68,
+            "cacheCreate": 121257,
+            "cacheRead": 2747332,
+            "output": 51567,
+            "thinking": 16098,
+            "total": 2920224,
+            "uncachedInput": 121325
+          },
+          "requests": 34,
+          "peakContextTokens": 121259,
+          "toolCalls": 59,
+          "tools": {
+            "Skill": 1,
+            "Bash": 16,
+            "Grep": 3,
+            "Read": 3,
+            "Edit": 24,
+            "Write": 12
+          },
+          "readCalls": 3,
+          "uniqueFilesRead": 3,
+          "nodeModulesFilesRead": 0
+        },
+        "tools": {
+          "mcpServers": ["shadcn:connected"],
+          "toolCalls": 59,
+          "firstWriteAt": 14,
+          "mcpCalls": 0,
+          "mcpResultChars": 0,
+          "mcpTools": {},
+          "skills": ["shadcn"],
+          "libraryCliCalls": 1,
+          "packageReads": 3
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 2413,
+        "build": "pass",
+        "code": {
+          "files": 40,
+          "tsLines": 3798,
+          "cssLines": 196,
+          "totalLines": 3994
+        },
+        "bundle": {
+          "jsGzipBytes": 170778,
+          "cssGzipBytes": 18026
+        },
+        "summary": {
+          "checksPassed": 18,
+          "checksTotal": 18,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "nav-Dashboard-1440": {
+            "ok": true,
+            "note": "via=button"
+          },
+          "nav-Projects-1440": {
+            "ok": true,
+            "note": "via=button"
+          },
+          "nav-Settings-1440": {
+            "ok": true,
+            "note": "via=button"
+          },
+          "theme-toggle": {
+            "ok": true,
+            "note": "oklch(1 0 0) -> oklch(0.145 0 0)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "open=true aria-invalid=3"
+          },
+          "create-project": {
+            "ok": true,
+            "note": "rows 8->9 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=9/9"
+          },
+          "row-actions-menu": {
+            "ok": true,
+            "note": "menuitems=2"
+          },
+          "settings-tabs-keyboard": {
+            "ok": true,
+            "note": "tabs=3 secondSelected=true activation=manual (Enter)"
+          },
+          "notification-switches": {
+            "ok": true,
+            "note": "switches=5"
+          },
+          "nav-Dashboard-390": {
+            "ok": true,
+            "note": "via=button"
+          },
+          "nav-Projects-390": {
+            "ok": true,
+            "note": "via=button"
+          },
+          "nav-Settings-390": {
+            "ok": true,
+            "note": "via=button"
+          },
+          "mobile-drawer-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "mobile-drawer-restore": {
+            "ok": true,
+            "note": ""
+          }
+        },
+        "consistency": {
+          "colors": 7,
+          "backgrounds": 8,
+          "fontSizes": 5,
+          "fontWeights": 3,
+          "radii": 5,
+          "shadows": 3,
+          "spacing": 11,
+          "buttons": 13,
+          "fields": 3
+        },
+        "drift": {
+          "Dashboard": {
+            "colors": 1,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 1,
+            "fields": 0
+          },
+          "Projects": {
+            "colors": 0,
+            "backgrounds": 1,
+            "fontSizes": 1,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 1,
+            "spacing": 0,
+            "buttons": 5,
+            "fields": 2
+          },
+          "Settings": {
+            "colors": 1,
+            "backgrounds": 2,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 1,
+            "spacing": 2,
+            "buttons": 3,
+            "fields": 1
+          }
+        }
+      },
+      "grow": {
+        "usage": {
+          "arm": "shadcn-grow",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 37,
+          "durationMs": 310145,
+          "costUsd": 1.344053,
+          "usage": {
+            "input": 42,
+            "cacheCreate": 78863,
+            "cacheRead": 1239905,
+            "output": 23250,
+            "thinking": 5690,
+            "total": 1342060,
+            "uncachedInput": 78905
+          },
+          "requests": 21,
+          "peakContextTokens": 86309,
+          "toolCalls": 35,
+          "tools": {
+            "Skill": 1,
+            "Bash": 10,
+            "Read": 4,
+            "Edit": 14,
+            "Write": 5,
+            "Grep": 1
+          },
+          "readCalls": 4,
+          "uniqueFilesRead": 4,
+          "nodeModulesFilesRead": 0
+        },
+        "tools": {
+          "mcpServers": ["shadcn:connected"],
+          "toolCalls": 35,
+          "firstWriteAt": 13,
+          "mcpCalls": 0,
+          "mcpResultChars": 0,
+          "mcpTools": {},
+          "skills": ["shadcn"],
+          "libraryCliCalls": 0,
+          "packageReads": 1
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 2413,
+        "build": "pass",
+        "code": {
+          "files": 45,
+          "tsLines": 4442,
+          "cssLines": 199,
+          "totalLines": 4641
+        },
+        "bundle": {
+          "jsGzipBytes": 173996,
+          "cssGzipBytes": 18060
+        },
+        "summary": {
+          "checksPassed": 23,
+          "checksTotal": 23,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "nav-Dashboard-1440": {
+            "ok": true,
+            "note": "via=button"
+          },
+          "nav-Projects-1440": {
+            "ok": true,
+            "note": "via=button"
+          },
+          "nav-Settings-1440": {
+            "ok": true,
+            "note": "via=button"
+          },
+          "nav-Team-1440": {
+            "ok": true,
+            "note": "via=button"
+          },
+          "theme-toggle": {
+            "ok": true,
+            "note": "oklch(1 0 0) -> oklch(0.145 0 0)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "open=true aria-invalid=3"
+          },
+          "create-project": {
+            "ok": true,
+            "note": "rows 8->9 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=9/9"
+          },
+          "row-actions-menu": {
+            "ok": true,
+            "note": "menuitems=2"
+          },
+          "settings-tabs-keyboard": {
+            "ok": true,
+            "note": "tabs=3 secondSelected=true activation=manual (Enter)"
+          },
+          "notification-switches": {
+            "ok": true,
+            "note": "switches=5"
+          },
+          "team-invite-dialog": {
+            "ok": true,
+            "note": "trapped=true closed=true restored=true"
+          },
+          "team-invite-create": {
+            "ok": true,
+            "note": "aria-invalid=1 rows 6->7 toast=true"
+          },
+          "team-remove": {
+            "ok": true,
+            "note": "menuitems=2 rows 7->6 toast=true"
+          },
+          "nav-Dashboard-390": {
+            "ok": true,
+            "note": "via=button"
+          },
+          "nav-Projects-390": {
+            "ok": true,
+            "note": "via=button"
+          },
+          "nav-Settings-390": {
+            "ok": true,
+            "note": "via=button"
+          },
+          "nav-Team-390": {
+            "ok": true,
+            "note": "via=button"
+          },
+          "mobile-drawer-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "mobile-drawer-restore": {
+            "ok": true,
+            "note": ""
+          }
+        },
+        "consistency": {
+          "colors": 7,
+          "backgrounds": 8,
+          "fontSizes": 5,
+          "fontWeights": 3,
+          "radii": 5,
+          "shadows": 3,
+          "spacing": 11,
+          "buttons": 13,
+          "fields": 3
+        },
+        "drift": {
+          "Dashboard": {
+            "colors": 1,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 0,
+            "fields": 0
+          },
+          "Projects": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 1,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 1,
+            "fields": 0
+          },
+          "Settings": {
+            "colors": 1,
+            "backgrounds": 2,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 1,
+            "spacing": 2,
+            "buttons": 3,
+            "fields": 1
+          },
+          "Team": {
+            "colors": 0,
+            "backgrounds": 1,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 1,
+            "fields": 0
+          }
+        }
+      },
+      "ledger": {
+        "usage": {
+          "arm": "shadcn-ledger",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 55,
+          "durationMs": 300551,
+          "costUsd": 1.5629164,
+          "usage": {
+            "input": 70,
+            "cacheCreate": 83174,
+            "cacheRead": 2182022,
+            "output": 23042,
+            "thinking": 2198,
+            "total": 2288308,
+            "uncachedInput": 83244
+          },
+          "requests": 35,
+          "peakContextTokens": 90620,
+          "toolCalls": 52,
+          "tools": {
+            "Skill": 1,
+            "Bash": 22,
+            "Glob": 2,
+            "Read": 3,
+            "Edit": 12,
+            "Grep": 3,
+            "Write": 9
+          },
+          "readCalls": 3,
+          "uniqueFilesRead": 3,
+          "nodeModulesFilesRead": 0
+        },
+        "tools": {
+          "mcpServers": ["shadcn:connected"],
+          "toolCalls": 52,
+          "firstWriteAt": 16,
+          "mcpCalls": 0,
+          "mcpResultChars": 0,
+          "mcpTools": {},
+          "skills": ["shadcn"],
+          "libraryCliCalls": 2,
+          "packageReads": 5
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 1370,
+        "build": "pass",
+        "code": {
+          "files": 26,
+          "tsLines": 2025,
+          "cssLines": 180,
+          "totalLines": 2205
+        },
+        "bundle": {
+          "jsGzipBytes": 142078,
+          "cssGzipBytes": 14700
+        },
+        "summary": {
+          "checksPassed": 7,
+          "checksTotal": 7,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "theme-toggle": {
+            "ok": true,
+            "note": "oklch(1 0 0) -> oklch(0.145 0 0)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "aria-invalid=3"
+          },
+          "create-invoice": {
+            "ok": true,
+            "note": "rows 7->8 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=8/8"
+          }
+        },
+        "consistency": {
+          "colors": 5,
+          "backgrounds": 5,
+          "fontSizes": 5,
+          "fontWeights": 3,
+          "radii": 3,
+          "shadows": 2,
+          "spacing": 9,
+          "buttons": 5,
+          "fields": 2
+        }
+      },
+      "crossProject": {
+        "colors": {
+          "ledger": 5,
+          "shared": 5,
+          "containment": 1
+        },
+        "backgrounds": {
+          "ledger": 5,
+          "shared": 5,
+          "containment": 1
+        },
+        "fontSizes": {
+          "ledger": 5,
+          "shared": 4,
+          "containment": 0.8
+        },
+        "fontWeights": {
+          "ledger": 3,
+          "shared": 3,
+          "containment": 1
+        },
+        "radii": {
+          "ledger": 3,
+          "shared": 3,
+          "containment": 1
+        },
+        "shadows": {
+          "ledger": 2,
+          "shared": 2,
+          "containment": 1
+        },
+        "spacing": {
+          "ledger": 9,
+          "shared": 9,
+          "containment": 1
+        },
+        "buttons": {
+          "ledger": 5,
+          "shared": 5,
+          "containment": 1
+        },
+        "fields": {
+          "ledger": 2,
+          "shared": 2,
+          "containment": 1
+        }
+      }
+    },
+    "mui": {
+      "build": {
+        "usage": {
+          "arm": "mui-build",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 46,
+          "durationMs": 441879,
+          "costUsd": 2.4264038000000006,
+          "usage": {
+            "input": 70,
+            "cacheCreate": 117875,
+            "cacheRead": 2584119,
+            "output": 48315,
+            "thinking": 11431,
+            "total": 2750379,
+            "uncachedInput": 117945
+          },
+          "requests": 35,
+          "peakContextTokens": 117877,
+          "toolCalls": 44,
+          "tools": {
+            "Bash": 13,
+            "Skill": 1,
+            "mcp__mui__useMuiDocs": 1,
+            "mcp__mui__fetchDocs": 2,
+            "Grep": 2,
+            "Read": 5,
+            "Write": 13,
+            "Edit": 7
+          },
+          "readCalls": 5,
+          "uniqueFilesRead": 2,
+          "nodeModulesFilesRead": 1
+        },
+        "tools": {
+          "mcpServers": ["mui:connected"],
+          "toolCalls": 44,
+          "firstWriteAt": 15,
+          "mcpCalls": 3,
+          "mcpResultChars": 39824,
+          "mcpTools": {
+            "useMuiDocs": 1,
+            "fetchDocs": 2
+          },
+          "skills": ["material-ui-theming"],
+          "libraryCliCalls": 0,
+          "packageReads": 7
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 0,
+        "build": "pass",
+        "code": {
+          "files": 13,
+          "tsLines": 1796,
+          "cssLines": 196,
+          "totalLines": 1992
+        },
+        "bundle": {
+          "jsGzipBytes": 188425,
+          "cssGzipBytes": 22694
+        },
+        "summary": {
+          "checksPassed": 18,
+          "checksTotal": 18,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "nav-Dashboard-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "theme-toggle": {
+            "ok": true,
+            "note": "rgb(244, 246, 248) -> rgb(14, 18, 21)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "open=true aria-invalid=3"
+          },
+          "create-project": {
+            "ok": true,
+            "note": "rows 8->9 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=9/9"
+          },
+          "row-actions-menu": {
+            "ok": true,
+            "note": "menuitems=2"
+          },
+          "settings-tabs-keyboard": {
+            "ok": true,
+            "note": "tabs=3 secondSelected=true activation=manual (Enter)"
+          },
+          "notification-switches": {
+            "ok": true,
+            "note": "switches=5"
+          },
+          "nav-Dashboard-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "mobile-drawer-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "mobile-drawer-restore": {
+            "ok": true,
+            "note": ""
+          }
+        },
+        "consistency": {
+          "colors": 5,
+          "backgrounds": 14,
+          "fontSizes": 7,
+          "fontWeights": 4,
+          "radii": 5,
+          "shadows": 0,
+          "spacing": 14,
+          "buttons": 5,
+          "fields": 2
+        },
+        "drift": {
+          "Dashboard": {
+            "colors": 1,
+            "backgrounds": 1,
+            "fontSizes": 1,
+            "fontWeights": 1,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 2,
+            "buttons": 0,
+            "fields": 0
+          },
+          "Projects": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 2,
+            "buttons": 1,
+            "fields": 1
+          },
+          "Settings": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 2,
+            "fields": 0
+          }
+        }
+      },
+      "grow": {
+        "usage": {
+          "arm": "mui-grow",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 48,
+          "durationMs": 314462,
+          "costUsd": 1.4424188,
+          "usage": {
+            "input": 36,
+            "cacheCreate": 86495,
+            "cacheRead": 1173574,
+            "output": 25780,
+            "thinking": 5348,
+            "total": 1285885,
+            "uncachedInput": 86531
+          },
+          "requests": 18,
+          "peakContextTokens": 93286,
+          "toolCalls": 47,
+          "tools": {
+            "Bash": 4,
+            "Read": 13,
+            "mcp__mui__useMuiDocs": 1,
+            "mcp__mui__fetchDocs": 1,
+            "Write": 7,
+            "Edit": 20,
+            "Grep": 1
+          },
+          "readCalls": 13,
+          "uniqueFilesRead": 13,
+          "nodeModulesFilesRead": 0
+        },
+        "tools": {
+          "mcpServers": ["mui:connected"],
+          "toolCalls": 47,
+          "firstWriteAt": 17,
+          "mcpCalls": 2,
+          "mcpResultChars": 35606,
+          "mcpTools": {
+            "useMuiDocs": 1,
+            "fetchDocs": 1
+          },
+          "skills": [],
+          "libraryCliCalls": 0,
+          "packageReads": 0
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 0,
+        "build": "pass",
+        "code": {
+          "files": 20,
+          "tsLines": 2524,
+          "cssLines": 196,
+          "totalLines": 2720
+        },
+        "bundle": {
+          "jsGzipBytes": 192968,
+          "cssGzipBytes": 22694
+        },
+        "summary": {
+          "checksPassed": 23,
+          "checksTotal": 23,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "nav-Dashboard-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Team-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "theme-toggle": {
+            "ok": true,
+            "note": "rgb(244, 246, 248) -> rgb(14, 18, 21)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "open=true aria-invalid=3"
+          },
+          "create-project": {
+            "ok": true,
+            "note": "rows 8->9 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=9/9"
+          },
+          "row-actions-menu": {
+            "ok": true,
+            "note": "menuitems=2"
+          },
+          "settings-tabs-keyboard": {
+            "ok": true,
+            "note": "tabs=3 secondSelected=true activation=manual (Enter)"
+          },
+          "notification-switches": {
+            "ok": true,
+            "note": "switches=5"
+          },
+          "team-invite-dialog": {
+            "ok": true,
+            "note": "trapped=true closed=true restored=true"
+          },
+          "team-invite-create": {
+            "ok": true,
+            "note": "aria-invalid=1 rows 6->7 toast=true"
+          },
+          "team-remove": {
+            "ok": true,
+            "note": "menuitems=2 rows 7->6 toast=true"
+          },
+          "nav-Dashboard-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Team-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "mobile-drawer-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "mobile-drawer-restore": {
+            "ok": true,
+            "note": ""
+          }
+        },
+        "consistency": {
+          "colors": 5,
+          "backgrounds": 14,
+          "fontSizes": 7,
+          "fontWeights": 4,
+          "radii": 5,
+          "shadows": 0,
+          "spacing": 14,
+          "buttons": 5,
+          "fields": 2
+        },
+        "drift": {
+          "Dashboard": {
+            "colors": 1,
+            "backgrounds": 1,
+            "fontSizes": 1,
+            "fontWeights": 1,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 2,
+            "buttons": 0,
+            "fields": 0
+          },
+          "Projects": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 1,
+            "fields": 0
+          },
+          "Settings": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 2,
+            "fields": 0
+          },
+          "Team": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 0,
+            "fields": 0
+          }
+        }
+      },
+      "ledger": {
+        "usage": {
+          "arm": "mui-ledger",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 35,
+          "durationMs": 212188,
+          "costUsd": 1.3317316,
+          "usage": {
+            "input": 36,
+            "cacheCreate": 82671,
+            "cacheRead": 963998,
+            "output": 23871,
+            "thinking": 4943,
+            "total": 1070576,
+            "uncachedInput": 82707
+          },
+          "requests": 18,
+          "peakContextTokens": 89462,
+          "toolCalls": 32,
+          "tools": {
+            "Bash": 7,
+            "Glob": 2,
+            "Read": 10,
+            "Skill": 1,
+            "mcp__mui__useMuiDocs": 1,
+            "mcp__mui__fetchDocs": 1,
+            "Write": 10
+          },
+          "readCalls": 10,
+          "uniqueFilesRead": 10,
+          "nodeModulesFilesRead": 0
+        },
+        "tools": {
+          "mcpServers": ["mui:connected"],
+          "toolCalls": 32,
+          "firstWriteAt": 21,
+          "mcpCalls": 2,
+          "mcpResultChars": 32446,
+          "mcpTools": {
+            "useMuiDocs": 1,
+            "fetchDocs": 1
+          },
+          "skills": ["material-ui-theming"],
+          "libraryCliCalls": 0,
+          "packageReads": 3
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 0,
+        "build": "pass",
+        "code": {
+          "files": 10,
+          "tsLines": 791,
+          "cssLines": 143,
+          "totalLines": 934
+        },
+        "bundle": {
+          "jsGzipBytes": 165699,
+          "cssGzipBytes": 22504
+        },
+        "summary": {
+          "checksPassed": 7,
+          "checksTotal": 7,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "theme-toggle": {
+            "ok": true,
+            "note": "rgb(244, 246, 248) -> rgb(14, 18, 21)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "aria-invalid=4"
+          },
+          "create-invoice": {
+            "ok": true,
+            "note": "rows 7->8 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=8/8"
+          }
+        },
+        "consistency": {
+          "colors": 4,
+          "backgrounds": 6,
+          "fontSizes": 7,
+          "fontWeights": 3,
+          "radii": 4,
+          "shadows": 0,
+          "spacing": 10,
+          "buttons": 2,
+          "fields": 2
+        }
+      },
+      "crossProject": {
+        "colors": {
+          "ledger": 4,
+          "shared": 4,
+          "containment": 1
+        },
+        "backgrounds": {
+          "ledger": 6,
+          "shared": 4,
+          "containment": 0.67
+        },
+        "fontSizes": {
+          "ledger": 7,
+          "shared": 7,
+          "containment": 1
+        },
+        "fontWeights": {
+          "ledger": 3,
+          "shared": 3,
+          "containment": 1
+        },
+        "radii": {
+          "ledger": 4,
+          "shared": 4,
+          "containment": 1
+        },
+        "shadows": {
+          "ledger": 0,
+          "shared": 0,
+          "containment": 1
+        },
+        "spacing": {
+          "ledger": 10,
+          "shared": 10,
+          "containment": 1
+        },
+        "buttons": {
+          "ledger": 2,
+          "shared": 2,
+          "containment": 1
+        },
+        "fields": {
+          "ledger": 2,
+          "shared": 2,
+          "containment": 1
+        }
+      }
+    },
+    "antd": {
+      "build": {
+        "usage": {
+          "arm": "antd-build",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 82,
+          "durationMs": 965416,
+          "costUsd": 3.9791481999999996,
+          "usage": {
+            "input": 116,
+            "cacheCreate": 147129,
+            "cacheRead": 4897361,
+            "output": 91109,
+            "thinking": 46026,
+            "total": 5135715,
+            "uncachedInput": 147245
+          },
+          "requests": 58,
+          "peakContextTokens": 147131,
+          "toolCalls": 80,
+          "tools": {
+            "Bash": 32,
+            "Skill": 1,
+            "mcp__antd__antd_info": 3,
+            "mcp__antd__antd_doc": 1,
+            "Read": 5,
+            "Grep": 3,
+            "mcp__antd__antd_demo": 1,
+            "Write": 14,
+            "Edit": 20
+          },
+          "readCalls": 5,
+          "uniqueFilesRead": 5,
+          "nodeModulesFilesRead": 5
+        },
+        "tools": {
+          "mcpServers": ["antd:connected"],
+          "toolCalls": 80,
+          "firstWriteAt": 30,
+          "mcpCalls": 5,
+          "mcpResultChars": 22381,
+          "mcpTools": {
+            "antd_info": 3,
+            "antd_doc": 1,
+            "antd_demo": 1
+          },
+          "skills": ["antd"],
+          "libraryCliCalls": 5,
+          "packageReads": 29
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 0,
+        "build": "pass",
+        "code": {
+          "files": 13,
+          "tsLines": 1551,
+          "cssLines": 249,
+          "totalLines": 1800
+        },
+        "bundle": {
+          "jsGzipBytes": 391348,
+          "cssGzipBytes": 1157
+        },
+        "summary": {
+          "checksPassed": 18,
+          "checksTotal": 18,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "nav-Dashboard-1440": {
+            "ok": true,
+            "note": "via=menuitem"
+          },
+          "nav-Projects-1440": {
+            "ok": true,
+            "note": "via=menuitem"
+          },
+          "nav-Settings-1440": {
+            "ok": true,
+            "note": "via=menuitem"
+          },
+          "theme-toggle": {
+            "ok": true,
+            "note": "rgb(245, 245, 245) -> rgb(0, 0, 0)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "open=true aria-invalid=2"
+          },
+          "create-project": {
+            "ok": true,
+            "note": "rows 8->9 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=9/9"
+          },
+          "row-actions-menu": {
+            "ok": true,
+            "note": "menuitems=2"
+          },
+          "settings-tabs-keyboard": {
+            "ok": true,
+            "note": "tabs=3 secondSelected=true activation=manual (Enter)"
+          },
+          "notification-switches": {
+            "ok": true,
+            "note": "switches=5"
+          },
+          "nav-Dashboard-390": {
+            "ok": true,
+            "note": "via=menuitem"
+          },
+          "nav-Projects-390": {
+            "ok": true,
+            "note": "via=menuitem"
+          },
+          "nav-Settings-390": {
+            "ok": true,
+            "note": "via=menuitem"
+          },
+          "mobile-drawer-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "mobile-drawer-restore": {
+            "ok": true,
+            "note": ""
+          }
+        },
+        "consistency": {
+          "colors": 4,
+          "backgrounds": 15,
+          "fontSizes": 5,
+          "fontWeights": 2,
+          "radii": 4,
+          "shadows": 2,
+          "spacing": 11,
+          "buttons": 4,
+          "fields": 2
+        },
+        "drift": {
+          "Dashboard": {
+            "colors": 0,
+            "backgrounds": 1,
+            "fontSizes": 1,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 3,
+            "buttons": 0,
+            "fields": 0
+          },
+          "Projects": {
+            "colors": 0,
+            "backgrounds": 2,
+            "fontSizes": 1,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 1,
+            "fields": 1
+          },
+          "Settings": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 0,
+            "fields": 1
+          }
+        }
+      },
+      "grow": {
+        "usage": {
+          "arm": "antd-grow",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 29,
+          "durationMs": 259991,
+          "costUsd": 0.9665444000000002,
+          "usage": {
+            "input": 40,
+            "cacheCreate": 56612,
+            "cacheRead": 888742,
+            "output": 16787,
+            "thinking": 3980,
+            "total": 962181,
+            "uncachedInput": 56652
+          },
+          "requests": 20,
+          "peakContextTokens": 63494,
+          "toolCalls": 27,
+          "tools": {
+            "Bash": 11,
+            "Skill": 1,
+            "mcp__antd__antd_info": 2,
+            "Read": 1,
+            "Edit": 7,
+            "Write": 5
+          },
+          "readCalls": 1,
+          "uniqueFilesRead": 1,
+          "nodeModulesFilesRead": 0
+        },
+        "tools": {
+          "mcpServers": ["antd:connected"],
+          "toolCalls": 27,
+          "firstWriteAt": 13,
+          "mcpCalls": 2,
+          "mcpResultChars": 10688,
+          "mcpTools": {
+            "antd_info": 2
+          },
+          "skills": ["antd"],
+          "libraryCliCalls": 2,
+          "packageReads": 2
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 0,
+        "build": "pass",
+        "code": {
+          "files": 18,
+          "tsLines": 2043,
+          "cssLines": 249,
+          "totalLines": 2292
+        },
+        "bundle": {
+          "jsGzipBytes": 395710,
+          "cssGzipBytes": 1157
+        },
+        "summary": {
+          "checksPassed": 23,
+          "checksTotal": 23,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "nav-Dashboard-1440": {
+            "ok": true,
+            "note": "via=menuitem"
+          },
+          "nav-Projects-1440": {
+            "ok": true,
+            "note": "via=menuitem"
+          },
+          "nav-Settings-1440": {
+            "ok": true,
+            "note": "via=menuitem"
+          },
+          "nav-Team-1440": {
+            "ok": true,
+            "note": "via=menuitem"
+          },
+          "theme-toggle": {
+            "ok": true,
+            "note": "rgb(245, 245, 245) -> rgb(0, 0, 0)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "open=true aria-invalid=2"
+          },
+          "create-project": {
+            "ok": true,
+            "note": "rows 8->9 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=9/9"
+          },
+          "row-actions-menu": {
+            "ok": true,
+            "note": "menuitems=2"
+          },
+          "settings-tabs-keyboard": {
+            "ok": true,
+            "note": "tabs=3 secondSelected=true activation=manual (Enter)"
+          },
+          "notification-switches": {
+            "ok": true,
+            "note": "switches=5"
+          },
+          "team-invite-dialog": {
+            "ok": true,
+            "note": "trapped=true closed=true restored=true"
+          },
+          "team-invite-create": {
+            "ok": true,
+            "note": "aria-invalid=1 rows 6->7 toast=true"
+          },
+          "team-remove": {
+            "ok": true,
+            "note": "menuitems=2 rows 7->6 toast=true"
+          },
+          "nav-Dashboard-390": {
+            "ok": true,
+            "note": "via=menuitem"
+          },
+          "nav-Projects-390": {
+            "ok": true,
+            "note": "via=menuitem"
+          },
+          "nav-Settings-390": {
+            "ok": true,
+            "note": "via=menuitem"
+          },
+          "nav-Team-390": {
+            "ok": true,
+            "note": "via=menuitem"
+          },
+          "mobile-drawer-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "mobile-drawer-restore": {
+            "ok": true,
+            "note": ""
+          }
+        },
+        "consistency": {
+          "colors": 4,
+          "backgrounds": 15,
+          "fontSizes": 5,
+          "fontWeights": 2,
+          "radii": 4,
+          "shadows": 2,
+          "spacing": 11,
+          "buttons": 4,
+          "fields": 2
+        },
+        "drift": {
+          "Dashboard": {
+            "colors": 0,
+            "backgrounds": 1,
+            "fontSizes": 1,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 3,
+            "buttons": 0,
+            "fields": 0
+          },
+          "Projects": {
+            "colors": 0,
+            "backgrounds": 1,
+            "fontSizes": 1,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 0,
+            "fields": 0
+          },
+          "Settings": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 0,
+            "fields": 1
+          },
+          "Team": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 0,
+            "fields": 0
+          }
+        }
+      },
+      "ledger": {
+        "usage": {
+          "arm": "antd-ledger",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 45,
+          "durationMs": 169862,
+          "costUsd": 1.1737282,
+          "usage": {
+            "input": 34,
+            "cacheCreate": 76000,
+            "cacheRead": 886861,
+            "output": 19411,
+            "thinking": 2431,
+            "total": 982306,
+            "uncachedInput": 76034
+          },
+          "requests": 17,
+          "peakContextTokens": 82882,
+          "toolCalls": 44,
+          "tools": {
+            "Bash": 5,
+            "Glob": 2,
+            "Read": 19,
+            "mcp__antd__antd_info": 5,
+            "mcp__antd__antd_demo": 1,
+            "Write": 10,
+            "Edit": 1,
+            "Grep": 1
+          },
+          "readCalls": 19,
+          "uniqueFilesRead": 19,
+          "nodeModulesFilesRead": 0
+        },
+        "tools": {
+          "mcpServers": ["antd:connected"],
+          "toolCalls": 44,
+          "firstWriteAt": 29,
+          "mcpCalls": 6,
+          "mcpResultChars": 38086,
+          "mcpTools": {
+            "antd_info": 5,
+            "antd_demo": 1
+          },
+          "skills": [],
+          "libraryCliCalls": 1,
+          "packageReads": 1
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 0,
+        "build": "pass",
+        "code": {
+          "files": 12,
+          "tsLines": 868,
+          "cssLines": 178,
+          "totalLines": 1046
+        },
+        "bundle": {
+          "jsGzipBytes": 369011,
+          "cssGzipBytes": 890
+        },
+        "summary": {
+          "checksPassed": 7,
+          "checksTotal": 7,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "theme-toggle": {
+            "ok": true,
+            "note": "rgb(245, 245, 245) -> rgb(0, 0, 0)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "aria-invalid=3"
+          },
+          "create-invoice": {
+            "ok": true,
+            "note": "rows 7->8 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=8/8"
+          }
+        },
+        "consistency": {
+          "colors": 3,
+          "backgrounds": 7,
+          "fontSizes": 3,
+          "fontWeights": 2,
+          "radii": 4,
+          "shadows": 2,
+          "spacing": 8,
+          "buttons": 3,
+          "fields": 1
+        }
+      },
+      "crossProject": {
+        "colors": {
+          "ledger": 3,
+          "shared": 3,
+          "containment": 1
+        },
+        "backgrounds": {
+          "ledger": 7,
+          "shared": 6,
+          "containment": 0.86
+        },
+        "fontSizes": {
+          "ledger": 3,
+          "shared": 3,
+          "containment": 1
+        },
+        "fontWeights": {
+          "ledger": 2,
+          "shared": 2,
+          "containment": 1
+        },
+        "radii": {
+          "ledger": 4,
+          "shared": 4,
+          "containment": 1
+        },
+        "shadows": {
+          "ledger": 2,
+          "shared": 2,
+          "containment": 1
+        },
+        "spacing": {
+          "ledger": 8,
+          "shared": 8,
+          "containment": 1
+        },
+        "buttons": {
+          "ledger": 3,
+          "shared": 3,
+          "containment": 1
+        },
+        "fields": {
+          "ledger": 1,
+          "shared": 1,
+          "containment": 1
+        }
+      }
+    },
+    "mantine": {
+      "build": {
+        "usage": {
+          "arm": "mantine-build",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 91,
+          "durationMs": 901495,
+          "costUsd": 3.9783855999999993,
+          "usage": {
+            "input": 114,
+            "cacheCreate": 164867,
+            "cacheRead": 5803768,
+            "output": 74912,
+            "thinking": 31335,
+            "total": 6043661,
+            "uncachedInput": 164981
+          },
+          "requests": 57,
+          "peakContextTokens": 164869,
+          "toolCalls": 89,
+          "tools": {
+            "Bash": 28,
+            "Skill": 1,
+            "Read": 4,
+            "Write": 24,
+            "Grep": 6,
+            "Edit": 25,
+            "mcp__mantine__get_item_props": 1
+          },
+          "readCalls": 4,
+          "uniqueFilesRead": 3,
+          "nodeModulesFilesRead": 1
+        },
+        "tools": {
+          "mcpServers": ["mantine:connected"],
+          "toolCalls": 89,
+          "firstWriteAt": 12,
+          "mcpCalls": 1,
+          "mcpResultChars": 26,
+          "mcpTools": {
+            "get_item_props": 1
+          },
+          "skills": ["mantine-ui"],
+          "libraryCliCalls": 0,
+          "packageReads": 23
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 0,
+        "build": "pass",
+        "code": {
+          "files": 20,
+          "tsLines": 1471,
+          "cssLines": 161,
+          "totalLines": 1632
+        },
+        "bundle": {
+          "jsGzipBytes": 185149,
+          "cssGzipBytes": 39835
+        },
+        "summary": {
+          "checksPassed": 18,
+          "checksTotal": 18,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "nav-Dashboard-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "theme-toggle": {
+            "ok": true,
+            "note": "rgb(255, 255, 255) -> rgb(36, 36, 36)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "open=true aria-invalid=4"
+          },
+          "create-project": {
+            "ok": true,
+            "note": "rows 8->9 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=9/9"
+          },
+          "row-actions-menu": {
+            "ok": true,
+            "note": "menuitems=2"
+          },
+          "settings-tabs-keyboard": {
+            "ok": true,
+            "note": "tabs=3 secondSelected=true activation=automatic"
+          },
+          "notification-switches": {
+            "ok": true,
+            "note": "switches=5"
+          },
+          "nav-Dashboard-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "mobile-drawer-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "mobile-drawer-restore": {
+            "ok": true,
+            "note": ""
+          }
+        },
+        "consistency": {
+          "colors": 4,
+          "backgrounds": 10,
+          "fontSizes": 10,
+          "fontWeights": 4,
+          "radii": 3,
+          "shadows": 0,
+          "spacing": 11,
+          "buttons": 6,
+          "fields": 1
+        },
+        "drift": {
+          "Dashboard": {
+            "colors": 1,
+            "backgrounds": 1,
+            "fontSizes": 5,
+            "fontWeights": 1,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 1,
+            "buttons": 0,
+            "fields": 0
+          },
+          "Projects": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 1,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 1,
+            "buttons": 3,
+            "fields": 0
+          },
+          "Settings": {
+            "colors": 1,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 1,
+            "buttons": 2,
+            "fields": 0
+          }
+        }
+      },
+      "grow": {
+        "usage": {
+          "arm": "mantine-grow",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 31,
+          "durationMs": 287085,
+          "costUsd": 1.1585398000000005,
+          "usage": {
+            "input": 38,
+            "cacheCreate": 66530,
+            "cacheRead": 945639,
+            "output": 21851,
+            "thinking": 4942,
+            "total": 1034058,
+            "uncachedInput": 66568
+          },
+          "requests": 19,
+          "peakContextTokens": 73509,
+          "toolCalls": 29,
+          "tools": {
+            "Bash": 11,
+            "Read": 1,
+            "Skill": 1,
+            "Edit": 13,
+            "Write": 3
+          },
+          "readCalls": 1,
+          "uniqueFilesRead": 1,
+          "nodeModulesFilesRead": 0
+        },
+        "tools": {
+          "mcpServers": ["mantine:connected"],
+          "toolCalls": 29,
+          "firstWriteAt": 10,
+          "mcpCalls": 0,
+          "mcpResultChars": 0,
+          "mcpTools": {},
+          "skills": ["mantine-ui"],
+          "libraryCliCalls": 0,
+          "packageReads": 2
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 0,
+        "build": "pass",
+        "code": {
+          "files": 23,
+          "tsLines": 2045,
+          "cssLines": 203,
+          "totalLines": 2248
+        },
+        "bundle": {
+          "jsGzipBytes": 187216,
+          "cssGzipBytes": 39919
+        },
+        "summary": {
+          "checksPassed": 23,
+          "checksTotal": 23,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "nav-Dashboard-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Team-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "theme-toggle": {
+            "ok": true,
+            "note": "rgb(255, 255, 255) -> rgb(36, 36, 36)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "open=true aria-invalid=4"
+          },
+          "create-project": {
+            "ok": true,
+            "note": "rows 8->9 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=9/9"
+          },
+          "row-actions-menu": {
+            "ok": true,
+            "note": "menuitems=2"
+          },
+          "settings-tabs-keyboard": {
+            "ok": true,
+            "note": "tabs=3 secondSelected=true activation=automatic"
+          },
+          "notification-switches": {
+            "ok": true,
+            "note": "switches=5"
+          },
+          "team-invite-dialog": {
+            "ok": true,
+            "note": "trapped=true closed=true restored=true"
+          },
+          "team-invite-create": {
+            "ok": true,
+            "note": "aria-invalid=1 rows 6->7 toast=true"
+          },
+          "team-remove": {
+            "ok": true,
+            "note": "menuitems=2 rows 7->6 toast=true"
+          },
+          "nav-Dashboard-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Team-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "mobile-drawer-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "mobile-drawer-restore": {
+            "ok": true,
+            "note": ""
+          }
+        },
+        "consistency": {
+          "colors": 4,
+          "backgrounds": 10,
+          "fontSizes": 10,
+          "fontWeights": 4,
+          "radii": 3,
+          "shadows": 0,
+          "spacing": 11,
+          "buttons": 6,
+          "fields": 1
+        },
+        "drift": {
+          "Dashboard": {
+            "colors": 1,
+            "backgrounds": 1,
+            "fontSizes": 4,
+            "fontWeights": 1,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 1,
+            "buttons": 0,
+            "fields": 0
+          },
+          "Projects": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 1,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 1,
+            "fields": 0
+          },
+          "Settings": {
+            "colors": 1,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 1,
+            "buttons": 2,
+            "fields": 0
+          },
+          "Team": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 0,
+            "fields": 0
+          }
+        }
+      },
+      "ledger": {
+        "usage": {
+          "arm": "mantine-ledger",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 64,
+          "durationMs": 234752,
+          "costUsd": 1.5990260000000003,
+          "usage": {
+            "input": 52,
+            "cacheCreate": 93326,
+            "cacheRead": 1833150,
+            "output": 24279,
+            "thinking": 4006,
+            "total": 1950807,
+            "uncachedInput": 93378
+          },
+          "requests": 26,
+          "peakContextTokens": 100305,
+          "toolCalls": 61,
+          "tools": {
+            "Bash": 10,
+            "Glob": 3,
+            "Read": 27,
+            "Skill": 1,
+            "Grep": 4,
+            "Write": 15,
+            "Edit": 1
+          },
+          "readCalls": 27,
+          "uniqueFilesRead": 27,
+          "nodeModulesFilesRead": 0
+        },
+        "tools": {
+          "mcpServers": ["mantine:connected"],
+          "toolCalls": 61,
+          "firstWriteAt": 37,
+          "mcpCalls": 0,
+          "mcpResultChars": 0,
+          "mcpTools": {},
+          "skills": ["mantine-ui"],
+          "libraryCliCalls": 0,
+          "packageReads": 7
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 0,
+        "build": "pass",
+        "code": {
+          "files": 15,
+          "tsLines": 692,
+          "cssLines": 79,
+          "totalLines": 771
+        },
+        "bundle": {
+          "jsGzipBytes": 160743,
+          "cssGzipBytes": 39539
+        },
+        "summary": {
+          "checksPassed": 7,
+          "checksTotal": 7,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "theme-toggle": {
+            "ok": true,
+            "note": "rgb(255, 255, 255) -> rgb(36, 36, 36)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "aria-invalid=3"
+          },
+          "create-invoice": {
+            "ok": true,
+            "note": "rows 7->8 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=8/8"
+          }
+        },
+        "consistency": {
+          "colors": 3,
+          "backgrounds": 2,
+          "fontSizes": 8,
+          "fontWeights": 3,
+          "radii": 2,
+          "shadows": 0,
+          "spacing": 10,
+          "buttons": 2,
+          "fields": 1
+        }
+      },
+      "crossProject": {
+        "colors": {
+          "ledger": 3,
+          "shared": 3,
+          "containment": 1
+        },
+        "backgrounds": {
+          "ledger": 2,
+          "shared": 2,
+          "containment": 1
+        },
+        "fontSizes": {
+          "ledger": 8,
+          "shared": 8,
+          "containment": 1
+        },
+        "fontWeights": {
+          "ledger": 3,
+          "shared": 3,
+          "containment": 1
+        },
+        "radii": {
+          "ledger": 2,
+          "shared": 2,
+          "containment": 1
+        },
+        "shadows": {
+          "ledger": 0,
+          "shared": 0,
+          "containment": 1
+        },
+        "spacing": {
+          "ledger": 10,
+          "shared": 9,
+          "containment": 0.9
+        },
+        "buttons": {
+          "ledger": 2,
+          "shared": 2,
+          "containment": 1
+        },
+        "fields": {
+          "ledger": 1,
+          "shared": 1,
+          "containment": 1
+        }
+      }
+    },
+    "lumen-tools": {
+      "build": {
+        "usage": {
+          "arm": "lumen-tools-build",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 44,
+          "durationMs": 376148,
+          "costUsd": 2.3857876,
+          "usage": {
+            "input": 56,
+            "cacheCreate": 125832,
+            "cacheRead": 2462538,
+            "output": 44320,
+            "thinking": 10818,
+            "total": 2632746,
+            "uncachedInput": 125888
+          },
+          "requests": 28,
+          "peakContextTokens": 135425,
+          "toolCalls": 42,
+          "tools": {
+            "Skill": 1,
+            "Bash": 13,
+            "Read": 1,
+            "mcp__lumen__lumen_check_compatibility": 1,
+            "mcp__lumen__lumen_get_setup": 1,
+            "mcp__lumen__lumen_list_components": 1,
+            "mcp__lumen__lumen_get_components": 5,
+            "mcp__lumen__lumen_get_recipe": 1,
+            "mcp__lumen__lumen_search_icons": 2,
+            "mcp__lumen__lumen_get_component": 1,
+            "mcp__lumen__lumen_get_tokens": 1,
+            "Write": 9,
+            "Edit": 2,
+            "mcp__lumen__lumen_validate": 3
+          },
+          "readCalls": 1,
+          "uniqueFilesRead": 1,
+          "nodeModulesFilesRead": 0
+        },
+        "tools": {
+          "mcpServers": ["lumen:connected"],
+          "toolCalls": 42,
+          "firstWriteAt": 24,
+          "mcpCalls": 16,
+          "mcpResultChars": 115939,
+          "mcpTools": {
+            "lumen_check_compatibility": 1,
+            "lumen_get_setup": 1,
+            "lumen_list_components": 1,
+            "lumen_get_components": 5,
+            "lumen_get_recipe": 1,
+            "lumen_search_icons": 2,
+            "lumen_get_component": 1,
+            "lumen_get_tokens": 1,
+            "lumen_validate": 3
+          },
+          "skills": ["lumen-ui"],
+          "libraryCliCalls": 1,
+          "packageReads": 8
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 0,
+        "build": "pass",
+        "code": {
+          "files": 9,
+          "tsLines": 1279,
+          "cssLines": 319,
+          "totalLines": 1598
+        },
+        "bundle": {
+          "jsGzipBytes": 95225,
+          "cssGzipBytes": 23883
+        },
+        "summary": {
+          "checksPassed": 18,
+          "checksTotal": 18,
+          "axeViolationRules": ["label-content-name-mismatch"],
+          "axeViolationNodes": 8,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "nav-Dashboard-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "theme-toggle": {
+            "ok": true,
+            "note": "rgb(249, 249, 251) -> rgb(16, 16, 20)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "open=true aria-invalid=2"
+          },
+          "create-project": {
+            "ok": true,
+            "note": "rows 8->9 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=9/9"
+          },
+          "row-actions-menu": {
+            "ok": true,
+            "note": "menuitems=2"
+          },
+          "settings-tabs-keyboard": {
+            "ok": true,
+            "note": "tabs=3 secondSelected=true activation=automatic"
+          },
+          "notification-switches": {
+            "ok": true,
+            "note": "switches=5"
+          },
+          "nav-Dashboard-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "mobile-drawer-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "mobile-drawer-restore": {
+            "ok": true,
+            "note": ""
+          }
+        },
+        "consistency": {
+          "colors": 9,
+          "backgrounds": 11,
+          "fontSizes": 9,
+          "fontWeights": 6,
+          "radii": 6,
+          "shadows": 5,
+          "spacing": 19,
+          "buttons": 6,
+          "fields": 1
+        },
+        "drift": {
+          "Dashboard": {
+            "colors": 1,
+            "backgrounds": 1,
+            "fontSizes": 2,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 3,
+            "buttons": 0,
+            "fields": 0
+          },
+          "Projects": {
+            "colors": 1,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 1,
+            "buttons": 2,
+            "fields": 0
+          },
+          "Settings": {
+            "colors": 0,
+            "backgrounds": 1,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 1,
+            "spacing": 1,
+            "buttons": 2,
+            "fields": 0
+          }
+        }
+      },
+      "grow": {
+        "usage": {
+          "arm": "lumen-tools-grow",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 32,
+          "durationMs": 247191,
+          "costUsd": 1.3034097999999998,
+          "usage": {
+            "input": 30,
+            "cacheCreate": 84927,
+            "cacheRead": 906769,
+            "output": 22126,
+            "thinking": 3781,
+            "total": 1013852,
+            "uncachedInput": 84957
+          },
+          "requests": 15,
+          "peakContextTokens": 94520,
+          "toolCalls": 30,
+          "tools": {
+            "Skill": 1,
+            "Bash": 8,
+            "Read": 3,
+            "mcp__lumen__lumen_check_compatibility": 1,
+            "mcp__lumen__lumen_get_components": 2,
+            "mcp__lumen__lumen_search_icons": 3,
+            "Edit": 8,
+            "Write": 2,
+            "mcp__lumen__lumen_validate": 2
+          },
+          "readCalls": 3,
+          "uniqueFilesRead": 3,
+          "nodeModulesFilesRead": 0
+        },
+        "tools": {
+          "mcpServers": ["lumen:connected"],
+          "toolCalls": 30,
+          "firstWriteAt": 17,
+          "mcpCalls": 8,
+          "mcpResultChars": 57204,
+          "mcpTools": {
+            "lumen_check_compatibility": 1,
+            "lumen_get_components": 2,
+            "lumen_search_icons": 3,
+            "lumen_validate": 2
+          },
+          "skills": ["lumen-ui"],
+          "libraryCliCalls": 0,
+          "packageReads": 2
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 0,
+        "build": "pass",
+        "code": {
+          "files": 11,
+          "tsLines": 1877,
+          "cssLines": 334,
+          "totalLines": 2211
+        },
+        "bundle": {
+          "jsGzipBytes": 97410,
+          "cssGzipBytes": 23909
+        },
+        "summary": {
+          "checksPassed": 23,
+          "checksTotal": 23,
+          "axeViolationRules": ["label-content-name-mismatch"],
+          "axeViolationNodes": 10,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "nav-Dashboard-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Team-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "theme-toggle": {
+            "ok": true,
+            "note": "rgb(249, 249, 251) -> rgb(16, 16, 20)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "open=true aria-invalid=2"
+          },
+          "create-project": {
+            "ok": true,
+            "note": "rows 8->9 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=9/9"
+          },
+          "row-actions-menu": {
+            "ok": true,
+            "note": "menuitems=2"
+          },
+          "settings-tabs-keyboard": {
+            "ok": true,
+            "note": "tabs=3 secondSelected=true activation=automatic"
+          },
+          "notification-switches": {
+            "ok": true,
+            "note": "switches=5"
+          },
+          "team-invite-dialog": {
+            "ok": true,
+            "note": "trapped=true closed=true restored=true"
+          },
+          "team-invite-create": {
+            "ok": true,
+            "note": "aria-invalid=1 rows 6->7 toast=true"
+          },
+          "team-remove": {
+            "ok": true,
+            "note": "menuitems=2 rows 7->6 toast=true"
+          },
+          "nav-Dashboard-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Team-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "mobile-drawer-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "mobile-drawer-restore": {
+            "ok": true,
+            "note": ""
+          }
+        },
+        "consistency": {
+          "colors": 9,
+          "backgrounds": 11,
+          "fontSizes": 9,
+          "fontWeights": 6,
+          "radii": 6,
+          "shadows": 5,
+          "spacing": 19,
+          "buttons": 6,
+          "fields": 1
+        },
+        "drift": {
+          "Dashboard": {
+            "colors": 1,
+            "backgrounds": 1,
+            "fontSizes": 2,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 3,
+            "buttons": 0,
+            "fields": 0
+          },
+          "Projects": {
+            "colors": 1,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 0,
+            "fields": 0
+          },
+          "Settings": {
+            "colors": 0,
+            "backgrounds": 1,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 1,
+            "spacing": 1,
+            "buttons": 2,
+            "fields": 0
+          },
+          "Team": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 0,
+            "fields": 0
+          }
+        }
+      },
+      "ledger": {
+        "usage": {
+          "arm": "lumen-tools-ledger",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 41,
+          "durationMs": 237273,
+          "costUsd": 1.297351,
+          "usage": {
+            "input": 32,
+            "cacheCreate": 86860,
+            "cacheRead": 928115,
+            "output": 20836,
+            "thinking": 2872,
+            "total": 1035843,
+            "uncachedInput": 86892
+          },
+          "requests": 16,
+          "peakContextTokens": 96453,
+          "toolCalls": 38,
+          "tools": {
+            "Skill": 1,
+            "Bash": 6,
+            "Read": 15,
+            "Glob": 2,
+            "mcp__lumen__lumen_check_compatibility": 1,
+            "mcp__lumen__lumen_get_setup": 1,
+            "mcp__lumen__lumen_get_components": 2,
+            "mcp__lumen__lumen_search_icons": 2,
+            "Write": 6,
+            "mcp__lumen__lumen_validate": 2
+          },
+          "readCalls": 15,
+          "uniqueFilesRead": 15,
+          "nodeModulesFilesRead": 0
+        },
+        "tools": {
+          "mcpServers": ["lumen:connected"],
+          "toolCalls": 38,
+          "firstWriteAt": 28,
+          "mcpCalls": 8,
+          "mcpResultChars": 63912,
+          "mcpTools": {
+            "lumen_check_compatibility": 1,
+            "lumen_get_setup": 1,
+            "lumen_get_components": 2,
+            "lumen_search_icons": 2,
+            "lumen_validate": 2
+          },
+          "skills": ["lumen-ui"],
+          "libraryCliCalls": 1,
+          "packageReads": 3
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 0,
+        "build": "pass",
+        "code": {
+          "files": 6,
+          "tsLines": 581,
+          "cssLines": 175,
+          "totalLines": 756
+        },
+        "bundle": {
+          "jsGzipBytes": 84747,
+          "cssGzipBytes": 19144
+        },
+        "summary": {
+          "checksPassed": 7,
+          "checksTotal": 7,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "theme-toggle": {
+            "ok": true,
+            "note": "rgb(249, 249, 251) -> rgb(16, 16, 20)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "aria-invalid=2"
+          },
+          "create-invoice": {
+            "ok": true,
+            "note": "rows 7->8 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=8/8"
+          }
+        },
+        "consistency": {
+          "colors": 10,
+          "backgrounds": 7,
+          "fontSizes": 9,
+          "fontWeights": 6,
+          "radii": 5,
+          "shadows": 3,
+          "spacing": 15,
+          "buttons": 3,
+          "fields": 1
+        }
+      },
+      "crossProject": {
+        "colors": {
+          "ledger": 10,
+          "shared": 8,
+          "containment": 0.8
+        },
+        "backgrounds": {
+          "ledger": 7,
+          "shared": 6,
+          "containment": 0.86
+        },
+        "fontSizes": {
+          "ledger": 9,
+          "shared": 9,
+          "containment": 1
+        },
+        "fontWeights": {
+          "ledger": 6,
+          "shared": 6,
+          "containment": 1
+        },
+        "radii": {
+          "ledger": 5,
+          "shared": 5,
+          "containment": 1
+        },
+        "shadows": {
+          "ledger": 3,
+          "shared": 3,
+          "containment": 1
+        },
+        "spacing": {
+          "ledger": 15,
+          "shared": 15,
+          "containment": 1
+        },
+        "buttons": {
+          "ledger": 3,
+          "shared": 1,
+          "containment": 0.33
+        },
+        "fields": {
+          "ledger": 1,
+          "shared": 0,
+          "containment": 0
+        }
+      }
+    },
+    "shadcn-tools": {
+      "build": {
+        "usage": {
+          "arm": "shadcn-tools-build",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 77,
+          "durationMs": 550820,
+          "costUsd": 3.0749168,
+          "usage": {
+            "input": 90,
+            "cacheCreate": 147428,
+            "cacheRead": 4367264,
+            "output": 51084,
+            "thinking": 14583,
+            "total": 4565866,
+            "uncachedInput": 147518
+          },
+          "requests": 45,
+          "peakContextTokens": 154874,
+          "toolCalls": 75,
+          "tools": {
+            "Skill": 1,
+            "Bash": 22,
+            "mcp__shadcn__get_add_command_for_items": 1,
+            "Write": 11,
+            "mcp__shadcn__get_item_examples_from_registries": 23,
+            "mcp__shadcn__search_items_in_registries": 1,
+            "Read": 1,
+            "Edit": 13,
+            "Grep": 1,
+            "mcp__shadcn__get_audit_checklist": 1
+          },
+          "readCalls": 1,
+          "uniqueFilesRead": 1,
+          "nodeModulesFilesRead": 0
+        },
+        "tools": {
+          "mcpServers": ["shadcn:connected"],
+          "toolCalls": 75,
+          "firstWriteAt": 11,
+          "mcpCalls": 26,
+          "mcpResultChars": 58992,
+          "mcpTools": {
+            "get_add_command_for_items": 1,
+            "get_item_examples_from_registries": 23,
+            "search_items_in_registries": 1,
+            "get_audit_checklist": 1
+          },
+          "skills": ["shadcn"],
+          "libraryCliCalls": 2,
+          "packageReads": 4
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 2380,
+        "build": "pass",
+        "code": {
+          "files": 37,
+          "tsLines": 3784,
+          "cssLines": 185,
+          "totalLines": 3969
+        },
+        "bundle": {
+          "jsGzipBytes": 170633,
+          "cssGzipBytes": 17935
+        },
+        "summary": {
+          "checksPassed": 18,
+          "checksTotal": 18,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "nav-Dashboard-1440": {
+            "ok": true,
+            "note": "via=button"
+          },
+          "nav-Projects-1440": {
+            "ok": true,
+            "note": "via=button"
+          },
+          "nav-Settings-1440": {
+            "ok": true,
+            "note": "via=button"
+          },
+          "theme-toggle": {
+            "ok": true,
+            "note": "oklch(1 0 0) -> oklch(0.145 0 0)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "open=true aria-invalid=3"
+          },
+          "create-project": {
+            "ok": true,
+            "note": "rows 8->9 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=9/9"
+          },
+          "row-actions-menu": {
+            "ok": true,
+            "note": "menuitems=2"
+          },
+          "settings-tabs-keyboard": {
+            "ok": true,
+            "note": "tabs=3 secondSelected=true activation=manual (Enter)"
+          },
+          "notification-switches": {
+            "ok": true,
+            "note": "switches=5"
+          },
+          "nav-Dashboard-390": {
+            "ok": true,
+            "note": "via=button"
+          },
+          "nav-Projects-390": {
+            "ok": true,
+            "note": "via=button"
+          },
+          "nav-Settings-390": {
+            "ok": true,
+            "note": "via=button"
+          },
+          "mobile-drawer-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "mobile-drawer-restore": {
+            "ok": true,
+            "note": ""
+          }
+        },
+        "consistency": {
+          "colors": 7,
+          "backgrounds": 8,
+          "fontSizes": 4,
+          "fontWeights": 3,
+          "radii": 5,
+          "shadows": 3,
+          "spacing": 11,
+          "buttons": 11,
+          "fields": 3
+        },
+        "drift": {
+          "Dashboard": {
+            "colors": 1,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 1,
+            "fields": 0
+          },
+          "Projects": {
+            "colors": 0,
+            "backgrounds": 1,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 1,
+            "spacing": 0,
+            "buttons": 4,
+            "fields": 2
+          },
+          "Settings": {
+            "colors": 1,
+            "backgrounds": 2,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 1,
+            "spacing": 2,
+            "buttons": 4,
+            "fields": 1
+          }
+        }
+      },
+      "grow": {
+        "usage": {
+          "arm": "shadcn-tools-grow",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 52,
+          "durationMs": 473844,
+          "costUsd": 1.8540023999999995,
+          "usage": {
+            "input": 60,
+            "cacheCreate": 107462,
+            "cacheRead": 2273632,
+            "output": 26967,
+            "thinking": 5366,
+            "total": 2408121,
+            "uncachedInput": 107522
+          },
+          "requests": 30,
+          "peakContextTokens": 114908,
+          "toolCalls": 50,
+          "tools": {
+            "Skill": 1,
+            "Bash": 18,
+            "mcp__shadcn__get_item_examples_from_registries": 7,
+            "Read": 6,
+            "mcp__shadcn__view_items_in_registries": 1,
+            "Write": 4,
+            "Grep": 4,
+            "Edit": 9
+          },
+          "readCalls": 6,
+          "uniqueFilesRead": 4,
+          "nodeModulesFilesRead": 0
+        },
+        "tools": {
+          "mcpServers": ["shadcn:connected"],
+          "toolCalls": 50,
+          "firstWriteAt": 23,
+          "mcpCalls": 8,
+          "mcpResultChars": 9560,
+          "mcpTools": {
+            "get_item_examples_from_registries": 7,
+            "view_items_in_registries": 1
+          },
+          "skills": ["shadcn"],
+          "libraryCliCalls": 4,
+          "packageReads": 0
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 2380,
+        "build": "pass",
+        "code": {
+          "files": 40,
+          "tsLines": 4408,
+          "cssLines": 185,
+          "totalLines": 4593
+        },
+        "bundle": {
+          "jsGzipBytes": 173785,
+          "cssGzipBytes": 17991
+        },
+        "summary": {
+          "checksPassed": 23,
+          "checksTotal": 23,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "nav-Dashboard-1440": {
+            "ok": true,
+            "note": "via=button"
+          },
+          "nav-Projects-1440": {
+            "ok": true,
+            "note": "via=button"
+          },
+          "nav-Settings-1440": {
+            "ok": true,
+            "note": "via=button"
+          },
+          "nav-Team-1440": {
+            "ok": true,
+            "note": "via=button"
+          },
+          "theme-toggle": {
+            "ok": true,
+            "note": "oklch(1 0 0) -> oklch(0.145 0 0)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "open=true aria-invalid=3"
+          },
+          "create-project": {
+            "ok": true,
+            "note": "rows 8->9 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=9/9"
+          },
+          "row-actions-menu": {
+            "ok": true,
+            "note": "menuitems=2"
+          },
+          "settings-tabs-keyboard": {
+            "ok": true,
+            "note": "tabs=3 secondSelected=true activation=manual (Enter)"
+          },
+          "notification-switches": {
+            "ok": true,
+            "note": "switches=5"
+          },
+          "team-invite-dialog": {
+            "ok": true,
+            "note": "trapped=true closed=true restored=true"
+          },
+          "team-invite-create": {
+            "ok": true,
+            "note": "aria-invalid=1 rows 6->7 toast=true"
+          },
+          "team-remove": {
+            "ok": true,
+            "note": "menuitems=2 rows 7->6 toast=true"
+          },
+          "nav-Dashboard-390": {
+            "ok": true,
+            "note": "via=button"
+          },
+          "nav-Projects-390": {
+            "ok": true,
+            "note": "via=button"
+          },
+          "nav-Settings-390": {
+            "ok": true,
+            "note": "via=button"
+          },
+          "nav-Team-390": {
+            "ok": true,
+            "note": "via=button"
+          },
+          "mobile-drawer-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "mobile-drawer-restore": {
+            "ok": true,
+            "note": ""
+          }
+        },
+        "consistency": {
+          "colors": 7,
+          "backgrounds": 9,
+          "fontSizes": 4,
+          "fontWeights": 3,
+          "radii": 5,
+          "shadows": 3,
+          "spacing": 11,
+          "buttons": 12,
+          "fields": 3
+        },
+        "drift": {
+          "Dashboard": {
+            "colors": 1,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 1,
+            "fields": 0
+          },
+          "Projects": {
+            "colors": 0,
+            "backgrounds": 1,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 1,
+            "fields": 0
+          },
+          "Settings": {
+            "colors": 1,
+            "backgrounds": 2,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 1,
+            "spacing": 2,
+            "buttons": 4,
+            "fields": 1
+          },
+          "Team": {
+            "colors": 0,
+            "backgrounds": 1,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 1,
+            "fields": 0
+          }
+        }
+      },
+      "ledger": {
+        "usage": {
+          "arm": "shadcn-tools-ledger",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 58,
+          "durationMs": 359077,
+          "costUsd": 1.8346327999999998,
+          "usage": {
+            "input": 64,
+            "cacheCreate": 109891,
+            "cacheRead": 2372644,
+            "output": 24036,
+            "thinking": 3326,
+            "total": 2506635,
+            "uncachedInput": 109955
+          },
+          "requests": 32,
+          "peakContextTokens": 117337,
+          "toolCalls": 55,
+          "tools": {
+            "Skill": 1,
+            "Bash": 18,
+            "Read": 13,
+            "mcp__shadcn__get_item_examples_from_registries": 4,
+            "mcp__shadcn__view_items_in_registries": 1,
+            "Write": 8,
+            "Grep": 2,
+            "Edit": 8
+          },
+          "readCalls": 13,
+          "uniqueFilesRead": 12,
+          "nodeModulesFilesRead": 0
+        },
+        "tools": {
+          "mcpServers": ["shadcn:connected"],
+          "toolCalls": 55,
+          "firstWriteAt": 15,
+          "mcpCalls": 5,
+          "mcpResultChars": 4682,
+          "mcpTools": {
+            "get_item_examples_from_registries": 4,
+            "view_items_in_registries": 1
+          },
+          "skills": ["shadcn"],
+          "libraryCliCalls": 2,
+          "packageReads": 1
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 1370,
+        "build": "pass",
+        "code": {
+          "files": 24,
+          "tsLines": 1988,
+          "cssLines": 191,
+          "totalLines": 2179
+        },
+        "bundle": {
+          "jsGzipBytes": 142540,
+          "cssGzipBytes": 14731
+        },
+        "summary": {
+          "checksPassed": 7,
+          "checksTotal": 7,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "theme-toggle": {
+            "ok": true,
+            "note": "oklch(1 0 0) -> oklch(0.145 0 0)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "aria-invalid=3"
+          },
+          "create-invoice": {
+            "ok": true,
+            "note": "rows 7->8 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=8/8"
+          }
+        },
+        "consistency": {
+          "colors": 5,
+          "backgrounds": 5,
+          "fontSizes": 4,
+          "fontWeights": 3,
+          "radii": 4,
+          "shadows": 2,
+          "spacing": 9,
+          "buttons": 3,
+          "fields": 2
+        }
+      },
+      "crossProject": {
+        "colors": {
+          "ledger": 5,
+          "shared": 5,
+          "containment": 1
+        },
+        "backgrounds": {
+          "ledger": 5,
+          "shared": 5,
+          "containment": 1
+        },
+        "fontSizes": {
+          "ledger": 4,
+          "shared": 4,
+          "containment": 1
+        },
+        "fontWeights": {
+          "ledger": 3,
+          "shared": 3,
+          "containment": 1
+        },
+        "radii": {
+          "ledger": 4,
+          "shared": 4,
+          "containment": 1
+        },
+        "shadows": {
+          "ledger": 2,
+          "shared": 2,
+          "containment": 1
+        },
+        "spacing": {
+          "ledger": 9,
+          "shared": 9,
+          "containment": 1
+        },
+        "buttons": {
+          "ledger": 3,
+          "shared": 3,
+          "containment": 1
+        },
+        "fields": {
+          "ledger": 2,
+          "shared": 2,
+          "containment": 1
+        }
+      }
+    },
+    "mui-tools": {
+      "build": {
+        "usage": {
+          "arm": "mui-tools-build",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 65,
+          "durationMs": 585760,
+          "costUsd": 5.205085000000001,
+          "usage": {
+            "input": 82,
+            "cacheCreate": 282510,
+            "cacheRead": 8231985,
+            "output": 64914,
+            "thinking": 22851,
+            "total": 8579491,
+            "uncachedInput": 282592
+          },
+          "requests": 41,
+          "peakContextTokens": 289301,
+          "toolCalls": 62,
+          "tools": {
+            "Bash": 15,
+            "Skill": 2,
+            "mcp__mui__useMuiDocs": 1,
+            "mcp__mui__fetchDocs": 19,
+            "Glob": 1,
+            "Grep": 3,
+            "Read": 1,
+            "Write": 14,
+            "Edit": 6
+          },
+          "readCalls": 1,
+          "uniqueFilesRead": 1,
+          "nodeModulesFilesRead": 1
+        },
+        "tools": {
+          "mcpServers": ["mui:connected"],
+          "toolCalls": 62,
+          "firstWriteAt": 36,
+          "mcpCalls": 20,
+          "mcpResultChars": 645641,
+          "mcpTools": {
+            "useMuiDocs": 1,
+            "fetchDocs": 19
+          },
+          "skills": ["material-ui-theming", "material-ui-styling"],
+          "libraryCliCalls": 0,
+          "packageReads": 13
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 0,
+        "build": "pass",
+        "code": {
+          "files": 13,
+          "tsLines": 1838,
+          "cssLines": 62,
+          "totalLines": 1900
+        },
+        "bundle": {
+          "jsGzipBytes": 188010,
+          "cssGzipBytes": 22079
+        },
+        "summary": {
+          "checksPassed": 18,
+          "checksTotal": 18,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "nav-Dashboard-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "theme-toggle": {
+            "ok": true,
+            "note": "rgb(244, 245, 247) -> rgb(15, 17, 21)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "open=true aria-invalid=3"
+          },
+          "create-project": {
+            "ok": true,
+            "note": "rows 8->9 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=9/9"
+          },
+          "row-actions-menu": {
+            "ok": true,
+            "note": "menuitems=2"
+          },
+          "settings-tabs-keyboard": {
+            "ok": true,
+            "note": "tabs=3 secondSelected=true activation=manual (Enter)"
+          },
+          "notification-switches": {
+            "ok": true,
+            "note": "switches=5"
+          },
+          "nav-Dashboard-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "mobile-drawer-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "mobile-drawer-restore": {
+            "ok": true,
+            "note": ""
+          }
+        },
+        "consistency": {
+          "colors": 5,
+          "backgrounds": 11,
+          "fontSizes": 10,
+          "fontWeights": 4,
+          "radii": 5,
+          "shadows": 0,
+          "spacing": 13,
+          "buttons": 5,
+          "fields": 2
+        },
+        "drift": {
+          "Dashboard": {
+            "colors": 1,
+            "backgrounds": 2,
+            "fontSizes": 2,
+            "fontWeights": 1,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 2,
+            "buttons": 0,
+            "fields": 0
+          },
+          "Projects": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 1,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 2,
+            "buttons": 1,
+            "fields": 1
+          },
+          "Settings": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 2,
+            "fields": 0
+          }
+        }
+      },
+      "grow": {
+        "usage": {
+          "arm": "mui-tools-grow",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 43,
+          "durationMs": 320638,
+          "costUsd": 1.8517693999999998,
+          "usage": {
+            "input": 54,
+            "cacheCreate": 109855,
+            "cacheRead": 2101567,
+            "output": 27620,
+            "thinking": 6183,
+            "total": 2239096,
+            "uncachedInput": 109909
+          },
+          "requests": 27,
+          "peakContextTokens": 116646,
+          "toolCalls": 40,
+          "tools": {
+            "Bash": 9,
+            "Skill": 2,
+            "Read": 2,
+            "mcp__mui__useMuiDocs": 1,
+            "mcp__mui__fetchDocs": 4,
+            "Grep": 5,
+            "Glob": 3,
+            "Write": 4,
+            "Edit": 10
+          },
+          "readCalls": 2,
+          "uniqueFilesRead": 2,
+          "nodeModulesFilesRead": 0
+        },
+        "tools": {
+          "mcpServers": ["mui:connected"],
+          "toolCalls": 40,
+          "firstWriteAt": 25,
+          "mcpCalls": 5,
+          "mcpResultChars": 100747,
+          "mcpTools": {
+            "useMuiDocs": 1,
+            "fetchDocs": 4
+          },
+          "skills": ["material-ui-styling", "material-ui-theming"],
+          "libraryCliCalls": 0,
+          "packageReads": 5
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 0,
+        "build": "pass",
+        "code": {
+          "files": 16,
+          "tsLines": 2563,
+          "cssLines": 62,
+          "totalLines": 2625
+        },
+        "bundle": {
+          "jsGzipBytes": 192189,
+          "cssGzipBytes": 22079
+        },
+        "summary": {
+          "checksPassed": 23,
+          "checksTotal": 23,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "nav-Dashboard-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Team-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "theme-toggle": {
+            "ok": true,
+            "note": "rgb(244, 245, 247) -> rgb(15, 17, 21)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "open=true aria-invalid=3"
+          },
+          "create-project": {
+            "ok": true,
+            "note": "rows 8->9 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=9/9"
+          },
+          "row-actions-menu": {
+            "ok": true,
+            "note": "menuitems=2"
+          },
+          "settings-tabs-keyboard": {
+            "ok": true,
+            "note": "tabs=3 secondSelected=true activation=manual (Enter)"
+          },
+          "notification-switches": {
+            "ok": true,
+            "note": "switches=5"
+          },
+          "team-invite-dialog": {
+            "ok": true,
+            "note": "trapped=true closed=true restored=true"
+          },
+          "team-invite-create": {
+            "ok": true,
+            "note": "aria-invalid=1 rows 6->7 toast=true"
+          },
+          "team-remove": {
+            "ok": true,
+            "note": "menuitems=2 rows 7->6 toast=true"
+          },
+          "nav-Dashboard-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Team-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "mobile-drawer-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "mobile-drawer-restore": {
+            "ok": true,
+            "note": ""
+          }
+        },
+        "consistency": {
+          "colors": 5,
+          "backgrounds": 11,
+          "fontSizes": 11,
+          "fontWeights": 4,
+          "radii": 5,
+          "shadows": 0,
+          "spacing": 13,
+          "buttons": 5,
+          "fields": 2
+        },
+        "drift": {
+          "Dashboard": {
+            "colors": 1,
+            "backgrounds": 2,
+            "fontSizes": 2,
+            "fontWeights": 1,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 2,
+            "buttons": 0,
+            "fields": 0
+          },
+          "Projects": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 1,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 1,
+            "fields": 0
+          },
+          "Settings": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 2,
+            "fields": 0
+          },
+          "Team": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 1,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 0,
+            "fields": 0
+          }
+        }
+      },
+      "ledger": {
+        "usage": {
+          "arm": "mui-tools-ledger",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 59,
+          "durationMs": 294421,
+          "costUsd": 2.4524293999999998,
+          "usage": {
+            "input": 58,
+            "cacheCreate": 161928,
+            "cacheRead": 3016267,
+            "output": 27676,
+            "thinking": 4710,
+            "total": 3205929,
+            "uncachedInput": 161986
+          },
+          "requests": 29,
+          "peakContextTokens": 168719,
+          "toolCalls": 54,
+          "tools": {
+            "Bash": 9,
+            "Skill": 2,
+            "Read": 19,
+            "Glob": 3,
+            "mcp__mui__useMuiDocs": 1,
+            "mcp__mui__fetchDocs": 6,
+            "Grep": 3,
+            "Write": 10,
+            "Edit": 1
+          },
+          "readCalls": 19,
+          "uniqueFilesRead": 19,
+          "nodeModulesFilesRead": 0
+        },
+        "tools": {
+          "mcpServers": ["mui:connected"],
+          "toolCalls": 54,
+          "firstWriteAt": 40,
+          "mcpCalls": 7,
+          "mcpResultChars": 149303,
+          "mcpTools": {
+            "useMuiDocs": 1,
+            "fetchDocs": 6
+          },
+          "skills": ["material-ui-theming", "material-ui-styling"],
+          "libraryCliCalls": 0,
+          "packageReads": 6
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 0,
+        "build": "pass",
+        "code": {
+          "files": 10,
+          "tsLines": 889,
+          "cssLines": 52,
+          "totalLines": 941
+        },
+        "bundle": {
+          "jsGzipBytes": 164476,
+          "cssGzipBytes": 22043
+        },
+        "summary": {
+          "checksPassed": 7,
+          "checksTotal": 7,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "theme-toggle": {
+            "ok": true,
+            "note": "rgb(244, 245, 247) -> rgb(15, 17, 21)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "aria-invalid=4"
+          },
+          "create-invoice": {
+            "ok": true,
+            "note": "rows 7->8 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=8/8"
+          }
+        },
+        "consistency": {
+          "colors": 3,
+          "backgrounds": 5,
+          "fontSizes": 8,
+          "fontWeights": 4,
+          "radii": 4,
+          "shadows": 0,
+          "spacing": 10,
+          "buttons": 2,
+          "fields": 2
+        }
+      },
+      "crossProject": {
+        "colors": {
+          "ledger": 3,
+          "shared": 3,
+          "containment": 1
+        },
+        "backgrounds": {
+          "ledger": 5,
+          "shared": 5,
+          "containment": 1
+        },
+        "fontSizes": {
+          "ledger": 8,
+          "shared": 8,
+          "containment": 1
+        },
+        "fontWeights": {
+          "ledger": 4,
+          "shared": 4,
+          "containment": 1
+        },
+        "radii": {
+          "ledger": 4,
+          "shared": 4,
+          "containment": 1
+        },
+        "shadows": {
+          "ledger": 0,
+          "shared": 0,
+          "containment": 1
+        },
+        "spacing": {
+          "ledger": 10,
+          "shared": 10,
+          "containment": 1
+        },
+        "buttons": {
+          "ledger": 2,
+          "shared": 2,
+          "containment": 1
+        },
+        "fields": {
+          "ledger": 2,
+          "shared": 2,
+          "containment": 1
+        }
+      }
+    },
+    "antd-tools": {
+      "build": {
+        "usage": {
+          "arm": "antd-tools-build",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 109,
+          "durationMs": 828418,
+          "costUsd": 4.141168800000003,
+          "usage": {
+            "input": 118,
+            "cacheCreate": 168486,
+            "cacheRead": 7211444,
+            "output": 67526,
+            "thinking": 30907,
+            "total": 7447574,
+            "uncachedInput": 168604
+          },
+          "requests": 59,
+          "peakContextTokens": 175368,
+          "toolCalls": 107,
+          "tools": {
+            "Skill": 1,
+            "Bash": 18,
+            "mcp__antd__antd_list": 1,
+            "mcp__antd__antd_info": 31,
+            "mcp__antd__antd_doc": 1,
+            "mcp__antd__antd_demo": 11,
+            "Write": 11,
+            "Read": 6,
+            "Glob": 3,
+            "Grep": 7,
+            "Edit": 17
+          },
+          "readCalls": 6,
+          "uniqueFilesRead": 5,
+          "nodeModulesFilesRead": 4
+        },
+        "tools": {
+          "mcpServers": ["antd:connected"],
+          "toolCalls": 107,
+          "firstWriteAt": 53,
+          "mcpCalls": 44,
+          "mcpResultChars": 191467,
+          "mcpTools": {
+            "antd_list": 1,
+            "antd_info": 31,
+            "antd_doc": 1,
+            "antd_demo": 11
+          },
+          "skills": ["antd"],
+          "libraryCliCalls": 6,
+          "packageReads": 20
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 0,
+        "build": "pass",
+        "code": {
+          "files": 11,
+          "tsLines": 1168,
+          "cssLines": 178,
+          "totalLines": 1346
+        },
+        "bundle": {
+          "jsGzipBytes": 354492,
+          "cssGzipBytes": 908
+        },
+        "summary": {
+          "checksPassed": 18,
+          "checksTotal": 18,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "nav-Dashboard-1440": {
+            "ok": true,
+            "note": "via=menuitem"
+          },
+          "nav-Projects-1440": {
+            "ok": true,
+            "note": "via=menuitem"
+          },
+          "nav-Settings-1440": {
+            "ok": true,
+            "note": "via=menuitem"
+          },
+          "theme-toggle": {
+            "ok": true,
+            "note": "rgb(245, 245, 245) -> rgb(0, 0, 0)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "open=true aria-invalid=2"
+          },
+          "create-project": {
+            "ok": true,
+            "note": "rows 8->9 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=9/9"
+          },
+          "row-actions-menu": {
+            "ok": true,
+            "note": "menuitems=2"
+          },
+          "settings-tabs-keyboard": {
+            "ok": true,
+            "note": "tabs=3 secondSelected=true activation=manual (Enter)"
+          },
+          "notification-switches": {
+            "ok": true,
+            "note": "switches=6"
+          },
+          "nav-Dashboard-390": {
+            "ok": true,
+            "note": "via=menuitem"
+          },
+          "nav-Projects-390": {
+            "ok": true,
+            "note": "via=menuitem"
+          },
+          "nav-Settings-390": {
+            "ok": true,
+            "note": "via=menuitem"
+          },
+          "mobile-drawer-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "mobile-drawer-restore": {
+            "ok": true,
+            "note": ""
+          }
+        },
+        "consistency": {
+          "colors": 5,
+          "backgrounds": 15,
+          "fontSizes": 7,
+          "fontWeights": 3,
+          "radii": 5,
+          "shadows": 2,
+          "spacing": 11,
+          "buttons": 3,
+          "fields": 2
+        },
+        "drift": {
+          "Dashboard": {
+            "colors": 1,
+            "backgrounds": 1,
+            "fontSizes": 3,
+            "fontWeights": 1,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 1,
+            "buttons": 0,
+            "fields": 0
+          },
+          "Projects": {
+            "colors": 0,
+            "backgrounds": 3,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 1,
+            "spacing": 1,
+            "buttons": 1,
+            "fields": 1
+          },
+          "Settings": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 0,
+            "fields": 1
+          }
+        }
+      },
+      "grow": {
+        "usage": {
+          "arm": "antd-tools-grow",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 44,
+          "durationMs": 232957,
+          "costUsd": 1.1958678,
+          "usage": {
+            "input": 32,
+            "cacheCreate": 81472,
+            "cacheRead": 996319,
+            "output": 17235,
+            "thinking": 4000,
+            "total": 1095058,
+            "uncachedInput": 81504
+          },
+          "requests": 16,
+          "peakContextTokens": 88354,
+          "toolCalls": 42,
+          "tools": {
+            "Skill": 1,
+            "Bash": 8,
+            "mcp__antd__antd_info": 16,
+            "mcp__antd__antd_demo": 3,
+            "Write": 3,
+            "Edit": 11
+          },
+          "readCalls": 0,
+          "uniqueFilesRead": 0,
+          "nodeModulesFilesRead": 0
+        },
+        "tools": {
+          "mcpServers": ["antd:connected"],
+          "toolCalls": 42,
+          "firstWriteAt": 25,
+          "mcpCalls": 19,
+          "mcpResultChars": 89790,
+          "mcpTools": {
+            "antd_info": 16,
+            "antd_demo": 3
+          },
+          "skills": ["antd"],
+          "libraryCliCalls": 2,
+          "packageReads": 1
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 0,
+        "build": "pass",
+        "code": {
+          "files": 14,
+          "tsLines": 1637,
+          "cssLines": 178,
+          "totalLines": 1815
+        },
+        "bundle": {
+          "jsGzipBytes": 356221,
+          "cssGzipBytes": 908
+        },
+        "summary": {
+          "checksPassed": 23,
+          "checksTotal": 23,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "nav-Dashboard-1440": {
+            "ok": true,
+            "note": "via=menuitem"
+          },
+          "nav-Projects-1440": {
+            "ok": true,
+            "note": "via=menuitem"
+          },
+          "nav-Settings-1440": {
+            "ok": true,
+            "note": "via=menuitem"
+          },
+          "nav-Team-1440": {
+            "ok": true,
+            "note": "via=menuitem"
+          },
+          "theme-toggle": {
+            "ok": true,
+            "note": "rgb(245, 245, 245) -> rgb(0, 0, 0)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "open=true aria-invalid=2"
+          },
+          "create-project": {
+            "ok": true,
+            "note": "rows 8->9 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=9/9"
+          },
+          "row-actions-menu": {
+            "ok": true,
+            "note": "menuitems=2"
+          },
+          "settings-tabs-keyboard": {
+            "ok": true,
+            "note": "tabs=3 secondSelected=true activation=manual (Enter)"
+          },
+          "notification-switches": {
+            "ok": true,
+            "note": "switches=6"
+          },
+          "team-invite-dialog": {
+            "ok": true,
+            "note": "trapped=true closed=true restored=true"
+          },
+          "team-invite-create": {
+            "ok": true,
+            "note": "aria-invalid=1 rows 6->7 toast=true"
+          },
+          "team-remove": {
+            "ok": true,
+            "note": "menuitems=2 rows 7->6 toast=true"
+          },
+          "nav-Dashboard-390": {
+            "ok": true,
+            "note": "via=menuitem"
+          },
+          "nav-Projects-390": {
+            "ok": true,
+            "note": "via=menuitem"
+          },
+          "nav-Settings-390": {
+            "ok": true,
+            "note": "via=menuitem"
+          },
+          "nav-Team-390": {
+            "ok": true,
+            "note": "via=menuitem"
+          },
+          "mobile-drawer-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "mobile-drawer-restore": {
+            "ok": true,
+            "note": ""
+          }
+        },
+        "consistency": {
+          "colors": 5,
+          "backgrounds": 15,
+          "fontSizes": 7,
+          "fontWeights": 3,
+          "radii": 5,
+          "shadows": 2,
+          "spacing": 11,
+          "buttons": 3,
+          "fields": 2
+        },
+        "drift": {
+          "Dashboard": {
+            "colors": 1,
+            "backgrounds": 1,
+            "fontSizes": 3,
+            "fontWeights": 1,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 1,
+            "buttons": 0,
+            "fields": 0
+          },
+          "Projects": {
+            "colors": 0,
+            "backgrounds": 2,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 0,
+            "fields": 0
+          },
+          "Settings": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 0,
+            "fields": 1
+          },
+          "Team": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 0,
+            "fields": 0
+          }
+        }
+      },
+      "ledger": {
+        "usage": {
+          "arm": "antd-tools-ledger",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 55,
+          "durationMs": 295749,
+          "costUsd": 1.3817498000000001,
+          "usage": {
+            "input": 34,
+            "cacheCreate": 96357,
+            "cacheRead": 1085189,
+            "output": 19686,
+            "thinking": 3992,
+            "total": 1201266,
+            "uncachedInput": 96391
+          },
+          "requests": 17,
+          "peakContextTokens": 103239,
+          "toolCalls": 52,
+          "tools": {
+            "Skill": 1,
+            "Bash": 9,
+            "Glob": 1,
+            "Read": 10,
+            "mcp__antd__antd_info": 20,
+            "mcp__antd__antd_demo": 2,
+            "Write": 8,
+            "Edit": 1
+          },
+          "readCalls": 10,
+          "uniqueFilesRead": 10,
+          "nodeModulesFilesRead": 0
+        },
+        "tools": {
+          "mcpServers": ["antd:connected"],
+          "toolCalls": 52,
+          "firstWriteAt": 42,
+          "mcpCalls": 22,
+          "mcpResultChars": 107599,
+          "mcpTools": {
+            "antd_info": 20,
+            "antd_demo": 2
+          },
+          "skills": ["antd"],
+          "libraryCliCalls": 4,
+          "packageReads": 4
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 0,
+        "build": "pass",
+        "code": {
+          "files": 9,
+          "tsLines": 550,
+          "cssLines": 135,
+          "totalLines": 685
+        },
+        "bundle": {
+          "jsGzipBytes": 366967,
+          "cssGzipBytes": 743
+        },
+        "summary": {
+          "checksPassed": 7,
+          "checksTotal": 7,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "theme-toggle": {
+            "ok": true,
+            "note": "rgb(245, 245, 245) -> rgb(0, 0, 0)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "aria-invalid=3"
+          },
+          "create-invoice": {
+            "ok": true,
+            "note": "rows 7->8 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=8/8"
+          }
+        },
+        "consistency": {
+          "colors": 4,
+          "backgrounds": 8,
+          "fontSizes": 5,
+          "fontWeights": 3,
+          "radii": 5,
+          "shadows": 1,
+          "spacing": 10,
+          "buttons": 2,
+          "fields": 1
+        }
+      },
+      "crossProject": {
+        "colors": {
+          "ledger": 4,
+          "shared": 4,
+          "containment": 1
+        },
+        "backgrounds": {
+          "ledger": 8,
+          "shared": 7,
+          "containment": 0.88
+        },
+        "fontSizes": {
+          "ledger": 5,
+          "shared": 5,
+          "containment": 1
+        },
+        "fontWeights": {
+          "ledger": 3,
+          "shared": 3,
+          "containment": 1
+        },
+        "radii": {
+          "ledger": 5,
+          "shared": 5,
+          "containment": 1
+        },
+        "shadows": {
+          "ledger": 1,
+          "shared": 1,
+          "containment": 1
+        },
+        "spacing": {
+          "ledger": 10,
+          "shared": 9,
+          "containment": 0.9
+        },
+        "buttons": {
+          "ledger": 2,
+          "shared": 2,
+          "containment": 1
+        },
+        "fields": {
+          "ledger": 1,
+          "shared": 1,
+          "containment": 1
+        }
+      }
+    },
+    "mantine-tools": {
+      "build": {
+        "usage": {
+          "arm": "mantine-tools-build",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 181,
+          "durationMs": 865126,
+          "costUsd": 7.3932328,
+          "usage": {
+            "input": 132,
+            "cacheCreate": 327460,
+            "cacheRead": 15114824,
+            "output": 87503,
+            "thinking": 29180,
+            "total": 15529919,
+            "uncachedInput": 327592
+          },
+          "requests": 66,
+          "peakContextTokens": 334439,
+          "toolCalls": 178,
+          "tools": {
+            "Bash": 28,
+            "Skill": 2,
+            "Read": 5,
+            "mcp__mantine__get_item_doc": 59,
+            "mcp__mantine__search_docs": 3,
+            "mcp__mantine__get_item_props": 8,
+            "mcp__mantine__list_items": 1,
+            "mcp__mantine__get_api": 2,
+            "Grep": 6,
+            "Write": 43,
+            "Edit": 21
+          },
+          "readCalls": 5,
+          "uniqueFilesRead": 4,
+          "nodeModulesFilesRead": 1
+        },
+        "tools": {
+          "mcpServers": ["mantine:connected"],
+          "toolCalls": 178,
+          "firstWriteAt": 90,
+          "mcpCalls": 73,
+          "mcpResultChars": 393885,
+          "mcpTools": {
+            "get_item_doc": 59,
+            "search_docs": 3,
+            "get_item_props": 8,
+            "list_items": 1,
+            "get_api": 2
+          },
+          "skills": ["mantine-ui", "mantine-form"],
+          "libraryCliCalls": 0,
+          "packageReads": 16
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 0,
+        "build": "pass",
+        "code": {
+          "files": 37,
+          "tsLines": 1610,
+          "cssLines": 160,
+          "totalLines": 1770
+        },
+        "bundle": {
+          "jsGzipBytes": 185058,
+          "cssGzipBytes": 39794
+        },
+        "summary": {
+          "checksPassed": 18,
+          "checksTotal": 18,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "nav-Dashboard-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "theme-toggle": {
+            "ok": true,
+            "note": "rgb(255, 255, 255) -> rgb(36, 36, 36)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "open=true aria-invalid=4"
+          },
+          "create-project": {
+            "ok": true,
+            "note": "rows 8->9 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=9/9"
+          },
+          "row-actions-menu": {
+            "ok": true,
+            "note": "menuitems=2"
+          },
+          "settings-tabs-keyboard": {
+            "ok": true,
+            "note": "tabs=3 secondSelected=true activation=automatic"
+          },
+          "notification-switches": {
+            "ok": true,
+            "note": "switches=5"
+          },
+          "nav-Dashboard-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "mobile-drawer-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "mobile-drawer-restore": {
+            "ok": true,
+            "note": ""
+          }
+        },
+        "consistency": {
+          "colors": 4,
+          "backgrounds": 8,
+          "fontSizes": 10,
+          "fontWeights": 3,
+          "radii": 4,
+          "shadows": 0,
+          "spacing": 12,
+          "buttons": 5,
+          "fields": 1
+        },
+        "drift": {
+          "Dashboard": {
+            "colors": 1,
+            "backgrounds": 2,
+            "fontSizes": 4,
+            "fontWeights": 0,
+            "radii": 1,
+            "shadows": 0,
+            "spacing": 2,
+            "buttons": 0,
+            "fields": 0
+          },
+          "Projects": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 3,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 1,
+            "buttons": 2,
+            "fields": 0
+          },
+          "Settings": {
+            "colors": 1,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 1,
+            "buttons": 2,
+            "fields": 0
+          }
+        }
+      },
+      "grow": {
+        "usage": {
+          "arm": "mantine-tools-grow",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 77,
+          "durationMs": 339201,
+          "costUsd": 2.2752654,
+          "usage": {
+            "input": 54,
+            "cacheCreate": 143870,
+            "cacheRead": 2759747,
+            "output": 28607,
+            "thinking": 5322,
+            "total": 2932278,
+            "uncachedInput": 143924
+          },
+          "requests": 27,
+          "peakContextTokens": 150849,
+          "toolCalls": 74,
+          "tools": {
+            "Skill": 2,
+            "Bash": 13,
+            "Read": 4,
+            "mcp__mantine__get_item_props": 1,
+            "mcp__mantine__get_item_doc": 27,
+            "Edit": 12,
+            "Write": 13,
+            "Grep": 2
+          },
+          "readCalls": 4,
+          "uniqueFilesRead": 4,
+          "nodeModulesFilesRead": 0
+        },
+        "tools": {
+          "mcpServers": ["mantine:connected"],
+          "toolCalls": 74,
+          "firstWriteAt": 41,
+          "mcpCalls": 28,
+          "mcpResultChars": 137506,
+          "mcpTools": {
+            "get_item_props": 1,
+            "get_item_doc": 27
+          },
+          "skills": ["mantine-ui", "mantine-form"],
+          "libraryCliCalls": 0,
+          "packageReads": 1
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 0,
+        "build": "pass",
+        "code": {
+          "files": 50,
+          "tsLines": 2289,
+          "cssLines": 216,
+          "totalLines": 2505
+        },
+        "bundle": {
+          "jsGzipBytes": 187369,
+          "cssGzipBytes": 39908
+        },
+        "summary": {
+          "checksPassed": 23,
+          "checksTotal": 23,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "nav-Dashboard-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Team-1440": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "theme-toggle": {
+            "ok": true,
+            "note": "rgb(255, 255, 255) -> rgb(36, 36, 36)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "open=true aria-invalid=4"
+          },
+          "create-project": {
+            "ok": true,
+            "note": "rows 8->9 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=9/9"
+          },
+          "row-actions-menu": {
+            "ok": true,
+            "note": "menuitems=2"
+          },
+          "settings-tabs-keyboard": {
+            "ok": true,
+            "note": "tabs=3 secondSelected=true activation=automatic"
+          },
+          "notification-switches": {
+            "ok": true,
+            "note": "switches=5"
+          },
+          "team-invite-dialog": {
+            "ok": true,
+            "note": "trapped=true closed=true restored=true"
+          },
+          "team-invite-create": {
+            "ok": true,
+            "note": "aria-invalid=1 rows 6->7 toast=true"
+          },
+          "team-remove": {
+            "ok": true,
+            "note": "menuitems=2 rows 7->6 toast=true"
+          },
+          "nav-Dashboard-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Projects-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Settings-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "nav-Team-390": {
+            "ok": true,
+            "note": "via=a"
+          },
+          "mobile-drawer-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "mobile-drawer-restore": {
+            "ok": true,
+            "note": ""
+          }
+        },
+        "consistency": {
+          "colors": 4,
+          "backgrounds": 8,
+          "fontSizes": 10,
+          "fontWeights": 3,
+          "radii": 4,
+          "shadows": 0,
+          "spacing": 12,
+          "buttons": 5,
+          "fields": 1
+        },
+        "drift": {
+          "Dashboard": {
+            "colors": 1,
+            "backgrounds": 2,
+            "fontSizes": 2,
+            "fontWeights": 0,
+            "radii": 1,
+            "shadows": 0,
+            "spacing": 2,
+            "buttons": 0,
+            "fields": 0
+          },
+          "Projects": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 3,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 1,
+            "fields": 0
+          },
+          "Settings": {
+            "colors": 1,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 1,
+            "buttons": 2,
+            "fields": 0
+          },
+          "Team": {
+            "colors": 0,
+            "backgrounds": 0,
+            "fontSizes": 0,
+            "fontWeights": 0,
+            "radii": 0,
+            "shadows": 0,
+            "spacing": 0,
+            "buttons": 0,
+            "fields": 0
+          }
+        }
+      },
+      "ledger": {
+        "usage": {
+          "arm": "mantine-tools-ledger",
+          "subtype": "success",
+          "isError": false,
+          "numTurns": 86,
+          "durationMs": 321153,
+          "costUsd": 2.9001826,
+          "usage": {
+            "input": 62,
+            "cacheCreate": 189218,
+            "cacheRead": 3778253,
+            "output": 31527,
+            "thinking": 7777,
+            "total": 3999060,
+            "uncachedInput": 189280
+          },
+          "requests": 31,
+          "peakContextTokens": 196197,
+          "toolCalls": 79,
+          "tools": {
+            "Skill": 3,
+            "Bash": 16,
+            "Glob": 3,
+            "Read": 3,
+            "mcp__mantine__get_item_doc": 23,
+            "mcp__mantine__get_item_props": 3,
+            "mcp__mantine__search_docs": 2,
+            "Write": 23,
+            "Grep": 3
+          },
+          "readCalls": 3,
+          "uniqueFilesRead": 2,
+          "nodeModulesFilesRead": 0
+        },
+        "tools": {
+          "mcpServers": ["mantine:connected"],
+          "toolCalls": 79,
+          "firstWriteAt": 47,
+          "mcpCalls": 28,
+          "mcpResultChars": 179745,
+          "mcpTools": {
+            "get_item_doc": 23,
+            "get_item_props": 3,
+            "search_docs": 2
+          },
+          "skills": ["mantine-ui", "mantine-form", "mantine-theming"],
+          "libraryCliCalls": 0,
+          "packageReads": 4
+        },
+        "protectedFilesChanged": [],
+        "vendoredLines": 0,
+        "build": "pass",
+        "code": {
+          "files": 23,
+          "tsLines": 724,
+          "cssLines": 80,
+          "totalLines": 804
+        },
+        "bundle": {
+          "jsGzipBytes": 159606,
+          "cssGzipBytes": 39511
+        },
+        "summary": {
+          "checksPassed": 7,
+          "checksTotal": 7,
+          "axeViolationRules": [],
+          "axeViolationNodes": 0,
+          "maxOverflowPx": 0,
+          "runtimeErrors": 0
+        },
+        "checks": {
+          "theme-toggle": {
+            "ok": true,
+            "note": "rgb(255, 255, 255) -> rgb(36, 36, 36)"
+          },
+          "dialog-focus-trap": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-escape-closes": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-focus-restored": {
+            "ok": true,
+            "note": ""
+          },
+          "dialog-validation": {
+            "ok": true,
+            "note": "aria-invalid=3"
+          },
+          "create-invoice": {
+            "ok": true,
+            "note": "rows 7->8 toast=true"
+          },
+          "search-empty-clear": {
+            "ok": true,
+            "note": "clear=true rows=8/8"
+          }
+        },
+        "consistency": {
+          "colors": 3,
+          "backgrounds": 2,
+          "fontSizes": 6,
+          "fontWeights": 3,
+          "radii": 2,
+          "shadows": 0,
+          "spacing": 9,
+          "buttons": 2,
+          "fields": 1
+        }
+      },
+      "crossProject": {
+        "colors": {
+          "ledger": 3,
+          "shared": 3,
+          "containment": 1
+        },
+        "backgrounds": {
+          "ledger": 2,
+          "shared": 2,
+          "containment": 1
+        },
+        "fontSizes": {
+          "ledger": 6,
+          "shared": 6,
+          "containment": 1
+        },
+        "fontWeights": {
+          "ledger": 3,
+          "shared": 3,
+          "containment": 1
+        },
+        "radii": {
+          "ledger": 2,
+          "shared": 2,
+          "containment": 1
+        },
+        "shadows": {
+          "ledger": 0,
+          "shared": 0,
+          "containment": 1
+        },
+        "spacing": {
+          "ledger": 9,
+          "shared": 9,
+          "containment": 1
+        },
+        "buttons": {
+          "ledger": 2,
+          "shared": 2,
+          "containment": 1
+        },
+        "fields": {
+          "ledger": 1,
+          "shared": 1,
+          "containment": 1
+        }
+      }
+    }
+  },
+  "visualReview": {
+    "method": "Blind review of 14 screenshots per approach by a separate Claude Opus 5.5 agent with lettered folders; scores 1-5.",
+    "final": {
+      "antd": {
+        "teamConsistency": 5,
+        "familyMatch": 5,
+        "polish": 4,
+        "note": "Fieldnote, Team and Ledger share shell, tokens and components; stacked mobile rows wrap awkwardly."
+      },
+      "mantine-tools": {
+        "teamConsistency": 5,
+        "familyMatch": 4,
+        "polish": 4,
+        "note": "Coherent sidebar shell; tiny uppercase badges, dark-mode dot contrast, and Ledger drops the sidebar."
+      },
+      "mantine": {
+        "teamConsistency": 5,
+        "familyMatch": 4,
+        "polish": 4,
+        "note": "Same system applied consistently; Ledger drops the sidebar shell; small badges and dark-mode details."
+      },
+      "antd-tools": {
+        "teamConsistency": 5,
+        "familyMatch": 5,
+        "polish": 3,
+        "note": "Literal reuse across Team and Ledger; mobile tables squeeze until dates and status dots wrap."
+      },
+      "shadcn-plain": {
+        "teamConsistency": 4,
+        "familyMatch": 5,
+        "polish": 4,
+        "note": "One family; Team adds an outline badge variant; small sizing slips and two mobile wraps."
+      },
+      "mui": {
+        "teamConsistency": 5,
+        "familyMatch": 5,
+        "polish": 4,
+        "note": "Reused almost exactly across Team and Ledger with clean mobile cards; small dashboard and divider slips."
+      },
+      "shadcn": {
+        "teamConsistency": 5,
+        "familyMatch": 5,
+        "polish": 4,
+        "note": "Team and Ledger indistinguishable from the original pages; column spacing and a low-hierarchy look."
+      },
+      "shadcn-tools": {
+        "teamConsistency": 5,
+        "familyMatch": 5,
+        "polish": 3,
+        "note": "As consistent as shadcn; a clipped mobile select value and a cramped four-column mobile table."
+      },
+      "mui-tools": {
+        "teamConsistency": 5,
+        "familyMatch": 5,
+        "polish": 5,
+        "note": "Applied uniformly to Team and Ledger; the only app with no clipped or broken text at 390 pixels."
+      },
+      "lumen-tools": {
+        "teamConsistency": 4,
+        "familyMatch": 4,
+        "polish": 3,
+        "note": "Avatar initials off center, emails broken mid-word in mobile records, label/value grids with a separate Actions row, smaller Ledger controls."
+      },
+      "vanilla": {
+        "teamConsistency": 5,
+        "familyMatch": 5,
+        "polish": 3,
+        "note": "One shared indigo system; a clipped select value, mid-word email breaks and centered filter labels."
+      },
+      "lumen": {
+        "teamConsistency": 4,
+        "familyMatch": 4,
+        "polish": 2,
+        "note": "Mobile records wrap progress percentages and break emails mid-word; Ledger adds colored KPI values and a new badge variant."
+      }
+    },
+    "firstReviewDiscarded": {
+      "reason": "Page screenshots were taken right after interactions and showed passing states (a theme transition mid-animation, a focused skip link, a hover tooltip). The verifier now settles each page before its screenshot.",
+      "scores": {
+        "mantine-tools": {
+          "teamConsistency": 5,
+          "familyMatch": 4,
+          "polish": 4
+        },
+        "shadcn-plain": {
+          "teamConsistency": 4,
+          "familyMatch": 4,
+          "polish": 4
+        },
+        "lumen": {
+          "teamConsistency": 5,
+          "familyMatch": 3,
+          "polish": 2
+        },
+        "antd": {
+          "teamConsistency": 5,
+          "familyMatch": 5,
+          "polish": 4
+        },
+        "vanilla": {
+          "teamConsistency": 4,
+          "familyMatch": 4,
+          "polish": 3
+        },
+        "mantine": {
+          "teamConsistency": 5,
+          "familyMatch": 4,
+          "polish": 4
+        },
+        "antd-tools": {
+          "teamConsistency": 5,
+          "familyMatch": 5,
+          "polish": 3
+        },
+        "shadcn": {
+          "teamConsistency": 4,
+          "familyMatch": 4,
+          "polish": 4
+        },
+        "lumen-tools": {
+          "teamConsistency": 4,
+          "familyMatch": 4,
+          "polish": 2
+        },
+        "mui-tools": {
+          "teamConsistency": 5,
+          "familyMatch": 5,
+          "polish": 4
+        },
+        "mui": {
+          "teamConsistency": 5,
+          "familyMatch": 5,
+          "polish": 4
+        },
+        "shadcn-tools": {
+          "teamConsistency": 5,
+          "familyMatch": 5,
+          "polish": 5
+        }
+      }
+    }
+  },
+  "provenance": {
+    "date": "2026-12-05",
+    "claudeCode": "2.1.326",
+    "model": "claude-opus-5-5",
+    "effort": "high",
+    "runsPerSession": 1,
+    "lumenCommit": "7aa05b049",
+    "vendorSkills": {
+      "shadcn-ui/ui": "28ec0d7",
+      "mui/material-ui": "eb5ec30",
+      "mantinedev/skills": "cc099a7"
+    },
+    "mcpServers": {
+      "lumen": "packages/mcp at 7aa05b049",
+      "shadcn": "shadcn@4.24.1 mcp (npx)",
+      "antd": "@ant-design/cli@6.7.2 mcp (npx)",
+      "mui": "@mui/mcp@0.1.11 (local install)",
+      "mantine": "@mantine/mcp-server@9.9.0 (local install; the mantine build session used npx)"
+    }
+  }
+}

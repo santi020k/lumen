@@ -52,6 +52,15 @@ new surfaces. Use phone and desktop widths for responsive changes and both theme
 changes. Check long translated labels, enlarged text, overflow, shared borders, and visible focus.
 Respect reduced motion and verify that clipping does not hide focus rings or overlays.
 
+At phone width, look for these and fix them before handoff:
+
+- Words, email addresses, numbers, or percentages broken across lines, and labels squeezed into a
+  column narrower than their content.
+- Table rows that separate a record's actions from the record or turn them into a labelled row.
+- Initials, icons, and badges off center inside their frame.
+- Controls on a new page or app that are taller or shorter than the same controls on existing pages,
+  and colors, variants, or spacing that no existing page uses for the same meaning.
+
 For native adapters, use their supported platform, accessibility, and text-scaling conventions.
 Distinguish compilation, simulator/emulator checks, and physical-device evidence. An unavailable
 browser or device leaves that behavior unverified; source inspection does not prove it worked.

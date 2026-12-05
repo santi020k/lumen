@@ -25,6 +25,7 @@ fn cases() -> Vec<(&'static str, Element)> {
             "alert-destructive-glass",
             rsx! { Alert { glass: Glass::Subtle, variant: AlertVariant::Destructive, "Build failed." } },
         ),
+        ("avatar-children", rsx! { Avatar { "SL" } }),
         ("avatar-fallback", rsx! { Avatar { fallback: "SL" } }),
         (
             "avatar-image",

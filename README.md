@@ -23,7 +23,7 @@
 
 <p align="center">
   <strong>Figma Community</strong> ·
-  <a href="https://www.figma.com/community/file/1662337342676541513/lumen-ui-library-v5">Lumen UI Library</a> ·
+  <a href="https://www.figma.com/community/file/1662337342676541513/lumen-ui-library-v6">Lumen UI Library</a> ·
   <a href="https://www.figma.com/community/file/1700607667944072280/lumen-templates">Lumen Templates</a> ·
   <a href="https://www.figma.com/community/file/1700608473577262170/lumen-playgrounds">Lumen Playgrounds</a>
 </p>

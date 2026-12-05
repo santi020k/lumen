@@ -130,6 +130,11 @@ shares the Lumen major version; no earlier version was published to crates.io.
   its hue and saturation and moves its lightness until it reaches 4.5:1 on `canvas`, `surface`,
   `surface-muted` and `brand-soft`, so hue 264 in the dark scheme gives `264 88% 70%` instead of
   `264 88% 60%`.
+- `Avatar` renders no empty fallback element when only children are given, matching
+  `lumen-react`, so initials passed as children are centered.
+- Stacked `layout="records"` table rows wrap their cells instead of using a fixed grid: a long value
+  such as an email address takes its own line instead of breaking mid-word, and `100%` stays whole.
+  `ui-table__cell--actions` places row actions at the end of the record's first line.
 - Give every component root in `assets/lumen.css` the theme font. 89 roots, including `Stat`,
   `DataTable`, the charts and the layout primitives, set no font, so without a `body` font they
   rendered in the browser's default font. Parts still inherit and code keeps its mono font.

@@ -2699,6 +2699,12 @@
     }
   }
 
+  :is(.ui-table-wrap, .ui-data-table) .ui-table__cell--actions {
+    width: 1%;
+    white-space: nowrap;
+    text-align: end;
+  }
+
   .ui-table__label {
     display: none;
   }
@@ -2730,8 +2736,8 @@
     }
 
     .ui-table-wrap--records tbody tr {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+      display: flex;
+      flex-wrap: wrap;
       gap: 1rem;
       padding: 1rem;
     }
@@ -2742,10 +2748,11 @@
 
     .ui-table-wrap--records tbody td {
       display: block;
-      min-width: 0;
+      flex: 1 1 9rem;
+      max-width: 100%;
       padding: 0;
       border: 0;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
       white-space: normal;
       text-align: start;
     }
@@ -2759,7 +2766,23 @@
     }
 
     .ui-table-wrap--records .ui-table__cell--wide {
-      grid-column: 1 / -1;
+      flex-basis: 100%;
+    }
+
+    .ui-table-wrap--records tbody .ui-table__cell--actions {
+      flex: 0 0 auto;
+      order: -1;
+      width: auto;
+      margin-inline-start: auto;
+    }
+
+    .ui-table-wrap--records .ui-table__cell--actions .ui-table__label {
+      display: none;
+    }
+
+    .ui-table-wrap--records tbody tr:has(> .ui-table__cell--actions) > :first-child:not(.ui-table__cell--actions) {
+      flex: 1 1 calc(100% - 3.75rem);
+      order: -2;
     }
 
     .ui-table-wrap--records tbody tr + tr[data-ui-datatable-detail] {
@@ -3086,11 +3109,11 @@
   @media (max-width: 48rem) {
     .ui-table-wrap--records tbody th {
       display: block;
-      grid-column: 1 / -1;
-      min-width: 0;
+      flex: 1 1 100%;
+      max-width: 100%;
       padding: 0;
       border: 0;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
       white-space: normal;
       text-align: start;
     }

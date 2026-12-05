@@ -40,6 +40,10 @@
 
 ### Minor Changes
 
+- Add `ui-table__cell--actions` for a table row's action buttons or menu trigger. The column hugs its
+  content at the row end; in `layout="records"` the cell moves to the end of the record's first line
+  and hides its label.
+
 - Ship a small declaration file for each public component at `dist/types/<component>.d.ts`. It holds
   the component, its parts and their props with JSDoc, plus the import line and stylesheets to load;
   `dist/types/index.json` lists every file. Each file includes the `@santi020k/lumen-core` types it
@@ -731,6 +735,13 @@
   that doesn't rely on CSS-generated attribute text.
 
 ### Patch Changes
+
+- `Avatar` no longer renders an empty fallback element when only `children` are given, so initials
+  passed as children are centered instead of pushed below an empty grid row.
+
+- Stacked `layout="records"` rows now wrap their cells in a flex row instead of a fixed grid, and cells
+  use `overflow-wrap: break-word`. A value too long to share a line, such as an email address, takes a
+  line of its own instead of breaking mid-word, and figures such as `100%` no longer split across lines.
 
 - Ship `AGENTS.md`, a guide of about 2,400 characters for coding agents. It covers setup, the
   per-component declaration files in `dist/types/`, and listing components with `ls`, so an agent

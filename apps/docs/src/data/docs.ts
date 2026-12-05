@@ -5173,7 +5173,7 @@ const apiReferenceByComponent = {
       'layout',
       '"scroll" | "records"',
       '"scroll"',
-      'Opt into labeled records below 48rem. The stacked display drops native table semantics, so set role="table", "rowgroup", "row", "columnheader" and "cell" explicitly, and start each body cell with an aria-hidden span of class ui-table__label holding its column label.'
+      'Opt into labeled records below 48rem. The stacked display drops native table semantics, so set role="table", "rowgroup", "row", "columnheader" and "cell" explicitly, and start each body cell with an aria-hidden span of class ui-table__label holding its column label. Add ui-table__cell--wide to a cell that should span the record, and ui-table__cell--actions to the cell holding row actions: it hugs the row end and moves to the end of the record\'s first line without a label.'
     ),
     apiRow(
       'children',

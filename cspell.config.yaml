@@ -2,6 +2,10 @@ version: "0.2"
 language: en
 words:
   - Fieldnote
+  - antd
+  - mantine
+  - mantinedev
+  - shadcn
   - numstat
   - rollouts
   - CLDR

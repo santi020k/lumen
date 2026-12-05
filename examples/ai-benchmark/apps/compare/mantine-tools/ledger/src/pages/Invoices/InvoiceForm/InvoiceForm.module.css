@@ -1,0 +1,4 @@
+/* An error under one input grows its own cell and never moves the input beside it. */
+.row {
+  align-items: start;
+}

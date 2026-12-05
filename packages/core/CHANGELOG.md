@@ -36,6 +36,10 @@
 
 ### Minor Changes
 
+- Add `ui-table__cell--actions` for a table row's action buttons or menu trigger. The column hugs its
+  content at the row end; in `layout="records"` the cell moves to the end of the record's first line
+  and hides its label.
+
 - Add the core contracts for four components promoted from recipes:
   - `LumenSiteHeaderCollapse` and `resolveLumenSiteHeaderCollapse`. `createLumenSiteHeaderController`
     binds a `data-collapse="sheet"` header to its native popover: it syncs the open state, moves
@@ -873,6 +877,10 @@
 - Name a Kanban column by its `[data-ui-kanban-column-label]` before the `h2` or `h3` around it.
   Wrap the column name in that label when the heading also shows a count, so moves announce
   "Move requested to In progress." rather than "In progress 1".
+
+- Stacked `layout="records"` rows now wrap their cells in a flex row instead of a fixed grid, and cells
+  use `overflow-wrap: break-word`. A value too long to share a line, such as an email address, takes a
+  line of its own instead of breaking mid-word, and figures such as `100%` no longer split across lines.
 
 - Give every component root the theme font. 89 component roots, including `Stat`, `StatGroup`,
   `DataTable`, `Breadcrumb`, `Toolbar`, the charts, the AI components and the layout primitives

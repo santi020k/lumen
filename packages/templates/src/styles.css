@@ -758,10 +758,6 @@
   font-size: 0.65rem;
 }
 
-.template-table__actions {
-  width: 1%;
-}
-
 /* Analytics */
 .template-filters .ui-date-range-picker {
   min-width: min(100%, 24rem);
@@ -1207,23 +1203,8 @@
     border-block-start: 1px solid hsl(var(--line));
   }
 
-  .template-table.ui-table-wrap--records tbody tr {
-    position: relative;
-  }
-
-  .template-table.ui-table-wrap--records tbody th {
-    padding-inline-end: 2.75rem;
-  }
-
   .template-table.ui-table-wrap--records .template-table__numeric {
     text-align: start;
-  }
-
-  .template-table.ui-table-wrap--records .template-table__actions {
-    position: absolute;
-    top: 0.5rem;
-    right: 0.5rem;
-    width: auto;
   }
 
   .ui-card > .template-table.ui-table-wrap--records tbody tr {
@@ -1237,10 +1218,6 @@
 
   .template-section--open > .template-table.ui-table-wrap--records tbody tr {
     padding-inline: 0;
-  }
-
-  .template-section--open > .template-table.ui-table-wrap--records .template-table__actions {
-    right: 0;
   }
 }
 

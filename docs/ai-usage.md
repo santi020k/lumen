@@ -1011,6 +1011,10 @@ attributes, and accessible markup.
 - Use Card parts for header/body/actions and a nested Stack inside complex CardContent. Card
   handles missing or hidden parts and wraps footer actions. Choose `density="compact"`,
   `"comfortable"` (default) or `"spacious"` instead of scattering padding overrides.
+- Root density is separate from Card's `density` prop. Without `data-ui-density`, controls are
+  40px with a fine pointer and 44px on touch screens and narrow viewports;
+  `data-ui-density="comfortable"` makes them 44px everywhere, a step larger than unset. Map an
+  app's "Comfortable" or "Default" setting to unset unless it should enlarge controls.
 - Keep text rhythm inside Prose or Typography. Verify long and translated text, enlarged text,
   validation states, optional sections and mobile wrapping before calling a composition finished.
 - For content-led Astro pages, install `editorial` with `lumen add editorial --target astro`.
@@ -1057,7 +1061,18 @@ attributes, and accessible markup.
   `--ui-ease`. Use `--ui-shadow-sm`, `--ui-shadow-md` and `--ui-shadow-lg` for elevation instead of
   custom shadows.
 - Use `glass` as a boolean prop or attribute for glass surfaces when supported.
-- Preserve semantic labels, keyboard paths, focus states, and native form attributes.
+- Preserve semantic labels, keyboard paths, focus states, and native form attributes. Let visible
+  text name links and buttons; an `aria-label` on an element with visible text must start with that
+  text.
+- Write the app's default appearance on `<html>` in the root document: `data-theme`,
+  `data-lumen-preset`, `data-lumen-palette` and `data-ui-density`. A user preference may change them
+  at runtime, but a new page, a later session or a sibling app reads the defaults from source.
+- Before adding a page or a sibling app, read the root document, the global stylesheet and the
+  closest existing page, and reuse their attributes, palette and spacing. Give the same meaning the
+  same component, variant, tone and size; don't add a badge variant, colored metric values or a
+  control size that no existing page uses.
+- At phone width, check that words, emails, numbers and percentages don't break across lines, that
+  a record's actions stay with the record, and that initials and icons sit centered.
 
 ## Figma Handoff
 

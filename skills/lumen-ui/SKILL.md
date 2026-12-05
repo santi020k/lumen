@@ -55,7 +55,9 @@ were single lookups made before any code was written.
 5. Collect icon names into one `lumen_search_icons` call with the `framework`.
 6. Write several files per turn when they don't depend on each other.
 
-When `lumen_check_compatibility` matches, treat those contracts as the installed API. Never read
+Get the contract of every component before you write code with it, including when the app already
+uses it: existing code shows one use, not the API. When `lumen_check_compatibility` matches, treat
+those contracts as the installed API. Never read
 compiled package JS or CSS, and request MCP `source` detail only for one missing fact. For missing
 React details, read the needed `typesFile` files in one command; they include the lumen-core types
 they use. Use `lumen_search` (`limit: 5`, the target, a `kind`) only for unknown names. Skip
@@ -81,12 +83,31 @@ The local MCP server registers only the tools and default framework for the proj
 - Use only public semantic tokens; don't hardcode a second palette.
 - Give every control an accessible name, native semantics, visible focus, and a keyboard path.
   Cover loading, empty, error, success, disabled, and destructive states.
+- Let visible text name a link or button. Don't add an `aria-label` to an element that has
+  visible text; if it needs more context, the label must start with that text.
 - Keep state, navigation, data, and domain logic in the host app. Don't replace working
   architecture or add unrelated dependencies.
+
+## Keep Pages and Apps Consistent
+
+- On web, write the app's default appearance on `<html>` in the root document (`index.html` or the
+  root layout): `data-theme`, `data-lumen-preset`, `data-lumen-palette`, and `data-ui-density`. A
+  user preference may change them at runtime, but the defaults stay in source for the next page,
+  session, or app to read.
+- On web, an app's "Comfortable", "Default", or "Normal" density option means no `data-ui-density`
+  attribute (40px controls on desktop). `data-ui-density="comfortable"` is a step larger (44px);
+  use it only when the app asks for larger controls.
+- Before adding a page, read the root document, the global stylesheet, and the closest existing
+  page. A sibling app that must match copies the root attributes, palette, page base, and layout
+  spacing variables.
+- Give the same meaning the same component, variant, tone, and size the app already uses. Don't
+  add a new badge variant, colored metric values, or another control size on a later page.
 
 ## Before Handoff
 
 For Astro, React, and Elements, pass each generated file to `lumen_validate` with its framework, fix
 errors, and review warnings; it is static and checks no other target. Follow the app's validation
 policy. Confirm imports match the target, providers or themes occur once, and the main interaction
-works with keyboard, focus, touch, and assistive technology.
+works with keyboard, focus, touch, and assistive technology. When the app runs, look at each changed
+page at phone and desktop widths in both themes and fix what the
+[rendered checks](references/verification.md#rendered-evidence) list.

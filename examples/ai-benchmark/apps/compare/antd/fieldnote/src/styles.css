@@ -1,0 +1,308 @@
+/*
+ * Page layout only. All component styling (colour, typography, controls) comes from
+ * antd and the theme tokens in src/theme.ts.
+ */
+
+html,
+body {
+  margin: 0;
+}
+
+html[data-theme='dark'] {
+  background: #000;
+}
+
+html[data-theme='light'] {
+  background: #f5f5f5;
+}
+
+/* Spacing scale switches with the density setting. */
+.fn-density-comfortable {
+  --fn-gap: 24px;
+  --fn-page-pad-block: 32px;
+  --fn-page-pad-inline: 24px;
+  --fn-row-pad: 14px;
+}
+
+.fn-density-compact {
+  --fn-gap: 12px;
+  --fn-page-pad-block: 16px;
+  --fn-page-pad-inline: 16px;
+  --fn-row-pad: 6px;
+}
+
+/* Fallback focus ring for anything antd does not style itself. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--ant-color-primary-border, #0958d9);
+  outline-offset: 2px;
+}
+
+/* ---------- App shell ---------- */
+
+.fn-layout {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.fn-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid var(--ant-color-split, rgba(5, 5, 5, 0.06));
+}
+
+.fn-header-inner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.fn-brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  line-height: 1;
+}
+
+.fn-brand-mark {
+  display: inline-flex;
+  font-size: 22px;
+}
+
+.fn-brand-name {
+  font-size: 18px;
+}
+
+.fn-nav-desktop {
+  flex: 1 1 auto;
+  min-width: 0;
+  align-self: stretch;
+}
+
+.fn-nav-desktop .ant-menu-horizontal {
+  height: 100%;
+  border-bottom: 0;
+  line-height: 62px;
+}
+
+.fn-header-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  line-height: 1;
+}
+
+.fn-menu-button {
+  display: none;
+}
+
+.fn-skip-link {
+  position: absolute;
+  top: -100px;
+  left: 8px;
+  z-index: 1;
+}
+
+.fn-skip-link:focus,
+.fn-skip-link:focus-visible {
+  top: 12px;
+}
+
+.fn-drawer-menu.fn-drawer-menu {
+  border-inline-end: 0;
+}
+
+@media (max-width: 767.98px) {
+  .fn-header.fn-header {
+    padding-inline: 12px;
+  }
+
+  .fn-header-inner {
+    gap: 8px;
+  }
+
+  .fn-menu-button {
+    display: inline-flex;
+  }
+
+  .fn-nav-desktop {
+    display: none;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .fn-theme-label {
+    display: none;
+  }
+}
+
+/* ---------- Page frame ---------- */
+
+.fn-main {
+  outline: none;
+}
+
+.fn-container {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--fn-page-pad-block) var(--fn-page-pad-inline);
+}
+
+@media (max-width: 575.98px) {
+  .fn-container {
+    padding-inline: 12px;
+  }
+}
+
+.fn-footer.fn-footer {
+  padding: 16px;
+  text-align: center;
+}
+
+.fn-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-bottom: var(--fn-gap);
+}
+
+.fn-page-heading {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.fn-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fn-section {
+  margin-bottom: var(--fn-gap);
+}
+
+.fn-section:last-child {
+  margin-bottom: 0;
+}
+
+.fn-flush.fn-flush {
+  margin: 0;
+}
+
+.fn-visually-hidden.fn-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.fn-min-0 {
+  min-width: 0;
+}
+
+.fn-full-width.fn-full-width {
+  width: 100%;
+}
+
+.fn-full-height {
+  height: 100%;
+}
+
+/* ---------- Dashboard ---------- */
+
+.fn-stat-card {
+  height: 100%;
+}
+
+.fn-stat-card .ant-progress {
+  margin: 8px 0 4px;
+}
+
+.fn-plain-list {
+  margin: 4px 0 0;
+  padding-left: 1.25em;
+}
+
+.fn-list-row {
+  display: grid;
+  gap: 4px;
+  padding-block: var(--fn-row-pad);
+}
+
+/* ---------- Projects ---------- */
+
+.fn-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.fn-toolbar-search.fn-toolbar-search {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.fn-toolbar-select.fn-toolbar-select {
+  flex: 0 1 220px;
+  min-width: 180px;
+}
+
+@media (max-width: 575.98px) {
+  .fn-toolbar-select.fn-toolbar-select {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+}
+
+.fn-result-count.fn-result-count {
+  margin: 12px 0;
+}
+
+.fn-cell-desc {
+  display: block;
+  max-width: 100%;
+}
+
+/* ---------- Forms & settings ---------- */
+
+.fn-modal-form {
+  margin-top: 16px;
+}
+
+.fn-settings-panel {
+  padding-top: 8px;
+}
+
+.fn-section-heading {
+  display: grid;
+  gap: 4px;
+  margin-bottom: var(--fn-gap);
+}
+
+.fn-subheading.fn-subheading {
+  margin: 0 0 4px;
+}
+
+.fn-narrow-form {
+  max-width: 560px;
+}
+
+.fn-divider-tight.fn-divider-tight {
+  margin-block: var(--fn-gap);
+}

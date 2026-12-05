@@ -61,7 +61,11 @@ works in Astro and Elements:
 
 Explicit table roles preserve semantics when mobile CSS changes display. Headers remain available
 to assistive technology; repeated visible labels are hidden from it. Use `ui-table__cell--wide` for
-primary identifiers or action groups that should span the record. Values wrap without truncation.
+primary identifiers that should span the record. Give a row's action buttons or menu trigger
+`ui-table__cell--actions`: the column hugs them at the row's end, and on phones they sit at the end
+of the record's first line without a label. Cells flow in a wrapping row, so a value too long to
+share a line, such as an email address, takes its own line; values wrap without truncation and
+keep whole words where they fit.
 The recipe uses ordinary table children, as required by Lumen's public compound contract.
 Give the wrapper `role="region"`, an accessible name, and `tabIndex={0}` when it can scroll. Labels
 and values should use the same active locale; never derive labels from CSS-generated strings.

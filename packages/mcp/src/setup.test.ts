@@ -201,6 +201,10 @@ describe('lumen_get_setup appearance', () => {
     expect(react).toContain('useThemeToggle')
     expect(react).toContain('data-lumen-preset')
     expect(react).toContain('data-ui-density="compact"')
+    // An app's "Comfortable" setting is the unset default, not the larger root data-ui-density="comfortable".
+    expect(react).toContain('Unset is the default')
+    expect(react).toContain('map an app setting named "comfortable" or "default" to unset')
+    expect(react).toContain('default appearance on <html> in the root document')
     expect(setupFor({ target: 'astro' }).appearance.join('\n')).toContain('UIPrimitives')
     expect(setupFor({ target: 'elements' }).appearance.join('\n')).toContain('<lumen-theme-toggle>')
     expect(getSetup({ target: 'react' }).text).toContain('## Appearance')

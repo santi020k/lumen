@@ -1,0 +1,196 @@
+/* Page layout only. Components are styled by Lumen; colors come from Lumen semantic tokens.
+   Spacing and type scale match Fieldnote so both products read as one family. */
+
+:root {
+  --lg-page-gap: 1.75rem;
+  --lg-block-gap: 1.25rem;
+  --lg-gutter: 1.5rem;
+  --lg-main-pad: 2rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: hsl(var(--canvas));
+  color: hsl(var(--ink));
+  font-family: var(--ui-font);
+  overflow-x: hidden;
+}
+
+/* Shell */
+
+.lg-header {
+  z-index: 10;
+}
+
+.lg-brand {
+  color: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  border-radius: 0.375rem;
+}
+
+.lg-brand:focus-visible {
+  outline: 2px solid hsl(var(--brand));
+  outline-offset: 3px;
+}
+
+.lg-main {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding: var(--lg-main-pad) var(--lg-gutter) 4rem;
+}
+
+.lg-main:focus {
+  outline: none;
+}
+
+@media (max-width: 479.98px) {
+  :root {
+    --lg-gutter: 1rem;
+    --lg-main-pad: 1.5rem;
+  }
+}
+
+/* Page */
+
+.lg-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lg-page-gap);
+  min-width: 0;
+}
+
+.lg-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.lg-page-header__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.lg-page-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.lg-page-lede {
+  margin: 0;
+  color: hsl(var(--ink-soft));
+}
+
+.lg-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lg-block-gap);
+  min-width: 0;
+}
+
+.lg-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Summary */
+
+.lg-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--lg-block-gap);
+}
+
+/* Invoices */
+
+.lg-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--lg-block-gap);
+}
+
+@media (min-width: 640px) {
+  .lg-toolbar {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: end;
+  }
+}
+
+.lg-result-count {
+  margin: calc(var(--lg-block-gap) * -0.5) 0 0;
+  color: hsl(var(--ink-soft));
+  font-size: 0.875rem;
+}
+
+.lg-invoice-number {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.lg-client {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.lg-client__name {
+  overflow-wrap: anywhere;
+}
+
+.lg-client__email {
+  color: hsl(var(--ink-muted));
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.lg-amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Forms */
+
+.lg-dialog-lede {
+  margin: 0.25rem 0 0;
+  color: hsl(var(--ink-soft));
+}
+
+.lg-form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--lg-block-gap);
+}
+
+@media (min-width: 560px) {
+  .lg-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lg-span-2 {
+    grid-column: 1 / -1;
+  }
+}
+
+.lg-form-status {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.lg-form-status:empty {
+  display: none;
+}

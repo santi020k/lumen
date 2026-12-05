@@ -8801,6 +8801,12 @@ lumen-search-dialog-trigger {
     }
   }
 
+:is(.ui-table-wrap, .ui-data-table) .ui-table__cell--actions {
+    width: 1%;
+    white-space: nowrap;
+    text-align: end;
+  }
+
 .ui-table__label {
     display: none;
   }
@@ -8831,9 +8837,11 @@ lumen-search-dialog-trigger {
       white-space: normal;
     }
 
+    /* Cells flow in a wrapping row: a value too long to share a line, such as an email address,
+       takes a line of its own instead of breaking mid-word. */
     .ui-table-wrap--records tbody tr {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+      display: flex;
+      flex-wrap: wrap;
       gap: 1rem;
       padding: 1rem;
     }
@@ -8842,12 +8850,15 @@ lumen-search-dialog-trigger {
       border-top: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     }
 
+    /* break-word keeps whole words in the minimum width, so a figure such as 100% stays on one
+       line; a word wider than the card still wraps. */
     .ui-table-wrap--records tbody td {
       display: block;
-      min-width: 0;
+      flex: 1 1 9rem;
+      max-width: 100%;
       padding: 0;
       border: 0;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
       white-space: normal;
       text-align: start;
     }
@@ -8861,7 +8872,26 @@ lumen-search-dialog-trigger {
     }
 
     .ui-table-wrap--records .ui-table__cell--wide {
-      grid-column: 1 / -1;
+      flex-basis: 100%;
+    }
+
+    /* Row actions sit at the end of the record's first line, beside its first cell, without a label.
+       The first cell leaves room for one icon button (2.75rem on touch) and the gap, so no other cell
+       joins that line; a wider action group moves to the next line instead of overlapping it. */
+    .ui-table-wrap--records tbody .ui-table__cell--actions {
+      flex: 0 0 auto;
+      order: -1;
+      width: auto;
+      margin-inline-start: auto;
+    }
+
+    .ui-table-wrap--records .ui-table__cell--actions .ui-table__label {
+      display: none;
+    }
+
+    .ui-table-wrap--records tbody tr:has(> .ui-table__cell--actions) > :first-child:not(.ui-table__cell--actions) {
+      flex: 1 1 calc(100% - 3.75rem);
+      order: -2;
     }
 
     /* Details read as part of the record card above them. */
@@ -9192,11 +9222,11 @@ lumen-search-dialog-trigger {
 @media (max-width: 48rem) {
     .ui-table-wrap--records tbody th {
       display: block;
-      grid-column: 1 / -1;
-      min-width: 0;
+      flex: 1 1 100%;
+      max-width: 100%;
       padding: 0;
       border: 0;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
       white-space: normal;
       text-align: start;
     }

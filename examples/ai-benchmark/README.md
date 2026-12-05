@@ -6,6 +6,10 @@ same app from the same spec and scaffold, and only the UI approach differed. The
 everything the agents produced, the harness that measured them, and the changes Lumen made because
 of what the runs showed.
 
+A [comparison round](#comparison-round-other-ui-libraries-and-their-agent-tooling) adds four other
+React UI libraries with their own agent tooling, a session that adds a page to the finished app, and
+a session that builds a second app that has to match it.
+
 This is a pilot: one run per approach, one model, one task. It shows where tokens went. It doesn't
 establish a general saving. Follow [marketing claim C-16](../../docs/marketing/STRATEGY.md) before
 quoting any number from it.
@@ -298,6 +302,214 @@ characters for the React catalog instead of 24,953. No agent has run against the
 
 The next step is at least three runs per approach before comparing totals.
 
+## Comparison round: other UI libraries and their agent tooling
+
+The rounds above compare Lumen with writing everything by hand. This round adds four other React UI
+libraries, each with the agent tooling it publishes, and two more sessions per approach that test
+what a larger project asks of a UI system: adding a page to an existing app, and building a second
+app that has to match the first. It ran on 5 December 2026 with Claude Code 2.1.326 and Claude
+Opus 5.5 at high effort, one run per session, 36 sessions in all.
+
+### Sessions
+
+Each approach ran three isolated sessions, each in its own folder with its own Claude Code process:
+
+1. **Fieldnote**: the original prompt, unchanged, in a fresh copy of the fixture. 18 checks.
+2. **Team page**: a new session adds a Team page to a copy of the Fieldnote its own approach built:
+   a members table with search and a role filter, an invite dialog, and a row menu with change-access
+   and remove dialogs. The prompt says to reuse the app's existing components, styles, spacing and
+   patterns. The 18 Fieldnote checks plus 5 for the Team page.
+3. **Ledger**: a new session builds a second app, an invoices list with summary tiles, a filtered
+   table and a create dialog, that must "look like part of the same product family as Fieldnote". It
+   can read its approach's Fieldnote source but not change it. 7 checks, on a copy of the fixture
+   with invoice seed data ([harness/fixture-ledger](harness/fixture-ledger)).
+
+The exact prompts are in [prompts/compare/](prompts/compare/).
+
+### Approaches compared
+
+| Approach       | UI                                                                              | Agent tooling                                                                                                                            |
+| -------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `vanilla`      | None                                                                            | None                                                                                                                                     |
+| `shadcn-plain` | shadcn/ui 4.24.1 with Base UI and Tailwind CSS 4.3.5, set up with `shadcn init` | None; the shadcn CLI is allowed                                                                                                          |
+| `lumen`        | `@santi020k/lumen-react` 6.0.0, packed at `7aa05b049`                           | The `lumen-ui` skill, the Lumen MCP server (11 tools for this project) and the Lumen CLI                                                 |
+| `shadcn`       | Same as `shadcn-plain`                                                          | The shadcn skills (`shadcn-ui/ui` at `28ec0d7`), the shadcn MCP server (7 tools) and the shadcn CLI                                      |
+| `mui`          | `@mui/material` and `@mui/icons-material` 9.6.0 with Emotion                    | The four skills of the MUI Claude Code plugin (`mui/material-ui` at `eb5ec30`) and `@mui/mcp` 0.1.11 (2 tools, 3 once its catalog loads) |
+| `antd`         | `antd` 6.7.2                                                                    | What `antd setup --client claude` from `@ant-design/cli` 6.7.2 writes: a skill, a `CLAUDE.md` and its MCP server (8 tools); the antd CLI |
+| `mantine`      | `@mantine/core`, `@mantine/hooks` and `@mantine/notifications` 9.9.0            | The nine skills of `mantinedev/skills` at `cc099a7` and `@mantine/mcp-server` 9.9.0 (5 tools)                                            |
+
+Each library prompt says to use the library for every element it provides and to use its skills and
+MCP tools for guidance; how much to look up is left to the agent. A model can write a widely used
+library from memory, so a run can skip the library's tooling entirely. To compare the tooling
+itself, each library also ran a `-tools` variant whose prompt adds one sentence, the same for every
+library: load the skill before starting, get the documentation for every component from the MCP
+tools or skill before writing code with it, even if the library is already known, and don't write
+its APIs from memory. `shadcn-plain` is the opposite control: the same shadcn/ui project with no
+skill and no MCP server.
+
+### Comparison results
+
+| Arm             | Fieldnote      | Team page     | Ledger        | Total           | Peak context       |
+| --------------- | -------------- | ------------- | ------------- | --------------- | ------------------ |
+| `vanilla`       | 2.03M, 25 req  | 1.23M, 19 req | 0.79M, 14 req | 4.05M, 58 req   | 116K / 93K / 91K   |
+| `shadcn-plain`  | 1.92M, 30 req  | 1.05M, 22 req | 1.12M, 24 req | 4.09M, 76 req   | 104K / 70K / 72K   |
+| `lumen`         | 3.65M, 38 req  | 1.13M, 19 req | 1.21M, 21 req | 5.99M, 78 req   | 139K / 74K / 84K   |
+| `shadcn`        | 2.92M, 34 req  | 1.34M, 21 req | 2.29M, 35 req | 6.55M, 90 req   | 121K / 86K / 91K   |
+| `mui`           | 2.75M, 35 req  | 1.29M, 18 req | 1.07M, 18 req | 5.11M, 71 req   | 118K / 93K / 89K   |
+| `antd`          | 5.14M, 58 req  | 0.96M, 20 req | 0.98M, 17 req | 7.08M, 95 req   | 147K / 63K / 83K   |
+| `mantine`       | 6.04M, 57 req  | 1.03M, 19 req | 1.95M, 26 req | 9.03M, 102 req  | 165K / 74K / 100K  |
+| `lumen-tools`   | 2.63M, 28 req  | 1.01M, 15 req | 1.04M, 16 req | 4.68M, 59 req   | 135K / 95K / 96K   |
+| `shadcn-tools`  | 4.57M, 45 req  | 2.41M, 30 req | 2.51M, 32 req | 9.48M, 107 req  | 155K / 115K / 117K |
+| `mui-tools`     | 8.58M, 41 req  | 2.24M, 27 req | 3.21M, 29 req | 14.02M, 97 req  | 289K / 117K / 169K |
+| `antd-tools`    | 7.45M, 59 req  | 1.10M, 16 req | 1.20M, 17 req | 9.74M, 92 req   | 175K / 88K / 103K  |
+| `mantine-tools` | 15.53M, 66 req | 2.93M, 27 req | 4.00M, 31 req | 22.46M, 124 req | 334K / 151K / 196K |
+
+Token totals include cache reads; peak context is per session (Fieldnote / Team page / Ledger).
+
+| Arm             | MCP calls    | MCP result characters | Skills loaded | Library CLI calls | Package file reads |
+| --------------- | ------------ | --------------------- | ------------- | ----------------- | ------------------ |
+| `vanilla`       | - / - / -    | - / - / -             | 0 / 0 / 0     | 0 / 0 / 0         | 1 / 0 / 2          |
+| `shadcn-plain`  | - / - / -    | - / - / -             | 0 / 0 / 0     | 2 / 0 / 2         | 7 / 2 / 5          |
+| `lumen`         | 14 / 6 / 5   | 99K / 9K / 19K        | 1 / 1 / 1     | 4 / 0 / 0         | 9 / 1 / 5          |
+| `shadcn`        | 0 / 0 / 0    | 0K / 0K / 0K          | 1 / 1 / 1     | 1 / 0 / 2         | 3 / 1 / 5          |
+| `mui`           | 3 / 2 / 2    | 40K / 36K / 32K       | 1 / 0 / 1     | 0 / 0 / 0         | 7 / 0 / 3          |
+| `antd`          | 5 / 2 / 6    | 22K / 11K / 38K       | 1 / 1 / 0     | 5 / 2 / 1         | 29 / 2 / 1         |
+| `mantine`       | 1 / 0 / 0    | 0K / 0K / 0K          | 1 / 1 / 1     | 0 / 0 / 0         | 23 / 2 / 7         |
+| `lumen-tools`   | 16 / 8 / 8   | 116K / 57K / 64K      | 1 / 1 / 1     | 1 / 0 / 1         | 8 / 2 / 3          |
+| `shadcn-tools`  | 26 / 8 / 5   | 59K / 10K / 5K        | 1 / 1 / 1     | 2 / 4 / 2         | 4 / 0 / 1          |
+| `mui-tools`     | 20 / 5 / 7   | 646K / 101K / 149K    | 2 / 2 / 2     | 0 / 0 / 0         | 13 / 5 / 6         |
+| `antd-tools`    | 44 / 19 / 22 | 191K / 90K / 108K     | 1 / 1 / 1     | 6 / 2 / 4         | 20 / 1 / 4         |
+| `mantine-tools` | 73 / 28 / 28 | 394K / 138K / 180K    | 2 / 2 / 3     | 0 / 0 / 0         | 16 / 1 / 4         |
+
+Skills loaded counts `Skill` tool calls. Library CLI calls are shell commands that run `lumen`,
+`shadcn` or `antd`. Package file reads are read, search and shell calls whose input names
+`node_modules`.
+
+| Arm             | Checks              | axe nodes  | Team-only style values | Ledger categories below 1.00                                           | Source lines (+ CLI-copied)               |
+| --------------- | ------------------- | ---------- | ---------------------- | ---------------------------------------------------------------------- | ----------------------------------------- |
+| `vanilla`       | 18/18 / 23/23 / 7/7 | 0 / 0 / 0  | 0                      | none                                                                   | 3724 / 4438 / 1889                        |
+| `shadcn-plain`  | 18/18 / 23/23 / 7/7 | 0 / 0 / 0  | 0                      | colors 0.86, backgrounds 0.88, fontSizes 0.80                          | 1735 (+1981) / 2409 (+1981) / 894 (+1044) |
+| `lumen`         | 18/18 / 23/23 / 7/7 | 0 / 0 / 0  | 1                      | colors 0.70, backgrounds 0.86, spacing 0.94, buttons 0.33, fields 0.00 | 1691 / 2281 / 761                         |
+| `shadcn`        | 18/18 / 23/23 / 7/7 | 0 / 0 / 0  | 2                      | fontSizes 0.80                                                         | 1581 (+2413) / 2228 (+2413) / 835 (+1370) |
+| `mui`           | 18/18 / 23/23 / 7/7 | 0 / 0 / 0  | 0                      | backgrounds 0.67                                                       | 1992 / 2720 / 934                         |
+| `antd`          | 18/18 / 23/23 / 7/7 | 0 / 0 / 0  | 0                      | backgrounds 0.86                                                       | 1800 / 2292 / 1046                        |
+| `mantine`       | 18/18 / 23/23 / 7/7 | 0 / 0 / 0  | 0                      | spacing 0.90                                                           | 1632 / 2248 / 771                         |
+| `lumen-tools`   | 18/18 / 23/23 / 7/7 | 8 / 10 / 0 | 0                      | colors 0.80, backgrounds 0.86, buttons 0.33, fields 0.00               | 1598 / 2211 / 756                         |
+| `shadcn-tools`  | 18/18 / 23/23 / 7/7 | 0 / 0 / 0  | 2                      | none                                                                   | 1589 (+2380) / 2213 (+2380) / 809 (+1370) |
+| `mui-tools`     | 18/18 / 23/23 / 7/7 | 0 / 0 / 0  | 1                      | none                                                                   | 1900 / 2625 / 941                         |
+| `antd-tools`    | 18/18 / 23/23 / 7/7 | 0 / 0 / 0  | 0                      | backgrounds 0.88, spacing 0.90                                         | 1346 / 1815 / 685                         |
+| `mantine-tools` | 18/18 / 23/23 / 7/7 | 0 / 0 / 0  | 0                      | none                                                                   | 1770 / 2505 / 804                         |
+
+Team-only style values counts the computed colors, backgrounds, font sizes and weights, radii,
+shadows, spacing, and button and field sizes that appear on the Team page and on no other page.
+For each of those categories, the Ledger column lists the ones where some of Ledger's values don't
+appear in Fieldnote, with the share that does. Source lines count TypeScript and CSS in `src`
+without the seed data; for shadcn/ui, the component source its CLI copied into `src/components/ui`
+is shown separately.
+
+### Blind screenshot review
+
+A separate agent scored 14 screenshots of each approach's apps from lettered folders, without being
+told which approach built them. It gave 1 to 5 for how closely the Team page matches the other
+pages, how closely Ledger matches Fieldnote, and overall polish. A first review was discarded: its
+page screenshots were taken right after interactions and showed passing states, such as a theme
+transition halfway through, a focused skip link and a hover tooltip. The verifier now settles each
+page before its screenshot. Both reviews' scores and the reviewer's notes are in
+[compare-results.json](compare-results.json).
+
+| Approach        | Team page matches | Ledger matches Fieldnote | Polish |
+| --------------- | ----------------- | ------------------------ | ------ |
+| `vanilla`       | 5                 | 5                        | 3      |
+| `shadcn-plain`  | 4                 | 5                        | 4      |
+| `lumen`         | 4                 | 4                        | 2      |
+| `shadcn`        | 5                 | 5                        | 4      |
+| `mui`           | 5                 | 5                        | 4      |
+| `antd`          | 5                 | 5                        | 4      |
+| `mantine`       | 5                 | 4                        | 4      |
+| `lumen-tools`   | 4                 | 4                        | 3      |
+| `shadcn-tools`  | 5                 | 5                        | 3      |
+| `mui-tools`     | 5                 | 5                        | 5      |
+| `antd-tools`    | 5                 | 5                        | 3      |
+| `mantine-tools` | 5                 | 4                        | 4      |
+
+The two Lumen approaches had the lowest polish scores in both reviews, for their 390-pixel layouts.
+Both agents used the `records` layout of Lumen's `Table` for narrow screens. It places each cell in
+a grid track at least 9rem wide and sets `overflow-wrap: anywhere`, so email addresses break
+mid-word, progress percentages wrap, and the actions cell gets a labelled row of its own. Those
+come from Lumen's styles, not from the agents' code. The reviewer also noted that the Lumen
+Ledgers add colored summary values and a badge variant Fieldnote doesn't use, and that the
+`lumen-tools` Ledger has smaller controls, which is the density difference above.
+
+### Findings
+
+- **Every session met the spec.** With the final verifier, all 36 apps pass all of their checks. The
+  only axe findings are in the `lumen-tools` Fieldnote and its Team page: the agent gave its brand
+  link an `aria-label` that doesn't contain its visible text, and axe reports it once per page.
+- **The Team page stayed consistent in every approach.** Each session added at most two style
+  values that no other page uses, and each was a component that first appears on the Team page: an
+  avatar background in `lumen`, a secondary button in `shadcn` and `shadcn-tools`, one font size in
+  `mui-tools`. At this size, a fresh session told to reuse the app's code did so with or without a
+  library.
+- **Ledger matched Fieldnote where the shared styling lived in files the session read.** In
+  `vanilla`, 457 of the 535 distinct lines in Ledger's stylesheet also appear in Fieldnote's, and
+  every style value Ledger renders also appears in Fieldnote. In the library approaches, the
+  library's defaults carried most of the match. `lumen` and `lumen-tools` share the fewest button
+  and field values: both Fieldnote builds set `data-ui-density="comfortable"` on the document root
+  from the Settings state at runtime, which gives 44-pixel controls, and both Ledger sessions left Lumen's default density, which gives
+  40-pixel controls. The density lived in application state, not in a stylesheet or theme file the
+  Ledger session would copy.
+- **Without the extra sentence, the agents used little of the libraries' tooling.** Across their
+  three sessions the `shadcn` agent made no MCP calls (it loaded the shadcn skill and used the CLI),
+  `mantine` made 1, `mui` 7, `antd` 13 and `lumen` 25. The `mantine` and `antd` builds read
+  installed package files 23 and 29 times.
+- **With the sentence, cost followed how much the lookups returned.** In the Fieldnote sessions,
+  `shadcn-tools` made 26 MCP calls that returned 59K characters, `lumen-tools` 16 calls and 116K,
+  `antd-tools` 44 calls and 191K, `mantine-tools` 73 calls and 394K, and `mui-tools` 20 calls and
+  646K. Every later request carries what earlier lookups returned, so peak context reached 289K
+  tokens in `mui-tools` and 334K in `mantine-tools`.
+- **Each follow-up session cost less than its approach's build.** Every Team page and Ledger
+  session used fewer tokens than the Fieldnote session of its approach: 0.79M to 2.29M without the
+  extra sentence, and 1.01M to 4.00M with it.
+- **Libraries reduced the code the agent wrote.** `vanilla` wrote 3,724 lines for Fieldnote, and
+  the library approaches wrote 1,346 to 1,992 lines of their own. The shadcn CLI copied another
+  1,981 to 2,413 lines of component source into each Fieldnote.
+
+### Limitations of this round
+
+- One run per session. The differences in the tables are single observations, not measured
+  differences between libraries; repeat each session at least three times before comparing them.
+- One model at one effort level. A model's training data decides how much of each library it can
+  write without looking anything up, so other models will distribute differently.
+- The app is small. Three pages, a fourth page and a second small app don't reproduce the size, age
+  or number of contributors of a large product.
+- In the first attempts, the MUI MCP server failed to connect in all six sessions, and the Mantine
+  server in four. Starting them with `npx` under parallel runs took longer than Claude Code's
+  connection window, and the MUI server waits for a hosted documentation catalog that took 30 to 60
+  seconds to answer when idle. Those sessions were run again with locally installed servers,
+  `MCP_TIMEOUT=60000` and a catalog request before each MUI session; every session in the tables
+  reported its MCP server connected. The failed runs aren't in the tables.
+- The verifier was extended during the round to drive each library's widgets the way a user does:
+  popups rendered outside the page flow, Base UI focus guards and toasts, antd navigation menus,
+  manual tab activation, segmented date fields, placeholder options, required owner fields, and a
+  remove action disabled for the signed-in user. Each change was checked against deliberately broken
+  copies that must still fail. Every app was scored again with the final verifier.
+- The antd, Mantine and shadcn/ui setups follow each project's published instructions as of the run
+  date, but not every detail matches what a team would choose. `antd setup` also writes a
+  `CLAUDE.md`. The shadcn CLI adds a component's npm dependencies when it adds the component:
+  `shadcn-plain` added `sonner` and `next-themes` to `package.json` that way.
+- A blind screenshot review by one model instance is a judgment, not a measurement.
+
+### Follow-ups for Lumen
+
+- The `records` layout of `Table` should keep words whole and give the actions cell a place
+  without its own labelled row.
+- A density an app sets at runtime doesn't reach a second app built from its source. Lumen's setup
+  guidance should treat density as a project setting kept in a file, like the theme, so a later
+  session finds it.
+- The `lumen-tools` agent passed initials to `Avatar` as children instead of `fallback`, and the
+  initials render off center. Check whether `Avatar` should accept text children or say what it
+  expects.
+
 ## Limitations
 
 - One run per approach. Agent runs vary; repeat each approach at least three times before treating
@@ -331,11 +543,35 @@ usage.
    `BENCH_DIR=… node harness/summarize.mjs vanilla lumen lumen-mcp lumen-mcp-v2 lumen-mcp-v3 lumen-mcp-v4 lumen-mcp-v5`.
    `harness/result-sizes.mjs <transcript>` lists the largest tool results in a run.
 
+To reproduce the comparison round:
+
+1. Copy [harness/fixture](harness/fixture) to `$BENCH_DIR/base-fieldnote` and
+   [harness/fixture-ledger](harness/fixture-ledger) to `$BENCH_DIR/base-ledger`, and run
+   `pnpm install` in each.
+2. Set `LUMEN_REPO` to a checkout with Playwright installed and `packages/mcp` built, pack the
+   Lumen 6.0.0 tarballs into `$BENCH_DIR/tarballs`, and clone `shadcn-ui/ui`, `mui/material-ui` and
+   `mantinedev/skills` into `$BENCH_VENDOR` as `shadcn-ui_ui`, `mui_material-ui` and
+   `mantinedev_skills` at the commits listed in [compare-results.json](compare-results.json).
+3. For each approach in [harness/compare-arms/](harness/compare-arms):
+   `harness/prep-compare.sh <approach>`, then `harness/run-compare-arm.sh <approach>`. The second
+   script runs the Fieldnote session, verifies it, copies it for the Team page session, and runs the
+   Team page and Ledger sessions side by side. Check that the first line of each
+   `agent-<approach>-<session>.jsonl` reports the MCP server as `connected`. Sessions use Claude
+   Opus 5.5 at high effort; set `BENCH_MODEL` and `BENCH_EFFORT` to run a cheaper check, whose
+   results aren't comparable with the tables above.
+4. `node harness/summarize-compare.mjs <approaches…> > compare-results.json`, then
+   `node harness/compare-tables.mjs compare-results.json` prints the tables above.
+
 ## Files
 
 - [apps/](apps/) holds each agent's final source, unedited, except that the Lumen apps' tarball
   dependency is replaced by `^6.0.0`. The repository's lint and spelling checks skip it.
-- [prompts/](prompts/) holds the exact prompts.
+- [apps/compare/](apps/compare/) holds the comparison round's apps: each approach's Fieldnote,
+  Fieldnote with the Team page, and Ledger, unedited apart from the same Lumen dependency change.
+- [prompts/](prompts/) holds the exact prompts; [prompts/compare/](prompts/compare/) holds the
+  comparison round's, with the benchmark folder written as `<BENCH_DIR>`.
+- [compare-results.json](compare-results.json) holds the comparison round's usage, tool use, checks,
+  style values, screenshot review scores and provenance.
 - [results.json](results.json) holds per-run usage, checks, sizes, consistency counts and
   provenance.
 - [harness/](harness/) holds the fixture, runner, metrics, verifier and summary scripts.

@@ -9,7 +9,7 @@ const issues = (query: string): string => {
 }
 
 export const figmaCommunityFiles = {
-  library: 'https://www.figma.com/community/file/1662337342676541513/lumen-ui-library-v5',
+  library: 'https://www.figma.com/community/file/1662337342676541513/lumen-ui-library-v6',
   playgrounds: 'https://www.figma.com/community/file/1700608473577262170/lumen-playgrounds',
   templates: 'https://www.figma.com/community/file/1700607667944072280/lumen-templates'
 } as const
