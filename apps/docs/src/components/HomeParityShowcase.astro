@@ -3,7 +3,6 @@ import {
   Alert,
   Badge,
   Button,
-  ButtonLink,
   Card,
   Checkbox,
   CodeTabs,
@@ -49,7 +48,7 @@ const targets = [
     <figure class="parity__stage">
       <figcaption class="parity__stage-label">
         <Badge variant="outline">Live</Badge>
-        <span>Rendered here with Lumen for Astro. Type a name and tick the review.</span>
+        <span>Lumen for Astro, running on this page</span>
       </figcaption>
 
       <Card as="section" class="parity-demo" data-parity-demo>
@@ -104,13 +103,6 @@ const targets = [
     </div>
   </div>
 
-  <div class="parity__footer">
-    <p>
-      Each platform renders its own native controls and accessibility. The contract and the token
-      names stay the same, and component names follow each platform's conventions.
-    </p>
-    <ButtonLink href="/docs/parity" showArrow variant="inline">Compare platform coverage</ButtonLink>
-  </div>
 </div>
 
 <script>
@@ -251,21 +243,6 @@ const targets = [
     max-height: 34rem;
   }
 
-  .parity__footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: .75rem 2rem;
-  }
-
-  .parity__footer p {
-    max-width: 60ch;
-    margin: 0;
-    color: hsl(var(--ink-soft));
-    font-size: .9rem;
-    line-height: 1.7;
-  }
 
   @media (max-width: 960px) {
     .parity__workspace {
