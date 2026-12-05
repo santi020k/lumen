@@ -1,16 +1,22 @@
-import { describe, expect, test as it, vi } from 'vitest'
+// @vitest-environment jsdom
+import { afterEach, describe, expect, test as it, vi } from 'vitest'
 
 import {
   canLumenShareNatively,
   createLumenShareHref,
   createLumenShareLinks,
   isLumenShareTarget,
+  lumenNativeShareResults,
+  lumenShareResultEventName,
+  lumenShareStartEventName,
   lumenShareTargetLabels,
   lumenShareTargetOpensNewTab,
   lumenShareTargets,
+  readLumenShareResult,
   requestLumenNativeShare,
   resolveLumenShareTargets,
-  resolveLumenShareUrl
+  resolveLumenShareUrl,
+  restoreLumenShareFocus
 } from './share.js'
 
 const url = 'https://Lumen.santi020k.com/docs/../guide?a=1&b=caf\u00E9#top'
@@ -201,5 +207,139 @@ describe('requestLumenNativeShare', () => {
       'unsupported'
     )
     expect(canLumenShareNatively(undefined)).toBe(false)
+  })
+})
+
+describe('share events', () => {
+  it('names the start and result events every adapter dispatches', () => {
+    expect(lumenShareStartEventName).toBe('ui:share-start')
+    expect(lumenShareResultEventName).toBe('ui:share-result')
+  })
+
+  it.each(lumenNativeShareResults)('reads the %s result from a share result event', result => {
+    expect(readLumenShareResult(new CustomEvent(lumenShareResultEventName, { detail: { result } }))).toBe(result)
+  })
+
+  it('covers every outcome requestLumenNativeShare resolves to', async () => {
+    const abort = Object.assign(new Error('cancelled'), { name: 'AbortError' })
+    const outcomes = await Promise.all([
+      requestLumenNativeShare({ share: () => Promise.reject(abort) }, { url: 'https://example.com' }),
+      requestLumenNativeShare({ share: () => Promise.reject(new Error('denied')) }, { url: 'https://example.com' }),
+      requestLumenNativeShare({ share: () => Promise.resolve() }, { url: 'https://example.com' }),
+      requestLumenNativeShare({}, { url: 'https://example.com' })
+    ])
+
+    expect(outcomes).toEqual([...lumenNativeShareResults])
+  })
+
+  it('returns undefined for plain events, other detail shapes, and unknown results', () => {
+    expect(readLumenShareResult(new Event(lumenShareResultEventName))).toBeUndefined()
+    expect(readLumenShareResult(new MouseEvent('click', { detail: 1 }))).toBeUndefined()
+
+    for (const detail of [
+      null,
+      undefined,
+      'shared',
+      7,
+      true,
+      {},
+      { outcome: 'shared' },
+      { result: 'Shared' },
+      { result: 'done' },
+      { result: 1 },
+      { result: null }
+    ]) {
+      expect(readLumenShareResult(new CustomEvent(lumenShareResultEventName, { detail }))).toBeUndefined()
+    }
+  })
+})
+
+describe('restoreLumenShareFocus', () => {
+  afterEach(() => {
+    document.body.replaceChildren()
+  })
+
+  const render = (): { button: HTMLButtonElement; field: HTMLInputElement; item: HTMLLIElement } => {
+    document.body.innerHTML = `
+      <ul>
+        <li data-slot="share-links-native"><button type="button" data-ui-share-native>Share</button></li>
+      </ul>
+      <input aria-label="Note">
+    `
+
+    const button = document.querySelector('button')
+    const field = document.querySelector('input')
+    const item = document.querySelector('li')
+
+    if (!button || !field || !item) throw new Error('Expected the share fixture')
+
+    return { button, field, item }
+  }
+
+  it('returns focus to the button without scrolling when the share sheet left nothing focused', () => {
+    const { button } = render()
+
+    button.focus()
+
+    button.blur()
+
+    expect(document.activeElement).toBe(document.body)
+
+    const focus = vi.spyOn(button, 'focus')
+
+    restoreLumenShareFocus(button)
+
+    expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true })
+    expect(document.activeElement).toBe(button)
+  })
+
+  it('never moves focus the visitor placed on another element', () => {
+    const { button, field } = render()
+
+    field.focus()
+
+    const focus = vi.spyOn(button, 'focus')
+
+    restoreLumenShareFocus(button)
+
+    expect(focus).not.toHaveBeenCalled()
+    expect(document.activeElement).toBe(field)
+  })
+
+  it('leaves a button that kept focus alone', () => {
+    const { button } = render()
+
+    button.focus()
+
+    const focus = vi.spyOn(button, 'focus')
+
+    restoreLumenShareFocus(button)
+
+    expect(focus).not.toHaveBeenCalled()
+    expect(document.activeElement).toBe(button)
+  })
+
+  it('skips hidden buttons, buttons in hidden items, and detached buttons', () => {
+    const { button, item } = render()
+    const focus = vi.spyOn(button, 'focus')
+
+    button.hidden = true
+
+    restoreLumenShareFocus(button)
+
+    button.hidden = false
+
+    item.hidden = true
+
+    restoreLumenShareFocus(button)
+
+    item.hidden = false
+
+    item.remove()
+
+    restoreLumenShareFocus(button)
+
+    expect(focus).not.toHaveBeenCalled()
+    expect(document.activeElement).toBe(document.body)
   })
 })

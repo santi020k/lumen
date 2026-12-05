@@ -305,10 +305,9 @@ describe('product theme appearance', () => {
   })
 
   it('accepts named themes that keep the system font', () => {
-    const systemThemes = [paperTheme, santi020kTheme] as const
-
-    expect(lumenThemeFontSources(...systemThemes)).toEqual({})
-    expect(lumenThemeFontSources(...systemThemes, luminousTheme)).toEqual({
+    // Paper is the only named theme without a bundled family; santi020k bundles Inter.
+    expect(lumenThemeFontSources(paperTheme)).toEqual({})
+    expect(lumenThemeFontSources(paperTheme, luminousTheme)).toEqual({
       Manrope: lumenThemeFonts.manrope.source
     })
   })

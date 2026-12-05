@@ -186,6 +186,12 @@ Renderer-independent number localization is included in the
   real events once Blitz reports mounted, pointer, and scroll events.
 - **P2: Blitz visual regression check.** Turn the Chrome and Blitz screenshot comparison of the
   gallery into a CI check with a per-component threshold.
+- **P1: Publish `lumen-gpui`.** The [crate](../packages/gpui/README.md) is `publish = false`.
+  Publishing it at the current major needs the steps `lumen-gpui-theme` took: a release-manifest
+  entry, a `check:package-majors` member, a version sync script, a Trusted Publishing workflow, and
+  a one-time manual bootstrap in the [GPUI release runbook](gpui-release.md).
+- **P2: More `lumen-gpui` widgets.** Port `MessageActions`, `PromptSuggestions`, and
+  `SourceCitation` from the Dioxus AI set.
 
 ### Consumer adoption tooling
 
@@ -300,6 +306,23 @@ recipes are covered by the [v6 web interaction additions](releases/v6.0.0.md#web
   interaction tests land.
 - Keep full-browser interaction checks focused on behavior contracts; keep pixel regression on one
   deterministic browser and operating system.
+
+### Themes for 6.1
+
+The [gradient fills and Aura plan](gradient-fills-and-aura.md) holds the design, the registration
+checklist and the acceptance criteria.
+
+- **P1, before 6.0.0 ships: keep 6.1 additive.** The GPUI appearance enums are now
+  `#[non_exhaustive]`. Still to do: decide whether GPUI's fixed-length `LumenPreset::ALL` and
+  `fonts::ALL` arrays become slices, and say in the contract and native READMEs that theme enums
+  can gain cases in minor releases.
+- **P2: Brand gradient fills.** Add an optional `brandGradient` to named themes and
+  `createLumenPalette`, drawn on large filled brand surfaces, with `brandSolid` as the fallback.
+  Existing themes must render unchanged.
+- **P2: Aura theme and `glow` elevation.** A gradient-led theme with brand-tinted elevation,
+  8/12/20px radii and a new display font, across web, Dioxus, SwiftUI, Compose and React Native.
+- **P3: Mono theme.** A monospace, square, flat and compact theme for developer and AI tools. It
+  needs a mono font in the catalog and its own plan.
 
 ## Component appearance improvements
 

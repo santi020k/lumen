@@ -17,7 +17,7 @@ const { id, title, triggerLabel, closeLabel, fallbackHref } = Astro.props
 <div class="adaptive-overlay-owner">
   <Link class="adaptive-overlay-fallback" href={fallbackHref}>{triggerLabel}</Link>
   <Button class="adaptive-overlay-trigger" data-ui-dialog-trigger={id} aria-haspopup="dialog" aria-controls={id}>{triggerLabel}</Button>
-  <Dialog class="adaptive-overlay" id={id} aria-labelledby={id + '-title'}>
+  <Dialog class="adaptive-overlay" layout="responsive" id={id} aria-labelledby={id + '-title'}>
     <DialogHeader class="adaptive-overlay__heading">
       <DialogTitle id={id + '-title'}>{title}</DialogTitle>
       <DialogClose variant="outline">{closeLabel}</DialogClose>

@@ -34,6 +34,8 @@
   --lumen-logo-mark: 222 47% 11%;
   --lumen-logo-on-mark: 210 40% 98%;
   --lumen-logo-dot: 38 92% 50%;
+  /* On a theme that sets no --glow, ThemeToggle falls back to its accent default. */
+  --ui-theme-toggle-glow-color: hsl(var(--glow));
 }
 
 :root[data-theme="santi020k-light"],
@@ -186,21 +188,6 @@ body {
   flex: none;
   height: 2rem;
   width: auto;
-}
-
-@property --border-angle {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
-
-@keyframes border-spin {
-  from {
-    --border-angle: 0deg;
-  }
-  to {
-    --border-angle: 360deg;
-  }
 }
 
 .docs-site-header {

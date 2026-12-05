@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -22,11 +23,14 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.tryPerformAccessibilityChecks
@@ -221,6 +225,24 @@ class WearAccessibilityTest {
                 ProgressBarRangeInfo(current = 0f, range = 0f..1f, steps = 0)
             )
         ).assertExists()
+    }
+
+    @Test
+    fun statusAndMetricFocusBoundsCoverTheirWholeSurface() {
+        // TalkBack draws its focus outline and resolves explore-by-touch from these bounds.
+        composeRule.setContent {
+            LumenWearTheme {
+                Column {
+                    LumenWearStatus("Ready", Modifier.width(120.dp), tone = LumenWearTone.Success)
+                    LumenWearMetric("Focus time", "42 min", Modifier.width(160.dp), detail = "18 min to your goal")
+                }
+            }
+        }
+
+        composeRule.onNodeWithText("Ready").assertWidthIsEqualTo(120.dp)
+        composeRule.onNodeWithText("Focus time")
+            .assertWidthIsEqualTo(160.dp)
+            .assertTextEquals("Focus time", "42 min", "18 min to your goal")
     }
 
     @OptIn(ExperimentalTestApi::class)

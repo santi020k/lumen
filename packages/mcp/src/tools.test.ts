@@ -962,6 +962,13 @@ describe('getTokens and getRules', () => {
     expect(result.text).toContain('surfaces own padding')
   })
 
+  it('labels every native theme API, including GPUI', () => {
+    const { text } = getTokens()
+
+    expect(text).toContain('GPUI LumenPreset::Studio')
+    expect(text).not.toContain('undefined LumenPreset')
+  })
+
   it('returns rules', () => {
     const result = getRules()
 

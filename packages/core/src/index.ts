@@ -700,14 +700,20 @@ export {
   type LumenNativeShareResult,
   type LumenShareInput,
   type LumenShareLink,
+  type LumenShareResultDetail,
   type LumenShareTarget,
   lumenDefaultShareTargets,
+  lumenNativeShareResults,
+  lumenShareResultEventName,
+  lumenShareStartEventName,
   lumenShareTargetLabels,
   lumenShareTargetOpensNewTab,
   lumenShareTargets,
+  readLumenShareResult,
   requestLumenNativeShare,
   resolveLumenShareTargets,
-  resolveLumenShareUrl
+  resolveLumenShareUrl,
+  restoreLumenShareFocus
 } from './share.js'
 export {
   createLumenSidebarController,

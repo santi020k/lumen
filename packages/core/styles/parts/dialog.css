@@ -414,6 +414,12 @@
 }
 
 @layer lumen.components {
+  :is(lumen-dialog, lumen-alert-dialog, lumen-drawer, lumen-sheet):has(> dialog) {
+    display: contents;
+  }
+}
+
+@layer lumen.components {
   .ui-alert-dialog {
     max-width: 28rem;
   }
