@@ -81,9 +81,9 @@ class EverydayComponentsInteractionTest {
             LumenRadioCardGroup("Plan", listOf(LumenSelectionCardOption("a", "Personal"), LumenSelectionCardOption("b", "Team", disabled = true)),
                 selected.value, { selected.value = it })
         } } }
-        rule.onNodeWithContentDescription("Notifications").assertIsOff().assertHeightIsAtLeast(48.dp).performClick().assertIsOn()
-        rule.onNodeWithContentDescription("Personal").assertIsNotSelected().performClick().assertIsSelected()
-        rule.onNodeWithContentDescription("Team").assertIsNotEnabled()
+        rule.onNodeWithText("Notifications").assertIsOff().assertHeightIsAtLeast(48.dp).performClick().assertIsOn()
+        rule.onNodeWithText("Personal").assertIsNotSelected().performClick().assertIsSelected()
+        rule.onNodeWithText("Team").assertIsNotEnabled()
         rule.runOnIdle { assertEquals("a", selected.value) }
     }
 
@@ -93,8 +93,8 @@ class EverydayComponentsInteractionTest {
             LumenCheckboxGroup("Delivery", listOf(LumenSelectionOption("mail", "Email"), LumenSelectionOption("sms", "SMS", enabled = false)),
                 selected.value, { selected.value = it }, errorMessage = "Choose a delivery method", required = true)
         } }
-        rule.onNodeWithContentDescription("Email").performClick().assertIsOn()
-        rule.onNodeWithContentDescription("SMS").assertIsNotEnabled()
+        rule.onNodeWithText("Email").performClick().assertIsOn()
+        rule.onNodeWithText("SMS").assertIsNotEnabled()
         rule.onNodeWithText("Choose a delivery method").assertExists()
         rule.runOnIdle { assertEquals(setOf("mail"), selected.value) }
     }

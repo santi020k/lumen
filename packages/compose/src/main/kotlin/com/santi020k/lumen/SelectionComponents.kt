@@ -92,7 +92,7 @@ fun LumenCheckbox(
                 role = Role.Checkbox,
                 onClick = { onCheckedChange(lumenCheckboxNextValue(checked, indeterminate)) }
             )
-            .semantics(mergeDescendants = true) { contentDescription = label }
+            // The visible label and description name the merged row; a content description would repeat them.
             .padding(vertical = LumenSpacing.Sm),
         horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md),
         verticalAlignment = Alignment.Top

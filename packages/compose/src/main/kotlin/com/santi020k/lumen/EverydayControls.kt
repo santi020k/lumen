@@ -236,7 +236,8 @@ private fun SelectionCard(
     Row(modifier.heightIn(min = LumenMinTouchTarget).clip(shape).background(fill).border(if (selected) 2.dp else 1.dp, edge, shape)
         .then(if (radio) Modifier.selectable(selected, interactionSource = interaction, indication = null, enabled = !disabled, role = Role.RadioButton, onClick = onClick)
             else Modifier.toggleable(selected, interactionSource = interaction, indication = null, enabled = !disabled, role = Role.Checkbox, onValueChange = { onClick() }))
-        .semantics(mergeDescendants = true) { contentDescription = label; if (invalid) error("Invalid selection") }
+        // The visible label and description name the merged card; a content description would repeat them.
+        .semantics(mergeDescendants = true) { if (invalid) error("Invalid selection") }
         .lumenFocusRing(focused && !disabled, colors.brand, shape).alpha(if (disabled) 0.6f else 1f).padding(LumenSpacing.Lg),
         horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm), verticalAlignment = Alignment.Top) {
         val marks = lumenSelectionCardMarkColors(colors)
