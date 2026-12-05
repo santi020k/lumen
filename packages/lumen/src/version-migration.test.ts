@@ -17,7 +17,7 @@ describe('v5 version migration', () => {
   it('rejects a v6 migration with the doctor and audit path', () => {
     expect(() => {
       assertLumenMigrationVersion('v6')
-    }).toThrow('lumen doctor and lumen audit-consumer --version 6.0.0')
+    }).toThrow('lumen doctor and lumen audit-consumer . --version 6.0.0')
     expect(() => {
       assertLumenMigrationVersion('v5')
     }).not.toThrow()

@@ -94,7 +94,13 @@ const previousGuides = [
           <ButtonLink href="/docs/migrations/v5-to-v6" showArrow>Read the v5 → v6 guide</ButtonLink>
           <ButtonLink href="/docs/classic" variant="secondary">Explore Lumen Classic</ButtonLink>
         </div>
-        <Code class="docs-upgrade-feature__command" code="pnpm exec lumen doctor" copy language="bash" variant="block" />
+        <Code
+          class="docs-upgrade-feature__command"
+          code={'pnpm exec lumen doctor\npnpm exec lumen audit-consumer . --version 6.0.0'}
+          copy
+          language="bash"
+          variant="block"
+        />
       </div>
       <ol class="docs-upgrade-steps" aria-label="Upgrade steps">
         {upgradeSteps.map((step, index) => (

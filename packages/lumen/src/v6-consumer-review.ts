@@ -1,4 +1,4 @@
-import { readComponentImports } from './component-imports.js'
+import { readComponentImports, readNamedValueImports } from './component-imports.js'
 import type { LumenDiagnosticFinding } from './integration-diagnostics.js'
 
 const migrationGuide = 'https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md'
@@ -52,6 +52,11 @@ const behaviorFinding = (file: string, review: BehaviorReview): LumenDiagnosticF
   severity: 'advisory'
 })
 
+interface TextSignalReview extends BehaviorReview {
+  scriptsOnly?: boolean
+  signals: readonly string[]
+}
+
 const textFinding = (file: string, review: BehaviorReview): LumenDiagnosticFinding => ({
   ...behaviorFinding(file, review),
   message: `${review.message} This source-text match can include comments or examples; it is a review signal, not proof of a regression.`
@@ -68,6 +73,13 @@ const themeToggleReview: BehaviorReview = {
     'Load the page with a theme saved under the old key, toggle it and reload. Check the storage key, any inline script that restores the theme before paint, and every theme-change listener.'
 }
 
+const themeToggleTextReview: TextSignalReview = {
+  ...themeToggleReview,
+  message: `If this code renders lumen-theme-toggle or listens to a Lumen theme toggle: ${themeToggleReview.message}`,
+  scriptsOnly: true,
+  signals: ["'theme-change'", '"theme-change"', '`theme-change`', '<lumen-theme-toggle']
+}
+
 const treeReview: BehaviorReview = {
   anchor: '4-review-the-new-default-appearance',
   example:
@@ -81,7 +93,7 @@ const treeReview: BehaviorReview = {
 const dataTableViewReview: BehaviorReview = {
   anchor: 'tables',
   example:
-    '<DataTableView …><DataTable stickyHeader={false} empty="No orders" … /></DataTableView> restores the Lumen 5 frame and empty row.',
+    '<DataTableView …>{view => <DataTable … stickyHeader={false} empty="No orders" />}</DataTableView> restores the Lumen 5 frame and empty row.',
   message:
     'Tables inside a React DataTableView default to stickyHeader, scroll inside a 36rem focusable "Table" region and render no empty row.',
   rule: 'v6-data-table-view-review',
@@ -105,11 +117,6 @@ const tourHiddenReview: BehaviorReview = {
   message: 'React Tour no longer opens from hidden={false}; TourProps omits hidden.',
   rule: 'v6-tour-hidden-review',
   verification: 'Open and close the tour and confirm it starts in the intended state.'
-}
-
-interface TextSignalReview extends BehaviorReview {
-  scriptsOnly?: boolean
-  signals: readonly string[]
 }
 
 const textReviews: readonly TextSignalReview[] = [
@@ -138,15 +145,21 @@ const textReviews: readonly TextSignalReview[] = [
     signals: ['ui-button--disabled'],
     verification: 'Disable and re-enable each native button, including from scripts, and check its look and tests.'
   },
+  themeToggleTextReview,
   {
-    ...themeToggleReview,
+    ...treeReview,
     scriptsOnly: true,
-    signals: ["'theme-change'", '"theme-change"', '`theme-change`', '<lumen-theme-toggle']
+    // Element boundaries keep lumen-tree-grid and lumen-tree-select out.
+    signals: ['<lumen-tree>', '<lumen-tree ', '<lumen-tree\n', '<lumen-tree\r', '<lumen-tree\t', '<lumen-tree/']
   }
 ]
 
-const reactRootImport = (source: string, path: string): boolean =>
-  source.includes(`'@santi020k/lumen-react/${path}'`) || source.includes(`"@santi020k/lumen-react/${path}"`)
+/** Reads a named value import from a React subpath only when the module is mentioned at all. */
+const importsFromReactSubpath = (source: string, file: string, subpath: string, name: string): boolean => {
+  const path = `@santi020k/lumen-react/${subpath}`
+
+  return source.includes(path) && readNamedValueImports(source, file, path).includes(name)
+}
 
 const importReviews = (source: string, file: string): LumenDiagnosticFinding[] => {
   const imports = readComponentImports(source, file)
@@ -177,10 +190,10 @@ const importReviews = (source: string, file: string): LumenDiagnosticFinding[] =
     )
   }
 
+  // The React ThemeToggle component is a presentational button; useThemeToggle owns storage.
   const usesThemeToggle =
-    reactComponents.has('ThemeToggle') ||
     reactRootNames.has('useThemeToggle') ||
-    (source.includes('useThemeToggle') && reactRootImport(source, 'hooks')) ||
+    importsFromReactSubpath(source, file, 'hooks', 'useThemeToggle') ||
     imports.elements.components.includes('ThemeToggle')
 
   if (usesThemeToggle) findings.push(behaviorFinding(file, themeToggleReview))
@@ -189,7 +202,10 @@ const importReviews = (source: string, file: string): LumenDiagnosticFinding[] =
     findings.push(behaviorFinding(file, treeReview))
   }
 
-  if (reactRootNames.has('DataTableView') || reactRootImport(source, 'components/data-table-view')) {
+  if (
+    reactRootNames.has('DataTableView') ||
+    importsFromReactSubpath(source, file, 'components/data-table-view', 'DataTableView')
+  ) {
     findings.push(behaviorFinding(file, dataTableViewReview))
   }
 

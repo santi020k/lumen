@@ -117,7 +117,7 @@ export function assertLumenMigrationVersion(version: string): asserts version is
   }
 
   throw new Error(
-    `Unsupported Lumen migration ${version}. Lumen 6 supports v5 only; upgrade to Lumen 6, then run lumen doctor and lumen audit-consumer --version 6.0.0.`
+    `Unsupported Lumen migration ${version}. Lumen 6 supports v5 only; upgrade to Lumen 6, then run lumen doctor and lumen audit-consumer . --version 6.0.0.`
   )
 }
 
@@ -159,5 +159,5 @@ export const formatLumenVersionMigration = (report: LumenVersionMigrationReport)
     ...(report.dependencies ? [formatConsumerRollout(report.dependencies)] : []),
     ...(report.consumerAudit ? [formatLumenConsumerUpgradeAudit(report.consumerAudit)] : []),
     'V5 performs no automatic source rewrites. Review async Astro readiness and separately installed CLI; delivery and recipes are optional adoption. The approved contract does not establish registry availability.',
-    'Use --dependencies to inventory or upgrade npm packages to the Lumen 5.0.0 package versions recorded in the v5 contract through the existing pnpm rollout. Projects already on Lumen 5 skip this step: upgrade to Lumen 6, then run lumen doctor and lumen audit-consumer --version 6.0.0. Native Swift/Maven pins remain application-owned.'
+    'Use --dependencies to inventory or upgrade npm packages to the Lumen 5.0.0 package versions recorded in the v5 contract through the existing pnpm rollout. Projects already on Lumen 5 skip this step: upgrade to Lumen 6, then run lumen doctor and lumen audit-consumer . --version 6.0.0. Native Swift/Maven pins remain application-owned.'
   ].join('\n')

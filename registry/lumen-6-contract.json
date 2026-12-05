@@ -689,7 +689,7 @@
       "id": "button-native-disabled-class",
       "kind": "breaking",
       "area": "component behavior",
-      "currentContract": "Lumen 5 Astro and React Buttons add the ui-button--disabled class to a disabled native button. A loading Astro Button is natively disabled.",
+      "currentContract": "Lumen 5 Astro and React Buttons add the ui-button--disabled class to a disabled native button. A loading Astro or React Button is natively disabled.",
       "replacement": "A Button that renders a native button no longer carries ui-button--disabled. Its disabled look comes from :disabled, so setting button.disabled from a script restyles it. React Button asChild and lumen-button keep the class. A loading Button keeps keyboard focus and sets aria-busy and aria-disabled=\"true\" instead of disabled; React blocks activation itself, and Astro blocks it, including form submission, where UIPrimitives is mounted.",
       "migration": "Match :disabled instead of .ui-button--disabled in custom CSS, tests and scripts that target a native Lumen button. Update tests and CSS that expect :disabled on a loading button, and pass disabled as well where the native state is required.",
       "packages": ["@santi020k/lumen-astro", "@santi020k/lumen-react"],

@@ -136,16 +136,28 @@ const htmlImports = (source: string): ValueImport[] => {
   return imports
 }
 
-export const readComponentImports = (source: string, file = '') => {
+const readValueImports = (source: string, file: string): ValueImport[] => {
   const trimmed = source.trimStart()
   const opening = /^---[ \t]*\r?(?:\n|$)/u.exec(trimmed)
   const script = opening ? trimmed.slice(opening[0].length) : source
   const end = opening ? /^---[ \t]*\r?$/mu.exec(script)?.index : undefined
   const body = script.slice(0, end)
+
   // Loose Astro snippets can begin with imports. Markup and HTML comments cannot declare components.
-  const entries = /\.html?$/u.test(file)
-    ? htmlImports(source)
-    : scriptImports(body, !opening && file.endsWith('.astro'))
+  return /\.html?$/u.test(file) ? htmlImports(source) : scriptImports(body, !opening && file.endsWith('.astro'))
+}
+
+/** Named value imports from one module path, ignoring type-only bindings, comments and strings. */
+export const readNamedValueImports = (source: string, file: string, path: string): string[] => [
+  ...new Set(
+    readValueImports(source, file)
+      .filter(entry => entry.path === path)
+      .flatMap(entry => entry.named)
+  )
+]
+
+export const readComponentImports = (source: string, file = '') => {
+  const entries = readValueImports(source, file)
 
   return {
     astro: adapterImports(entries, 'astro'),

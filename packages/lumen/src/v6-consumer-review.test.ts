@@ -80,7 +80,6 @@ describe('v6 consumer behavior reviews', () => {
   })
 
   it.each([
-    ['import { ThemeToggle } from "@santi020k/lumen-react"', 'view.tsx'],
     ['import { useThemeToggle as useScheme } from "@santi020k/lumen-react"', 'view.tsx'],
     ['import { useThemeToggle } from "@santi020k/lumen-react/hooks"', 'view.tsx'],
     ['import { LumenThemeToggleElement } from "@santi020k/lumen-elements"', 'page.ts'],
@@ -92,6 +91,16 @@ describe('v6 consumer behavior reviews', () => {
     expect(findings).toEqual([expect.objectContaining({ rule: 'v6-theme-toggle-storage-review', file })])
     expect(findings[0]?.remediation).toContain("storageKey: 'theme'")
     expect(findings[0]?.remediation).toContain('docs/migrating-v5-to-v6.md#theme-toggle')
+  })
+
+  it.each([
+    ['import { ThemeToggle } from "@santi020k/lumen-react"', 'view.tsx'],
+    ['import type { ThemeToggleOptions } from "@santi020k/lumen-react/hooks"\n// useThemeToggle()', 'view.tsx'],
+    ['import type { DataTableViewProps } from "@santi020k/lumen-react/components/data-table-view"', 'view.tsx'],
+    ['// import { DataTableView } from "@santi020k/lumen-react/components/data-table-view"', 'view.tsx'],
+    ['<lumen-tree-grid></lumen-tree-grid><lumen-tree-select></lumen-tree-select>', 'index.html']
+  ])('does not review presentational, type-only, commented or similarly named surfaces: %s', (source, file) => {
+    expect(findLumen6BehaviorReviews(source, file)).toEqual([])
   })
 
   it('reports the theme toggle review once per file and ignores the v6 event and Astro toggle', () => {
@@ -118,6 +127,8 @@ describe('v6 consumer behavior reviews', () => {
     expect(rules('import { LumenTreeElement } from "@santi020k/lumen-elements"', 'page.ts')).toEqual([
       'v6-tree-expanded-review'
     ])
+    expect(rules('<lumen-tree aria-label="Files"></lumen-tree>', 'index.html')).toEqual(['v6-tree-expanded-review'])
+    expect(rules('<lumen-tree>\n</lumen-tree>', 'page.astro')).toEqual(['v6-tree-expanded-review'])
     expect(
       rules('---\nimport Tree from "@santi020k/lumen-astro/components/Tree"\n---\n<Tree />', 'page.astro')
     ).toEqual([])

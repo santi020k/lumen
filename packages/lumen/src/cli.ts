@@ -23,7 +23,7 @@ import {
   lumenRegistry
 } from './registry.js'
 import { auditLumenTokenCss, type LumenTokenAuditFinding } from './token-audit.js'
-import { formatLumenVersionMigration, migrateLumenVersion } from './version-migration.js'
+import { assertLumenMigrationVersion, formatLumenVersionMigration, migrateLumenVersion } from './version-migration.js'
 
 const args = process.argv.slice(2)
 const command = args[0] ?? 'help'
@@ -428,19 +428,15 @@ const run = async () => {
     }
 
     case 'migrate': {
-      if (name === 'v2' || name === 'v3' || name === 'v4') {
-        throw new Error(
-          `lumen migrate ${name} was removed in Lumen 6. Run it with the Lumen 5 CLI first: npx @santi020k/lumen@5 migrate ${name} --dry-run`
-        )
-      }
-
       if (name === 'v6') {
         throw new Error(
-          'Lumen 6 has no source migration. Upgrade the packages, then run lumen doctor and lumen audit-consumer . --version 6.0.0, and follow docs/migrating-v5-to-v6.md.'
+          'Lumen 6 has no source migration. Upgrade the packages, then run lumen doctor and lumen audit-consumer . --version 6.0.0, and follow https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md.'
         )
       }
 
-      if (name !== 'v5') throw new Error('Missing or invalid migration. Use lumen migrate v5.')
+      if (!name) throw new Error('Missing migration. Use lumen migrate v5.')
+
+      assertLumenMigrationVersion(name)
 
       if (applyRollout && dryRun) throw new Error('Choose either --dry-run or --apply for lumen migrate.')
 

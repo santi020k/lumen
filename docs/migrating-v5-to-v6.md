@@ -464,7 +464,11 @@ Calls with named arguments compile unchanged. Name the argument if you pass `Lum
 `content`, `LumenSheet` `actions`, `LumenStat` `graphic` or `LumenMenuItem` `onClick` positionally,
 or if you pass any of these as a trailing lambda, because new defaulted parameters now follow them:
 `LumenSchedule` `formatTime`, `LumenCascader` `formatDisclosure`, and `onSelectionChange` on
-`LumenBarChart`, `LumenPieChart`, `LumenScatterChart` and `LumenComboChart`.
+`LumenBarChart`, `LumenPieChart`, `LumenScatterChart` and `LumenComboChart`. New parameters also
+come before the last slot of `LumenAlert`, `LumenListRow`, `LumenDisclosure` and `LumenCarousel`
+(`content`), `LumenGauge` (`center`), `LumenSettingsRow` (`control`), `LumenKanbanBoard` and
+`LumenKanbanColumn` (`cardContent`) and `LumenTreeGrid` (`cellContent`). Trailing lambdas still
+compile there; name the slot when you pass it inside the parentheses.
 
 Wear actions add `loading` and `loadingLabel`; `LumenWearTheme` adds a named `theme` option.
 Existing named-argument and trailing-content calls keep their defaults. Name a positional `content`
@@ -602,7 +606,8 @@ Review these areas before accepting new visual baselines:
 1. Product colors placed beside Lumen surfaces, such as logos, illustrations and charts.
 2. Custom `--brand` or `--ui-font` overrides that assumed the Lumen 5 values. Every component root,
    including Container, Stack, Grid and Form, now sets `font-family: var(--ui-font)`; if your app
-   sets its font only on `body`, set `--ui-font` too, or text inside these wrappers switches to Inter.
+   sets its font only on `body`, set `--ui-font` too, or text inside these wrappers switches to the
+   theme's `--ui-font` (Inter by default).
 3. Success and danger buttons inside nested custom themes; check the actual foreground/background
    contrast in both schemes.
 4. Default web fields now match buttons at 40px, growing to 44px on coarse pointers and viewports
@@ -712,8 +717,9 @@ default theme. Named themes with their own elevation keep it.
 - `LumenStat` now defaults to the neutral tone, so a stat without a tone reads in ink beside a brand
   icon, as on the web. Pass the brand tone to keep a brand-colored value.
 - Button intents add an outline case: SwiftUI `LumenButtonIntent.outline`, Compose
-  `LumenButtonIntent.Outline` and React Native `'outline'`. A `switch` or `when` that lists every
-  intent stops compiling; handle the new case or add a default branch.
+  `LumenButtonIntent.Outline` and React Native `'outline'`. A Swift `switch` or Kotlin `when` that
+  lists every intent stops compiling, and so does a TypeScript `never` exhaustiveness check; handle
+  the new case or add a default branch.
 - Segmented controls size to their segments on React Native and Compose, as on SwiftUI and the
   web. For a full-width track with equal segments, pass `Modifier.fillMaxWidth()` on Compose or
   `alignSelf: 'stretch'` (or a width) on React Native.
@@ -808,7 +814,8 @@ None of these is required for the upgrade. Browse the
   [crate changelog](../packages/dioxus/CHANGELOG.md) and renderer limitations before choosing
   Dioxus Native.
 - The `lumen-gpui-theme`, `lumen-gpui` and `lumen-gpui-ce` crates bring Lumen presets, palettes,
-  icons and AI workbench widgets to GPUI applications; see the [GPUI release](gpui-release.md).
+  icons and AI workbench widgets to GPUI applications; see the
+  [`lumen-gpui-theme` README](../packages/gpui-theme/README.md).
 
 ## 6. Verify
 

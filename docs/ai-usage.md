@@ -7,8 +7,8 @@ For Lumen 6, read the [migration guide](migrating-v5-to-v6.md),
 [Lumen Classic](lumen-classic.md) for keeping the Lumen 5 appearance, and
 [selective installation](selective-installation.md). Use the
 [release manifest](../registry/release-manifest.json) for each package's version. Every published
-package shares the Lumen 6 major; take exact minor and patch versions from the manifest. The public plugin and hosted MCP describe their deployed
-snapshot, which can differ from this checkout. Inspect snapshot metadata before using its contracts.
+package shares the Lumen 6 major; take exact minor and patch versions from the manifest. The public
+plugin and hosted MCP describe their deployed snapshot, which can differ from this checkout. Inspect snapshot metadata before using its contracts.
 
 ## Install in ChatGPT or Codex
 
