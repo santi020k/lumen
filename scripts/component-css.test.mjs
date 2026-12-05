@@ -438,6 +438,74 @@ test('scroll-linked keyframes and the progress registration travel with their co
   assert.doesNotMatch(foundation, /--ui-view-progress|@keyframes ui-(?:parallax|view-progress)|animation: ui-parallax/u)
 })
 
+test('component keyframes and property registrations stay out of the shared foundation', async () => {
+  const shared = partitionComponentCss([
+    await read('packages/lumen/styles/world-map.css'),
+    await read('packages/lumen/styles.css')
+  ])
+
+  // Base keyframes such as ui-spin serve many components; every other animation ships with its owner, so
+  // the foundation every route loads does not grow with each new component. Map new ones in keyframeFamily.
+  const strays = readCssNodes(shared.foundation)
+    .filter(node => node.header !== '@layer lumen.base')
+    .flatMap(node => node.text.match(/@(?:keyframes|property) [\w-]+/gu) ?? [])
+
+  assert.deepEqual(strays, [])
+
+  const owners = {
+    'animated-number': ['@keyframes ui-odometer-roll'],
+    chart: ['@keyframes ui-chart-state'],
+    'date-picker': ['@keyframes ui-date-picker-enter'],
+    dialog: ['@keyframes ui-dialog-edge-end'],
+    'dialog-header': ['@keyframes ui-dialog-edge-start'],
+    'install-command': ['@property --_ui-install-command-fade-start', '@keyframes ui-install-command-fade-end'],
+    'message-scroller': ['@property --_ui-message-scroller-fade-end', '@keyframes ui-message-scroller-fade-start'],
+    table: ['@keyframes ui-table-pinned-edge'],
+    'visual-effect': ['@keyframes ui-aurora', '@keyframes ui-path-draw', '@keyframes ui-effect-depth']
+  }
+
+  for (const [part, rules] of Object.entries(owners)) {
+    for (const rule of rules) assert(shared.parts.get(part)?.includes(rule), `${part} owns ${rule}`)
+  }
+})
+
+test('field focus and border rules name one field each so their parts stay separate', async () => {
+  const shared = partitionComponentCss([await read('packages/lumen/styles.css')])
+
+  for (const field of ['input', 'textarea', 'select', 'input-otp']) assert.equal(shared.families.get(field), field)
+
+  const scoped = styleRules(await read('packages/lumen/styles.css')).flatMap(rule => rule.selectors)
+
+  // Repeated classes keep the (0,3,0) weight the shared :is() list gave every field.
+  for (const selector of [
+    '.ui-textarea.ui-textarea.ui-textarea',
+    '.ui-select.ui-select:not(.ui-phone-input__country)',
+    '.ui-input-otp.ui-input-otp.ui-input-otp'
+  ]) {
+    assert(
+      scoped.some(candidate => candidate.startsWith(`${selector}:not(`)),
+      `${selector} keeps its scoped border rules`
+    )
+  }
+})
+
+test('prompt composer rules ship with PromptComposer, not with every Form', async () => {
+  const shared = partitionComponentCss([await read('packages/lumen/styles.css')])
+
+  assert.equal(shared.families.get('form'), 'form')
+  assert.equal(shared.families.get('prompt-composer'), 'prompt-composer')
+
+  const form = await read('packages/core/styles/parts/form.css')
+  const composer = await read('packages/core/styles/parts/prompt-composer.css')
+  const component = await read('packages/core/styles/components/prompt-composer.css')
+
+  assert.doesNotMatch(form, /ui-prompt-composer/u)
+  assert.match(composer, /:is\(\.ui-prompt-composer:is\(\.ui-form\), \.ui-prompt-composer > :is\(\.ui-form\)\)/u)
+
+  // The composer's own rules come after the Form rules they refine.
+  assert.ok(component.indexOf('../parts/form.css') < component.indexOf('../parts/prompt-composer.css'))
+})
+
 test('prose table cells keep whole words when columns size themselves', async () => {
   const selector =
     '.ui-prose :where(table:not(.ui-table, :is(.ui-table-wrap, .ui-data-table) table) :is(th, td)) { overflow-wrap: break-word; }'
@@ -1162,7 +1230,7 @@ test('read-only badges stay pills while interactive tags share the control radiu
 test('open pickers keep the field focus ring', async () => {
   for (const [path, pickers] of [
     ['packages/lumen/styles.css', ['select', 'date-picker']],
-    ['packages/core/styles/parts/input.css', ['select']],
+    ['packages/core/styles/parts/select.css', ['select']],
     ['packages/core/styles/parts/date-picker.css', ['date-picker']]
   ]) {
     const css = await read(path)
@@ -1196,28 +1264,35 @@ test('open pickers keep the field focus ring', async () => {
 })
 
 test('fields draw an attached focus ring and keep hover neutral', async () => {
-  for (const path of ['packages/lumen/styles.css', 'packages/core/styles/parts/input.css']) {
+  const fields = ['input', 'textarea', 'select', 'input-otp']
+
+  // The source styles every field; each generated part carries the rules of its own field.
+  for (const [path, owned] of [
+    ['packages/lumen/styles.css', fields],
+    ...fields.map(field => [`packages/core/styles/parts/${field}.css`, [field]])
+  ]) {
     const css = await read(path)
     const rules = styleRules(css)
-    const focus = rules.find(rule =>
-      rule.selectors.includes(
-        ':is(.ui-input, .ui-textarea, .ui-select, .ui-input-otp):not(.ui-input-group > *):focus-visible'
+
+    for (const field of owned.map(name => `.ui-${name}`)) {
+      const focus = rules.find(rule => rule.selectors.includes(`${field}:not(.ui-input-group > *):focus-visible`))
+
+      assert.ok(focus, `${path}: focus ${field}`)
+
+      assert.match(
+        focus.body,
+        /--_ui-field-ring: var\(--brand\);\s*border-color: hsl\(var\(--_ui-field-ring\)\);\s*outline: 2px solid transparent;\s*outline-offset: 0;\s*box-shadow:\s*0 0 0 1px hsl\(var\(--_ui-field-ring\)\),\s*0 0 0 4px hsl\(var\(--_ui-field-ring\) \/ 0\.18\);/u
       )
-    )
-    const readonly = rules.find(rule => rule.selectors.includes('.ui-input[readonly]'))
 
-    assert.ok(focus, path)
+      // A Select has no read-only state. Elsewhere the ring must come after the read-only rule, which
+      // clears the resting shadow.
+      if (field !== '.ui-select') {
+        const readonly = rules.find(rule => rule.selectors.includes(`${field}[readonly]`))
 
-    // The ring must come after the read-only rule, which clears the resting shadow.
-    assert.ok(readonly && rules.indexOf(focus) > rules.indexOf(readonly), path)
-    assert.match(readonly.body, /box-shadow: none;/u)
+        assert.ok(readonly && rules.indexOf(focus) > rules.indexOf(readonly), `${path}: read-only ${field}`)
+        assert.match(readonly.body, /box-shadow: none;/u)
+      }
 
-    assert.match(
-      focus.body,
-      /--_ui-field-ring: var\(--brand\);\s*border-color: hsl\(var\(--_ui-field-ring\)\);\s*outline: 2px solid transparent;\s*outline-offset: 0;\s*box-shadow:\s*0 0 0 1px hsl\(var\(--_ui-field-ring\)\),\s*0 0 0 4px hsl\(var\(--_ui-field-ring\) \/ 0\.18\);/u
-    )
-
-    for (const field of ['.ui-input', '.ui-textarea', '.ui-select', '.ui-input-otp']) {
       const invalid = rules.find(rule =>
         rule.selectors.includes(`${field}:is([aria-invalid="true"], :user-invalid):focus-visible`)
       )

@@ -1,4 +1,5 @@
 import { setLumenButtonLoading } from './button-loading.js'
+import { setLumenDialogDismissLock } from './dialog-dismiss-lock.js'
 import {
   type LumenFieldError,
   type LumenFormErrorInput,
@@ -6,18 +7,18 @@ import {
   normalizeLumenFormErrors
 } from './forms.js'
 
+export {
+  isLumenDialogDismissLocked,
+  lumenDialogDismissLockAttribute,
+  setLumenDialogDismissLock
+} from './dialog-dismiss-lock.js'
+
 /**
  * Dispatched, bubbling and cancelable, on a DialogForm's `<form>` after a submit passes validation.
  * Call `waitUntil` while the event dispatches to keep the dialog open until the request settles;
  * without it the form submits natively. Read the detail as {@link LumenDialogFormSubmitDetail}.
  */
 export const lumenDialogFormSubmitEventName = 'ui:dialog-form-submit'
-
-/**
- * Present on a dialog surface while dismissal is locked. Dialog, AlertDialog, Drawer and Sheet
- * ignore Escape, outside presses and their close controls until it is removed.
- */
-export const lumenDialogDismissLockAttribute = 'data-dismiss-locked'
 
 /** Default message a DialogForm shows when its submission throws or rejects. */
 export const lumenDialogFormFailureMessage = 'Something went wrong. Try again.'
@@ -53,15 +54,6 @@ const summarySelector = '[data-ui-error-summary]'
 const fieldRootSelector = '[data-ui-field], .ui-field, lumen-field'
 
 const emptyErrors = (): LumenFormErrors => ({ fields: [], form: [] })
-
-/** Whether a dialog surface currently refuses dismissal. */
-export const isLumenDialogDismissLocked = (surface: Element | null | undefined): boolean =>
-  surface?.hasAttribute(lumenDialogDismissLockAttribute) === true
-
-/** Locks or releases a dialog surface's dismissal. Adapters set it while a DialogForm submits. */
-export const setLumenDialogDismissLock = (surface: Element | null | undefined, locked: boolean): void => {
-  surface?.toggleAttribute(lumenDialogDismissLockAttribute, locked)
-}
 
 type NativeControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 

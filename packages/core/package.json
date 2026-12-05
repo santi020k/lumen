@@ -165,6 +165,14 @@
       "types": "./dist/status-display.d.ts",
       "import": "./dist/status-display.js"
     },
+    "./dialog-form": {
+      "types": "./dist/dialog-form.d.ts",
+      "import": "./dist/dialog-form.js"
+    },
+    "./text": {
+      "types": "./dist/text.d.ts",
+      "import": "./dist/text.js"
+    },
     "./styles/foundation.css": "./styles/foundation.css",
     "./styles/themes/paper.css": "./styles/themes/paper.css",
     "./styles/themes/luminous.css": "./styles/themes/luminous.css",

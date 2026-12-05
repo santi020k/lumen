@@ -69,6 +69,14 @@
 }
 
 @layer lumen.components {
+  @keyframes ui-table-pinned-edge {
+    to {
+      box-shadow: inset var(--ui-table-pinned-edge) 0 0 var(--_ui-surface-line);
+    }
+  }
+}
+
+@layer lumen.components {
   @media (forced-colors: active) {
     .ui-table-wrap--sticky-column:not(.ui-table-wrap--records) tr > :is(th, td):first-child {
       border-inline-end: var(--ui-border-width, 1px) solid CanvasText;

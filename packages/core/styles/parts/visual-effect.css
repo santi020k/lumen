@@ -101,6 +101,37 @@
 }
 
 @layer lumen.components {
+  @keyframes ui-aurora {
+    to {
+      transform: translate(4%, -4%) rotate(8deg);
+    }
+  }
+}
+
+@layer lumen.components {
+  @keyframes ui-path-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+@layer lumen.components {
+  @keyframes ui-effect-depth {
+    from {
+      transform: translateY(-5%);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(5%);
+    }
+  }
+}
+
+@layer lumen.components {
   @media (prefers-reduced-motion: reduce) {
     .ui-visual-effect::before {
       /* biome-ignore lint/complexity/noImportantStyles: reduced motion overrides component and inline motion */

@@ -1370,6 +1370,8 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/react/src/expanded-charts.tsx')),
     await readIfExists(p('packages/react/src/chart-interaction.tsx')),
     await readIfExists(p('packages/react/src/data-table.tsx')),
+    await readIfExists(p('packages/react/src/card.tsx')),
+    await readIfExists(p('packages/react/src/input.tsx')),
     await readIfExists(p('packages/react/src/server-components.tsx')),
     await readIfExists(p('packages/react/src/device-frame.tsx')),
     await readIfExists(p('packages/react/src/image-comparison.tsx')),

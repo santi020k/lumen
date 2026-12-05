@@ -62,6 +62,17 @@
 }
 
 @layer lumen.components {
+  @keyframes ui-odometer-roll {
+    from {
+      translate: 0 0;
+    }
+    to {
+      translate: 0 calc(-100% * (var(--ui-odometer-digit, 0) + 10) / 20);
+    }
+  }
+}
+
+@layer lumen.components {
   @media print {
     .ui-animated-number--odometer[data-ui-scroll-reveal-bound="true"]:not(.is-revealed) .ui-animated-number__reel {
       translate: 0 calc(-100% * (var(--ui-odometer-digit, 0) + 10) / 20);

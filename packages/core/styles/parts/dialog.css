@@ -441,6 +441,16 @@
 }
 
 @layer lumen.components {
+  @supports (timeline-scope: --ui-dialog-body) and (animation-timeline: scroll()) {
+    @keyframes ui-dialog-edge-end {
+      from {
+        border-block-start-color: var(--_ui-surface-line);
+      }
+    }
+  }
+}
+
+@layer lumen.components {
   @media (max-width: 40rem) {
     .ui-dialog--responsive .ui-dialog-footer {
       padding-block-end: calc(1.5rem + env(safe-area-inset-bottom, 0px));

@@ -3944,7 +3944,10 @@
     box-shadow: none;
   }
 
-  :is(.ui-input, .ui-textarea, .ui-select, .ui-input-otp):not(.ui-input-group > *):focus-visible {
+  .ui-input:not(.ui-input-group > *):focus-visible,
+  .ui-textarea:not(.ui-input-group > *):focus-visible,
+  .ui-select:not(.ui-input-group > *):focus-visible,
+  .ui-input-otp:not(.ui-input-group > *):focus-visible {
     --_ui-field-ring: var(--brand);
     border-color: hsl(var(--_ui-field-ring));
     outline: 2px solid transparent;
@@ -5191,11 +5194,11 @@
     border: 0;
   }
 
-  :is(.ui-form.ui-prompt-composer, .ui-prompt-composer > .ui-form) > [data-ui-prompt-input] + * > .ui-button {
+  :is(.ui-prompt-composer:is(.ui-form), .ui-prompt-composer > :is(.ui-form)) > [data-ui-prompt-input] + * > .ui-button {
     --ui-button-min-height: var(--_ui-prompt-composer-control);
   }
 
-  :is(.ui-form.ui-prompt-composer, .ui-prompt-composer > .ui-form)
+  :is(.ui-prompt-composer:is(.ui-form), .ui-prompt-composer > :is(.ui-form))
     :is([data-ui-prompt-send], [data-ui-prompt-stop])
     > .ui-button__content {
     position: absolute;
@@ -5452,21 +5455,65 @@
       background-color: hsl(var(--surface));
     }
 
-    :is(
-        .ui-input:not(.ui-phone-input__number, .ui-input-group .ui-input),
-        .ui-textarea,
-        .ui-select:not(.ui-phone-input__country),
-        .ui-input-otp
-      ):not(:disabled, [aria-disabled="true"], [aria-invalid="true"], :user-invalid, [aria-expanded="true"]) {
+    .ui-input:not(.ui-phone-input__number, .ui-input-group .ui-input):not(
+        :disabled,
+        [aria-disabled="true"],
+        [aria-invalid="true"],
+        :user-invalid,
+        [aria-expanded="true"]
+      ),
+    .ui-textarea.ui-textarea.ui-textarea:not(
+        :disabled,
+        [aria-disabled="true"],
+        [aria-invalid="true"],
+        :user-invalid,
+        [aria-expanded="true"]
+      ),
+    .ui-select.ui-select:not(.ui-phone-input__country):not(
+        :disabled,
+        [aria-disabled="true"],
+        [aria-invalid="true"],
+        :user-invalid,
+        [aria-expanded="true"]
+      ),
+    .ui-input-otp.ui-input-otp.ui-input-otp:not(
+        :disabled,
+        [aria-disabled="true"],
+        [aria-invalid="true"],
+        :user-invalid,
+        [aria-expanded="true"]
+      ) {
       border-color: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
     }
 
-    :is(
-        .ui-input:not(.ui-phone-input__number, .ui-input-group .ui-input),
-        .ui-textarea,
-        .ui-select:not(.ui-phone-input__country),
-        .ui-input-otp
-      ):not(
+    .ui-input:not(.ui-phone-input__number, .ui-input-group .ui-input):not(
+        :disabled,
+        [aria-disabled="true"],
+        [readonly],
+        [aria-invalid="true"],
+        :user-invalid,
+        :focus-visible,
+        [aria-expanded="true"]
+      ):hover,
+    .ui-textarea.ui-textarea.ui-textarea:not(
+        :disabled,
+        [aria-disabled="true"],
+        [readonly],
+        [aria-invalid="true"],
+        :user-invalid,
+        :focus-visible,
+        [aria-expanded="true"]
+      ):hover,
+    .ui-select.ui-select:not(.ui-phone-input__country):not(
+        :disabled,
+        [aria-disabled="true"],
+        [readonly],
+        [aria-invalid="true"],
+        :user-invalid,
+        :focus-visible,
+        [aria-expanded="true"]
+      ):hover,
+    .ui-input-otp.ui-input-otp.ui-input-otp:not(
         :disabled,
         [aria-disabled="true"],
         [readonly],
@@ -5478,12 +5525,30 @@
       border-color: color-mix(in srgb, hsl(var(--ink-muted)), hsl(var(--ink)) 35%);
     }
 
-    :is(
-        .ui-input:not(.ui-phone-input__number, .ui-input-group .ui-input),
-        .ui-textarea,
-        .ui-select:not(.ui-phone-input__country),
-        .ui-input-otp
-      ):not(:disabled, [aria-disabled="true"], [aria-invalid="true"], :user-invalid):focus-visible,
+    .ui-input:not(.ui-phone-input__number, .ui-input-group .ui-input):not(
+        :disabled,
+        [aria-disabled="true"],
+        [aria-invalid="true"],
+        :user-invalid
+      ):focus-visible,
+    .ui-textarea.ui-textarea.ui-textarea:not(
+        :disabled,
+        [aria-disabled="true"],
+        [aria-invalid="true"],
+        :user-invalid
+      ):focus-visible,
+    .ui-select.ui-select:not(.ui-phone-input__country):not(
+        :disabled,
+        [aria-disabled="true"],
+        [aria-invalid="true"],
+        :user-invalid
+      ):focus-visible,
+    .ui-input-otp.ui-input-otp.ui-input-otp:not(
+        :disabled,
+        [aria-disabled="true"],
+        [aria-invalid="true"],
+        :user-invalid
+      ):focus-visible,
     .ui-select__trigger[aria-haspopup]:not(
         :disabled,
         [aria-disabled="true"],

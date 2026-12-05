@@ -863,6 +863,10 @@
           "import": "./dist/data.js",
           "types": "./dist/data.d.ts"
         },
+        "./dialog-form": {
+          "import": "./dist/dialog-form.js",
+          "types": "./dist/dialog-form.d.ts"
+        },
         "./figma": {
           "import": "./dist/figma.js",
           "types": "./dist/figma.d.ts"
@@ -969,6 +973,10 @@
           "types": "./dist/tabs.d.ts"
         },
         "./tailwind.css": "./styles/tailwind.css",
+        "./text": {
+          "import": "./dist/text.js",
+          "types": "./dist/text.d.ts"
+        },
         "./theme": {
           "import": "./dist/theme.js",
           "types": "./dist/theme.d.ts"

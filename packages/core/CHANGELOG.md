@@ -850,6 +850,10 @@
   Native component documentation, registry entries and playgrounds cover these contracts. Recompile
   Compose binaries against the 6.0 signatures.
 
+- Add the `/dialog-form` and `/text` subpaths. `/dialog-form` exports the DialogForm controller, its
+  validation helpers and the dialog dismissal lock; `/text` exports `resolveLumenOptionalText`. The
+  React and Web Components adapters import them so a granular build doesn't load the root entry.
+
 ### Patch Changes
 
 - Give every component root the theme font. 89 component roots, including `Stat`, `StatGroup`,
@@ -859,6 +863,13 @@
   `var(--ui-font)` on them at zero specificity. Parts still inherit from their root and `Code` keeps
   its mono font. Your own text inside a layout primitive now follows the theme font as well: if your
   app sets a different font on `body`, set `--ui-font` to that font.
+
+- Ship component animations and form-field styles with the components that use them. Keyframes such
+  as `ui-aurora`, `ui-chart-state`, `ui-date-picker-enter` and `ui-odometer-roll` moved from the
+  shared foundation into their components' stylesheets. `Input`, `Textarea`, `Select`, `InputOTP` and
+  `PromptComposer` each have their own stylesheet part, so a page with one field or a `Form`
+  no longer loads the other fields' or the composer's styles. Selectors keep their specificity, so
+  rendering doesn't change.
 
 - Size `Anchor` index numbers and descriptions at 0.75rem, one step below their links, and round the
   `WorldMap` hover label with the theme's `--ui-radius`. Both rules read tokens that Lumen never

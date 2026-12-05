@@ -80,6 +80,46 @@
 }
 
 @layer lumen.components {
+  @property --_ui-install-command-fade-start {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+}
+
+@layer lumen.components {
+  @property --_ui-install-command-fade-end {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+}
+
+@layer lumen.components {
+  @keyframes ui-install-command-fade-start {
+    from {
+      --_ui-install-command-fade-start: 0px;
+    }
+
+    to {
+      --_ui-install-command-fade-start: calc(var(--_ui-install-command-fade) * 2);
+    }
+  }
+}
+
+@layer lumen.components {
+  @keyframes ui-install-command-fade-end {
+    from {
+      --_ui-install-command-fade-end: calc(var(--_ui-install-command-fade) * 2);
+    }
+
+    to {
+      --_ui-install-command-fade-end: 0px;
+    }
+  }
+}
+
+@layer lumen.components {
   .ui-install-command__scroll:focus-visible {
     border-radius: var(--ui-radius-sm);
     outline: 2px solid hsl(var(--brand));
