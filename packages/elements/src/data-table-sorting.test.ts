@@ -130,3 +130,24 @@ test('a property assigned before connection supplies initial sorting', () => {
   document.body.append(element)
   expect([...element.querySelectorAll('tbody td')].map(cell => cell.textContent)).toEqual(['Alpha', 'Beta'])
 })
+
+test('Elements renders authored columns and rows on upgrade and reports each selection once', () => {
+  document.body.innerHTML = `<lumen-data-table selectable
+    columns='[{"key":"name","header":"Project"}]'
+    rows='[{"id":"lumen","name":"Lumen"},{"id":"pawl","name":"Pawl"}]'></lumen-data-table>`
+
+  const events: unknown[] = []
+
+  document.querySelector('lumen-data-table')?.addEventListener('ui:data-table-selection-change', event => {
+    if (event instanceof CustomEvent) events.push(event.detail)
+  })
+
+  const input = document.querySelector<HTMLInputElement>('tbody tr[data-value="lumen"] input[type="checkbox"]')
+
+  if (!input) throw new Error('Missing row selection input')
+
+  input.click()
+
+  expect(events).toEqual([{ values: ['lumen'] }])
+  expect(document.querySelector<HTMLTableRowElement>('tbody tr[data-value="lumen"]')?.dataset.state).toBe('selected')
+})

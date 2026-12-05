@@ -5,7 +5,7 @@ import { createLumenRevealController, normalizeLumenRevealThreshold } from './re
 
 interface ObserverRecord {
   callback: IntersectionObserverCallback
-  observer: IntersectionObserver
+  observer: Observer
   options?: IntersectionObserverInit
 }
 
@@ -116,6 +116,83 @@ test('a tall element reveals once its visible part fills the threshold share of 
   expect(root.classList.contains('is-revealed')).toBe(false)
 
   record.callback([entry(120)], record.observer)
+
+  expect(root.classList.contains('is-revealed')).toBe(true)
+})
+
+const tallEntry = (root: HTMLElement, height: number, visibleHeight: number): IntersectionObserverEntry => ({
+  target: root,
+  isIntersecting: true,
+  intersectionRatio: visibleHeight / height,
+  boundingClientRect: new DOMRect(0, 0, 100, height),
+  intersectionRect: new DOMRect(0, 0, 100, visibleHeight),
+  rootBounds: new DOMRect(0, 0, 100, window.innerHeight),
+  time: 0
+})
+
+const viewportShareStep = (record: ObserverRecord | undefined, height: number): number | undefined => {
+  const ratios = record?.options?.threshold
+
+  return (Array.isArray(ratios) ? ratios : [])
+    .map(ratio => ratio * height)
+    .find(visibleHeight => visibleHeight >= window.innerHeight * 0.8 && visibleHeight <= window.innerHeight)
+}
+
+test('a reveal too tall for its hundredth steps still reports where it fills the viewport share', () => {
+  // Each hundredth of 51,200px is 512px, so none lands between 80% and 100% of the 768px viewport.
+  const height = 51_200
+  const root = fixture(height)
+
+  cleanup.push(createLumenRevealController(root, { once: false, threshold: 0.8 }).destroy)
+
+  const record = records.at(-1)
+
+  if (!record) throw new Error('Expected active reveal observer')
+
+  const step = viewportShareStep(record, height)
+
+  expect(step).toBeDefined()
+
+  record.callback([tallEntry(root, height, 512)], record.observer)
+
+  expect(root.classList.contains('is-revealed')).toBe(false)
+
+  record.callback([tallEntry(root, height, step ?? 0)], record.observer)
+
+  expect(root.classList.contains('is-revealed')).toBe(true)
+  expect(root.dataset.uiScrollRevealBound).toBe('true')
+})
+
+test('a resize that moves the viewport share replaces the observer and ignores the old one', () => {
+  const root = fixture(51_200)
+
+  cleanup.push(createLumenRevealController(root, { threshold: 0.8 }).destroy)
+
+  const first = records.at(-1)
+
+  if (!first) throw new Error('Expected active reveal observer')
+
+  // Same geometry: the observer already reports the right share.
+  window.dispatchEvent(new Event('resize'))
+
+  expect(records.at(-1)).toBe(first)
+
+  vi.spyOn(root, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 100, 76_800))
+  window.dispatchEvent(new Event('resize'))
+
+  const second = records.at(-1)
+
+  if (!second || second === first) throw new Error('Expected a replacement observer')
+
+  expect(first.observer.disconnect).toHaveBeenCalled()
+  expect(second.observer.observe).toHaveBeenCalledWith(root)
+  expect(viewportShareStep(second, 76_800)).toBeDefined()
+
+  first.callback([tallEntry(root, 76_800, window.innerHeight)], first.observer)
+
+  expect(root.classList.contains('is-revealed')).toBe(false)
+
+  second.callback([tallEntry(root, 76_800, window.innerHeight)], second.observer)
 
   expect(root.classList.contains('is-revealed')).toBe(true)
 })

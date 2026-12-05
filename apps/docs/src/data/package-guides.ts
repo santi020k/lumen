@@ -1,6 +1,6 @@
 import { lumenPackages } from '@santi020k/lumen-core'
 
-import releaseManifest from '../../../../registry/release-manifest.json'
+import releaseManifest from '../../../../registry/release-manifest.json' with { type: 'json' }
 
 export const packageGroups = [
   { id: 'frameworks', title: 'Framework adapters', description: 'Install the adapter that matches your application.' },

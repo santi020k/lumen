@@ -36,6 +36,14 @@ for (const [platform, prefix, version, port] of [
   })
 }
 
+// The interactive consumers from verify-web-consumers.mjs export santi020k for 4.4.0 and santi020k Mono
+// from the v6 Elements consumer; every other consumer exports the Paper preset.
+const brandFamily = (platform: 'react' | 'elements', version: string) => {
+  if (version === '4.4.0') return 'santi020k'
+
+  return version === '6.0.0' && platform === 'elements' ? 'santi020k-mono' : null
+}
+
 for (const platform of ['react', 'elements'] as const) {
   for (const [version, port, prefix] of [
     ['6.0.0', 4764, 'workspace/'],
@@ -98,17 +106,14 @@ for (const platform of ['react', 'elements'] as const) {
       await expect(dialog).not.toBeVisible()
       await expect(trigger).toBeFocused()
       const html = page.locator('html')
-      const branded = version === '4.4.0'
-      await expect(html).toHaveAttribute(
-        branded ? 'data-theme' : 'data-lumen-preset',
-        branded ? 'santi020k-dark' : 'paper'
-      )
-      const toggle = page.getByRole(platform === 'elements' && !branded ? 'switch' : 'button', {
+      const brand = brandFamily(platform, version)
+      await expect(html).toHaveAttribute(brand ? 'data-theme' : 'data-lumen-preset', brand ? `${brand}-dark` : 'paper')
+      const toggle = page.getByRole(platform === 'elements' && !brand ? 'switch' : 'button', {
         name: 'Toggle color theme'
       })
       await toggle.press('Enter')
-      await expect(html).toHaveAttribute('data-theme', branded ? 'santi020k-light' : 'dark')
-      if (platform === 'react' && !branded) {
+      await expect(html).toHaveAttribute('data-theme', brand ? `${brand}-light` : 'dark')
+      if (platform === 'react' && !brand) {
         for (const [initial, expected] of [
           ['lumen-dark', 'lumen-light'],
           ['santi020k-light', 'santi020k-dark']

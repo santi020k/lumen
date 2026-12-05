@@ -51,12 +51,18 @@ describe('dashboard adapter contracts', () => {
     chart.references = [{ id: 'reach', label: 'Reach threshold', x: 10 }]
     chart.series = [{ id: 'growth', label: 'Growth', data: [{ x: 10, y: 5 }] }]
     document.body.append(chart)
-    // Log 10 sits midway between 1 and 100 on the plot frame: left 44, right 640 - 24.
-    expect(chart.querySelector('circle')?.getAttribute('cx')).toBe('330')
+    const plot = chart.querySelector('clipPath rect')
+    const left = Number(plot?.getAttribute('x'))
+    const right = left + Number(plot?.getAttribute('width'))
+    const midpoint = String((left + right) / 2)
+    // The left gutter sizes itself to the formatted value labels; the right edge stays at 640 - 24.
+    expect(right).toBe(616)
+    // Log 10 sits midway between 1 and 100 on the plot frame.
+    expect(chart.querySelector('circle')?.getAttribute('cx')).toBe(midpoint)
     expect(chart.querySelector('tbody th')?.textContent).toBe('Reach 10')
     expect(chart.querySelector('tbody td:nth-child(3)')?.textContent).toBe('5%')
     expect(chart.querySelector('.ui-scatter-chart__reference-labels')?.textContent).toBe('Reach threshold')
-    expect(chart.querySelector('line')?.getAttribute('x1')).toBe('330')
+    expect(chart.querySelector('line')?.getAttribute('x1')).toBe(midpoint)
   })
 })
 

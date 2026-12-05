@@ -137,15 +137,18 @@ const addThemeSwitchBehavior = (setup: string[], appearance: Appearance) => {
 })`
     )
   } else {
+    // Lumen 5 switches toggle only on click. Lumen 6 switches also handle Enter and Space unless the key
+    // was already handled, so the capture listener keeps one toggle per key press on either adapter.
     setup.push(
       '',
-      `document.addEventListener('keydown', event => {
+      `// Runs before the switch's own key handling, so a key press toggles once even when the switch handles keys.
+document.addEventListener('keydown', event => {
   const control = event.target
   if (!(control instanceof HTMLElement) || !control.matches('[data-lumen-figma-theme-switch]')) return
   if (event.key !== 'Enter' && event.key !== ' ') return
   event.preventDefault()
   if (!event.repeat) control.click()
-})`
+}, true)`
     )
   }
 }

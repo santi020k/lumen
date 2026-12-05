@@ -7,7 +7,9 @@ use std::collections::{HashMap, HashSet};
 use dioxus::prelude::*;
 
 use super::format::{js_equals, js_number, js_to_fixed};
-use super::model::{ChartBounds, ChartDatum, ChartDomain, ChartSeries, ChartTone, ChartX, format_with};
+use super::model::{
+    ChartBounds, ChartDatum, ChartDomain, ChartSeries, ChartTone, ChartX, format_with,
+};
 use super::scale::{
     CategoryTick, CategoryTickOptions, LabelContext, align_series, axis_domain, axis_padding,
     category_label, category_ticks, chart_categories, chart_domain, chart_ticks,
@@ -1110,6 +1112,26 @@ fn nice_scatter_domain(
     )
 }
 
+/// The scatter x domain before padding: each requested bound, or the data's extent where a bound
+/// is missing. An empty log axis spans 1 to 10.
+fn requested_scatter_x_domain(
+    x_values: &[f64],
+    scale: ScatterChartScale,
+    bounds: Option<ChartBounds>,
+) -> ChartDomain {
+    let automatic = if scale == ScatterChartScale::Log && x_values.is_empty() {
+        ChartDomain::new(1.0, 10.0)
+    } else {
+        chart_domain(x_values.iter().copied().map(Some), false)
+    };
+    let requested = bounds.unwrap_or_default();
+
+    ChartDomain::new(
+        requested.min.unwrap_or(automatic.min),
+        requested.max.unwrap_or(automatic.max),
+    )
+}
+
 /// `createLumenScatterGeometry` with the default 640 × 320 frame and per-side `padding`. Returns
 /// `None` where lumen-core throws a `RangeError` (an empty, reversed, or non-positive log domain).
 pub(crate) fn scatter_geometry(
@@ -1139,16 +1161,7 @@ pub(crate) fn scatter_geometry(
         .iter()
         .filter_map(|datum| scatter_numeric_x(&datum.x, scale))
         .collect();
-    let automatic_x = if scale == ScatterChartScale::Log && x_values.is_empty() {
-        ChartDomain::new(1.0, 10.0)
-    } else {
-        chart_domain(x_values.iter().copied().map(Some), false)
-    };
-    let x_requested = x_bounds.unwrap_or_default();
-    let calculated_x = ChartDomain::new(
-        x_requested.min.unwrap_or(automatic_x.min),
-        x_requested.max.unwrap_or(automatic_x.max),
-    );
+    let calculated_x = requested_scatter_x_domain(&x_values, scale, x_bounds);
 
     if !valid_scatter_domain(calculated_x, scale) {
         return None;
@@ -2022,7 +2035,11 @@ pub(crate) fn line_chart_model(
     // the 8-unit label offset instead of doubling a fixed minimum gutter.
     let padding_left = (width - padding_right - 40.0).min(
         40f64
-            .max(axis_padding(&tick_labels, 0.0, Some(COMPACT_AXIS_LABEL_SIZE)))
+            .max(axis_padding(
+                &tick_labels,
+                0.0,
+                Some(COMPACT_AXIS_LABEL_SIZE),
+            ))
             .max(edge_label_reach(category_labels.first())),
     );
     let plot_right = width - padding_right;
@@ -2354,7 +2371,15 @@ mod tests {
             )
             .is_some()
         );
-        let log = scatter_geometry(&series, ScatterChartScale::Log, None, None, padding, None, None);
+        let log = scatter_geometry(
+            &series,
+            ScatterChartScale::Log,
+            None,
+            None,
+            padding,
+            None,
+            None,
+        );
         // Log axes keep their padded extent; the linear y axis still rounds to nice ticks.
         assert!(
             log.is_some_and(|geometry| geometry.domain == ChartDomain::new(1.0, 5.0)
@@ -2384,7 +2409,15 @@ mod tests {
             )
             .is_none()
         );
-        let empty = scatter_geometry(&[], ScatterChartScale::Linear, None, None, padding, None, None);
+        let empty = scatter_geometry(
+            &[],
+            ScatterChartScale::Linear,
+            None,
+            None,
+            padding,
+            None,
+            None,
+        );
         assert!(empty.is_some_and(|geometry| geometry.points.is_empty()));
     }
 

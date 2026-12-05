@@ -134,6 +134,26 @@ const keyframeFamily = header => {
 
   if (header === '@keyframes ui-theme-toggle-border-spin' || header === '@property --_ui-theme-toggle-border-angle')
     return 'theme-toggle'
+
+  if (/^@keyframes ui-(?:aurora|path-draw|effect-depth)$/u.test(header)) return 'visual-effect'
+
+  if (header === '@keyframes ui-date-picker-enter') return 'date-picker'
+
+  if (header === '@keyframes ui-chart-state') return 'chart'
+
+  if (header === '@keyframes ui-odometer-roll') return 'animated-number'
+
+  // The header draws the top scroll edge and the footer, which shares the Dialog part, the bottom one.
+  if (header === '@keyframes ui-dialog-edge-start') return 'dialog-header'
+
+  if (header === '@keyframes ui-dialog-edge-end') return 'dialog'
+
+  if (header === '@keyframes ui-table-pinned-edge') return 'table'
+
+  // Scroll-driven fades register their lengths next to the only component that animates them.
+  if (/^@(?:keyframes ui-|property --_ui-)install-command-fade-(?:start|end)$/u.test(header)) return 'install-command'
+
+  if (/^@(?:keyframes ui-|property --_ui-)message-scroller-fade-(?:start|end)$/u.test(header)) return 'message-scroller'
 }
 
 const partitionTokens = (source, foundation, appearances, ancestors) => {

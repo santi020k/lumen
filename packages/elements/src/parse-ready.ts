@@ -1,4 +1,4 @@
-import { resolveLumenOptionalText } from '@santi020k/lumen-core'
+import { resolveLumenOptionalText } from '@santi020k/lumen-core/text'
 
 /**
  * Runs `callback` once the host's authored children are available.

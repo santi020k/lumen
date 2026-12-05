@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 
 import { readFontCatalog, resolveNamedThemes } from './lib/named-themes.mjs'
-import { readSanti020kSiteColors } from './lib/santi020k-site-colors.mjs'
+import { mapSanti020kSiteColors, readSanti020kSiteColors } from './lib/santi020k-site-colors.mjs'
 
 const source = JSON.parse(await readFile(new URL('../tokens/lumen.tokens.json', import.meta.url), 'utf8'))
 const site = await readSanti020kSiteColors()
@@ -300,4 +300,22 @@ test('Classic and Studio alone opt into flat, fully bordered cards', () => {
   const changed = structuredClone(source)
   changed.$extensions['com.santi020k.lumen'].readingThemes.classic.flatCards = 'yes'
   assert.throws(() => resolveNamedThemes(changed, site, fonts), /Invalid classic flat cards/u)
+})
+
+test('maps the santi020k site palette to Lumen roles', () => {
+  const colors = { accent: 'accent', brand: 'brand', 'ink-muted': 'muted', 'ink-soft': 'soft' }
+
+  // Dark mode leads with the site accent, and muted ink reads as soft ink in both schemes.
+  assert.deepEqual(mapSanti020kSiteColors(colors, 'light'), {
+    ...colors,
+    brand: 'brand',
+    'ink-muted': 'soft',
+    'ui-website-brand': 'brand'
+  })
+  assert.deepEqual(mapSanti020kSiteColors(colors, 'dark'), {
+    ...colors,
+    brand: 'accent',
+    'ink-muted': 'soft',
+    'ui-website-brand': 'brand'
+  })
 })

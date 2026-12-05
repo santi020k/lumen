@@ -752,7 +752,7 @@ describe('lumen product helpers', () => {
       mode: 'generated',
       scheme: 'dark'
     })
-    expect(generated.tokens.brand).toBe('260 88% 60%')
+    expect(generated.tokens.brand).toBe('260 88% 70%')
     expect(generated.tokens['glass-bg']).toBe('260 20% 13% / 0.78')
     expect(generated.tokens['glass-brightness']).toBe('1')
     expect(generated.tokens['ui-radius']).toBe('0.625rem')
@@ -868,12 +868,12 @@ test('derives a full palette from a single hue', () => {
   const dark = createThemeFromHue(280, { scheme: 'dark' })
   const wrapped = createThemeFromHue(-80)
 
-  expect(light.brand).toBe('280 85% 53%')
+  expect(light.brand).toBe('280 85% 52%')
   expect(light.accent).toBe('70 70% 40%')
   expect(light['surface-muted']).toBe('280 16% 96%')
   expect(dark.canvas).toBe('280 24% 8%')
-  expect(dark.brand).toBe('280 88% 60%')
-  expect(wrapped.brand).toBe('280 85% 53%')
+  expect(dark.brand).toBe('280 88% 66%')
+  expect(wrapped.brand).toBe('280 85% 52%')
   expect(scoreThemeContrast(light).wcagAA).toBe(true)
 })
 

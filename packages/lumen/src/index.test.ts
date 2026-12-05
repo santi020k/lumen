@@ -82,6 +82,8 @@ describe('@santi020k/lumen umbrella package', () => {
 
   it('exports registry recipes and components for product surfaces', () => {
     expect(lumenRegistry.items.map(item => item.name)).toEqual([
+      'notification-bell',
+      'changelog',
       'editorial',
       'share',
       'code-example',
@@ -329,9 +331,14 @@ describe('@santi020k/lumen umbrella package', () => {
           expect(result.added).toEqual([path])
           expect(source).toContain(`@santi020k/lumen-${target}`)
           expect(source).not.toMatch(/<header[^>]*aria-labelledby/)
-          expect(source).toMatch(/<(?:h[12]|Heading) id=/)
-          expect(source).toContain('wrap')
-          expect(source).toContain(name === 'page-header' ? 'Breadcrumb' : 'Badge')
+          // The recipes pass the title to PageHeader or SectionHeader, which render the heading around it.
+          expect(source).toMatch(/ id=(?:\{headingId\}|"(?:page|section)-heading")/)
+          // PageHeader and SectionHeader wrap their title and actions on narrow screens.
+          expect(source).toMatch(
+            name === 'page-header' ? /PageHeader|lumen-page-header/ : /SectionHeader|lumen-section-header/
+          )
+          // SectionHeader renders the count badge from its `count` property.
+          expect(source).toContain(name === 'page-header' ? 'Breadcrumb' : 'count')
         }
       }
     } finally {

@@ -1,10 +1,10 @@
-import { isLumenDialogDismissLocked } from '@santi020k/lumen-core'
 import {
   activateLumenAnchor,
   decodeLumenAnchorFragment,
   getLumenActiveAnchorIndex,
   getLumenScrollProgress
 } from '@santi020k/lumen-core/anchor'
+import { isLumenDialogDismissLocked } from '@santi020k/lumen-core/dialog-form'
 import { LumenDialogFormElement, lumenDialogFormElementConfig } from './components/dialog-form.js'
 import {
   createLumenElementClass,

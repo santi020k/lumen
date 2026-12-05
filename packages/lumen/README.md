@@ -191,6 +191,7 @@ lumen add commerce-dashboard --target elements
 lumen audit-tokens ./src
 lumen doctor --json
 lumen doctor-native --json
+lumen context --cwd ./apps/web
 lumen init --framework astro --tailwind
 lumen create --framework react --theme paper --template saas-admin --cwd ./my-app --dry-run
 lumen create --framework react-native --theme glass --cwd ./my-native-app --dry-run
@@ -203,6 +204,18 @@ files or installs dependencies. A downloaded configuration works with
 `lumen create --config ./lumen-create.json --cwd ./my-app --dry-run`. SwiftUI outputs an editable
 screen package; Compose outputs a screen and dependency snippet for an existing Android project.
 See the [Create guide](../../docs/create.md) for supported combinations and validation.
+
+`lumen context [path]` (or `--cwd <path>`) prints what a new page or sibling app has to match in an
+existing one: Lumen packages and versions, the theme, preset, palette and density attributes on
+`<html>` and the code that sets them at runtime, Lumen stylesheet imports and page base, global
+custom properties, and each component's variant, tone, size, density, layout and appearance values.
+Give the path once; a `[path]` and a `--cwd` that name different directories are an error. Add
+`--json` for the same data. It is the summary of the MCP tool `lumen_get_project`, loaded from
+`@santi020k/lumen-mcp/project` in the directory you run the command from, then from the CLI's own
+install, never from the scanned path, so summarizing a cloned repository doesn't run its code.
+Install `@santi020k/lumen-mcp` as a development dependency there, or run
+`npx -p @santi020k/lumen -p @santi020k/lumen-mcp lumen context`. Without it the command exits 1 and
+prints the install command. The scanned path needs a `package.json` at its root.
 
 `lumen list recipes` prints each recipe with a one-line description and its components; add
 `--target react` (or `astro`, `elements`) to keep only recipes with starters for that target.

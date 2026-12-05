@@ -179,7 +179,11 @@ test('aura layers its gradient over the solid brand and falls back to solid for 
   // Glow elevation: raised cards get a brand-tinted hairline instead of a neutral contact shadow.
   await expect(article).toHaveCSS('border-top-left-radius', '20px')
   await expect(article).toHaveCSS('box-shadow', /^rgba\(76, 63, 217, 0\.1\) 0px 0px 0px 1px, /u)
-  await expect(page.locator('html')).toHaveCSS('--ui-shadow-lg', /0 24px 56px -16px hsl\(245 67% 55% \/ 0\.28\)/u)
+  // The large glow keeps the brand hairline first and the ambient brand glow last. Built CSS drops leading zeros.
+  await expect(page.locator('html')).toHaveCSS(
+    '--ui-shadow-lg',
+    /^0 0 0 1px hsl\(245 67% 55% \/ 0?\.1\), .*, 0 24px 56px -16px hsl\(245 67% 55% \/ 0?\.28\)$/u
+  )
 
   // Dark mode uses light stops with a dark label.
   await page.evaluate(() => {

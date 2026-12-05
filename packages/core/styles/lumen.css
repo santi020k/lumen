@@ -1932,6 +1932,16 @@
     gap: 0.5rem;
   }
 
+  /* Header actions sit in a narrow row at small widths and large text; let long labels wrap. */
+  .ui-page-header__actions > :is(.ui-button, .ui-button-link),
+  .ui-section-header__actions > :is(.ui-button, .ui-button-link),
+  .ui-page-header > [data-slot="page-header-actions"] > :is(.ui-button, .ui-button-link),
+  .ui-section-header > [data-slot="section-header-actions"] > :is(.ui-button, .ui-button-link) {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
   .ui-page-header__body,
   .ui-page-header > [data-slot="page-header-body"],
   .ui-section-header__body,
@@ -4838,8 +4848,9 @@
       0 0 0 4px hsl(var(--brand) / 0.18);
   }
 
-  /* Text addons are muted segments split from the field by a hairline. */
-  .ui-input-group > :where(span, strong):not(.ui-icon) {
+  /* Text addons are muted segments split from the field by a hairline. PhoneInput's country picker is a
+     control with its own divider and hover fill, not a text addon. */
+  .ui-input-group > :where(span, strong):not(.ui-icon, .ui-phone-input__picker) {
     display: flex;
     align-self: stretch;
     align-items: center;
@@ -4849,12 +4860,12 @@
     white-space: nowrap;
   }
 
-  .ui-input-group > :where(span, strong):not(.ui-icon):first-child {
+  .ui-input-group > :where(span, strong):not(.ui-icon, .ui-phone-input__picker):first-child {
     margin-inline-end: -0.5rem;
     border-inline-end: var(--ui-border-width, 1px) solid hsl(var(--line));
   }
 
-  .ui-input-group > :where(span, strong):not(.ui-icon):last-child {
+  .ui-input-group > :where(span, strong):not(.ui-icon, .ui-phone-input__picker):last-child {
     margin-inline-start: -0.5rem;
     border-inline-start: var(--ui-border-width, 1px) solid hsl(var(--line));
   }
@@ -7547,7 +7558,7 @@
     display: none;
   }
 
-  /* Mobile record labels are aria-hidden; retain explicit table roles. */
+  /* Hand-written record labels are aria-hidden; table roles pair each value with its column header. */
   .ui-table__label {
     display: none;
   }
@@ -7623,6 +7634,42 @@
       color: hsl(var(--ink-soft));
       font-size: 0.75rem;
       font-weight: 600;
+    }
+
+    /* Table copies each column header into its body cells' data-label, shown here like a hand-written
+       label. The cell and column header roles already pair the value with its column, so the label is
+       generated content with empty alternative text and screen readers don't hear the name twice.
+       data-label="" turns a cell's label off. */
+    .ui-table-wrap--records tbody td:where([data-label]:not([data-label=""], .ui-table__cell--actions))::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 0.25rem;
+      color: hsl(var(--ink-soft));
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    /* Without alternative text for generated content, the label still shows and is read with the value. */
+    @supports (content: "" / "") {
+      .ui-table-wrap--records tbody td:where([data-label]:not([data-label=""], .ui-table__cell--actions))::before {
+        content: attr(data-label) / "";
+      }
+    }
+
+    /* A hand-written label wins over data-label. */
+    .ui-table-wrap--records tbody td:where([data-label]):has(> .ui-table__label)::before {
+      content: none;
+    }
+
+    /* Title-line and meta cells explain themselves, so they show no generated label either. */
+    .ui-table-wrap--records tbody :is(.ui-table__cell--title, .ui-table__cell--trailing, .ui-table__cell--meta)::before,
+    .ui-table-wrap--records
+      tbody
+      tr:not(:has(> .ui-table__cell--title, > th)):has(> :is(.ui-table__cell--actions, .ui-table__cell--trailing))
+      > :nth-child(
+        1 of td:not(.ui-data-table__selection, .ui-table__cell--actions, .ui-table__cell--trailing)
+      )::before {
+      content: none;
     }
 
     .ui-table-wrap--records .ui-table__cell--wide {
@@ -8650,8 +8697,9 @@
 
   .ui-sidebar-item:where(a)[aria-current="page"] :where(.ui-sidebar-item__badge, [data-slot="sidebar-item-badge"]),
   .ui-sidebar-item > [data-slot="sidebar-item-link"][aria-current="page"] :where([data-slot="sidebar-item-badge"]) {
+    /* on-brand pairs with brand-solid. Every theme keeps brand readable on canvas, so canvas reads on a brand fill. */
     background: hsl(var(--brand));
-    color: hsl(var(--on-brand));
+    color: hsl(var(--canvas));
   }
 
   .ui-sidebar-item:where(a)[aria-disabled="true"],
@@ -14732,8 +14780,12 @@
 
   /* Focused fields draw a 2px brand edge (border plus a 1px ring) with a soft halo, attached to the
      field instead of floating outside it. The transparent outline appears in forced-colors mode,
-     where shadows are dropped. Fields inside an input group leave the ring to the group. */
-  :is(.ui-input, .ui-textarea, .ui-select, .ui-input-otp):not(.ui-input-group > *):focus-visible {
+     where shadows are dropped. Fields inside an input group leave the ring to the group. Each
+     selector names one field so the stylesheet generator keeps their parts separate. */
+  .ui-input:not(.ui-input-group > *):focus-visible,
+  .ui-textarea:not(.ui-input-group > *):focus-visible,
+  .ui-select:not(.ui-input-group > *):focus-visible,
+  .ui-input-otp:not(.ui-input-group > *):focus-visible {
     --_ui-field-ring: var(--brand);
     border-color: hsl(var(--_ui-field-ring));
     outline: 2px solid transparent;
@@ -19891,7 +19943,7 @@
     overflow-wrap: anywhere;
   }
   .ui-prompt-composer,
-  .ui-form.ui-prompt-composer {
+  .ui-prompt-composer:is(.ui-form) {
     display: grid;
     gap: var(--ui-space-md);
     min-width: 0;
@@ -19907,8 +19959,10 @@
 
   /* The composer is one frame: the textarea draws it, and the actions row sits inside its lower edge
    with send at the inline end, so the textarea's hover, focus, invalid, and disabled states style
-   the whole frame. The row hides text that scrolls beneath it and passes clicks to the textarea. */
-  :is(.ui-form.ui-prompt-composer, .ui-prompt-composer > .ui-form) {
+   the whole frame. The row hides text that scrolls beneath it and passes clicks to the textarea.
+   Wrapping .ui-form in :is() keeps each selector's weight while naming only the composer, so the
+   stylesheet generator ships these rules with PromptComposer instead of with every Form. */
+  :is(.ui-prompt-composer:is(.ui-form), .ui-prompt-composer > :is(.ui-form)) {
     --_ui-prompt-composer-control: max(
       calc(var(--ui-density-control-height, 2.5rem) - 0.5rem),
       var(--ui-density-target-min, 0rem)
@@ -19917,7 +19971,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  :is(.ui-form.ui-prompt-composer, .ui-prompt-composer > .ui-form) > [data-ui-prompt-input] {
+  :is(.ui-prompt-composer:is(.ui-form), .ui-prompt-composer > :is(.ui-form)) > [data-ui-prompt-input] {
     grid-row: 2;
     grid-column: 1;
     min-height: 7.5rem;
@@ -19928,7 +19982,7 @@
     resize: none;
   }
 
-  :is(.ui-form.ui-prompt-composer, .ui-prompt-composer > .ui-form) > [data-ui-prompt-input] + * {
+  :is(.ui-prompt-composer:is(.ui-form), .ui-prompt-composer > :is(.ui-form)) > [data-ui-prompt-input] + * {
     position: relative;
     z-index: 1;
     display: flex;
@@ -19945,22 +19999,23 @@
     pointer-events: none;
   }
 
-  :is(.ui-form.ui-prompt-composer, .ui-prompt-composer > .ui-form) > [data-ui-prompt-input] + * > * {
+  :is(.ui-prompt-composer:is(.ui-form), .ui-prompt-composer > :is(.ui-form)) > [data-ui-prompt-input] + * > * {
     pointer-events: auto;
   }
 
-  :is(.ui-form.ui-prompt-composer, .ui-prompt-composer > .ui-form) > [data-ui-prompt-input] + * > .ui-button {
+  :is(.ui-prompt-composer:is(.ui-form), .ui-prompt-composer > :is(.ui-form)) > [data-ui-prompt-input] + * > .ui-button {
     --ui-button-min-height: var(--_ui-prompt-composer-control);
   }
 
-  :is(.ui-form.ui-prompt-composer, .ui-prompt-composer > .ui-form):has(> [data-ui-prompt-input]:disabled)
+  :is(.ui-prompt-composer:is(.ui-form), .ui-prompt-composer > :is(.ui-form)):has(> [data-ui-prompt-input]:disabled)
     > [data-ui-prompt-input]
     + * {
     background: hsl(var(--surface-muted));
   }
 
   /* Send and stop are icon buttons; their labels stay in the markup as the accessible names. */
-  :is(.ui-form.ui-prompt-composer, .ui-prompt-composer > .ui-form) :is([data-ui-prompt-send], [data-ui-prompt-stop]) {
+  :is(.ui-prompt-composer:is(.ui-form), .ui-prompt-composer > :is(.ui-form))
+    :is([data-ui-prompt-send], [data-ui-prompt-stop]) {
     min-width: var(--_ui-prompt-composer-control);
     min-height: var(--_ui-prompt-composer-control);
     padding-block: 0;
@@ -19969,18 +20024,18 @@
 
   /* Both auto margins sit between the leading actions and send, so send reaches the inline end even
    when a host style spaces adjacent buttons with a fixed start margin. */
-  :is(.ui-form.ui-prompt-composer, .ui-prompt-composer > .ui-form) [data-ui-prompt-send] {
+  :is(.ui-prompt-composer:is(.ui-form), .ui-prompt-composer > :is(.ui-form)) [data-ui-prompt-send] {
     margin-inline-start: auto;
   }
 
-  :is(.ui-form.ui-prompt-composer, .ui-prompt-composer > .ui-form)
+  :is(.ui-prompt-composer:is(.ui-form), .ui-prompt-composer > :is(.ui-form))
     > [data-ui-prompt-input]
     + *
     > :has(+ [data-ui-prompt-send]) {
     margin-inline-end: auto;
   }
 
-  :is(.ui-form.ui-prompt-composer, .ui-prompt-composer > .ui-form)
+  :is(.ui-prompt-composer:is(.ui-form), .ui-prompt-composer > :is(.ui-form))
     :is([data-ui-prompt-send], [data-ui-prompt-stop])
     > .ui-button__content {
     position: absolute;
@@ -19994,7 +20049,7 @@
     border: 0;
   }
 
-  :is(.ui-form.ui-prompt-composer, .ui-prompt-composer > .ui-form) [data-ui-prompt-send]::before {
+  :is(.ui-prompt-composer:is(.ui-form), .ui-prompt-composer > :is(.ui-form)) [data-ui-prompt-send]::before {
     content: "";
     width: 1rem;
     height: 1rem;
@@ -20009,7 +20064,7 @@
       center / contain no-repeat;
   }
 
-  :is(.ui-form.ui-prompt-composer, .ui-prompt-composer > .ui-form) [data-ui-prompt-stop]::before {
+  :is(.ui-prompt-composer:is(.ui-form), .ui-prompt-composer > :is(.ui-form)) [data-ui-prompt-stop]::before {
     content: "";
     width: 0.625rem;
     height: 0.625rem;
@@ -20019,7 +20074,7 @@
   }
 
   @media (forced-colors: active) {
-    :is(.ui-form.ui-prompt-composer, .ui-prompt-composer > .ui-form)
+    :is(.ui-prompt-composer:is(.ui-form), .ui-prompt-composer > :is(.ui-form))
       :is([data-ui-prompt-send], [data-ui-prompt-stop])::before {
       background-color: ButtonText;
       forced-color-adjust: none;
@@ -21712,20 +21767,67 @@
       border-radius: var(--ui-radius-sm);
       background-color: hsl(var(--surface));
     }
-    :is(
-        .ui-input:not(.ui-phone-input__number, .ui-input-group .ui-input),
-        .ui-textarea,
-        .ui-select:not(.ui-phone-input__country),
-        .ui-input-otp
-      ):not(:disabled, [aria-disabled="true"], [aria-invalid="true"], :user-invalid, [aria-expanded="true"]) {
+    /* Each selector names one field so the stylesheet generator keeps Input, Textarea, Select and
+       InputOTP in separate parts. The repeated classes keep the weight a shared :is() list gave every
+       field: that of the Input selector, (0,3,0) before the state filters. */
+    .ui-input:not(.ui-phone-input__number, .ui-input-group .ui-input):not(
+        :disabled,
+        [aria-disabled="true"],
+        [aria-invalid="true"],
+        :user-invalid,
+        [aria-expanded="true"]
+      ),
+    .ui-textarea.ui-textarea.ui-textarea:not(
+        :disabled,
+        [aria-disabled="true"],
+        [aria-invalid="true"],
+        :user-invalid,
+        [aria-expanded="true"]
+      ),
+    .ui-select.ui-select:not(.ui-phone-input__country):not(
+        :disabled,
+        [aria-disabled="true"],
+        [aria-invalid="true"],
+        :user-invalid,
+        [aria-expanded="true"]
+      ),
+    .ui-input-otp.ui-input-otp.ui-input-otp:not(
+        :disabled,
+        [aria-disabled="true"],
+        [aria-invalid="true"],
+        :user-invalid,
+        [aria-expanded="true"]
+      ) {
       border-color: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
     }
-    :is(
-        .ui-input:not(.ui-phone-input__number, .ui-input-group .ui-input),
-        .ui-textarea,
-        .ui-select:not(.ui-phone-input__country),
-        .ui-input-otp
-      ):not(
+    .ui-input:not(.ui-phone-input__number, .ui-input-group .ui-input):not(
+        :disabled,
+        [aria-disabled="true"],
+        [readonly],
+        [aria-invalid="true"],
+        :user-invalid,
+        :focus-visible,
+        [aria-expanded="true"]
+      ):hover,
+    .ui-textarea.ui-textarea.ui-textarea:not(
+        :disabled,
+        [aria-disabled="true"],
+        [readonly],
+        [aria-invalid="true"],
+        :user-invalid,
+        :focus-visible,
+        [aria-expanded="true"]
+      ):hover,
+    .ui-select.ui-select:not(.ui-phone-input__country):not(
+        :disabled,
+        [aria-disabled="true"],
+        [readonly],
+        [aria-invalid="true"],
+        :user-invalid,
+        :focus-visible,
+        [aria-expanded="true"]
+      ):hover,
+    .ui-input-otp.ui-input-otp.ui-input-otp:not(
         :disabled,
         [aria-disabled="true"],
         [readonly],
@@ -21739,12 +21841,30 @@
     /* Focused fields and open pickers share the ring. The picker selectors add aria-haspopup to match
        the specificity of the resting border rule above while naming one component each, so the
        stylesheet generator keeps Select and DatePicker in separate parts. */
-    :is(
-        .ui-input:not(.ui-phone-input__number, .ui-input-group .ui-input),
-        .ui-textarea,
-        .ui-select:not(.ui-phone-input__country),
-        .ui-input-otp
-      ):not(:disabled, [aria-disabled="true"], [aria-invalid="true"], :user-invalid):focus-visible,
+    .ui-input:not(.ui-phone-input__number, .ui-input-group .ui-input):not(
+        :disabled,
+        [aria-disabled="true"],
+        [aria-invalid="true"],
+        :user-invalid
+      ):focus-visible,
+    .ui-textarea.ui-textarea.ui-textarea:not(
+        :disabled,
+        [aria-disabled="true"],
+        [aria-invalid="true"],
+        :user-invalid
+      ):focus-visible,
+    .ui-select.ui-select:not(.ui-phone-input__country):not(
+        :disabled,
+        [aria-disabled="true"],
+        [aria-invalid="true"],
+        :user-invalid
+      ):focus-visible,
+    .ui-input-otp.ui-input-otp.ui-input-otp:not(
+        :disabled,
+        [aria-disabled="true"],
+        [aria-invalid="true"],
+        :user-invalid
+      ):focus-visible,
     .ui-select__trigger[aria-haspopup]:not(
         :disabled,
         [aria-disabled="true"],

@@ -718,7 +718,7 @@ fn site_header_sheet_stops_its_script_when_it_unmounts() {
     let mut app = Harness::new(app);
     assert_eq!(app.attributes("header", "data-state"), some(&["closed"]));
     app.click(0);
-    assert!(app.attributes("header", "data-state").is_empty());
+    assert_eq!(app.attributes("header", "data-state"), some(&[]));
     assert_eq!(
         SHEET_SENT.with(|sent| sent.borrow().clone()),
         vec![serde_json::json!("top-panel"), serde_json::json!("stop")]

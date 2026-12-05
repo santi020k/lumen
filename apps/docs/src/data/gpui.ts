@@ -1,4 +1,4 @@
-import releaseManifest from '../../../../registry/release-manifest.json'
+import releaseManifest from '../../../../registry/release-manifest.json' with { type: 'json' }
 
 export interface GpuiPresetRow {
   character: string
@@ -30,8 +30,6 @@ export const gpuiCrate = {
   requirement: crateRequirement,
   version: gpuiVersion
 } as const
-
-export const gpuiGuideHref = '/docs/frameworks/gpui'
 
 export const gpuiSummary =
   'Zero-dependency Rust crate delivering Lumen’s 8 presets (16 themes), 100+ gpui-component color tokens, Zed-compatible syntax highlighting, pure-Rust custom palettes, bundled OFL variable fonts, and Lucide SVG assets for GPUI desktop apps.'

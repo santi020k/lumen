@@ -98,8 +98,11 @@ test('hover labels work through country geometry and clicks emit the country eve
       if (event instanceof CustomEvent) element.setAttribute('data-last-selection', JSON.stringify(event.detail))
     })
   })
-  await map.locator('svg').scrollIntoViewIfNeeded()
-  const plot = await map.locator('svg').boundingBox()
+  // The zoom controls carry icon SVGs too; measure the map plot itself.
+  const plotSvg = map.locator('svg.ui-world-map__plot')
+
+  await plotSvg.scrollIntoViewIfNeeded()
+  const plot = await plotSvg.boundingBox()
 
   if (!plot) throw new Error('Expected map bounds')
 
@@ -172,7 +175,7 @@ test('zoom preserves the viewport center, respects limits and resets without aff
   await page.goto('/docs/components/world-map')
   const map = page.locator('[data-ui-world-map]').first()
   const viewport = map.locator('[data-ui-world-map-viewport]')
-  const plot = map.locator('svg')
+  const plot = map.locator('svg.ui-world-map__plot')
   const zoomIn = map.getByRole('button', { name: 'Zoom in', exact: true })
   const zoomOut = map.getByRole('button', { name: 'Zoom out', exact: true })
   const reset = map.getByRole('button', { name: 'Reset zoom', exact: true })
@@ -309,9 +312,20 @@ test('package directory exposes all public npm packages with grouped usage links
   await page.goto('/docs/packages')
   for (const name of ['Framework adapters', 'Shared foundations', 'Optional integrations'])
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: / on npm$/ })).toHaveCount(10)
-  await page.getByRole('link', { name: 'Destination examples', exact: true }).click()
-  await expect(page).toHaveURL(/\/docs\/web\/world-map\/destinations/)
+  await expect(page.getByRole('link', { name: / on npm \(opens in a new tab\)$/u })).toHaveCount(10)
+  await expect(page.getByRole('link', { name: /^Setup guide for /u })).toHaveCount(10)
+  await page.getByRole('link', { name: 'Setup guide for Lumen Astro', exact: true }).click()
+  await expect(page).toHaveURL(/\/docs\/frameworks\/astro$/u)
+})
+
+// The package directory dropped its WorldMap usage cards in Lumen 6; the WorldMap guide now lists them.
+test('the WorldMap guide links to its destination examples', async ({ page }) => {
+  await page.goto('/docs/web/world-map')
+  await page
+    .getByRole('region', { name: 'Choose a usage.', exact: true })
+    .getByRole('link', { name: 'Destination examples', exact: true })
+    .click()
+  await expect(page).toHaveURL(/\/docs\/web\/world-map\/destinations$/u)
 })
 
 test('adopted maps keep zoom and use current-realm selection through interaction mode changes', async ({ page }) => {

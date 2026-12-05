@@ -2,6 +2,7 @@ import {
   alignLumenChartSeries,
   bindLumenCalendarPointerFocus,
   bindLumenFormBlurValidation,
+  bindLumenRecordTable,
   bindLumenTabIndicator,
   coerceThemeBuilderExportFormat,
   coerceThemeBuilderMode,
@@ -1776,6 +1777,18 @@ const isFirstInvalidControl = (select: HTMLSelectElement): boolean => {
 }
 
 const setOptionalAttribute = (element: HTMLElement, name: string, value: string | null): void => {
+  if (value === null) element.removeAttribute(name)
+  else element.setAttribute(name, value)
+}
+
+/**
+ * Writes an attribute only when its value changes. Setting an unchanged value still queues
+ * `attributeChangedCallback`, so a render that writes an attribute its element observes would
+ * otherwise call itself until the stack overflows.
+ */
+const setAttributeIfChanged = (element: Element, name: string, value: string | null): void => {
+  if (element.getAttribute(name) === value) return
+
   if (value === null) element.removeAttribute(name)
   else element.setAttribute(name, value)
 }
@@ -5582,9 +5595,9 @@ class LumenSparklineBehaviorElement extends LumenElement {
     if (values.length === 0) {
       const label = this.getAttribute('label') ?? 'No trend data available.'
 
-      this.setAttribute('aria-label', label)
+      setAttributeIfChanged(this, 'aria-label', label)
 
-      this.setAttribute('role', 'img')
+      setAttributeIfChanged(this, 'role', 'img')
 
       this.innerHTML = `<span class="ui-sr-only">${escapeChartHtml(label)}</span>`
 
@@ -5615,9 +5628,9 @@ class LumenSparklineBehaviorElement extends LumenElement {
 
     this.classList.add(this.#toneClass)
 
-    this.setAttribute('aria-label', label)
+    setAttributeIfChanged(this, 'aria-label', label)
 
-    this.setAttribute('role', 'img')
+    setAttributeIfChanged(this, 'role', 'img')
 
     this.innerHTML = `<svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 120 40">${area ? geometry.areaPaths.map(path => `<path class="ui-sparkline__area" d="${path}"></path>`).join('') : ''}<path class="ui-sparkline__line" d="${geometry.path}"></path></svg>${showEndpoint && endpoint ? `<span aria-hidden="true" class="ui-sparkline__endpoint" style="left:${(endpoint.xCoordinate / 120) * 100}%;top:${(endpoint.yCoordinate / 40) * 100}%"></span>` : ''}<span class="ui-sr-only">${escapeChartHtml(label)}</span>`
   }
@@ -6856,7 +6869,7 @@ class LumenIconBehaviorElement extends LumenElement {
     }
 
     if (isDecorative) {
-      this.setAttribute('aria-hidden', 'true')
+      setAttributeIfChanged(this, 'aria-hidden', 'true')
 
       this.removeAttribute('aria-label')
 
@@ -6864,9 +6877,9 @@ class LumenIconBehaviorElement extends LumenElement {
     } else {
       this.removeAttribute('aria-hidden')
 
-      this.setAttribute('aria-label', label)
+      setAttributeIfChanged(this, 'aria-label', label)
 
-      this.setAttribute('role', 'img')
+      setAttributeIfChanged(this, 'role', 'img')
     }
   }
 }
@@ -6890,11 +6903,11 @@ class LumenGraphicBehaviorElement extends LumenElement {
     if (label) {
       this.removeAttribute('aria-hidden')
 
-      this.setAttribute('aria-label', label)
+      setAttributeIfChanged(this, 'aria-label', label)
 
-      this.setAttribute('role', 'img')
+      setAttributeIfChanged(this, 'role', 'img')
     } else {
-      this.setAttribute('aria-hidden', 'true')
+      setAttributeIfChanged(this, 'aria-hidden', 'true')
 
       this.removeAttribute('aria-label')
 
@@ -6930,11 +6943,11 @@ class LumenIllustrationBehaviorElement extends LumenElement {
     if (label) {
       this.removeAttribute('aria-hidden')
 
-      this.setAttribute('aria-label', label)
+      setAttributeIfChanged(this, 'aria-label', label)
 
-      this.setAttribute('role', 'img')
+      setAttributeIfChanged(this, 'role', 'img')
     } else {
-      this.setAttribute('aria-hidden', 'true')
+      setAttributeIfChanged(this, 'aria-hidden', 'true')
 
       this.removeAttribute('aria-label')
 
@@ -8127,7 +8140,8 @@ const updateScrollCueDescription = (viewport: HTMLElement, id: string, visible: 
  * layout) the host becomes the `ui-table-scroll` frame: it renders the cue, then moves its children,
  * unchanged, into a generated viewport. The viewport carries the table classes and the region
  * semantics the author set on the host (`role`, `tabindex`, `aria-label`, `aria-labelledby` and
- * `aria-describedby`); turning the cue off moves both back.
+ * `aria-describedby`); turning the cue off moves both back. `layout="records"` applies table roles
+ * and column labels to the authored table, on connect and when `layout` changes.
  */
 class LumenTableBehaviorElement extends LumenElement {
   static override config: LumenElementConfig = {
@@ -8142,6 +8156,7 @@ class LumenTableBehaviorElement extends LumenElement {
   readonly #moved = new Map<TableViewportAttribute, string>()
   #mutations: MutationObserver | undefined
   #parseWait: AbortController | undefined
+  #releaseRecords: (() => void) | undefined
   #resize: ResizeObserver | undefined
   #syncing = false
   #viewport: HTMLElement | undefined
@@ -8172,6 +8187,8 @@ class LumenTableBehaviorElement extends LumenElement {
     this.#parseWait = undefined
 
     this.#unbind()
+
+    this.#stopRecords()
   }
 
   override attributeChangedCallback(name?: string, previous?: string | null, value?: string | null): void {
@@ -8194,6 +8211,8 @@ class LumenTableBehaviorElement extends LumenElement {
   }
 
   #sync(): void {
+    this.#syncRecords()
+
     const label = readScrollCueLabel(this)
 
     if (label === undefined || this.getAttribute('layout') === 'records') {
@@ -8211,6 +8230,22 @@ class LumenTableBehaviorElement extends LumenElement {
     this.#applyViewportAttributes()
 
     this.#bind()
+  }
+
+  #syncRecords(): void {
+    if (this.getAttribute('layout') !== 'records') {
+      this.#stopRecords()
+
+      return
+    }
+
+    this.#releaseRecords ??= bindLumenRecordTable(this)
+  }
+
+  #stopRecords(): void {
+    this.#releaseRecords?.()
+
+    this.#releaseRecords = undefined
   }
 
   #wrap(): void {
@@ -8511,8 +8546,10 @@ class LumenDataTableBehaviorElement extends LumenElement {
   }
 
   #refreshData(): void {
-    if (!this.isConnected) return
-    this.abortController?.abort()
+    // An upgrade reports authored attributes before connectedCallback, which renders and sets up the
+    // table itself, so skip the duplicate render and setup until then.
+    if (!this.isConnected || !this.abortController) return
+    this.abortController.abort()
     this.#renderData()
     this.#syncLoading()
     this.abortController = new AbortController()
@@ -9524,7 +9561,16 @@ class LumenToastViewportBehaviorElement extends LumenElement {
   }
 }
 
+// Only a toast reacts to its announcement attributes; an authored `aria-live` or `role` overrides `announce`.
+const toastObservedAttributeNames: string[] = [
+  ...new Set<string>([...observedAttributeNames, 'announce', 'aria-live', 'role'])
+]
+
 class LumenToastBehaviorElement extends LumenElement {
+  static override get observedAttributes(): string[] {
+    return toastObservedAttributeNames
+  }
+
   private abortController: AbortController | undefined
   #updatingAnnouncement = false
   #explicitLive: string | null | undefined
@@ -9539,9 +9585,12 @@ class LumenToastBehaviorElement extends LumenElement {
     const announcement =
       requested === 'off' || requested === 'polite' || requested === 'assertive' ? requested : defaultAnnouncement
     this.#updatingAnnouncement = true
-    this.setAttribute('aria-live', announcement)
-    this.setAttribute('role', this.#explicitRole ?? getToastAnnouncementRole(announcement))
-    this.#updatingAnnouncement = false
+    try {
+      setAttributeIfChanged(this, 'aria-live', announcement)
+      setAttributeIfChanged(this, 'role', this.#explicitRole ?? getToastAnnouncementRole(announcement))
+    } finally {
+      this.#updatingAnnouncement = false
+    }
   }
 
   override attributeChangedCallback(name?: string, previous?: string | null, value?: string | null): void {
@@ -12580,7 +12629,7 @@ class LumenAnimatedNumberBehaviorElement extends LumenElement {
 
     delete this.dataset.variant
 
-    this.setAttribute('aria-label', finalValue)
+    setAttributeIfChanged(this, 'aria-label', finalValue)
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || typeof IntersectionObserver === 'undefined') {
       this.textContent = finalValue
@@ -14435,6 +14484,7 @@ const behaviorElementClasses: Partial<Record<LumenComponentName, typeof LumenEle
   Sparkline: LumenSparklineBehaviorElement,
   SpeedDial: LumenSpeedDialBehaviorElement,
   Switch: LumenScalarFormControlElement,
+  Table: LumenTableBehaviorElement,
   Tabs: LumenTabsBehaviorElement,
   Textarea: LumenTextareaFormControlElement,
   ThemeBuilder: LumenThemeBuilderBehaviorElement,

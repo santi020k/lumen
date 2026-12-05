@@ -389,9 +389,8 @@ render as before. Only an unapplied reference to a removed overload, such as `Lu
 or `lumenTheme(_:enforceColorScheme:)`, needs the full selector (for example
 `LumenSpinner.init(_:tint:)`) or a closure.
 
-The custom-label `LumenDateField` overload introduced during v6 development requires
-`accessibilityLabel: LumenTextContent`. Add this argument if you adopted the earlier v6 preview;
-it names the native picker directly rather than relying on an arbitrary label view's text.
+The new custom-label `LumenDateField` overload requires `accessibilityLabel: LumenTextContent`,
+which names the native picker directly rather than relying on an arbitrary label view's text.
 Use `.localized(...)` for catalog-backed names or `.verbatim(...)` for application-resolved names,
 and match the visible label. Existing title-based initializers remain unchanged.
 

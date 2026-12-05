@@ -166,6 +166,8 @@ Image-comparison helpers use `/image-comparison`; DOM windowing uses
 Countdown and elapsed-time math, formatting, completion transitions, and announcement policies
 use `/timer`; native adapters own their platform clock and application lifecycle.
 Bounded metric normalization and segmented-meter rules use `/status-display`.
+The DialogForm submit controller, its validation summary helpers, and the dialog dismissal lock use
+`/dialog-form`; `/text` trims optional author text such as labels and titles.
 
 ## Shared web styles
 

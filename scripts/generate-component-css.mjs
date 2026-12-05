@@ -128,9 +128,11 @@ for (const name of componentFiles) {
   )
 
   if (name === 'Toast') {
-    // A URL asset avoids Astro eagerly collecting CSS from a dynamic script import.
+    // A URL asset avoids Astro eagerly collecting CSS from a dynamic script import. Its content matches
+    // the Toast component's stylesheet, so bundlers give both assets one hash; a name that differs by
+    // more than letter case keeps them from overwriting each other on case-insensitive file systems.
     outputs.set(
-      'packages/astro/styles/runtime/toast.css',
+      'packages/astro/styles/runtime/toast-runtime.css',
       `${banner}${layerOrder}${parts.map(part => shared.parts.get(part)).join('\n\n')}\n`
     )
   }

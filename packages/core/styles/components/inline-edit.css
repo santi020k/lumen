@@ -4,6 +4,7 @@
 @import "../parts/field.css";
 @import "../parts/spinner.css";
 @import "../parts/input.css";
+@import "../parts/textarea.css";
 @import "../parts/label.css";
 @import "../parts/field-error.css";
 @import "../parts/inline-edit.css";

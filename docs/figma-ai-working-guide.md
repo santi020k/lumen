@@ -140,6 +140,14 @@ Each listing uses its file thumbnail, the v6 cover, and the four gallery images 
 library cover's second gallery frame shows the eleven appearances. Figma Community pages refuse
 scripted requests, so check listing links in a browser.
 
+A follow-up library publish the same day closed the last UI-only items. The DataTable amount cells
+use a new `Doc/body-numeric` text style, `Doc/body` with tabular lining figures, matching
+`tabular-nums`. Option order now follows the code: Stack Gap runs None, Xs, Sm, Md, Lg, Xl, 2xl, 3xl,
+Related, Group, Section; Card Variant runs Default, Interactive, Muted, Unstyled; ButtonLink Variant
+runs Primary, Secondary, Outline, Ghost, Inline, Unstyled; and DeviceFrame lists Laptop, Desktop,
+iPhone, Android, Tablet and then the legacy devices, with Tone Dark before Light. Templates accepted
+the ButtonLink update; Playgrounds uses none of these components.
+
 ## V6 working-source update
 
 The December 1–2, 2026 source update refreshed foundation values and local interface text styles for
@@ -172,10 +180,14 @@ cards lost a raw teal overlay. Select, Combobox, Cascader, TreeSelect, DatePicke
 DateRangePicker triggers use the `color/line` border and `radius/sm`, and the open Select, Combobox,
 Cascader and TreeSelect states add the brand focus ring. NativeSelect's default size is 40px, like
 Input. Remaining Inter labels bind `font/body`; code, terminal and secret values keep the fixed mono
-face. Figma's plugin API cannot reorder variant values or set OpenType features. Set DataTable
-tabular figures, and the option order of Stack Gap, Card Variant, ButtonLink Variant and DeviceFrame
-Device and Tone, by hand in the Figma UI. Catalog coverage does not establish complete runtime
-behavior parity.
+face. Catalog coverage does not establish complete runtime behavior parity.
+
+The plugin API has no direct way to reorder variant values. Figma keeps that order separately
+from layer order and appends a value when its last variant is renamed to a new name. Renaming each
+value away and back, in the target order, rebuilds the list without changing variant names, keys or
+defaults. A value with a single variant is renamed in place, so give it a temporary second variant
+first. The API also can't set OpenType features, so tabular figures come from a text style edited in
+the Figma UI.
 
 The December 2 v6 team library was published, including chart palettes and axis gutters, surface-line and
 Alert/Toast roles, and the latest radius, Badge and native-control alignment. Templates and

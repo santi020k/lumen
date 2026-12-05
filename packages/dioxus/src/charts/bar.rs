@@ -1,5 +1,7 @@
 //! [`BarChart`]: grouped or stacked bars, vertical or horizontal.
 
+use std::fmt::Write as _;
+
 use dioxus::prelude::*;
 
 use super::activation::{ChartDatumActivation, DatumAction, motion_key};
@@ -13,11 +15,11 @@ use super::geometry::{
     chart_size,
 };
 use super::model::{ChartDatum, ChartLabels, ChartSeries, ChartX, format_with, summarize};
+use super::native_paints::paint_attributes;
 use super::scale::{
     CategoryTick, CategoryTickOptions, align_series, category_ticks, chart_categories,
     fitted_label, has_chart_data, scale_value,
 };
-use super::native_paints::paint_attributes;
 use crate::class::{Glass, compose};
 
 /// Props for [`BarChart`].
@@ -112,7 +114,8 @@ struct BarRect {
 #[component]
 #[allow(clippy::too_many_lines)]
 pub fn BarChart(props: BarChartProps) -> Element {
-    let native_paints = super::native_paints::use_native_chart_paints(super::model::ChartTone::Series1);
+    let native_paints =
+        super::native_paints::use_native_chart_paints(super::model::ChartTone::Series1);
     let labels = props.labels.clone().unwrap_or_default();
     let format_value = props.format_value.as_ref();
     let format_category = props.format_category.as_ref();
@@ -300,9 +303,10 @@ pub fn BarChart(props: BarChartProps) -> Element {
     let viewbox_height = js_number(geometry.height);
     let mut svg_style = format!("--ui-chart-viewbox-width: {viewbox_width}");
     if native_paints.is_some() {
-        svg_style.push_str(&format!(
+        let _ = write!(
+            svg_style,
             ";width:{viewbox_width}px;height:auto;max-width:100%;min-width:0;aspect-ratio:{viewbox_width}/{viewbox_height}"
-        ));
+        );
     }
     let left = js_number(margin.left);
     let right = js_number(plot_end);

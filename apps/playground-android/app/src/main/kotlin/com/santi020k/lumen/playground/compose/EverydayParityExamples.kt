@@ -20,10 +20,10 @@ internal fun EverydayParityExample(name: String) {
                 var variant by remember { mutableStateOf(LumenAccordionVariant.Default) }
                 LumenAccordion(listOf(
                     LumenAccordionItem("account", "Account details", "Your workspace profile"),
-                    LumenAccordionItem("billing", "Billing and invoices"),
+                    LumenAccordionItem("security", "Security and sign-in"),
                     LumenAccordionItem("locked", "Managed by your organization", disabled = true)
                 ), expanded, { expanded = it }, variant = variant) { item ->
-                    LumenText(if (item.value == "account") "Update your display name and contact preferences in Settings." else "Your next invoice is available at the start of each month.")
+                    LumenText(if (item.value == "account") "Update your display name and contact preferences in Settings." else "Review your sign-in methods and active sessions in Settings.")
                 }
                 LumenButton(onClick = { variant = LumenAccordionVariant.entries[(variant.ordinal + 1) % LumenAccordionVariant.entries.size] }, intent = LumenButtonIntent.Secondary) {
                     LumenText("Variant: ${variant.name} · Next")
@@ -83,7 +83,7 @@ internal fun EverydayParityExample(name: String) {
                 LumenButton(onClick = { tags = listOf(LumenTag("design", "Design"), LumenTag("mobile", "Mobile"), LumenTag("planned", "Planned")) }, intent = LumenButtonIntent.Secondary) { LumenText("Restore filters") }
             }
             "Descriptions" -> LumenDescriptions(listOf(LumenDescriptionItem("Workspace", "Atlas"), LumenDescriptionItem("Plan", "Team"),
-                LumenDescriptionItem("Region", "Colombia"), LumenDescriptionItem("Billing", "Monthly")), columns = 2, label = "Workspace details")
+                LumenDescriptionItem("Region", "Colombia"), LumenDescriptionItem("Members", "12")), columns = 2, label = "Workspace details")
             "Status dot" -> {
                 Row(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md), verticalAlignment = Alignment.CenterVertically) {
                     LumenStatusDot(tone = LumenStatusDotTone.Success, pulse = true, label = "Available")

@@ -102,7 +102,13 @@ for (const theme of ['lumen-light', 'lumen-dark']) {
         .getByRole('link', { name: 'compare the full workflow with our measurement method', exact: true })
         .click()
       await expect(page).toHaveURL(/\/guides\/measure-ai-ui-token-usage$/u)
-      await expect(page.getByRole('table').getByRole('row')).toHaveCount(7)
+      // The guide also carries the build ledger and the app-sized pilot tables; check the comparison table.
+      await expect(
+        page
+          .getByRole('region', { name: 'AI usage comparison, scroll horizontally when needed', exact: true })
+          .getByRole('table')
+          .getByRole('row')
+      ).toHaveCount(7)
       await expect(page.getByRole('link', { name: 'Download all 18 results as JSON' })).toHaveAttribute(
         'href',
         '/benchmarks/ai-efficiency-2026-10-04.json'

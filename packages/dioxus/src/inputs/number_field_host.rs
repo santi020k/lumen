@@ -28,7 +28,7 @@ pub(crate) fn use_scripting() -> Option<bool> {
         if state.peek().is_none() {
             spawn(async move {
                 let result = document::eval("return true;").join::<bool>().await;
-                if let Some(available) = scripting_capability(result) {
+                if let Some(available) = scripting_capability(&result) {
                     SCRIPTING.with(|cell| cell.set(Some(available)));
                     state.set(Some(available));
                 }
@@ -41,7 +41,7 @@ pub(crate) fn use_scripting() -> Option<bool> {
 
 /// Classifies only a fresh, one-shot evaluation. `Finished` cannot mean a consumed result here:
 /// the probe never clones or reuses the eval, and a mounted web renderer retains its owner.
-fn scripting_capability(result: Result<bool, EvalError>) -> Option<bool> {
+fn scripting_capability(result: &Result<bool, EvalError>) -> Option<bool> {
     match result {
         Ok(true) => Some(true),
         Err(EvalError::Unsupported | EvalError::Finished) => Some(false),
@@ -181,21 +181,33 @@ mod tests {
     }
 
     fn native_document() -> VirtualDom {
-        let mut dom = VirtualDom::new(probe);
+        let dom = VirtualDom::new(probe);
         dom.provide_root_context(Rc::new(NoOpDocument) as Rc<dyn Document>);
         dom
     }
 
     #[test]
     fn scripting_requires_a_positive_result_or_a_known_unavailable_evaluator() {
-        assert_eq!(scripting_capability(Ok(true)), Some(true));
-        assert_eq!(scripting_capability(Err(EvalError::Unsupported)), Some(false));
-        assert_eq!(scripting_capability(Err(EvalError::Finished)), Some(false));
-        assert_eq!(scripting_capability(Ok(false)), None);
-        assert_eq!(scripting_capability(Err(EvalError::InvalidJs("Invalid script".into()))), None);
-        assert_eq!(scripting_capability(Err(EvalError::Communication("Disconnected".into()))), None);
+        assert_eq!(scripting_capability(&Ok(true)), Some(true));
+        assert_eq!(
+            scripting_capability(&Err(EvalError::Unsupported)),
+            Some(false)
+        );
+        assert_eq!(scripting_capability(&Err(EvalError::Finished)), Some(false));
+        assert_eq!(scripting_capability(&Ok(false)), None);
+        assert_eq!(
+            scripting_capability(&Err(EvalError::InvalidJs("Invalid script".into()))),
+            None
+        );
+        assert_eq!(
+            scripting_capability(&Err(EvalError::Communication("Disconnected".into()))),
+            None
+        );
         let error = serde_json::from_value::<bool>(serde_json::Value::Null).unwrap_err();
-        assert_eq!(scripting_capability(Err(EvalError::Serialization(error))), None);
+        assert_eq!(
+            scripting_capability(&Err(EvalError::Serialization(error))),
+            None
+        );
     }
 
     #[test]

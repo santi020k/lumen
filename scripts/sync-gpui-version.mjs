@@ -7,6 +7,7 @@
 // crate, with --check to fail on drift, or with --print to write the lumen-gpui-theme version to stdout (used
 // by the publish workflows). `--crate <name>` limits any mode to one crate, so `--print --crate lumen-gpui`
 // prints the lumen-gpui version.
+import { realpathSync } from 'node:fs'
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import process from 'node:process'
@@ -336,7 +337,8 @@ const main = async () => {
   )
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+// Node resolves the main module's symlinks, such as macOS /var -> /private/var, so compare real paths.
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
   try {
     await main()
   } catch (error) {

@@ -83,3 +83,49 @@ test('synchronizes and announces controlled keyboard selection only when the own
   expect(first.root.querySelector('[data-ui-chart-announcement]')?.textContent).toBe('End. A: 9')
   expect(second.root.querySelector('[data-ui-chart-point="10"]')?.hasAttribute('hidden')).toBe(false)
 })
+
+// jsdom has no SVG geometry, so give the fixture a 640-unit plot drawn 1280px wide in a 320px viewport.
+const scrollable = (plot: HTMLElement) => {
+  const svg = plot.querySelector('svg')
+  if (!svg) throw new Error('Expected chart svg')
+  const point = { x: 0, y: 0, matrixTransform: () => ({ x: point.x / 2, y: point.y }) }
+  Object.defineProperties(svg, {
+    createSVGPoint: { value: () => point },
+    getBoundingClientRect: { value: () => ({ height: 320, left: 0, top: 0, width: 1280 }) },
+    getScreenCTM: { value: () => ({ inverse: () => ({}) }) },
+    viewBox: { value: { baseVal: { width: 640 } } }
+  })
+  Object.defineProperties(plot, {
+    clientWidth: { value: 320 },
+    scrollLeft: { value: 0, writable: true },
+    scrollWidth: { value: 1280 }
+  })
+}
+
+const press = (plot: HTMLElement, clientX: number) => {
+  plot.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX, clientY: 40 }))
+}
+
+test('keeps a pressed point under the pointer and scrolls only keyboard and programmatic selections into view', () => {
+  const { root, plot } = fixture()
+  scrollable(plot)
+  press(plot, 1192)
+  expect(root.querySelector('[data-ui-chart-announcement]')?.textContent).toBe('End. A: 9')
+  expect(plot.scrollLeft).toBe(0)
+  plot.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }))
+  plot.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }))
+  expect(plot.scrollLeft).toBe(960)
+})
+
+test('does not scroll a controlled cursor that the pointer proposed', () => {
+  const { root, plot, controller } = fixture()
+  scrollable(plot)
+  controller.setControlledCursor(null)
+  press(plot, 1192)
+  controller.setControlledCursor(10)
+  expect(root.querySelector('[data-ui-chart-announcement]')?.textContent).toBe('End. A: 9')
+  expect(plot.scrollLeft).toBe(0)
+  controller.setControlledCursor(null)
+  controller.setControlledCursor(10)
+  expect(plot.scrollLeft).toBe(960)
+})

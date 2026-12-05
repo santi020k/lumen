@@ -87,7 +87,7 @@ const hostedConfigurations = mcpClients.flatMap(client =>
       <ul>
         {mcpClients.map(client => (
           <li>
-            <strong>{client.label}</strong>: <code>{client.location}</code> (<Link href={client.docsUrl} newTab aria-label={`${client.label} MCP documentation (opens in a new tab)`}>client docs</Link>)
+            <strong>{client.label}</strong>: <code>{client.location}</code> (<Link href={client.docsUrl} newTab aria-label={`${client.label} client docs (opens in a new tab)`}>client docs</Link>)
           </li>
         ))}
       </ul>

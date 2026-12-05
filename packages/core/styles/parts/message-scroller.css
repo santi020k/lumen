@@ -74,3 +74,43 @@
     }
   }
 }
+
+@layer lumen.components {
+  @property --_ui-message-scroller-fade-start {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+}
+
+@layer lumen.components {
+  @property --_ui-message-scroller-fade-end {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+}
+
+@layer lumen.components {
+  @keyframes ui-message-scroller-fade-start {
+    from {
+      --_ui-message-scroller-fade-start: 0px;
+    }
+
+    to {
+      --_ui-message-scroller-fade-start: calc(var(--ui-message-scroller-fade-size, 1.25rem) * 2);
+    }
+  }
+}
+
+@layer lumen.components {
+  @keyframes ui-message-scroller-fade-end {
+    from {
+      --_ui-message-scroller-fade-end: calc(var(--ui-message-scroller-fade-size, 1.25rem) * 2);
+    }
+
+    to {
+      --_ui-message-scroller-fade-end: 0px;
+    }
+  }
+}

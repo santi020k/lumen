@@ -672,13 +672,13 @@
 }
 
 @layer lumen.components {
-  :is(.ui-form.ui-prompt-composer, .ui-prompt-composer > .ui-form) > [data-ui-prompt-input] + * > .ui-button {
+  :is(.ui-prompt-composer:is(.ui-form), .ui-prompt-composer > :is(.ui-form)) > [data-ui-prompt-input] + * > .ui-button {
     --ui-button-min-height: var(--_ui-prompt-composer-control);
   }
 }
 
 @layer lumen.components {
-  :is(.ui-form.ui-prompt-composer, .ui-prompt-composer > .ui-form)
+  :is(.ui-prompt-composer:is(.ui-form), .ui-prompt-composer > :is(.ui-form))
     :is([data-ui-prompt-send], [data-ui-prompt-stop])
     > .ui-button__content {
     position: absolute;

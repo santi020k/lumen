@@ -1449,7 +1449,18 @@ export const Example = () => (
   Dialog: `'use client'
 
 import { useState } from 'react'
-import { Button, Dialog, Field, Input, Label } from '@santi020k/lumen-react'
+import {
+  Button,
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Field,
+  Input,
+  Label
+} from '@santi020k/lumen-react'
 
 export function Example() {
   const [open, setOpen] = useState(false)
@@ -1458,12 +1469,18 @@ export function Example() {
     <>
       <Button onClick={() => setOpen(true)}>Edit profile</Button>
       <Dialog open={open} onOpenChange={setOpen} aria-labelledby="profile-title">
-        <h2 id="profile-title">Edit profile</h2>
-        <Field>
-          <Label htmlFor="profile-name">Display name</Label>
-          <Input id="profile-name" name="displayName" defaultValue="Santiago" />
-        </Field>
-        <Button onClick={() => setOpen(false)} variant="secondary">Close preview</Button>
+        <DialogHeader>
+          <DialogTitle id="profile-title">Edit profile</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <Field>
+            <Label htmlFor="profile-name">Display name</Label>
+            <Input id="profile-name" name="displayName" defaultValue="Santiago" />
+          </Field>
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose variant="secondary">Close preview</DialogClose>
+        </DialogFooter>
       </Dialog>
     </>
   )

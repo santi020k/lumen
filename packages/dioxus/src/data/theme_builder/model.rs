@@ -92,10 +92,11 @@ pub const THEME_BUILDER_TOKEN_NAMES: &[&str] = &[
 ];
 
 /// Light color and glass tokens from `createThemeFromHue` and `createGlassThemeTokens`, in their
-/// insertion order. `{h}` stands for the brand hue and `{a}` for the accent hue.
+/// insertion order. `{h}` stands for the brand hue and `{a}` for the accent hue. `brand` only holds
+/// its place here: [`fit_brand_text`] fills it from [`LIGHT_BRAND_TEXT`].
 const LIGHT_HUE_TOKENS: &[(&str, &str)] = &[
     ("accent", "{a} 70% 40%"),
-    ("brand", "{h} 85% 53%"),
+    ("brand", ""),
     ("brand-soft", "{h} 90% 96%"),
     ("brand-solid", "{h} 85% 45%"),
     ("on-brand", "0 0% 100%"),
@@ -131,10 +132,11 @@ const LIGHT_HUE_TOKENS: &[(&str, &str)] = &[
 ];
 
 /// Dark color and glass tokens from `createThemeFromHue` and `createGlassThemeTokens`, in their
-/// insertion order. `{h}` stands for the brand hue and `{a}` for the accent hue.
+/// insertion order. `{h}` stands for the brand hue and `{a}` for the accent hue. `brand` only holds
+/// its place here: [`fit_brand_text`] fills it from [`DARK_BRAND_TEXT`].
 const DARK_HUE_TOKENS: &[(&str, &str)] = &[
     ("accent", "{a} 70% 48%"),
-    ("brand", "{h} 88% 60%"),
+    ("brand", ""),
     ("brand-soft", "{h} 80% 16%"),
     ("brand-solid", "{h} 88% 46%"),
     ("on-brand", "0 0% 100%"),
@@ -168,6 +170,38 @@ const DARK_HUE_TOKENS: &[(&str, &str)] = &[
          0 40px 96px hsl(0 0% 0% / 0.38)",
     ),
 ];
+
+/// Where `createThemeFromHue` starts the `brand` text color and which way its lightness moves.
+///
+/// The hue is the brand hue and the saturation stays fixed; lightness steps by `step` from
+/// `lightness` until `brand` reaches [`BRAND_TEXT_CONTRAST`] on every [`BRAND_TEXT_BACKGROUNDS`]
+/// token, as `fitContrast` in `theme.ts` does.
+#[derive(Clone, Copy, Debug)]
+struct BrandTextSeed {
+    saturation: u8,
+    lightness: u8,
+    step: i8,
+}
+
+/// The light `brand` seed: it darkens until it reads on the light backgrounds.
+const LIGHT_BRAND_TEXT: BrandTextSeed = BrandTextSeed {
+    saturation: 85,
+    lightness: 53,
+    step: -1,
+};
+
+/// The dark `brand` seed: it lightens until it reads on the dark backgrounds.
+const DARK_BRAND_TEXT: BrandTextSeed = BrandTextSeed {
+    saturation: 88,
+    lightness: 60,
+    step: 1,
+};
+
+/// The tokens `brand` sits on as link and pressed-state text.
+const BRAND_TEXT_BACKGROUNDS: [&str; 4] = ["canvas", "surface", "surface-muted", "brand-soft"];
+
+/// WCAG AA for normal text.
+const BRAND_TEXT_CONTRAST: f64 = 4.5;
 
 /// Lumen sizes are authored in px and exported in rem at 16px per rem.
 const fn px_to_rem(px: f64) -> f64 {
@@ -646,12 +680,7 @@ pub fn parse_theme_builder_number(value: &str) -> Option<f64> {
 /// Values are read like `"220 14% 96%"`; an alpha after `/` is ignored and unreadable parts
 /// count as 0.
 pub fn theme_builder_contrast_ratio(foreground: &str, background: &str) -> f64 {
-    let foreground_luminance = relative_luminance(hsl_to_rgb(foreground));
-    let background_luminance = relative_luminance(hsl_to_rgb(background));
-    let lighter = foreground_luminance.max(background_luminance);
-    let darker = foreground_luminance.min(background_luminance);
-
-    round_like_to_fixed_two((lighter + 0.05) / (darker + 0.05))
+    round_like_to_fixed_two(unrounded_contrast_ratio(foreground, background))
 }
 
 /// Scores the contrast of two tokens (`scoreThemeContrast`), such as `"ink"` on `"canvas"`.
@@ -719,9 +748,9 @@ fn tokens_for_hues(hue: u16, accent_hue: u16, scheme: ThemeBuilderScheme) -> The
     let hue = hue.to_string();
     let accent_hue = accent_hue.to_string();
     let fill = |template: &str| template.replace("{h}", &hue).replace("{a}", &accent_hue);
-    let (hue_tokens, shadow_tokens) = match scheme {
-        ThemeBuilderScheme::Light => (LIGHT_HUE_TOKENS, &LIGHT_SHADOW_TOKENS),
-        ThemeBuilderScheme::Dark => (DARK_HUE_TOKENS, &DARK_SHADOW_TOKENS),
+    let (hue_tokens, brand_text, shadow_tokens) = match scheme {
+        ThemeBuilderScheme::Light => (LIGHT_HUE_TOKENS, LIGHT_BRAND_TEXT, &LIGHT_SHADOW_TOKENS),
+        ThemeBuilderScheme::Dark => (DARK_HUE_TOKENS, DARK_BRAND_TEXT, &DARK_SHADOW_TOKENS),
     };
     let mut tokens = ThemeBuilderTokens {
         entries: Vec::with_capacity(THEME_BUILDER_TOKEN_NAMES.len()),
@@ -730,6 +759,10 @@ fn tokens_for_hues(hue: u16, accent_hue: u16, scheme: ThemeBuilderScheme) -> The
     for (name, template) in hue_tokens {
         tokens.set(name, fill(template));
     }
+
+    let brand = fit_brand_text(&hue, brand_text, &tokens);
+
+    tokens.set("brand", brand);
 
     for (name, rem) in RADIUS_REM {
         tokens.set(name, rem_value(rem));
@@ -752,6 +785,27 @@ fn tokens_for_hues(hue: u16, accent_hue: u16, scheme: ThemeBuilderScheme) -> The
     }
 
     tokens
+}
+
+/// The `brand` text color for a hue (`fitBrandText` in `theme.ts`): the first lightness from the
+/// seed whose unrounded ratio reaches [`BRAND_TEXT_CONTRAST`] on every [`BRAND_TEXT_BACKGROUNDS`]
+/// token, or 0% or 100% when none does.
+fn fit_brand_text(hue: &str, seed: BrandTextSeed, tokens: &ThemeBuilderTokens) -> String {
+    let saturation = seed.saturation;
+    let mut lightness = seed.lightness;
+
+    loop {
+        let candidate = format!("{hue} {saturation}% {lightness}%");
+        let readable = BRAND_TEXT_BACKGROUNDS.iter().all(|name| {
+            unrounded_contrast_ratio(&candidate, tokens.get(name).unwrap_or_default())
+                >= BRAND_TEXT_CONTRAST
+        });
+
+        match lightness.checked_add_signed(seed.step) {
+            Some(next) if !readable && next <= 100 => lightness = next,
+            _ => return candidate,
+        }
+    }
 }
 
 /// Applies the appearance options (`customizeAppearance` in `theme-builder.ts`).
@@ -1124,6 +1178,17 @@ fn clamp_percentage(value: f64) -> f64 {
     }
 }
 
+/// The WCAG contrast ratio before [`theme_builder_contrast_ratio`] rounds it, as axe compares it
+/// (`getUnroundedContrastRatio`).
+fn unrounded_contrast_ratio(foreground: &str, background: &str) -> f64 {
+    let foreground_luminance = relative_luminance(hsl_to_rgb(foreground));
+    let background_luminance = relative_luminance(hsl_to_rgb(background));
+    let lighter = foreground_luminance.max(background_luminance);
+    let darker = foreground_luminance.min(background_luminance);
+
+    (lighter + 0.05) / (darker + 0.05)
+}
+
 /// WCAG relative luminance of RGB channels in `0..=255` (`getRelativeLuminance`).
 fn relative_luminance(channels: [f64; 3]) -> f64 {
     let [red, green, blue] = channels.map(|channel| {
@@ -1157,7 +1222,7 @@ mod tests {
   --ink: 0 40% 11%;
   --ink-soft: 0 14% 32%;
   --ink-muted: 0 10% 48%;
-  --brand: 0 85% 53%;
+  --brand: 0 85% 46%;
   --brand-solid: 0 85% 45%;
   --brand-soft: 0 90% 96%;
   --on-brand: 0 0% 100%;
@@ -1217,7 +1282,7 @@ mod tests {
   --ink: 221 20% 96%;
   --ink-soft: 221 14% 77%;
   --ink-muted: 221 10% 62%;
-  --brand: 221 88% 60%;
+  --brand: 221 88% 65%;
   --brand-solid: 221 88% 46%;
   --brand-soft: 221 80% 16%;
   --on-brand: 0 0% 100%;
@@ -1339,7 +1404,7 @@ mod tests {
   --ink: 124 40% 11%;
   --ink-soft: 124 14% 32%;
   --ink-muted: 124 10% 48%;
-  --brand: 124 85% 53%;
+  --brand: 124 85% 27%;
   --brand-solid: 124 85% 45%;
   --brand-soft: 124 90% 96%;
   --on-brand: 0 0% 100%;
@@ -1579,22 +1644,23 @@ mod tests {
 
     #[test]
     fn hues_round_and_wrap_like_javascript() {
+        // The last value is the `brand` lightness that reads on the light backgrounds.
         let cases = [
-            (0.0, 0, 150),
-            (359.0, 359, 149),
-            (360.0, 0, 150),
-            (-30.0, 330, 120),
-            (123.6, 124, 274),
-            (0.5, 1, 151),
-            (-0.5, 0, 150),
-            (359.5, 0, 150),
-            (-180.5, 180, 330),
-            (1e21, 280, 70),
-            (f64::NAN, 0, 150),
-            (f64::INFINITY, 0, 150),
+            (0.0, 0, 150, 46),
+            (359.0, 359, 149, 46),
+            (360.0, 0, 150, 46),
+            (-30.0, 330, 120, 44),
+            (123.6, 124, 274, 27),
+            (0.5, 1, 151, 46),
+            (-0.5, 0, 150, 46),
+            (359.5, 0, 150, 46),
+            (-180.5, 180, 330, 26),
+            (1e21, 280, 70, 52),
+            (f64::NAN, 0, 150, 46),
+            (f64::INFINITY, 0, 150, 46),
         ];
 
-        for (hue, expected_hue, expected_accent) in cases {
+        for (hue, expected_hue, expected_accent, brand_lightness) in cases {
             let result = build(&ThemeBuilderOptions {
                 hue: Some(hue),
                 ..ThemeBuilderOptions::default()
@@ -1605,7 +1671,10 @@ mod tests {
                 (expected_hue, expected_accent),
                 "{hue}"
             );
-            assert_eq!(token(&result, "brand"), format!("{expected_hue} 85% 53%"));
+            assert_eq!(
+                token(&result, "brand"),
+                format!("{expected_hue} 85% {brand_lightness}%")
+            );
             assert_eq!(
                 token(&result, "accent"),
                 format!("{expected_accent} 70% 40%")
@@ -1654,12 +1723,12 @@ mod tests {
             (
                 manual("zzz", Some("#0f0"), light),
                 (40, 120),
-                ["40 85% 53%", "40 85% 45%", "120 100% 50%", "40 90% 96%"],
+                ["40 85% 31%", "40 85% 45%", "120 100% 50%", "40 90% 96%"],
             ),
             (
                 manual("", Some("  #FFF  "), light),
                 (40, 0),
-                ["40 85% 53%", "40 85% 45%", "0 0% 100%", "40 90% 96%"],
+                ["40 85% 31%", "40 85% 45%", "0 0% 100%", "40 90% 96%"],
             ),
             (
                 ThemeBuilderOptions {
@@ -1667,7 +1736,7 @@ mod tests {
                     ..manual("#3b82f6", Some("#F97316"), light)
                 },
                 (40, 190),
-                ["40 85% 53%", "40 85% 45%", "190 70% 40%", "40 90% 96%"],
+                ["40 85% 31%", "40 85% 45%", "190 70% 40%", "40 90% 96%"],
             ),
         ];
 
@@ -1824,6 +1893,65 @@ mod tests {
         assert_eq!(token(&parsed, "ui-radius"), "0.9375rem");
         assert_eq!(token(&parsed, "ui-space-md"), "0.75rem");
         assert_eq!(token(&parsed, "ui-border-width"), "1px");
+    }
+
+    #[test]
+    fn brand_text_reads_on_every_background_for_every_hue() {
+        for scheme in [ThemeBuilderScheme::Light, ThemeBuilderScheme::Dark] {
+            for hue in 0..360_u16 {
+                let tokens = theme_builder_tokens_from_hue(f64::from(hue), None, scheme);
+                let brand = tokens.get("brand").unwrap_or_default();
+
+                for background in BRAND_TEXT_BACKGROUNDS {
+                    // axe compares the unrounded ratio, so a rounded 4.5 is not enough.
+                    let ratio =
+                        unrounded_contrast_ratio(brand, tokens.get(background).unwrap_or_default());
+
+                    assert!(
+                        ratio >= BRAND_TEXT_CONTRAST,
+                        "{scheme:?} {hue}: {brand} on {background} is {ratio}"
+                    );
+                }
+            }
+        }
+
+        let brand = |hue: f64, scheme| {
+            theme_builder_tokens_from_hue(hue, None, scheme)
+                .get("brand")
+                .map(str::to_owned)
+        };
+
+        // Expected values printed by `createThemeFromHue` in `@santi020k/lumen-core`.
+        assert_eq!(
+            brand(264.0, ThemeBuilderScheme::Dark).as_deref(),
+            Some("264 88% 70%")
+        );
+        assert_eq!(
+            brand(240.0, ThemeBuilderScheme::Dark).as_deref(),
+            Some("240 88% 72%")
+        );
+        // `221 88% 64%` rounds to 4.5:1 on `surface-muted` but is 4.4996:1 unrounded.
+        assert_eq!(
+            brand(221.0, ThemeBuilderScheme::Dark).as_deref(),
+            Some("221 88% 65%")
+        );
+        assert_eq!(
+            theme_builder_contrast_ratio("221 88% 64%", "221 16% 15%").to_bits(),
+            4.5_f64.to_bits()
+        );
+        assert!(unrounded_contrast_ratio("221 88% 64%", "221 16% 15%") < 4.5);
+        assert_eq!(
+            brand(150.0, ThemeBuilderScheme::Dark).as_deref(),
+            Some("150 88% 60%")
+        );
+        assert_eq!(
+            brand(264.0, ThemeBuilderScheme::Light).as_deref(),
+            Some("264 85% 53%")
+        );
+        assert_eq!(
+            brand(120.0, ThemeBuilderScheme::Light).as_deref(),
+            Some("120 85% 27%")
+        );
     }
 
     #[test]
@@ -2012,13 +2140,13 @@ mod tests {
         .tokens;
 
         assert_eq!(
-            score_theme_builder_contrast(&light, "on-brand", "brand")
+            score_theme_builder_contrast(&light, "on-brand", "brand-solid")
                 .ratio
                 .to_bits(),
-            1.25_f64.to_bits()
+            1.59_f64.to_bits()
         );
         assert_eq!(
-            tune_theme_builder_contrast(&light, "on-brand", "brand").get("on-brand"),
+            tune_theme_builder_contrast(&light, "on-brand", "brand-solid").get("on-brand"),
             Some("0 0% 0%")
         );
 

@@ -482,11 +482,12 @@ test('range and scatter plots share the per-side plot frame', () => {
   const rangeGridlines = range.querySelectorAll('.ui-chart__grid line')
 
   expect(gridLabels(range)).toEqual(['0', '500', '1,000', '1,500', '2,000', '2,500'])
-  expect(attributesOf(rangeGridlines[0], ['x1', 'x2', 'y1'])).toEqual(['44', '616', '276'])
+  // The left gutter fits '2,500' at the 22-unit maximum axis font, so it grows past the 44-unit minimum.
+  expect(attributesOf(rangeGridlines[0], ['x1', 'x2', 'y1'])).toEqual(['86', '616', '276'])
   expect(rangeGridlines[rangeGridlines.length - 1]?.getAttribute('y1')).toBe('16')
   // Points sit 8 units inside the plot so the centred first and last labels stay whole.
   expect([...range.querySelectorAll('.ui-chart__axis-labels text')].map(label => label.getAttribute('x'))).toEqual([
-    '52',
+    '94',
     '608'
   ])
 

@@ -115,7 +115,7 @@ export const resolveLumenFloatingBadgeText = (
 
 export const lumenStatGroupDefaultMinimumWidth = 160
 
-export interface LumenStatGroupCell {
+interface LumenStatGroupCell {
   column: number
   row: number
   width: number

@@ -218,6 +218,7 @@ const help = [
   '  lumen audit-theme <json>  Check named semantic palettes and text contrast',
   '  lumen audit-rendered <url>  Audit an explicit local route with the project Playwright tool',
   '  lumen audit-consumer   Review versions, v6 upgrade behavior, patches and CSS overrides',
+  '  lumen context [path]   Summarize an app before adding a page or sibling app (needs @santi020k/lumen-mcp)',
   '  lumen doctor           Inspect styles, adapters, runtime mounts, and selector usage',
   '  lumen doctor-native    Inspect native versions, package pins, and theme placement',
   '  lumen init             Print canonical framework setup without changing files',
@@ -227,7 +228,7 @@ const help = [
   '  --dependencies        Include coordinated pnpm upgrades for the v5 migration',
   '',
   'Options:',
-  '  --cwd <path>           Target directory for lumen add',
+  '  --cwd <path>           Target directory for lumen add, context and the audits',
   '  --dry-run              Print files and setup steps without writing files',
   '  --fail-on-conflict     Exit if a target recipe file already exists',
   '  --force                Overwrite existing recipe files',
@@ -241,7 +242,7 @@ const help = [
   '  --scheme <name>        Create: light or dark; --hue and --accent-hue customize web colors',
   '  --config <file>        Create: read a downloaded lumen-create.json configuration',
   '  --tailwind             Include the verified Tailwind cascade setup in lumen init',
-  '  --json                 Print JSON for add, list, show, create, doctor, migrate and audits',
+  '  --json                 Print JSON for add, list, show, create, context, doctor, migrate and audits',
   '  --version <semver>    Explicit target for audit-consumer (default bundled release)',
   '  --manifest <path>      Use a specific cross-platform release manifest',
   '  --apply                Apply a rollout or supported migration (migrations default to dry-run)',
@@ -350,6 +351,17 @@ const run = async () => {
 
     case 'add': {
       if (options.names.length > 0) output = await formatAddResult(registry, options)
+
+      break
+    }
+
+    case 'context': {
+      const { resolveContextDirectory, runLumenContext } = await import('./project-context.js')
+      const result = await runLumenContext({ directory: resolveContextDirectory(name, cwd, process.cwd()), json })
+
+      output = result.output
+
+      if (result.exitCode !== 0) process.exitCode = result.exitCode
 
       break
     }

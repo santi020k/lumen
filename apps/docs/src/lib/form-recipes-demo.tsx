@@ -1,5 +1,16 @@
 import { countLumenCharacters } from '@santi020k/lumen-core'
-import { Button, Card, CharacterCount, Field, FieldError, Input, Label, Stack, Textarea } from '@santi020k/lumen-react'
+import {
+  Button,
+  Card,
+  CharacterCount,
+  type DialogFormState,
+  Field,
+  FieldError,
+  Input,
+  Label,
+  Stack,
+  Textarea
+} from '@santi020k/lumen-react'
 import { useState } from 'react'
 
 import {
@@ -195,7 +206,7 @@ export const FormRecipesDemo = () => {
               : undefined
           }}
         >
-          {({ errors, pending }) => {
+          {({ errors, pending }: DialogFormState) => {
             const error = errors.fields.find(item => item.name === 'name')?.message
 
             return (

@@ -1,1 +1,1 @@
-export { Input, type InputProps } from '../server-components.js'
+export { Input, type InputProps } from '../input.js'

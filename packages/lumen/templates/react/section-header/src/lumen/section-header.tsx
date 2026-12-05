@@ -28,7 +28,7 @@ export const SectionHeaderRecipe = ({
         </Stack>
       ) : undefined
     }
-    count={count}
+    {...(count === undefined ? {} : { count })}
     description={description}
     headingLevel={level}
     title={<span id={headingId}>{title}</span>}

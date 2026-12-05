@@ -256,10 +256,16 @@ private func srgb(_ red: Double, _ green: Double, _ blue: Double) -> Color {
 }
 
 @Test func secondaryButtonsKeepTheirTintedFillWithoutALineBorder() throws {
+    // The default theme tints secondary actions with brand, as its web scope sets brand-soft fill and brand text.
     let theme = LumenTheme.light
     let secondary = LumenButtonPalette.resolve(theme: theme, intent: .secondary, tone: nil)
-    #expect(secondary == LumenButtonPalette(background: theme.colors.surfaceMuted, border: .clear,
-                                            foreground: theme.colors.ink))
+    #expect(secondary == LumenButtonPalette(background: theme.colors.brandSoft, border: .clear,
+                                            foreground: theme.colors.brand))
+    // Named themes and Glass sit outside that scope and keep the base muted surface with ink text.
+    for other in [LumenTheme(.paper, scheme: .light), LumenTheme(preset: .glass, scheme: .light)] {
+        #expect(LumenButtonPalette.resolve(theme: other, intent: .secondary, tone: nil)
+            == LumenButtonPalette(background: other.colors.surfaceMuted, border: .clear, foreground: other.colors.ink))
+    }
     // Tone secondaries mix 8% of the tone into the surface and mix 55% of it into ink for text.
     let success = LumenButtonPalette.resolve(theme: theme, intent: .secondary, tone: .success)
     #expect(try rgb(success.background) == [237, 244, 241])

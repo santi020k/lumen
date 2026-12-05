@@ -178,7 +178,10 @@ test('exports either starting mode from one santi020k appearance', async ({ page
   }
   await appearance.click()
   await page.getByRole('option', { name: 'Glass', exact: true }).click()
-  await expect(page.getByRole('group', { name: 'Starting mode' })).toHaveCount(0)
+  // Lumen 6 keeps the brand's mode for named appearances and offers Project again.
+  await expect(page.getByRole('group', { name: 'Starting mode' })).toBeVisible()
+  await expect(page.getByRole('radio', { name: 'Dark', exact: true })).toBeChecked()
+  await expect(page.getByRole('radio', { name: 'Project', exact: true })).not.toBeChecked()
 })
 
 test('exports santi020k Mono in either starting mode', async ({ page }) => {

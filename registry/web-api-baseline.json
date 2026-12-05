@@ -4,7 +4,7 @@
     "Affix": "584682c684ad7583ccc2f2a690857782baf80177fb91c3c0aaf8cf7ae4425542",
     "Agenda": "c629b7c98676d35a98621ec08334567d7b4d448515a23c4e94cd53b29969899e",
     "Alert": "81412140c16d16c81ad51a5a6d839248a1b3705c8a30c7115237b9bc89838aad",
-    "AlertDialog": "397a2ded7fa6c1717edc4106494285daebe348bc917117a54e2df457e6eeef4f",
+    "AlertDialog": "3a661cedd11ffb9b96c53c2077c13d5ac6dd6ebb8cee483817d73af9bc2551d1",
     "AmountField": "fe5cee1d6ee3ce2a24bf4e5785d0e846de097ed48d9f8e5a9f3aaf910924e833",
     "Anchor": "2fffc0a1b8998b0df5e0e614f86f4859b65dfe62c27b5624e1a3244f036a6381",
     "AnimatedLogo": "324009bb1b98c08e904863d3dfb7a7c3fb2f87a654623b6d7b20d9e5da4b584e",
@@ -32,7 +32,7 @@
     "Calendar": "316afefd7d741799f6e9822c020182915d91b10c923f17927e9f544cc2ca7980",
     "CalendarHeatmap": "6007257982eb353e2a4d7ddda498defd94ff3e36143a67839d52a4e4ca86b907",
     "Callout": "f17f1947d58ba9be343d72b59f4c58a796fa3bfef33e4774f7bd760c6d2541f4",
-    "Card": "208880da1eb4478bd560c7f4e196aa799684fca15f9a6480b19987994e54ab8f",
+    "Card": "c7ebb9099f78b55c2a8acba110957c7ffd6551e6d7733b6f98d6025d6299e776",
     "CardContent": "86a19330d7e413d5b0bb5a8514ac04cc021eadcc37351346dcc24700dbbcbe8a",
     "CardDescription": "139c50be193ead1c8b48ad9e9c12b36d75400a4ceddbbe794c97acd19756cd4b",
     "CardFooter": "af7ba93fa4c628e55842d1f179976ef20b6a1344d381185c37cfbb9fe1d22d71",
@@ -67,16 +67,16 @@
     "Descriptions": "1ca1ff5471d96e260d4819f8300612084511e2337073c0f85eadc33eeef8253d",
     "DescriptionTerm": "012995a9a165ef80a86f5900f2f2f6b7c49908f450edaf361e7574bca3102068",
     "DeviceFrame": "c52c4778b810d56279ce1b252868efd9db97c36e14b07905fb3f457edf94376b",
-    "Dialog": "e21d2100122d183bf2af2259654e45b0a59b5e52157fd15f32ffe821ee9d0b16",
+    "Dialog": "e812c1f829fb5b9d85fd5d8efda573361214b2452fc5c6d07ddc3f09334865f9",
     "DialogBody": "a9e8e1c6de2274f62f045e7bcd03b6ebc07edd5dce34e031aeaf6d87391684f4",
     "DialogClose": "8d71748b2811ec9114551304a13b135a4db6d215d7046fe0a5b224c69e3b81a4",
     "DialogFooter": "df1fd8feb04bf4e597a4918d6c38f90c53126944c39a4e93539e566e08b99708",
-    "DialogForm": "dc7681256fce7556e7c00f9ceb250d0c38b3be4cb20600f37367e0d5f6989213",
+    "DialogForm": "21a992aa2bf260d6cca3d1179242c3b1a18917ffef05be0804090021c89e1218",
     "DialogHeader": "09150869cb3fb1b37392aec65458322b9916d619eb00bdeb3cd6fa8fd62422cb",
     "DialogTitle": "4f2015e8a671073cd4db20a2082cc63a05d6cea7e9f2d284001c3d591dcf06fd",
     "Direction": "65deedf0ea351c2ddb350fb0dc3fee72ed1b70d6ea8845eeca5b66719d284bd5",
-    "Drawer": "3e1393ce4db49258ed299e7d2ba0ceefc2f1684c881101a633914dc227201861",
-    "DropdownMenu": "fbe98b7ef4f2aeaee3de3ff92bdb7473e772a6fc9ef46d4fa773665cc0a2605f",
+    "Drawer": "8b59f95d366d0ff64c4a3c602e7e7d9cd5b2bf9720c891df58041410ecd6a144",
+    "DropdownMenu": "02e84911d3e40b395df1ca2e490ee60addeab8aa4e514c489a17915c232c36a0",
     "DumbbellChart": "672d8a203ab7e419792f5530701f6b5ef454d0f04a58c1e5a3e80bc26f7db0b0",
     "Empty": "573aa6590bb7956e69a4a4f6d7ae45e6af2278c7dd32be6998ab9dd4fd06d45b",
     "ErrorState": "82d20df8f8a1055eb46ab835bd2ab1e7ac0c7e3fb6da126aa6f7b13f6458ab37",
@@ -84,11 +84,11 @@
     "Eyebrow": "34df7775469ab6642ac792636e446a18d5b5477c27c79d524529e29101cde17d",
     "FeatureGrid": "6d84e17094ffb7944dad3fd1fbf3137247e98be1fe3de18fadc899da2d97fbce",
     "Field": "5dc7bc82162c3c6beb4218b317bf659e939c85e7be39b443dfe29359ac098e24",
-    "FieldError": "d7fb0eaaf2f049cc8668681cd0eadec53bd6e36780beb47be7f9c28e1ebb13b9",
+    "FieldError": "d32b5be8eecc51bcc7ce43ef911bd0d8dbbdf0e6552060b6e73fc4ef0bbaf998",
     "FileUpload": "dc45b3c88d02cf3aabc1e14aa9394ce76b28e01f8f4c7ccbc16b39149e5f983e",
     "FilterBar": "9c48092714f267f53f43257189e423d95f0ac1e0f85fccc21749aa5e6398f7d2",
     "FloatingBadge": "231e38e4de7869d20d2fbea7a76a2441f88799edb77417a648aba5a951dd9266",
-    "Form": "1edbd3460e7f7d86e35ca88af0d744332919e337e533857c301e141c6c58af8c",
+    "Form": "0157cd176f4262c60f76eb4b0830d13a850a2a39dd08cf755e987e86214dc6c0",
     "FormattedDate": "6f0e5bbf3a3cc50656c858f530acee8bd64c758ba1374c0e498d5a5e74672330",
     "FormattedNumber": "739f2d3081af6d30d865dfda2fb5d9024e7449426a0aca67439e56d08801f671",
     "FunnelChart": "b5b938ed2b73047d422a287f47bf52eaa8cc458eda45f9a5706a8bff6ad9ddd1",
@@ -104,7 +104,7 @@
     "Illustration": "77e9dc132bcee5218ea35c13e5bcbbdec632d55d2ffa8b7574ab04e7149b64f6",
     "Image": "cc732065c8c85a2426f3ef409c7dc07aa7ad29c3dc7ebe29183638b6daed8a2b",
     "ImageComparison": "2f7c8360b9930457cb4e3e00e26f0cb29feddddbe891cc4f9896959fc3ae1716",
-    "InlineEdit": "8eead0647d4eec68566a8650ed9aece4185d60569c66b26b67c15b5ad2861484",
+    "InlineEdit": "08943519c6f1901e7f12dc4ac192515aaae9725d15652df106b0d2f67db4e9a2",
     "Input": "a1823cc7edf162e76682140cd50da749141fae33cf7d82286f263d8d4d5ec0e3",
     "InputGroup": "f791475cbbebd076a87472123bceffb73ab019431d520ee30b7df2da1e3f677d",
     "InputOTP": "19a7ab795c96f161b537c4335514595517a1e80cff46a9cfd867e13aa567c325",
@@ -167,8 +167,8 @@
     "ScrollArea": "a5588d5d4796cb5c9a86fce9095b171e8f34a932453f7b77551ad2897ac7bbe9",
     "ScrollProgress": "68bbbc1d8bf0b4e95bc87b7e4bffccbb34e86c27445595c7f251e47302160f7b",
     "ScrollReveal": "f2eb6c31dd13c0f7e6faf147dc2fb53195b36c3725437bc4df87c7f3d833e81a",
-    "SearchDialog": "02b3517030dc57f810cead6e0cb7fd1df464d1ca0c0b44d94d1e64097bf0054c",
-    "SearchDialogTrigger": "37d9bf934cd06b1df41f578db5c2d4c19168d68b864227502c3dbccfb6cb3259",
+    "SearchDialog": "a09ba715ae2160c05f0febe8dd50ecfa157a283ae2fb85a73d688978f2cd9928",
+    "SearchDialogTrigger": "4a50d90397b5ce52a11275a8eac5d9a6e4d8f573f92dd3647b9bf278ad02410d",
     "SearchField": "7f0e9925b7aa43f8ae1620714caa52891b4c27a9b5ab901400a151ba97d998a8",
     "SecretValue": "76df9f7b7a2352906a74d6b239b1c30447d6f07e8313ccdbc6e66d7a5a9a9ebb",
     "SectionHeader": "fe355baac921ab929a67165f345228153da25bc108a97af8fd6839a44a7c5c89",
@@ -178,10 +178,10 @@
     "Separator": "c854e45f8800027d584360236313e587740593dc705f981bc73120e7731b4d2c",
     "SettingsRow": "e2757122276965fbb546ff43dd6d918fe65443bc817f7e467cf8248302b6f017",
     "ShareLinks": "33db7564d8484272bc61a5b9a8bb6963c749e9886793a59e67f316957da334e2",
-    "Sheet": "ab941a81fb98dacfc6d1994dd174d8f86134eb1cac1cac5fc8ff9b86e36a2960",
+    "Sheet": "84e53f01d5559165d11f9107801192baccad3d3cc98b7fedb5f79720e8a0e2a1",
     "Sidebar": "e7e9a0cd87d7be71661953629a9c876ca3d2836705a86fe1616c7791ee247adc",
     "SidebarItem": "140e7402302dfb7dff9ec8a0618bd18a2e57ff1f048e1185f7fe0eee5c15da2f",
-    "SidebarTrigger": "cb5ef7c6928ea7a8eaf054179869495498c46fba218ef85d4046946cbf251c2c",
+    "SidebarTrigger": "82eaf74d6f098c9739082de841d74331f085f3eb114e31535d0726044d5ee901",
     "SiteFooter": "a9efbaee4f4a1cd2bb8354fbdda8e51116588d00a85a8ec8b0e3271bdbafc566",
     "SiteHeader": "02331af3769aa9af00f005705ec04b587f6e0d597f6be702160bc6ff0427c57b",
     "Skeleton": "c12399d11923c939be22ef30b62197fdeb27af25d1aecdc2367b05b843cb7371",
@@ -206,8 +206,8 @@
     "StreamMessage": "13aaef65d7660a18a8ddbffbe0b79d4b95ee06a8c06836c1c2903fe4329f6f20",
     "SwipeCard": "338175e124a69b69451213839067c4e840d301c8aa7d3155db5a1d24cc2f21cc",
     "Switch": "7aa64a71c1e93b51b3341372c76a96170835ad8932252edfce67af2c058e0f95",
-    "Table": "45f8b69dea173004c6e654837404b2a9aec6f36e70c01dfafb8b1457ff047569",
-    "Tabs": "5fabfe263f795be32582f2bac30b65554cf4c0f24474b23d541f3b3dcf022d96",
+    "Table": "90a45ecf211e17e25077e988a2de2bdf2980e92b2c0900d50ad3cfd2d7f64f00",
+    "Tabs": "ca2d5ee0a382078fb4f7f493a8da5a9915c4ca61103b2a806c5f8eb3aa5125bd",
     "TagGroup": "5f11e4ff7c8d8890a13d19e21ec4b4764b47b3c47fc4e5395656a3e1d455ee98",
     "Terminal": "97e3def5ebe973740a8bd93cb9380bd9f33b4ce2710dfbbbd1811fad8f9c2fa2",
     "Testimonial": "21b0048cadaae3209c57b049f0af1df7e7ece5074304fa97ccda229acadb5153",
@@ -863,6 +863,10 @@
           "import": "./dist/data.js",
           "types": "./dist/data.d.ts"
         },
+        "./dialog-form": {
+          "import": "./dist/dialog-form.js",
+          "types": "./dist/dialog-form.d.ts"
+        },
         "./figma": {
           "import": "./dist/figma.js",
           "types": "./dist/figma.d.ts"
@@ -969,6 +973,10 @@
           "types": "./dist/tabs.d.ts"
         },
         "./tailwind.css": "./styles/tailwind.css",
+        "./text": {
+          "import": "./dist/text.js",
+          "types": "./dist/text.d.ts"
+        },
         "./theme": {
           "import": "./dist/theme.js",
           "types": "./dist/theme.d.ts"
@@ -1467,6 +1475,7 @@
         "bindLumenMotionGroup",
         "bindLumenPromptSuggestions",
         "bindLumenReasoning",
+        "bindLumenRecordTable",
         "bindLumenSearchDialog",
         "bindLumenSplitTextLines",
         "bindLumenTabIndicator",
@@ -2560,6 +2569,7 @@
         "bindLumenMotionGroup",
         "bindLumenPromptSuggestions",
         "bindLumenReasoning",
+        "bindLumenRecordTable",
         "bindLumenSearchDialog",
         "bindLumenSplitTextLines",
         "bindLumenTabIndicator",
@@ -4447,6 +4457,11 @@
           "types": "./dist/index.d.ts"
         },
         "./package.json": "./package.json",
+        "./project": {
+          "default": "./dist/project.js",
+          "import": "./dist/project.js",
+          "types": "./dist/project.d.ts"
+        },
         "./tools": {
           "import": "./dist/tools.js",
           "types": "./dist/tools.d.ts"
@@ -4476,6 +4491,7 @@
         "IconNameStatus",
         "IconSearchReport",
         "LumenCompatibilityReport",
+        "LumenComponentPartSnapshot",
         "LumenData",
         "LumenMcpHttpOptions",
         "LumenMcpHttpServer",
@@ -4626,7 +4642,7 @@
       ],
       "experimental": [],
       "deprecated": [],
-      "unclassified": []
+      "unclassified": ["LumenComponentPartSnapshot"]
     },
     "react": {
       "entrypoint": "packages/react/src/index.ts",

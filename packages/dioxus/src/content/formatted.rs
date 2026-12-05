@@ -186,9 +186,23 @@ mod tests {
 
         assert!(html.contains("value=\"1234.5\""), "{html}");
         assert!(html.contains("$\u{a0}1.235"), "{html}");
-        assert!(html.contains("<span class=\"ui-sr-only\" style=\"opacity: 0;\">1.235 pesos colombianos</span>"), "{html}");
-        assert_eq!(html.matches("aria-hidden=\"true\"").count(), 1, "only the visible reading is aria-hidden: {html}");
-        assert!(!html.contains(" hidden") && !html.contains("display: none") && !html.contains("visibility: hidden"), "{html}");
+        assert!(
+            html.contains(
+                "<span class=\"ui-sr-only\" style=\"opacity: 0;\">1.235 pesos colombianos</span>"
+            ),
+            "{html}"
+        );
+        assert_eq!(
+            html.matches("aria-hidden=\"true\"").count(),
+            1,
+            "only the visible reading is aria-hidden: {html}"
+        );
+        assert!(
+            !html.contains(" hidden")
+                && !html.contains("display: none")
+                && !html.contains("visibility: hidden"),
+            "{html}"
+        );
     }
 
     #[test]
@@ -197,7 +211,10 @@ mod tests {
             set_scripting_for_tests(scripting);
             let html = dioxus_ssr::render_element(rsx! { {currency(1234.5)} });
             set_scripting_for_tests(None);
-            assert!(html.contains("<span class=\"ui-sr-only\">1.235 pesos colombianos</span>"), "{html}");
+            assert!(
+                html.contains("<span class=\"ui-sr-only\">1.235 pesos colombianos</span>"),
+                "{html}"
+            );
             assert!(!html.contains("opacity:"), "{html}");
         }
     }
@@ -222,7 +239,12 @@ mod tests {
 
         assert!(before.contains("1.235 pesos colombianos"), "{before}");
         assert!(after.contains("$\u{a0}12.345"), "{after}");
-        assert!(after.contains("<span class=\"ui-sr-only\" style=\"opacity: 0;\">12.345 pesos colombianos</span>"), "{after}");
+        assert!(
+            after.contains(
+                "<span class=\"ui-sr-only\" style=\"opacity: 0;\">12.345 pesos colombianos</span>"
+            ),
+            "{after}"
+        );
         assert!(!after.contains("1.235 pesos colombianos"), "{after}");
     }
 }

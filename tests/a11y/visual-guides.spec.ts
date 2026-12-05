@@ -32,7 +32,7 @@ for (const [topic, preview] of topics) {
     await expect(setup.getByRole('tabpanel', { name: 'Elements', exact: true })).toContainText('defineLumenElements')
     await expect(page.getByRole('heading', { name: 'Before you ship', exact: true })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Component reference', exact: true })).toBeVisible()
-    const links = page.locator('#component-reference').locator('..').getByRole('link')
+    const links = page.getByRole('region', { name: 'Component reference', exact: true }).getByRole('link')
 
     expect(await links.count()).toBeGreaterThan(0)
   })
@@ -76,12 +76,22 @@ for (const width of [390, 1280]) {
       radius: Number.parseFloat(getComputedStyle(element).borderRadius)
     }))
 
-    expect(presentation.height).toBeGreaterThanOrEqual(44)
+    // Lumen 6 controls are 40px with a fine pointer and 44px on touch screens and viewports up to
+    // 40rem, well above the 24px WCAG 2.2 AA target minimum. The test browser has a fine pointer.
+    expect(presentation.height).toBeGreaterThanOrEqual(width <= 640 ? 44 : 40)
     expect(presentation.radius).toBeGreaterThan(0)
-    const spacing = await navigation.evaluate(element => ({
-      before: Number.parseFloat(getComputedStyle(element).marginBlockStart),
-      after: Number.parseFloat(getComputedStyle(element).marginBlockEnd)
-    }))
+    // The guide intro's grid gap spaces the navigation in Lumen 6, so measure the rendered gaps to
+    // the hero above and the lead paragraph below instead of the navigation's own margins.
+    const spacing = await navigation.evaluate(element => {
+      const bounds = element.getBoundingClientRect()
+      const previous = element.parentElement?.previousElementSibling?.getBoundingClientRect()
+      const next = element.parentElement?.nextElementSibling?.getBoundingClientRect()
+
+      return {
+        before: previous === undefined ? 0 : bounds.top - previous.bottom,
+        after: next === undefined ? 0 : next.top - bounds.bottom
+      }
+    })
 
     expect(spacing.before).toBeGreaterThan(0)
     expect(spacing.after).toBeGreaterThan(0)

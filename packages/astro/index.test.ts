@@ -87,7 +87,11 @@ describe('@santi020k/lumen-astro package surface', () => {
 
     expect(component).toContain("tone = 'brand'")
     expect(component).toContain('getLumenScrollProgressToneClassName(tone)')
-    expect(styles).toContain('background: var(--ui-scroll-progress-color, hsl(var(--brand-solid)));')
+    // The color hook drives the solid color and replaces the theme's gradient fill layer.
+    expect(styles).toContain('background-color: var(--ui-scroll-progress-color, hsl(var(--brand-solid)));')
+    expect(styles).toContain(
+      'background-image: var(--ui-scroll-progress-color, var(--_ui-brand-fill-off, var(--ui-brand-fill, none)));'
+    )
 
     for (const tone of ['accent', 'success', 'warning', 'danger', 'ink']) {
       expect(collapseWhitespace(styles)).toContain(
@@ -500,7 +504,7 @@ describe('@santi020k/lumen-astro package surface', () => {
   it('keeps icons from collapsing inside input groups', async () => {
     const css = await readFile(sharedStylesUrl, 'utf8')
 
-    expect(css).toContain('.ui-input-group > :where(span, strong):not(.ui-icon)')
+    expect(css).toContain('.ui-input-group > :where(span, strong):not(.ui-icon, .ui-phone-input__picker)')
     expect(css).toMatch(/\.ui-input-group > \.ui-icon\s*\{[^}]*margin-inline-start: 0\.75rem;/s)
   })
 
@@ -1071,6 +1075,7 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(component).toContain('<slot />')
     expect(component).not.toContain('ui-data-table__sort')
     expect(runtime).toContain('const initDataTables = (scope: ParentNode): void =>')
+    // Header aria-sort states come from the shared core controller; data-table.test.ts covers them.
     expect(sorting).toContain('createLumenDataTableSortingController(root, table)')
     expect(runtime).toMatch(/root\.dispatchEvent\(\s*new CustomEvent\('ui:data-table-selection-change'/u)
     expect(runtime).not.toContain('ui:datatable-selection-change')
@@ -1135,7 +1140,10 @@ describe('@santi020k/lumen-astro package surface', () => {
     ])
 
     expect(toast).toContain('data-ui-toast')
-    expect(toast).toContain("variant === 'destructive' ? 'alert' : 'status'")
+    // Destructive toasts default to an assertive alert, others to a polite status; starter-markup.test.ts renders both.
+    expect(toast).toContain("(variant === 'destructive' ? 'assertive' : 'polite')")
+    expect(toast).toContain("else if (announcement === 'assertive') announcementRole = 'alert'")
+    expect(toast).toContain('role={role ?? announcementRole}')
     expect(toastViewport).toContain('placement?:')
     expect(toastViewport).toContain('maxCount?: number')
     expect(toastViewport).toContain('data-ui-toast-viewport')

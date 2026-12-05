@@ -23,7 +23,19 @@ const behaviorRowSchema = z.strictObject({
 })
 
 const propSchema = z.strictObject({ name: textSchema, optional: z.boolean(), type: textSchema })
-const partSchema = z.strictObject({ name: textSchema, props: z.array(propSchema), propsExtends: textSchema.nullable() })
+/**
+ * A compound part. Related catalog components listed as parts, such as DialogTitle for Dialog, add
+ * their description and, in lumen_get_component, their stylesheet import.
+ */
+const partSchema = z.strictObject({
+  description: textSchema.optional(),
+  name: textSchema,
+  props: z.array(propSchema),
+  propsExtends: textSchema.nullable(),
+  styleImport: textSchema.optional()
+})
+/** Compact declarations of the Lumen types a React contract names, such as DialogOptions, by referenced name. */
+const typesSchema = z.record(textSchema, textSchema)
 const behaviorModeSchema = z.enum(['adapter', 'built-in', 'hook', 'registration', 'runtime'])
 const apiReferenceRowSchema = z.strictObject({
   attribute: textSchema,
@@ -59,7 +71,10 @@ const frameworkSchema = z.strictObject({
   importStatement: textSchema.optional(),
   language: z.enum(['astro', 'html', 'tsx']).optional(),
   packageName: textSchema,
-  /** React compound parts, such as DropdownMenuItem for DropdownMenu, with their own props. */
+  /**
+   * React compound parts, such as DropdownMenuItem for DropdownMenu, with their own props; usage also
+   * lists related catalog components that are parts, such as DialogTitle for Dialog.
+   */
   parts: z.array(partSchema).optional(),
   props: z.array(propSchema).optional(),
   propsExtends: textSchema.nullish(),
@@ -69,6 +84,8 @@ const frameworkSchema = z.strictObject({
   /** Where the shared foundation stylesheet loads, or how styles load when there is no per-component import. */
   styleNote: textSchema.optional(),
   tagName: textSchema.optional(),
+  /** React only: the Lumen types its props, parts and hook rows name, so the contract needs no .d.ts read. */
+  types: typesSchema.optional(),
   /** React only: the component's generated declaration file, such as dist/types/dialog.d.ts. */
   typesFile: textSchema.optional()
 })
@@ -97,7 +114,10 @@ const webComponentSchema = z.strictObject({
   keyboardInteractions: z.array(keyboardInteractionSchema).optional(),
   name: textSchema,
   recipes: stringsSchema,
-  /** Catalog components in the same category whose names extend this one, such as compound parts. */
+  /**
+   * Catalog components in the same category whose names extend this one, such as compound parts, and
+   * the parts of another family its example composes, such as DialogTitle for AlertDialog.
+   */
   relatedComponents: stringsSchema.optional(),
   runtimeEvents: z.array(runtimeEventSchema).optional()
 })
@@ -295,6 +315,8 @@ export const componentsOutputSchema = z.strictObject({
   hooks: z.record(textSchema, z.strictObject(batchHookShape)).optional(),
   imports: stringsSchema,
   missing: z.array(z.strictObject({ message: textSchema, name: textSchema, suggestions: stringsSchema.optional() })),
+  /** React: compact props of related catalog components the call did not request, such as DialogTitle. */
+  parts: z.array(partSchema).optional(),
   recipes: z.array(
     z.strictObject({ description: textSchema, install: textSchema, matches: stringsSchema, name: textSchema })
   ),
@@ -303,7 +325,9 @@ export const componentsOutputSchema = z.strictObject({
   setup: textSchema.optional(),
   sharedApiReference: z.array(apiReferenceRowSchema).optional(),
   styleNote: textSchema.optional(),
-  styles: stringsSchema
+  styles: stringsSchema,
+  /** React: the Lumen types every listed component, part and hook names, each declaration once. */
+  types: typesSchema.optional()
 })
 export const nativeComponentOutputSchema = z.union([
   z.strictObject({ component: nativeComponentSchema, found: z.literal(true) }),

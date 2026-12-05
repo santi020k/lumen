@@ -25,8 +25,8 @@ pub use disclosure::{
 };
 pub use headers::{
     FeatureGrid, FeatureGridItem, FeatureGridItemProps, FeatureGridProps, FeatureGridVariant, Hero,
-    HeroLayout, HeroProps, PageHeader, PageHeaderProps, SectionHeader, SectionHeaderProps, SectionHeaderSize, Steps,
-    StepsItem, StepsItemProps, StepsLayout, StepsProps,
+    HeroLayout, HeroProps, PageHeader, PageHeaderProps, SectionHeader, SectionHeaderProps,
+    SectionHeaderSize, Steps, StepsItem, StepsItemProps, StepsLayout, StepsProps,
 };
 pub use kanban::{
     KanbanBoard, KanbanBoardProps, KanbanColumn, KanbanColumnProps, KanbanHandle,

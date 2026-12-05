@@ -24,7 +24,7 @@ export const getComponentCatalogIndex = (names: readonly string[]): number => {
   return indexes.length > 0 ? Math.min(...indexes) : componentNames.length
 }
 
-export const normalizeComponentQuery = (value: string): string => value.toLowerCase().replace(/[\s_-]+/g, '')
+const normalizeComponentQuery = (value: string): string => value.toLowerCase().replace(/[\s_-]+/g, '')
 
 /** Resolve an explicit detail link without confusing a partial search with a selection. */
 export const getComponentName = (value: string): string | undefined => {

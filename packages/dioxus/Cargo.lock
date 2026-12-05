@@ -3731,6 +3731,7 @@ dependencies = [
  "icu_pattern",
  "icu_plurals",
  "icu_provider",
+ "serde",
  "writeable",
  "zerovec",
 ]
@@ -4520,6 +4521,7 @@ dependencies = [
  "serde_json",
  "tokio",
  "writeable",
+ "zerovec",
 ]
 
 [[package]]

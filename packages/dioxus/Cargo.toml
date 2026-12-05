@@ -32,13 +32,17 @@ features = ["icon-names", "brand-icons"]
 dioxus = { version = "0.7.10", default-features = false, features = ["macro", "html", "signals", "hooks", "document"] }
 # ICU4X is pure Rust and supports the same Rust 1.88 minimum on every renderer. Keep the
 # experimental currency/percent and compact APIs pinned together; see README localization notes.
+# icu_decimal's `alloc` builds the symbols of explicit numbering systems that ICU4X lacks.
 fixed_decimal = "=0.7.3"
-icu_decimal = { version = "=2.4.0", features = ["unstable"] }
+icu_decimal = { version = "=2.4.0", features = ["alloc", "unstable"] }
 icu_experimental = "=0.7.0"
 icu_locale = "=2.4.0"
 icu_plurals = "=2.4.0"
 icu_provider = "=2.4.0"
 writeable = "=0.6.4"
+# Names the ICU4X provider types that the currency and plural overrides build. Keep it on the
+# zerovec release line the ICU4X crates above depend on.
+zerovec = { version = "0.11.9", default-features = false }
 
 # Timers for toasts, countdowns, and rolling text. Dioxus desktop and Native already run on Tokio;
 # the web renderer already uses gloo-timers 0.3.

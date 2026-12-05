@@ -113,6 +113,19 @@ test('VisuallyHidden preserves punctuation immediately after a visible button la
   expect(document.querySelector('.ui-button__content')?.textContent).toBe('Add to bag, Lamp')
 })
 
+test('Toast announces destructive results as an assertive alert and others as a polite status', async () => {
+  const announcement = async (props: Record<string, unknown>) => {
+    const toast = new jsdom.JSDOM(await render('Toast', props, 'Saved')).window.document.querySelector('aside')
+
+    return { live: toast?.getAttribute('aria-live'), role: toast?.getAttribute('role') }
+  }
+
+  expect(await announcement({})).toEqual({ live: 'polite', role: 'status' })
+  expect(await announcement({ variant: 'success' })).toEqual({ live: 'polite', role: 'status' })
+  expect(await announcement({ variant: 'destructive' })).toEqual({ live: 'assertive', role: 'alert' })
+  expect(await announcement({ announce: 'assertive' })).toEqual({ live: 'assertive', role: 'alert' })
+})
+
 test('silent Toast retains content without implicit live roles and honors explicit ARIA', async () => {
   const document = new jsdom.JSDOM(await render('Toast', { announce: 'off', variant: 'destructive' }, 'Failed')).window
     .document

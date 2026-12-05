@@ -1,5 +1,5 @@
 /** One feed entry. `link` is absolute. */
-export interface RssItem {
+interface RssItem {
   title: string
   link: string
   description: string

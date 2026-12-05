@@ -345,13 +345,19 @@ for (const theme of darkThemes) {
 
   test(`the rendered section audit detects low contrast below the fold (${theme})`, async ({ page }) => {
     await openDocsPage(page, '/', theme)
-    await renderSection(page, 0)
+    // The home page order changes over time, so audit whichever deferred section holds the AI heading.
+    const sectionIndex = await page
+      .locator('.home-section')
+      .evaluateAll(sections => sections.findIndex(section => section.querySelector('#ai-title') !== null))
+
+    expect(sectionIndex).toBeGreaterThanOrEqual(0)
+    await renderSection(page, sectionIndex)
     await page.locator('#ai-title').evaluate(element => {
       element.style.color = 'rgb(0, 0, 0)'
     })
     await expect(page.locator('#ai-title')).toHaveCSS('color', 'rgb(0, 0, 0)')
 
-    const report = await getDarkThemeAccessibilityReport(page, 0)
+    const report = await getDarkThemeAccessibilityReport(page, sectionIndex)
 
     expect(report.contrastFailures).toContainEqual(expect.objectContaining({ selector: '#ai-title' }))
   })

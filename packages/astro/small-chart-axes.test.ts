@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
+import { getLumenChartAxisPadding } from '@santi020k/lumen-core'
 import { experimental_AstroContainer as AstroContainer } from 'astro/container'
 import { afterAll, beforeAll, describe, expect, test as it } from 'vitest'
 
@@ -45,8 +46,15 @@ const resolveImport = (specifier: string, filename: string, outputs: ReadonlyMap
   const dependency = resolve(dirname(filename), specifier)
   const compiled = outputs.get(dependency)
   if (compiled) return pathToFileURL(compiled).href
-  const source = dependency.endsWith('.js') && !existsSync(dependency) ? `${dependency.slice(0, -3)}.ts` : dependency
-  return pathToFileURL(source).href
+  return pathToFileURL(sourceModule(dependency)).href
+}
+
+/** Finds the TypeScript module behind a `.js` specifier or one without an extension, as Vite resolves the source. */
+const sourceModule = (dependency: string): string => {
+  if (existsSync(dependency)) return dependency
+  if (dependency.endsWith('.js') && existsSync(`${dependency.slice(0, -3)}.ts`)) return `${dependency.slice(0, -3)}.ts`
+  if (existsSync(`${dependency}.ts`)) return `${dependency}.ts`
+  return dependency
 }
 
 beforeAll(async () => {
@@ -281,11 +289,7 @@ describe('chart plot names', () => {
 })
 
 describe('chart presentation and series stroke treatments', () => {
-  it.each([
-    { locale: 'en-US', label: '3,000,000' },
-    { locale: 'de-DE', label: '3.000.000' },
-    { locale: 'hi-IN', label: '30,00,000' }
-  ])('reserves the rendered localized scatter value labels for $locale', async ({ locale, label }) => {
+  it.each(['en-US', 'de-DE', 'hi-IN'])('reserves the rendered localized scatter value labels for %s', async locale => {
     const host = await render('ScatterChart', {
       lang: locale,
       domain: { min: 0, max: 3000000 },
@@ -300,11 +304,13 @@ describe('chart presentation and series stroke treatments', () => {
         }
       ]
     })
-    expect([...host.querySelectorAll('.ui-chart__grid text')].map(tick => tick.textContent)).toContain(label)
+    const labels = [...host.querySelectorAll('.ui-chart__grid text')].map(tick => tick.textContent ?? '')
+    // A grouped label longer than five characters switches the whole axis to compact notation.
+    expect(labels).toContain(new Intl.NumberFormat(locale, { notation: 'compact' }).format(3000000))
     const line = host.querySelector('.ui-chart__grid line')
     if (!line) throw new Error('Expected scatter value grid')
-    // Nine grouped characters at the 22-unit maximum font size need 126 units plus the 16-unit gap.
-    expect(Number(line.getAttribute('x1'))).toBeGreaterThanOrEqual(142)
+    // The plot starts after the widest rendered label at the 22-unit maximum font size plus its gap.
+    expect(Number(line.getAttribute('x1'))).toBeGreaterThanOrEqual(getLumenChartAxisPadding(labels, 0, 22))
   })
 
   it.each(['solid', 'dashed', 'dotted'] as const)('renders %s strokes for lines and combo lines', async dash => {

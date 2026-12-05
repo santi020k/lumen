@@ -1,6 +1,6 @@
 'use client'
 
-import { isLumenDialogDismissLocked } from '@santi020k/lumen-core'
+import { isLumenDialogDismissLocked } from '@santi020k/lumen-core/dialog-form'
 import {
   type ComponentPropsWithRef,
   type Dispatch,

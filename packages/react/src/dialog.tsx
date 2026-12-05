@@ -2,14 +2,12 @@
 
 import {
   isLumenDialogDismissLocked,
-  type LumenFormErrorInput,
-  type LumenFormErrors,
   lumenDialogFormFailureMessage,
-  normalizeLumenFormErrors,
   readLumenFormValidationErrors,
   resolveLumenFormErrorFocusTarget,
   setLumenDialogDismissLock
-} from '@santi020k/lumen-core'
+} from '@santi020k/lumen-core/dialog-form'
+import { type LumenFormErrorInput, type LumenFormErrors, normalizeLumenFormErrors } from '@santi020k/lumen-core/forms'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
 import {
   type ComponentPropsWithoutRef,

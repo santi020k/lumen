@@ -138,8 +138,14 @@ test('starter blog lists posts, opens a post, and publishes a feed', async ({ pa
   await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article')
   const feed = await request.get('/starters/astro/rss.xml')
   expect(feed.ok()).toBe(true)
-  expect(feed.headers()['content-type']).toContain('application/rss+xml')
-  expect(await feed.text()).toContain('/starters/astro/blog/start-with-the-page-you-need</link>')
+  // The route answers with application/rss+xml, but a static build keeps only the body, so the static
+  // host picks the type from the .xml extension (astro preview sends text/xml). Accept any XML type and
+  // check that the body is the RSS 2.0 feed.
+  expect(feed.headers()['content-type']).toMatch(/^(?:application\/rss\+xml|application\/xml|text\/xml)\b/u)
+  const body = await feed.text()
+  expect(body).toMatch(/^<\?xml version="1\.0" encoding="UTF-8"\?>\s*<rss version="2\.0"/u)
+  expect(body).toContain('<channel>')
+  expect(body).toContain('/starters/astro/blog/start-with-the-page-you-need</link>')
 })
 
 test('landing theme gallery and header picker stay in sync', async ({ page }) => {

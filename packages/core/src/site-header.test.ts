@@ -220,7 +220,17 @@ describe('resolveLumenSiteHeaderCollapse', () => {
 })
 
 describe('createLumenSiteHeaderController with collapse="sheet"', () => {
+  // jsdom never matches :popover-open, so its UA rule `[popover]:not(:popover-open)` hides the panel
+  // and focus() skips everything inside it. These rules stand in for Lumen's sheet CSS: the fake
+  // popover marks the panel open, and data-test-layout="wide" is the header at 40rem or wider, where
+  // the panel shows inline and the toggle and close button hide.
   const sheetMarkup = `
+<style>
+  [data-slot="site-header-panel"][data-test-popover-open],
+  [data-test-layout="wide"] [data-slot="site-header-panel"] { display: block; }
+  [data-test-layout="wide"] [data-ui-site-header-toggle],
+  [data-test-layout="wide"] [data-slot="site-header-close"] { display: none; }
+</style>
 <button type="button" id="outside">Search</button>
 <header class="ui-site-header ui-site-header--sheet" data-ui-site-header data-collapse="sheet">
   <div data-slot="site-header-inner">
@@ -253,6 +263,11 @@ describe('createLumenSiteHeaderController with collapse="sheet"', () => {
 
         openPopovers.add(this)
 
+        this.setAttribute('data-test-popover-open', '')
+
+        // The popover focusing steps move focus to an autofocus control before `toggle` fires.
+        this.querySelector<HTMLElement>('[autofocus]')?.focus()
+
         this.dispatchEvent(new Event('toggle'))
       }
     })
@@ -261,6 +276,8 @@ describe('createLumenSiteHeaderController with collapse="sheet"', () => {
       configurable: true,
       value: function hidePopover(this: HTMLElement): void {
         if (!openPopovers.delete(this)) return
+
+        this.removeAttribute('data-test-popover-open')
 
         this.dispatchEvent(new Event('toggle'))
       }
@@ -281,6 +298,10 @@ describe('createLumenSiteHeaderController with collapse="sheet"', () => {
     if (!found) throw new Error(`Missing ${selector}`)
 
     return found
+  }
+
+  const widen = (root: HTMLElement): void => {
+    root.dataset.testLayout = 'wide'
   }
 
   const mountSheet = (): {
@@ -373,10 +394,16 @@ describe('createLumenSiteHeaderController with collapse="sheet"', () => {
   })
 
   it('keeps focus inside when the sheet opens with focus already in it', () => {
-    const { panel } = mountSheet()
+    const { panel, toggle } = mountSheet()
     const docs = element('#docs')
 
+    // A closed sheet's links can't take focus; an autofocus control takes it while the sheet opens.
+    docs.setAttribute('autofocus', '')
     docs.focus()
+
+    expect(document.activeElement).not.toBe(docs)
+
+    toggle.focus()
     panel.showPopover()
 
     expect(document.activeElement).toBe(docs)
@@ -458,15 +485,15 @@ describe('createLumenSiteHeaderController with collapse="sheet"', () => {
   })
 
   it('closes when the header widens and moves focus from the hidden close button to the first link', () => {
-    const { close, panel, root, toggle } = mountSheet()
+    const { close, panel, root } = mountSheet()
 
     panel.showPopover()
-    close.focus()
     window.dispatchEvent(new Event('resize'))
 
     expect(root.dataset.state).toBe('open')
+    expect(document.activeElement).toBe(close)
 
-    toggle.style.display = 'none'
+    widen(root)
     window.dispatchEvent(new Event('resize'))
 
     expect(root.dataset.state).toBe('closed')
@@ -474,22 +501,40 @@ describe('createLumenSiteHeaderController with collapse="sheet"', () => {
   })
 
   it('moves focus to the first link when the browser already dropped it from the hidden close button', () => {
-    const { close, panel, root, toggle } = mountSheet()
+    const { close, panel, root } = mountSheet()
 
     panel.showPopover()
-    close.focus()
     close.blur()
-    toggle.style.display = 'none'
+
+    expect(document.activeElement).toBe(document.body)
+
+    widen(root)
     window.dispatchEvent(new Event('resize'))
 
     expect(root.dataset.state).toBe('closed')
     expect(document.activeElement).toBe(element('#docs'))
   })
 
-  it('does not open while the header is wide enough to show the navigation inline', () => {
-    const { controller, root, toggle } = mountSheet()
+  it('moves focus from the toggle to the first link when the header widens before the open toggle event', () => {
+    const { panel, root, toggle } = mountSheet()
 
-    toggle.style.display = 'none'
+    toggle.focus()
+    // The browser queues `toggle`, so the sheet can be open while focus is still on its toggle.
+    openPopovers.add(panel)
+    panel.setAttribute('data-test-popover-open', '')
+
+    widen(root)
+    window.dispatchEvent(new Event('resize'))
+
+    expect(root.dataset.state).toBe('closed')
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(element('#docs'))
+  })
+
+  it('does not open while the header is wide enough to show the navigation inline', () => {
+    const { controller, root } = mountSheet()
+
+    widen(root)
     controller.open()
 
     expect(controller.isOpen).toBe(false)

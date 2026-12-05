@@ -307,10 +307,13 @@ describe('lumen_get_setup components and recipes', () => {
       "import '@santi020k/lumen-react/styles/components/data-table.css'",
       "import '@santi020k/lumen-react/styles/components/dialog.css'"
     ])
-    expect(setup.components.find(component => component.name === 'Dialog')?.imports).toContain(
-      "import { useDialog } from '@santi020k/lumen-react'"
-    )
-    expect(setup.runtime.steps.join(' ')).toContain('useDialog (Dialog)')
+    // Dialog runs useDialog itself: its example composes the parts and passes open and onOpenChange.
+    const dialogImports = setup.components.find(component => component.name === 'Dialog')?.imports.join('\n') ?? ''
+
+    expect(dialogImports).toContain('DialogClose')
+    expect(dialogImports).toContain('DialogTitle')
+    expect(dialogImports).not.toContain('useDialog')
+    expect(setup.runtime.steps.join(' ')).not.toContain('useDialog (Dialog)')
   })
 
   it('returns complete import statements for multi-line examples such as DropdownMenu', () => {

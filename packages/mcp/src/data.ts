@@ -311,6 +311,11 @@ export interface LumenFrameworkSnapshot {
   source: string
   styleImport: string
   tagName?: string
+  /**
+   * React only: compact declarations of the Lumen types its props, parts and hook rows name, such as
+   * `DialogOptions`, keyed by the name they are referenced by.
+   */
+  types?: Record<string, string>
 }
 
 export interface LumenRecipeSnapshot {

@@ -80,6 +80,8 @@ const [
       'dialog',
       'reading-navigation',
       'label',
+      'card',
+      'input',
       'ai-surfaces',
       'device-frame',
       'amount-field',

@@ -93,11 +93,20 @@ const collect = async page => {
   for (const k of Object.keys(r)) for (const v of r[k]) styleSets[k].add(v)
 }
 const safe = async (name, fn) => { try { await fn() } catch (e) { check(name, false, String(e.message).split('\n')[0].slice(0, 200)) } }
+// Data table rows. A date picker's calendar grid is also a table, inside the dialog, so tables in dialogs don't count.
+const dataRows = 'table:not(dialog table, [role="dialog"] table) tbody tr'
 const fillDate = async (scope, label, value) => {
-  try { await scope.getByLabel(label).first().fill(value, { timeout: 1500 }) } catch {
-    const [y, m, d] = value.split('-')
-    await scope.getByRole('group', { name: label }).getByRole('spinbutton').first().click()
-    await scope.page().keyboard.type(`${m}${d}${y}`)
+  const field = scope.getByLabel(label).first()
+  // A date picker button (Lumen DatePicker) opens a calendar dialog with focus on a day; a keyboard user confirms it with Enter.
+  if (await field.evaluate(e => e.tagName === 'BUTTON' && e.getAttribute('aria-haspopup') === 'dialog').catch(() => false)) {
+    await field.click(); await scope.page().waitForTimeout(300)
+    await scope.page().keyboard.press('Enter'); await scope.page().waitForTimeout(200)
+  } else {
+    try { await field.fill(value, { timeout: 1500 }) } catch {
+      const [y, m, d] = value.split('-')
+      await scope.getByRole('group', { name: label }).getByRole('spinbutton').first().click()
+      await scope.page().keyboard.type(`${m}${d}${y}`)
+    }
   }
   // Leave the field as a keyboard user would: pickers whose calendar stays open while typing (antd DatePicker) commit the
   // value and close instead of covering the submit button.
@@ -142,7 +151,7 @@ for (const vp of [{ w: 1440, h: 900 }, { w: 390, h: 844 }]) {
   if (vp.w === 1440) await collect(page)
   await axe(page, `${vp.w}-Invoices-light`); await overflow(page, `${vp.w}-Invoices`)
   if (vp.w !== 1440) { await page.close(); continue }
-  const rows = () => page.locator('table tbody tr').count()
+  const rows = () => page.locator(dataRows).count()
   await safe('theme-toggle', async () => {
     const before = await canvasColor(page)
     const toggle = page.getByRole('button', { name: /theme|dark|light/i }).or(page.getByRole('switch', { name: /theme|dark/i })).first()

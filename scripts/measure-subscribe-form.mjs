@@ -204,7 +204,9 @@ export const measureSubscribeForm = async directory => {
 
       assert.ok(selective.modules < catalog.modules, `${adapter} selective imports must traverse fewer modules`)
 
-      const gzipBudget = adapter === 'react' ? 75000 : 20000
+      // 6.0.0 Elements: 15,301 to 20,087 gzip bytes, 3,925 of them CSS: the v6 default foundation and Button
+      // styles (5099ae7fa, 603f0bdb8), the component root font (573995626) and the field redesign (b495246d5).
+      const gzipBudget = adapter === 'react' ? 75000 : 20300
 
       assert.ok(selective.modules <= 45, 'Selective subscribe form exceeded its module budget')
 

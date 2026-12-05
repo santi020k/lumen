@@ -1,4 +1,4 @@
-import { createLumenDialogFormController, type LumenDialogFormController } from '@santi020k/lumen-core'
+import { createLumenDialogFormController, type LumenDialogFormController } from '@santi020k/lumen-core/dialog-form'
 
 import {
   defineLumenElement,

@@ -1,4 +1,4 @@
-import releaseManifest from '../../../../registry/release-manifest.json'
+import releaseManifest from '../../../../registry/release-manifest.json' with { type: 'json' }
 
 interface WearableCodeExample {
   code: string

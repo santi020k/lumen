@@ -43,3 +43,13 @@
     }
   }
 }
+
+@layer lumen.components {
+  @supports (timeline-scope: --ui-dialog-body) and (animation-timeline: scroll()) {
+    @keyframes ui-dialog-edge-start {
+      to {
+        border-block-end-color: var(--_ui-surface-line);
+      }
+    }
+  }
+}

@@ -188,8 +188,8 @@
   Lumen doesn't register the plain `Montserrat` family, so most browsers rendered a system fallback. The
   canonical tokens, the generated `theme-presets` definitions, `styles/effects/glass.css`, the full
   and critical stylesheets, and the Dioxus stylesheet all change. To keep the previous glass
-  typography, set `--ui-font` inside `[data-lumen-preset="glass"]` in your application CSS. Native
-  presets don't carry a font and are unchanged.
+  typography, set `--ui-font` inside `[data-lumen-preset="glass"]` in your application CSS. React
+  Native, SwiftUI and Compose use bundled Inter for Glass and the santi020k theme too.
 
 - Add optional localized Stat trends, sheet and dialog close buttons, framed settings groups,
   schedule current-time markers, Kanban card metadata, and menu separators. Preserve visible

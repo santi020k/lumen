@@ -60,7 +60,29 @@ const numberSymbols = (locale, numberingSystem) => {
         .join('')
     )
   })
-  const record = { exponent: intern(exponent), percent }
+  const separator = (value, type, extra = {}) => {
+    const text = new Intl.NumberFormat(locale, { ...options, ...extra })
+      .formatToParts(value)
+      .find(part => part.type === type)?.value
+    if (!text) throw new Error(`Missing ${type} separator for ${locale} ${numberingSystem ?? ''}`)
+    return intern(text)
+  }
+  // ICU4X stores a sign as the text before and after the digits; record Intl's text for both.
+  const affixes = (value, signDisplay) => {
+    const parts = new Intl.NumberFormat(locale, { ...options, signDisplay }).formatToParts(value)
+    const first = parts.findIndex(part => part.type === 'integer')
+    const last = parts.findLastIndex(part => part.type === 'integer')
+    if (first < 0) throw new Error(`Missing signed integer for ${locale} ${numberingSystem ?? ''}`)
+    return [parts.slice(0, first), parts.slice(last + 1)].map(side => intern(side.map(part => part.value).join('')))
+  }
+  const record = {
+    exponent: intern(exponent),
+    percent,
+    decimal: separator(1.5, 'decimal'),
+    group: separator(1234567, 'group', { useGrouping: 'always' }),
+    minus: affixes(-1, 'auto'),
+    plus: affixes(1, 'always')
+  }
   const key = JSON.stringify(record)
   if (!symbolIds.has(key)) {
     symbolIds.set(key, symbols.length)
@@ -166,7 +188,7 @@ const rows = [
   '#![allow(missing_docs)]',
   "pub(super) struct Unit { pub id: &'static str, pub patterns: [[usize; 6]; 3], pub per: [usize; 3] }",
   "pub(super) struct Table { pub units: &'static [Unit], pub per: [usize; 3] }",
-  'pub(super) struct Symbols { pub exponent: usize, pub percent: [usize; 3] }',
+  'pub(super) struct Symbols { pub exponent: usize, pub percent: [usize; 3], pub decimal: usize, pub group: usize, pub minus: [usize; 2], pub plus: [usize; 2] }',
   "pub(super) struct Locale { pub id: &'static str, pub table: usize, pub symbols: usize, pub systems: &'static [(&'static str, usize)] }",
   'pub(super) static STRINGS: &[&str] = &[',
   ...strings.map(text => `    ${rustString(text)},`),
@@ -183,7 +205,10 @@ const rows = [
   ),
   '];',
   'pub(super) static SYMBOLS: &[Symbols] = &[',
-  ...symbols.map(symbol => `    Symbols { exponent: ${symbol.exponent}, percent: ${JSON.stringify(symbol.percent)} },`),
+  ...symbols.map(
+    symbol =>
+      `    Symbols { exponent: ${symbol.exponent}, percent: ${JSON.stringify(symbol.percent)}, decimal: ${symbol.decimal}, group: ${symbol.group}, minus: ${JSON.stringify(symbol.minus)}, plus: ${JSON.stringify(symbol.plus)} },`
+  ),
   '];',
   'pub(super) static LOCALES: &[Locale] = &[',
   ...locales

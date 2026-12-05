@@ -479,12 +479,11 @@ impl Future for Reply {
         PROVIDER.with(|provider| {
             let mut provider = provider.borrow_mut();
 
-            match provider.replies.remove(&self.id) {
-                Some(reply) => Poll::Ready(reply),
-                None => {
-                    provider.wakers.insert(self.id, context.waker().clone());
-                    Poll::Pending
-                }
+            if let Some(reply) = provider.replies.remove(&self.id) {
+                Poll::Ready(reply)
+            } else {
+                provider.wakers.insert(self.id, context.waker().clone());
+                Poll::Pending
             }
         })
     }
@@ -562,12 +561,11 @@ impl Evaluator for RecordingScript {
         SCRIPTS.with(|scripts| {
             let mut scripts = scripts.borrow_mut();
 
-            match scripts.inbox.pop_front() {
-                Some(message) => Poll::Ready(Ok(message)),
-                None => {
-                    scripts.waker = Some(context.waker().clone());
-                    Poll::Pending
-                }
+            if let Some(message) = scripts.inbox.pop_front() {
+                Poll::Ready(Ok(message))
+            } else {
+                scripts.waker = Some(context.waker().clone());
+                Poll::Pending
             }
         })
     }

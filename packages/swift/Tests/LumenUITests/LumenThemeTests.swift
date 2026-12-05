@@ -451,7 +451,9 @@ import Testing
         #expect(paper.controlRadius < site.controlRadius)
         #expect(paper.actionFill == paper.colors.brandSolid)
         #expect(paper.textStyles.title != site.textStyles.title)
-        #expect(paper.textStyles.body == site.textStyles.body)
+        // Paper keeps the system body font; santi020k sets bundled Inter, as the site does.
+        #expect(paper.textStyles.body == LumenTextStyles().body)
+        #expect(site.textStyles.body == lumenCustomFont("Inter", .body, weight: .regular))
         let baseChart = scheme == .dark ? LumenChartColors.dark : LumenChartColors.light
         #expect(paper.chartColors.series1 == baseChart.series1)
 

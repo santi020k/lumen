@@ -68,6 +68,16 @@ const installBatchedObserver = async (page: Page) => {
   })
 }
 
+const checkVisible = async (page: Page, id: string) => {
+  const root = target(page, id)
+  await expect(root).toHaveClass(/is-revealed/)
+  const animated = id.endsWith('group') ? root.locator(':scope > *') : root
+  for (const item of await animated.all()) {
+    await expect(item).toHaveCSS('opacity', '1')
+    await expect(item).toHaveCSS('transform', 'none')
+  }
+}
+
 const openFixture = async (page: Page, width: number, scale: number, theme = 'light') => {
   await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
   // Establish the scenario before first paint. Live root-style mutation can leave
@@ -78,6 +88,9 @@ const openFixture = async (page: Page, width: number, scale: number, theme = 'li
     if (reduced) await expect(target(page, id)).not.toHaveAttribute('data-ui-scroll-reveal-bound', 'true')
     else await expect(target(page, id)).toHaveAttribute('data-ui-scroll-reveal-bound', 'true')
   }
+  // A group already on screen when enhancement binds keeps its controls in place.
+  await expect(target(page, 'visible-group')).not.toHaveAttribute('data-ui-scroll-reveal-bound', 'true')
+  await checkVisible(page, 'visible-group')
   await expect(page.locator('html')).toHaveCSS('font-size', `${16 * scale}px`)
   await expect(page.locator('html')).toHaveCSS('color-scheme', theme)
   await expect(page.locator('main')).toHaveCSS('padding-left', `${16 * scale}px`)
@@ -93,16 +106,6 @@ const openFixture = async (page: Page, width: number, scale: number, theme = 'li
   )
 }
 
-const checkVisible = async (page: Page, id: string) => {
-  const root = target(page, id)
-  await expect(root).toHaveClass(/is-revealed/)
-  const animated = id.endsWith('group') ? root.locator(':scope > *') : root
-  for (const item of await animated.all()) {
-    await expect(item).toHaveCSS('opacity', '1')
-    await expect(item).toHaveCSS('transform', 'none')
-  }
-}
-
 for (const width of [390, 1440]) {
   for (const scale of [1, 2]) {
     test.describe(`${width}px with ${scale * 100}% text`, () => {
@@ -114,14 +117,11 @@ for (const width of [390, 1440]) {
           await target(page, id).evaluate(element => element.dispatchEvent(new Event('reveal-enter')))
         }
         // Matching before/after captures use the same injected visibility batch.
-        await page
-          .locator('section')
-          .first()
-          .screenshot({
-            path: testInfo.outputPath('reveal-batch.png'),
-            animations: 'disabled',
-            style: 'astro-dev-toolbar { display: none; }'
-          })
+        await page.locator('section[aria-labelledby="repeat-heading"]').screenshot({
+          path: testInfo.outputPath('reveal-batch.png'),
+          animations: 'disabled',
+          style: 'astro-dev-toolbar { display: none; }'
+        })
         for (const id of ids) {
           await checkVisible(page, id)
           await target(page, id).evaluate(element => element.dispatchEvent(new Event('reveal-exit')))

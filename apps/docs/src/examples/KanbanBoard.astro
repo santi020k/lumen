@@ -26,7 +26,7 @@ const columns = [
 <KanbanBoard aria-label="Editorial workflow" style="--ui-kanban-column-min-height: 12rem">
   {columns.map(column => (
     <KanbanColumn value={column.value}>
-      <h3>{column.label} <Badge variant="secondary">{column.cards.length}</Badge></h3>
+      <h3><span data-ui-kanban-column-label>{column.label}</span> <Badge variant="secondary">{column.cards.length}</Badge></h3>
       {column.cards.map(card => (
         <Card data-ui-kanban-item={card.id}>
           <Stack align="center" direction="horizontal" gap="sm" justify="between">

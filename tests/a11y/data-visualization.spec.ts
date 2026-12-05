@@ -23,9 +23,13 @@ const expectScrollableDataPanel = async (page: Page, chart: Locator, chartWidth:
   await tableRegion.focus()
   await page.keyboard.press('End')
   await expect.poll(() => tableRegion.evaluate(region => region.scrollTop)).toBeGreaterThan(0)
-  // Sticky column labels must remain visible while the last source row is reachable.
+  // Sticky column labels must remain visible while the last source row is reachable. They pin to the
+  // region's inner top edge; v6 draws no frame around the table inside a chart, so that edge has no border.
   const stickyHeaderTop = (await tableRegion.locator('thead th').first().boundingBox())?.y
-  expect(stickyHeaderTop).toBeCloseTo(((await tableRegion.boundingBox())?.y ?? 0) + 1, 0)
+  const regionInnerTop = await tableRegion.evaluate(
+    region => region.getBoundingClientRect().top + Number.parseFloat(getComputedStyle(region).borderTopWidth)
+  )
+  expect(stickyHeaderTop).toBeCloseTo(regionInnerTop, 0)
   await expect(tableRegion.locator('tbody tr').last()).toBeInViewport()
 }
 
@@ -110,11 +114,14 @@ for (const width of [390, 1440]) {
       await expect(scope.locator('.ui-waterfall-chart .ui-bar-chart__marks rect')).toHaveCount(6)
       await expect(scope.locator('.ui-pie-chart__slices path')).toHaveCount(4)
       await expect(scope.locator('.ui-heatmap__row-label:visible')).toHaveCount(7)
+      // Narrow v6 plots keep labels readable by scrolling inside their keyboard-reachable viewport, and End
+      // scrolls the cursor's last point into view. Measure labels from the start of the scrolled content.
       const clippedLabels = await scope.locator('.ui-chart__grid text:visible').evaluateAll(labels =>
         labels
           .filter(label => {
-            const plot = label.closest('.ui-chart__plot')?.getBoundingClientRect()
-            return plot && label.getBoundingClientRect().left < plot.left - 1
+            const plot = label.closest('.ui-chart__plot')
+            if (!plot) return false
+            return label.getBoundingClientRect().left + plot.scrollLeft < plot.getBoundingClientRect().left - 1
           })
           .map(label => label.textContent)
       )

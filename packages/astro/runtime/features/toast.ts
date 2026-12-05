@@ -1,4 +1,4 @@
-import toastStyles from '../../styles/runtime/toast.css?url'
+import toastStyles from '../../styles/runtime/toast-runtime.css?url'
 import { queryScope } from '../scope.js'
 import { loadRuntimeStylesheet } from '../styles.js'
 

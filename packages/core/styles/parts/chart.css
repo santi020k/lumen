@@ -721,6 +721,17 @@
 }
 
 @layer lumen.components {
+  @keyframes ui-chart-state {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+@layer lumen.components {
   @media (prefers-reduced-motion: reduce) {
     [data-ui-chart-motion] .ui-chart__empty {
       /* biome-ignore lint/complexity/noImportantStyles: reduced motion overrides component and inline motion */

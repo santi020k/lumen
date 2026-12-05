@@ -28,8 +28,8 @@ use dioxus::html::{
     AnimationData, CancelData, ClipboardData, Code, CompositionData, DragData, FocusData, FormData,
     HasFocusData, HasKeyboardData, HasMouseData, HtmlEventConverter, ImageData, KeyboardData,
     Location, MediaData, Modifiers, MountedData, MountedResult, MouseData, PlatformEventData,
-    PointerData, RenderedElementBacking, ResizeData, ScrollData, SelectionData, ToggleData, TouchData,
-    TransitionData, VisibleData, WheelData, set_event_converter,
+    PointerData, RenderedElementBacking, ResizeData, ScrollData, SelectionData, ToggleData,
+    TouchData, TransitionData, VisibleData, WheelData, set_event_converter,
 };
 use dioxus::prelude::*;
 use lumen_dioxus::prelude::*;
@@ -1029,6 +1029,25 @@ fn resolve_reorder_rows(harness: &mut Harness, rows: &[TestMounted; 3], midpoint
 }
 
 #[test]
+fn reordering_moves_the_existing_rows_instead_of_replacing_them() {
+    let mut harness = Harness::new(controlled_reorder_app);
+    let listeners = harness.listeners.len();
+
+    // Grab p1 with its handle, move it to the end, and drop it with the same handle.
+    harness.click(6);
+    harness.key_down(0, Key::End);
+    harness.click(6);
+
+    assert_eq!(take_log(), ["p2:Photo 2,p3:Photo 3,p1:Photo 1"]);
+    assert_eq!(rendered_reorder_ids(&harness), ["p2", "p3", "p1"]);
+    assert_eq!(
+        harness.listeners.len(),
+        listeners,
+        "keyed rows keep their elements, so a focused handle survives a move"
+    );
+}
+
+#[test]
 fn controlled_reorder_cancels_grabs_when_item_identities_change() {
     for (update, expected) in [
         (0, vec!["p1", "p2", "p3", "p4"]),
@@ -1086,7 +1105,10 @@ fn controlled_reorder_keeps_content_updates_and_reports_current_items() {
 
     harness.click(6);
 
-    assert_eq!(take_log(), ["p2:Updated Photo 2,p3:Updated Photo 3,p1:Updated Photo 1"]);
+    assert_eq!(
+        take_log(),
+        ["p2:Updated Photo 2,p3:Updated Photo 3,p1:Updated Photo 1"]
+    );
     assert_eq!(rendered_reorder_ids(&harness), ["p2", "p3", "p1"]);
 }
 

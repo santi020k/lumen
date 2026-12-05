@@ -142,12 +142,18 @@ shares the Lumen major version; no earlier version was published to crates.io.
 
 ### Fixed
 
+- Keep the generated `ThemeBuilder` `brand` color readable as text, as Lumen core does. It keeps
+  its hue and saturation and moves its lightness until it reaches 4.5:1 on `canvas`, `surface`,
+  `surface-muted` and `brand-soft`, so hue 264 in the dark scheme gives `264 88% 70%` instead of
+  `264 88% 60%`.
+
+- `Avatar` without `src` names itself from a non-empty `alt` with `role="img"` and `aria-label`,
+  matching `lumen-react`.
 - `Avatar` renders no empty fallback element when only children are given, matching
   `lumen-react`, so initials passed as children are centered.
 - Stacked `layout="records"` table rows wrap their cells instead of using a fixed grid: a long value
   such as an email address takes its own line instead of breaking mid-word, and `100%` stays whole.
   `ui-table__cell--actions` places row actions at the end of the record's first line.
-
 - Give every component root in `assets/lumen.css` the theme font. 89 roots, including `Stat`,
   `DataTable`, the charts and the layout primitives, set no font, so without a `body` font they
   rendered in the browser's default font. Parts still inherit and code keeps its mono font.
@@ -158,6 +164,14 @@ shares the Lumen major version; no earlier version was published to crates.io.
   entries instead of emitting an outdated list when an item is dropped.
 - Cancel pending and active reorder interactions when the grabbed item becomes disabled, and ignore
   delayed row measurements from an earlier drag session.
+- Move `ReorderableList` rows instead of rebuilding them when the order changes, so a focused drag
+  handle keeps focus. Each keyed row sat inside a wrapper without a key, so every reorder replaced
+  the moved rows and their handles.
+- Format numbers in an explicit `-u-nu-` numbering system with that system's own decimal, group,
+  and sign symbols, as `Intl` does. ICU4X has no symbols for most such pairs, so `en-u-nu-arab`
+  showed `١,٢٣٤.٥` instead of `١٬٢٣٤٫٥`.
+- Join Japanese and Chinese long currency readings without a space (`1,235円`). The currency
+  pattern was always read from the root locale.
 
 ## 0.1.0
 

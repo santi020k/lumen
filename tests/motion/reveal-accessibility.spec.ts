@@ -7,7 +7,7 @@ const visibleContent = async (root: Locator): Promise<void> => {
 }
 
 for (const framework of ['astro', 'react', 'elements']) {
-  test(`${framework} honors real thresholds and reveals unreachable or focused content`, async ({ page }, testInfo) => {
+  test(`${framework} honors real thresholds and never strands tall or focused content`, async ({ page }, testInfo) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await page.goto(`/internal/reveal-regressions/${framework}`)
     const tall = page.locator('[data-case="tall"]')
@@ -50,11 +50,41 @@ for (const framework of ['astro', 'react', 'elements']) {
     await visibleContent(threshold)
     await expect(threshold.getByRole('button')).toBeFocused()
     await expect(resized).toHaveAttribute('data-ui-scroll-reveal-bound', 'true')
-    await resized.evaluate(element => {
+    // Enlarged text makes the group dozens of viewports tall. It keeps its entrance instead of
+    // showing at rest, and enters once its visible part fills the threshold share of the viewport.
+    // At 51,200px, every hundredth of its height (512px) misses the band between 80% and 100% of
+    // each tested viewport, so only an observer step at that share can reveal it.
+    await resized.evaluate(async element => {
+      window.scrollTo(0, 0)
       document.documentElement.style.fontSize = '200%'
-      if (element instanceof HTMLElement) element.style.minHeight = '1000em'
+      if (element instanceof HTMLElement) element.style.minHeight = '1600em'
+      await new Promise<void>(resolve => {
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            resolve()
+          })
+        )
+      })
     })
-    await visibleContent(resized)
+    await expect(resized).toHaveAttribute('data-ui-scroll-reveal-bound', 'true')
+    await expect(resized).not.toHaveClass(/is-revealed/)
+    // Scroll in small steps, as a reader would. The observer must report a step inside the band
+    // where the visible part fills the share, however tall the group has grown.
+    await resized.evaluate(async element => {
+      const top = element.getBoundingClientRect().top + window.scrollY
+      for (let offset = top - window.innerHeight; offset <= top; offset += 16) {
+        window.scrollTo(0, offset)
+        await new Promise<void>(resolve => {
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              resolve()
+            })
+          )
+        })
+      }
+    })
+    await expect(resized).toHaveClass(/is-revealed/)
+    await expect(resized.locator('p')).toHaveCSS('opacity', '1')
     await page.evaluate(() => {
       window.scrollTo(0, 0)
     })

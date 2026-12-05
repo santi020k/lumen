@@ -227,9 +227,10 @@ code samples like that in TypeScript modules under `apps/docs/src/data/snippets/
 
 ### Quality impact adoption
 
-All shared Quality workflows and setup actions are pinned to the published v2 source revision
-`ff490e9efbd5fdfbdb1e6c404f1741d04c57f585`. The separate **Quality impact plan** workflow installs
-the checksum-verified 2.0.0 release binary with that revision's installer. It records a shadow plan
+All shared Quality workflows and setup actions are pinned to the published v2.1.0 source revision
+`b456ccc07a80cac227cc314be16c8309557ea8e6`. The separate **Quality impact plan** workflow installs
+the checksum-verified 2.0.0 release binary with the v2.0.0 installer from
+`ff490e9efbd5fdfbdb1e6c404f1741d04c57f585`. It records a shadow plan
 for each pull request without installing the Lumen workspace or delaying the existing CI lanes.
 Same-repository release branches and manual runs request the full configured graph. Invalid policy
 fails; unknown/shared paths or unavailable comparison history select every configured surface.

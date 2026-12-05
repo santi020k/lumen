@@ -13,9 +13,12 @@ const connectTo = async (url: URL) => {
   try {
     await client.connect(new StreamableHTTPClientTransport(url))
 
+    const { tools } = await client.listTools()
+
     return {
       instructions: client.getInstructions() ?? '',
-      names: (await client.listTools()).tools.map(tool => tool.name).sort()
+      names: tools.map(tool => tool.name).sort(),
+      validateArguments: Object.keys(tools.find(tool => tool.name === 'lumen_validate')?.inputSchema.properties ?? {})
     }
   } finally {
     await client.close()
@@ -238,6 +241,12 @@ describe('Lumen MCP Streamable HTTP tool scope', () => {
 
       expect(mixed.names).toContain('lumen_get_components')
       expect(mixed.names).toContain('lumen_get_native_component')
+
+      // The HTTP server never reads its own filesystem, so the local project tools stay off.
+      for (const scoped of [unscoped, react, mixed]) {
+        expect(scoped.names).not.toContain('lumen_get_project')
+        expect(scoped.validateArguments).toEqual(['code', 'framework'])
+      }
     } finally {
       await running.close()
     }

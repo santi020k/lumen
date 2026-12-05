@@ -307,8 +307,11 @@ const bindSheet = (parts: SiteHeaderParts): SiteHeaderBehavior => {
     if (!isOpen() || isCollapsedLayout(parts)) return
 
     const active = ownerDocument.activeElement
-    // The browser may already have dropped focus from the close button the wider layout hides.
-    const focusLost = active === closeButton || active === null || active === ownerDocument.body
+    // The wider layout hides the close button and the toggle. The browser may already have dropped
+    // focus from them, and focus is still on the toggle when the header widens before the sheet's
+    // queued `toggle` event has moved it to the close button.
+    const focusLost =
+      active === closeButton || active === toggleButton || active === null || active === ownerDocument.body
 
     hide(false)
 

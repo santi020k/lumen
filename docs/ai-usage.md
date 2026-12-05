@@ -431,8 +431,11 @@ Use this sequence:
 5. Inspect every selected web component in one `lumen_get_components` call with the target
    `framework` and `detail: "usage"`; it returns one merged import block, each shared hook once, and
    recipes that already compose the set. Names past its size limit come back in `deferred`; request
-   them when you build the screen that uses them. React contracts name a `typesFile`, the component's small generated declaration
-   file, for any prop detail the contract leaves out. Use `lumen_get_native_component` for native
+   them when you build the screen that uses them. React batches add the props of parts you didn't
+   request (`parts`) and the Lumen types the contracts reference (`types`); each contract still names a
+   `typesFile`, the component's small generated declaration file, for a type it leaves out. React
+   `Dialog` and `AlertDialog` take `open` and `onOpenChange` and close with `DialogClose`; spread
+   `useDialog` props only onto plain surfaces such as `Drawer`. Use `lumen_get_native_component` for native
    targets and check its `supportedPlatforms`.
 6. Follow its framework behavior setup and hook/controller contract.
 7. Read related web composition guidance with `lumen_get_recipe`. Editable recipe starters target
@@ -444,8 +447,9 @@ Use this sequence:
 9. Read `lumen://tokens` before introducing custom styling; pass a theme to `lumen_get_tokens` only
    when applying one. Look up icon names with `lumen_search_icons` and the target `framework`.
 10. Check generated Astro, React, or Elements code with `lumen_validate` and fix reported errors.
-    Rust and native targets use the installed compiler, platform checks, and rendered verification;
-    a web validator cannot establish their correctness.
+    When the code joins an existing app, pass `projectPath` (local stdio server only) and review the
+    `new-variant` infos. Rust and native targets use the installed compiler, platform checks, and
+    rendered verification; a web validator cannot establish their correctness.
 11. Retain `lumen://catalog-manifest` and use `lumen_diff_catalog` after upgrades to identify contracts that need refreshing.
 
 Clients that support MCP prompts also list `lumen-build`, `lumen-review`, and `lumen-migrate`, which
@@ -1082,8 +1086,9 @@ attributes, and accessible markup.
 - Write the app's default appearance on `<html>` in the root document: `data-theme`,
   `data-lumen-preset`, `data-lumen-palette` and `data-ui-density`. A user preference may change them
   at runtime, but a new page, a later session or a sibling app reads the defaults from source.
-- Before adding a page or a sibling app, read the root document, the global stylesheet and the
-  closest existing page, and reuse their attributes, palette and spacing. Give the same meaning the
+- Before adding a page or a sibling app, call `lumen_get_project` (or run `lumen context`) on the
+  existing app, then read the closest existing page, and reuse their attributes, including values set
+  only at runtime, palette and spacing. Give the same meaning the
   same component, variant, tone and size; don't add a badge variant, colored metric values or a
   control size that no existing page uses.
 - At phone width, check that words, emails, numbers and percentages don't break across lines, that

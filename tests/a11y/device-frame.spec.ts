@@ -13,8 +13,11 @@ test('the standalone device preview loads its own component styles without docum
   await expect(page.locator('.ui-card').first()).toHaveCSS('display', 'flex')
   await expect(page.locator('.ui-badge')).toHaveCSS('align-items', 'center')
   await page.evaluate(() => document.fonts.ready)
-  expect(fontRequests).toEqual([])
-  expect(await page.evaluate(() => document.fonts.size)).toBe(0)
+  // Lumen 6 components render in the library's own "Lumen Inter" face; the documentation fonts stay out.
+  for (const pathname of fontRequests) expect(pathname).toMatch(/^\/_astro\/inter-latin(?:-ext)?\.[\w-]+\.woff2$/u)
+  expect(new Set(await page.evaluate(() => [...document.fonts].map(font => font.family)))).toEqual(
+    new Set(['Lumen Inter'])
+  )
 })
 
 test('the device showcase is indexable and links to the component reference', async ({ page }) => {

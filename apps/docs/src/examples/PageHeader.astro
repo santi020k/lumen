@@ -1,5 +1,5 @@
 ---
-import { Avatar, Badge, Button, ButtonLink, PageHeader, StatusDot } from '@santi020k/lumen-astro'
+import { Avatar, Badge, Button, PageHeader, StatusDot } from '@santi020k/lumen-astro'
 ---
 
 <PageHeader
@@ -9,7 +9,7 @@ import { Avatar, Badge, Button, ButtonLink, PageHeader, StatusDot } from '@santi
   title="Projects"
 >
   <Avatar slot="leading" alt="Acme" fallback="AC" />
-  <ButtonLink slot="actions" href="#import" variant="secondary">Import</ButtonLink>
+  <Button slot="actions" variant="secondary">Import</Button>
   <Button slot="actions">New project</Button>
   <Badge variant="success"><StatusDot />12 active</Badge>
 </PageHeader>

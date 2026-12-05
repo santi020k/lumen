@@ -4,6 +4,7 @@
   "avatar-children": "<span class=\"ui-avatar\">SL</span>",
   "avatar-fallback": "<span class=\"ui-avatar\"><span>SL</span></span>",
   "avatar-image": "<span class=\"ui-avatar\"><img alt=\"Santiago\" src=\"https://example.com/a.png\"/></span>",
+  "avatar-named-fallback": "<span aria-label=\"Santiago Lopez\" class=\"ui-avatar\" role=\"img\"><span>SL</span></span>",
   "badge-default": "<span class=\"ui-badge ui-badge--default\" data-variant=\"default\">New</span>",
   "badge-success-class": "<span class=\"ui-badge ui-badge--success extra\" data-variant=\"success\">Paid</span>",
   "button-default": "<button class=\"ui-button ui-button--default ui-button--default-size\" data-slot=\"button\" type=\"button\"><span class=\"ui-button__content\">Save</span></button>",

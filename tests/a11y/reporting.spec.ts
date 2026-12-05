@@ -44,7 +44,7 @@ for (const width of [320, 1440]) {
   })
 }
 
-test('loading buttons retain their size and cannot resubmit', async ({ page }) => {
+test('loading buttons keep their height and label and cannot resubmit', async ({ page }) => {
   await page.goto('/docs/web/reporting')
   await page.getByRole('button', { name: 'Open report settings' }).click()
   const save = page.getByRole('button', { name: 'Save report', exact: true })
@@ -57,6 +57,14 @@ test('loading buttons retain their size and cannot resubmit', async ({ page }) =
   await expect(save).toBeDisabled()
   await expect(save).toHaveAttribute('aria-busy', 'true')
   const after = await save.boundingBox()
-  expect(after?.width).toBe(before?.width)
+  // v6 loading buttons keep their label and add the spinner beside it: the height holds and the width
+  // grows only by the spinner and its gap.
+  const spinnerSpace = await save.evaluate(element => {
+    const spinner = element.querySelector(':scope > .ui-spinner')
+    if (!spinner) throw new Error('Expected a loading spinner')
+    return spinner.getBoundingClientRect().width + Number.parseFloat(getComputedStyle(element).columnGap)
+  })
   expect(after?.height).toBe(before?.height)
+  expect((after?.width ?? 0) - (before?.width ?? 0)).toBeCloseTo(spinnerSpace, 1)
+  await expect(save).toContainText('Save report')
 })

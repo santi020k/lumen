@@ -31,6 +31,10 @@ fn cases() -> Vec<(&'static str, Element)> {
             "avatar-image",
             rsx! { Avatar { alt: "Santiago", src: "https://example.com/a.png" } },
         ),
+        (
+            "avatar-named-fallback",
+            rsx! { Avatar { alt: "Santiago Lopez", fallback: "SL" } },
+        ),
         ("badge-default", rsx! { Badge { "New" } }),
         (
             "badge-success-class",

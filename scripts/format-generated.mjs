@@ -69,7 +69,19 @@ const biomeCommand = () => {
 
 const toStdinPath = path => (isAbsolute(path) ? relative(repositoryRoot, path) : path).replaceAll('\\', '/')
 
-export const isBiomeFormatted = path => biomeFormattedExtensions.has(extname(path).toLowerCase())
+// Pawl's Biome preset ignores generated names (`**/*.generated.*`, `**/*.gen.*` and `**/__generated__`). Biome only
+// applies that ignore to a path that already exists, so formatting these would make a generator's output depend on
+// whether the file was there before, and every `--check` of a file first written formatted would report it stale.
+// Leave them as the generator wrote them, which is what `biome format --write` does.
+const isBiomeIgnoredGeneratedPath = path => {
+  const segments = path.replaceAll('\\', '/').split('/')
+  const name = segments.at(-1) ?? ''
+
+  return segments.includes('__generated__') || name.includes('.generated.') || name.includes('.gen.')
+}
+
+export const isBiomeFormatted = path =>
+  biomeFormattedExtensions.has(extname(path).toLowerCase()) && !isBiomeIgnoredGeneratedPath(path)
 
 const formatArguments = path => [...biomeCommand().args, 'format', `--stdin-file-path=${toStdinPath(path)}`]
 

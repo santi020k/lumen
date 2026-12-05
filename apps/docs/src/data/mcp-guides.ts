@@ -113,8 +113,13 @@ export const tools = [
   ],
   [
     'lumen_validate',
-    'Check generated Astro, React, or Elements code against component contracts, tokens, accessibility rules, icon names, and Lumen 6 removals.',
+    'Check generated Astro, React, or Elements code against component contracts, tokens, accessibility rules, icon names, and Lumen 6 removals. Locally, projectPath also reports variant values the project never uses.',
     'shield-check'
+  ],
+  [
+    'lumen_get_project',
+    'Local server only: summarize an existing app’s Lumen packages, root appearance, stylesheets, and the components and variant values it uses, so a new page or sibling app matches it.',
+    'folder-code'
   ],
   [
     'lumen_get_rules',

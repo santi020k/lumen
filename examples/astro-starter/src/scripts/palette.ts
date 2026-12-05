@@ -28,10 +28,10 @@ import { findStarterTheme } from './themes'
  */
 
 /** `data-lumen-palette` value on `<html>`, and the palette name in the applied CSS. */
-export const starterPaletteName = 'starter'
+const starterPaletteName = 'starter'
 
 /** Detail of `starterPaletteChangeEvent` after an apply. A reset sends `null`. */
-export interface StarterPaletteChangeDetail {
+interface StarterPaletteChangeDetail {
   brand: string
 }
 
@@ -58,7 +58,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const isHex = (value: unknown): value is string => typeof value === 'string' && hexPattern.test(value)
 
 /** Validates an untrusted saved palette. Returns `null` for anything that does not match the contract. */
-export const parseStoredStarterPalette = (value: unknown): StoredStarterPalette | null => {
+const parseStoredStarterPalette = (value: unknown): StoredStarterPalette | null => {
   if (!isRecord(value)) return null
 
   const { css, brand, accent } = value
@@ -94,7 +94,7 @@ const appliedStyle = (): HTMLStyleElement | null => {
  * Applies a palette to every template, saves it for the next visit, and announces the change. `resetStarterPalette`
  * in `theme.ts` undoes it.
  */
-export const applyStarterPalette = (palette: StoredStarterPalette) => {
+const applyStarterPalette = (palette: StoredStarterPalette) => {
   const style = appliedStyle() ?? document.createElement('style')
 
   style.id = starterPaletteStyleId

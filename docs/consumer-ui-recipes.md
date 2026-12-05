@@ -42,37 +42,42 @@ grid. Records and condensed tables set `container-type: inline-size`, so a table
 shrink-to-fit parent, such as an `inline-grid` or a `width: max-content` box, needs a definite
 width.
 
-Use one column definition for headings and mobile labels. The complete typed React composition is
-[record-table.tsx](../apps/next-smoke/app/consumer-recipes/record-table.tsx). Its child contract also
-works in Astro and Elements:
+Write an ordinary table. Table restores the semantics the stacked display drops: it adds `table`,
+`rowgroup`, `row`, `columnheader`, `rowheader` and `cell` roles where none is written, and copies each
+column header's text into its body cells' `data-label`, which the records CSS shows as the cell's
+label. React and Elements apply this when the table mounts and keep it current as rows change; Astro
+applies it through the `UIPrimitives` runtime.
 
 ```html
-<table role="table">
+<table>
   <caption>Upcoming collections</caption>
-  <thead role="rowgroup">
-    <tr role="row">
-      <th class="ui-table__cell--title" role="columnheader" scope="col">Client</th>
-      <th role="columnheader" scope="col">Due</th>
-      <th data-numeric="true" role="columnheader" scope="col">Amount</th>
-      <th role="columnheader" scope="col"><span class="ui-sr-only">Actions</span></th>
+  <thead>
+    <tr>
+      <th class="ui-table__cell--title" scope="col">Client</th>
+      <th scope="col">Due</th>
+      <th data-numeric="true" scope="col">Amount</th>
+      <th scope="col"><span class="ui-sr-only">Actions</span></th>
     </tr>
   </thead>
-  <tbody role="rowgroup">
-    <tr role="row">
-      <td class="ui-table__cell--title" role="cell">
+  <tbody>
+    <tr>
+      <td class="ui-table__cell--title">
         <a class="ui-table__row-link" href="/collections/42">Example studio</a>
         <span class="ui-table__meta">Invoice 42</span>
       </td>
-      <td role="cell"><span class="ui-table__label" aria-hidden="true">Due</span>Dec 4</td>
-      <td class="ui-table__cell--trailing" data-numeric="true" role="cell">$1,240.00</td>
-      <td class="ui-table__cell--actions" role="cell"><!-- icon button or menu trigger --></td>
+      <td>Dec 4</td>
+      <td class="ui-table__cell--trailing" data-numeric="true">$1,240.00</td>
+      <td class="ui-table__cell--actions"><!-- icon button or menu trigger --></td>
     </tr>
   </tbody>
 </table>
 ```
 
-Explicit table roles preserve semantics when the narrow layout changes display. Headers remain
-available to assistive technology; repeated visible labels are hidden from it. Each record card
+Roles, `data-label` attributes and `ui-table__label` children you write yourself are kept, so pages
+that render without the runtime can still write them; the complete typed React composition is
+[record-table.tsx](../apps/next-smoke/app/consumer-recipes/record-table.tsx). `data-label=""` hides a
+cell's label. The roles keep each value paired with its column header for assistive technology, and
+the generated labels carry empty alternative text so it doesn't hear them twice. Each record card
 reads like a list row:
 
 - `ui-table__cell--title` leads the first line. Without it, a `th` in the row, or else the first
@@ -82,8 +87,8 @@ reads like a list row:
   without a label.
 - `ui-table__cell--meta` takes a full-width muted line under the first line, and
   `ui-table__cell--wide` a full-width line among the labeled cells.
-- Every other cell starts with a `ui-table__label` span. Labels on title, trailing, actions and meta
-  cells are hidden.
+- Every other cell shows its column label. Labels on title, trailing, actions and meta cells are
+  hidden.
 
 Put a secondary line inside a cell with `ui-table__meta`. Link the record's title with
 `ui-table__row-link`: its hit area covers the row, so the row opens without a click handler, while

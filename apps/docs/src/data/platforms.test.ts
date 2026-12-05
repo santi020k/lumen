@@ -138,7 +138,7 @@ describe('platform documentation', () => {
       )
     }
 
-    expect(getPlatformGuide('react-native').components).toHaveLength(145)
+    expect(getPlatformGuide('react-native').components).toHaveLength(146)
     expect(getPlatformGuide('android').components).toHaveLength(155)
     expect(getPlatformGuide('apple').components).toHaveLength(157)
   })

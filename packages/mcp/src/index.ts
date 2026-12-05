@@ -10,7 +10,7 @@ import { resolveLumenScope, scopeFromSearchParams } from './scope.js'
 import { createLumenServer } from './server.js'
 
 export { checkCompatibility, type LumenCompatibilityReport, type LumenVersionCheck } from './compatibility.js'
-export type { LumenData } from './data.js'
+export type { LumenComponentPartSnapshot, LumenData } from './data.js'
 export { loadLumenData } from './data.js'
 export {
   type IconNameStatus,
@@ -45,7 +45,10 @@ export * from './tools.js'
 export interface LumenMcpStdioOptions {
   /** Command-line arguments; `--target react` scopes the tools, `--target all` keeps every one. */
   argv?: readonly string[] | undefined
-  /** The project directory whose manifests decide the scope when no target is given. */
+  /**
+   * The project directory whose manifests decide the scope when no target is given. lumen_get_project
+   * reads it by default and resolves relative paths from it.
+   */
   cwd?: string | undefined
   /** A target list used when argv has no `--target`; the `lumen-mcp` bin passes LUMEN_MCP_TARGET. */
   envTarget?: string | undefined
@@ -54,17 +57,19 @@ export interface LumenMcpStdioOptions {
 /**
  * Start the Lumen MCP server over stdio. Called by the `lumen-mcp` bin. The server registers only
  * the tools the project in the working directory uses, unless `--target` or `envTarget` says
- * otherwise.
+ * otherwise, and adds lumen_get_project and lumen_validate's projectPath, which read that project.
  */
 export const startLumenMcp = async (options: LumenMcpStdioOptions = {}): Promise<void> => {
   const data = loadLumenData()
+  const cwd = options.cwd ?? process.cwd()
   const scope = resolveLumenScope({
     argv: options.argv ?? process.argv.slice(2),
     currentMajor: Number.parseInt(data.meta.serverVersion, 10),
-    cwd: options.cwd ?? process.cwd(),
+    cwd,
     envTarget: options.envTarget
   })
-  const server = createLumenServer({ scope })
+  // Only this local server reads the project on disk; the HTTP and Worker servers never pass `project`.
+  const server = createLumenServer({ project: { cwd }, scope })
   const transport = new StdioServerTransport()
 
   await server.connect(transport)

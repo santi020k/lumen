@@ -544,9 +544,8 @@ fn view(app: &Harness) -> View {
     }
 }
 
-fn present() -> Option<String> {
-    Some(String::new())
-}
+/// A boolean attribute that is present.
+const PRESENT: Option<String> = Some(String::new());
 
 fn idle(open: bool) -> View {
     View {
@@ -556,25 +555,25 @@ fn idle(open: bool) -> View {
         busy: None,
         close_disabled: None,
         save_busy: None,
-        summary_hidden: present(),
+        summary_hidden: PRESENT,
     }
 }
 
 fn pending() -> View {
     View {
-        open: present(),
-        locked: present(),
+        open: PRESENT,
+        locked: PRESENT,
         status: Some("submitting".to_string()),
         busy: Some("true".to_string()),
-        close_disabled: present(),
+        close_disabled: PRESENT,
         save_busy: Some("true".to_string()),
-        summary_hidden: present(),
+        summary_hidden: PRESENT,
     }
 }
 
 fn failed() -> View {
     View {
-        open: present(),
+        open: PRESENT,
         locked: None,
         status: Some("error".to_string()),
         busy: None,
@@ -685,7 +684,7 @@ fn a_pending_request_locks_every_dismissal_path_until_it_succeeds() {
     // A second submission while the first is pending starts nothing.
     let target = form(&app);
     app.submit(target, &[("name", "Lumen")]);
-    assert!(take_log().is_empty());
+    assert_eq!(take_log(), Vec::<String>::new());
 
     release(&mut app, Ok(FormErrors::default()));
     assert_eq!(view(&app), idle(false));
@@ -831,7 +830,7 @@ fn without_a_request_submitting_closes_the_dialog() {
 
     assert!(!is_open(&app));
     // Like lumen-react, only a request that resolves calls `on_success`.
-    assert!(take_log().is_empty());
+    assert_eq!(take_log(), Vec::<String>::new());
 }
 
 #[test]

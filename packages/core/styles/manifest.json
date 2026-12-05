@@ -196,7 +196,7 @@
   },
   "Cascader": {
     "stylesheet": "styles/components/cascader.css",
-    "parts": ["input", "icon", "cascader"],
+    "parts": ["select", "icon", "cascader"],
     "dependencies": ["Icon"]
   },
   "ChangeSummary": {
@@ -241,12 +241,12 @@
   },
   "Code": {
     "stylesheet": "styles/components/code.css",
-    "parts": ["input", "icon", "code", "scroll-cue"],
+    "parts": ["textarea", "icon", "code", "scroll-cue"],
     "dependencies": ["Icon", "Textarea"]
   },
   "CodeTabs": {
     "stylesheet": "styles/components/code-tabs.css",
-    "parts": ["input", "icon", "tabs", "code", "scroll-cue"],
+    "parts": ["textarea", "icon", "tabs", "code", "scroll-cue"],
     "dependencies": ["Code", "Tabs"]
   },
   "Collapsible": {
@@ -291,7 +291,7 @@
   },
   "CopyButton": {
     "stylesheet": "styles/components/copy-button.css",
-    "parts": ["button", "input", "copy-button"],
+    "parts": ["button", "textarea", "copy-button"],
     "dependencies": ["Textarea"]
   },
   "CountryFlag": {
@@ -511,7 +511,7 @@
   },
   "HeadingAnchor": {
     "stylesheet": "styles/components/heading-anchor.css",
-    "parts": ["button", "input", "icon", "copy-button", "heading-anchor"],
+    "parts": ["button", "textarea", "icon", "copy-button", "heading-anchor"],
     "dependencies": ["CopyButton", "Icon"]
   },
   "Heatmap": {
@@ -556,7 +556,7 @@
   },
   "InlineEdit": {
     "stylesheet": "styles/components/inline-edit.css",
-    "parts": ["button", "field", "spinner", "input", "label", "field-error", "inline-edit"],
+    "parts": ["button", "field", "spinner", "input", "textarea", "label", "field-error", "inline-edit"],
     "dependencies": ["Button", "Field", "FieldError", "Input", "Label", "Textarea"]
   },
   "Input": {
@@ -571,12 +571,12 @@
   },
   "InputOTP": {
     "stylesheet": "styles/components/input-otp.css",
-    "parts": ["input"],
+    "parts": ["input-otp"],
     "dependencies": []
   },
   "InstallCommand": {
     "stylesheet": "styles/components/install-command.css",
-    "parts": ["button", "input", "copy-button", "install-command"],
+    "parts": ["button", "textarea", "copy-button", "install-command"],
     "dependencies": ["CopyButton"]
   },
   "Item": {
@@ -661,7 +661,7 @@
   },
   "Mentions": {
     "stylesheet": "styles/components/mentions.css",
-    "parts": ["input", "mentions"],
+    "parts": ["textarea", "mentions"],
     "dependencies": []
   },
   "Menubar": {
@@ -676,7 +676,7 @@
   },
   "MessageActions": {
     "stylesheet": "styles/components/message-actions.css",
-    "parts": ["button", "spinner", "input", "copy-button", "message-actions"],
+    "parts": ["button", "spinner", "textarea", "copy-button", "message-actions"],
     "dependencies": ["Button", "CopyButton"]
   },
   "MessageScroller": {
@@ -696,7 +696,7 @@
   },
   "NativeSelect": {
     "stylesheet": "styles/components/native-select.css",
-    "parts": ["input"],
+    "parts": ["select"],
     "dependencies": []
   },
   "NavigationMenu": {
@@ -746,7 +746,7 @@
   },
   "PhoneInput": {
     "stylesheet": "styles/components/phone-input.css",
-    "parts": ["input", "input-group", "country-flag", "phone-input"],
+    "parts": ["input", "select", "input-group", "country-flag", "phone-input"],
     "dependencies": ["CountryFlag"]
   },
   "PhoneNumber": {
@@ -791,7 +791,7 @@
   },
   "PromptComposer": {
     "stylesheet": "styles/components/prompt-composer.css",
-    "parts": ["stack", "button", "spinner", "input", "label", "form"],
+    "parts": ["stack", "button", "spinner", "textarea", "label", "form", "prompt-composer"],
     "dependencies": ["Button", "Form", "Label", "Stack", "Textarea"]
   },
   "PromptSuggestions": {
@@ -922,7 +922,7 @@
   },
   "SecretValue": {
     "stylesheet": "styles/components/secret-value.css",
-    "parts": ["button", "spinner", "input", "copy-button", "secret-value"],
+    "parts": ["button", "spinner", "textarea", "copy-button", "secret-value"],
     "dependencies": ["Button", "CopyButton", "Spinner"]
   },
   "SectionHeader": {
@@ -937,7 +937,7 @@
   },
   "Select": {
     "stylesheet": "styles/components/select.css",
-    "parts": ["input"],
+    "parts": ["select"],
     "dependencies": []
   },
   "SelectionBar": {
@@ -957,7 +957,7 @@
   },
   "ShareLinks": {
     "stylesheet": "styles/components/share-links.css",
-    "parts": ["button", "spinner", "input", "copy-button", "share-links"],
+    "parts": ["button", "spinner", "textarea", "copy-button", "share-links"],
     "dependencies": ["Button", "CopyButton"]
   },
   "Sheet": {
@@ -1137,7 +1137,7 @@
   },
   "Terminal": {
     "stylesheet": "styles/components/terminal.css",
-    "parts": ["button", "input", "copy-button", "terminal"],
+    "parts": ["button", "textarea", "copy-button", "terminal"],
     "dependencies": ["CopyButton"]
   },
   "Testimonial": {
@@ -1157,7 +1157,7 @@
   },
   "Textarea": {
     "stylesheet": "styles/components/textarea.css",
-    "parts": ["input"],
+    "parts": ["textarea"],
     "dependencies": []
   },
   "ThemeBuilder": {
@@ -1252,7 +1252,7 @@
   },
   "TreeSelect": {
     "stylesheet": "styles/components/tree-select.css",
-    "parts": ["input", "tree-select"],
+    "parts": ["select", "tree-select"],
     "dependencies": []
   },
   "Typography": {
@@ -1292,7 +1292,7 @@
   },
   "WorldMap": {
     "stylesheet": "styles/components/world-map.css",
-    "parts": ["world-map", "button", "spinner", "input", "icon"],
+    "parts": ["world-map", "button", "spinner", "select", "icon"],
     "dependencies": ["Button", "Icon"]
   }
 }

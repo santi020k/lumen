@@ -92,9 +92,9 @@ impl Global for LumenThemeGlobal {}
 /// The Lumen theme the application is showing, or the default preset in light mode before
 /// [`init`](crate::init) or any `apply_*` call.
 pub fn current_theme(cx: &App) -> LumenThemeSelection {
+    // `map_or_default` needs Rust 1.98; the crate supports Rust 1.91 (see the README).
     cx.try_global::<LumenThemeGlobal>()
-        .map(|global| global.0.clone())
-        .unwrap_or_default()
+        .map_or_else(LumenThemeSelection::default, |global| global.0.clone())
 }
 
 /// Installs a built-in preset and shows it in `scheme`.

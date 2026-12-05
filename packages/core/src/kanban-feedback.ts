@@ -32,11 +32,13 @@ export const getLumenKanbanAnnouncement = (
   const item = Array.from(root?.querySelectorAll<HTMLElement>('[data-ui-kanban-item]') ?? []).find(
     element => owns(element) && (element.dataset.uiKanbanItem || element.id) === detail.itemId
   )
-  const heading = Array.from(column?.querySelectorAll<HTMLElement>('h2, h3, [data-ui-kanban-column-label]') ?? []).find(
-    owns
-  )
+  const ownedInColumn = (selector: string): HTMLElement | undefined =>
+    Array.from(column?.querySelectorAll<HTMLElement>(selector) ?? []).find(owns)
+  // An explicit label wins over the heading around it, so a count badge beside the column name stays
+  // out of the announcement.
+  const columnName = ownedInColumn('[data-ui-kanban-column-label]') ?? ownedInColumn('h2, h3')
   const columnLabel =
-    detail.columnLabel || column?.getAttribute('aria-label') || heading?.textContent?.trim() || detail.toColumn
+    detail.columnLabel || column?.getAttribute('aria-label') || columnName?.textContent?.trim() || detail.toColumn
   const itemLabel =
     detail.itemLabel || item?.getAttribute('aria-label') || item?.dataset.uiKanbanItemLabel || detail.itemId
   const labels: Partial<LumenKanbanLabels> = { ...options.labels }
