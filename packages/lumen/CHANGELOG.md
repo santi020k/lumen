@@ -67,6 +67,14 @@
 
 ### Minor Changes
 
+- `lumen add` installs several items in one run, for example
+  `lumen add dashboard-shell records-workbench form-dialog --target react`. Every name, the target and
+  every file path are checked before anything is written. It then prints a Next block with the install
+  command, ordered stylesheet imports, module import lines and setup notes, deduplicated across the
+  items; `--json` prints the same `LumenAddReport`. `lumen list recipes [--target <target>] [--json]`
+  lists recipes with a one-line description and their components. `addLumenRegistryItems` and
+  `listLumenRecipes` expose both programmatically.
+
 - Promote four recipes to components and rebuild the recipes on them. The umbrella ships their
   styles and registry entries.
   - `responsive-navigation` now renders `SiteHeader collapse="sheet"`. Copies of the recipe change:

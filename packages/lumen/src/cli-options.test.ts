@@ -22,6 +22,28 @@ describe('CLI option validation', () => {
     expect(parsed.cwd).toBe('./src')
   })
 
+  it('collects every add name around flags and their values', () => {
+    const parsed = parseCliOptions([
+      'add',
+      'dashboard-shell',
+      '--target',
+      'react',
+      'records-workbench',
+      '--cwd',
+      'app',
+      '--dry-run',
+      'form-dialog',
+      '--json'
+    ])
+
+    expect(parsed.name).toBe('dashboard-shell')
+    expect(parsed.names).toEqual(['dashboard-shell', 'records-workbench', 'form-dialog'])
+    expect(parsed.targetValue).toBe('react')
+    expect(parsed.json).toBe(true)
+    expect(parseCliOptions(['list', 'recipes', '--target', 'react']).names).toEqual(['recipes'])
+    expect(parseCliOptions(['add']).names).toEqual([])
+  })
+
   it('preserves first value for duplicate valid scalar flags while accumulating --exclude', () => {
     const parsed = parseCliOptions([
       'rollout',

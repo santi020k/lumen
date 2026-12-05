@@ -32,6 +32,8 @@ export interface LumenRegistryComponent {
 
 export interface LumenRegistryItem {
   dependencies?: readonly string[]
+  /** One-line summary that `lumen list recipes` and the MCP recipe results show. */
+  description?: string
   setup?: Readonly<
     Partial<
       Record<

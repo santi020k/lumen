@@ -109,6 +109,8 @@ const isRecipeMetadata = (item: Partial<LumenRegistryItem>): boolean =>
   (item.dependencies === undefined || isRecipeDependencies(item.dependencies)) &&
   (item.setup === undefined || isRecipeSetup(item.setup))
 
+const isNonEmptyString = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0
+
 const registryItemTypes = new Set(['component-set', 'documentation', 'recipe'])
 
 const isRegistryItemIdentity = (item: Partial<LumenRegistryItem>): boolean =>
@@ -125,12 +127,11 @@ const isRegistryItem = (value: unknown): value is LumenRegistryItem => {
   return (
     isRegistryItemIdentity(item) &&
     isRecipeMetadata(item) &&
+    (item.description === undefined || isNonEmptyString(item.description)) &&
     (item.components === undefined || isStringArray(item.components)) &&
     (item.files === undefined || isRegistryFileArray(item.files))
   )
 }
-
-const isNonEmptyString = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0
 
 const isRegistryComponent = (value: unknown): value is LumenRegistryComponent => {
   if (!value || typeof value !== 'object') return false

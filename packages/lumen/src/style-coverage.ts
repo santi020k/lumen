@@ -41,6 +41,10 @@ const loadStyles = (): Readonly<Record<string, StyleEntry>> => {
 
 const styles = loadStyles()
 
+/** The adapter-relative stylesheet for a component, such as `styles/components/button.css`. */
+export const getComponentStylesheet = (name: string): string | undefined =>
+  Object.hasOwn(styles, name) ? styles[name]?.stylesheet : undefined
+
 const partsFor = (name: string, visited = new Set<string>()): Set<string> => {
   const entry = styles[name]
 

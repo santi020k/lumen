@@ -16,6 +16,7 @@ export const lumenRegistry = {
   items: [
     {
       name: 'notification-bell',
+      description: 'Header bell button with unread count badge opening a notification list with mark as read',
       type: 'recipe',
       components: [
         'Alert',
@@ -63,6 +64,7 @@ export const lumenRegistry = {
     },
     {
       name: 'changelog',
+      description: 'Release notes page listing versions newest first with dates and change type badges',
       type: 'recipe',
       components: [
         'Alert',
@@ -107,6 +109,7 @@ export const lumenRegistry = {
     },
     {
       name: 'editorial',
+      description: 'Astro editorial blocks: cover spread, story cards, testimonials, timeline, video dialog, footer',
       type: 'recipe',
       components: [
         'Avatar',
@@ -139,6 +142,7 @@ export const lumenRegistry = {
     },
     {
       name: 'share',
+      description: 'Share button opening a dialog with copyable link, native share and custom destinations',
       type: 'recipe',
       components: [
         'Button',
@@ -166,6 +170,7 @@ export const lumenRegistry = {
     },
     {
       name: 'code-example',
+      description: 'Collapsible code sample with a title and a copy button that copies the full source',
       type: 'recipe',
       components: ['Code', 'Collapsible', 'CopyButton'],
       dependencies: ['@santi020k/lumen-astro'],
@@ -182,6 +187,7 @@ export const lumenRegistry = {
     },
     {
       name: 'article-reading',
+      description: 'Long-form article layout with chapter table of contents, reading progress and skip link',
       type: 'recipe',
       components: ['Anchor', 'Collapsible', 'ScrollProgress', 'SkipLink'],
       files: ['docs/interactive-editorial-recipes.md'],
@@ -212,6 +218,7 @@ export const lumenRegistry = {
     },
     {
       name: 'site-search-dialog',
+      description: 'Header search trigger opening a site search dialog with live results and Ctrl+K shortcut',
       type: 'recipe',
       components: ['SearchDialog', 'SearchDialogTrigger'],
       files: ['docs/interactive-editorial-recipes.md'],
@@ -242,6 +249,7 @@ export const lumenRegistry = {
     },
     {
       name: 'image-viewer',
+      description: 'Image preview that opens a zoom and pan viewer dialog with a link to the original file',
       type: 'recipe',
       components: [
         'Button',
@@ -282,24 +290,28 @@ export const lumenRegistry = {
     },
     {
       name: 'page-header',
+      description: 'Top-of-page title with breadcrumbs, description, status badge and action buttons',
       type: 'recipe',
       components: ['Badge', 'Breadcrumb', 'Button', 'Link', 'PageHeader', 'Stack'],
       files: ['docs/consumer-ui-recipes.md']
     },
     {
       name: 'section-header',
+      description: 'Section heading with optional item count, description and action buttons',
       type: 'recipe',
       components: ['Button', 'SectionHeader', 'Stack'],
       files: ['docs/consumer-ui-recipes.md']
     },
     {
       name: 'content-flow-header',
+      description: 'Page intro block with title, description and primary and secondary action buttons',
       type: 'recipe',
       components: ['Button', 'Stack', 'Typography'],
       files: ['docs/content-flow.md']
     },
     {
       name: 'content-flow-settings',
+      description: 'Settings form card with labeled inputs and save and discard buttons',
       type: 'recipe',
       components: [
         'Button',
@@ -318,12 +330,14 @@ export const lumenRegistry = {
     },
     {
       name: 'content-flow-list',
+      description: 'Card with a list of team members, each row showing a name and status badge',
       type: 'recipe',
       components: ['Badge', 'Card', 'CardHeader', 'CardTitle', 'CardContent', 'Stack'],
       files: ['docs/content-flow.md']
     },
     {
       name: 'content-flow-actions',
+      description: 'Unsaved changes bar with a status message and save and discard buttons',
       type: 'recipe',
       components: ['Button', 'Stack'],
       files: ['docs/content-flow.md']
@@ -340,6 +354,7 @@ export const lumenRegistry = {
     },
     {
       name: 'advanced-fields',
+      description: 'Form sampler with search, autocomplete, number, time, date range, color and tag inputs',
       type: 'recipe',
       components: [
         'Autocomplete',
@@ -353,6 +368,7 @@ export const lumenRegistry = {
     },
     {
       name: 'error-handling',
+      description: 'Error states in one section: page alert, failed load with retry, form errors and toast',
       type: 'recipe',
       components: [
         'Alert',
@@ -407,11 +423,13 @@ export const lumenRegistry = {
     },
     {
       name: 'scheduler',
+      description: 'Calendar with date picker, weekly event schedule grid and a daily agenda list',
       type: 'recipe',
       components: ['Schedule', 'Agenda', 'Calendar', 'DatePicker']
     },
     {
       name: 'context-navigation',
+      description: 'Secondary nav bar with a workspace or product switcher that swaps its set of links',
       type: 'recipe',
       components: ['ContextNavigation', 'NavigationMenu', 'NativeSelect', 'Button'],
       files: ['docs/consumer-ui-recipes.md'],
@@ -443,21 +461,25 @@ export const lumenRegistry = {
     },
     {
       name: 'data-collections',
+      description: 'Collection views sampler: command filter, table, file tree, tree grid, virtual list, pagination',
       type: 'recipe',
       components: ['DataTable', 'Tree', 'TreeGrid', 'VirtualList', 'Pagination', 'Command']
     },
     {
       name: 'theme-builder',
+      description: 'Brand theme editor with hue slider, live color preview and copyable CSS tokens',
       type: 'recipe',
       components: ['ThemeBuilder', 'ColorPicker', 'Card', 'Button', 'Input', 'Slider']
     },
     {
       name: 'rich-text-editor',
+      description: 'Rich text editor with bold, italic and list toolbar plus a plain text fallback',
       type: 'recipe',
       components: ['RichTextEditor', 'ButtonGroup', 'ToggleGroup', 'Textarea', 'Toggle', 'Button']
     },
     {
       name: 'data-visualization',
+      description: 'Metrics overview with KPI stats, sparklines, quota meter, weekly line chart and team bar chart',
       type: 'recipe',
       components: [
         'SectionHeader',
@@ -503,6 +525,7 @@ export const lumenRegistry = {
     },
     {
       name: 'analytics-dashboard',
+      description: 'Analytics dashboard with date filters, KPI stats, revenue and channel charts and accounts table',
       type: 'recipe',
       components: [
         'Sidebar',
@@ -534,6 +557,7 @@ export const lumenRegistry = {
     },
     {
       name: 'saas-admin',
+      description: 'Workspace admin home with member stats, seat usage meter, security checklist and members table',
       type: 'recipe',
       components: [
         'Sidebar',
@@ -561,6 +585,7 @@ export const lumenRegistry = {
     },
     {
       name: 'commerce-dashboard',
+      description: 'Store sales dashboard with KPIs, sales and order source charts, fulfillment and orders table',
       type: 'recipe',
       components: [
         'Sidebar',
@@ -588,6 +613,7 @@ export const lumenRegistry = {
     },
     {
       name: 'project-workspace',
+      description: 'Project tracking dashboard with delivery stats, priority projects table and team activity feed',
       type: 'recipe',
       components: [
         'Sidebar',
@@ -615,6 +641,7 @@ export const lumenRegistry = {
     },
     {
       name: 'auth-onboarding',
+      description: 'Sign-up stepper with workspace setup plus sign-in with a passkey or email code',
       type: 'recipe',
       components: [
         'Card',
@@ -636,6 +663,7 @@ export const lumenRegistry = {
     },
     {
       name: 'docs-shell',
+      description: 'Documentation layout with header, grouped sidebar nav, breadcrumbs, prev/next and page outline',
       type: 'recipe',
       components: [
         'Anchor',
@@ -681,6 +709,7 @@ export const lumenRegistry = {
     },
     {
       name: 'marketing-shell',
+      description: 'Public website layout with collapsing site header, hero, feature cards, footer and back-to-top',
       type: 'recipe',
       components: [
         'BackToTop',
@@ -729,6 +758,7 @@ export const lumenRegistry = {
     },
     {
       name: 'dashboard-shell',
+      description: 'App frame with top bar, search, avatar, sidebar navigation drawer on phones and page header',
       type: 'recipe',
       components: [
         'AppHeader',
@@ -773,6 +803,7 @@ export const lumenRegistry = {
     },
     {
       name: 'validated-form',
+      description: 'Form wrapper with native and custom validation, linked error summary and success message',
       type: 'recipe',
       components: [
         'Form',
@@ -791,6 +822,7 @@ export const lumenRegistry = {
     },
     {
       name: 'schema-form',
+      description: 'Form validated by a Zod, Valibot or ArkType schema with inline field errors and summary',
       type: 'recipe',
       components: [
         'Form',
@@ -808,6 +840,8 @@ export const lumenRegistry = {
     },
     {
       name: 'form-dialog',
+      description:
+        'Modal form dialog with error summary and submit, plus a destructive variant for delete confirmation',
       type: 'recipe',
       components: [
         'Dialog',
@@ -829,30 +863,35 @@ export const lumenRegistry = {
     },
     {
       name: 'captcha-field',
+      description: 'Form field slot for a captcha widget like Turnstile with loading, expired and retry states',
       type: 'recipe',
       components: ['Field', 'FieldError', 'Label', 'Spinner', 'Button', 'Form'],
       files: ['docs/form-recipes.md']
     },
     {
       name: 'operational-records',
+      description: 'Responsive records table with sort buttons, expandable rows, row action menu and edit dialog',
       type: 'recipe',
       components: ['DataTable', 'DropdownMenu', 'Dialog', 'Button'],
       files: ['docs/consumer-ui-recipes.md']
     },
     {
       name: 'review-workflow',
+      description: 'Edit form that shows a before and after change review before confirming and submitting',
       type: 'recipe',
       components: ['Form', 'Field', 'ErrorSummary', 'ChangeSummary', 'Button', 'Alert', 'VisuallyHidden'],
       files: ['docs/consumer-ui-recipes.md']
     },
     {
       name: 'import-review',
+      description: 'File import review with blocking issues and warnings, per-record change diffs and confirm',
       type: 'recipe',
       components: ['Alert', 'Badge', 'Button', 'Card', 'ChangeSummary', 'Stack'],
       files: ['docs/consumer-ui-recipes.md']
     },
     {
       name: 'record-workspace',
+      description: 'Single record detail view with a facts list and a dated history timeline of events',
       type: 'recipe',
       components: ['Badge', 'Card', 'Descriptions', 'FormattedDate', 'Grid', 'Stack', 'Timeline'],
       files: ['docs/consumer-ui-recipes.md']
@@ -869,6 +908,7 @@ export const lumenRegistry = {
     },
     {
       name: 'interactive-pricing',
+      description: 'Pricing section with monthly or annual toggle and three plan cards with select buttons',
       type: 'recipe',
       components: [
         'Badge',
@@ -917,24 +957,28 @@ export const lumenRegistry = {
     },
     {
       name: 'feature-preview',
+      description: 'Feature showcase with stage toggle buttons that swap an animated preview card',
       type: 'recipe',
       components: ['Button', 'Card', 'MotionGroup', 'Stack', 'Typography', 'VisualEffect'],
       files: ['docs/visual-interactions.md']
     },
     {
       name: 'guided-onboarding',
+      description: 'Multi-step workspace setup wizard with stepper, name field, review step and done state',
       type: 'recipe',
       components: ['Button', 'Card', 'Form', 'Input', 'Label', 'Stack', 'Typography'],
       files: ['docs/visual-interactions.md']
     },
     {
       name: 'command-center',
+      description: 'Searchable command list with keyboard navigation and empty state, like a command palette',
       type: 'recipe',
       components: ['Command', 'Input', 'Typography'],
       files: ['docs/visual-interactions.md']
     },
     {
       name: 'media-workspace',
+      description: 'Photo editing layout with image preview, inspector panel, tool rail and reorderable filmstrip',
       type: 'recipe',
       components: [
         'MediaThumbnail',
@@ -956,6 +1000,7 @@ export const lumenRegistry = {
     },
     {
       name: 'feedback-board',
+      description: 'Public feedback board with idea submission form, sort select, status badges and voting',
       type: 'recipe',
       components: ['Badge', 'Button', 'Card', 'Input', 'Label', 'Select', 'Textarea'],
       dependencies: ['@santi020k/lumen-astro'],
@@ -972,6 +1017,7 @@ export const lumenRegistry = {
     },
     {
       name: 'responsive-navigation',
+      description: 'Site header whose links collapse into an off-canvas sheet or dropdown panel on small screens',
       type: 'recipe',
       components: ['SiteHeader'],
       dependencies: ['@santi020k/lumen-astro'],
@@ -988,6 +1034,7 @@ export const lumenRegistry = {
     },
     {
       name: 'editable-ticket',
+      description: 'Event ticket card with inline-editable event name and venue plus undo',
       type: 'recipe',
       components: ['Button', 'Card', 'InlineEdit'],
       files: ['docs/editable-ticket.md'],
@@ -1003,6 +1050,7 @@ export const lumenRegistry = {
     },
     {
       name: 'card-detail',
+      description: 'Summary card with a view details button that opens a dialog, bottom drawer or side sheet',
       type: 'recipe',
       components: [
         'Button',
@@ -1045,6 +1093,7 @@ export const lumenRegistry = {
     },
     {
       name: 'metric-card',
+      description: 'Single KPI card with animated value, trend badge, sparkline and loading, stale and error states',
       type: 'recipe',
       components: ['AnimatedNumber', 'Badge', 'Button', 'Card', 'Skeleton', 'Sparkline', 'Stat'],
       files: ['docs/visual-product-recipes.md'],
@@ -1077,6 +1126,7 @@ export const lumenRegistry = {
     },
     {
       name: 'task-progress',
+      description: 'Background task status card with progress bar, status badge and cancel or retry actions',
       type: 'recipe',
       components: ['Badge', 'Button', 'Card', 'Progress', 'Typography'],
       files: ['docs/visual-product-recipes.md'],
@@ -1109,6 +1159,7 @@ export const lumenRegistry = {
     },
     {
       name: 'records-workbench',
+      description: 'Editable data table with saved views, column resize and pinning, and reviewed inline edits',
       type: 'recipe',
       components: ['DataTable', 'Button', 'Field', 'Input', 'ChangeSummary'],
       files: ['docs/workbench-recipes.md'],
@@ -1125,6 +1176,7 @@ export const lumenRegistry = {
     },
     {
       name: 'ai-workbench',
+      description: 'AI chat interface with streaming replies, reasoning, tool steps, sources, approvals and uploads',
       type: 'recipe',
       components: [
         'PromptComposer',
@@ -1151,6 +1203,7 @@ export const lumenRegistry = {
     },
     {
       name: 'collection-movement',
+      description: 'Folder tree with move controls and drag handles to reorder items and move them into folders',
       type: 'recipe',
       components: ['Button', 'Card', 'Tree'],
       files: ['docs/workbench-recipes.md'],
@@ -1167,6 +1220,7 @@ export const lumenRegistry = {
     },
     {
       name: 'adaptive-overlay',
+      description: 'Button-triggered dialog that is centered on wide screens and a bottom drawer on phones',
       type: 'recipe',
       components: [
         'Button',
@@ -1207,6 +1261,7 @@ export const lumenRegistry = {
     },
     {
       name: 'tauri-ai-workbench',
+      description: 'Desktop AI chat for Tauri v2 with a Rust streaming backend, cancel, tool steps and approvals',
       type: 'recipe',
       components: [
         'Alert',
@@ -1241,6 +1296,7 @@ export const lumenRegistry = {
     },
     {
       name: 'hosted-payment-fields',
+      description: 'Theme helper that styles Stripe or other hosted card payment fields to match your app',
       type: 'recipe',
       components: ['Alert', 'Button', 'Card', 'FormattedNumber', 'Separator', 'Stack'],
       files: ['docs/consumer-ui-recipes.md'],
