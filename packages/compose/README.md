@@ -207,7 +207,8 @@ you update:
   `StudioDark` are removed. See [Retired Field, Clay, KinJar and the Studio preset](#retired-field-clay-kinjar-and-the-studio-preset)
   for generated replacements and the new `LumenNamedThemes.Studio`.
 
-It also adds the Luminous, Voltage, Signal, Classic and Studio named themes, and an optional
+It also adds the Luminous, Voltage, Signal, Classic, Studio and Aura named themes,
+`LumenBrandGradient`, `LumenThemeElevation.Glow`, and an optional
 `tone` on `LumenButton` and `LumenIconButton`. The native visual parity work adds
 `LumenButtonIntent.Outline`, `LumenBadgeVariant`, `LumenAlert` `icon`, `LumenCheckbox`
 `indeterminate`, `LumenTextField` `placeholder`, `description` and `readOnly`, `LumenCarousel`
@@ -464,7 +465,9 @@ the Lumen 5 default look: warm paper neutrals, a deep teal brand, Montserrat and
 radius. `LumenNamedThemes.Studio` is a dense, quiet theme for pro tools: pure grays, ink primary
 actions, one blue for links, selection, focus and the first chart series, a violet accent for the
 second series, Inter, 4/6/8 dp radii and compact control padding. Its cards are flat with full-strength borders, while menus and other
-overlays keep the ring outline. These five themes apply their
+overlays keep the ring outline. `LumenNamedThemes.Aura` is an expressive product theme: Geist,
+8/12/20 dp radii, an indigo brand between violet and blue gradient stops, and glow elevation.
+These six themes apply their
 heading weight and tracking to display, headline and large title styles. When the scope inherits
 its typography, they also apply their bundled variable font; a `typography` passed to
 `LumenThemeScope` keeps its own font families. Variable fonts need Android 8.0 or later; earlier
@@ -483,6 +486,22 @@ The default theme draws the shared v6 depth: cards, neutral alerts, and primary 
 the small token shadow and toasts on the large one, in the active scheme. Card borders mix the line
 color 55% toward the surface, and alert, toast, banner, and badge tones use opaque fills mixed from
 the tone, surface, and line colors. Named themes with their own elevation keep their treatment.
+
+`LumenThemeElevation.Glow` pairs a brand-tinted hairline with depth. In the light scheme, the small
+level adds an ink contact shadow and the medium and large levels add brand-tinted ambient light
+below the surface. In the dark scheme, cards take the hairline and a 1 dp lit top edge, while
+overlays add a centered brand bloom over a deep black shadow. `elevationScale` scales every
+blurred layer, and zero removes the depth.
+
+A named theme's optional `brandGradient`, a `LumenBrandGradient(angle, light, dark)`, paints the
+large filled brand surfaces: an enabled primary `LumenButton` or `LumenIconButton` without a
+`tone`, the solid neutral `LumenBadge`, the `LumenProgress` fill and selected `LumenCalendar`
+days. The angle follows CSS: 0 points up, 90 points right, and the line reaches both corners. It
+stays physical in right-to-left layouts, as on the web. Each scheme needs at least two stops.
+Disabled, loading, toned and non-primary actions, themes with ink actions, and every other surface
+keep the solid `brandSolid` fill. Material controls, such as the `LumenToggle` track and the
+`LumenDateRangeField` picker, stay solid too. Call `brush(isDark)` to paint a custom surface with
+the active scheme's stops. Only Aura sets a gradient; every other named theme leaves it `null`.
 
 To share a custom palette between screens, publish or pass a typed value owned by the app.
 This Harbor theme customizes the accent in both schemes.

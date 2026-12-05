@@ -67,6 +67,12 @@ internal enum class PlaygroundThemePreset(
         "Dense pro-tool grays, ink actions, blue focus, flat surfaces",
         named = LumenNamedThemes.Studio
     ),
+    Aura(
+        "aura",
+        "Aura",
+        "Geist, violet-to-blue gradient actions, glow elevation",
+        named = LumenNamedThemes.Aura
+    ),
     Santi020k(
         "santi020k",
         "santi020k",

@@ -23,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
@@ -42,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -56,6 +58,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
 
 private val defaultHeadlineFamily = androidx.compose.material3.Typography().headlineSmall.fontFamily
 /** True inside a control or content slot whose icons and default text inherit [LocalContentColor]. */
@@ -281,6 +284,8 @@ fun LumenIconButton(
     val metrics = LumenIconButtonMetrics.resolve(size)
     val named = LocalLumenNamedTheme.current
     val shape = lumenActionShape(named)
+    val brush = lumenBrandBrush(lumenButtonBrandGradient(named, intent, tone, enabled = enabled, loading = loading))
+    val border = lumenGradientBorder(palette.border, palette.background, gradient = brush != null)
 
     IconButton(
         onClick = onClick,
@@ -292,8 +297,8 @@ fun LumenIconButton(
             }
             .lumenDepth(lumenButtonDepth(intent, enabled = enabled, loading = loading), shape)
             .clip(shape)
-            .background(palette.background, shape)
-            .border(lumenStructuralBorderWidth(named, 1.dp), palette.border, shape),
+            .lumenFill(palette.background, brush, shape)
+            .border(lumenStructuralBorderWidth(named, 1.dp), border, shape),
         enabled = enabled && !loading,
         interactionSource = interactionSource,
         colors = IconButtonDefaults.iconButtonColors(
@@ -341,6 +346,8 @@ fun LumenIconButton(
     val metrics = LumenIconButtonMetrics.resolve(size)
     val named = LocalLumenNamedTheme.current
     val shape = lumenActionShape(named)
+    val brush = lumenBrandBrush(lumenButtonBrandGradient(named, intent, tone, enabled = enabled, loading = loading))
+    val border = lumenGradientBorder(palette.border, palette.background, gradient = brush != null)
 
     IconButton(
         onClick = onClick,
@@ -352,8 +359,8 @@ fun LumenIconButton(
             }
             .lumenDepth(lumenButtonDepth(intent, enabled = enabled, loading = loading), shape)
             .clip(shape)
-            .background(palette.background, shape)
-            .border(lumenStructuralBorderWidth(named, 1.dp), palette.border, shape),
+            .lumenFill(palette.background, brush, shape)
+            .border(lumenStructuralBorderWidth(named, 1.dp), border, shape),
         enabled = enabled && !loading,
         interactionSource = interactionSource,
         colors = IconButtonDefaults.iconButtonColors(
@@ -573,51 +580,87 @@ fun LumenButton(
     } else {
         Modifier
     }
+    val brush = lumenBrandBrush(lumenButtonBrandGradient(named, intent, tone, enabled = enabled, loading = loading))
+    // Gradient and glow themes reserve the touch slot here, so the fill and depth hug the visible button.
+    val touchTarget = LocalMinimumInteractiveComponentSize.current
+    val ownsTouchSlot = lumenButtonOwnsTouchSlot(named)
+    val materialTouchTarget = if (ownsTouchSlot) 0.dp else touchTarget
 
-    Button(
-        onClick = onClick,
-        modifier = modifier
-            .then(semanticsModifier)
-            .lumenDepth(lumenButtonDepth(intent, enabled = enabled, loading = loading), shape)
-            .alpha(lumenButtonContentAlpha(loading))
-            .defaultMinSize(minHeight = metrics.minHeight),
-        enabled = enabled && !loading,
-        interactionSource = interactionSource,
-        shape = shape,
-        border = BorderStroke(lumenStructuralBorderWidth(named, 1.dp), palette.border),
-        // Material disables a loading button; the shown palette keeps a loading action's colors.
-        colors = ButtonDefaults.buttonColors(
-            containerColor = palette.background,
-            contentColor = palette.foreground,
-            disabledContainerColor = palette.background,
-            disabledContentColor = palette.foreground
-        ),
-        contentPadding = PaddingValues(
-            horizontal = metrics.horizontalPadding,
-            vertical = lumenButtonVerticalPadding(named?.density)
-        )
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides materialTouchTarget) {
+        Button(
+            onClick = onClick,
+            modifier = modifier
+                .then(semanticsModifier)
+                .then(if (ownsTouchSlot) Modifier.lumenTouchSlot(touchTarget) else Modifier)
+                .lumenDepth(lumenButtonDepth(intent, enabled = enabled, loading = loading), shape)
+                .alpha(lumenButtonContentAlpha(loading))
+                .then(if (brush == null) Modifier else Modifier.background(brush, shape))
+                .defaultMinSize(minHeight = metrics.minHeight),
+            enabled = enabled && !loading,
+            interactionSource = interactionSource,
+            shape = shape,
+            border = BorderStroke(
+                lumenStructuralBorderWidth(named, 1.dp),
+                lumenGradientBorder(palette.border, palette.background, gradient = brush != null)
+            ),
+            // Material disables a loading button; the shown palette keeps a loading action's colors.
+            colors = ButtonDefaults.buttonColors(
+                containerColor = if (brush == null) palette.background else Color.Transparent,
+                contentColor = palette.foreground,
+                disabledContainerColor = palette.background,
+                disabledContentColor = palette.foreground
+            ),
+            contentPadding = PaddingValues(
+                horizontal = metrics.horizontalPadding,
+                vertical = lumenButtonVerticalPadding(named?.density)
+            )
         ) {
-            if (loading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(16.dp),
-                    color = palette.foreground,
-                    strokeWidth = 2.dp
-                )
-                Spacer(modifier = Modifier.width(LumenSpacing.Sm))
-            }
-            CompositionLocalProvider(
-                LocalLumenControlInheritsContentColor provides true,
-                LocalLumenButtonLabel provides true
+            Row(
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                ProvideTextStyle(TextStyle(fontWeight = LumenButtonLabelWeight)) {
-                    content()
+                if (loading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(16.dp),
+                        color = palette.foreground,
+                        strokeWidth = 2.dp
+                    )
+                    Spacer(modifier = Modifier.width(LumenSpacing.Sm))
+                }
+                CompositionLocalProvider(
+                    LocalMinimumInteractiveComponentSize provides touchTarget,
+                    LocalLumenControlInheritsContentColor provides true,
+                    LocalLumenButtonLabel provides true
+                ) {
+                    ProvideTextStyle(TextStyle(fontWeight = LumenButtonLabelWeight)) {
+                        content()
+                    }
                 }
             }
         }
+    }
+}
+
+/**
+ * Material centers a button shorter than its minimum touch size in a taller slot, and modifiers
+ * passed to the button draw across that slot. A gradient fill or a glow hairline has to follow the
+ * visible button, so themes with either reserve the slot with [lumenTouchSlot] instead.
+ */
+internal fun lumenButtonOwnsTouchSlot(theme: LumenNamedTheme?): Boolean =
+    theme?.brandGradient != null || theme?.elevation == LumenThemeElevation.Glow
+
+/**
+ * Reserves at least [minimum] in each dimension and centers the control in it, as Material's
+ * minimum interactive size does. Taps across the slot still reach the control, because Compose
+ * extends the touch bounds of a small control to the minimum touch target.
+ */
+internal fun Modifier.lumenTouchSlot(minimum: Dp): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    val slot = if (minimum.isSpecified && minimum > 0.dp) minimum.roundToPx() else 0
+    val width = maxOf(placeable.width, slot)
+    val height = maxOf(placeable.height, slot)
+    layout(width, height) {
+        placeable.place((width - placeable.width) / 2, (height - placeable.height) / 2)
     }
 }
 
@@ -764,13 +807,15 @@ fun LumenBadge(
         statusText = if (theme.isDark) named?.darkStatusText else named?.lightStatusText,
         variant = variant
     )
+    val shape = RoundedCornerShape(LumenRadius.Full)
+    val brush = lumenBrandBrush(lumenBadgeBrandGradient(named, tone, variant))
 
     Surface(
-        modifier = modifier,
-        color = palette.background,
+        modifier = if (brush == null) modifier else modifier.background(brush, shape),
+        color = if (brush == null) palette.background else Color.Transparent,
         contentColor = palette.foreground,
-        shape = RoundedCornerShape(LumenRadius.Full),
-        border = BorderStroke(1.dp, palette.border)
+        shape = shape,
+        border = BorderStroke(1.dp, lumenGradientBorder(palette.border, palette.background, gradient = brush != null))
     ) {
         Text(
             text = text,

@@ -24,6 +24,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.shadow.Shadow
@@ -109,7 +110,14 @@ enum class LumenThemeElevation {
     Ring,
 
     /** A solid shadow in the line color, offset toward the bottom end. */
-    Offset
+    Offset,
+
+    /**
+     * Brand-tinted light: a one-pixel brand hairline on every level, plus a short ink contact
+     * shadow and brand-tinted ambient shadows in light schemes, or a lit top edge and a centered
+     * brand bloom in dark ones. Cards take the small level, which has no bloom.
+     */
+    Glow
 }
 
 /** Vertical rhythm for named-theme controls. Compact keeps 48 dp touch targets. */
@@ -136,7 +144,9 @@ data class LumenNamedTheme(
     val borderWidth: Float? = null,
     val density: LumenThemeDensity? = null,
     /** Classic surface borders and flat card depth; overlay depth is unchanged. */
-    val flatCards: Boolean = false
+    val flatCards: Boolean = false,
+    /** A gradient over the solid brand on large filled brand surfaces; null keeps them solid. */
+    val brandGradient: LumenBrandGradient? = null
 ) {
     init {
         require(borderWidth == null || borderWidth in 1f..3f)
@@ -283,12 +293,19 @@ internal sealed interface LumenDepth {
 
     /** A solid copy of the shape offset toward the bottom end. */
     data class Offset(val color: Color, val distance: Dp) : LumenDepth
+
+    /**
+     * Brand-tinted light: a one-pixel [hairline] outside the shape over blurred [shadows], listed
+     * in CSS order with the topmost first, and an optional one-pixel lit [topEdge] inside the shape.
+     */
+    data class Glow(val hairline: Color, val shadows: List<LumenShadowToken>, val topEdge: Color?) : LumenDepth
 }
 
 /**
  * Resolves the depth of a surface at [level]. The default treatment draws the scheme's token shadow;
- * named themes keep their soft, ring, or offset treatment. A dark soft shadow uses the dark token,
- * because the dark solid brand is near white and would glow. An elevation scale of zero is flat.
+ * named themes keep their soft, ring, offset, or glow treatment. A dark soft shadow uses the dark
+ * token, because the dark solid brand is near white and would glow; the glow mode is the one that
+ * means to. An elevation scale of zero is flat.
  */
 internal fun lumenDepth(
     elevation: LumenThemeElevation?,
@@ -312,6 +329,7 @@ internal fun lumenDepth(
         }
         LumenThemeElevation.Ring -> LumenDepth.Ring(colors.ink.copy(alpha = LumenRingOpacity))
         LumenThemeElevation.Offset -> LumenDepth.Offset(colors.line, LumenOffsetShadowDistance)
+        LumenThemeElevation.Glow -> lumenGlowDepth(level, colors, isDark, elevationScale)
     }
 }
 
@@ -348,25 +366,29 @@ internal fun Modifier.lumenDepth(depth: LumenDepth, shape: Shape): Modifier = wh
         ambientColor = depth.color,
         spotColor = depth.color
     )
-    is LumenDepth.Ring -> this.drawBehind {
-        val ring = 1.dp.toPx()
-        translate(-ring, -ring) {
-            drawOutline(
-                outline = shape.createOutline(
-                    Size(size.width + ring * 2, size.height + ring * 2),
-                    layoutDirection,
-                    this
-                ),
-                color = depth.color,
-                style = Stroke(width = ring)
-            )
-        }
-    }
+    is LumenDepth.Ring -> this.drawBehind { drawLumenRing(shape, depth.color) }
     is LumenDepth.Offset -> this.drawBehind {
         val offset = depth.distance.toPx()
         translate(offset, offset) {
             drawOutline(outline = shape.createOutline(size, layoutDirection, this), color = depth.color)
         }
+    }
+    is LumenDepth.Glow -> this.lumenGlow(depth, shape)
+}
+
+/** Draws a one-pixel [color] outline just outside [shape]. */
+internal fun DrawScope.drawLumenRing(shape: Shape, color: Color) {
+    val ring = 1.dp.toPx()
+    translate(-ring, -ring) {
+        drawOutline(
+            outline = shape.createOutline(
+                Size(size.width + ring * 2, size.height + ring * 2),
+                layoutDirection,
+                this
+            ),
+            color = color,
+            style = Stroke(width = ring)
+        )
     }
 }
 
