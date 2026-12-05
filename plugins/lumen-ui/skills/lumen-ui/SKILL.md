@@ -45,8 +45,9 @@ Treat Astro as the reference surface, while following the user's existing stack.
      only the contracts that changed.
    - Keep context lean: every result stays in context for the rest of the task. Plan the screens
      first, call `lumen_get_setup` once with every component you expect to use, and read the
-     remaining usage contracts in one `lumen_get_components` call with the target framework. When
-     it lists a recipe that covers a screen, install it with
+     remaining usage contracts in one `lumen_get_components` call with the target framework. It
+     lists shared hooks and attribute rows once; request any `deferred` names when you build the
+     screen that uses them. When it lists a recipe that covers a screen, install it with
      `pnpm exec lumen add <recipe> [<recipe>...] --target <framework>`, apply the imports and setup
      steps it prints, and edit the starter. When compatibility matches, treat those contracts as the
      installed API. For one missing React detail, read the contract's `typesFile`, such as

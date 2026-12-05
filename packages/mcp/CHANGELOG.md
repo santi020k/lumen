@@ -22,7 +22,12 @@
   contract at `summary` or `usage` detail, one merged import block limited to the requested
   components, their parts and hooks, the stylesheets with the foundation first, unknown names, and
   recipes that already compose several of the components with their `lumen add` command. An agent
-  building a screen no longer spends one model request per component. React contracts from both
+  building a screen no longer spends one model request per component. Each entry carries only what
+  the selected framework needs: catalog fields, per-component imports and styles are left out, a hook
+  such as `useDialog` and attribute rows several components repeat are listed once, and a prop's API
+  reference row folds into the prop with its allowed `values`. A result stays under about 40,000
+  characters; components past that are named in `deferred` for a later call, instead of overflowing
+  the client's tool-result limit. React contracts from both
   component tools also name `typesFile`, the component's generated declaration file in
   `@santi020k/lumen-react`, and recipe results use the registry's one-line descriptions.
 

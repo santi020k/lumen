@@ -48,7 +48,7 @@ export const tools = [
   ],
   [
     'lumen_get_components',
-    'Return up to 30 component contracts in one call, with one merged import block, stylesheets in load order, and recipes that already compose the set.',
+    'Return up to 30 component contracts in one call, scoped to the framework, with one merged import block, stylesheets in load order, shared hooks once, and recipes that already compose the set.',
     'component'
   ],
   [

@@ -440,9 +440,10 @@ export const createLumenServer = (): McpServer => {
     {
       annotations: { ...readOnlyAnnotations, title: 'Read several Lumen component contracts' },
       description:
-        'Read every component a screen needs in one call: each contract with imports, styles, props, parts, ' +
-        'behavior, keyboard support and an example, plus one merged import block with stylesheets in load ' +
-        'order and recipes that already compose the set. Prefer it to repeated lumen_get_component calls.',
+        'Read every component a screen needs in one call: each contract scoped to the framework, with props, ' +
+        'parts, keyboard support and an example, plus one merged import block with stylesheets in load ' +
+        'order, each shared hook once, and recipes that already compose the set. Names past the size ' +
+        'limit come back in deferred; request them later. Prefer it to repeated lumen_get_component calls.',
       inputSchema: z.strictObject({
         detail: z
           .enum(['summary', 'usage'])

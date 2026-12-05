@@ -18,6 +18,7 @@ import {
   getTokens,
   listComponents,
   listNativeComponents,
+  maxBatchCharacters,
   maxBatchComponents,
   resolveComponent,
   resolveNativeComponent,
@@ -1516,9 +1517,7 @@ describe('getComponents', () => {
     const typesFile = (framework: 'astro' | 'react', name: string): unknown => {
       const component = getComponents({ framework, names: [name] }).data.components[0]
 
-      return component && 'framework' in component && 'typesFile' in component.framework
-        ? component.framework.typesFile
-        : undefined
+      return component && 'typesFile' in component ? component.typesFile : undefined
     }
 
     expect(typesFile('react', 'Dialog')).toBe('node_modules/@santi020k/lumen-react/dist/types/dialog.d.ts')
@@ -1527,6 +1526,74 @@ describe('getComponents', () => {
     expect(getComponent({ framework: 'react', name: 'Dialog' }).text).toContain(
       'Types: node_modules/@santi020k/lumen-react/dist/types/dialog.d.ts'
     )
+  })
+
+  it('scopes each entry to the framework and lists shared imports, styles and hooks once', () => {
+    const result = getComponents({ framework: 'react', names: ['Dialog', 'AlertDialog', 'Drawer'] })
+    const catalogFields = ['category', 'collections', 'dependencies', 'framework', 'frameworks', 'kebab', 'recipes']
+
+    for (const component of result.data.components) {
+      expect(catalogFields.filter(field => field in component)).toEqual([])
+      expect(component).toMatchObject({ hook: 'useDialog' })
+    }
+
+    expect(Object.keys(result.data.hooks ?? {})).toEqual(['useDialog'])
+    expect(result.data.hooks?.useDialog?.options?.some(option => option.defaultValue === '-')).toBe(false)
+    expect(result.text.match(/### useDialog/g)).toHaveLength(1)
+    expect(result.text).not.toContain('Package: @santi020k/lumen-react')
+    expect(componentsOutputSchema.parse(result.data).framework).toBe('react')
+  })
+
+  it('folds a prop API reference row into the prop with its allowed values', () => {
+    const [badge] = getComponents({ framework: 'react', names: ['Badge'] }).data.components
+    const variant = badge && 'props' in badge ? badge.props?.find(prop => prop.name === 'variant') : undefined
+
+    expect(variant).toMatchObject({ defaultValue: '"default"', type: 'BadgeVariant' })
+    expect(variant?.values).toContain('"secondary"')
+    expect(badge && 'apiReference' in badge ? (badge.apiReference ?? []).map(row => row.attribute) : []).not.toContain(
+      'variant'
+    )
+  })
+
+  it('lists an attribute row that several components repeat once', () => {
+    const names = loadLumenData()
+      .components.slice(0, maxBatchComponents)
+      .map(component => component.name)
+    const result = getComponents({ framework: 'react', names })
+    const shared = result.data.sharedApiReference ?? []
+    const sharedNames = new Set(shared.map(row => row.attribute))
+
+    expect(shared.length).toBeGreaterThan(0)
+    expect(sharedNames.size).toBe(shared.length)
+
+    for (const component of result.data.components) {
+      const own = 'apiReference' in component ? (component.apiReference ?? []) : []
+      const referenced = 'sharedAttributes' in component ? (component.sharedAttributes ?? []) : []
+
+      expect(own.filter(row => sharedNames.has(row.attribute))).toEqual([])
+      expect(referenced.filter(name => !sharedNames.has(name))).toEqual([])
+    }
+  })
+
+  it(`defers components past ${maxBatchCharacters} characters to a later call`, () => {
+    const data = loadLumenData()
+    const largest = [...data.components]
+      .sort((a, b) => JSON.stringify(b).length - JSON.stringify(a).length)
+      .slice(0, maxBatchComponents)
+      .map(component => component.name)
+    const first = getComponents({ framework: 'react', names: largest })
+    const { components, deferred } = first.data
+
+    expect(deferred.length).toBeGreaterThan(0)
+    expect(components.length + deferred.length + first.data.missing.length).toBe(maxBatchComponents)
+    expect(
+      JSON.stringify([components, first.data.hooks ?? {}, first.data.sharedApiReference ?? []]).length
+    ).toBeLessThanOrEqual(maxBatchCharacters + 1000)
+    expect(first.text).toContain(`Call lumen_get_components again with: ${deferred.join(', ')}.`)
+
+    const second = getComponents({ framework: 'react', names: deferred.slice(0, 3) })
+
+    expect(second.data.components.map(component => component.name)).toEqual(deferred.slice(0, 3))
   })
 
   it('keeps only the requested components, their parts and hooks in the merged import', () => {
@@ -1573,12 +1640,15 @@ describe('getComponents', () => {
     expect(result.data.components.length + result.data.missing.length).toBe(maxBatchComponents)
   })
 
-  it('returns dioxus contracts without stylesheets', () => {
+  it('returns dioxus contracts without stylesheets and with the crate setup once', () => {
     const result = getComponents({ framework: 'dioxus', names: ['Button', 'Badge'] })
 
     expect(result.data.components).toHaveLength(2)
     expect(result.data.styles).toEqual([])
     expect(result.data.recipes).toEqual([])
+    expect(result.data.setup).toContain('LumenStyles')
+    expect(result.data.components.filter(component => 'setup' in component)).toEqual([])
+    expect(result.text.match(/## Setup/g)).toHaveLength(1)
     expect(componentsOutputSchema.parse(result.data).framework).toBe('dioxus')
   })
 })

@@ -23,6 +23,23 @@ const behaviorRowSchema = z.strictObject({
 })
 
 const propSchema = z.strictObject({ name: textSchema, optional: z.boolean(), type: textSchema })
+const partSchema = z.strictObject({ name: textSchema, props: z.array(propSchema), propsExtends: textSchema.nullable() })
+const behaviorModeSchema = z.enum(['adapter', 'built-in', 'hook', 'registration', 'runtime'])
+const apiReferenceRowSchema = z.strictObject({
+  attribute: textSchema,
+  defaultValue: textSchema,
+  description: textSchema,
+  values: textSchema,
+  frameworks: z.array(frameworkNameSchema).optional()
+})
+const guidanceSchema = z.strictObject({ distinction: textSchema.optional(), when: textSchema }).nullable()
+const keyboardInteractionSchema = z.strictObject({ action: textSchema, key: textSchema })
+const runtimeEventSchema = z.strictObject({
+  detail: textSchema,
+  name: textSchema,
+  target: textSchema,
+  when: textSchema
+})
 
 const frameworkSchema = z.strictObject({
   attributes: stringsSchema.optional(),
@@ -32,7 +49,7 @@ const frameworkSchema = z.strictObject({
       controller: z.array(behaviorRowSchema).optional(),
       description: textSchema.optional(),
       hook: textSchema.optional(),
-      mode: z.enum(['adapter', 'built-in', 'hook', 'registration', 'runtime']),
+      mode: behaviorModeSchema,
       options: z.array(behaviorRowSchema).optional(),
       runtimeBypass: textSchema.optional(),
       setup: textSchema
@@ -43,9 +60,7 @@ const frameworkSchema = z.strictObject({
   language: z.enum(['astro', 'html', 'tsx']).optional(),
   packageName: textSchema,
   /** React compound parts, such as DropdownMenuItem for DropdownMenu, with their own props. */
-  parts: z
-    .array(z.strictObject({ name: textSchema, props: z.array(propSchema), propsExtends: textSchema.nullable() }))
-    .optional(),
+  parts: z.array(partSchema).optional(),
   props: z.array(propSchema).optional(),
   propsExtends: textSchema.nullish(),
   registration: textSchema.optional(),
@@ -69,17 +84,7 @@ const fileSchema = z.union([
 ])
 
 const webComponentSchema = z.strictObject({
-  apiReference: z
-    .array(
-      z.strictObject({
-        attribute: textSchema,
-        defaultValue: textSchema,
-        description: textSchema,
-        values: textSchema,
-        frameworks: z.array(frameworkNameSchema).optional()
-      })
-    )
-    .optional(),
+  apiReference: z.array(apiReferenceRowSchema).optional(),
   category: textSchema,
   collections: stringsSchema,
   dependencies: stringsSchema,
@@ -87,23 +92,14 @@ const webComponentSchema = z.strictObject({
   files: z.array(fileSchema).optional(),
   framework: frameworkSchema,
   frameworks: z.array(componentFrameworkNameSchema),
-  guidance: z.strictObject({ distinction: textSchema.optional(), when: textSchema }).nullable(),
+  guidance: guidanceSchema,
   kebab: textSchema,
-  keyboardInteractions: z.array(z.strictObject({ action: textSchema, key: textSchema })).optional(),
+  keyboardInteractions: z.array(keyboardInteractionSchema).optional(),
   name: textSchema,
   recipes: stringsSchema,
   /** Catalog components in the same category whose names extend this one, such as compound parts. */
   relatedComponents: stringsSchema.optional(),
-  runtimeEvents: z
-    .array(
-      z.strictObject({
-        detail: textSchema,
-        name: textSchema,
-        target: textSchema,
-        when: textSchema
-      })
-    )
-    .optional()
+  runtimeEvents: z.array(runtimeEventSchema).optional()
 })
 
 // Named native usage examples; the first one is also the implementation's `example`.
@@ -146,20 +142,31 @@ const nativeComponentSchema = z.strictObject({
 
 // lumen-dioxus contracts. Summary detail returns available, crate, and docsUrl; usage adds the contract
 // without the source fields, which source detail adds.
+const dioxusPropSchema = z.strictObject({
+  default: textSchema,
+  description: textSchema,
+  name: textSchema,
+  type: textSchema
+})
+const dioxusGroupSchema = z.strictObject({
+  docsUrl: textSchema,
+  name: textSchema,
+  notes: stringsSchema,
+  title: textSchema
+})
+
 const dioxusFrameworkSchema = z.strictObject({
   available: z.boolean(),
   crate: z.literal('lumen-dioxus'),
   description: textSchema.optional(),
   docsUrl: textSchema,
   example: textSchema.optional(),
-  group: z.strictObject({ docsUrl: textSchema, name: textSchema, notes: stringsSchema, title: textSchema }).optional(),
+  group: dioxusGroupSchema.optional(),
   importStatement: textSchema.optional(),
   install: textSchema.optional(),
   language: z.literal('rust').optional(),
   notes: stringsSchema.optional(),
-  props: z
-    .array(z.strictObject({ default: textSchema, description: textSchema, name: textSchema, type: textSchema }))
-    .optional(),
+  props: z.array(dioxusPropSchema).optional(),
   rendererNotes: stringsSchema.optional(),
   setup: textSchema.optional(),
   sourceFile: textSchema.optional(),
@@ -172,9 +179,9 @@ const dioxusComponentSchema = z.strictObject({
   description: textSchema,
   framework: dioxusFrameworkSchema,
   frameworks: z.array(componentFrameworkNameSchema),
-  guidance: z.strictObject({ distinction: textSchema.optional(), when: textSchema }).nullable(),
+  guidance: guidanceSchema,
   kebab: textSchema,
-  keyboardInteractions: z.array(z.strictObject({ action: textSchema, key: textSchema })).optional(),
+  keyboardInteractions: z.array(keyboardInteractionSchema).optional(),
   name: textSchema,
   recipes: stringsSchema
 })
@@ -190,15 +197,89 @@ export const dioxusComponentOutputSchema = z.union([dioxusComponentFoundSchema, 
 
 export const componentOutputSchema = z.union([webComponentFoundSchema, dioxusComponentFoundSchema, missingSchema])
 
-/** `lumen_get_components`: several contracts, one merged import block, and recipes that compose them. */
+const batchBehaviorRowSchema = z.strictObject({
+  defaultValue: textSchema.optional(),
+  description: textSchema,
+  name: textSchema,
+  type: textSchema
+})
+const batchHookShape = {
+  controller: z.array(batchBehaviorRowSchema).optional(),
+  description: textSchema.optional(),
+  options: z.array(batchBehaviorRowSchema).optional(),
+  setup: textSchema
+}
+
+/** A web component in a batch: only what the selected framework needs; shared parts sit in the result. */
+const batchWebComponentSchema = z.strictObject({
+  apiReference: z.array(apiReferenceRowSchema).optional(),
+  attributes: stringsSchema.optional(),
+  behavior: z
+    .strictObject({ ...batchHookShape, mode: behaviorModeSchema, runtimeBypass: textSchema.optional() })
+    .optional(),
+  description: textSchema,
+  example: textSchema.optional(),
+  guidance: guidanceSchema,
+  /** Key into the result's `hooks`. */
+  hook: textSchema.optional(),
+  keyboardInteractions: z.array(keyboardInteractionSchema).optional(),
+  name: textSchema,
+  parts: z.array(partSchema).optional(),
+  /** Props with the default, description and allowed values of their API reference row. */
+  props: z
+    .array(
+      z.strictObject({
+        defaultValue: textSchema.optional(),
+        description: textSchema.optional(),
+        name: textSchema,
+        optional: z.boolean(),
+        type: textSchema,
+        values: textSchema.optional()
+      })
+    )
+    .optional(),
+  propsExtends: textSchema.optional(),
+  registration: textSchema.optional(),
+  relatedComponents: stringsSchema.optional(),
+  runtimeEvents: z.array(runtimeEventSchema).optional(),
+  /** Attributes whose rows are in the result's `sharedApiReference`. */
+  sharedAttributes: stringsSchema.optional(),
+  tagName: textSchema.optional(),
+  typesFile: textSchema.optional()
+})
+
+/** A lumen-dioxus component in a batch; the crate setup and group notes sit in the result. */
+const batchDioxusComponentSchema = z.strictObject({
+  description: textSchema,
+  docsUrl: textSchema,
+  example: textSchema.optional(),
+  group: textSchema.optional(),
+  guidance: guidanceSchema,
+  keyboardInteractions: z.array(keyboardInteractionSchema).optional(),
+  name: textSchema,
+  notes: stringsSchema.optional(),
+  props: z.array(dioxusPropSchema).optional(),
+  rendererNotes: stringsSchema.optional(),
+  setup: textSchema.optional()
+})
+
+/**
+ * `lumen_get_components`: several contracts scoped to one framework, one merged import block, each
+ * hook, shared attribute row and Dioxus group note once, and the names left for a second call.
+ */
 export const componentsOutputSchema = z.strictObject({
-  components: z.array(z.union([webComponentSchema, dioxusComponentSchema])),
+  components: z.array(z.union([batchWebComponentSchema, batchDioxusComponentSchema])),
+  deferred: stringsSchema,
   framework: componentFrameworkNameSchema,
+  groups: z.array(dioxusGroupSchema).optional(),
+  hooks: z.record(textSchema, z.strictObject(batchHookShape)).optional(),
   imports: stringsSchema,
   missing: z.array(z.strictObject({ message: textSchema, name: textSchema })),
   recipes: z.array(
     z.strictObject({ description: textSchema, install: textSchema, matches: stringsSchema, name: textSchema })
   ),
+  setup: textSchema.optional(),
+  sharedApiReference: z.array(apiReferenceRowSchema).optional(),
   styleNote: textSchema.optional(),
   styles: stringsSchema
 })

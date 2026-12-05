@@ -11,6 +11,7 @@ import {
   type LumenNativeComponentSnapshot,
   type LumenNativeImplementationSnapshot,
   type LumenNativePlatform,
+  type LumenPropSnapshot,
   type LumenRecipeSnapshot,
   type LumenThemeNativeSnapshot,
   type LumenThemeSnapshot,
@@ -848,33 +849,51 @@ const buildSummarySections = (
       : 'Recipes: none'
   ].filter(Boolean)
 
-const appendBehaviorSections = (sections: string[], behavior: LumenFrameworkSnapshot['behavior']) => {
-  if (!behavior) return
-
-  sections.push('', '## Framework behavior', behavior.setup)
-
-  if (behavior.hook) sections.push(`Hook: ${behavior.hook}`)
-
-  if (behavior.description) sections.push(behavior.description)
-
-  if (behavior.options && behavior.options.length > 0) {
-    sections.push(
-      '',
-      'Hook options:',
-      ...behavior.options.map(option => `- ${option.name}: ${option.type} — ${option.description}`)
-    )
-  }
-
-  if (behavior.controller && behavior.controller.length > 0) {
-    sections.push(
-      '',
-      'Controller values:',
-      ...behavior.controller.map(value => `- ${value.name}: ${value.type} — ${value.description}`)
-    )
-  }
+interface BehaviorTextRow {
+  description: string
+  name: string
+  type: string
 }
 
-const appendGuidanceSections = (sections: string[], component: LumenComponentSnapshot) => {
+/** A framework behavior or batch hook, as far as its text needs. */
+interface BehaviorText {
+  controller?: readonly BehaviorTextRow[]
+  description?: string
+  hook?: string
+  options?: readonly BehaviorTextRow[]
+  setup: string
+}
+
+const behaviorDetailLines = (behavior: BehaviorText): string[] => [
+  behavior.setup,
+  ...(behavior.hook ? [`Hook: ${behavior.hook}`] : []),
+  ...(behavior.description ? [behavior.description] : []),
+  ...(behavior.options && behavior.options.length > 0
+    ? [
+        '',
+        'Hook options:',
+        ...behavior.options.map(option => `- ${option.name}: ${option.type} — ${option.description}`)
+      ]
+    : []),
+  ...(behavior.controller && behavior.controller.length > 0
+    ? [
+        '',
+        'Controller values:',
+        ...behavior.controller.map(value => `- ${value.name}: ${value.type} — ${value.description}`)
+      ]
+    : [])
+]
+
+const appendBehaviorSections = (sections: string[], behavior: BehaviorText | undefined) => {
+  if (!behavior) return
+
+  sections.push('', '## Framework behavior', ...behaviorDetailLines(behavior))
+}
+
+const appendGuidanceSections = (
+  sections: string[],
+  component: Pick<LumenComponentSnapshot, 'apiReference' | 'guidance' | 'keyboardInteractions' | 'runtimeEvents'>
+) => {
   if (component.guidance) {
     sections.push('', '## Guidance', component.guidance.when)
 
@@ -1021,7 +1040,10 @@ const dioxusHeaderSections = (
   ].filter(Boolean)
 }
 
-const appendDioxusGuidanceSections = (sections: string[], component: LumenComponentSnapshot) => {
+const appendDioxusGuidanceSections = (
+  sections: string[],
+  component: Pick<LumenComponentSnapshot, 'guidance' | 'keyboardInteractions'>
+) => {
   if (component.guidance) {
     sections.push('', '## Guidance', component.guidance.when)
 
@@ -1181,7 +1203,270 @@ export interface BatchRecipeSuggestion {
   name: string
 }
 
-type BatchComponent = NonNullable<ReturnType<typeof getComponent>['data']['component']>
+/**
+ * Most characters of component entries, hooks and shared notes one lumen_get_components result
+ * carries. MCP clients cap a tool result (Claude Code at 25,000 tokens by default); components past
+ * the budget are named in `deferred` for a second call instead of overflowing the result.
+ */
+export const maxBatchCharacters = 40_000
+
+type ApiReferenceRow = LumenComponentSnapshot['apiReference'][number]
+type FrameworkBehavior = NonNullable<LumenFrameworkSnapshot['behavior']>
+type BehaviorRow = NonNullable<FrameworkBehavior['options']>[number]
+
+/** A hook option or controller value; the "-" placeholder default is left out. */
+export interface BatchBehaviorRow {
+  defaultValue?: string
+  description: string
+  name: string
+  type: string
+}
+
+/** A prop with the default, description and literal values its API reference row gives. */
+export interface BatchProp extends LumenPropSnapshot {
+  defaultValue?: string
+  description?: string
+  /** The allowed values, when the row spells out what `type` names, such as BadgeVariant. */
+  values?: string
+}
+
+/** A hook listed once however many requested components use it, such as useDialog for Dialog and Drawer. */
+export interface BatchHook {
+  controller?: BatchBehaviorRow[]
+  description?: string
+  options?: BatchBehaviorRow[]
+  setup: string
+}
+
+/**
+ * A web component in a batch, with only what writing it for the selected framework needs. Imports,
+ * styles, hooks and attribute rows that several components share are listed once in the result.
+ */
+export interface BatchWebComponent {
+  apiReference?: ApiReferenceRow[]
+  attributes?: string[]
+  behavior?: BatchHook & Pick<FrameworkBehavior, 'mode' | 'runtimeBypass'>
+  description: string
+  example?: string
+  guidance: LumenComponentSnapshot['guidance']
+  /** Key into the result's `hooks`. */
+  hook?: string
+  keyboardInteractions?: LumenComponentSnapshot['keyboardInteractions']
+  name: string
+  parts?: NonNullable<LumenFrameworkSnapshot['parts']>
+  props?: BatchProp[]
+  propsExtends?: string
+  registration?: string
+  relatedComponents?: string[]
+  runtimeEvents?: LumenComponentSnapshot['runtimeEvents']
+  /** Attributes whose rows are in the result's `sharedApiReference`. */
+  sharedAttributes?: string[]
+  tagName?: string
+  typesFile?: string
+}
+
+/** A lumen-dioxus component in a batch; the crate setup and reference group notes are listed once. */
+export interface BatchDioxusComponent {
+  description: string
+  docsUrl: string
+  example?: string
+  /** Name of the reference group whose notes are in the result's `groups`. */
+  group?: string
+  guidance: LumenComponentSnapshot['guidance']
+  keyboardInteractions?: LumenComponentSnapshot['keyboardInteractions']
+  name: string
+  notes?: string[]
+  props?: LumenDioxusProp[]
+  rendererNotes?: string[]
+  /** Only when it differs from the result's `setup`. */
+  setup?: string
+}
+
+export type BatchComponent = BatchDioxusComponent | BatchWebComponent
+
+const batchLanguages: Record<ComponentFrameworkFilter, string> = {
+  astro: 'astro',
+  dioxus: 'rust',
+  elements: 'html',
+  react: 'tsx'
+}
+
+const compactBehaviorRows = (rows: readonly BehaviorRow[] | undefined): BatchBehaviorRow[] | undefined =>
+  rows && rows.length > 0
+    ? rows.map(({ defaultValue, ...row }) => (defaultValue === '-' ? row : { ...row, defaultValue }))
+    : undefined
+
+const batchHook = (behavior: FrameworkBehavior): BatchHook => {
+  const controller = compactBehaviorRows(behavior.controller)
+  const options = compactBehaviorRows(behavior.options)
+
+  return {
+    ...(controller ? { controller } : {}),
+    ...(behavior.description ? { description: behavior.description } : {}),
+    ...(options ? { options } : {}),
+    setup: behavior.setup
+  }
+}
+
+/**
+ * Folds each API reference row that names exactly one prop into that prop, so a prop is described
+ * once with its type, allowed values, default and description. Other rows stay as attribute rows.
+ */
+const foldApiRowsIntoProps = (
+  props: readonly LumenPropSnapshot[],
+  rows: readonly ApiReferenceRow[]
+): { apiReference: ApiReferenceRow[]; props: BatchProp[] } => {
+  const propNames = new Set(props.map(prop => prop.name))
+  const folded = new Map<string, ApiReferenceRow>()
+
+  for (const row of rows) {
+    if (propNames.has(row.attribute) && !folded.has(row.attribute)) folded.set(row.attribute, row)
+  }
+
+  return {
+    apiReference: rows.filter(row => folded.get(row.attribute) !== row),
+    props: props.map(prop => {
+      const row = folded.get(prop.name)
+
+      if (!row) return prop
+
+      return {
+        ...prop,
+        ...(row.defaultValue === '-' ? {} : { defaultValue: row.defaultValue }),
+        description: row.description,
+        ...(row.values === prop.type ? {} : { values: row.values })
+      }
+    })
+  }
+}
+
+const batchWebComponent = (
+  component: LumenComponentSnapshot,
+  framework: LumenFramework,
+  detail: BatchDetailLevel,
+  data: LumenData
+): { entry: BatchWebComponent; hook?: { name: string; value: BatchHook } } => {
+  const selected = webFrameworkDetail(component, framework, data)
+
+  const base: BatchWebComponent = {
+    description: component.description,
+    guidance: component.guidance,
+    name: component.name,
+    ...(selected.tagName ? { tagName: selected.tagName } : {}),
+    ...(selected.typesFile ? { typesFile: selected.typesFile } : {})
+  }
+
+  if (detail === 'summary') return { entry: base }
+
+  const { behavior } = selected
+  const hookName = behavior?.mode === 'hook' ? behavior.hook : undefined
+  const { apiReference, props } = foldApiRowsIntoProps(selected.props, scopedApiReference(component, framework, detail))
+  const related = relatedComponents(component, framework, data)
+
+  const entry: BatchWebComponent = {
+    ...base,
+    ...(apiReference.length > 0 ? { apiReference } : {}),
+    ...(selected.attributes && selected.attributes.length > 0 ? { attributes: selected.attributes } : {}),
+    ...(behavior && !hookName
+      ? {
+          behavior: {
+            mode: behavior.mode,
+            ...(behavior.runtimeBypass ? { runtimeBypass: behavior.runtimeBypass } : {}),
+            ...batchHook(behavior)
+          }
+        }
+      : {}),
+    ...(selected.example ? { example: selected.example } : {}),
+    ...(hookName ? { hook: hookName } : {}),
+    ...(component.keyboardInteractions.length > 0 ? { keyboardInteractions: component.keyboardInteractions } : {}),
+    ...(selected.parts && selected.parts.length > 0 ? { parts: selected.parts } : {}),
+    ...(props.length > 0 ? { props } : {}),
+    ...(selected.propsExtends ? { propsExtends: selected.propsExtends } : {}),
+    ...(selected.registration ? { registration: selected.registration } : {}),
+    ...(related.length > 0 ? { relatedComponents: related } : {}),
+    ...(component.runtimeEvents.length > 0 ? { runtimeEvents: component.runtimeEvents } : {})
+  }
+
+  return behavior && hookName ? { entry, hook: { name: hookName, value: batchHook(behavior) } } : { entry }
+}
+
+const batchDioxusComponent = (
+  component: LumenComponentSnapshot,
+  contract: LumenDioxusSnapshot,
+  detail: BatchDetailLevel,
+  data: LumenData
+): { entry: BatchDioxusComponent; group?: LumenDioxusGroup } => {
+  const base: BatchDioxusComponent = {
+    description: component.description,
+    docsUrl: contract.docsUrl,
+    guidance: component.guidance,
+    name: component.name
+  }
+
+  if (detail === 'summary') return { entry: base }
+
+  const group = dioxusGroup(data, contract.group)
+  const sharedGroup = group && group.notes.length > 0 ? group : undefined
+
+  const entry: BatchDioxusComponent = {
+    ...base,
+    ...(contract.description ? { description: contract.description } : {}),
+    example: contract.example,
+    ...(sharedGroup ? { group: sharedGroup.name } : {}),
+    ...(component.keyboardInteractions.length > 0 ? { keyboardInteractions: component.keyboardInteractions } : {}),
+    ...(contract.notes.length > 0 ? { notes: contract.notes } : {}),
+    ...(contract.props.length > 0 ? { props: contract.props } : {}),
+    ...(contract.rendererNotes.length > 0 ? { rendererNotes: contract.rendererNotes } : {}),
+    setup: contract.setup
+  }
+
+  return sharedGroup ? { entry, group: sharedGroup } : { entry }
+}
+
+const apiRowKey = (row: ApiReferenceRow): string => JSON.stringify(row)
+
+/**
+ * Attribute rows that two or more components repeat word for word, such as `glass`, move to one
+ * shared list. An attribute whose rows differ between components stays with each component.
+ */
+const hoistSharedAttributes = (
+  entries: readonly BatchWebComponent[]
+): { components: BatchWebComponent[]; sharedApiReference: ApiReferenceRow[] } => {
+  const counts = new Map<string, number>()
+  const variants = new Map<string, Set<string>>()
+
+  for (const row of entries.flatMap(entry => entry.apiReference ?? [])) {
+    const key = apiRowKey(row)
+
+    counts.set(key, (counts.get(key) ?? 0) + 1)
+    variants.set(row.attribute, (variants.get(row.attribute) ?? new Set<string>()).add(key))
+  }
+
+  const isShared = (row: ApiReferenceRow): boolean =>
+    (counts.get(apiRowKey(row)) ?? 0) > 1 && variants.get(row.attribute)?.size === 1
+
+  const shared = new Map<string, ApiReferenceRow>()
+
+  const components = entries.map(entry => {
+    const rows = entry.apiReference ?? []
+    const common = rows.filter(isShared)
+
+    if (common.length === 0) return entry
+
+    for (const row of common) shared.set(row.attribute, row)
+
+    const { apiReference: _rows, ...rest } = entry
+    const own = rows.filter(row => !isShared(row))
+
+    return {
+      ...rest,
+      ...(own.length > 0 ? { apiReference: own } : {}),
+      sharedAttributes: common.map(row => row.attribute)
+    }
+  })
+
+  return { components, sharedApiReference: [...shared.values()] }
+}
 
 const maxRecipeSuggestions = 5
 
@@ -1255,40 +1540,169 @@ const suggestRecipes = (
     }))
 }
 
-const formatBatchText = (
-  framework: ComponentFrameworkFilter,
-  result: {
-    imports: string[]
-    missing: { message: string }[]
-    recipes: BatchRecipeSuggestion[]
-    styleNote?: string
-    styles: string[]
-  },
-  texts: readonly string[]
-) =>
+/** The parts of a batch result that come before its components. */
+interface BatchSummary {
+  deferred: string[]
+  groups?: LumenDioxusGroup[]
+  hooks?: Record<string, BatchHook>
+  imports: string[]
+  missing: { message: string; name: string }[]
+  recipes: BatchRecipeSuggestion[]
+  setup?: string
+  sharedApiReference?: ApiReferenceRow[]
+  styleNote?: string
+  styles: string[]
+}
+
+const formatBatchProp = (prop: BatchProp): string =>
+  [
+    `- ${prop.name}${prop.optional ? '?' : ''}: ${prop.values ?? prop.type}`,
+    prop.values ? ` (${prop.type})` : '',
+    prop.defaultValue ? ` = ${prop.defaultValue}` : '',
+    prop.description ? ` — ${prop.description}` : ''
+  ].join('')
+
+const formatBatchProps = (entry: BatchWebComponent): string => {
+  if (entry.attributes) return formatProps({ attributes: entry.attributes, props: [], propsExtends: null })
+
+  const props = entry.props ?? []
+
+  if (props.length === 0) return formatProps({ props: [], propsExtends: entry.propsExtends ?? null })
+
+  const header = entry.propsExtends ? `Props (extends ${entry.propsExtends}):` : 'Props:'
+
+  return [header, ...props.map(formatBatchProp)].join('\n')
+}
+
+const formatBatchWebComponent = (entry: BatchWebComponent, language: string): string => {
+  const sections = [
+    `# ${entry.name}`,
+    entry.description,
+    entry.tagName ? `Custom element: <${entry.tagName}>` : '',
+    entry.typesFile ? `Types: ${entry.typesFile} (props, parts and hooks in about 1 KB)` : '',
+    entry.hook ? `Hook: ${entry.hook} (options and controller under Hooks)` : '',
+    entry.relatedComponents ? `Related components: ${entry.relatedComponents.join(', ')}` : ''
+  ].filter(Boolean)
+
+  if (entry.example !== undefined) {
+    sections.push('', formatBatchProps(entry))
+
+    if (entry.parts) sections.push('', '## Parts', ...formatParts({ parts: entry.parts }))
+
+    sections.push('', '## Example', `\`\`\`${language}`, entry.example, '```')
+  }
+
+  appendBehaviorSections(sections, entry.behavior)
+
+  appendGuidanceSections(sections, {
+    apiReference: entry.apiReference ?? [],
+    guidance: entry.guidance,
+    keyboardInteractions: entry.keyboardInteractions ?? [],
+    runtimeEvents: entry.runtimeEvents ?? []
+  })
+
+  if (entry.sharedAttributes) {
+    sections.push(`Shared attributes: ${entry.sharedAttributes.join(', ')} (rows under Shared attributes)`)
+  }
+
+  return sections.join('\n')
+}
+
+const formatBatchDioxusComponent = (entry: BatchDioxusComponent): string => {
+  const sections = [
+    `# ${entry.name}`,
+    entry.description,
+    `Reference: ${entry.docsUrl}`,
+    entry.setup ? `Setup: ${entry.setup}` : '',
+    entry.group ? `Shared notes: ${entry.group} (under Group notes)` : ''
+  ].filter(Boolean)
+
+  if (entry.example !== undefined) {
+    sections.push(
+      '',
+      entry.props
+        ? ['Props:', ...entry.props.map(formatDioxusProp)].join('\n')
+        : 'Props: none listed in the reference section.',
+      '',
+      '## Example',
+      '```rust',
+      entry.example,
+      '```'
+    )
+  }
+
+  if (entry.notes) sections.push('', '## Notes', ...formatDioxusNotes(entry.notes))
+
+  if (entry.rendererNotes) sections.push('', '## Renderer notes', ...formatDioxusNotes(entry.rendererNotes))
+
+  appendDioxusGuidanceSections(sections, {
+    guidance: entry.guidance,
+    keyboardInteractions: entry.keyboardInteractions ?? []
+  })
+
+  return sections.join('\n')
+}
+
+const formatBatchShared = (summary: BatchSummary): string[] => [
+  ...(summary.setup ? ['', '## Setup', summary.setup] : []),
+  ...Object.entries(summary.hooks ?? {}).flatMap(([name, hook], index) => [
+    ...(index === 0 ? ['', '## Hooks'] : []),
+    '',
+    `### ${name}`,
+    ...behaviorDetailLines(hook)
+  ]),
+  ...(summary.sharedApiReference
+    ? [
+        '',
+        '## Shared attributes',
+        ...summary.sharedApiReference.map(row => `- \`${row.attribute}\` ${row.values} — ${row.description}`)
+      ]
+    : []),
+  ...(summary.groups ?? []).flatMap((group, index) => [
+    ...(index === 0 ? ['', '## Group notes'] : []),
+    '',
+    `### ${group.name}: ${group.title}`,
+    ...formatDioxusNotes(group.notes),
+    `Group reference: ${group.docsUrl}`
+  ])
+]
+
+const formatBatchText = (framework: ComponentFrameworkFilter, summary: BatchSummary, texts: readonly string[]) =>
   [
     `# ${texts.length} Lumen component contract(s) for ${framework}`,
     '',
     '## Imports',
     '```ts',
-    ...result.imports,
-    ...result.styles,
+    ...summary.imports,
+    ...summary.styles,
     '```',
-    ...(result.styleNote ? [result.styleNote] : []),
-    ...(result.recipes.length > 0
+    ...(summary.styleNote ? [summary.styleNote] : []),
+    ...(summary.recipes.length > 0
       ? [
           '',
           '## Recipes that already compose these components',
-          ...result.recipes.map(recipe => `- ${recipe.name} (${recipe.matches.join(', ')}): \`${recipe.install}\``)
+          ...summary.recipes.map(recipe => `- ${recipe.name} (${recipe.matches.join(', ')}): \`${recipe.install}\``)
         ]
       : []),
-    ...(result.missing.length > 0 ? ['', '## Not found', ...result.missing.map(entry => `- ${entry.message}`)] : []),
+    ...(summary.missing.length > 0 ? ['', '## Not found', ...summary.missing.map(entry => `- ${entry.message}`)] : []),
+    ...(summary.deferred.length > 0
+      ? [
+          '',
+          '## Deferred',
+          `These did not fit in one result. Call lumen_get_components again with: ${summary.deferred.join(', ')}.`
+        ]
+      : []),
+    ...formatBatchShared(summary),
     ...texts.flatMap(text => ['', '---', '', text])
   ].join('\n')
 
+const jsonLength = (value: unknown): number => JSON.stringify(value).length
+
 /**
- * Several component contracts in one call: each component at summary or usage detail, one merged
- * import block with the stylesheets in load order, and recipes that already compose the set.
+ * Several component contracts in one call, scoped to the selected framework: each component at
+ * summary or usage detail; one merged import block with the stylesheets in load order; each hook,
+ * shared attribute row and Dioxus group note once; and recipes that already compose the set.
+ * Components past `maxBatchCharacters` are named in `deferred` for a second call.
  */
 export const getComponents = (
   args: {
@@ -1297,60 +1711,109 @@ export const getComponents = (
     names: readonly string[]
   },
   data: LumenData = loadLumenData()
-): LumenToolResult<{
-  components: BatchComponent[]
-  framework: ComponentFrameworkFilter
-  imports: string[]
-  missing: { message: string; name: string }[]
-  recipes: BatchRecipeSuggestion[]
-  styleNote?: string
-  styles: string[]
-}> => {
+): LumenToolResult<BatchSummary & { components: BatchComponent[]; framework: ComponentFrameworkFilter }> => {
   const framework = args.framework ?? 'astro'
   const detail = args.detail ?? 'usage'
-  const components: BatchComponent[] = []
-  const texts: string[] = []
   const missing: { message: string; name: string }[] = []
-  const seen = new Set<string>()
+  const deferred: string[] = []
+  const resolved = new Set<string>()
+  const included = new Set<string>()
+  const webEntries: BatchWebComponent[] = []
+  const dioxusEntries: BatchDioxusComponent[] = []
+  const hooks = new Map<string, BatchHook>()
+  const groups = new Map<string, LumenDioxusGroup>()
   const importLines: string[] = []
   const styleImports: string[] = []
-  const hooks = new Set<string>()
+  const importHooks = new Set<string>()
   const packages = new Set<string>()
+  let used = 0
 
   for (const name of args.names.slice(0, maxBatchComponents)) {
-    const resolved = resolveComponent(name, data)
+    const component = resolveComponent(name, data)
 
-    if (resolved && seen.has(resolved.name)) continue
+    if (component && resolved.has(component.name)) continue
 
-    const result = getComponent({ detail, framework, name }, data)
+    if (!component || !hasComponentFramework(component, framework)) {
+      const { message } = getComponent({ detail: 'summary', framework, name }, data).data
 
-    if (!resolved || !result.data.component) {
-      missing.push({ message: result.data.message ?? `Unknown component "${name}".`, name })
+      missing.push({ message: message ?? `Unknown component "${name}".`, name })
 
       continue
     }
 
-    seen.add(resolved.name)
-    components.push(result.data.component)
-    texts.push(result.text)
+    resolved.add(component.name)
 
-    const contract = batchImports(resolved, framework, data)
+    const web = framework === 'dioxus' ? undefined : batchWebComponent(component, framework, detail, data)
+    const dioxusEntry =
+      framework === 'dioxus' && component.dioxus
+        ? batchDioxusComponent(component, component.dioxus, detail, data)
+        : undefined
+    const entry = web?.entry ?? dioxusEntry?.entry
+
+    if (!entry) continue
+
+    const hook = web?.hook && !hooks.has(web.hook.name) ? web.hook : undefined
+    const group = dioxusEntry?.group && !groups.has(dioxusEntry.group.name) ? dioxusEntry.group : undefined
+
+    const size = jsonLength(entry) + (hook ? jsonLength(hook.value) : 0) + (group ? jsonLength(group) : 0)
+
+    if (included.size > 0 && used + size > maxBatchCharacters) {
+      deferred.push(component.name)
+
+      continue
+    }
+
+    used += size
+    included.add(component.name)
+
+    if (web) webEntries.push(web.entry)
+
+    if (dioxusEntry) dioxusEntries.push(dioxusEntry.entry)
+
+    if (hook) hooks.set(hook.name, hook.value)
+
+    if (group) groups.set(group.name, group)
+
+    const contract = batchImports(component, framework, data)
 
     importLines.push(...contract.imports)
 
     if ('styleImport' in contract && contract.styleImport) styleImports.push(contract.styleImport)
 
-    if ('hook' in contract && contract.hook) hooks.add(contract.hook)
+    if ('hook' in contract && contract.hook) importHooks.add(contract.hook)
 
     if ('packageName' in contract) packages.add(contract.packageName)
   }
 
-  const summary = {
-    imports: mergeImportStatements(importLines, batchNameFilter(seen, hooks, packages)),
+  const shared = hoistSharedAttributes(webEntries)
+  const setup = dioxusEntries[0]?.setup
+
+  const dioxusComponents = dioxusEntries.map(entry => {
+    if (entry.setup !== setup) return entry
+
+    const { setup: _setup, ...rest } = entry
+
+    return rest
+  })
+
+  const components: BatchComponent[] = framework === 'dioxus' ? dioxusComponents : shared.components
+
+  const summary: BatchSummary = {
+    deferred,
+    ...(groups.size > 0 ? { groups: [...groups.values()] } : {}),
+    ...(hooks.size > 0 ? { hooks: Object.fromEntries(hooks) } : {}),
+    imports: mergeImportStatements(importLines, batchNameFilter(included, importHooks, packages)),
     missing,
-    recipes: suggestRecipes(seen, framework, data),
+    recipes: suggestRecipes(resolved, framework, data),
+    ...(setup ? { setup } : {}),
+    ...(shared.sharedApiReference.length > 0 ? { sharedApiReference: shared.sharedApiReference } : {}),
     ...batchStyles(framework, styleImports, data)
   }
+
+  const texts =
+    framework === 'dioxus'
+      ? dioxusComponents.map(formatBatchDioxusComponent)
+      : shared.components.map(entry => formatBatchWebComponent(entry, batchLanguages[framework]))
 
   return {
     data: { components, framework, ...summary },

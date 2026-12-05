@@ -428,8 +428,9 @@ Use this sequence:
 4. Search for the use case with `lumen_search`, passing the target `framework` (including
    `dioxus`) when known, or the native `platform` for native components.
 5. Inspect every selected web component in one `lumen_get_components` call with the target
-   `framework` and `detail: "usage"`; it returns one merged import block and recipes that already
-   compose the set. React contracts name a `typesFile`, the component's small generated declaration
+   `framework` and `detail: "usage"`; it returns one merged import block, each shared hook once, and
+   recipes that already compose the set. Names past its size limit come back in `deferred`; request
+   them when you build the screen that uses them. React contracts name a `typesFile`, the component's small generated declaration
    file, for any prop detail the contract leaves out. Use `lumen_get_native_component` for native
    targets and check its `supportedPlatforms`.
 6. Follow its framework behavior setup and hook/controller contract.

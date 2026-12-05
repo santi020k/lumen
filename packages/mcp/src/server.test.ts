@@ -243,6 +243,22 @@ describe('Lumen MCP protocol server', () => {
     })
   })
 
+  it('returns a lean component batch that satisfies its output schema', async () => {
+    await withClient(async client => {
+      const result = await client.callTool({
+        arguments: { framework: 'react', names: ['Dialog', 'Drawer', 'Badge', 'Select'] },
+        name: 'lumen_get_components'
+      })
+      const structured = resultStructuredContent(result)
+
+      expect(result.isError).toBe(false)
+      expect(resultText(result)).toContain('### useDialog')
+      expect(structured).toMatchObject({ deferred: [], framework: 'react', missing: [] })
+      expect(structured.hooks).toHaveProperty('useDialog')
+      expect(JSON.stringify(structured).length).toBeLessThan(20_000)
+    })
+  })
+
   it('executes every catalog discovery tool over MCP', async () => {
     await withClient(async client => {
       const discoveryResults = await Promise.all([
