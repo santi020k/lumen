@@ -41,17 +41,21 @@ From the repository root, use the existing generators:
 pnpm run playground:store-assets
 ```
 
-This runs the Apple, Android, and React Native asset scripts. Consult each script's prerequisites
-before running; generated assets belong to the consuming apps, not this source directory.
+This runs the Apple, Android, React Native, and HarmonyOS asset scripts. Consult each script's
+prerequisites before running; generated assets belong to the consuming apps, not this source
+directory.
 
 - [Apple generator](../playground-apple/scripts/generate-app-icons.sh)
 - [Android generator](../playground-android/scripts/generate-app-icons.sh)
 - [Expo generator](../playground-react-native/scripts/generate-app-assets.sh)
+- [HarmonyOS generator](../playground-harmony/scripts/generate-app-icons.sh)
 
 ## Verify changes
 
-Check the generated icon at small sizes, Apple opaque backgrounds, Android adaptive masks, and
-Expo splash backgrounds. Confirm all three apps still use the same mark. Keep required tracked
+Check the generated icon at small sizes, Apple opaque backgrounds, Android adaptive masks, Expo
+splash backgrounds, and the HarmonyOS layered icon and start window. Confirm every app still uses
+the same mark. The Android adaptive foreground and Wear icon are vector drawables that copy the
+canonical path by hand; `apps/docs/src/data/docs.test.ts` checks them. Keep required tracked
 asset catalogs and app resources with the source change; omit temporary captures and build output.
 App Store and Google Play submission follow the [playground publication guide](../../docs/playground-publication.md).
 

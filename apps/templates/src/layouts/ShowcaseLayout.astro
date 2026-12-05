@@ -5,6 +5,7 @@ import '@santi020k/lumen-templates/styles.css'
 import { Image, Label, Link, Select, ThemeToggle } from '@santi020k/lumen-astro'
 import UIPrimitives from '@santi020k/lumen-astro/runtime'
 
+import favicon from '../../../docs/public/favicon.svg?url'
 import logo from '../../../docs/public/logo.svg'
 import { templateThemeFamilies, templateThemePreferences, templateThemeStorageKey } from '../lib/themes'
 
@@ -31,6 +32,7 @@ const bootstrapThemes = Object.fromEntries(
     <meta name="theme-color" content="#f9f9fb" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#111114" media="(prefers-color-scheme: dark)" />
     <title>{title}</title>
+    <link rel="icon" href={favicon} type="image/svg+xml" />
     <script define:vars={{ bootstrapThemes, templateThemeStorageKey }}>
       let key = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'lumen-dark' : 'lumen-light'
 
