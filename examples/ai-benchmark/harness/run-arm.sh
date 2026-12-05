@@ -8,11 +8,13 @@ echo '{"mcpServers":{}}' > $B/mcp-empty.json
 MCP=$B/mcp-empty.json; SOURCES=""; EXTRA_TOOLS=""; EXTRA_ALLOWED=(); SKILL_FLAG=(--disable-slash-commands)
 if [ "$ARM" = "lumen" ]; then
   APPROACH='Use the installed Lumen UI library, @santi020k/lumen-react, for every UI element it provides; write your own CSS only for page layout. Its documentation is the package README and type declarations in node_modules/@santi020k/lumen-react. Do not use any other UI library or CSS framework.'
-elif [ "$ARM" = "lumen-mcp" ] || [ "$ARM" = "lumen-mcp-v2" ]; then
+elif [ "$ARM" = "lumen-mcp" ] || [ "$ARM" = "lumen-mcp-v2" ] || [ "$ARM" = "lumen-mcp-v3" ]; then
   APPROACH='Use the installed Lumen UI library, @santi020k/lumen-react, for every UI element it provides; write your own CSS only for page layout. Use the lumen-ui skill and the Lumen MCP tools for setup and component guidance. Do not use any other UI library or CSS framework.'
   MCP=$B/mcp-lumen.json; SOURCES="project"; EXTRA_TOOLS=",Skill"; EXTRA_ALLOWED=("Skill" "mcp__lumen__*"); SKILL_FLAG=()
   # v2 runs the improved MCP server and skill from the task worktree.
   [ "$ARM" = "lumen-mcp-v2" ] && MCP=$B/mcp-lumen-v2.json
+  # v3 runs the MCP server and skill from release 6e92b4a59 (contract gaps closed).
+  [ "$ARM" = "lumen-mcp-v3" ] && MCP=$B/mcp-lumen-v3.json
 elif [ "$ARM" = "lumen-docs-v2" ]; then
   APPROACH='Use the installed Lumen UI library, @santi020k/lumen-react, for every UI element it provides; write your own CSS only for page layout. Its documentation is in node_modules/@santi020k/lumen-react. Do not use any other UI library or CSS framework.'
 else

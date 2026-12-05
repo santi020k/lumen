@@ -269,7 +269,7 @@ pnpm run eval:ai-efficiency --model <model-id> --effort <reasoning-effort> \\
         </Prose>
         <Table aria-label="App-sized pilot by approach, scroll horizontally when needed" role="region" tabindex="0">
           <table>
-            <caption>{formatDate(pilot.measuredOn)} · {pilot.client} · Tokens include cached input.</caption>
+            <caption>{formatDate(pilot.measured.from)} – {formatDate(pilot.measured.to)} · {pilot.client} · Tokens include cached input.</caption>
             <thead>
               <tr>
                 <th scope="col">Approach</th>
@@ -308,8 +308,14 @@ pnpm run eval:ai-efficiency --model <model-id> --effort <reasoning-effort> \\
             The runs also found Lumen bugs, which we fixed: React components that bundled the whole
             icon catalog, MCP icon advice that did the same, and setup that never said to paint the
             page. After the fixes, the MCP server sent half as much and the app shipped 91 KB of
-            JavaScript instead of 251 KB, but total tokens moved little. With one run per approach,
-            these are directions to investigate, not a saving to quote.
+            JavaScript instead of 251 KB, but total tokens moved little.
+          </p>
+          <p>
+            A third round added what that agent still read source for: compound-part props, dialog
+            focus behavior, dark mode and density setup. The next agent made fewer calls into the
+            package, but it fetched 31 component contracts one at a time, so total tokens stayed
+            near 7.7 million. With one run per approach, these are directions to investigate, not
+            a saving to quote.
           </p>
           <p>
             <Link href="https://github.com/santi020k/lumen/tree/main/examples/ai-benchmark" newTab>The pilot folder</Link>{' '}

@@ -26,12 +26,13 @@ configuration are fixed: agents may not edit `package.json`, `tsconfig.json`, `v
 
 ## Approaches
 
-| Approach       | UI approach                                                     | Lumen guidance available                                   |
-| -------------- | --------------------------------------------------------------- | ---------------------------------------------------------- |
-| `vanilla`      | No UI library: every component and all CSS written by the agent | None                                                       |
-| `lumen-docs`   | `@santi020k/lumen-react` 6.0.0 for every component it provides  | The package README and type declarations in `node_modules` |
-| `lumen-mcp`    | Same as `lumen-docs`                                            | The `lumen-ui` skill and the local Lumen MCP server        |
-| `lumen-mcp-v2` | Same as `lumen-docs`                                            | The skill and MCP server after the fixes listed below      |
+| Approach       | UI approach                                                     | Lumen guidance available                                           |
+| -------------- | --------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `vanilla`      | No UI library: every component and all CSS written by the agent | None                                                               |
+| `lumen-docs`   | `@santi020k/lumen-react` 6.0.0 for every component it provides  | The package README and type declarations in `node_modules`         |
+| `lumen-mcp`    | Same as `lumen-docs`                                            | The `lumen-ui` skill and the local Lumen MCP server                |
+| `lumen-mcp-v2` | Same as `lumen-docs`                                            | The skill and MCP server after the first fixes listed below        |
+| `lumen-mcp-v3` | Same as `lumen-docs`                                            | The skill and MCP server after closing the gaps v2 read source for |
 
 ## Controls
 
@@ -45,7 +46,9 @@ configuration are fixed: agents may not edit `package.json`, `tsconfig.json`, `v
   prior context.
 - Lumen packages are local 6.0.0 release candidates packed from the release branch. v1 runs used
   tarballs from `7b5727756`; v2 used tarballs and the MCP server from the change that adds this
-  folder. Both are recorded in [results.json](results.json).
+  folder. v3 ran a day later with tarballs, the skill and the MCP server from release `6e92b4a59`,
+  which also carries other release changes made since v2, such as the theme font on component roots.
+  All three are recorded in [results.json](results.json).
 - The skill approaches use `--setting-sources project` so the agent can load `.claude/skills`. That
   also exposes Claude Code's built-in skills and slash commands, which add a little listing
   context the other approaches don't have.
@@ -73,27 +76,27 @@ reports that as the document body, so the check accepts it.
 
 ## Results
 
-| Measure                            | vanilla   | lumen-docs | lumen-mcp | lumen-mcp-v2 |
-| ---------------------------------- | --------- | ---------- | --------- | ------------ |
-| Total tokens                       | 1,724,304 | 20,850,058 | 7,954,285 | 7,183,863    |
-| Cache reads                        | 1,536,179 | 20,504,304 | 7,674,151 | 6,960,856    |
-| Uncached input and cache writes    | 99,136    | 261,919    | 219,836   | 165,681      |
-| Output tokens                      | 88,989    | 83,835     | 60,298    | 57,326       |
-| Agent turns                        | 49        | 154        | 89        | 94           |
-| Peak context per request           | 104,236   | 266,833    | 219,720   | 165,537      |
-| Tool calls                         | 48        | 153        | 87        | 92           |
-| Wall time (minutes)                | 12.8      | 14.2       | 9.0       | 8.5          |
-| Behavior checks passed             | 18/18     | 18/18      | 18/18     | 18/18        |
-| axe violations (nodes)             | 0         | 0          | 4         | 0            |
-| Source lines (TS + CSS)            | 3,953     | 1,872      | 1,631     | 1,666        |
-| Hand-written CSS lines             | 1,767     | 446        | 269       | 360          |
-| JS gzip, as built                  | 80.3 KB   | 249.6 KB   | 251.5 KB  | 91.4 KB      |
-| JS gzip, rebuilt with the icon fix | —         | 90.8 KB    | 256.0 KB  | —            |
-| Distinct text colors               | 11        | 7          | 8         | 8            |
-| Distinct backgrounds               | 24        | 9          | 10        | 12           |
-| Distinct font sizes                | 14        | 9          | 8         | 11           |
+| Measure                            | vanilla   | lumen-docs | lumen-mcp | lumen-mcp-v2 | lumen-mcp-v3 |
+| ---------------------------------- | --------- | ---------- | --------- | ------------ | ------------ |
+| Total tokens                       | 1,724,304 | 20,850,058 | 7,954,285 | 7,183,863    | 7,729,211    |
+| Cache reads                        | 1,536,179 | 20,504,304 | 7,674,151 | 6,960,856    | 7,480,612    |
+| Uncached input and cache writes    | 99,136    | 261,919    | 219,836   | 165,681      | 187,262      |
+| Output tokens                      | 88,989    | 83,835     | 60,298    | 57,326       | 61,337       |
+| Agent turns                        | 49        | 154        | 89        | 94           | 101          |
+| Peak context per request           | 104,236   | 266,833    | 219,720   | 165,537      | 187,126      |
+| Tool calls                         | 48        | 153        | 87        | 92           | 99           |
+| Wall time (minutes)                | 12.8      | 14.2       | 9.0       | 8.5          | 8.9          |
+| Behavior checks passed             | 18/18     | 18/18      | 18/18     | 18/18        | 18/18        |
+| axe violations (nodes)             | 0         | 0          | 4         | 0            | 0            |
+| Source lines (TS + CSS)            | 3,953     | 1,872      | 1,631     | 1,666        | 1,643        |
+| Hand-written CSS lines             | 1,767     | 446        | 269       | 360          | 346          |
+| JS gzip, as built                  | 80.3 KB   | 249.6 KB   | 251.5 KB  | 91.4 KB      | 94.3 KB      |
+| JS gzip, rebuilt with the icon fix | —         | 90.8 KB    | 256.0 KB  | —            | —            |
+| Distinct text colors               | 11        | 7          | 8         | 8            | 8            |
+| Distinct backgrounds               | 24        | 9          | 10        | 12           | 12           |
+| Distinct font sizes                | 14        | 9          | 8         | 11           | 10           |
 
-All four apps build. The four axe nodes in `lumen-mcp` are its dark-mode page heading and
+All five apps build. The four axe nodes in `lumen-mcp` are its dark-mode page heading and
 description. That app never painted a page background, so axe measured its light text against the
 default white canvas. On screen the canvas was dark only because the browser follows the root
 `color-scheme`.
@@ -150,6 +153,40 @@ normal run-to-run variation. The agent still made 58 read, search and shell call
 most of them into the package, to confirm compound-part props, the Dialog's focus behavior and CSS details the
 contracts don't state. Those gaps are the next thing to close.
 
+## Changes made for v3
+
+The v2 transcript showed what the agent still read source for. Release `6e92b4a59` added those
+facts to the MCP server; the `@santi020k/lumen-mcp` changelog has the details:
+
+- `lumen_list_components` groups names and one-line descriptions by category: 25K characters for
+  the React catalog. v2 got 64K, which Claude Code saved to a file and previewed.
+- React usage contracts list each compound part with its props, such as `DropdownMenuItem`.
+- Setup explains appearance: light by default, dark mode through `data-theme="dark"`, theme toggle
+  wiring, presets and density.
+- `Dialog`, `AlertDialog`, `Drawer` and `Sheet` state their keyboard and focus behavior.
+- The validator accepts compound parts and the native `<table>` inside `Table`, and icon search
+  ranks an exact match for each name in a list first.
+
+**v3 read less of the package, but total tokens didn't fall.** Read, search and shell calls fell
+from 59 to 43, and their results from 115K characters to 68K. The agent made 44 MCP calls instead
+of 21, though, and they returned 164K characters instead of 73K. It made 31 `lumen_get_component`
+calls one at a time, six of them at source detail. Total tokens were 7.73 million against 7.18 million,
+and peak context was 187K against 166K. With one run each, neither difference is outside normal
+run-to-run variation. The app passed all 18 checks with no axe violations.
+
+The agent still went into the package for these, in order:
+
+- The options `useThemeToggle` takes, and how `Select` gets its accessible name.
+- Which icon export names exist, after icon search had already returned them.
+- Density spacing values in the component CSS.
+- Whether a dialog returns focus to its trigger when a menu item opens it.
+- That `DialogForm` is the form wrapper the dialog layout expects.
+- Keyboard behavior of `Segmented`.
+- Whether a dropdown panel escapes a scrolling table, and its placement options.
+
+The next steps are a batch call that returns many contracts in one result, and contracts that
+state those facts.
+
 ## Limitations
 
 - One run per approach. Agent runs vary; repeat each approach at least three times before treating
@@ -175,12 +212,12 @@ usage.
 2. For the MCP approaches, copy the repository's `skills/` folder to `<approach>/.claude/skills`,
    build `packages/mcp`, and save
    [harness/mcp-lumen.example.json](harness/mcp-lumen.example.json) as `$BENCH_DIR/mcp-lumen.json`
-   (and `mcp-lumen-v2.json` for v2) with the server path filled in.
+   (and `mcp-lumen-v2.json` or `mcp-lumen-v3.json` for those rounds) with the server path filled in.
 3. `git init` and commit each copy, so protected-file changes are detectable.
 4. Run each approach: `BENCH_DIR=… harness/run-arm.sh <approach>`.
 5. Measure: `BENCH_DIR=… node harness/metrics.mjs <approach>`, then
    `node harness/verify.mjs $BENCH_DIR/<approach> $BENCH_DIR/verify-<approach>`, then
-   `BENCH_DIR=… node harness/summarize.mjs vanilla lumen lumen-mcp lumen-mcp-v2`.
+   `BENCH_DIR=… node harness/summarize.mjs vanilla lumen lumen-mcp lumen-mcp-v2 lumen-mcp-v3`.
    `harness/result-sizes.mjs <transcript>` lists the largest tool results in a run.
 
 ## Files
