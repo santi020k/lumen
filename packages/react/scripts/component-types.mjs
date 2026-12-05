@@ -3,7 +3,10 @@
  * agent that checks a component's props reads about a kilobyte instead of `dist/components.d.ts` or
  * the minified bundles. Each file copies the component's declarations, its parts and their props
  * (JSDoc included), and the local helper types they use, then imports every other referenced type
- * from `react`, another package, or `../index.js`.
+ * from `react`, another package, or `../index.js`. Types from an inlined package, such as
+ * `@santi020k/lumen-core`, are copied too, with the types they use, because a pnpm app can't resolve
+ * a package it doesn't depend on directly. A type that needs one from a third package stays an
+ * import from the inlined package, so a file never imports a package this one doesn't depend on.
  *
  * Nothing here touches the file system: callers pass the emitted declarations as strings. Name
  * matching walks a trie, so every scan is linear in its input; there are no regular expressions.
@@ -222,12 +225,22 @@ export const groupExportNames = (names, components) => {
  */
 
 /**
- * @typedef {{ kind: 'local', file: string, name: string } | { kind: 'external', module: string, imported: string }} Target
+ * A declaration in this package, a declaration copied from an inlined package, or a name imported
+ * from another module.
+ *
+ * @typedef {{ kind: 'local', file: string, name: string }
+ *   | { kind: 'inlined', package: string, file: string, name: string }
+ *   | { kind: 'external', module: string, imported: string }} Target
  */
 
 /** @param {Target} target */
-const identityOf = target =>
-  target.kind === 'local' ? `${target.file}#${target.name}` : `${target.module}#${target.imported}`
+const identityOf = target => {
+  if (target.kind === 'external') {
+    return `${target.module}#${target.imported}`
+  }
+
+  return target.kind === 'local' ? `${target.file}#${target.name}` : `${target.package}:${target.file}#${target.name}`
+}
 
 /** @param {string} specifier */
 const isRelative = specifier => specifier.startsWith('./') || specifier.startsWith('../')
@@ -260,9 +273,9 @@ const hasExportModifier = statement =>
 
 /**
  * @param {ts.Statement} statement
- * @returns {string[]}
+ * @returns {ts.Identifier[]}
  */
-const declaredNames = statement => {
+const declaredNameNodes = statement => {
   if (
     ts.isInterfaceDeclaration(statement) ||
     ts.isTypeAliasDeclaration(statement) ||
@@ -270,7 +283,7 @@ const declaredNames = statement => {
     ts.isClassDeclaration(statement) ||
     ts.isFunctionDeclaration(statement)
   ) {
-    return statement.name === undefined ? [] : [statement.name.text]
+    return statement.name === undefined ? [] : [statement.name]
   }
 
   if (
@@ -278,17 +291,23 @@ const declaredNames = statement => {
     ts.isIdentifier(statement.name) &&
     (statement.flags & ts.NodeFlags.GlobalAugmentation) === 0
   ) {
-    return [statement.name.text]
+    return [statement.name]
   }
 
   if (ts.isVariableStatement(statement)) {
     return statement.declarationList.declarations.flatMap(declaration =>
-      ts.isIdentifier(declaration.name) ? [declaration.name.text] : []
+      ts.isIdentifier(declaration.name) ? [declaration.name] : []
     )
   }
 
   return []
 }
+
+/**
+ * @param {ts.Statement} statement
+ * @returns {string[]}
+ */
+const declaredNames = statement => declaredNameNodes(statement).map(node => node.text)
 
 /** @param {ts.Statement} statement */
 const isValueStatement = statement =>
@@ -426,8 +445,9 @@ const analyzeDeclarations = (file, text) => {
  *
  * @param {ReadonlyMap<string, string>} declarations
  * @param {string[]} problems
+ * @param {string} [label] Prefix for file names in problems, such as `@santi020k/lumen-core/dist/`.
  */
-const createDeclarationGraph = (declarations, problems) => {
+const createDeclarationGraph = (declarations, problems, label = '') => {
   /** @type {Map<string, FileAnalysis | undefined>} */
   const analyses = new Map()
 
@@ -441,7 +461,7 @@ const createDeclarationGraph = (declarations, problems) => {
     const analysis = text === undefined ? undefined : analyzeDeclarations(file, text)
 
     if (analysis === undefined) {
-      problems.push(`Missing declaration file ${file}.`)
+      problems.push(`Missing declaration file ${label}${file}.`)
     }
 
     analyses.set(file, analysis)
@@ -594,7 +614,7 @@ const createDeclarationGraph = (declarations, problems) => {
      */
     resolveLocal: (file, name) => resolveLocal(file, name, new Set()),
     /**
-     * @param {Extract<Target, { kind: 'local' }>} target
+     * @param {{ file: string, name: string }} target
      * @returns {DeclarationEntry[]}
      */
     statementsOf: target => analyze(target.file)?.declarations.get(target.name) ?? []
@@ -603,7 +623,7 @@ const createDeclarationGraph = (declarations, problems) => {
 
 /**
  * @param {ts.EntityName | ts.Expression} node
- * @returns {string | undefined}
+ * @returns {ts.Identifier | undefined}
  */
 const leftmostIdentifier = node => {
   let current = node
@@ -612,7 +632,7 @@ const leftmostIdentifier = node => {
     current = ts.isQualifiedName(current) ? current.left : current.expression
   }
 
-  return ts.isIdentifier(current) ? current.text : undefined
+  return ts.isIdentifier(current) ? current : undefined
 }
 
 /** @param {string} file */
@@ -678,24 +698,184 @@ const oversizedReturnTypes = (file, analysis, statement) => {
 }
 
 /**
- * Names a declaration refers to, without the type parameters it declares itself or anything inside
- * an elided node.
+ * Follows `value.member.member` through object literal types to the declared type it names.
+ *
+ * @param {ts.EntityName} name
+ * @param {(name: string) => ts.TypeNode | undefined} constantType
+ * @returns {ts.TypeNode | undefined}
+ */
+const memberType = (name, constantType) => {
+  /** @type {string[]} */
+  const path = []
+  let current = name
+
+  while (ts.isQualifiedName(current)) {
+    path.push(current.right.text)
+    current = current.left
+  }
+
+  let type = constantType(current.text)
+
+  for (const member of path.toReversed()) {
+    const property =
+      type !== undefined && ts.isTypeLiteralNode(type)
+        ? type.members.find(node => ts.isPropertySignature(node) && propertyNameText(node.name) === member)
+        : undefined
+
+    type = property !== undefined && ts.isPropertySignature(property) ? property.type : undefined
+  }
+
+  return type
+}
+
+/**
+ * @param {ts.PropertyName} name
+ * @returns {string | undefined}
+ */
+const propertyNameText = name =>
+  ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNumericLiteral(name) ? name.text : undefined
+
+/**
+ * The literal union that `keyof typeof value` or `(typeof values)[number]` resolves to, when the
+ * constant's declared type is an object literal type or a tuple or array of literal types.
+ *
+ * @param {ts.Node} node
+ * @param {(name: string) => ts.TypeNode | undefined} constantType
+ * @returns {string[] | undefined}
+ */
+const constantUnion = (node, constantType) => {
+  if (
+    ts.isTypeOperatorNode(node) &&
+    node.operator === ts.SyntaxKind.KeyOfKeyword &&
+    ts.isTypeQueryNode(node.type) &&
+    node.type.typeArguments === undefined
+  ) {
+    const type = memberType(node.type.exprName, constantType)
+
+    if (type === undefined || !ts.isTypeLiteralNode(type)) {
+      return
+    }
+
+    /** @type {string[]} */
+    const keys = []
+
+    for (const member of type.members) {
+      const name = ts.isPropertySignature(member) ? member.name : undefined
+      const text = name === undefined ? undefined : propertyNameText(name)
+
+      if (name === undefined || text === undefined) {
+        return
+      }
+
+      keys.push(ts.isNumericLiteral(name) ? text : JSON.stringify(text))
+    }
+
+    return keys
+  }
+
+  if (!ts.isIndexedAccessTypeNode(node) || node.indexType.kind !== ts.SyntaxKind.NumberKeyword) {
+    return
+  }
+
+  let object = node.objectType
+
+  while (ts.isParenthesizedTypeNode(object)) {
+    object = object.type
+  }
+
+  let type =
+    ts.isTypeQueryNode(object) && object.typeArguments === undefined
+      ? memberType(object.exprName, constantType)
+      : undefined
+
+  if (type !== undefined && ts.isTypeOperatorNode(type) && type.operator === ts.SyntaxKind.ReadonlyKeyword) {
+    type = type.type
+  }
+
+  /** @type {readonly ts.TypeNode[] | undefined} */
+  let elements
+
+  if (type !== undefined && ts.isTupleTypeNode(type)) {
+    elements = type.elements
+  } else if (type !== undefined && ts.isArrayTypeNode(type)) {
+    elements = [type.elementType]
+  }
+
+  return elements?.every(element => ts.isLiteralTypeNode(element))
+    ? [...new Set(elements.map(element => element.getText()))]
+    : undefined
+}
+
+/**
+ * A copied declaration writes a type derived from a constant, such as
+ * `keyof typeof lumenThemePresetDefinitions`, as the literal union it resolves to, so the file
+ * doesn't carry the constant.
+ *
+ * @param {ts.Statement} statement
+ * @param {(name: string) => ts.TypeNode | undefined} constantType
+ * @returns {Elision[]}
+ */
+const constantUnions = (statement, constantType) => {
+  /** @type {Elision[]} */
+  const elisions = []
+
+  /** @param {ts.Node} node */
+  const visit = node => {
+    const members = constantUnion(node, constantType)
+
+    if (members === undefined) {
+      ts.forEachChild(node, visit)
+
+      return
+    }
+
+    const { parent } = node
+    const union = members.length === 0 ? 'never' : members.join(' | ')
+    const isolated =
+      members.length < 2 ||
+      ts.isTypeAliasDeclaration(parent) ||
+      ts.isParenthesizedTypeNode(parent) ||
+      ts.isUnionTypeNode(parent) ||
+      ts.isPropertySignature(parent) ||
+      ts.isParameter(parent) ||
+      ts.isTypeReferenceNode(parent) ||
+      ts.isExpressionWithTypeArguments(parent)
+
+    elisions.push({ node, text: isolated ? union : `(${union})` })
+  }
+
+  visit(statement)
+
+  return elisions
+}
+
+/**
+ * @typedef {object} Reference
+ * @property {string} name The name as written: a leftmost identifier, or an import type's qualifier.
+ * @property {ts.Identifier} node
+ * @property {ts.ImportTypeNode} [importType] The `import("…").Name` type that names it, if any.
+ * @property {string} [module] The module of `importType`.
+ */
+
+/**
+ * Every place a declaration refers to another by name, including `import("…").Name` types, without
+ * the type parameters it declares itself or anything inside an elided node.
  *
  * @param {ts.Node} statement
  * @param {readonly Elision[]} elisions
- * @returns {string[]}
+ * @returns {Reference[]}
  */
 const collectReferences = (statement, elisions) => {
   const skipped = new Set(elisions.map(({ node }) => node))
   /** @type {Set<string>} */
   const typeParameters = new Set()
-  /** @type {string[]} */
+  /** @type {Reference[]} */
   const references = []
 
   /** @param {ts.Node} node */
   const visit = node => {
-    /** @type {string | undefined} */
-    let reference
+    /** @type {ts.Identifier | undefined} */
+    let identifier
 
     if (skipped.has(node)) {
       return
@@ -704,15 +884,26 @@ const collectReferences = (statement, elisions) => {
     if (ts.isTypeParameterDeclaration(node)) {
       typeParameters.add(node.name.text)
     } else if (ts.isTypeReferenceNode(node)) {
-      reference = leftmostIdentifier(node.typeName)
+      identifier = leftmostIdentifier(node.typeName)
     } else if (ts.isTypeQueryNode(node)) {
-      reference = leftmostIdentifier(node.exprName)
+      identifier = leftmostIdentifier(node.exprName)
     } else if (ts.isExpressionWithTypeArguments(node) || ts.isComputedPropertyName(node)) {
-      reference = leftmostIdentifier(node.expression)
+      identifier = leftmostIdentifier(node.expression)
+    } else if (
+      ts.isImportTypeNode(node) &&
+      node.qualifier !== undefined &&
+      ts.isLiteralTypeNode(node.argument) &&
+      ts.isStringLiteral(node.argument.literal)
+    ) {
+      const qualifier = leftmostIdentifier(node.qualifier)
+
+      if (qualifier !== undefined) {
+        references.push({ importType: node, module: node.argument.literal.text, name: qualifier.text, node: qualifier })
+      }
     }
 
-    if (reference !== undefined) {
-      references.push(reference)
+    if (identifier !== undefined) {
+      references.push({ name: identifier.text, node: identifier })
     }
 
     ts.forEachChild(node, visit)
@@ -720,7 +911,7 @@ const collectReferences = (statement, elisions) => {
 
   visit(statement)
 
-  return [...new Set(references)].filter(name => !typeParameters.has(name))
+  return references.filter(({ module, name }) => module !== undefined || !typeParameters.has(name))
 }
 
 /**
@@ -738,25 +929,35 @@ const skipSpaces = (text, position) => {
 }
 
 /**
- * Copies a top-level statement with its JSDoc. Public declarations keep or gain `export`; helper
- * declarations lose it. Relative `import("./x.js")` types are rewritten for the `types` directory.
- *
- * @param {string} file
- * @param {FileAnalysis} analysis
- * @param {ts.Statement} statement
- * @param {boolean} isPublic
- * @param {readonly Elision[]} elisions
+ * @typedef {object} TextEdit
+ * @property {number} start
+ * @property {number} end
+ * @property {string} text
  */
-const copyStatement = (file, analysis, statement, isPublic, elisions) => {
+
+/**
+ * Copies a top-level statement with the JSDoc attached to it. Public declarations keep or gain
+ * `export`; helper declarations lose it. `renames` replace references to renamed declarations. A
+ * statement from this package also has its relative `import("./x.js")` types rewritten for the
+ * `types` directory; an inlined package's are replaced through `renames` instead.
+ *
+ * @param {EmitRecord} record
+ * @param {boolean} isPublic
+ * @param {readonly TextEdit[]} renames
+ */
+const copyStatement = ({ analysis, elisions, file, owner, statement }, isPublic, renames) => {
   const { source } = analysis
   const { text } = source
   const start = statement.getStart(source)
-  /** @type {{ start: number, end: number, text: string }[]} */
-  const edits = elisions.map(({ node, text: replacement }) => ({
-    end: node.end,
-    start: node.getStart(source),
-    text: replacement
-  }))
+  /** @type {TextEdit[]} */
+  const edits = [
+    ...elisions.map(({ node, text: replacement }) => ({
+      end: node.end,
+      start: node.getStart(source),
+      text: replacement
+    })),
+    ...renames
+  ]
   const skipped = new Set(elisions.map(({ node }) => node))
   const exportModifier = ts.canHaveModifiers(statement)
     ? (ts.getModifiers(statement) ?? []).find(modifier => modifier.kind === ts.SyntaxKind.ExportKeyword)
@@ -773,6 +974,7 @@ const copyStatement = (file, analysis, statement, isPublic, elisions) => {
     }
 
     if (
+      owner === undefined &&
       ts.isImportTypeNode(node) &&
       ts.isLiteralTypeNode(node.argument) &&
       ts.isStringLiteral(node.argument.literal) &&
@@ -805,8 +1007,10 @@ const copyStatement = (file, analysis, statement, isPublic, elisions) => {
   pieces.push(text.slice(cursor, statement.end))
 
   const body = pieces.join('')
+  // Only the last JSDoc block documents the statement; an earlier one is a file overview.
   const documentation = (ts.getLeadingCommentRanges(text, statement.pos) ?? [])
     .filter(range => text.startsWith('/**', range.pos))
+    .slice(-1)
     .map(range => text.slice(range.pos, range.end))
 
   return [...documentation, isPublic && exportModifier === undefined ? `export ${body}` : body].join('\n')
@@ -920,13 +1124,39 @@ const readGranularEntries = (packageExports, packageName, graph, targets) => {
 }
 
 /**
+ * A package whose declarations are copied into the files that use them.
+ *
+ * @typedef {object} InlinedPackage
+ * @property {Map<string, string>} entries Export subpath, such as `.` or `./tokens`, to its declaration file.
+ * @property {ReturnType<typeof createDeclarationGraph>} graph
+ * @property {string} packageName
+ */
+
+/**
  * @typedef {object} EmitRecord
  * @property {FileAnalysis} analysis
  * @property {Elision[]} elisions
- * @property {string} file
+ * @property {string} file Path relative to the `dist` of this package, or of `owner`.
  * @property {number} index
- * @property {boolean} isPublic
+ * @property {boolean} isPublic Whether a declaration of this package is a member; see `inlined` for copies.
+ * @property {InlinedPackage | undefined} owner The inlined package the statement comes from.
  * @property {ts.Statement} statement
+ */
+
+/**
+ * A declaration copied from an inlined package, and the names it can be written under.
+ *
+ * @typedef {object} InlinedDeclaration
+ * @property {string[]} aliases Other names this package's declarations use for it.
+ * @property {string[]} members Root exports it is, which the file exports.
+ * @property {string} name Its name in the inlined package.
+ */
+
+/**
+ * @typedef {object} InlinedPackageInput
+ * @property {ReadonlyMap<string, string>} declarations Declaration text keyed by its path relative to the package's `dist`.
+ * @property {Readonly<Record<string, unknown>>} packageExports The package manifest's `exports` map.
+ * @property {string} packageName
  */
 
 /**
@@ -936,8 +1166,65 @@ const readGranularEntries = (packageExports, packageName, graph, targets) => {
  * @property {string} packageName
  * @property {Readonly<Record<string, unknown>>} packageExports The manifest `exports` map.
  * @property {ReadonlySet<string>} componentCss File names, without `.css`, in `styles/components`.
+ * @property {readonly InlinedPackageInput[]} [inlinedPackages] Packages whose types each file copies instead of importing.
  * @property {string} [rootFile] Root declaration file relative to `dist`; defaults to `index.d.ts`.
  */
+
+/**
+ * The `types` file of each `exports` entry under `./dist/`, by export subpath.
+ *
+ * @param {Readonly<Record<string, unknown>>} packageExports
+ * @returns {Map<string, string>}
+ */
+const readTypesEntries = packageExports => {
+  /** @type {Map<string, string>} */
+  const entries = new Map()
+
+  for (const [key, value] of Object.entries(packageExports)) {
+    const types = isRecord(value) ? value.types : undefined
+
+    if (typeof types === 'string' && types.startsWith('./dist/')) {
+      entries.set(key, types.slice('./dist/'.length))
+    }
+  }
+
+  return entries
+}
+
+/**
+ * Marks a declaration found in an inlined package's own graph as copied from that package.
+ *
+ * @param {InlinedPackage} owner
+ * @param {Target} target
+ * @returns {Target}
+ */
+const toInlined = (owner, target) =>
+  target.kind === 'local'
+    ? { file: target.file, kind: 'inlined', name: target.name, package: owner.packageName }
+    : target
+
+/**
+ * The first of `candidates` that is free, else `base` with the lowest free numeric suffix.
+ *
+ * @param {readonly string[]} candidates
+ * @param {string} base
+ * @param {ReadonlySet<string>} taken
+ */
+const freeName = (candidates, base, taken) => {
+  const candidate = candidates.find(name => !taken.has(name))
+
+  if (candidate !== undefined) {
+    return candidate
+  }
+
+  let suffix = 2
+
+  while (taken.has(`${base}${suffix}`)) {
+    suffix += 1
+  }
+
+  return `${base}${suffix}`
+}
 
 /**
  * @typedef {object} ComponentTypeEntry
@@ -957,6 +1244,7 @@ export const buildComponentTypes = ({
   componentCss,
   componentNames,
   declarations,
+  inlinedPackages: inlinedPackageInputs = [],
   packageExports,
   packageName,
   rootFile = 'index.d.ts'
@@ -964,6 +1252,12 @@ export const buildComponentTypes = ({
   /** @type {string[]} */
   const problems = []
   const graph = createDeclarationGraph(declarations, problems)
+  /** @type {InlinedPackage[]} */
+  const inlinedPackages = inlinedPackageInputs.map(input => ({
+    entries: readTypesEntries(input.packageExports),
+    graph: createDeclarationGraph(input.declarations, problems, `${input.packageName}/dist/`),
+    packageName: input.packageName
+  }))
   /** @type {Map<string, Target>} */
   const targets = new Map()
 
@@ -1024,13 +1318,171 @@ export const buildComponentTypes = ({
     ? [`${packageName}/styles/foundation.css`]
     : []
 
+  /** @param {string} module */
+  const ownerOf = module =>
+    inlinedPackages.find(({ packageName: name }) => module === name || module.startsWith(`${name}/`))
+
+  /**
+   * The declared type of each constant a file of an inlined package can name.
+   *
+   * @param {InlinedPackage} owner
+   * @param {string} file
+   * @returns {(name: string) => ts.TypeNode | undefined}
+   */
+  const constantTypes = (owner, file) => name => {
+    const target = owner.graph.resolveLocal(file, name)
+
+    if (target?.kind !== 'local') {
+      return
+    }
+
+    for (const { statement } of owner.graph.statementsOf(target)) {
+      const declaration = ts.isVariableStatement(statement)
+        ? statement.declarationList.declarations.find(
+            ({ name: binding }) => ts.isIdentifier(binding) && binding.text === target.name
+          )
+        : undefined
+
+      if (declaration?.type !== undefined) {
+        return declaration.type
+      }
+    }
+  }
+
+  /**
+   * What a reference in a file of an inlined package names inside that package. A non-relative
+   * import type names its module as written.
+   *
+   * @param {InlinedPackage} owner
+   * @param {string} file
+   * @param {Reference} reference
+   * @returns {Target | undefined}
+   */
+  const packageReference = (owner, file, { module, name }) => {
+    if (module !== undefined && !isRelative(module)) {
+      return { imported: name, kind: 'external', module }
+    }
+
+    const target =
+      module === undefined
+        ? owner.graph.resolveLocal(file, name)
+        : owner.graph.resolveExport(declarationPathOf(resolveSpecifier(file, module)), name)
+
+    return target === undefined ? undefined : toInlined(owner, target)
+  }
+
+  /** @type {Map<string, boolean>} */
+  const portability = new Map()
+
+  /**
+   * Whether a declaration of an inlined package, and every declaration it uses, needs nothing from a
+   * package that isn't inlined. Only those are copied: the file imports any other one from its
+   * package, so it never imports a package this one may not be able to resolve.
+   *
+   * @param {Extract<Target, { kind: 'inlined' }>} root
+   */
+  const isPortable = root => {
+    const known = portability.get(identityOf(root))
+
+    if (known !== undefined) {
+      return known
+    }
+
+    const seen = new Set([identityOf(root)])
+    /** @type {Extract<Target, { kind: 'inlined' }>[]} */
+    const pending = [root]
+    let portable = true
+
+    for (let target = pending.pop(); portable && target !== undefined; target = pending.pop()) {
+      const owner = ownerOf(target.package)
+      const { file } = target
+
+      if (owner === undefined) {
+        continue
+      }
+
+      for (const { statement } of owner.graph.statementsOf(target)) {
+        // Uses inside a folded constant union, such as `keyof typeof value`, aren't copied.
+        const elisions = constantUnions(statement, constantTypes(owner, file))
+
+        for (const reference of collectReferences(statement, elisions)) {
+          const resolved = packageReference(owner, file, reference)
+
+          if (resolved?.kind === 'external' && ownerOf(resolved.module) === undefined) {
+            portable = false
+          } else if (resolved?.kind === 'inlined' && !seen.has(identityOf(resolved))) {
+            seen.add(identityOf(resolved))
+            pending.push(resolved)
+          }
+        }
+      }
+    }
+
+    // A portable declaration's dependencies are portable too; a non-portable result says nothing about them.
+    for (const identity of portable ? seen : [identityOf(root)]) {
+      portability.set(identity, portable)
+    }
+
+    return portable
+  }
+
+  /** @type {Map<string, Target>} */
+  const inlinedTargets = new Map()
+
+  /**
+   * Follows a name imported from an inlined package to its declaration there when that declaration
+   * can be copied. Any other target, and a name the package re-exports from elsewhere, comes back as
+   * it is.
+   *
+   * @param {Target} target
+   * @returns {Target}
+   */
+  const inlineTarget = target => {
+    const owner = target.kind === 'external' ? ownerOf(target.module) : undefined
+
+    if (owner === undefined || target.kind !== 'external') {
+      return target
+    }
+
+    const key = identityOf(target)
+    const known = inlinedTargets.get(key)
+
+    if (known !== undefined) {
+      return known
+    }
+
+    const file = owner.entries.get(`.${target.module.slice(owner.packageName.length)}`)
+    /** @type {Target} */
+    let result = target
+
+    if (file === undefined) {
+      problems.push(`${target.module} has no types entry in the ${owner.packageName} exports map.`)
+    } else if (target.imported === '*' || target.imported === 'default') {
+      problems.push(`A ${target.imported} binding of ${target.module} can't be inlined; import its names instead.`)
+    } else {
+      const resolved = owner.graph.resolveExport(file, target.imported)
+
+      if (resolved === undefined) {
+        problems.push(`Can't find the declaration of ${target.imported}, exported by ${target.module}.`)
+      } else {
+        const inlined = toInlined(owner, resolved)
+
+        result = inlined.kind === 'inlined' && !isPortable(inlined) ? target : inlined
+      }
+    }
+
+    inlinedTargets.set(key, result)
+
+    return result
+  }
+
   /**
    * @param {string} component
    * @param {string[]} members
    */
   const emitComponent = (component, members) => {
     const memberSet = new Set(members)
-    /** @type {Map<string, string>} */
+    /** @type {Map<string, string>} Names the file can't rename: its own declarations, imports and globals. */
     const scope = new Map()
     /** @type {Map<string, EmitRecord>} */
     const emitted = new Map()
@@ -1038,8 +1490,12 @@ export const buildComponentTypes = ({
     const queue = []
     /** @type {Map<string, Map<string, string>>} */
     const imports = new Map()
-    /** @type {string[]} */
-    const trailing = []
+    /** @type {Map<string, InlinedDeclaration>} Declarations copied from inlined packages, by identity. */
+    const inlined = new Map()
+    /** @type {{ identity: string, record: EmitRecord, reference: Reference }[]} */
+    const inlinedReferences = []
+    /** @type {{ member: string, target: Target }[]} */
+    const memberTargets = []
 
     /**
      * @param {string} name
@@ -1068,14 +1524,16 @@ export const buildComponentTypes = ({
     }
 
     /**
-     * @param {Extract<Target, { kind: 'local' }>} target
+     * @param {Extract<Target, { kind: 'local' | 'inlined' }>} target
      * @param {boolean} isPublic
      */
     const addDeclaration = (target, isPublic) => {
-      const analysis = graph.analyze(target.file)
+      const owner = target.kind === 'inlined' ? ownerOf(target.package) : undefined
+      const declarationGraph = owner?.graph ?? graph
+      const analysis = declarationGraph.analyze(target.file)
 
-      for (const { index, statement } of graph.statementsOf(target)) {
-        const key = `${target.file}#${index}`
+      for (const { index, statement } of declarationGraph.statementsOf(target)) {
+        const key = `${owner === undefined ? '' : `${owner.packageName}:`}${target.file}#${index}`
         const existing = emitted.get(key)
 
         if (analysis === undefined || existing !== undefined) {
@@ -1086,87 +1544,276 @@ export const buildComponentTypes = ({
           continue
         }
 
-        const elisions = oversizedReturnTypes(target.file, analysis, statement)
-        const record = { analysis, elisions, file: target.file, index, isPublic, statement }
+        const elisions =
+          owner === undefined
+            ? oversizedReturnTypes(target.file, analysis, statement)
+            : constantUnions(statement, constantTypes(owner, target.file))
+        const record = { analysis, elisions, file: target.file, index, isPublic, owner, statement }
 
         emitted.set(key, record)
         queue.push(record)
       }
     }
 
-    for (const member of members) {
-      const target = targets.get(member)
+    /** @param {Extract<Target, { kind: 'inlined' }>} target */
+    const inlinedDeclarationFor = target => {
+      const identity = identityOf(target)
+      const known = inlined.get(identity)
 
+      if (known !== undefined) {
+        return known
+      }
+
+      /** @type {InlinedDeclaration} */
+      const declaration = { aliases: [], members: [], name: target.name }
+
+      inlined.set(identity, declaration)
+      addDeclaration(target, false)
+
+      return declaration
+    }
+
+    /**
+     * What a reference names. For an import type, `undefined` means it stays as written; otherwise it
+     * means a global.
+     *
+     * @param {EmitRecord} record
+     * @param {Reference} reference
+     * @returns {Target | undefined}
+     */
+    const resolveReference = ({ file, owner }, reference) => {
+      const { module, name } = reference
+
+      if (module !== undefined && !isRelative(module)) {
+        return ownerOf(module) === undefined ? undefined : inlineTarget({ imported: name, kind: 'external', module })
+      }
+
+      if (owner !== undefined) {
+        const target = packageReference(owner, file, reference)
+
+        return target === undefined ? undefined : inlineTarget(target)
+      }
+
+      // This package's own relative import types are rewritten in place instead.
+      const target = module === undefined ? graph.resolveLocal(file, name) : undefined
+
+      return target === undefined ? undefined : inlineTarget(target)
+    }
+
+    /**
+     * Imports or copies what a reference of the package's own statement, or of a copied one, names.
+     *
+     * @param {EmitRecord} record
+     * @param {string} name
+     * @param {Target | undefined} target
+     */
+    const addReference = (record, name, target) => {
       if (target === undefined) {
+        claim(name, 'a global')
+
+        return
+      }
+
+      const identity = identityOf(target)
+
+      claim(name, identity)
+
+      if (target.kind === 'external') {
+        addImport(target.module, name, target.imported)
+
+        return
+      }
+
+      if (target.kind === 'inlined') {
+        return
+      }
+
+      const publicName = publicNames.get(identity)
+
+      if (publicName !== undefined && !memberSet.has(publicName)) {
+        addImport(indexSpecifier, name, publicName)
+
+        return
+      }
+
+      if (name !== target.name) {
+        problems.push(`${component}: ${record.file} refers to ${target.name} as ${name}.`)
+      }
+
+      addDeclaration(target, false)
+    }
+
+    for (const member of members) {
+      const rootTarget = targets.get(member)
+
+      if (rootTarget === undefined) {
         continue
       }
+
+      const target = inlineTarget(rootTarget)
+
+      memberTargets.push({ member, target })
 
       if (target.kind === 'external') {
         claim(member, identityOf(target))
-        trailing.push(
-          `export { ${target.imported === member ? member : `${target.imported} as ${member}`} } from '${target.module}';`
-        )
-        continue
-      }
-
-      claim(target.name, identityOf(target))
-      addDeclaration(target, target.name === member)
-
-      if (target.name !== member) {
-        trailing.push(`export { ${target.name} as ${member} };`)
+      } else if (target.kind === 'inlined') {
+        inlinedDeclarationFor(target).members.push(member)
+      } else {
+        claim(target.name, identityOf(target))
+        addDeclaration(target, target.name === member)
       }
     }
 
     for (const record of queue) {
+      /** @type {Map<string, Target | undefined>} */
+      const resolved = new Map()
+
       for (const reference of collectReferences(record.statement, record.elisions)) {
-        const target = graph.resolveLocal(record.file, reference)
+        const { module, name } = reference
+        const key = module === undefined ? name : `import(${JSON.stringify(module)}).${name}`
+        const isNew = !resolved.has(key)
+        const target = isNew ? resolveReference(record, reference) : resolved.get(key)
 
-        if (target === undefined) {
-          claim(reference, 'a global')
-          continue
+        resolved.set(key, target)
+
+        if (target?.kind === 'inlined') {
+          const declaration = inlinedDeclarationFor(target)
+
+          if (record.owner === undefined && module === undefined && !declaration.aliases.includes(name)) {
+            declaration.aliases.push(name)
+          }
+
+          inlinedReferences.push({ identity: identityOf(target), record, reference })
+        } else if (module === undefined) {
+          if (isNew) {
+            addReference(record, name, target)
+          }
+        } else if (isNew && record.owner !== undefined && isRelative(module)) {
+          problems.push(
+            `${component}: can't copy import(${JSON.stringify(module)}).${name} from ${record.owner.packageName}/dist/${record.file}.`
+          )
         }
-
-        const identity = identityOf(target)
-
-        claim(reference, identity)
-
-        if (target.kind === 'external') {
-          addImport(target.module, reference, target.imported)
-          continue
-        }
-
-        const publicName = publicNames.get(identity)
-
-        if (publicName !== undefined && !memberSet.has(publicName)) {
-          addImport(indexSpecifier, reference, publicName)
-          continue
-        }
-
-        if (reference !== target.name) {
-          problems.push(`${component}: ${record.file} refers to ${target.name} as ${reference}.`)
-        }
-
-        addDeclaration(target, false)
       }
     }
 
+    // A copied declaration keeps its name unless the file already uses that name for something else.
+    const taken = new Set(scope.keys())
+    /** @type {Map<string, string>} */
+    const names = new Map()
+
+    for (const [identity, { aliases, members: exported, name }] of inlined) {
+      const chosen = freeName([...exported, name, ...aliases], name, taken)
+
+      taken.add(chosen)
+      names.set(identity, chosen)
+    }
+
+    /** @type {Map<EmitRecord, TextEdit[]>} */
+    const renames = new Map()
+
+    /**
+     * @param {EmitRecord} record
+     * @param {ts.Node} from
+     * @param {ts.Node} to
+     * @param {string} text
+     */
+    const rename = (record, from, to, text) => {
+      const edit = { end: to.end, start: from.getStart(record.analysis.source), text }
+      const edits = renames.get(record)
+
+      if (edits === undefined) {
+        renames.set(record, [edit])
+      } else {
+        edits.push(edit)
+      }
+    }
+
+    for (const { identity, record, reference } of inlinedReferences) {
+      const name = names.get(identity) ?? reference.name
+
+      if (reference.importType !== undefined) {
+        rename(record, reference.importType, reference.node, `${reference.importType.isTypeOf ? 'typeof ' : ''}${name}`)
+      } else if (name !== reference.name) {
+        rename(record, reference.node, reference.node, name)
+      }
+    }
+
+    /**
+     * @param {InlinedPackage} owner
+     * @param {string} file
+     * @param {string} name
+     */
+    const inlinedIdentity = (owner, file, name) =>
+      identityOf({ file, kind: 'inlined', name, package: owner.packageName })
+
+    for (const record of queue) {
+      const { file, owner } = record
+
+      if (owner === undefined) {
+        continue
+      }
+
+      for (const node of declaredNameNodes(record.statement)) {
+        const name = names.get(inlinedIdentity(owner, file, node.text))
+
+        if (name !== undefined && name !== node.text) {
+          rename(record, node, node, name)
+        }
+      }
+    }
+
+    /** @param {EmitRecord} record */
+    const isPublicRecord = ({ file, isPublic, owner, statement }) =>
+      owner === undefined
+        ? isPublic
+        : declaredNames(statement).some(name => {
+            const identity = inlinedIdentity(owner, file, name)
+
+            return inlined.get(identity)?.members.includes(names.get(identity) ?? '') ?? false
+          })
+
+    /** @param {EmitRecord} record */
+    const fileKey = ({ file, owner }) => `${owner?.packageName ?? ''}:${file}`
     /** @type {Map<string, number>} */
     const fileOrder = new Map()
 
-    for (const { file } of queue) {
-      if (!fileOrder.has(file)) {
-        fileOrder.set(file, fileOrder.size)
+    for (const record of queue) {
+      if (!fileOrder.has(fileKey(record))) {
+        fileOrder.set(fileKey(record), fileOrder.size)
       }
     }
 
-    const body = queue
-      .toSorted(
-        (first, second) =>
-          (fileOrder.get(first.file) ?? 0) - (fileOrder.get(second.file) ?? 0) || first.index - second.index
-      )
-      .map(({ analysis, elisions, file, isPublic, statement }) =>
-        copyStatement(file, analysis, statement, isPublic, elisions)
-      )
+    const sorted = queue.toSorted(
+      (first, second) =>
+        (fileOrder.get(fileKey(first)) ?? 0) - (fileOrder.get(fileKey(second)) ?? 0) || first.index - second.index
+    )
+
+    /** @param {InlinedPackage | undefined} owner */
+    const copies = owner =>
+      sorted
+        .filter(record => record.owner === owner)
+        .map(record => copyStatement(record, isPublicRecord(record), renames.get(record) ?? []))
+
+    const body = [
+      ...copies(undefined),
+      ...inlinedPackages.flatMap(owner => {
+        const copied = copies(owner)
+
+        return copied.length === 0 ? [] : [`// From ${owner.packageName}`, ...copied]
+      })
+    ]
+
+    const trailing = memberTargets.flatMap(({ member, target }) => {
+      if (target.kind === 'external') {
+        return [
+          `export { ${target.imported === member ? member : `${target.imported} as ${member}`} } from '${target.module}';`
+        ]
+      }
+
+      const name = target.kind === 'inlined' ? (names.get(identityOf(target)) ?? target.name) : target.name
+
+      return name === member ? [] : [`export { ${name} as ${member} };`]
+    })
 
     const modules = [...imports.keys()].sort((first, second) => {
       if (first === indexSpecifier || second === indexSpecifier) {

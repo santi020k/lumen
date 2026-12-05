@@ -175,7 +175,10 @@ smaller final bundle: a bundler can already remove unused root exports. Run the 
 Each public component also ships a small declaration file at
 `node_modules/@santi020k/lumen-react/dist/types/<component>.d.ts`, such as `dist/types/dialog.d.ts`.
 It holds the component, its parts and their props with JSDoc, and starts with the import line and
-stylesheets to load. `dist/types/index.json` lists every component's file, exports, entry and CSS.
+stylesheets to load. It also includes the `@santi020k/lumen-core` types it uses, so it reads on its
+own when pnpm doesn't place lumen-core in the app's `node_modules`; a lumen-core type that needs
+another package's types stays an import. `dist/types/index.json` lists every component's file,
+exports, entry and CSS.
 AI coding agents should read these files to check props instead of searching the bundles or
 `dist/components.d.ts`.
 

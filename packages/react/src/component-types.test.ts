@@ -16,7 +16,12 @@ import {
 } from 'typescript'
 import { describe, expect, test as it } from 'vitest'
 
-import { buildComponentTypes, groupExportNames, toKebabCase } from '../scripts/component-types.mjs'
+import {
+  buildComponentTypes,
+  groupExportNames,
+  type InlinedPackageInput,
+  toKebabCase
+} from '../scripts/component-types.mjs'
 
 type BuildInput = Parameters<typeof buildComponentTypes>[0]
 type BuildResult = ReturnType<typeof buildComponentTypes>
@@ -137,6 +142,189 @@ const fileText = (result: BuildResult, file: string): string => {
   }
 
   return text
+}
+
+/** Built `@santi020k/lumen-core` declarations, keyed by their path relative to its `dist`. */
+const core: InlinedPackageInput = {
+  declarations: new Map([
+    [
+      'index.d.ts',
+      `export { getLumenStatToneClassName, type LumenStatTone, lumenStatTones } from './stat.js';
+export * from './tabs.js';
+export { type LumenThemePreset, type LumenThemeToggleOptions } from './theme.js';
+export * from './phone.js';
+`
+    ],
+    [
+      'stat.d.ts',
+      `export declare const lumenStatTones: readonly ["default", "success"];
+export type LumenStatTone = (typeof lumenStatTones)[number];
+export declare const getLumenStatToneClassName: (tone: string | undefined) => string | undefined;
+`
+    ],
+    [
+      'tabs.d.ts',
+      `import { type LumenOrientation } from './shared.js';
+export interface LumenTabsChangeDetail {
+    /** The selected tab. */
+    value: string;
+    orientation: LumenOrientation;
+}
+export type LumenTabsChangeEvent = CustomEvent<LumenTabsChangeDetail>;
+`
+    ],
+    [
+      'shared.d.ts',
+      `/** Helpers every module shares. */
+/** Which way a list runs. */
+export type LumenOrientation = 'horizontal' | 'vertical';
+export type LumenUnusedShared = string;
+`
+    ],
+    [
+      'theme.d.ts',
+      `declare const presets: {
+    readonly default: { readonly radius: 1 };
+    readonly "glass-card": { readonly radius: 2 };
+};
+export type LumenThemePreset = keyof typeof presets;
+export interface LumenThemeToggleOptions {
+    darkTheme?: string;
+    preset?: LumenThemePreset;
+}
+`
+    ],
+    ['charts.d.ts', 'export interface LumenChartTick {\n    label: string;\n}\n'],
+    [
+      'chart-models.d.ts',
+      'export interface LumenChartModel {\n    ticks: import("./charts.js").LumenChartTick[];\n}\n'
+    ],
+    [
+      'phone.d.ts',
+      `import { type CountryCode } from 'libphonenumber-js/max';
+export interface LumenPhoneCountry {
+    regionCode: CountryCode;
+}
+export interface LumenPhoneNumber {
+    country: LumenPhoneCountry;
+    e164: string | null;
+}
+export type LumenPhoneInputRegion = LumenPhoneCountry['regionCode'];
+export interface LumenPhoneInputOptions {
+    /** Locale for country names. */
+    locale?: string;
+}
+`
+    ]
+  ]),
+  packageExports: {
+    '.': { import: './dist/index.js', types: './dist/index.d.ts' },
+    './charts': { import: './dist/chart-models.js', types: './dist/chart-models.d.ts' },
+    './package.json': './package.json'
+  },
+  packageName: '@santi020k/lumen-core'
+}
+
+/** The fixture plus components that use lumen-core types, built with lumen-core inlined. */
+const inliningDeclarations = withDeclarations({
+  'index.d.ts': `${fixture('index.d.ts')}export * from './segmented.js';\nexport * from './theme-toggle.js';\n`,
+  'segmented.d.ts': `import { type LumenStatTone as Tone, type LumenTabsChangeDetail } from '@santi020k/lumen-core';
+import { type LumenChartModel } from '@santi020k/lumen-core/charts';
+type LumenOrientation = 'column' | 'row';
+export interface SegmentedProps {
+    direction?: LumenOrientation;
+    tone?: Tone;
+    chart?: LumenChartModel;
+    onChange?: (detail: LumenTabsChangeDetail) => void;
+}
+export declare const Segmented: (props: SegmentedProps) => import("react").JSX.Element;
+`,
+  'theme-toggle.d.ts': `import { type ComponentPropsWithoutRef } from 'react';
+import { type LumenStatTone, type LumenThemeToggleOptions } from '@santi020k/lumen-core';
+export interface ThemeToggleOptions extends LumenThemeToggleOptions {
+    /** Theme used before the root declares one. */
+    defaultTheme?: string;
+    tone?: LumenStatTone;
+}
+export type ThemeToggleProps = ComponentPropsWithoutRef<'button'>;
+export declare const ThemeToggle: (props: ThemeToggleProps) => import("react").JSX.Element;
+export declare const useThemeToggle: (options?: ThemeToggleOptions) => {
+    theme: string;
+};
+`
+})
+
+const buildInlined = (overrides: Partial<BuildInput> = {}): BuildResult =>
+  build({
+    componentNames: [...componentNames, 'Segmented', 'ThemeToggle'],
+    declarations: inliningDeclarations,
+    inlinedPackages: [core],
+    ...overrides
+  })
+
+/**
+ * Type-checks the written files against the declarations they import, a stub `react` and a stub
+ * lumen-core. The stub declares only what the fixture's own index needs, so a written file that still
+ * refers to another lumen-core type fails.
+ */
+const typeCheck = (result: BuildResult, dist: ReadonlyMap<string, string>): string => {
+  const root = '/virtual'
+  const files = new Map<string, string>([
+    ...[...dist].map(([file, text]) => [`${root}/dist/${file}`, text] as const),
+    ...[...result.files].map(([file, text]) => [`${root}/dist/types/${file}`, text] as const),
+    [
+      `${root}/node_modules/react/index.d.ts`,
+      `export type ComponentPropsWithRef<T> = { element?: T };
+export type ComponentPropsWithoutRef<T> = { element?: T };
+export type ReactNode = string | null;
+export declare namespace JSX { interface Element { type: string } }
+`
+    ],
+    [
+      `${root}/node_modules/@santi020k/lumen-core/index.d.ts`,
+      `export type LumenTabsChangeDetail = { value: string };
+export declare const lumenComponentNames: readonly string[];
+`
+    ]
+  ])
+  const options: CompilerOptions = {
+    lib: ['lib.es2022.d.ts'],
+    module: ModuleKind.ESNext,
+    moduleResolution: ModuleResolutionKind.Bundler,
+    noEmit: true,
+    skipDefaultLibCheck: true,
+    skipLibCheck: false,
+    strict: true,
+    target: ScriptTarget.ES2022,
+    types: []
+  }
+  const host = createCompilerHost(options, true)
+  const readSourceFile = host.getSourceFile.bind(host)
+
+  host.fileExists = fileName => files.has(fileName) || sys.fileExists(fileName)
+  host.readFile = fileName => files.get(fileName) ?? sys.readFile(fileName)
+  host.directoryExists = directory =>
+    [...files.keys()].some(file => file.startsWith(`${directory}/`)) || sys.directoryExists(directory)
+  host.getSourceFile = (fileName, languageVersion, onError) => {
+    const text = files.get(fileName)
+
+    return text === undefined
+      ? readSourceFile(fileName, languageVersion, onError)
+      : createSourceFile(fileName, text, languageVersion, true)
+  }
+
+  const program = createProgram(
+    [...result.files.keys()].map(file => `${root}/dist/types/${file}`),
+    options,
+    host
+  )
+
+  return formatDiagnostics(
+    getPreEmitDiagnostics(program).filter(
+      ({ file }) => file === undefined || file.fileName.startsWith(`${root}/dist/types/`)
+    ),
+    host
+  )
 }
 
 describe('toKebabCase', () => {
@@ -367,59 +555,146 @@ export declare const toast: (message: string) => void;
   })
 
   it('writes declarations that type-check against the files they import', () => {
-    const result = build()
-    const root = '/virtual'
-    const files = new Map<string, string>([
-      ...[...declarations].map(([file, text]) => [`${root}/dist/${file}`, text] as const),
-      ...[...result.files].map(([file, text]) => [`${root}/dist/types/${file}`, text] as const),
-      [
-        `${root}/node_modules/react/index.d.ts`,
-        `export type ComponentPropsWithRef<T> = { element?: T };
-export type ComponentPropsWithoutRef<T> = { element?: T };
-export type ReactNode = string | null;
-export declare namespace JSX { interface Element { type: string } }
-`
-      ],
-      [
-        `${root}/node_modules/@santi020k/lumen-core/index.d.ts`,
-        `export type LumenTabsChangeDetail = { value: string };
-export declare const lumenComponentNames: readonly string[];
-`
-      ]
-    ])
-    const options: CompilerOptions = {
-      lib: ['lib.es2022.d.ts'],
-      module: ModuleKind.ESNext,
-      moduleResolution: ModuleResolutionKind.Bundler,
-      noEmit: true,
-      skipDefaultLibCheck: true,
-      skipLibCheck: false,
-      strict: true,
-      target: ScriptTarget.ES2022,
-      types: []
-    }
-    const host = createCompilerHost(options, true)
-    const readSourceFile = host.getSourceFile.bind(host)
+    expect(typeCheck(build(), declarations)).toBe('')
+  }, 20_000)
 
-    host.fileExists = fileName => files.has(fileName) || sys.fileExists(fileName)
-    host.readFile = fileName => files.get(fileName) ?? sys.readFile(fileName)
-    host.directoryExists = directory =>
-      [...files.keys()].some(file => file.startsWith(`${directory}/`)) || sys.directoryExists(directory)
-    host.getSourceFile = (fileName, languageVersion, onError) => {
-      const text = files.get(fileName)
+  it('copies the lumen-core types a file uses, and the types they use, instead of importing them', () => {
+    const result = buildInlined()
+    const toggle = fileText(result, 'theme-toggle.d.ts')
+    const tabs = fileText(result, 'tabs.d.ts')
 
-      return text === undefined
-        ? readSourceFile(fileName, languageVersion, onError)
-        : createSourceFile(fileName, text, languageVersion, true)
+    expect(result.problems).toEqual([])
+    expect(toggle).toContain('export interface ThemeToggleOptions extends LumenThemeToggleOptions {')
+    expect(toggle).toContain(`export declare const useThemeToggle: (options?: ThemeToggleOptions) => {
+    theme: string;
+};
+// From @santi020k/lumen-core
+type LumenThemePreset = "default" | "glass-card";
+interface LumenThemeToggleOptions {
+    darkTheme?: string;
+    preset?: LumenThemePreset;
+}
+type LumenStatTone = "default" | "success";
+`)
+    expect(toggle).toContain("import type { ComponentPropsWithoutRef } from 'react';")
+    expect(tabs).toContain(`// From @santi020k/lumen-core
+export interface LumenTabsChangeDetail {
+    /** The selected tab. */
+    value: string;
+    orientation: LumenOrientation;
+}
+/** Which way a list runs. */
+type LumenOrientation = 'horizontal' | 'vertical';
+`)
+
+    for (const text of [toggle, tabs]) {
+      expect(text).not.toContain('Helpers every module shares.')
+      expect(text).not.toContain('getLumenStatToneClassName')
+      expect(text).not.toContain('lumenStatTones')
+      expect(text).not.toContain('presets')
+      expect(text).not.toContain('LumenUnusedShared')
+      expect(text).not.toContain('LumenTabsChangeEvent')
     }
 
-    const program = createProgram(
-      [...result.files.keys()].map(file => `${root}/dist/types/${file}`),
-      options,
-      host
+    expect(
+      [...result.files].filter(([, text]) => text.includes("from '@santi020k/lumen-core")).map(([file]) => file)
+    ).toEqual([])
+
+    expect(fileText(buildInlined({ inlinedPackages: [] }), 'theme-toggle.d.ts')).toContain(
+      "import type { LumenStatTone, LumenThemeToggleOptions } from '@santi020k/lumen-core';"
     )
+  })
 
-    expect(formatDiagnostics(getPreEmitDiagnostics(program), host)).toBe('')
+  it('renames a copied type the file already uses and follows aliases, subpaths and import types', () => {
+    const segmented = fileText(buildInlined(), 'segmented.d.ts')
+
+    expect(segmented).toContain(`type LumenOrientation = 'column' | 'row';
+export interface SegmentedProps {
+    direction?: LumenOrientation;
+    tone?: LumenStatTone;
+    chart?: LumenChartModel;
+    onChange?: (detail: LumenTabsChangeDetail) => void;
+}`)
+    expect(segmented).toContain(`// From @santi020k/lumen-core
+type LumenStatTone = "default" | "success";
+interface LumenChartModel {
+    ticks: LumenChartTick[];
+}
+interface LumenTabsChangeDetail {
+    /** The selected tab. */
+    value: string;
+    orientation: LumenOrientation2;
+}
+interface LumenChartTick {
+    label: string;
+}
+/** Which way a list runs. */
+type LumenOrientation2 = 'horizontal' | 'vertical';
+`)
+    expect(segmented).not.toContain(': Tone')
+    expect(segmented).not.toContain('import("./charts.js")')
+    expect(segmented).not.toContain('import type')
+  })
+
+  it('imports a lumen-core type instead of copying it when it needs a type from another package', () => {
+    const result = buildInlined({
+      componentNames: [...componentNames, 'PhoneInput'],
+      declarations: withDeclarations({
+        'index.d.ts': `${fixture('index.d.ts')}export * from './phone-input.js';
+export { type LumenPhoneInputOptions, type LumenPhoneInputRegion } from '@santi020k/lumen-core';
+`,
+        'phone-input.d.ts': `import { type LumenPhoneInputOptions, type LumenPhoneNumber } from '@santi020k/lumen-core';
+export interface PhoneInputProps {
+    options?: LumenPhoneInputOptions;
+    onValue?: (value: LumenPhoneNumber) => void;
+}
+export declare const PhoneInput: (props: PhoneInputProps) => import("react").JSX.Element;
+`
+      })
+    })
+    const phone = fileText(result, 'phone-input.d.ts')
+
+    expect(result.problems).toEqual([])
+    // LumenPhoneNumber and the re-exported LumenPhoneInputRegion reach CountryCode only through
+    // LumenPhoneCountry, so they stay lumen-core imports; the options type needs nothing else and is copied.
+    expect(phone).toContain("import type { LumenPhoneNumber } from '@santi020k/lumen-core';")
+    expect(phone).toContain(`// From @santi020k/lumen-core
+export interface LumenPhoneInputOptions {
+    /** Locale for country names. */
+    locale?: string;
+}
+export { LumenPhoneInputRegion } from '@santi020k/lumen-core';
+`)
+    expect(phone).not.toContain('libphonenumber-js')
+    expect(phone).not.toContain('CountryCode')
+    expect(phone).not.toContain('interface LumenPhoneCountry')
+    expect(phone).not.toContain('interface LumenPhoneNumber')
+  })
+
+  it('reports lumen-core names it cannot find', () => {
+    const result = buildInlined({
+      componentNames: [...componentNames, 'PhoneInput'],
+      declarations: withDeclarations({
+        'index.d.ts': `${fixture('index.d.ts')}export * from './phone-input.js';\n`,
+        'phone-input.d.ts': `import { type LumenMissing } from '@santi020k/lumen-core';
+import { type LumenTone } from '@santi020k/lumen-core/tokens';
+export interface PhoneInputProps {
+    missing?: LumenMissing;
+    tone?: LumenTone;
+}
+export declare const PhoneInput: (props: PhoneInputProps) => import("react").JSX.Element;
+`
+      })
+    })
+
+    expect(result.problems).toEqual([
+      "Can't find the declaration of LumenMissing, exported by @santi020k/lumen-core.",
+      '@santi020k/lumen-core/tokens has no types entry in the @santi020k/lumen-core exports map.'
+    ])
+  })
+
+  it('writes copied lumen-core declarations that type-check without lumen-core declaring them', () => {
+    expect(typeCheck(buildInlined(), inliningDeclarations)).toBe('')
   }, 20_000)
 
   it('handles adversarial-length names and declarations in linear time', () => {
