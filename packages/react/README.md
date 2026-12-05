@@ -757,6 +757,34 @@ export function ProjectsShell() {
 children to replace the icon and name. Use `action="close"` for a close button inside the sidebar.
 Without `collapse`, `Sidebar` keeps its in-flow markup and needs no `id`.
 
+## Responsive site header
+
+`SiteHeader` collapses its navigation and actions behind a menu button below a 40rem header width.
+The default `collapse="panel"` opens them below the brand. `collapse="sheet"` opens them in an
+off-canvas native popover from the inline-end edge, with a close button named by `closeLabel`
+(default "Close menu"). The Popover API opens the sheet before hydration; React moves focus into it,
+closes it after a link is followed, when focus leaves it, and when the header widens, and returns
+focus to the menu button. Browsers without popover support keep the links inline.
+
+```tsx
+import '@santi020k/lumen-react/styles/components/site-header.css'
+
+import { SiteHeader } from '@santi020k/lumen-react'
+
+export function MarketingHeader() {
+  return (
+    <SiteHeader brand={<a href="/">Acme</a>} collapse="sheet" navLabel="Main">
+      <a aria-current="page" href="/">
+        Home
+      </a>
+      <a href="/pricing">Pricing</a>
+    </SiteHeader>
+  )
+}
+```
+
+Do not build a separate mobile menu from `Dialog`, `Sheet` or `Drawer` for a site header.
+
 ## Disclosure indicators
 
 `Accordion` accepts `icon="chevron" | "plus" | "none"` (default `chevron`), and its items inherit it.

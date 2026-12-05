@@ -985,7 +985,7 @@ export const lumenRegistry = {
     {
       name: 'responsive-navigation',
       type: 'recipe',
-      components: ['Button', 'Dialog', 'DialogClose', 'DialogHeader', 'DialogTitle', 'Link', 'NavigationMenu'],
+      components: ['SiteHeader'],
       dependencies: ['@santi020k/lumen-astro'],
       files: ['docs/consumer-ui-recipes.md'],
       setup: {
@@ -993,7 +993,7 @@ export const lumenRegistry = {
           runtime: '@santi020k/lumen-astro/runtime',
           instructions: [
             'Mount UIPrimitives once in the application layout.',
-            'See consumer-ui-recipes.md for lifecycle and callback setup.'
+            'Pass collapse="sheet" (the default) for an off-canvas menu or collapse="panel" for an inline one. See consumer-ui-recipes.md.'
           ]
         }
       }
@@ -2673,9 +2673,11 @@ export const lumenRegistry = {
     {
       name: 'SiteHeader',
       type: 'component',
-      description: 'Builds a public website header whose navigation collapses behind a menu on narrow widths.',
+      description:
+        'Builds a public website header whose navigation collapses behind a menu, inline or as a sheet, on narrow widths.',
       category: 'Navigation',
       files: [
+        'packages/core/src/site-header.ts',
         'packages/astro/components/SiteHeader.astro',
         'packages/astro/styles/lumen.css',
         'packages/astro/runtime/UIPrimitives.astro'

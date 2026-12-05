@@ -5,7 +5,8 @@ import {
   createLumenSiteHeaderController,
   isLumenSiteHeaderScrolled,
   type LumenSiteHeaderController,
-  lumenSiteHeaderScrollThreshold
+  lumenSiteHeaderScrollThreshold,
+  resolveLumenSiteHeaderCollapse
 } from './site-header.js'
 
 const markup = `
@@ -204,5 +205,329 @@ describe('createLumenSiteHeaderController', () => {
     window.dispatchEvent(new Event('scroll'))
 
     expect(root.hasAttribute('data-scrolled')).toBe(true)
+  })
+})
+
+describe('resolveLumenSiteHeaderCollapse', () => {
+  it('reads only sheet as the sheet mode', () => {
+    expect(resolveLumenSiteHeaderCollapse('sheet')).toBe('sheet')
+    expect(resolveLumenSiteHeaderCollapse('panel')).toBe('panel')
+    expect(resolveLumenSiteHeaderCollapse('Sheet')).toBe('panel')
+    expect(resolveLumenSiteHeaderCollapse('')).toBe('panel')
+    expect(resolveLumenSiteHeaderCollapse(null)).toBe('panel')
+    expect(resolveLumenSiteHeaderCollapse(undefined)).toBe('panel')
+  })
+})
+
+describe('createLumenSiteHeaderController with collapse="sheet"', () => {
+  const sheetMarkup = `
+<button type="button" id="outside">Search</button>
+<header class="ui-site-header ui-site-header--sheet" data-ui-site-header data-collapse="sheet">
+  <div data-slot="site-header-inner">
+    <div data-slot="site-header-brand"><a href="/">Acme</a></div>
+    <button type="button" data-ui-site-header-toggle aria-controls="sheet-panel" popovertarget="sheet-panel">Menu</button>
+    <div data-slot="site-header-panel" id="sheet-panel" popover="auto">
+      <button type="button" data-slot="site-header-close" popovertarget="sheet-panel" popovertargetaction="hide">Close menu</button>
+      <nav aria-label="Main" data-slot="site-header-nav"><a href="/docs" id="docs">Docs</a><span>Note</span></nav>
+      <div data-slot="site-header-actions"><button type="button" id="theme">Theme</button></div>
+    </div>
+  </div>
+</header>`
+
+  const openPopovers = new WeakSet<Element>()
+
+  const installPopover = (): void => {
+    Object.defineProperty(HTMLElement.prototype, 'matches', {
+      configurable: true,
+      value: function matches(this: Element, selector: string): boolean {
+        if (selector === ':popover-open') return openPopovers.has(this)
+
+        return Element.prototype.matches.call(this, selector)
+      }
+    })
+
+    Object.defineProperty(HTMLElement.prototype, 'showPopover', {
+      configurable: true,
+      value: function showPopover(this: HTMLElement): void {
+        if (openPopovers.has(this)) throw new DOMException('Already open', 'InvalidStateError')
+
+        openPopovers.add(this)
+
+        this.dispatchEvent(new Event('toggle'))
+      }
+    })
+
+    Object.defineProperty(HTMLElement.prototype, 'hidePopover', {
+      configurable: true,
+      value: function hidePopover(this: HTMLElement): void {
+        if (!openPopovers.delete(this)) return
+
+        this.dispatchEvent(new Event('toggle'))
+      }
+    })
+  }
+
+  const removePopover = (): void => {
+    Reflect.deleteProperty(HTMLElement.prototype, 'matches')
+
+    Reflect.deleteProperty(HTMLElement.prototype, 'showPopover')
+
+    Reflect.deleteProperty(HTMLElement.prototype, 'hidePopover')
+  }
+
+  const element = (selector: string): HTMLElement => {
+    const found = document.querySelector<HTMLElement>(selector)
+
+    if (!found) throw new Error(`Missing ${selector}`)
+
+    return found
+  }
+
+  const mountSheet = (): {
+    close: HTMLElement
+    controller: LumenSiteHeaderController
+    panel: HTMLElement
+    root: HTMLElement
+    toggle: HTMLElement
+  } => {
+    document.body.innerHTML = sheetMarkup
+
+    const root = element('[data-ui-site-header]')
+    const controller = createLumenSiteHeaderController(root)
+
+    controllers.push(controller)
+
+    return {
+      close: element('[data-slot="site-header-close"]'),
+      controller,
+      panel: element('[data-slot="site-header-panel"]'),
+      root,
+      toggle: element('[data-ui-site-header-toggle]')
+    }
+  }
+
+  beforeEach(() => {
+    installPopover()
+  })
+
+  afterEach(() => {
+    removePopover()
+  })
+
+  it('mirrors the popover state without the inline panel hooks', () => {
+    const { panel, root, toggle } = mountSheet()
+
+    expect(toggle.hidden).toBe(false)
+    expect(toggle.getAttribute('aria-controls')).toBe('sheet-panel')
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(root.dataset.state).toBe('closed')
+    expect(root.hasAttribute('data-collapsible')).toBe(false)
+
+    panel.showPopover()
+
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    expect(root.dataset.state).toBe('open')
+
+    panel.hidePopover()
+
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(root.dataset.state).toBe('closed')
+  })
+
+  it('leaves the toggle click to the native popover target', () => {
+    const { root, toggle } = mountSheet()
+
+    toggle.click()
+
+    expect(root.dataset.state).toBe('closed')
+  })
+
+  it('opens, closes, and toggles from the controller', () => {
+    const { controller, root } = mountSheet()
+
+    controller.open()
+
+    expect(controller.isOpen).toBe(true)
+    expect(root.dataset.state).toBe('open')
+
+    controller.toggle()
+
+    expect(controller.isOpen).toBe(false)
+
+    controller.toggle()
+
+    expect(controller.isOpen).toBe(true)
+
+    controller.close()
+
+    expect(root.dataset.state).toBe('closed')
+  })
+
+  it('moves focus to the close button when the sheet opens', () => {
+    const { close, panel, toggle } = mountSheet()
+
+    toggle.focus()
+    panel.showPopover()
+
+    expect(document.activeElement).toBe(close)
+  })
+
+  it('keeps focus inside when the sheet opens with focus already in it', () => {
+    const { panel } = mountSheet()
+    const docs = element('#docs')
+
+    docs.focus()
+    panel.showPopover()
+
+    expect(document.activeElement).toBe(docs)
+  })
+
+  it('returns focus to the toggle when Escape or the close button hides the sheet', () => {
+    const { close, panel, toggle } = mountSheet()
+
+    toggle.focus()
+    panel.showPopover()
+    // Escape and the close button hide the popover natively while focus is inside it.
+    panel.hidePopover()
+
+    expect(document.activeElement).toBe(toggle)
+
+    panel.showPopover()
+
+    expect(document.activeElement).toBe(close)
+
+    // Safari can leave focus on the page body instead of the element that opened the sheet.
+    close.blur()
+    panel.hidePopover()
+
+    expect(document.activeElement).toBe(toggle)
+  })
+
+  it('restores focus on request from the controller', () => {
+    const { controller, toggle } = mountSheet()
+
+    controller.open()
+    controller.close({ restoreFocus: true })
+
+    expect(document.activeElement).toBe(toggle)
+  })
+
+  it('closes after a plain link activation without moving focus, and keeps modified clicks open', () => {
+    const { panel, root } = mountSheet()
+    const docs = element('#docs')
+
+    // A client router cancels the click on the link itself; the sheet must still close.
+    docs.addEventListener('click', event => {
+      event.preventDefault()
+    })
+
+    panel.showPopover()
+    docs.focus()
+
+    docs.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, metaKey: true }))
+
+    expect(root.dataset.state).toBe('open')
+
+    element('nav span').dispatchEvent(new MouseEvent('click', { bubbles: true }))
+
+    expect(root.dataset.state).toBe('open')
+
+    docs.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+
+    expect(root.dataset.state).toBe('closed')
+    expect(document.activeElement).toBe(docs)
+  })
+
+  it('closes when focus moves outside the sheet but not within it or to nowhere', () => {
+    const { panel, root } = mountSheet()
+    const docs = element('#docs')
+
+    panel.showPopover()
+
+    docs.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: element('#theme') }))
+
+    expect(root.dataset.state).toBe('open')
+
+    docs.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }))
+
+    expect(root.dataset.state).toBe('open')
+
+    docs.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: element('#outside') }))
+
+    expect(root.dataset.state).toBe('closed')
+  })
+
+  it('closes when the header widens and moves focus from the hidden close button to the first link', () => {
+    const { close, panel, root, toggle } = mountSheet()
+
+    panel.showPopover()
+    close.focus()
+    window.dispatchEvent(new Event('resize'))
+
+    expect(root.dataset.state).toBe('open')
+
+    toggle.style.display = 'none'
+    window.dispatchEvent(new Event('resize'))
+
+    expect(root.dataset.state).toBe('closed')
+    expect(document.activeElement).toBe(element('#docs'))
+  })
+
+  it('moves focus to the first link when the browser already dropped it from the hidden close button', () => {
+    const { close, panel, root, toggle } = mountSheet()
+
+    panel.showPopover()
+    close.focus()
+    close.blur()
+    toggle.style.display = 'none'
+    window.dispatchEvent(new Event('resize'))
+
+    expect(root.dataset.state).toBe('closed')
+    expect(document.activeElement).toBe(element('#docs'))
+  })
+
+  it('does not open while the header is wide enough to show the navigation inline', () => {
+    const { controller, root, toggle } = mountSheet()
+
+    toggle.style.display = 'none'
+    controller.open()
+
+    expect(controller.isOpen).toBe(false)
+    expect(root.dataset.state).toBe('closed')
+  })
+
+  it('restores the no-script sheet markup when destroyed', () => {
+    const { panel, root, toggle } = mountSheet()
+    const docs = element('#docs')
+
+    setScroll(50)
+    window.dispatchEvent(new Event('scroll'))
+    controllers.pop()?.destroy()
+
+    expect(toggle.hidden).toBe(false)
+    expect(toggle.hasAttribute('aria-expanded')).toBe(false)
+    expect(toggle.getAttribute('popovertarget')).toBe('sheet-panel')
+    expect(panel.getAttribute('popover')).toBe('auto')
+    expect(root.hasAttribute('data-state')).toBe(false)
+    expect(root.hasAttribute('data-scrolled')).toBe(false)
+
+    panel.showPopover()
+    docs.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+
+    expect(panel.matches(':popover-open')).toBe(true)
+    expect(root.hasAttribute('data-state')).toBe(false)
+  })
+
+  it('keeps the navigation inline without popover support', () => {
+    removePopover()
+
+    const { controller, root, toggle } = mountSheet()
+
+    controller.open()
+
+    expect(controller.isOpen).toBe(false)
+    expect(root.hasAttribute('data-state')).toBe(false)
+    expect(root.hasAttribute('data-collapsible')).toBe(false)
+    expect(toggle.hasAttribute('aria-expanded')).toBe(false)
   })
 })

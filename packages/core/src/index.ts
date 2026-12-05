@@ -735,8 +735,10 @@ export {
 export {
   createLumenSiteHeaderController,
   isLumenSiteHeaderScrolled,
+  type LumenSiteHeaderCollapse,
   type LumenSiteHeaderController,
-  lumenSiteHeaderScrollThreshold
+  lumenSiteHeaderScrollThreshold,
+  resolveLumenSiteHeaderCollapse
 } from './site-header.js'
 export {
   bindLumenSplitTextLines,

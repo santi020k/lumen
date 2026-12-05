@@ -156,6 +156,29 @@ not build a second, mobile-only navigation drawer from `Sheet`, `Drawer`, or `Di
 </Sidebar>
 ```
 
+## Responsive site headers
+
+Use `SiteHeader` for a public website header. Do not build a mobile menu for it from `Dialog`,
+`Sheet`, or `Drawer`.
+
+- Pass the brand in the `brand` slot (`brand` prop in React), the links as children, and buttons or
+  calls to action in the `actions` slot. Mark the current page with `aria-current="page"`.
+- Below a 40rem header width the links and actions collapse behind a menu button. The default
+  `collapse="panel"` opens them below the brand; `collapse="sheet"` opens them in an off-canvas
+  native popover with a close button. Pass `menuLabel` and `closeLabel` only to localize the
+  default `Menu` and `Close menu` names.
+- The Lumen runtime (`UIPrimitives` in Astro) closes either mode after a link is followed and when
+  the header widens, and returns focus to the menu button. Routing stays in the application.
+
+```astro
+<SiteHeader collapse="sheet" navLabel="Main">
+  <a slot="brand" href="/">Acme</a>
+  <a href="/" aria-current="page">Home</a>
+  <a href="/pricing">Pricing</a>
+  <ButtonLink slot="actions" href="/signup">Get started</ButtonLink>
+</SiteHeader>
+```
+
 ## AI conversation surfaces
 
 Compose a conversation from `PromptSuggestions`, `PromptComposer`, `Reasoning`, `StreamMessage`,

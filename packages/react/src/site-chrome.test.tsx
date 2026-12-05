@@ -211,6 +211,236 @@ describe('SiteHeader', () => {
   })
 })
 
+describe('SiteHeader collapse="sheet"', () => {
+  // jsdom has no Popover API: this fake tracks open popovers and fires `toggle` like a browser.
+  const openPopovers = new WeakSet<Element>()
+
+  const parse = (markup: string): DocumentFragment => {
+    const template = document.createElement('template')
+
+    template.innerHTML = markup
+
+    return template.content
+  }
+
+  const renderSheet = (closeLabel = 'Close menu'): void => {
+    act(() => {
+      root.render(
+        <SiteHeader
+          actions={<button type="button">Theme</button>}
+          brand={<a href="/">Acme</a>}
+          closeLabel={closeLabel}
+          collapse="sheet"
+          id="site"
+        >
+          <a href="#docs">Docs</a>
+          <span>Note</span>
+        </SiteHeader>
+      )
+    })
+  }
+
+  beforeEach(() => {
+    Object.defineProperty(HTMLElement.prototype, 'matches', {
+      configurable: true,
+      value: function matches(this: Element, selector: string): boolean {
+        if (selector === ':popover-open') return openPopovers.has(this)
+
+        return Element.prototype.matches.call(this, selector)
+      }
+    })
+
+    Object.defineProperty(HTMLElement.prototype, 'showPopover', {
+      configurable: true,
+      value: function showPopover(this: HTMLElement): void {
+        if (openPopovers.has(this)) throw new DOMException('Already open', 'InvalidStateError')
+
+        openPopovers.add(this)
+
+        this.dispatchEvent(new Event('toggle'))
+      }
+    })
+
+    Object.defineProperty(HTMLElement.prototype, 'hidePopover', {
+      configurable: true,
+      value: function hidePopover(this: HTMLElement): void {
+        if (!openPopovers.delete(this)) return
+
+        this.dispatchEvent(new Event('toggle'))
+      }
+    })
+  })
+
+  afterEach(() => {
+    Reflect.deleteProperty(HTMLElement.prototype, 'matches')
+
+    Reflect.deleteProperty(HTMLElement.prototype, 'showPopover')
+
+    Reflect.deleteProperty(HTMLElement.prototype, 'hidePopover')
+  })
+
+  it('server markup is a working popover sheet before hydration', () => {
+    const fragment = parse(
+      renderToStaticMarkup(
+        <SiteHeader
+          actions={<button type="button">Theme</button>}
+          brand={<a href="/">Acme</a>}
+          collapse="sheet"
+          id="site"
+        >
+          <a href="/docs">Docs</a>
+        </SiteHeader>
+      )
+    )
+    const header = fragment.querySelector('header')
+    const toggle = fragment.querySelector('[data-ui-site-header-toggle]')
+    const panel = fragment.querySelector('[data-slot="site-header-panel"]')
+    const close = fragment.querySelector('[data-slot="site-header-close"]')
+
+    expect(header?.className).toBe('ui-site-header ui-site-header--sticky ui-site-header--sheet')
+    expect(header?.getAttribute('data-collapse')).toBe('sheet')
+    expect(header?.getAttribute('data-ui-owner')).toBe('react')
+    expect(header?.hasAttribute('data-state')).toBe(false)
+    expect(header?.hasAttribute('data-collapsible')).toBe(false)
+    expect(toggle?.hasAttribute('hidden')).toBe(false)
+    expect(toggle?.hasAttribute('aria-expanded')).toBe(false)
+    expect(toggle?.getAttribute('aria-controls')).toBe('site-panel')
+    expect(toggle?.getAttribute('popovertarget')).toBe('site-panel')
+    expect(panel?.getAttribute('popover')).toBe('auto')
+    expect(panel?.firstElementChild).toBe(close)
+    expect(close?.getAttribute('type')).toBe('button')
+    expect(close?.getAttribute('popovertarget')).toBe('site-panel')
+    expect(close?.getAttribute('popovertargetaction')).toBe('hide')
+    expect(close?.textContent).toBe('Close menu')
+    expect(panel?.querySelector('[data-slot="site-header-actions"]')?.textContent).toBe('Theme')
+  })
+
+  it('keeps the default panel markup free of the popover contract', () => {
+    const markup = renderToStaticMarkup(
+      <SiteHeader collapse="panel" id="site">
+        <a href="/docs">Docs</a>
+      </SiteHeader>
+    )
+
+    expect(markup).not.toMatch(/popover/iu)
+    expect(markup).not.toContain('site-header-close')
+    expect(markup).not.toContain('data-collapse')
+  })
+
+  it('mirrors the popover state and moves focus in and back out', () => {
+    renderSheet()
+
+    const header = query('[data-ui-site-header]')
+    const toggle = queryButton('[data-ui-site-header-toggle]')
+    const panel = query('[data-slot="site-header-panel"]')
+    const close = queryButton('[data-slot="site-header-close"]')
+
+    expect(toggle.hidden).toBe(false)
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(header.dataset.state).toBe('closed')
+    expect(header.hasAttribute('data-collapsible')).toBe(false)
+
+    toggle.focus()
+
+    act(() => {
+      panel.showPopover()
+    })
+
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    expect(header.dataset.state).toBe('open')
+    expect(document.activeElement).toBe(close)
+
+    act(() => {
+      panel.hidePopover()
+    })
+
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(toggle)
+  })
+
+  it('closes after a link is followed and when the header widens', () => {
+    renderSheet()
+
+    const header = query('[data-ui-site-header]')
+    const toggle = queryButton('[data-ui-site-header-toggle]')
+    const panel = query('[data-slot="site-header-panel"]')
+
+    act(() => {
+      panel.showPopover()
+    })
+    act(() => {
+      query('nav span').dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    })
+
+    expect(header.dataset.state).toBe('open')
+
+    act(() => {
+      query('nav a').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+    })
+
+    expect(header.dataset.state).toBe('closed')
+
+    act(() => {
+      panel.showPopover()
+    })
+
+    toggle.style.display = 'none'
+
+    act(() => {
+      window.dispatchEvent(new Event('resize'))
+    })
+
+    expect(header.dataset.state).toBe('closed')
+  })
+
+  it('names the close button', () => {
+    renderSheet('Hide navigation')
+
+    expect(query('[data-slot="site-header-close"]').textContent).toBe('Hide navigation')
+  })
+
+  it('tracks page scroll through the shared controller', () => {
+    renderSheet()
+
+    const header = query('[data-ui-site-header]')
+
+    setScroll(40)
+
+    act(() => {
+      window.dispatchEvent(new Event('scroll'))
+    })
+
+    expect(header.hasAttribute('data-scrolled')).toBe(true)
+  })
+
+  it('releases the controller when the header stops collapsing into a sheet', () => {
+    renderSheet()
+
+    const sheetHeader = query('[data-ui-site-header]')
+    const sheetPanel = query('[data-slot="site-header-panel"]')
+
+    act(() => {
+      root.render(
+        <SiteHeader id="site">
+          <a href="#docs">Docs</a>
+        </SiteHeader>
+      )
+    })
+
+    const header = query('[data-ui-site-header]')
+
+    expect(header.dataset.collapsible).toBe('true')
+    expect(header.hasAttribute('data-collapse')).toBe(false)
+    expect(query('[data-slot="site-header-panel"]').hasAttribute('popover')).toBe(false)
+    expect(container.querySelector('[data-slot="site-header-close"]')).toBeNull()
+    expect(sheetHeader.hasAttribute('data-state')).toBe(false)
+
+    sheetPanel.showPopover()
+
+    expect(sheetHeader.hasAttribute('data-state')).toBe(false)
+  })
+})
+
 describe('SiteFooter', () => {
   it('renders brand, navigation groups, and legal parts', () => {
     const markup = renderToStaticMarkup(

@@ -1023,9 +1023,14 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
     ['Tab out of the sidebar', 'Close the sidebar once focus leaves it.']
   ),
   SiteHeader: keyboardRows(
-    ['Enter, Space on menu toggle', 'Open or close the collapsed navigation on narrow widths.'],
-    ['Escape in header', 'Close the open menu and return focus to the toggle.'],
-    ['Enter on a menu link', 'Follow the link and close the menu.']
+    [
+      'Enter, Space on menu toggle',
+      'Open or close the collapsed navigation on narrow widths. A sheet moves focus to its close button.'
+    ],
+    ['Escape in header', 'Close the open menu or sheet and return focus to the toggle.'],
+    ['Enter, Space on the sheet close button', 'Close the sheet and return focus to the toggle.'],
+    ['Enter on a menu link', 'Follow the link and close the menu.'],
+    ['Tab out of the sheet', 'Close the sheet once focus leaves it.']
   ),
   HeadingAnchor: keyboardRows(
     ['Tab', 'Reach the permalink, then the copy button; both stay visible while focused.'],
@@ -4598,8 +4603,20 @@ const apiReferenceByComponent = {
       '-',
       'Theme toggle, repository link, or call to action. Collapses with the navigation.'
     ),
+    apiRow(
+      'collapse',
+      '"panel" | "sheet"',
+      '"panel"',
+      'How the navigation and actions collapse below 40rem. panel opens them inline below the brand; sheet opens them in an off-canvas native popover from the inline-end edge, which the toggle opens even before script loads. Without popover support a sheet header keeps its navigation inline.'
+    ),
     apiRow('navLabel', 'string', '"Main"', 'Names the primary navigation landmark. Elements use nav-label.'),
     apiRow('menuLabel', 'string', '"Menu"', 'Names the menu toggle shown on narrow widths. Elements use menu-label.'),
+    apiRow(
+      'closeLabel',
+      'string',
+      '"Close menu"',
+      'Names the close button at the top of the open sheet. Used with collapse="sheet". Elements use close-label.'
+    ),
     apiRow(
       'sticky',
       'boolean',
@@ -4616,7 +4633,13 @@ const apiReferenceByComponent = {
       'data-state',
       '"open" | "closed"',
       '-',
-      'Set by the script on the root to reflect the collapsed menu. Without script the toggle stays hidden and the navigation wraps below the brand.'
+      'Set by the script on the root to reflect the collapsed menu or sheet. Without script a panel header keeps the toggle hidden and wraps the navigation below the brand, and a sheet header still opens from its toggle.'
+    ),
+    apiRow(
+      '--ui-site-header-sheet-width',
+      'CSS length',
+      '20rem',
+      'Widest the sheet grows; it always leaves 3rem of the page visible beside it.'
     )
   ],
   Slider: [apiRow('type', 'HTML input type', '"range"', 'Sets the native input type.')],
@@ -6868,9 +6891,9 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction: 'Pure layout with no script. Use Separator and plain text for a short page footer inside an app.'
   },
   SiteHeader: {
-    when: 'Use as the top header of a public website or documentation site, with a logo, primary links, and actions such as ThemeToggle.',
+    when: 'Use as the top header of a public website or documentation site, with a logo, primary links, and actions such as ThemeToggle. Set collapse="sheet" to open the narrow-screen menu as an off-canvas sheet instead of below the brand.',
     distinction:
-      'Use AppHeader for the top bar of an application shell and NavigationMenu for a standalone link group. Without script the navigation stays visible and wraps; with script it collapses behind a menu toggle on narrow widths.'
+      'Use AppHeader for the top bar of an application shell and NavigationMenu for a standalone link group. Do not build a separate mobile menu from Dialog, Sheet, or Drawer; collapse="sheet" keeps one copy of the links. Without script the default panel keeps the navigation visible and wrapping, and a sheet still opens from its toggle.'
   },
   HeadingAnchor: {
     when: 'Use on h2–h6 section headings in documentation and long articles so readers can link to or copy a section URL.',
@@ -8093,8 +8116,8 @@ export const componentDocs: ComponentDoc[] = (
     [
       'SiteHeader',
       'Navigation',
-      'Builds a public website header whose navigation collapses behind a menu on narrow widths.',
-      '<SiteHeader><a slot="brand" href="/">Acme</a><a href="/docs" aria-current="page">Docs</a><a href="/pricing">Pricing</a><ThemeToggle slot="actions" /></SiteHeader>'
+      'Builds a public website header whose navigation collapses behind a menu, inline or as a sheet, on narrow widths.',
+      '<SiteHeader collapse="sheet"><a slot="brand" href="/">Acme</a><a href="/docs" aria-current="page">Docs</a><a href="/pricing">Pricing</a><ThemeToggle slot="actions" /></SiteHeader>'
     ],
     [
       'Skeleton',

@@ -675,6 +675,62 @@ behaviorTest(
   }
 )
 
+behaviorTest(
+  ['SiteHeader'],
+  'SiteHeader collapses its navigation inline or as a sheet until the header widens',
+  async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ height: 812, width: 375 })
+    await openPreview(page, 'site-header')
+
+    const preview = page.locator('.component-doc-preview')
+    const panelHeader = preview.locator('[data-ui-site-header]:not([data-collapse])')
+    const panelToggle = panelHeader.getByRole('button', { name: 'Menu', exact: true })
+    const panelNav = panelHeader.getByRole('navigation')
+
+    await expect(panelNav).toBeHidden()
+    await panelToggle.click()
+    await expect(panelToggle).toHaveAttribute('aria-expanded', 'true')
+    await expect(panelNav).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(panelToggle).toHaveAttribute('aria-expanded', 'false')
+    await expect(panelNav).toBeHidden()
+    await expect(panelToggle).toBeFocused()
+
+    const sheetHeader = preview.locator('[data-ui-site-header][data-collapse="sheet"]')
+    const sheet = sheetHeader.locator('[data-slot="site-header-panel"]')
+    const sheetToggle = sheetHeader.getByRole('button', { name: 'Menu', exact: true })
+    const close = sheet.getByRole('button', { name: 'Close menu', exact: true })
+    const isOpen = () => sheet.evaluate(element => element.matches(':popover-open'))
+
+    await expect(sheet).toBeHidden()
+    await sheetToggle.click()
+    await expect.poll(isOpen).toBe(true)
+    await expect(sheetToggle).toHaveAttribute('aria-expanded', 'true')
+    await expect(sheetHeader).toHaveAttribute('data-state', 'open')
+    await expect(close).toBeFocused()
+
+    await page.keyboard.press('Escape')
+    await expect.poll(isOpen).toBe(false)
+    await expect(sheetToggle).toHaveAttribute('aria-expanded', 'false')
+    await expect(sheetToggle).toBeFocused()
+
+    await sheetToggle.press('Enter')
+    await expect.poll(isOpen).toBe(true)
+    await close.click()
+    await expect.poll(isOpen).toBe(false)
+    await expect(sheetToggle).toBeFocused()
+
+    await sheetToggle.click()
+    await expect.poll(isOpen).toBe(true)
+    await page.setViewportSize({ height: 800, width: 1280 })
+    await expect.poll(isOpen).toBe(false)
+    await expect(sheetToggle).toBeHidden()
+    await expect(close).toBeHidden()
+    await expect(sheetHeader.getByRole('link', { name: 'Pricing', exact: true })).toBeVisible()
+  }
+)
+
 behaviorTest(['Popover'], 'Popover toggles and dismisses with Escape', async ({ page }) => {
   await openPreview(page, 'popover')
 

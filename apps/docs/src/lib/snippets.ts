@@ -952,6 +952,43 @@ export const Example = () => (
   </Stack>
 )
 `,
+  SiteHeader: `import { ButtonLink, SiteHeader, Stack, ThemeToggle, Typography } from '@santi020k/lumen-react'
+
+// Below 40rem the default header opens its links below the brand; collapse="sheet" opens them in a sheet.
+export const Example = () => (
+  <Stack gap="related">
+    <SiteHeader
+      actions={
+        <>
+          <ThemeToggle />
+          <ButtonLink href="/start">Get started</ButtonLink>
+        </>
+      }
+      brand={<a href="/">Acme</a>}
+      navLabel="Example site"
+      sticky={false}
+    >
+      <a aria-current="page" href="/docs">Docs</a>
+      <a href="/components">Components</a>
+      <a href="/pricing">Pricing</a>
+    </SiteHeader>
+    <SiteHeader
+      actions={<ButtonLink href="/start">Get started</ButtonLink>}
+      brand={<a href="/">Acme</a>}
+      collapse="sheet"
+      navLabel="Sheet example site"
+      sticky={false}
+    >
+      <a href="/docs">Docs</a>
+      <a href="/components">Components</a>
+      <a href="/pricing">Pricing</a>
+    </SiteHeader>
+    <Typography>
+      <p>Below 40rem, the first header opens its links below the brand. The second opens them in a sheet.</p>
+    </Typography>
+  </Stack>
+)
+`,
   SecretValue: `import { SecretValue, Stack } from '@santi020k/lumen-react'
 
 // Illustrative only: request the value from your server when the user reveals it.
@@ -1553,6 +1590,30 @@ const elementsOverrides: Record<string, string> = {
     </lumen-sidebar-item>
   </nav>
 </lumen-sidebar>
+`,
+  SiteHeader: `${elementsHeader}
+
+<!-- Below 40rem the default header opens its links below the brand; collapse="sheet" opens them in a sheet. -->
+<lumen-site-header nav-label="Example site" sticky="false">
+  <div data-slot="site-header-brand"><a href="/">Acme</a></div>
+  <a aria-current="page" href="/docs">Docs</a>
+  <a href="/components">Components</a>
+  <a href="/pricing">Pricing</a>
+  <div data-slot="site-header-actions">
+    <lumen-theme-toggle></lumen-theme-toggle>
+    <lumen-button-link><a href="/start">Get started</a></lumen-button-link>
+  </div>
+</lumen-site-header>
+
+<lumen-site-header collapse="sheet" close-label="Close menu" nav-label="Sheet example site" sticky="false">
+  <div data-slot="site-header-brand"><a href="/">Acme</a></div>
+  <a href="/docs">Docs</a>
+  <a href="/components">Components</a>
+  <a href="/pricing">Pricing</a>
+  <div data-slot="site-header-actions">
+    <lumen-button-link><a href="/start">Get started</a></lumen-button-link>
+  </div>
+</lumen-site-header>
 `,
   SecretValue: `${elementsHeader}
 <lumen-secret-value id="demo-api-key" label="Sandbox API key" auto-hide-after="30000"></lumen-secret-value>

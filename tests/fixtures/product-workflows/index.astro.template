@@ -21,7 +21,7 @@ const highlighted = await processor.render('~~~ts\n' + source + '\n~~~')
   <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><title>Product workflows</title><ClientRouter /></head>
   <body>
     <ResponsiveNavigation id="dialog-nav" home={{ label: 'Dialog home', href: '/' }} links={[{ label: 'Other page', href: '/other/' }]} labels={{ navigation: 'Primary', open: 'Open menu', close: 'Close menu' }} />
-    <ResponsiveNavigation id="disclosure-nav" presentation="disclosure" home={{ label: 'Disclosure home', href: '/' }} links={[{ label: 'Other page', href: '/other/' }]} labels={{ navigation: 'Secondary', open: 'Browse pages', close: 'Close' }} />
+    <ResponsiveNavigation id="disclosure-nav" collapse="panel" home={{ label: 'Disclosure home', href: '/' }} links={[{ label: 'Other page', href: '/other/' }]} labels={{ navigation: 'Secondary', open: 'Browse pages', close: 'Close' }} />
     <main>
       <h1>Product workflows</h1>
       <FeedbackBoard id="feedback" labels={{ title: 'Idea title', message: 'Message', submit: 'Send idea', sort: 'Sort ideas', newest: 'Newest', popular: 'Popular', vote: 'Support', loading: 'Loading ideas', empty: 'No ideas yet', failure: 'Unable to complete request', success: 'Saved', retry: 'Retry' }} />

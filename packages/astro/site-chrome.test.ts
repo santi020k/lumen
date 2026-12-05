@@ -42,8 +42,9 @@ describe('SiteHeader', () => {
 
     expect(source).toContain('data-ui-site-header\n')
     expect(source).toContain('aria-controls={panelId}')
-    expect(source).toContain('aria-expanded="false"')
-    expect(source).toMatch(/data-ui-site-header-toggle[\s\S]*?\n\s+hidden\n/u)
+    // The default panel toggle stays hidden and collapsed until the runtime enhances it.
+    expect(source).toContain("aria-expanded={sheet ? undefined : 'false'}")
+    expect(source).toContain('hidden={!sheet}')
     expect(source).toContain(
       '<nav class="ui-site-header__nav" aria-label={resolveLumenOptionalText(navLabel) ?? \'Main\'} data-slot="site-header-nav">'
     )
@@ -101,6 +102,68 @@ describe('SiteHeader', () => {
 
     expect(astroToggle?.getAttribute('aria-expanded')).toBe('true')
     expect(react?.querySelector<HTMLButtonElement>('[data-ui-site-header-toggle]')?.hidden).toBe(true)
+  })
+
+  it('binds a sheet header to its native popover instead of the inline disclosure', () => {
+    const open = new WeakSet<Element>()
+
+    Object.defineProperty(HTMLElement.prototype, 'matches', {
+      configurable: true,
+      value: function matches(this: Element, selector: string): boolean {
+        return selector === ':popover-open' ? open.has(this) : Element.prototype.matches.call(this, selector)
+      }
+    })
+
+    Object.defineProperty(HTMLElement.prototype, 'showPopover', {
+      configurable: true,
+      value: function showPopover(this: HTMLElement): void {
+        open.add(this)
+
+        this.dispatchEvent(new Event('toggle'))
+      }
+    })
+
+    Object.defineProperty(HTMLElement.prototype, 'hidePopover', {
+      configurable: true,
+      value: function hidePopover(this: HTMLElement): void {
+        if (open.delete(this)) this.dispatchEvent(new Event('toggle'))
+      }
+    })
+
+    try {
+      document.body.innerHTML = renderedHeader('data-collapse="sheet"')
+        .replace(' aria-expanded="false" hidden', ' popovertarget="h-panel"')
+        .replace('data-slot="site-header-panel"', 'data-slot="site-header-panel" popover="auto"')
+
+      initSiteHeaders(document)
+
+      const root = queryRequired('[data-ui-site-header]')
+      const toggle = queryRequired('[data-ui-site-header-toggle]')
+      const panel = queryRequired('[data-slot="site-header-panel"]')
+
+      expect(root.hasAttribute('data-collapsible')).toBe(false)
+      expect(toggle.getAttribute('aria-expanded')).toBe('false')
+
+      panel.showPopover()
+
+      expect(root.dataset.state).toBe('open')
+      expect(toggle.getAttribute('aria-expanded')).toBe('true')
+
+      queryRequired('nav a').click()
+
+      expect(root.dataset.state).toBe('closed')
+
+      cleanupSiteHeaders()
+
+      expect(toggle.hidden).toBe(false)
+      expect(toggle.hasAttribute('aria-expanded')).toBe(false)
+    } finally {
+      Reflect.deleteProperty(HTMLElement.prototype, 'matches')
+
+      Reflect.deleteProperty(HTMLElement.prototype, 'showPopover')
+
+      Reflect.deleteProperty(HTMLElement.prototype, 'hidePopover')
+    }
   })
 
   it('cleanup restores the no-script markup', () => {

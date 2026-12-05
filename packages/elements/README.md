@@ -463,6 +463,24 @@ menu icon (`Menu` or `Close menu`). Children replace the icon and its hidden nam
 </lumen-sidebar>
 ```
 
+## Responsive site header
+
+`lumen-site-header` collapses its navigation and actions behind a menu button below a 40rem header
+width. Without `collapse`, they open inline below the brand. Set `collapse="sheet"` to open them in
+an off-canvas native popover from the inline-end edge: the element adds `popover="auto"` to the
+panel and a close button named by `close-label` (default "Close menu"), moves focus into the sheet,
+closes it after a link is followed, when focus moves outside, and when the header widens, and
+returns focus to the menu button. Browsers without popover support keep the links inline.
+
+```html
+<lumen-site-header collapse="sheet" id="site" nav-label="Main">
+  <a data-slot="site-header-brand" href="/">Acme</a>
+  <a aria-current="page" href="/">Home</a>
+  <a href="/pricing">Pricing</a>
+  <lumen-theme-toggle data-slot="site-header-actions"></lumen-theme-toggle>
+</lumen-site-header>
+```
+
 ## Statistics
 
 Use `variant="default"` for the original neutral surface, `variant="accent"` for a featured metric,

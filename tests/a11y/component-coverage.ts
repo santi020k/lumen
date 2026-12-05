@@ -70,6 +70,7 @@ export const runtimeBehaviorComponentNames = [
   'Sheet',
   'Sidebar',
   'SidebarTrigger',
+  'SiteHeader',
   'SpeedDial',
   'Tabs',
   'TagGroup',
