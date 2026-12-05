@@ -138,9 +138,9 @@ describe('platform documentation', () => {
       )
     }
 
-    expect(getPlatformGuide('react-native').components).toHaveLength(126)
-    expect(getPlatformGuide('android').components).toHaveLength(136)
-    expect(getPlatformGuide('apple').components).toHaveLength(138)
+    expect(getPlatformGuide('react-native').components).toHaveLength(137)
+    expect(getPlatformGuide('android').components).toHaveLength(147)
+    expect(getPlatformGuide('apple').components).toHaveLength(149)
   })
 
   it('gives everyday native controls usable examples rather than empty declarations', () => {

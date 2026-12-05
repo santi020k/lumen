@@ -1646,9 +1646,10 @@ and stop pulsing when reduced motion is enabled.
 React Native popovers present their anchored content in a native `Modal`, preserving surrounding
 React contexts and local Lumen themes. Background interaction and accessibility follow native modal
 semantics. Outside press, Escape, and Android Back request dismissal; focus returns to the trigger.
-SwiftUI uses system popover presentation and retains the platform's compact adaptation on older OS
-versions. Compose uses a focusable native `Popup`; ArkUI uses non-modal `bindPopup` without a
-background mask. The documentation for each adapter records its exact initializer and availability.
+SwiftUI's `lumenPopover` modifier uses system popover presentation and retains the platform's
+compact adaptation on older OS versions. Compose uses a focusable native `Popup`; ArkUI uses
+non-modal `bindPopup` without a background mask. The documentation for each adapter records its
+exact initializer and availability.
 
 For timers, see [Timers and movement detail](#timers-and-movement-detail).
 
@@ -1681,3 +1682,31 @@ card. The callback follows an accepted local state update, including accessible 
 Invalid, disabled, capacity-rejected, and unchanged moves produce no callback. It is a move request,
 not proof that persistence succeeded: applications own saving, authorization, failure recovery, and
 user-facing confirmation.
+
+## Forms, files and bulk actions
+
+These contracts cover form feedback, files, grouped metrics and quick actions. The application owns
+values, validation, files, selection and the actions themselves.
+
+| Contract        | React Native          | SwiftUI               | Compose               |
+| --------------- | --------------------- | --------------------- | --------------------- |
+| Input group     | `LumenInputGroup`     | `LumenInputGroup`     | `LumenInputGroup`     |
+| Character count | `LumenCharacterCount` | `LumenCharacterCount` | `LumenCharacterCount` |
+| Error summary   | `LumenErrorSummary`   | `LumenErrorSummary`   | `LumenErrorSummary`   |
+| Filter bar      | `LumenFilterBar`      | `LumenFilterBar`      | `LumenFilterBar`      |
+| Selection bar   | `LumenSelectionBar`   | `LumenSelectionBar`   | `LumenSelectionBar`   |
+| Attachment      | `LumenAttachment`     | `LumenAttachment`     | `LumenAttachment`     |
+| Attachment list | `LumenAttachmentList` | `LumenAttachmentList` | `LumenAttachmentList` |
+| Floating badge  | `LumenFloatingBadge`  | `LumenFloatingBadge`  | `LumenFloatingBadge`  |
+| Stat group      | `LumenStatGroup`      | `LumenStatGroup`      | `LumenStatGroup`      |
+| Steps           | `LumenSteps`          | `LumenSteps`          | `LumenSteps`          |
+| Speed dial      | `LumenSpeedDial`      | `LumenSpeedDial`      | `LumenSpeedDial`      |
+
+Character counts count graphemes, never truncate, and announce only when typing crosses a threshold
+or the limit. Error summaries render nothing without errors; when errors appear they can take
+accessibility focus, and each entry calls `onSelectError` so the host can focus its field. Selection
+bars hide at zero and announce count changes at most every 750 ms; place them above the bottom safe
+area. Floating badges are decorative by default, so include the count in the anchor's accessible
+name. Speed dials close after an action, on an outside press, and on Back or Escape. Steps announce
+each title with its displayed number. A speed dial action or active filter that repeats an earlier
+value or id is left out on every platform; steps keep repeated ids.

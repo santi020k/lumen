@@ -205,7 +205,11 @@ const applePhoneTabletAndMacOnlySlugs = new Set([
   'media-filmstrip',
   'tabs',
   'textarea',
-  'toggle'
+  'toggle',
+  'input-group',
+  'filter-bar',
+  'selection-bar',
+  'speed-dial'
 ])
 
 const appleMacOnlySlugs = new Set(['shortcut-recorder', 'symbol-picker'])
@@ -12429,6 +12433,987 @@ export function SyncStatus({ state }: { state: SyncState }) {
   }
 ]
 
+const workflowDefinitions: ComponentDefinition[] = [
+  {
+    accessibility: 'The field keeps its own name; addon buttons keep their own names.',
+    category: 'Forms',
+    examples: {
+      android: [
+        {
+          code: `import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import com.santi020k.lumen.*
+
+@Composable
+fun WebsiteField() {
+    var site by remember { mutableStateOf("lumen") }
+    LumenFieldGroup("Website") {
+        LumenInputGroup(
+            value = site,
+            onValueChange = { site = it },
+            label = "Website",
+            modifier = Modifier.fillMaxWidth(),
+            leadingText = "https://",
+            trailingText = ".com"
+        )
+    }
+}`,
+          description:
+            'A website field joined with muted `https://` and `.com` addons, named by its visible field group label.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct InputGroupExample: View {
+    @State private var site = "lumen"
+    @State private var query = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: LumenSpacing.md) {
+            LumenInputGroup("Website", text: $site, placeholder: "your-site",
+                            leadingText: "https://", trailingText: ".com")
+            LumenInputGroup("Search projects", text: $query, placeholder: "Search projects", leading: {
+                LumenIcon(name: .search, size: .sm)
+            })
+        }
+    }
+}`,
+          description:
+            'A website field with `https://` and `.com` text addons, and a search field with a leading icon.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenFieldGroup, LumenInputGroup } from '@santi020k/lumen-react-native'
+import { useState } from 'react'
+
+export function WorkspaceAddress() {
+  const [site, setSite] = useState('lumen')
+
+  return (
+    <LumenFieldGroup label="Website" description="Your public workspace address.">
+      <LumenInputGroup
+        autoCapitalize="none"
+        label="Website"
+        leadingText="https://"
+        trailingText=".app"
+        value={site}
+        onValueChange={setSite}
+      />
+    </LumenFieldGroup>
+  )
+}`,
+          description:
+            'A website field that joins a muted `https://` prefix and `.app` suffix to the text in one frame.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
+    },
+    exports: { android: 'LumenInputGroup', apple: 'LumenInputGroup', 'react-native': 'LumenInputGroup' },
+    guidance: 'Use it for units, domains, and inline actions. Keep addon text short.',
+    name: 'Input group',
+    slug: 'input-group',
+    summary: 'Join a text field with prefix or suffix text, an icon, or a button in one frame.',
+    properties: [
+      property(
+        'leading / trailing / invalid',
+        'leading addon / trailing addon / error frame',
+        'none / none / false',
+        'Use it for units, domains, and inline actions.'
+      )
+    ]
+  },
+  {
+    accessibility: 'Counts graphemes and announces only at thresholds and at the limit.',
+    category: 'Forms',
+    examples: {
+      android: [
+        {
+          code: `import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun BioField() {
+    var bio by remember { mutableStateOf("") }
+    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
+        LumenTextarea(value = bio, onValueChange = { bio = it }, label = "Bio", minLines = 3)
+        LumenCharacterCount(text = bio, max = 160)
+    }
+}`,
+          description:
+            'A bio field with a grapheme-aware counter that warns near the limit and announces only threshold crossings.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct CharacterCountExample: View {
+    @State private var bio = "Design systems engineer building calm interfaces."
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: LumenSpacing.xs) {
+            LumenTextField("Short bio", text: $bio)
+            LumenCharacterCount(text: bio, max: 80)
+        }
+    }
+}`,
+          description: 'A bio field with a counter that warns near the 80-character limit and turns danger over it.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenCharacterCount, LumenTextarea } from '@santi020k/lumen-react-native'
+import { useState } from 'react'
+import { View } from 'react-native'
+
+export function BioField() {
+  const [bio, setBio] = useState('')
+
+  return (
+    <View style={{ gap: 6 }}>
+      <LumenTextarea label="Bio" value={bio} onChangeText={setBio} />
+      <LumenCharacterCount text={bio} max={160} />
+    </View>
+  )
+}`,
+          description:
+            'A bio field with a counter that turns warning near the limit and announces thresholds while typing.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
+    },
+    exports: { android: 'LumenCharacterCount', apple: 'LumenCharacterCount', 'react-native': 'LumenCharacterCount' },
+    guidance: 'It never truncates; validate the limit on submit.',
+    name: 'Character count',
+    slug: 'character-count',
+    summary: 'Show how many characters remain for a text field.',
+    properties: [
+      property(
+        'max / value / announceAt',
+        'limit / current text / thresholds',
+        'required / required / 20, 10, 0',
+        'It never truncates; validate the limit on submit.'
+      )
+    ]
+  },
+  {
+    accessibility: 'A heading names the summary, and each entry focuses its field.',
+    category: 'Forms',
+    examples: {
+      android: [
+        {
+          code: `import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import com.santi020k.lumen.*
+
+@Composable
+fun SignUpErrors() {
+    var email by remember { mutableStateOf("") }
+    val emailFocus = remember { FocusRequester() }
+    Column {
+        LumenErrorSummary(
+            errors = listOf(LumenFieldError("email", "Enter an email address")),
+            onSelectError = { emailFocus.requestFocus() }
+        )
+        LumenTextField(email, { email = it }, label = "Email",
+            modifier = Modifier.focusRequester(emailFocus), errorMessage = "Enter an email address")
+    }
+}`,
+          description:
+            'A form-level summary that takes focus when errors appear, with a link that moves focus to the email field.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct ErrorSummaryExample: View {
+    enum Field: String { case email, password }
+    @FocusState private var focused: Field?
+
+    private let errors = LumenFormErrors(
+        fields: [.init(name: "email", message: "Enter an email address."),
+                 .init(name: "password", message: "Use at least 12 characters.")],
+        form: ["We couldn't create your account."]
+    )
+
+    var body: some View {
+        LumenErrorSummary(errors: errors) { error in
+            focused = Field(rawValue: error.name)
+        }
+    }
+}`,
+          description: 'A form-level summary whose field errors move focus to the matching field.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenErrorSummary, type LumenErrorSummaryProps, LumenTextField } from '@santi020k/lumen-react-native'
+import { type ComponentRef, useRef } from 'react'
+import { type TextInput, View } from 'react-native'
+
+export function SignUpErrors({ errors }: Pick<LumenErrorSummaryProps, 'errors'>) {
+  const emailRef = useRef<ComponentRef<typeof TextInput>>(null)
+  const passwordRef = useRef<ComponentRef<typeof TextInput>>(null)
+
+  return (
+    <View style={{ gap: 16 }}>
+      <LumenErrorSummary
+        errors={errors}
+        onSelectError={error => {
+          const field = error.name === 'email' ? emailRef.current : passwordRef.current
+
+          field?.focus()
+        }}
+      />
+      <LumenTextField ref={emailRef} accessibilityLabel="Email" autoComplete="email" />
+      <LumenTextField ref={passwordRef} accessibilityLabel="Password" secureTextEntry />
+    </View>
+  )
+}`,
+          description:
+            'A summary of sign-up errors above the form whose entries move focus to the field that needs attention.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
+    },
+    exports: { android: 'LumenErrorSummary', apple: 'LumenErrorSummary', 'react-native': 'LumenErrorSummary' },
+    guidance: 'Show it after a failed submit and focus it so people hear the problem first.',
+    name: 'Error summary',
+    slug: 'error-summary',
+    summary: 'List form errors and move focus to the field that needs attention.',
+    properties: [
+      property(
+        'errors / heading / onSelectError',
+        'messages / title / focus callback',
+        'required / There is a problem / required',
+        'Show it after a failed submit and focus it so people hear the problem first.'
+      )
+    ]
+  },
+  {
+    accessibility: 'The summary exposes expanded state; the result count is announced politely.',
+    category: 'Forms',
+    examples: {
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun IssueFilters() {
+    var query by remember { mutableStateOf("") }
+    var filters by remember {
+        mutableStateOf(listOf(LumenActiveFilter("status", "Status", "Open"), LumenActiveFilter("owner", "Owner", "Ana")))
+    }
+    LumenFilterBar(
+        filters = filters,
+        onRemoveFilter = { id -> filters = filters.filter { it.id != id } },
+        onReset = { filters = emptyList() },
+        resultLabel = "24 results"
+    ) {
+        LumenSearchField(query, { query = it }, prompt = "Search issues")
+    }
+}`,
+          description:
+            'A collapsible filter area with a search control, removable active filters, a reset action, and a result count.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct FilterBarExample: View {
+    @State private var query = ""
+    @State private var filters: [LumenActiveFilter] = [
+        .init(id: "status", label: "Status", value: "Active"),
+        .init(id: "owner", label: "Owner", value: "Ana Torres")
+    ]
+
+    var body: some View {
+        LumenFilterBar(filters: filters, resultLabel: "24 projects",
+                       onRemoveFilter: { id in filters.removeAll { $0.id == id } },
+                       onReset: { filters.removeAll() }) {
+            LumenTextField("Search projects", text: $query)
+        }
+    }
+}`,
+          description: 'Collapsible project filters with removable active filters, a reset action and a result count.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenFilterBar, type LumenFilterBarFilter, LumenSearchField } from '@santi020k/lumen-react-native'
+import { useState } from 'react'
+
+export function ProjectFilters({ results }: { results: number }) {
+  const [query, setQuery] = useState('')
+  const [filters, setFilters] = useState<LumenFilterBarFilter[]>([{ id: 'status', label: 'Status', value: 'Active' }])
+
+  return (
+    <LumenFilterBar
+      filters={filters}
+      resultLabel={\`\${results} results\`}
+      onRemoveFilter={id => setFilters(current => current.filter(filter => filter.id !== id))}
+      onReset={() => setFilters([])}
+    >
+      <LumenSearchField prompt="Search projects" value={query} onChangeText={setQuery} />
+    </LumenFilterBar>
+  )
+}`,
+          description: 'Collapsible project filters with removable active filters, a reset action, and a result count.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
+    },
+    exports: { android: 'LumenFilterBar', apple: 'LumenFilterBar', 'react-native': 'LumenFilterBar' },
+    guidance: 'The host owns filter values and the result count text.',
+    name: 'Filter bar',
+    slug: 'filter-bar',
+    summary: 'Group filter controls with removable active filters and a result count.',
+    properties: [
+      property(
+        'filters / onRemoveFilter / resultLabel',
+        'active filters / removal callback / result text',
+        'required / required / none',
+        'The host owns filter values and the result count text.'
+      )
+    ]
+  },
+  {
+    accessibility: 'Hidden at zero; count changes are announced politely.',
+    category: 'Actions',
+    examples: {
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun FileSelectionBar() {
+    var selected by remember { mutableStateOf(setOf("report", "notes", "logo")) }
+    LumenSelectionBar(
+        count = selected.size,
+        onClear = { selected = emptySet() }
+    ) {
+        LumenButton(
+            onClick = { selected = emptySet() },
+            intent = LumenButtonIntent.Secondary,
+            size = LumenControlSize.Sm
+        ) { LumenText("Archive") }
+    }
+}`,
+          description:
+            'A bulk-action bar that shows the selected count with archive and clear actions and hides at zero.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct SelectionBarExample: View {
+    @State private var selected: Set<String> = ["brief", "notes", "photo"]
+
+    var body: some View {
+        List(["brief", "notes", "photo"], id: \\.self) { Text(verbatim: $0) }
+            .safeAreaInset(edge: .bottom) {
+                LumenSelectionBar(count: selected.count, onClear: { selected.removeAll() }) {
+                    LumenButton("Archive", intent: .secondary, size: .sm) {}
+                    LumenButton("Delete", intent: .quiet, tone: .danger, size: .sm) {}
+                }
+                .padding(.horizontal, LumenSpacing.lg)
+            }
+    }
+}`,
+          description:
+            'A bulk-action bar pinned above the bottom safe area that counts selected files and clears them.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenButton, LumenSelectionBar } from '@santi020k/lumen-react-native'
+
+interface FileSelectionBarProps {
+  selected: number
+  onArchive: () => void
+  onClear: () => void
+}
+
+export function FileSelectionBar({ selected, onArchive, onClear }: FileSelectionBarProps) {
+  return (
+    <LumenSelectionBar
+      count={selected}
+      label={{ one: '{count} file selected', other: '{count} files selected' }}
+      onClear={onClear}
+      actions={
+        <LumenButton intent="secondary" size="sm" onPress={onArchive}>
+          Archive
+        </LumenButton>
+      }
+    />
+  )
+}`,
+          description: 'Bulk file actions that appear while files are selected and announce the count politely.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
+    },
+    exports: { android: 'LumenSelectionBar', apple: 'LumenSelectionBar', 'react-native': 'LumenSelectionBar' },
+    guidance: 'Pin it to the bottom of the list screen while items are selected.',
+    name: 'Selection bar',
+    slug: 'selection-bar',
+    summary: 'Show bulk actions for selected items.',
+    properties: [
+      property(
+        'count / onClear / label',
+        'selected items / clear callback / count text',
+        'required / none / {count} selected',
+        'Pin it to the bottom of the list screen while items are selected.'
+      )
+    ]
+  },
+  {
+    accessibility: 'Filename and metadata read as one element; busy state is exposed.',
+    category: 'Data display',
+    examples: {
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun ReportAttachment() {
+    var uploading by remember { mutableStateOf(true) }
+    LumenAttachment(
+        name = "Quarterly report.pdf",
+        meta = if (uploading) "Uploading · 68%" else "2.4 MB · PDF",
+        icon = LumenIconName.FileText,
+        busy = uploading,
+        onClick = { uploading = false },
+        trailing = {
+            LumenIconButton(LumenIconName.Download, "Download Quarterly report.pdf", onClick = {}, size = LumenControlSize.Sm)
+        }
+    )
+}`,
+          description: 'A file row with a leading file icon, its size, a download action, and a busy upload sweep.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct AttachmentExample: View {
+    var body: some View {
+        VStack(spacing: LumenSpacing.md) {
+            LumenAttachment("Quarterly report.pdf", meta: "PDF · 2.4 MB", action: {}) {
+                LumenIconButton(name: .download, label: "Download Quarterly report.pdf", size: .sm) {}
+            }
+            LumenAttachment("Launch photo.heic", meta: "Uploading · 64%", icon: .image, busy: true) {
+                LumenIconButton(name: .x, label: "Cancel upload", size: .sm) {}
+            }
+        }
+    }
+}`,
+          description: 'A pressable file row with a download action and an image upload in progress.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenAttachment, LumenIconButton } from '@santi020k/lumen-react-native'
+
+export function ReportAttachment({ onOpen, onDownload }: { onOpen: () => void; onDownload: () => void }) {
+  return (
+    <LumenAttachment
+      name="Quarterly-report-2026.pdf"
+      meta="PDF · 2.4 MB"
+      onPress={onOpen}
+      trailing={
+        <LumenIconButton label="Download Quarterly-report-2026.pdf" name="download" size="sm" onPress={onDownload} />
+      }
+    />
+  )
+}`,
+          description: 'A pressable PDF attachment with its size and a separate download action.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
+    },
+    exports: { android: 'LumenAttachment', apple: 'LumenAttachment', 'react-native': 'LumenAttachment' },
+    guidance: 'Use a pressable attachment to open the file with the platform viewer.',
+    name: 'Attachment',
+    slug: 'attachment',
+    summary: 'Show a file with its name, metadata, and actions.',
+    properties: [
+      property(
+        'name / meta / busy',
+        'filename / size or type / upload state',
+        'required / none / false',
+        'Use a pressable attachment to open the file with the platform viewer.'
+      )
+    ]
+  },
+  {
+    accessibility: 'Named list; each row keeps its own actions.',
+    category: 'Data display',
+    examples: {
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun ProjectFiles() {
+    var files by remember { mutableStateOf(listOf("Brand guidelines.pdf", "Interview notes.md")) }
+    LumenAttachmentList(label = "Project files") {
+        files.forEach { file ->
+            key(file) {
+                LumenAttachment(
+                    name = file,
+                    meta = "Added today",
+                    trailing = { LumenIconButton(LumenIconName.X, "Remove $file", onClick = { files = files - file }, size = LumenControlSize.Sm) }
+                )
+            }
+        }
+    }
+}`,
+          description: 'A named, framed list of attachments separated by hairlines, each with its own remove action.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct AttachmentListExample: View {
+    var body: some View {
+        LumenAttachmentList("Project files") {
+            LumenAttachment("Brand guidelines.pdf", meta: "PDF · 8.1 MB", action: {}) {
+                LumenIconButton(name: .download, label: "Download Brand guidelines.pdf", size: .sm) {}
+            }
+            LumenAttachment("Hero image.png", meta: "Uploading · 32%", icon: .image, busy: true)
+            LumenAttachment("Release notes.md", meta: "Markdown · 12 KB", icon: .fileText)
+        }
+    }
+}`,
+          description: 'Three project files in one framed list separated by hairline dividers.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenAttachment, LumenAttachmentList } from '@santi020k/lumen-react-native'
+
+export function ProjectFiles() {
+  return (
+    <LumenAttachmentList label="Project files">
+      <LumenAttachment name="Design-system.fig" meta="Figma · 8.1 MB" />
+      <LumenAttachment busy icon="image" name="Onboarding-flow.png" meta="Uploading · 32%" />
+      <LumenAttachment icon="file-text" name="Release-notes.md" meta="Text · 4 KB" />
+    </LumenAttachmentList>
+  )
+}`,
+          description: 'Project files in one framed list, with one image still uploading.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
+    },
+    exports: { android: 'LumenAttachmentList', apple: 'LumenAttachmentList', 'react-native': 'LumenAttachmentList' },
+    guidance: 'Use it for message or form attachments.',
+    name: 'Attachment list',
+    slug: 'attachment-list',
+    summary: 'Group attachments in one framed list.',
+    properties: [
+      property(
+        'label / attachments',
+        'list name / rows',
+        'required / required',
+        'Use it for message or form attachments.'
+      )
+    ]
+  },
+  {
+    accessibility: "Decorative by default; put the count in the anchor's name.",
+    category: 'Data display',
+    examples: {
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun NotificationsButton() {
+    var unread by remember { mutableIntStateOf(3) }
+    LumenFloatingBadge(count = unread) {
+        LumenIconButton(
+            name = LumenIconName.Bell,
+            contentDescription = "Notifications, $unread unread",
+            onClick = { unread = 0 },
+            intent = LumenButtonIntent.Outline
+        )
+    }
+}`,
+          description: 'A decorative unread count on a notifications button whose accessible name carries the count.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct FloatingBadgeExample: View {
+    var body: some View {
+        HStack(spacing: LumenSpacing.xl) {
+            LumenFloatingBadge(count: 12) {
+                LumenIconButton(name: .mail, label: "Inbox, 12 unread", intent: .outline) {}
+            }
+            LumenFloatingBadge(count: 120) {
+                LumenIconButton(name: .bell, label: "Alerts, more than 99", intent: .outline) {}
+            }
+        }
+    }
+}`,
+          description: 'An inbox button with an unread count and an alerts button whose count caps at 99+.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenFloatingBadge, LumenIconButton } from '@santi020k/lumen-react-native'
+
+export function NotificationsButton({ unread, onPress }: { unread: number; onPress: () => void }) {
+  return (
+    <LumenFloatingBadge count={unread}>
+      <LumenIconButton
+        intent="outline"
+        label={\`Notifications, \${unread} unread\`}
+        name="bell"
+        onPress={onPress}
+      />
+    </LumenFloatingBadge>
+  )
+}`,
+          description: 'A notification button with an unread count over its corner, capped at 99+.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
+    },
+    exports: { android: 'LumenFloatingBadge', apple: 'LumenFloatingBadge', 'react-native': 'LumenFloatingBadge' },
+    guidance: 'Cap large counts, such as 99+.',
+    name: 'Floating badge',
+    slug: 'floating-badge',
+    summary: 'Overlay a count on an icon button or avatar.',
+    properties: [
+      property(
+        'count / max / content',
+        'number / cap / anchor',
+        'required / 99 / required',
+        'Cap large counts, such as 99+.'
+      )
+    ]
+  },
+  {
+    accessibility: 'Named group; each stat keeps its own summary.',
+    category: 'Data display',
+    examples: {
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun StorePerformance() {
+    LumenStatGroup(label = "Store performance") {
+        LumenStat(
+            label = "Revenue",
+            value = "$48.2K",
+            trend = LumenStatTrend("12%", LumenStatTrendDirection.Up, LumenMetricTone.Success)
+        )
+        LumenStat(label = "Orders", value = "1,204")
+        LumenStat(label = "Refund rate", value = "1.4%")
+    }
+}`,
+          description: 'A named group of store metrics that fits as many 160 dp columns as the width allows.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct StatGroupExample: View {
+    var body: some View {
+        LumenStatGroup("Workspace usage", dividers: true) {
+            LumenStat("Projects", value: "42")
+            LumenStat("Members", value: "18")
+            LumenStat("Storage", value: "64%")
+            LumenStat("Builds", value: "312")
+        }
+    }
+}`,
+          description: 'Four workspace stats on one framed surface divided by hairlines.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenStat, LumenStatGroup } from '@santi020k/lumen-react-native'
+
+export function SupportStats() {
+  return (
+    <LumenStatGroup dividers label="Support">
+      <LumenStat label="Open tickets" value="38" detail="Last 7 days" />
+      <LumenStat label="Median reply" value="1h 12m" trend={{ direction: 'down', label: '8 min', tone: 'success' }} />
+      <LumenStat label="Satisfaction" value="96%" />
+      <LumenStat label="Escalations" value="5" trend={{ direction: 'up', label: '2', tone: 'danger' }} />
+    </LumenStatGroup>
+  )
+}`,
+          description: 'Four support metrics in one divided frame that adapts its columns to the width.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
+    },
+    exports: { android: 'LumenStatGroup', apple: 'LumenStatGroup', 'react-native': 'LumenStatGroup' },
+    guidance: 'Use dividers to join the stats into one frame.',
+    name: 'Stat group',
+    slug: 'stat-group',
+    summary: 'Lay out related stats in an adaptive grid.',
+    properties: [
+      property(
+        'label / dividers / minimumWidth',
+        'group name / joined frame / column width',
+        'required / false / 160',
+        'Use dividers to join the stats into one frame.'
+      )
+    ]
+  },
+  {
+    accessibility: 'Ordered list; markers are decorative and titles are headings.',
+    category: 'Layout',
+    examples: {
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun SetupSteps() {
+    LumenSteps(
+        steps = listOf(
+            LumenStepsItem("Install the package", "Add com.santi020k:lumen-compose to your app module."),
+            LumenStepsItem("Wrap your app", "Call LumenTheme at the root of your content."),
+            LumenStepsItem("Compose your screens", "Build every screen from Lumen components.")
+        ),
+        layout = LumenStepsLayout.Rail
+    )
+}`,
+          description: 'An ordered setup guide with headings, body text, and a rail joining each numbered marker.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct StepsExample: View {
+    private let steps = [
+        LumenStep(title: "Add the package", body: "Add LumenUI with Swift Package Manager."),
+        LumenStep(title: "Apply a theme", body: "Wrap your root view with a Lumen theme."),
+        LumenStep(title: "Ship it")
+    ]
+
+    var body: some View {
+        LumenSteps(steps, layout: .rail)
+    }
+}`,
+          description: 'Three quick-start steps joined by a rail, numbered from 1.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenSteps } from '@santi020k/lumen-react-native'
+
+const setupSteps = [
+  { id: 'install', title: 'Install Lumen', body: 'Run the installer for your package manager.' },
+  { id: 'provider', title: 'Add the provider', body: 'Wrap the app in LumenProvider and choose a theme.' },
+  { id: 'build', title: 'Build your first screen', body: 'Import components from the root entry point.' }
+]
+
+export function GetStarted() {
+  return <LumenSteps label="Get started" layout="rail" steps={setupSteps} />
+}`,
+          description: 'Three numbered setup steps joined by a rail.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
+    },
+    exports: { android: 'LumenSteps', apple: 'LumenSteps', 'react-native': 'LumenSteps' },
+    guidance: 'Use it for setup guides. Use a stepper for a stateful workflow.',
+    name: 'Steps',
+    slug: 'steps',
+    summary: 'Show numbered instructions with titles and bodies.',
+    properties: [
+      property(
+        'steps / start / layout',
+        'items / first number / list or rail',
+        'required / 1 / list',
+        'Use it for setup guides.'
+      )
+    ]
+  },
+  {
+    accessibility: 'The trigger exposes expanded state; actions are named and close the menu.',
+    category: 'Actions',
+    examples: {
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun CreateSpeedDial() {
+    var last by remember { mutableStateOf<String?>(null) }
+    LumenSpeedDial(
+        actions = listOf(
+            LumenSpeedDialAction("New note", LumenIconName.Pencil, "note"),
+            LumenSpeedDialAction("Upload file", LumenIconName.Upload, "upload"),
+            LumenSpeedDialAction("Invite people", LumenIconName.UserPlus, "invite")
+        ),
+        onAction = { value -> last = value },
+        label = "Create"
+    )
+}`,
+          description: 'A create button that expands upward into labeled actions and closes after one is chosen.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct SpeedDialExample: View {
+    @State private var lastAction = "None"
+
+    var body: some View {
+        LumenSpeedDial("Create", actions: [
+            LumenSpeedDialAction("New project", value: "project", icon: .folder),
+            LumenSpeedDialAction("Upload file", value: "upload", icon: .upload),
+            LumenSpeedDialAction("Invite member", value: "invite", icon: .userPlus)
+        ]) { value in
+            lastAction = value
+        }
+        .padding(LumenSpacing.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+    }
+}`,
+          description: 'A create button in the bottom-trailing corner that opens three labelled actions upward.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenSpeedDial } from '@santi020k/lumen-react-native'
+
+export function CreateMenu({ onCreate }: { onCreate: (kind: string) => void }) {
+  return (
+    <LumenSpeedDial
+      label="Create"
+      actions={[
+        { icon: 'file-text', label: 'New document', value: 'document' },
+        { icon: 'folder', label: 'New folder', value: 'folder' },
+        { icon: 'upload', label: 'Upload file', value: 'upload' }
+      ]}
+      onAction={onCreate}
+    />
+  )
+}`,
+          description: 'A floating create button that expands three labeled actions upward and closes after a choice.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
+    },
+    exports: { android: 'LumenSpeedDial', apple: 'LumenSpeedDial', 'react-native': 'LumenSpeedDial' },
+    guidance: 'Keep it to a few related create actions.',
+    name: 'Speed dial',
+    slug: 'speed-dial',
+    summary: 'Expand a floating action button into labeled actions.',
+    properties: [
+      property(
+        'actions / onAction / direction',
+        'items / selection callback / expansion side',
+        'required / required / up',
+        'Keep it to a few related create actions.'
+      )
+    ]
+  }
+]
+
 const nativeDefinitions: ComponentDefinition[] = [
   ...sharedDefinitions,
   ...additionalDefinitions,
@@ -12438,7 +13423,8 @@ const nativeDefinitions: ComponentDefinition[] = [
   ...composeProductDefinitions,
   ...catalogParityDefinitions,
   ...aiDefinitions,
-  ...everydayDefinitions
+  ...everydayDefinitions,
+  ...workflowDefinitions
 ]
 
 const definedSlugs = new Set(nativeDefinitions.map(definition => definition.slug))
