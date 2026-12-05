@@ -25,7 +25,7 @@ gpui-kit = { version = "0.12", features = ["test-support"] }
 
 [features]
 default = ["fonts", "icons"]
-# Registers Lumen's four bundled variable fonts in `init`.
+# Registers Lumen's five bundled variable fonts in `init`.
 fonts = ["lumen-gpui-theme/fonts"]
 # Serves the Lucide catalog through `LumenAssets` and enables `LumenIcon`.
 icons = ["lumen-gpui-theme/icons"]
