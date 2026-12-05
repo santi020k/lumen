@@ -856,6 +856,16 @@
 
 ### Patch Changes
 
+- Keep a pressed chart datum under the pointer. A pointer press on an interactive chart scrolled the
+  pressed point to the center of a horizontally scrolling plot, so on narrow screens the release
+  landed on another element and the click never activated the datum. Keyboard selection, synced
+  charts and programmatic cursors still scroll their point into view; a controlled cursor that the
+  pointer proposed no longer does.
+
+- Name a Kanban column by its `[data-ui-kanban-column-label]` before the `h2` or `h3` around it.
+  Wrap the column name in that label when the heading also shows a count, so moves announce
+  "Move requested to In progress." rather than "In progress 1".
+
 - Give every component root the theme font. 89 component roots, including `Stat`, `StatGroup`,
   `DataTable`, `Breadcrumb`, `Toolbar`, the charts, the AI components and the layout primitives
   `Container`, `Stack` and `Grid`, set no font, so in an app that styled no `body` they rendered in

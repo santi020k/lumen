@@ -100,6 +100,17 @@ describe('Kanban feedback', () => {
     expect(live().querySelector('img, b')).toBeNull()
   })
 
+  it('names a column by its explicit label before the heading that also holds a count', () => {
+    const column = root.querySelector('[data-ui-kanban-column="done"]')
+
+    if (!column) throw new Error('Expected the done column')
+
+    column.innerHTML = '<h3><span data-ui-kanban-column-label>Ready</span> <span>2</span></h3>'
+    feedback.requestMove(move)
+    vi.runAllTimers()
+    expect(live().textContent).toBe('Move requested to Ready.')
+  })
+
   it('ignores malformed and nested-board results', () => {
     root.dispatchEvent(new CustomEvent('ui:kanban-move-result', { detail: { ...move, status: 'requested' } }))
     const nested = document.createElement('section')

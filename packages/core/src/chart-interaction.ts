@@ -107,6 +107,8 @@ export const createLumenChartInteractionController = (root: HTMLElement): LumenC
   const cleanups: (() => void)[] = []
   let controlledCursor: number | string | null | undefined
   let pendingAnnouncement: number | string | null | undefined
+  // A controlled cursor the pointer proposed; it is already under the pointer, so it isn't scrolled into view.
+  let pointerCursor: number | string | null | undefined
   let selected: number | string | null = null
   let pinned = false
   let dismissed = false
@@ -176,14 +178,18 @@ export const createLumenChartInteractionController = (root: HTMLElement): LumenC
     }
   }
 
-  const emit = (x: number | string | null, announce = false): void => {
+  const emit = (x: number | string | null, announce = false, reveal = announce): void => {
     if (controlledCursor === undefined) {
-      select(x, announce)
+      select(x, reveal)
 
       if (announce) announceSelection(x)
 
       synchronize(x)
-    } else pendingAnnouncement = announce ? x : undefined
+    } else {
+      pendingAnnouncement = announce ? x : undefined
+
+      pointerCursor = reveal ? undefined : x
+    }
 
     const EventClass = root.ownerDocument.defaultView?.CustomEvent
 
@@ -289,7 +295,9 @@ export const createLumenChartInteractionController = (root: HTMLElement): LumenC
 
     plot?.focus({ preventScroll: true })
 
-    emit(closest(event), true)
+    // The pressed point is already under the pointer. Scrolling it to the center of a narrow plot
+    // would move it away before the release, so the click would miss the datum it started on.
+    emit(closest(event), true, false)
   }
 
   const leave = (): void => {
@@ -383,11 +391,13 @@ export const createLumenChartInteractionController = (root: HTMLElement): LumenC
 
       const changed = value !== selected
 
-      select(value, true)
+      select(value, pointerCursor !== value)
 
       if (pendingAnnouncement === value) announceSelection(value)
 
       pendingAnnouncement = undefined
+
+      pointerCursor = undefined
 
       if (changed) synchronize(value)
     }

@@ -59,8 +59,8 @@ Configure the surface you use:
 | React    | `useKanban({ locale: 'es-CO', labels: { requested, completed, failed } })` | `kanban.reportMoveResult(result)`                                        |
 
 Every label is a text template with `{column}` and `{item}` placeholders. Missing or blank
-overrides use the localized default. Column names use their `aria-label`, first `h2`, `h3` or
-`[data-ui-kanban-column-label]`, then the column value. Item names use `aria-label`,
+overrides use the localized default. Column names use their `aria-label`, then
+`[data-ui-kanban-column-label]`, then the first `h2` or `h3`, then the column value. Item names use `aria-label`,
 `data-ui-kanban-item-label`, then the item ID. Result details can override both labels:
 
 ```ts
