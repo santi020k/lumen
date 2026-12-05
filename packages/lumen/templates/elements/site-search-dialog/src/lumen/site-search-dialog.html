@@ -2,7 +2,7 @@
 <lumen-recipe-elements-site-search id="site-search" data-search-shortcut data-loading="Searching…" data-empty="No results found." data-failure="Search could not be loaded." data-results="Results found: {count}">
   <lumen-link class="search-fallback"><a href="/search/">Search</a></lumen-link>
   <lumen-button class="search-trigger" data-search-trigger data-ui-dialog-trigger="site-search-owner" aria-controls="site-search-dialog" aria-haspopup="dialog" hidden><span class="search-trigger-label">Search <lumen-kbd aria-hidden="true" data-search-shortcut-hint>Ctrl/⌘ K</lumen-kbd></span></lumen-button>
-  <lumen-dialog id="site-search-owner" data-native-dialog>
+  <lumen-dialog id="site-search-owner">
     <dialog id="site-search-dialog" class="portable-dialog search-dialog" aria-labelledby="site-search-title">
       <lumen-dialog-header class="search-heading">
         <lumen-dialog-title><h2 id="site-search-title">Search this site</h2></lumen-dialog-title>

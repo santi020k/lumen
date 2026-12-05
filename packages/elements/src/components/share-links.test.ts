@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, expect, test, vi } from 'vitest'
+import { lumenShareResultEventName, lumenShareStartEventName, readLumenShareResult } from '@santi020k/lumen-core'
+import { afterEach, beforeAll, expect, type Mock, onTestFinished, test, vi } from 'vitest'
 
 import { LumenShareLinksElement, lumenShareLinksElementConfig } from './share-links.js'
 
@@ -28,6 +29,45 @@ const create = async (attributes: Record<string, string>): Promise<LumenShareLin
 
   return root
 }
+
+/** Lets the share promise chain settle through every pending microtask. */
+const settled = async (): Promise<void> => {
+  await new Promise<void>(resolve => {
+    setTimeout(resolve, 0)
+  })
+}
+
+interface PendingShare {
+  settle: (error?: Error) => void
+  share: Mock<(data?: ShareData) => Promise<void>>
+}
+
+/** Stubs navigator.share with a share sheet that stays open until the test settles it. */
+const stubPendingShare = (): PendingShare => {
+  let finish: ((error?: Error) => void) | undefined
+
+  const share = vi.fn(
+    (_data?: ShareData) =>
+      new Promise<void>((resolve, reject) => {
+        finish = error => {
+          if (error) reject(error)
+          else resolve()
+        }
+      })
+  )
+
+  vi.stubGlobal('navigator', { share })
+
+  return {
+    settle: error => {
+      finish?.(error)
+    },
+    share
+  }
+}
+
+const nativeButton = (root: HTMLElement): HTMLButtonElement =>
+  required(root.querySelector<HTMLButtonElement>('[data-ui-share-native]'))
 
 beforeAll(() => {
   if (!customElements.get(lumenShareLinksElementConfig.tagName)) {
@@ -156,12 +196,10 @@ test('native share marks busy, ignores repeat activation, and reports failures w
   const button = required(root.querySelector<HTMLButtonElement>('[data-ui-share-native]'))
   const results: string[] = []
 
-  root.addEventListener('ui:share-result', event => {
-    if (!(event instanceof CustomEvent)) return
+  root.addEventListener(lumenShareResultEventName, event => {
+    const result = readLumenShareResult(event)
 
-    const detail: unknown = event.detail
-
-    if (typeof detail === 'object' && detail !== null && 'result' in detail) results.push(String(detail.result))
+    if (result) results.push(result)
   })
 
   expect(button.hidden).toBe(false)
@@ -183,6 +221,155 @@ test('native share marks busy, ignores repeat activation, and reports failures w
 
   expect(button.hasAttribute('aria-busy')).toBe(false)
   expect(results).toEqual(['failed'])
+})
+
+test('dispatches one bubbling start event from the host before sharing and none while pending', async () => {
+  const { settle, share } = stubPendingShare()
+  const root = await create({ 'native-share': '', url: 'https://example.com' })
+  const button = nativeButton(root)
+  const starts: { busy: string | null; event: Event; shareCalls: number }[] = []
+  const results: (string | undefined)[] = []
+
+  const listeners = new AbortController()
+
+  onTestFinished(() => {
+    listeners.abort()
+  })
+
+  document.addEventListener(
+    lumenShareStartEventName,
+    event => {
+      starts.push({ busy: button.getAttribute('aria-busy'), event, shareCalls: share.mock.calls.length })
+    },
+    { signal: listeners.signal }
+  )
+
+  root.addEventListener(lumenShareResultEventName, event => {
+    results.push(readLumenShareResult(event))
+  })
+
+  button.click()
+
+  button.click()
+
+  expect(starts).toHaveLength(1)
+  expect(starts[0]?.event.target).toBe(root)
+  expect(starts[0]?.event.bubbles).toBe(true)
+  expect(starts[0]?.event.cancelable).toBe(false)
+  expect(starts[0]?.busy).toBe('true')
+  expect(starts[0]?.shareCalls).toBe(0)
+  expect(share).toHaveBeenCalledTimes(1)
+  expect(results).toEqual([])
+
+  settle()
+
+  await settled()
+
+  expect(results).toEqual(['shared'])
+
+  button.click()
+
+  expect(starts).toHaveLength(2)
+})
+
+test('returns focus to the native button before reporting when the share sheet dropped it', async () => {
+  const { settle } = stubPendingShare()
+  const root = await create({ 'native-share': '', url: 'https://example.com' })
+  const button = nativeButton(root)
+  const focusedAtResult: (Element | null)[] = []
+
+  root.addEventListener(lumenShareResultEventName, () => {
+    focusedAtResult.push(document.activeElement)
+  })
+
+  button.focus()
+
+  button.click()
+
+  button.blur()
+
+  expect(document.activeElement).toBe(document.body)
+
+  settle(Object.assign(new Error('cancelled'), { name: 'AbortError' }))
+
+  await settled()
+
+  expect(document.activeElement).toBe(button)
+  expect(focusedAtResult).toEqual([button])
+})
+
+test('restores focus to the current native button after a rebuild during the share', async () => {
+  const { settle } = stubPendingShare()
+  const root = await create({ 'native-share': '', url: 'https://example.com' })
+  const original = nativeButton(root)
+
+  original.focus()
+
+  original.click()
+
+  original.blur()
+
+  root.setAttribute('native-share-label', 'Share now')
+
+  const rebuilt = nativeButton(root)
+
+  expect(rebuilt).not.toBe(original)
+  expect(rebuilt.getAttribute('aria-busy')).toBe('true')
+
+  settle()
+
+  await settled()
+
+  expect(document.activeElement).toBe(rebuilt)
+})
+
+test('leaves focus where the visitor moved it during the share', async () => {
+  const { settle } = stubPendingShare()
+  const root = await create({ 'native-share': '', targets: 'x', url: 'https://example.com' })
+  const button = nativeButton(root)
+  const link = required(root.querySelector<HTMLAnchorElement>('a[data-target="x"]'))
+  const results: (string | undefined)[] = []
+
+  root.addEventListener(lumenShareResultEventName, event => {
+    results.push(readLumenShareResult(event))
+  })
+
+  button.focus()
+
+  button.click()
+
+  link.focus()
+
+  settle(new Error('denied'))
+
+  await settled()
+
+  expect(results).toEqual(['failed'])
+  expect(document.activeElement).toBe(link)
+})
+
+test('a share that settles after disconnect reports nothing and moves no focus', async () => {
+  const { settle } = stubPendingShare()
+  const root = await create({ 'native-share': '', url: 'https://example.com' })
+  const button = nativeButton(root)
+  const results: (string | undefined)[] = []
+
+  root.addEventListener(lumenShareResultEventName, event => {
+    results.push(readLumenShareResult(event))
+  })
+
+  button.focus()
+
+  button.click()
+
+  root.remove()
+
+  settle()
+
+  await settled()
+
+  expect(results).toEqual([])
+  expect(document.activeElement).toBe(document.body)
 })
 
 test('disconnect removes native share listeners', async () => {

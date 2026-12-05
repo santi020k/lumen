@@ -47,7 +47,8 @@ end at every width.
 ```
 
 Astro must mount `@santi020k/lumen-astro/runtime` once in the root layout. The Elements starter uses
-`lumen-dialog layout="responsive"`; for a sheet, change it to `lumen-sheet`, remove `layout`, and
+`lumen-dialog layout="responsive"` around a native `dialog`, which keeps it hidden until it opens and
+modal while open; for a sheet, change it to `lumen-sheet`, remove `layout`, and
 replace its trigger/close data attributes with `data-ui-sheet-trigger` and `data-ui-sheet-close`.
 Give each instance unique IDs.
 

@@ -1513,7 +1513,9 @@ owns regeneration, rating storage, and sending.
 `Marquee`, `TextRoll`, `Testimonial`, `TestimonialGroup`, and `ShareLinks` are exported by the main
 package. They render the same markup and classes as their Astro and Elements counterparts.
 `ShareLinks` requires an absolute `url`; it reveals its native share button only on the client when
-`navigator.share` exists, and it reports the outcome through `onShareResult`. `Pagination` accepts
+`navigator.share` exists. `onShareStart` runs when a native share begins, and `onShareResult`
+receives the outcome after focus returns to the button if the share sheet left nothing focused.
+A press while a share is pending runs neither callback. `Pagination` accepts
 `current`, `total`, and `href` to render its own page list, and `BackToTop` accepts `revealAfter`
 and `focusTarget`.
 

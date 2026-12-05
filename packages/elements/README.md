@@ -859,7 +859,9 @@ Use `lumen-dialog`, `lumen-drawer`, or `lumen-sheet` as the behavior owner (with
 `data-ui-dialog-*`, `data-ui-drawer-*`, and `data-ui-sheet-*` trigger and close attributes). Their
 public methods are `show(trigger?)` and `close()`, not `showModal()` on the custom host. A sheet
 docks to the inline end; `side="start"` docks it to the inline start, and right-to-left pages mirror
-both. A native `dialog` child is their documented modal contract:
+both. A native `dialog` child is their documented modal contract. That child is the styled surface:
+the component classes, including `layout` and `glass`, apply to it, and the host draws no box of its
+own:
 
 ```html
 <lumen-button data-ui-dialog-trigger="profile-dialog">Edit profile</lumen-button>
@@ -1004,7 +1006,10 @@ for dynamic options, controlled inputs and migration guidance.
 `lumen-share-links` share markup and classes with the Astro and React adapters. Some of them render
 other Lumen elements, and defining them also defines those dependencies:
 `defineLumenElements(['ShareLinks'])` also registers `lumen-copy-button`, and `TestimonialGroup`
-also registers `lumen-testimonial`. Pass `items` to `lumen-marquee` as a JSON string array or
+also registers `lumen-testimonial`. With `native-share`, `lumen-share-links` dispatches bubbling
+`ui:share-start` and `ui:share-result` events from the host, returning focus to the share button
+first if the share sheet left nothing focused; read the outcome with `readLumenShareResult` from
+`@santi020k/lumen-core`. Pass `items` to `lumen-marquee` as a JSON string array or
 through the `items` property. `lumen-pagination` renders its own page list from `current`, `total`,
 and a validated `href-template` containing `{page}`. `lumen-back-to-top` accepts `reveal-after`
 and `focus-target`. It is a `role="button"` host in the tab order that activates on click, Enter, and

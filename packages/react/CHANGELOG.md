@@ -47,9 +47,9 @@
   scope feedback to its board and move detail, repeat identical messages and clean up pending work.
 
 - Add an opt-in `layout="responsive"` to Dialog. It stays a centered panel on wide screens and becomes
-  a full-width bottom drawer at 40rem and below, sliding up from the lower edge with its padding clear
-  of the home indicator. It stays the same dialog element, so typed values survive a rotation.
-  `centered` remains the default.
+  a full-width bottom drawer at 40rem and below, sliding up from the lower edge. Its last region, a
+  footer or a closing body, stays clear of the home indicator. It stays the same dialog element, so
+  typed values survive a rotation. `centered` remains the default.
 
 - Add cycle-safe collection movement, optional table width/order/pinning controls, and reviewed record
   editing with retained drafts and uncertain-outcome reconciliation. Ship complete React record,
@@ -104,9 +104,9 @@
   - `Marquee`: a CSS-only scrolling band of short items with a pause checkbox that works without JavaScript. It rests as one static line under reduced motion and pauses while focus is inside. Pass `items`, or `<li>` children (Astro slot, React children, Elements direct children); the content renders once in a visible list and again in an `aria-hidden`, `inert` clone without `id` attributes. `decorative` defaults to true for `items` and false for children, so pass `label` with children. `direction` (`start`, `end`, `up`, `down`), `gap`, `fade`, and `duration` (seconds, clamped to 2–600, overriding `speed`) shape the loop. Core adds `resolveLumenMarqueeDuration`, `normalizeLumenMarqueeDirection`, `normalizeLumenMarqueeGap`, `lumenMarqueeDurationBounds`, and the `LumenMarqueeDirection` and `LumenMarqueeGap` types; React adds the `MarqueeGap` type.
   - `TextRoll`: a hover and focus label roll for links and buttons. Assistive technology reads the label once. Long labels fall back from per-character to line mode, so untrusted input stays bounded.
   - `Testimonial` and `TestimonialGroup`: an attributed quote figure with a validated `cite`, the author's job title as `authorRole` (Elements: `author-role`, so an ARIA `role` still reaches the figure), a decorative avatar, and spotlight or grid layouts.
-  - `ShareLinks`: a copy-link button (reusing `CopyButton`), an optional native share button shown only where `navigator.share` exists, and URL-encoded intent links for email, LinkedIn, X, WhatsApp, Bluesky, and Reddit.
+  - `ShareLinks`: a copy-link button (reusing `CopyButton`), an optional native share button shown only where `navigator.share` exists, and URL-encoded intent links for email, LinkedIn, X, WhatsApp, Bluesky, and Reddit. A native share announces its start with a bubbling `ui:share-start` event (React: `onShareStart`) and its outcome with `ui:share-result` (React: `onShareResult`); a press while a share is pending does nothing. When the share sheet leaves nothing focused, focus returns to the share button before the outcome is reported.
 
-  New core helpers: `createLumenShareLinks`, `createLumenShareHref`, `requestLumenNativeShare`, `resolveLumenTextRoll`, `getLumenPaginationItems`, and `createLumenPaginationModel`.
+  New core helpers: `createLumenShareLinks`, `createLumenShareHref`, `requestLumenNativeShare`, `readLumenShareResult`, `restoreLumenShareFocus`, `resolveLumenTextRoll`, `getLumenPaginationItems`, and `createLumenPaginationModel`. `lumenShareStartEventName`, `lumenShareResultEventName`, `lumenNativeShareResults` and the `LumenShareResultDetail` type describe the share events.
 
   Improve existing components. Both changes are additive; without the new props, behavior is unchanged.
 

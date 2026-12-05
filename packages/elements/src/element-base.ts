@@ -15,7 +15,8 @@ export type LumenElementConstructor = CustomElementConstructor & {
   config: LumenElementConfig
 }
 
-const appliedClassNames = new WeakMap<HTMLElement, string[]>()
+/** The classes each element last applied, and the node that received them, so a target change cleans up. */
+const appliedClassNames = new WeakMap<HTMLElement, { classNames: string[]; target: HTMLElement }>()
 
 const mergeClassNames = (...classNames: (boolean | string | null | undefined)[]) =>
   composeClassName(...classNames)
@@ -48,6 +49,11 @@ export class LumenElement extends HTMLElement {
     return (this.constructor as typeof LumenElement).config
   }
 
+  /** The node that carries the component classes. An element that wraps a native surface returns it. */
+  protected get classNameTarget(): HTMLElement {
+    return this
+  }
+
   private applyDefaults() {
     for (const [name, value] of Object.entries(this.config.defaults ?? {})) {
       if (!this.hasAttribute(name)) {
@@ -61,11 +67,9 @@ export class LumenElement extends HTMLElement {
   }
 
   private applyClassNames() {
-    const previousClassNames = appliedClassNames.get(this) ?? []
+    const previous = appliedClassNames.get(this)
 
-    for (const className of previousClassNames) {
-      this.classList.remove(className)
-    }
+    if (previous) previous.target.classList.remove(...previous.classNames)
 
     const classNames = mergeClassNames(this.config.baseClassName)
 
@@ -81,9 +85,11 @@ export class LumenElement extends HTMLElement {
       }
     }
 
-    this.classList.add(...classNames)
+    const target = this.classNameTarget
 
-    appliedClassNames.set(this, classNames)
+    target.classList.add(...classNames)
+
+    appliedClassNames.set(this, { classNames, target })
   }
 }
 

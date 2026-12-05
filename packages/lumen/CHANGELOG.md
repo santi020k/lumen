@@ -86,9 +86,9 @@
   safe text rendering, stable release links, and accessible unread-count announcements.
 
 - Add an opt-in `layout="responsive"` to Dialog. It stays a centered panel on wide screens and becomes
-  a full-width bottom drawer at 40rem and below, sliding up from the lower edge with its padding clear
-  of the home indicator. It stays the same dialog element, so typed values survive a rotation.
-  `centered` remains the default.
+  a full-width bottom drawer at 40rem and below, sliding up from the lower edge. Its last region, a
+  footer or a closing body, stays clear of the home indicator. It stays the same dialog element, so
+  typed values survive a rotation. `centered` remains the default.
 
 - Expose canonical React recipes through a shadcn-compatible registry adapter with explicit file destinations and setup dependencies.
 
@@ -163,9 +163,9 @@
   - `Marquee`: a CSS-only scrolling band of short items with a pause checkbox that works without JavaScript. It rests as one static line under reduced motion and pauses while focus is inside. Pass `items`, or `<li>` children (Astro slot, React children, Elements direct children); the content renders once in a visible list and again in an `aria-hidden`, `inert` clone without `id` attributes. `decorative` defaults to true for `items` and false for children, so pass `label` with children. `direction` (`start`, `end`, `up`, `down`), `gap`, `fade`, and `duration` (seconds, clamped to 2–600, overriding `speed`) shape the loop. Core adds `resolveLumenMarqueeDuration`, `normalizeLumenMarqueeDirection`, `normalizeLumenMarqueeGap`, `lumenMarqueeDurationBounds`, and the `LumenMarqueeDirection` and `LumenMarqueeGap` types; React adds the `MarqueeGap` type.
   - `TextRoll`: a hover and focus label roll for links and buttons. Assistive technology reads the label once. Long labels fall back from per-character to line mode, so untrusted input stays bounded.
   - `Testimonial` and `TestimonialGroup`: an attributed quote figure with a validated `cite`, the author's job title as `authorRole` (Elements: `author-role`, so an ARIA `role` still reaches the figure), a decorative avatar, and spotlight or grid layouts.
-  - `ShareLinks`: a copy-link button (reusing `CopyButton`), an optional native share button shown only where `navigator.share` exists, and URL-encoded intent links for email, LinkedIn, X, WhatsApp, Bluesky, and Reddit.
+  - `ShareLinks`: a copy-link button (reusing `CopyButton`), an optional native share button shown only where `navigator.share` exists, and URL-encoded intent links for email, LinkedIn, X, WhatsApp, Bluesky, and Reddit. A native share announces its start with a bubbling `ui:share-start` event (React: `onShareStart`) and its outcome with `ui:share-result` (React: `onShareResult`); a press while a share is pending does nothing. When the share sheet leaves nothing focused, focus returns to the share button before the outcome is reported.
 
-  New core helpers: `createLumenShareLinks`, `createLumenShareHref`, `requestLumenNativeShare`, `resolveLumenTextRoll`, `getLumenPaginationItems`, and `createLumenPaginationModel`.
+  New core helpers: `createLumenShareLinks`, `createLumenShareHref`, `requestLumenNativeShare`, `readLumenShareResult`, `restoreLumenShareFocus`, `resolveLumenTextRoll`, `getLumenPaginationItems`, and `createLumenPaginationModel`. `lumenShareStartEventName`, `lumenShareResultEventName`, `lumenNativeShareResults` and the `LumenShareResultDetail` type describe the share events.
 
   Improve existing components. Both changes are additive; without the new props, behavior is unchanged.
 
@@ -714,14 +714,17 @@
     count renders nothing. `headingId` now names the title text, so a labelled section's name
     excludes the count.
   - `share` uses `ShareLinks` for the copy action and the native share button instead of its own
-    `navigator.share` code. The recipe still closes the dialog after a completed share and announces
-    cancellation and failure. A pending share marks the button `aria-busy` instead of disabling it,
-    and a new `labels.actions` names the share actions group.
+    `navigator.share` code, and follows its `ui:share-start` and `ui:share-result` events. The recipe
+    still closes the dialog after a completed share and announces cancellation and failure. A pending
+    share marks the button `aria-busy` instead of disabling it, and a new `labels.actions` names the
+    share actions group. The Astro recipe now also needs `@santi020k/lumen-core`.
   - `adaptive-overlay` and `card-detail` use `Dialog layout="responsive"` instead of their own phone
     placement CSS: centered on wide screens and a bottom drawer at 40rem and narrower. The adaptive
     overlay's drawer used to start below 48rem; card-detail used to stay a narrow centered dialog on
-    phones, and its sheet now fills a phone's width. The Web Components adaptive overlay keeps its
-    native `dialog` child for full modality, so its stylesheet carries the same 40rem drawer.
+    phones, and its sheet now fills a phone's width. Their Web Components versions keep a native
+    `dialog` child for full modality and set `layout` on its host. card-detail's Web Components dialog
+    stays hidden until it opens. The Web Components `image-viewer` and `site-search-dialog` recipes
+    lift Dialog's 34rem cap on their wider native dialogs.
 
 ### Patch Changes
 

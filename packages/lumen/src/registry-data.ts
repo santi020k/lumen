@@ -152,7 +152,7 @@ export const lumenRegistry = {
         'Link',
         'ShareLinks'
       ],
-      dependencies: ['@santi020k/lumen-astro'],
+      dependencies: ['@santi020k/lumen-astro', '@santi020k/lumen-core'],
       setup: {
         astro: {
           runtime: '@santi020k/lumen-astro/runtime',

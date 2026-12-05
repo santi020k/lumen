@@ -5872,10 +5872,18 @@
   }
 
   @media (max-width: 40rem) {
-    /* A compound dialog drops its own padding, so its footer keeps the home-indicator clearance. */
-    .ui-dialog--responsive .ui-dialog-footer {
+    /* A compound dialog drops its own padding, so the region that ends it, its footer or a closing
+       body, keeps the home-indicator clearance. */
+    .ui-dialog--responsive .ui-dialog-footer,
+    .ui-dialog--responsive > .ui-dialog-body:last-child {
       padding-block-end: calc(1.5rem + env(safe-area-inset-bottom, 0px));
     }
+  }
+
+  /* A native dialog child is the surface and carries the classes; the host keeps behavior only, so
+     it draws no box of its own. */
+  :is(lumen-dialog, lumen-alert-dialog, lumen-drawer, lumen-sheet):has(> dialog) {
+    display: contents;
   }
 
   lumen-dialog-close {
