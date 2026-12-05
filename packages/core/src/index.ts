@@ -285,6 +285,20 @@ export {
   resolveLumenDeviceFrame,
   resolveLumenDeviceFrameColor
 } from './device-frame.js'
+export {
+  createLumenDialogFormController,
+  isLumenDialogDismissLocked,
+  type LumenDialogFormController,
+  type LumenDialogFormControllerOptions,
+  type LumenDialogFormSubmitDetail,
+  lumenDialogDismissLockAttribute,
+  lumenDialogFormFailureMessage,
+  lumenDialogFormSubmitEventName,
+  readLumenDialogFormSubmitDetail,
+  readLumenFormValidationErrors,
+  resolveLumenFormErrorFocusTarget,
+  setLumenDialogDismissLock
+} from './dialog-form.js'
 export { getLumenDirectionalKey } from './direction.js'
 export {
   type LumenErrorStateAnnouncement,
@@ -392,6 +406,23 @@ export {
   normalizeLumenImageComparisonValue,
   syncLumenImageComparisonMode
 } from './image-comparison.js'
+export {
+  createLumenInlineEditController,
+  formatLumenInlineEditLabel,
+  getLumenInlineEditValidationMessage,
+  type LumenInlineEditChangeDetail,
+  type LumenInlineEditControl,
+  type LumenInlineEditController,
+  type LumenInlineEditControllerOptions,
+  type LumenInlineEditLabels,
+  type LumenInlineEditState,
+  lumenInlineEditChangeEvent,
+  lumenInlineEditLabelAttributes,
+  lumenInlineEditLabels,
+  normalizeLumenInlineEditValue,
+  readLumenInlineEditLabels,
+  resolveLumenInlineEditLabels
+} from './inline-edit.js'
 export {
   createLumenKanbanMoveDetail,
   createLumenKanbanMoveResultDetail,
@@ -656,6 +687,40 @@ export {
   resolveLumenParallax
 } from './scroll-motion.js'
 export {
+  bindLumenSearchDialog,
+  createLumenSearchDialogController,
+  isLumenSearchDialogEditableTarget,
+  isLumenSearchDialogShortcut,
+  type LumenSearchDialogAttributes,
+  type LumenSearchDialogController,
+  type LumenSearchDialogControllerOptions,
+  type LumenSearchDialogKeyAction,
+  type LumenSearchDialogLabelInput,
+  type LumenSearchDialogLabels,
+  type LumenSearchDialogRequestDetail,
+  type LumenSearchDialogStatus,
+  type LumenSearchProvider,
+  type LumenSearchResult,
+  type LumenSearchResults,
+  lumenSearchDialogDefaultLabels,
+  lumenSearchDialogKeyShortcuts,
+  lumenSearchDialogRequestEvent,
+  lumenSearchDialogStatusLabelAttributes,
+  lumenSearchDialogTriggerClassName,
+  lumenSearchDialogTriggerLabel,
+  normalizeLumenSearchResults,
+  readLumenSearchDialogRequest,
+  resolveLumenSearchDialogAttributes,
+  resolveLumenSearchDialogIds,
+  resolveLumenSearchDialogKey,
+  resolveLumenSearchDialogLabels,
+  resolveLumenSearchDialogShortcutHint,
+  resolveLumenSearchDialogStatusText,
+  resolveLumenSearchDialogTarget,
+  resolveLumenSearchResultHref,
+  syncLumenSearchDialogTrigger
+} from './search-dialog.js'
+export {
   createLumenSecretValueController,
   createLumenSecretValueMask,
   getLumenSecretValueCopyLabel,
@@ -735,8 +800,10 @@ export {
 export {
   createLumenSiteHeaderController,
   isLumenSiteHeaderScrolled,
+  type LumenSiteHeaderCollapse,
   type LumenSiteHeaderController,
-  lumenSiteHeaderScrollThreshold
+  lumenSiteHeaderScrollThreshold,
+  resolveLumenSiteHeaderCollapse
 } from './site-header.js'
 export {
   bindLumenSplitTextLines,

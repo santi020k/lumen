@@ -155,6 +155,10 @@
       "types": "./dist/entries/kbd.d.ts",
       "import": "./dist/entries/kbd.js"
     },
+    "./components/search-dialog": {
+      "types": "./dist/entries/search-dialog.d.ts",
+      "import": "./dist/entries/search-dialog.js"
+    },
     "./components/search-field": {
       "types": "./dist/entries/search-field.d.ts",
       "import": "./dist/entries/search-field.js"

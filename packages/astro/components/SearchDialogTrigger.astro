@@ -1,0 +1,42 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/search-dialog-trigger.css'
+
+import {
+  composeClassName,
+  lumenSearchDialogTriggerClassName,
+  lumenSearchDialogTriggerLabel
+} from '@santi020k/lumen-core'
+
+import Kbd from './Kbd.astro'
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'href'> {
+  class?: string | null
+  className?: string
+  /** Search page the link opens without JavaScript, or with a modified click. */
+  fallbackHref: string
+  /** Visible text when the trigger has no content of its own. */
+  label?: string | undefined
+  /** The `id` of the SearchDialog to open. */
+  target: string
+}
+
+const { class: classProp = '', className = '', fallbackHref, label, target, ...rest } = Astro.props
+
+const text = label?.trim() || lumenSearchDialogTriggerLabel
+---
+
+<a
+  {...rest}
+  class={composeClassName(lumenSearchDialogTriggerClassName, classProp, className)}
+  data-slot="search-dialog-trigger"
+  data-ui-search-dialog-trigger={target}
+  href={fallbackHref}
+>
+  <span class="ui-button__content">
+    {Astro.slots.has('default') ? <slot /> : <span>{text}</span>}
+    <Kbd aria-hidden="true" class="ui-search-dialog-trigger__shortcut" data-slot="search-dialog-shortcut">Ctrl K</Kbd>
+  </span>
+</a>

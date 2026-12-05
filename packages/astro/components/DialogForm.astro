@@ -1,0 +1,36 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/dialog-form.css'
+
+import { composeClassName, lumenDialogFormFailureMessage } from '@santi020k/lumen-core'
+
+import Form from './Form.astro'
+
+interface Props extends HTMLAttributes<'form'> {
+  class?: string | null
+  className?: string
+  /** Shown in the form's ErrorSummary when a `waitUntil` request rejects. Values stay in place. */
+  failureMessage?: string
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  failureMessage = lumenDialogFormFailureMessage,
+  method = 'dialog',
+  ...rest
+} = Astro.props
+---
+
+<Form
+  {...rest}
+  class={composeClassName('ui-dialog-form', classProp, className)}
+  data-failure-message={failureMessage}
+  data-slot="dialog-form"
+  data-ui-dialog-form
+  method={method}
+>
+  <slot />
+</Form>

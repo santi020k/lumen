@@ -35,6 +35,23 @@
 
 ### Minor Changes
 
+- `SiteHeader` adds `collapse="sheet"`: below 40rem the navigation and actions open in an
+  off-canvas popover sheet with a close button named by `closeLabel`. The inline panel stays the
+  default.
+
+- Add `SearchDialog` and `SearchDialogTrigger` for modal site search. Bind results with
+  `bindLumenSearchDialog` from the new `@santi020k/lumen-astro/search-dialog` entry. Without
+  JavaScript the trigger stays a link to `fallbackHref`.
+
+- Add `DialogForm`, the form part of `Dialog` and `AlertDialog`. While a submission is pending,
+  Escape, outside presses and `DialogClose` leave the dialog open. Returned errors fill the
+  `ErrorSummary`, mark their fields invalid and keep the entered values, and success closes the
+  dialog.
+
+- Add `InlineEdit` to edit one value in place: native constraint checks, Enter to save, Escape to
+  cancel, focus returned to Edit, a polite saved announcement, and a cancelable
+  `ui:inline-edit-change` event. The edit controls stay hidden without JavaScript.
+
 - `Grid as="ul"` and `Grid as="ol"` render without browser bullets, indent or margins. Add
   `role="list"` so Safari keeps announcing the list.
 

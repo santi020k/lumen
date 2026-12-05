@@ -1,5 +1,10 @@
 // cspell:words contentinfo
-import { createLumenSiteHeaderController, type LumenSiteHeaderController } from '@santi020k/lumen-core'
+import {
+  createLumenSiteHeaderController,
+  type LumenSiteHeaderCollapse,
+  type LumenSiteHeaderController,
+  resolveLumenSiteHeaderCollapse
+} from '@santi020k/lumen-core'
 
 import {
   defineLumenElement,
@@ -230,27 +235,75 @@ abstract class LumenSlottedLayoutElement extends LumenElement {
 
 export const lumenSiteHeaderElementConfig = {
   attributeClasses: {
+    collapse: { sheet: 'ui-site-header--sheet' },
     sticky: { true: 'ui-site-header--sticky' }
   },
   baseClassName: 'ui-site-header',
   defaults: { 'data-slot': 'site-header', 'data-ui-site-header': '', sticky: 'true' },
-  observedAttributes: ['menu-label', 'nav-label', 'sticky'],
+  observedAttributes: ['close-label', 'collapse', 'menu-label', 'nav-label', 'sticky'],
   tagName: 'lumen-site-header'
 } as const satisfies LumenElementConfig
 
 let nextSiteHeaderId = 0
 
+interface SiteHeaderParts {
+  close: HTMLButtonElement
+  closeLabel: HTMLElement
+  label: HTMLElement
+  nav: HTMLElement
+  panel: HTMLElement
+  toggle: HTMLButtonElement
+}
+
+/** Switches the generated markup between the inline panel and the popover sheet contracts. */
+const applySiteHeaderCollapse = (
+  host: HTMLElement,
+  { close, panel, toggle }: SiteHeaderParts,
+  collapse: LumenSiteHeaderCollapse
+): void => {
+  if (collapse === 'sheet') {
+    host.dataset.collapse = 'sheet'
+
+    panel.setAttribute('popover', 'auto')
+
+    panel.prepend(close)
+
+    toggle.hidden = false
+
+    toggle.removeAttribute('aria-expanded')
+
+    toggle.setAttribute('popovertarget', panel.id)
+
+    return
+  }
+
+  delete host.dataset.collapse
+
+  panel.removeAttribute('popover')
+
+  close.remove()
+
+  toggle.hidden = true
+
+  toggle.setAttribute('aria-expanded', 'false')
+
+  toggle.removeAttribute('popovertarget')
+}
+
 /**
  * Public website header. A child with `data-slot="site-header-brand"` becomes the logo lockup, a
  * child with `data-slot="site-header-actions"` holds trailing controls, and other children become
  * the primary navigation. On narrow widths the navigation and actions collapse behind a menu
- * toggle. It is a `banner` landmark unless it sits inside sectioning content, like `<header>`.
+ * toggle: inline below the brand by default, or with `collapse="sheet"` in an off-canvas native
+ * popover whose close button `close-label` names. It is a `banner` landmark unless it sits inside
+ * sectioning content, like `<header>`.
  */
 export class LumenSiteHeaderElement extends LumenSlottedLayoutElement {
   static override config: LumenElementConfig = lumenSiteHeaderElementConfig
   protected readonly landmarkRole = 'banner'
+  private appliedCollapse: LumenSiteHeaderCollapse | undefined
   private controller: LumenSiteHeaderController | undefined
-  private header: { label: HTMLElement; nav: HTMLElement } | undefined
+  private header: SiteHeaderParts | undefined
 
   /** Opens the collapsed menu. */
   open(): void {
@@ -277,6 +330,9 @@ export class LumenSiteHeaderElement extends LumenSlottedLayoutElement {
     const icon = part(this, 'span', 'ui-site-header__toggle-icon', 'site-header-toggle-icon')
     const label = part(this, 'span', 'ui-site-header__toggle-label', 'site-header-toggle-label')
     const panel = part(this, 'div', 'ui-site-header__panel', 'site-header-panel')
+    const close = part(this, 'button', 'ui-site-header__close', 'site-header-close')
+    const closeIcon = part(this, 'span', 'ui-site-header__toggle-icon', 'site-header-close-icon')
+    const closeLabel = part(this, 'span', 'ui-site-header__toggle-label', 'site-header-close-label')
     const nav = part(this, 'nav', 'ui-site-header__nav', 'site-header-nav')
     const actions = part(this, 'div', 'ui-site-header__actions', 'site-header-actions')
 
@@ -298,11 +354,24 @@ export class LumenSiteHeaderElement extends LumenSlottedLayoutElement {
 
     toggle.append(icon, label)
 
+    // The close button joins the panel only in the sheet mode; see applySiteHeaderCollapse.
+    close.type = 'button'
+
+    close.setAttribute('popovertarget', panel.id)
+
+    close.setAttribute('popovertargetaction', 'hide')
+
+    closeIcon.setAttribute('aria-hidden', 'true')
+
+    close.append(closeIcon, closeLabel)
+
     panel.append(nav, actions)
 
     inner.append(brand, toggle, panel)
 
-    this.header = { label, nav }
+    this.header = { close, closeLabel, label, nav, panel, toggle }
+
+    this.appliedCollapse = 'panel'
 
     return {
       fallback: nav,
@@ -320,9 +389,24 @@ export class LumenSiteHeaderElement extends LumenSlottedLayoutElement {
 
     parts.label.textContent = textAttribute(this, 'menu-label', 'Menu')
 
+    parts.closeLabel.textContent = textAttribute(this, 'close-label', 'Close menu')
+
     this.dataset.sticky = this.getAttribute('sticky') === 'false' ? 'false' : 'true'
 
     this.hideWhenEmpty(this.partElement('site-header-brand'), this.partElement('site-header-actions'))
+
+    const collapse = resolveLumenSiteHeaderCollapse(this.getAttribute('collapse'))
+
+    // The controller reads the collapse contract when it starts, so a change rebinds it.
+    if (collapse !== this.appliedCollapse) {
+      this.controller?.destroy()
+
+      this.controller = undefined
+
+      applySiteHeaderCollapse(this, parts, collapse)
+
+      this.appliedCollapse = collapse
+    }
 
     if (this.isConnected) this.controller ??= createLumenSiteHeaderController(this)
   }

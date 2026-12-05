@@ -36,20 +36,20 @@ const example = `const [range, setRange] = useState({ start: '2026-09-01', end: 
     </p>
     <Code code={example} language="tsx" variant="block" copy wrap />
     <p>
-      Supply localized labels and <code>formatDate</code>. Use <code>name</code> with explicit
+      Supply localized labels and <code>formatDate</code>. Use <code>name</code> with explicit{' '}
       <code>start</code> and <code>end</code> names for native form entries. Fetch reports in response
       to the applied state; the application owns requests, aggregation, and stored filters.
     </p>
     <h2>Keep identity separate from presentation</h2>
     <p>
-      This example uses ISO dates as <code>x</code>, day numbers as <code>xLabel</code>, and a full
+      This example uses ISO dates as <code>x</code>, day numbers as <code>xLabel</code>, and a full{' '}
       <code>formatCategory</code> for details. Missing measurements remain <code>null</code>, so the
       line has an honest gap. Every series needs unique X values. Short axes never replace the
       exact dates and values in the accessible data table.
     </p>
     <p>
       <Link href="/docs/components/line-chart">Explore LineChart</Link> or{' '}
-      <Link href="/docs/components/date-range-picker">use the native-input DateRangePicker</Link>
+      <Link href="/docs/components/date-range-picker">use the native-input DateRangePicker</Link>{' '}
       for a lighter Astro or Elements form. The two-calendar draft editor is currently a React API.
     </p>
   </section>

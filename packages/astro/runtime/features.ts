@@ -47,6 +47,17 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
       }))
   },
   {
+    name: 'inline-edit',
+    selector: '[data-ui-inline-edit]',
+    load: () =>
+      import('./features/inline-edit.js').then(m => ({
+        init: scope => {
+          m.initInlineEdits(scope)
+        },
+        cleanup: m.cleanupInlineEdits
+      }))
+  },
+  {
     name: 'list-box',
     selector: '[data-ui-list-box]',
     load: () =>
@@ -154,6 +165,17 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
           m.initReorderableLists(scope)
         },
         cleanup: m.cleanupReorderableLists
+      }))
+  },
+  {
+    name: 'search-dialog',
+    selector: '[data-ui-search-dialog], [data-ui-search-dialog-trigger]',
+    load: () =>
+      import('./features/search-dialog.js').then(m => ({
+        init: scope => {
+          m.initSearchDialogs(scope)
+        },
+        cleanup: m.cleanupSearchDialogs
       }))
   },
   {
@@ -715,6 +737,17 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
         init: scope => {
           m.initDialogControllers(scope)
         }
+      }))
+  },
+  {
+    name: 'dialog-form',
+    selector: 'form[data-ui-dialog-form]',
+    load: () =>
+      import('./features/dialog-form.js').then(m => ({
+        init: scope => {
+          m.initDialogForms(scope)
+        },
+        cleanup: m.cleanupDialogForms
       }))
   },
   {

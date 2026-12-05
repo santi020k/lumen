@@ -4,13 +4,25 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/site-header.css'
 
-import { resolveLumenAstroProps, resolveLumenOptionalText } from '@santi020k/lumen-core'
+import {
+  type LumenSiteHeaderCollapse,
+  resolveLumenAstroProps,
+  resolveLumenOptionalText,
+  resolveLumenSiteHeaderCollapse
+} from '@santi020k/lumen-core'
 
 import { createLumenAstroRenderId } from '../internal/render-id'
 
 interface Props extends HTMLAttributes<'header'> {
   class?: string | null
   className?: string
+  /** Accessible name of the close button inside the open sheet. Used with `collapse="sheet"`. */
+  closeLabel?: string
+  /**
+   * How the navigation and actions collapse below 40rem: `panel` (default) opens them inline below
+   * the brand; `sheet` opens them in an off-canvas native popover from the inline-end edge.
+   */
+  collapse?: LumenSiteHeaderCollapse
   /** Accessible name of the collapsed-menu toggle. */
   menuLabel?: string
   /** Accessible name of the primary navigation landmark. */
@@ -22,6 +34,8 @@ interface Props extends HTMLAttributes<'header'> {
 const {
   class: classProp = '',
   className = '',
+  closeLabel = 'Close menu',
+  collapse,
   id,
   menuLabel = 'Menu',
   navLabel = 'Main',
@@ -29,9 +43,12 @@ const {
   ...rest
 } = Astro.props
 
+// A sheet toggle opens its popover without script, so it renders visible; the runtime adds aria-expanded.
+const sheet = resolveLumenSiteHeaderCollapse(collapse) === 'sheet'
+
 const { classList, passthrough } = resolveLumenAstroProps(
   rest,
-  ['ui-site-header', sticky && 'ui-site-header--sticky'],
+  ['ui-site-header', sticky && 'ui-site-header--sticky', sheet && 'ui-site-header--sheet'],
   classProp,
   className
 )
@@ -44,6 +61,7 @@ const hasActions = Astro.slots.has('actions')
   id={id}
   data-slot="site-header"
   data-sticky={sticky ? 'true' : 'false'}
+  data-collapse={sheet ? 'sheet' : undefined}
   data-ui-site-header
   class:list={classList}
   {...passthrough}
@@ -60,13 +78,26 @@ const hasActions = Astro.slots.has('actions')
       data-slot="site-header-toggle"
       data-ui-site-header-toggle
       aria-controls={panelId}
-      aria-expanded="false"
-      hidden
+      aria-expanded={sheet ? undefined : 'false'}
+      popovertarget={sheet ? panelId : undefined}
+      hidden={!sheet}
     >
       <span class="ui-site-header__toggle-icon" aria-hidden="true"></span>
       <span class="ui-site-header__toggle-label">{resolveLumenOptionalText(menuLabel) ?? 'Menu'}</span>
     </button>
-    <div class="ui-site-header__panel" id={panelId} data-slot="site-header-panel">
+    <div class="ui-site-header__panel" id={panelId} data-slot="site-header-panel" popover={sheet ? 'auto' : undefined}>
+      {sheet && (
+        <button
+          type="button"
+          class="ui-site-header__close"
+          data-slot="site-header-close"
+          popovertarget={panelId}
+          popovertargetaction="hide"
+        >
+          <span class="ui-site-header__toggle-icon" aria-hidden="true"></span>
+          <span class="ui-site-header__toggle-label">{resolveLumenOptionalText(closeLabel) ?? 'Close menu'}</span>
+        </button>
+      )}
       <nav class="ui-site-header__nav" aria-label={resolveLumenOptionalText(navLabel) ?? 'Main'} data-slot="site-header-nav">
         <slot />
       </nav>

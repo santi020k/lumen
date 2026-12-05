@@ -229,6 +229,24 @@ export default ({ h, L }) => ({
     { id: 'top', menuLabel: 'Open menu', navLabel: 'Primary', sticky: false },
     h('a', { href: '/' }, 'Home')
   ),
+  'site-header-sheet': h(
+    L.SiteHeader,
+    { actions: 'Theme', brand: 'Lumen', collapse: 'sheet' },
+    h('a', { href: '/' }, 'Home')
+  ),
+  'site-header-sheet-labels': h(
+    L.SiteHeader,
+    {
+      className: 'extra',
+      closeLabel: 'Close navigation',
+      collapse: 'sheet',
+      id: 'top',
+      menuLabel: 'Open menu',
+      navLabel: 'Primary',
+      sticky: false
+    },
+    h('a', { href: '/' }, 'Home')
+  ),
   'skip-link': h(L.SkipLink, { className: 'extra', href: '#main' }, 'Skip to content'),
   'speed-dial-default': h(L.SpeedDial, {
     actions: [

@@ -1,9 +1,11 @@
+import { isLumenDialogDismissLocked } from '@santi020k/lumen-core'
 import {
   activateLumenAnchor,
   decodeLumenAnchorFragment,
   getLumenActiveAnchorIndex,
   getLumenScrollProgress
 } from '@santi020k/lumen-core/anchor'
+import { LumenDialogFormElement, lumenDialogFormElementConfig } from './components/dialog-form.js'
 import {
   createLumenElementClass,
   defineLumenElement,
@@ -471,7 +473,7 @@ export class LumenScalarFormControlElement extends LumenElement {
   }
 }
 
-const dialogHostSelector = 'lumen-dialog, lumen-alert-dialog, lumen-drawer, lumen-sheet'
+const dialogHostSelector = 'lumen-dialog, lumen-alert-dialog, lumen-drawer, lumen-sheet, lumen-search-dialog'
 
 const dialogTriggerSelector = [
   '[data-ui-dialog-trigger]',
@@ -579,6 +581,11 @@ export class LumenDialogBehaviorElement extends LumenElement {
     return this.#nativeDialog ?? this
   }
 
+  /** A pending DialogForm locks the surface; dismissal waits until its request settles. */
+  get #isDismissLocked(): boolean {
+    return isLumenDialogDismissLocked(this.#dialogRoot)
+  }
+
   /** A native dialog child is the modal surface, so it carries the classes, layout and glass included. */
   protected override get classNameTarget(): HTMLElement {
     return this.#dialogRoot
@@ -640,9 +647,18 @@ export class LumenDialogBehaviorElement extends LumenElement {
 
         pressStartedOutside = false
 
-        if (dismiss && !this.#isAlertDialog) {
+        if (dismiss && !this.#isAlertDialog && !this.#isDismissLocked) {
           this.#closeDialog()
         }
+      },
+      { signal }
+    )
+
+    // Close requests that skip keydown, such as a system back gesture, still respect the lock.
+    nativeDialog.addEventListener(
+      'cancel',
+      event => {
+        if (this.#isDismissLocked) event.preventDefault()
       },
       { signal }
     )
@@ -693,7 +709,7 @@ export class LumenDialogBehaviorElement extends LumenElement {
 
     const nativeButton = target.closest('button')
 
-    if (isDialogControlDisabled(closeButton, nativeButton)) return
+    if (isDialogControlDisabled(closeButton, nativeButton) || this.#isDismissLocked) return
 
     this.#closeDialog()
   }
@@ -704,7 +720,7 @@ export class LumenDialogBehaviorElement extends LumenElement {
     if (event.key === 'Escape') {
       event.preventDefault()
 
-      this.#closeDialog()
+      if (!this.#isDismissLocked) this.#closeDialog()
 
       return
     }
@@ -736,7 +752,7 @@ export class LumenDialogBehaviorElement extends LumenElement {
     document.addEventListener(
       'pointerdown',
       event => {
-        if (!this.#isOpen() || this.#isAlertDialog) return
+        if (!this.#isOpen() || this.#isAlertDialog || this.#isDismissLocked) return
 
         if (handledPointerDowns.has(event) || event.composedPath().includes(this)) return
 
@@ -1263,7 +1279,8 @@ export const defineLumenDialogParts = (registry?: LumenCustomElementRegistry): v
     [lumenDialogHeaderElementConfig, LumenDialogHeaderElement],
     [lumenDialogFooterElementConfig, LumenDialogFooterElement],
     [lumenDialogTitleElementConfig, LumenDialogTitleElement],
-    [lumenDialogCloseElementConfig, LumenDialogCloseElement]
+    [lumenDialogCloseElementConfig, LumenDialogCloseElement],
+    [lumenDialogFormElementConfig, LumenDialogFormElement]
   ] as const) {
     defineLumenElement(config, element, registry)
   }

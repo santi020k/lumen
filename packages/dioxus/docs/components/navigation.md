@@ -10,11 +10,11 @@ Shared renderer notes:
   lumen-react writes `"react"`. The attribute only tells Lumen's web runtime to leave the element
   alone.
 - Server rendering matches lumen-react's server markup. Markup that lumen-react adds after
-  hydration (roving `tabindex`, `SiteHeader`'s menu toggle, `SwipeCard`'s focusable card) appears
-  once the component mounts.
+  hydration (roving `tabindex`, the panel `SiteHeader`'s menu toggle, `SwipeCard`'s focusable
+  card) appears once the component mounts.
 - Optional web and desktop (webview) enhancements use `dioxus::document::eval`: clipboard writes,
-  window scrolling, the page location, scroll observers, and setting attributes on the document
-  root. Dioxus Native has no JavaScript, so these fail quietly there; each section says what
+  window scrolling, the page location, scroll observers, the `SiteHeader` sheet controller, and
+  setting attributes on the document root. Dioxus Native has no JavaScript, so these fail quietly there; each section says what
   happens instead.
 - Dioxus Native 0.7 does not deliver `onmounted`, so programmatic focus (roving focus, returning
   focus to a trigger) only moves on web and desktop. Clicks and keys work everywhere.
@@ -586,7 +586,8 @@ rsx! {
 
 ## SiteHeader
 
-A public website header whose navigation collapses behind a menu toggle on narrow widths.
+A public website header whose navigation collapses behind a menu toggle on narrow widths, inline
+below the brand or as an off-canvas sheet.
 
 ```rust
 let mut theme = use_signal(|| "light".to_string());
@@ -598,21 +599,48 @@ rsx! {
         a { href: "/docs", "Docs" }
         a { href: "/components", "Components" }
     }
+    SiteHeader { collapse: SiteHeaderCollapse::Sheet, nav_label: "Sheet example site", sticky: false,
+        brand: rsx! { a { href: "/", "Lumen" } },
+        a { href: "/docs", "Docs" }
+        a { href: "/components", "Components" }
+    }
 }
 ```
 
-| Prop                      | Type              | Default        | Notes                                   |
-| ------------------------- | ----------------- | -------------- | --------------------------------------- |
-| `brand`, `actions`        | `Option<Element>` | none           | Logo and trailing controls.             |
-| `menu_label`, `nav_label` | `String`          | `Menu`, `Main` | Accessible names.                       |
-| `sticky`                  | `bool`            | `true`         | Pins the header while the page scrolls. |
-| `id`                      | `Option<String>`  | generated      | The panel id is `{id}-panel`.           |
+| Prop                      | Type                 | Default        | Notes                                              |
+| ------------------------- | -------------------- | -------------- | -------------------------------------------------- |
+| `brand`, `actions`        | `Option<Element>`    | none           | Logo and trailing controls.                        |
+| `collapse`                | `SiteHeaderCollapse` | `Panel`        | `Sheet` opens the menu as an off-canvas popover.   |
+| `menu_label`, `nav_label` | `String`             | `Menu`, `Main` | Accessible names.                                  |
+| `close_label`             | `String`             | `Close menu`   | Name of the sheet's close button. Used by `Sheet`. |
+| `sticky`                  | `bool`               | `true`         | Pins the header while the page scrolls.            |
+| `id`                      | `Option<String>`     | generated      | The panel id is `{id}-panel`.                      |
 
-Server rendering keeps the navigation visible with the toggle hidden; once mounted the toggle
-appears. Escape closes the menu and returns focus to the toggle, and clicking inside the
-navigation closes it (lumen-react closes on link clicks anywhere in the panel). On web and desktop
-the header reports `data-scrolled` after 8 px of scrolling. lumen-react also closes the menu when
-the header grows wide; Dioxus leaves that to the CSS, which shows the full navigation.
+With the default `Panel`, server rendering keeps the navigation visible with the toggle hidden;
+once mounted the toggle appears. Escape closes the menu and returns focus to the toggle, and
+clicking inside the navigation closes it (lumen-react closes on link clicks anywhere in the panel).
+On web and desktop the header reports `data-scrolled` after 8 px of scrolling. lumen-react also
+closes the menu when the header grows wide; Dioxus leaves that to the CSS, which shows the full
+navigation.
+
+`Sheet` renders lumen-react's sheet markup: the `ui-site-header--sheet` class and
+`data-collapse="sheet"` on the root, a toggle with `popovertarget` and no `hidden` or
+`aria-expanded`, a `popover="auto"` panel, and a `ui-site-header__close` button with
+`popovertargetaction="hide"` as the panel's first child. Below 40rem the browser's Popover API
+opens the navigation and actions as a sheet from the inline-end edge, before hydration too, and
+closes the sheet on Escape and outside presses. In browsers without the Popover API the toggle
+stays hidden and the navigation stays inline.
+
+Renderer notes:
+
+- On web and desktop, once mounted, a script mirrors lumen-core's sheet controller: it sets
+  `data-state` and the toggle's `aria-expanded` from the popover, moves focus to the close button
+  when the sheet opens and back to the toggle when Escape or the close button hides it, and hides
+  the sheet after a plain link click (including a click a client router cancels), when focus
+  leaves it, and when the header grows wide enough to show the navigation inline.
+- Dioxus Native has no Popover API: Blitz never matches `:popover-open` and ignores
+  `popovertarget`, so below 40rem the sheet stays hidden and its toggle does nothing. Keep
+  `collapse` at `Panel` on Native unless the header is always at least 40rem wide.
 
 ## SkipLink
 

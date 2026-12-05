@@ -251,8 +251,8 @@ undefined}
         </div>
         <p class="max-w-3xl text-sm/7 text-ink-soft">
           Lumen owns the final image styling, including <code>ui-image</code> and optional dark-mode
-          inversion. It does not run a second image pipeline. The Astro adapter delegates to
-          <code>astro:assets</code>; the React adapter renders the optimizer supplied through
+          inversion. It does not run a second image pipeline. The Astro adapter delegates to{' '}
+          <code>astro:assets</code>; the React adapter renders the optimizer supplied through{' '}
           <code>as</code> and forwards its props.
         </p>
 
@@ -269,9 +269,9 @@ undefined}
               <h3 class="font-black text-ink">Astro: import local assets</h3>
               <p class="text-sm/7 text-ink-soft">
                 A static import supplies intrinsic dimensions and enables build-time processing.
-                Choose <code>layout="full-width"</code> for viewport-width media,
-                <code>"constrained"</code> for fluid media with a maximum width, or
-                <code>"fixed"</code> for a fixed-size asset. Astro generates the responsive
+                Choose <code>layout="full-width"</code> for viewport-width media,{' '}
+                <code>"constrained"</code> for fluid media with a maximum width, or{' '}
+                <code>"fixed"</code> for a fixed-size asset. Astro generates the responsive{' '}
                 <code>srcset</code>, <code>sizes</code>, and layout styles.
               </p>
             </div>
@@ -282,12 +282,12 @@ undefined}
                 loading, high fetch priority, and synchronous decoding.
               </li>
               <li>
-                Public-directory and remote string sources need known dimensions. Use
+                Public-directory and remote string sources need known dimensions. Use{' '}
                 <code>inferSize</code> for an authorized remote source when its dimensions are not
                 available, and configure remote image domains in the Astro app.
               </li>
               <li>
-                Override <code>widths</code>, <code>sizes</code>, <code>quality</code>, or
+                Override <code>widths</code>, <code>sizes</code>, <code>quality</code>, or{' '}
                 <code>format</code> only when the layout or delivery target calls for it.
               </li>
             </ul>
@@ -316,11 +316,11 @@ undefined}
             <ul class="list-disc space-y-2 pl-5 text-sm/7 text-ink-soft">
               <li>
                 Static imports provide dimensions and can provide blur data automatically. String
-                or remote sources need <code>width</code> and <code>height</code>, unless
+                or remote sources need <code>width</code> and <code>height</code>, unless{' '}
                 <code>fill</code> is used.
               </li>
               <li>
-                Add an accurate <code>sizes</code> value for responsive or <code>fill</code>
+                Add an accurate <code>sizes</code> value for responsive or <code>fill</code>{' '}
                 images; without it the browser can select an unnecessarily large candidate.
               </li>
               <li>
@@ -329,7 +329,7 @@ undefined}
                 images on Next.js defaults.
               </li>
               <li>
-                Allow remote sources with narrow <code>images.remotePatterns</code> entries in
+                Allow remote sources with narrow <code>images.remotePatterns</code> entries in{' '}
                 <code>next.config</code>. For <code>fill</code>, give the parent a positioned box
                 and a real size.
               </li>
@@ -349,8 +349,8 @@ undefined}
           text-ink-soft
         "
         >
-          <strong class="text-ink">For both frameworks:</strong> write useful alt text (or
-          <code>alt=""</code> for decoration), preserve intrinsic aspect ratio, keep
+          <strong class="text-ink">For both frameworks:</strong> write useful alt text (or{' '}
+          <code>alt=""</code> for decoration), preserve intrinsic aspect ratio, keep{' '}
           <code>sizes</code> aligned with the rendered layout, and reserve eager or priority
           loading for the page’s likely LCP image. Use <code>invertOnDark</code> only for
           monochrome artwork, not photographs.

@@ -278,9 +278,9 @@ const markup = `<html data-theme="light" data-lumen-preset="luminous" data-lumen
       <h2 id="palette-usage-title">Use a palette in code</h2>
       <p>
         <code>createLumenPalette</code> returns light and dark color tokens. <code>exportLumenPaletteCss</code> turns
-        them into CSS that follows the nearest light or dark boundary, so one attribute covers both schemes.
-        <code>lumenPaletteToThemePack</code> feeds the Figma and native theme-pack exporters. With
-        <code>brandGradient</code>, the palette also returns a <code>gradient</code> for each scheme and the CSS sets
+        them into CSS that follows the nearest light or dark boundary, so one attribute covers both schemes.{' '}
+        <code>lumenPaletteToThemePack</code> feeds the Figma and native theme-pack exporters. With{' '}
+        <code>brandGradient</code>, the palette also returns a <code>gradient</code> for each scheme and the CSS sets{' '}
         <code>--ui-brand-fill</code>; theme packs keep the solid brand color.
       </p>
       <Textarea aria-label="Palette generation example" readonly rows={7} spellcheck="false" value={usage} />

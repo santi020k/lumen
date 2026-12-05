@@ -3,7 +3,7 @@
 //! Dioxus Native has no JavaScript, so every helper here fails quietly there: calls return `false`
 //! or `None`, and watchers never report. Values always travel through the eval channel
 //! (`dioxus.recv()`), never by formatting them into the script, so author input cannot inject code.
-// cspell:words unobserve
+// cspell:words focusout unobserve
 
 use dioxus::document::{self, Eval};
 use dioxus::prelude::*;
@@ -350,4 +350,143 @@ pub(crate) fn use_scroll_past(threshold: Option<f64>) -> Signal<Option<bool>> {
     });
 
     past
+}
+
+/// Mirrors a `SiteHeader` sheet, like the `sheet` mode of lumen-core's
+/// `createLumenSiteHeaderController`. It reports whether the popover panel is open after every
+/// toggle, moves focus to the close button when the sheet opens and back to the toggle when
+/// Escape, the close button, or an outside press hides it, and hides the sheet itself after a
+/// plain link click, when focus leaves it, and when the header grows wide enough to hide the
+/// toggle. It returns without reporting when the panel is missing or the browser has no Popover
+/// API.
+const SITE_HEADER_SHEET_SCRIPT: &str = r#"
+const panelId = await dioxus.recv();
+const doc = document;
+const view = window;
+const panel = doc.getElementById(panelId);
+const root = panel instanceof HTMLElement ? panel.closest('[data-ui-site-header]') : null;
+if (!root || !panel.hasAttribute('popover') || !('showPopover' in panel)) return;
+const owned = selector =>
+  Array.from(root.querySelectorAll(selector)).find(element => element.closest('[data-ui-site-header]') === root);
+const toggle = owned('[data-ui-site-header-toggle]');
+const closeButton = owned('[data-slot="site-header-close"]');
+if (!(toggle instanceof HTMLElement)) return;
+const isOpen = () => {
+  try { return panel.matches(':popover-open'); } catch { return false; }
+};
+// CSS hides the toggle once the header is wide enough to show the navigation inline.
+const collapsed = () => view.getComputedStyle(toggle).display !== 'none';
+const focusAway = active => active === null || active === doc.body;
+// A close this script starts (a followed link, focus leaving, a wider header) leaves focus alone.
+let keepFocus = false;
+const hide = restoreFocus => {
+  if (!isOpen()) return;
+  keepFocus = !restoreFocus;
+  try { panel.hidePopover(); } catch { keepFocus = false; }
+};
+const onToggle = event => {
+  if (event.target !== panel) return;
+  const restoreFocus = !keepFocus;
+  const active = doc.activeElement;
+  const focusInside = active instanceof Node && panel.contains(active);
+  keepFocus = false;
+  const open = isOpen();
+  dioxus.send(open);
+  // The open sheet covers the toggle, so focus moves to its close button instead.
+  if (open) {
+    if (!focusInside) closeButton?.focus({ preventScroll: true });
+    return;
+  }
+  if (restoreFocus && (focusInside || focusAway(active))) toggle.focus({ preventScroll: true });
+};
+// Client routers cancel the click to navigate in place, so a cancelled click still closes the
+// sheet; a modified click opens another tab and keeps it open.
+const onClick = event => {
+  if (!isOpen() || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.target instanceof Element && event.target.closest('a[href]')) hide(false);
+};
+// The sheet is not modal, so focus moving behind it closes it.
+const onFocusOut = event => {
+  const next = event.relatedTarget;
+  if (next instanceof Node && !panel.contains(next)) hide(false);
+};
+const onResize = () => {
+  if (!isOpen() || collapsed()) return;
+  const active = doc.activeElement;
+  // The browser may already have dropped focus from the close button the wider layout hides.
+  const focusLost = active === closeButton || focusAway(active);
+  hide(false);
+  // The same links now sit inline in the header.
+  if (focusLost) panel.querySelector('a[href]')?.focus({ preventScroll: true });
+};
+panel.addEventListener('toggle', onToggle);
+panel.addEventListener('click', onClick);
+panel.addEventListener('focusout', onFocusOut);
+view.addEventListener('resize', onResize, { passive: true });
+const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(onResize) : null;
+observer?.observe(root);
+dioxus.send(isOpen());
+while ((await dioxus.recv()) !== 'stop') dioxus.send(isOpen());
+observer?.disconnect();
+view.removeEventListener('resize', onResize);
+panel.removeEventListener('focusout', onFocusOut);
+panel.removeEventListener('click', onClick);
+panel.removeEventListener('toggle', onToggle);
+"#;
+
+/// Runs `SITE_HEADER_SHEET_SCRIPT` for the sheet panel with `panel_id` and reports whether the
+/// sheet is open, once at the start and after every toggle. Reports nothing where the renderer
+/// cannot run the script, as on Dioxus Native, or the browser has no Popover API.
+pub(crate) fn watch_site_header_sheet(
+    panel_id: String,
+    mut on_change: impl FnMut(bool) + 'static,
+) -> Watcher {
+    let mut eval = document::eval(SITE_HEADER_SHEET_SCRIPT);
+    let _ = eval.send(panel_id);
+
+    spawn(async move {
+        while let Ok(open) = eval.recv::<bool>().await {
+            on_change(open);
+        }
+    });
+
+    Watcher { eval }
+}
+
+/// Whether a `SiteHeader` sheet is open, mirrored from its native popover on web and desktop.
+///
+/// `None` during server rendering, while `panel_id` is `None` (the header is not a sheet), and
+/// where the script cannot run or the browser has no Popover API, as on Dioxus Native, so the
+/// toggle keeps the server markup's lack of `aria-expanded` there.
+pub(crate) fn use_site_header_sheet(panel_id: Option<&str>) -> Signal<Option<bool>> {
+    let mut open = use_signal(|| None::<bool>);
+    let mut watcher = use_hook(|| CopyValue::new(None::<Watcher>));
+    let panel_id = panel_id.map(str::to_string);
+
+    use_effect(use_reactive((&panel_id,), move |(panel_id,)| {
+        if let Some(previous) = watcher.write().take() {
+            previous.stop();
+        }
+
+        if open.peek().is_some() {
+            open.set(None);
+        }
+
+        if let Some(panel_id) = panel_id {
+            let next = watch_site_header_sheet(panel_id, move |value| {
+                if *open.peek() != Some(value) {
+                    open.set(Some(value));
+                }
+            });
+            watcher.set(Some(next));
+        }
+    }));
+
+    use_drop(move || {
+        if let Some(previous) = watcher.write().take() {
+            previous.stop();
+        }
+    });
+
+    open
 }

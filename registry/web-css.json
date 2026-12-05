@@ -294,6 +294,10 @@
       "parts": ["dialog"],
       "dependencies": []
     },
+    "DialogForm": {
+      "parts": ["dialog-form"],
+      "dependencies": ["Form"]
+    },
     "DialogHeader": {
       "parts": ["dialog-header"],
       "dependencies": []
@@ -441,6 +445,10 @@
     "ImageComparison": {
       "parts": ["image-comparison", "slider"],
       "dependencies": []
+    },
+    "InlineEdit": {
+      "parts": ["inline-edit"],
+      "dependencies": ["Button", "Field", "FieldError", "Input", "Label", "Textarea"]
     },
     "Input": {
       "parts": ["input"],
@@ -701,6 +709,23 @@
     "ScrollReveal": {
       "parts": ["scroll-reveal", "motion-duration", "reveal-motion"],
       "dependencies": []
+    },
+    "SearchDialog": {
+      "parts": ["search-dialog"],
+      "dependencies": [
+        "Button",
+        "Dialog",
+        "DialogBody",
+        "DialogClose",
+        "DialogHeader",
+        "DialogTitle",
+        "Label",
+        "SearchField"
+      ]
+    },
+    "SearchDialogTrigger": {
+      "parts": ["search-dialog-trigger"],
+      "dependencies": ["Button", "Kbd"]
     },
     "SearchField": {
       "parts": ["input", "search-field"],

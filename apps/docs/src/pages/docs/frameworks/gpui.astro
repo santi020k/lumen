@@ -86,9 +86,9 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
     <Note>
       <p>
         <code>lumen-gpui-theme</code> ships <strong>zero required runtime dependencies</strong> so
-        your desktop app stays insulated from pre-1.0 upstream <code>gpui</code> / <code>gpui-kit</code>
-        churn. Pair it with <code>gpui-kit</code> / <code>gpui-component</code> (or
-        <code>lumen-gpui-ce</code> on gpui-ce) for desktop widgets, or use its <code>to_u32_rgb()</code> /
+        your desktop app stays insulated from pre-1.0 upstream <code>gpui</code> / <code>gpui-kit</code>{' '}
+        churn. Pair it with <code>gpui-kit</code> / <code>gpui-component</code> (or{' '}
+        <code>lumen-gpui-ce</code> on gpui-ce) for desktop widgets, or use its <code>to_u32_rgb()</code> /{' '}
         <code>to_hsla()</code> helpers directly in raw GPUI.
       </p>
     </Note>
@@ -97,7 +97,7 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
       <div class="docs-section-heading">
         <h2 id="playground-title" class="text-xl font-bold text-ink">Interactive ThemeSet preview</h2>
         <p class="text-sm/6 text-ink-soft">
-          Every preset below reads directly from the generated <code>packages/gpui-theme/themes/lumen-*.json</code>
+          Every preset below reads directly from the generated <code>packages/gpui-theme/themes/lumen-*.json</code>{' '}
           files shipped inside the crate (100+ <code>ThemeConfigColors</code> keys plus harmonized syntax highlighting).
         </p>
       </div>
@@ -153,7 +153,7 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
       <div class="docs-section-heading">
         <h2 id="gpui-kit-title" class="text-xl font-bold text-ink">Apply themes in gpui-kit / gpui-component</h2>
         <p class="text-sm/6 text-ink-soft">
-          Deserialize any embedded <code>ThemeSet</code> JSON straight into <code>gpui-component</code>’s
+          Deserialize any embedded <code>ThemeSet</code> JSON straight into <code>gpui-component</code>’s{' '}
           <code>Theme::update</code>. Every widget—buttons, tables, lists, tabs, switches, sliders,
           scrollbars, charts, status bar, and Tree-sitter syntax highlighting—picks up Lumen’s palette automatically.
         </p>
@@ -168,7 +168,7 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
       <div class="docs-section-heading">
         <h2 id="presets-title" class="text-xl font-bold text-ink">Built-in presets</h2>
         <p class="text-sm/6 text-ink-soft">
-          All eight presets ship both <code>LumenScheme::Light</code> and <code>LumenScheme::Dark</code>
+          All eight presets ship both <code>LumenScheme::Light</code> and <code>LumenScheme::Dark</code>{' '}
           from canonical <code>tokens/lumen.tokens.json</code> values.
         </p>
       </div>
@@ -200,7 +200,7 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
       <div class="docs-section-heading">
         <h2 id="custom-palette-title" class="text-xl font-bold text-ink">Runtime custom palettes</h2>
         <p class="text-sm/6 text-ink-soft">
-          Need a product brand color or user-customizable workspace theme? <code>create_palette</code>
+          Need a product brand color or user-customizable workspace theme? <code>create_palette</code>{' '}
           walks lightness steps in pure Rust until every text, surface, and solid action pair passes
           WCAG AA (4.5:1) or AAA (7.0:1), then exports a complete <code>gpui-component</code> <code>ThemeSet</code> JSON.
         </p>
@@ -215,8 +215,8 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
       <div class="docs-section-heading">
         <h2 id="raw-gpui-title" class="text-xl font-bold text-ink">Raw GPUI tokens &amp; Lucide AssetSource</h2>
         <p class="text-sm/6 text-ink-soft">
-          Building custom elements directly on <code>gpui</code>? Use <code>LumenColor::to_u32_rgb()</code>,
-          <code>to_u32_rgba()</code>, and <code>to_hsla()</code>, and delegate <code>icons/lumen/*.svg</code>
+          Building custom elements directly on <code>gpui</code>? Use <code>LumenColor::to_u32_rgb()</code>,{' '}
+          <code>to_u32_rgba()</code>, and <code>to_hsla()</code>, and delegate <code>icons/lumen/*.svg</code>{' '}
           paths inside your <code>AssetSource</code>.
         </p>
       </div>
@@ -236,8 +236,8 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
       <div class="docs-section-heading">
         <h2 id="gpui-ce-title" class="text-xl font-bold text-ink">GPUI Community Edition (gpui-ce)</h2>
         <p class="text-sm/6 text-ink-soft">
-          <Link href="https://gpui-ce.github.io" rel="noopener noreferrer" target="_blank">gpui-ce</Link>
-          is a community fork of Zed's GPUI. For widgets, theme switching, and the theme picker, use
+          <Link href="https://gpui-ce.github.io" rel="noopener noreferrer" target="_blank">gpui-ce</Link>{' '}
+          is a community fork of Zed's GPUI. For widgets, theme switching, and the theme picker, use{' '}
           <Link href="#lumen-gpui-ce-title">lumen-gpui-ce</Link>. <code>lumen-gpui-theme</code> has no GPUI
           dependency, so its typed tokens, bundled fonts, and Lucide icons also work there unchanged on plain elements.
           The <code>ThemeSet</code> JSON needs <code>gpui-component</code>, which pins Zed's <code>gpui-pre</code>.
@@ -285,10 +285,10 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
       <div class="docs-section-heading">
         <h2 id="lumen-gpui-title" class="text-xl font-bold text-ink">lumen-gpui: setup, theme picker &amp; AI widgets</h2>
         <p class="text-sm/6 text-ink-soft">
-          <code>lumen-gpui</code> builds on <code>gpui-kit</code> 0.12 and this crate. One
-          <code>init</code> call registers the fonts and installs a preset, theme switches survive
+          <code>lumen-gpui</code> builds on <code>gpui-kit</code> 0.12 and this crate. One{' '}
+          <code>init</code> call registers the fonts and installs a preset, theme switches survive{' '}
           <code>gpui-component</code>'s system-appearance sync, and the AI widgets follow the same
-          contracts as Lumen's web, Dioxus, and native components. It doesn't run on gpui-ce; use
+          contracts as Lumen's web, Dioxus, and native components. It doesn't run on gpui-ce; use{' '}
           <Link href="#lumen-gpui-ce-title">lumen-gpui-ce</Link> there.
         </p>
       </div>
@@ -333,8 +333,8 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
         <h2 id="lumen-gpui-ce-title" class="text-xl font-bold text-ink">lumen-gpui-ce: the same widgets on gpui-ce</h2>
         <p class="text-sm/6 text-ink-soft">
           <code>{lumenGpuiCe.name}</code> gives gpui-ce 0.3 apps the widgets in the table above, drawn
-          with gpui-ce's own elements instead of <code>gpui-component</code>. It also exports
-          <code>Button</code>, <code>Badge</code>, and <code>Spinner</code> for your own views, and
+          with gpui-ce's own elements instead of <code>gpui-component</code>. It also exports{' '}
+          <code>Button</code>, <code>Badge</code>, and <code>Spinner</code> for your own views, and{' '}
           <code>root(cx)</code> as the window root that moves focus on Tab and Shift+Tab. Every control
           publishes its role, name, and state to the platform's accessibility API. Requires
           Rust {lumenGpuiCe.msrv} or later; see the <Link href={lumenGpuiCe.readmeUrl}>crate README</Link>.

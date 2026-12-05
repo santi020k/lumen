@@ -11,6 +11,23 @@ shares the Lumen major version; no earlier version was published to crates.io.
 
 ### Added
 
+- `SiteHeader` takes `collapse: SiteHeaderCollapse::Sheet` to open its navigation and actions below
+  40rem in an off-canvas native popover sheet, with a close button named by `close_label`. On web and
+  desktop a script mirrors `data-state` and `aria-expanded`, manages focus, and closes the sheet
+  after a link click, when focus leaves it, or when the header widens. `Panel` stays the default.
+- `DialogForm`, an async form inside `Dialog` or `AlertDialog`. While its request runs, Escape,
+  outside clicks and `DialogClose` can't close the dialog (`data-dismiss-locked`). Returned errors
+  fill `ErrorSummary` and move focus, failures show `failure_message`, and success closes the dialog
+  and calls `on_success`. `render` exposes `{ errors, pending, submit }`.
+- `SearchDialog` and `SearchDialogTrigger`, with `use_search_dialog`, `SearchResult`,
+  `SearchDialogFuture`, `SearchDialogLabels` and `SearchDialogStatus`: a modal site search fed by an
+  async provider, with stale-request cancellation, http(s) and relative result links, a live status
+  with retry, arrow-key navigation, Enter to follow the first result, and Ctrl+K or ⌘K on web and
+  desktop.
+- `InlineEdit` with `InlineEditLabels` and a cancelable `InlineEditChangeDetail`: trimmed saves with
+  required, max length and pattern checks, `data-error-*` message overrides, and the focus moves and
+  polite announcements of lumen-react. On Dioxus Native, `pattern` is not checked and focus does not
+  move.
 - `ChartSeriesDash` and `ChartSeries::with_dash` for explicit solid, dashed, or dotted LineChart
   and ComboChart strokes. Constructors retain automatic patterns; direct `ChartSeries` struct
   literals now need `dash: None` (or an explicit pattern).

@@ -357,7 +357,8 @@ record input. Messages are trimmed and blank ones dropped, like `normalizeLumenF
 `FormErrors::field(name)` returns one field's messages for its `FieldError`.
 
 The summary has `tabindex="-1"`: move focus to it after a failed submission with `onmounted` and
-`set_focus` on web and desktop. Dioxus Native never fires `onmounted`, so focus does not move there.
+`set_focus` on web and desktop. Inside a `DialogForm`, the form does this when no error control
+can take focus. Dioxus Native never fires `onmounted`, so focus does not move there.
 The heading is text, where lumen-react accepts any node.
 
 ## Form
@@ -393,6 +394,65 @@ to `Success`; lumen-react observes the DOM for this, lumen-dioxus shares the eve
 so it only applies inside this `Form`. lumen-react's `useLumenFormWorkflow` hook, which reads native
 validity from the DOM, is not ported; validate the values in Rust and pass the result to
 `ErrorSummary` and `FieldError`.
+
+## InlineEdit
+
+One value shown as text, with an Edit button that swaps in a labelled field with Save and Cancel.
+
+```rust
+let mut title = use_signal(|| "Atlas".to_string());
+
+rsx! {
+    InlineEdit {
+        label: "Project name",
+        max_length: 80,
+        name: "project_name",
+        on_value_change: move |change: InlineEditChangeDetail| title.set(change.value),
+        required: true,
+        value: title(),
+    }
+}
+```
+
+| Prop              | Type                                   | Default   | Notes                                                         |
+| ----------------- | -------------------------------------- | --------- | ------------------------------------------------------------- |
+| `label`           | `String`                               | required  | Names the field, its Edit button, and the saved announcement  |
+| `value`           | `Option<String>`                       | none      | Controlled committed value                                    |
+| `default_value`   | `String`                               | `""`      | Initial committed value when uncontrolled                     |
+| `on_value_change` | `EventHandler<InlineEditChangeDetail>` | none      | A saved change: `value`, `name`, and `previous_value`         |
+| `name`            | `Option<String>`                       | none      | Form name of the field, also passed as `name`                 |
+| `required`        | `bool`                                 | `false`   | Rejects an empty value after trimming                         |
+| `max_length`      | `Option<u32>`                          | none      | Most UTF-16 code units, like `maxlength`                      |
+| `pattern`         | `Option<String>`                       | none      | Regular expression the whole single-line value must match     |
+| `placeholder`     | `Option<String>`                       | none      | Field hint, also shown muted while the value is empty         |
+| `multiline`       | `bool`                                 | `false`   | Uses a textarea; Control or Command with Enter saves          |
+| `heading_level`   | `Option<i64>`                          | none      | Shows the value as `h1` to `h6` (clamped) instead of a `span` |
+| `labels`          | `InlineEditLabels`                     | English   | `edit`, `save`, `cancel`, and `saved`; `{label}` is replaced  |
+| `id`              | `Option<String>`                       | generated | Root id; the field is `{id}-control`, the error `{id}-error`  |
+| `class`           | `Option<String>`                       | none      | Extra classes after `ui-inline-edit`                          |
+
+Other `<div>` attributes pass through to the root. Edit opens the field with the committed value,
+focused and selected. Enter in a single-line field, or Save, trims the text and checks `required`,
+`max_length`, and `pattern`; a failed check shows the message under the field and keeps focus there.
+A changed value calls `on_value_change`. Call `prevent_default()` on the detail inside the handler
+to keep the editor open; otherwise the editor closes, focus returns to Edit, and the `saved` label
+is announced politely. An unchanged value closes without an event. Escape or Cancel restores the
+committed value, and Escape does not propagate past the editor. The application stores the value.
+
+Renderer notes and deviations:
+
+- Validation runs in Rust with English messages, where lumen-react shows the browser's localized
+  message. `data-error-required`, `data-error-pattern`, and `data-error-too-long` on the component
+  replace them, as in lumen-react. Like the browser, `max_length` is only checked after an edit.
+- `pattern` is checked with a JavaScript `RegExp` through `document::eval` on web and desktop.
+  Dioxus Native runs no JavaScript, so `pattern` is not checked there; validate the value in
+  `on_value_change` and call `prevent_default()` instead.
+- On Dioxus Native, focus does not move and the text is not selected when the editor opens.
+- Closing always returns focus to Edit. lumen-react leaves focus alone when the change handler
+  moved it outside the component.
+- Edit stays hidden in server-rendered markup until the component mounts, like lumen-react before
+  hydration. Dioxus SSR writes a multiline value as the textarea's `value` attribute instead of its
+  content.
 
 ## InputGroup
 

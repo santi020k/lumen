@@ -1,7 +1,7 @@
 //! Markup parity with `@santi020k/lumen-react` for feedback states, progress bars, toasts,
-//! dialogs, menus, popovers, tooltips, tours, and confirmation popovers. Open states and
-//! `RouteProgress` are checked in `overlays_behavior.rs`. See `tests/support/mod.rs` for the
-//! normalization rules.
+//! dialogs, search dialogs, menus, popovers, tooltips, tours, and confirmation popovers. Open
+//! states and `RouteProgress` are checked in `overlays_behavior.rs`, and the enhanced search dialog
+//! in `overlays_search_dialog.rs`. See `tests/support/mod.rs` for the normalization rules.
 
 mod support;
 
@@ -32,6 +32,20 @@ fn StartSheetCase() -> Element {
     }
 }
 
+/// A `DialogForm` whose function child renders an `ErrorSummary` and the submit button.
+#[component]
+fn DialogFormRenderCase() -> Element {
+    rsx! {
+        DialogForm {
+            class: "extra",
+            render: move |state: DialogFormState| rsx! {
+                ErrorSummary { errors: state.errors, id: "rename-errors" }
+                Button { loading: state.pending, r#type: "submit", "Save" }
+            },
+        }
+    }
+}
+
 /// `useDialog` + `Sheet` with a `Button {...triggerProps}` in lumen-react.
 #[component]
 fn SheetCase() -> Element {
@@ -43,6 +57,48 @@ fn SheetCase() -> Element {
             Sheet { dialog: sheet, aria_labelledby: "details-title",
                 h2 { id: "details-title", "Details" }
             }
+        }
+    }
+}
+
+/// A provider for markup checks; it never runs because the dialog stays closed.
+fn no_results(_query: String) -> SearchDialogFuture {
+    Box::pin(async { Ok(Vec::new()) })
+}
+
+/// `SearchDialogTrigger` before its dialog is ready: a plain fallback link.
+#[component]
+fn SearchTriggerCase() -> Element {
+    let search = use_search_dialog();
+
+    rsx! {
+        SearchDialogTrigger { dialog: search, fallback_href: "/search", target: "site-search" }
+    }
+}
+
+#[component]
+fn SearchTriggerLabelCase() -> Element {
+    let search = use_search_dialog();
+
+    rsx! {
+        SearchDialogTrigger {
+            dialog: search,
+            aria_label: "Search the docs",
+            class: "nav-search",
+            fallback_href: "/search?from=nav",
+            label: " Find ",
+            target: "site-search",
+        }
+    }
+}
+
+#[component]
+fn SearchTriggerChildrenCase() -> Element {
+    let search = use_search_dialog();
+
+    rsx! {
+        SearchDialogTrigger { dialog: search, fallback_href: "/search", target: "site-search",
+            span { class: "extra", "Find pages" }
         }
     }
 }
@@ -132,6 +188,39 @@ fn cases() -> Vec<(&'static str, Element)> {
                 }
             },
         ),
+        (
+            "dialog-form-alert",
+            rsx! {
+                AlertDialog { aria_labelledby: "delete-title",
+                    DialogForm {
+                        DialogHeader {
+                            DialogTitle { id: "delete-title", "Delete project?" }
+                        }
+                        DialogFooter {
+                            DialogClose { variant: ButtonVariant::Secondary, "Cancel" }
+                            Button { r#type: "submit", variant: ButtonVariant::Destructive, "Delete" }
+                        }
+                    }
+                }
+            },
+        ),
+        (
+            "dialog-form-closed",
+            rsx! {
+                Dialog { aria_labelledby: "rename-title",
+                    DialogForm { id: "rename-form",
+                        DialogHeader {
+                            DialogTitle { id: "profile-title", "Edit profile" }
+                        }
+                        DialogBody { "Update your display name." }
+                        DialogFooter {
+                            DialogClose { variant: ButtonVariant::Secondary, "Close" }
+                        }
+                    }
+                }
+            },
+        ),
+        ("dialog-form-render", rsx! { DialogFormRenderCase {} }),
         (
             "dialog-fullscreen-glass",
             rsx! { Dialog { class: "extra", glass: true, layout: DialogLayout::Fullscreen, "Full" } },
@@ -287,6 +376,44 @@ fn cases() -> Vec<(&'static str, Element)> {
             },
         ),
         ("scroll-progress-default", rsx! { ScrollProgress {} }),
+        (
+            "search-dialog-default",
+            rsx! { SearchDialog { id: "site-search", search: no_results } },
+        ),
+        (
+            "search-dialog-labels",
+            rsx! {
+                SearchDialog {
+                    aria_describedby: "search-hint",
+                    class: "docs-search",
+                    id: "docs-search",
+                    labels: SearchDialogLabels {
+                        close: Some("Done".into()),
+                        empty: Some(" ".into()),
+                        failure: Some("Offline.".into()),
+                        field: Some("Query".into()),
+                        loading: Some("Loading…".into()),
+                        results: Some("{count} pages".into()),
+                        retry: Some("Try again".into()),
+                        title: Some(" Find docs ".into()),
+                    },
+                    search: no_results,
+                    shortcut: false,
+                }
+            },
+        ),
+        (
+            "search-dialog-trigger-children",
+            rsx! { SearchTriggerChildrenCase {} },
+        ),
+        (
+            "search-dialog-trigger-default",
+            rsx! { SearchTriggerCase {} },
+        ),
+        (
+            "search-dialog-trigger-label",
+            rsx! { SearchTriggerLabelCase {} },
+        ),
         ("sheet-dialog", rsx! { SheetCase {} }),
         ("sheet-start-glass", rsx! { StartSheetCase {} }),
         (

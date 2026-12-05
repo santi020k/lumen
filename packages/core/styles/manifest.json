@@ -364,6 +364,11 @@
     "parts": ["dialog"],
     "dependencies": []
   },
+  "DialogForm": {
+    "stylesheet": "styles/components/dialog-form.css",
+    "parts": ["dialog-form", "form"],
+    "dependencies": ["Form"]
+  },
   "DialogHeader": {
     "stylesheet": "styles/components/dialog-header.css",
     "parts": ["dialog-header"],
@@ -548,6 +553,11 @@
     "stylesheet": "styles/components/image-comparison.css",
     "parts": ["image-comparison", "slider"],
     "dependencies": []
+  },
+  "InlineEdit": {
+    "stylesheet": "styles/components/inline-edit.css",
+    "parts": ["button", "field", "spinner", "input", "label", "field-error", "inline-edit"],
+    "dependencies": ["Button", "Field", "FieldError", "Input", "Label", "Textarea"]
   },
   "Input": {
     "stylesheet": "styles/components/input.css",
@@ -873,6 +883,37 @@
     "stylesheet": "styles/components/scroll-reveal.css",
     "parts": ["motion-duration", "reveal-motion", "scroll-reveal"],
     "dependencies": []
+  },
+  "SearchDialog": {
+    "stylesheet": "styles/components/search-dialog.css",
+    "parts": [
+      "button",
+      "spinner",
+      "input",
+      "label",
+      "dialog",
+      "dialog-header",
+      "dialog-title",
+      "dialog-body",
+      "dialog-close",
+      "search-dialog",
+      "search-field"
+    ],
+    "dependencies": [
+      "Button",
+      "Dialog",
+      "DialogBody",
+      "DialogClose",
+      "DialogHeader",
+      "DialogTitle",
+      "Label",
+      "SearchField"
+    ]
+  },
+  "SearchDialogTrigger": {
+    "stylesheet": "styles/components/search-dialog-trigger.css",
+    "parts": ["button", "spinner", "search-dialog-trigger", "kbd"],
+    "dependencies": ["Button", "Kbd"]
   },
   "SearchField": {
     "stylesheet": "styles/components/search-field.css",

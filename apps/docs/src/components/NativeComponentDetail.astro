@@ -159,8 +159,8 @@ const metadata = getNativeComponentMetadata(component, guide.id)
         <p>Apple availability</p>
         <h2 id="apple-availability-title">Supported native targets</h2>
         <p>
-          Import <code>{implementation.packageName}</code> in the target that uses this component.
-          {!isWearableComponent && ' iPad support follows the iOS package baseline and uses native iPad layout behavior.'}
+          Import <code>{implementation.packageName}</code> in the target that uses this component.{' '}
+          {!isWearableComponent && 'iPad support follows the iOS package baseline and uses native iPad layout behavior.'}
         </p>
       </div>
       <div class="native-detail-apple__targets">
@@ -177,11 +177,11 @@ const metadata = getNativeComponentMetadata(component, guide.id)
         <p>Wear OS availability</p>
         <h2 id="wear-availability-title">Use the dedicated Wear artifact</h2>
         <p>
-          Add <code>{wearCoordinate}</code> to your Wear OS module and import this component from
+          Add <code>{wearCoordinate}</code> to your Wear OS module and import this component from{' '}
           <code>com.santi020k.lumen</code>. Wrap content in <code>LumenWearTheme</code>, which defaults
           to dark appearance and uses <code>LumenThemeScope</code> for tokens, named themes, typography,
           shapes, and <code>androidx.compose.material3.MaterialTheme</code> roles. Your separate Wear
-          Material provider remains application-owned. Wear UI primitives accept a Compose
+          Material provider remains application-owned. Wear UI primitives accept a Compose{' '}
           <code>modifier</code> with <code>Modifier</code> as its default.
         </p>
         <p>The release plan targets this version; confirm Maven Central availability before pinning it.</p>

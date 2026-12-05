@@ -85,8 +85,8 @@ const crateMajor = dioxusCrate.requirement.split('.')[0]
       <p>
         Lumen 6 introduces the stable <code>lumen-dioxus</code> 6.0 release line, which shares the Lumen major.
         The setup below follows the current release contract; check crates.io for publication before
-        installing. Existing experimental consumers should rename <code>ToggleProps</code> to
-        <code>CheckboxProps</code> and replace <code>CardVariant::Glass</code> with the
+        installing. Existing experimental consumers should rename <code>ToggleProps</code> to{' '}
+        <code>CheckboxProps</code> and replace <code>CardVariant::Glass</code> with the{' '}
         <code>glass</code> prop. See the <Link href="/docs/migrations/v5-to-v6">v6 migration guide</Link>.
       </p>
     </Note>
@@ -95,7 +95,7 @@ const crateMajor = dioxusCrate.requirement.split('.')[0]
       <div class="docs-section-heading">
         <h2 id="install-title" class="text-xl font-bold text-ink">Installation</h2>
         <p class="text-sm/6 text-ink-soft">
-          Add <code>{dioxusCrate.name}</code> from crates.io. Your app picks its renderer through the
+          Add <code>{dioxusCrate.name}</code> from crates.io. Your app picks its renderer through the{' '}
           <code>features</code> of its own <code>dioxus</code> dependency; the crate itself only uses
           Dioxus components, signals, and hooks.
         </p>
@@ -125,14 +125,14 @@ const crateMajor = dioxusCrate.requirement.split('.')[0]
         <h2 id="quick-start-title" class="text-xl font-bold text-ink">Quick start</h2>
         <p class="text-sm/6 text-ink-soft">
           Import the prelude, render <code>LumenStyles</code> once near the root, and compose
-          components. <code>LumenStyles</code> embeds the complete Lumen stylesheet in a
-          <code>&lt;style&gt;</code> element; if you load styles another way,
+          components. <code>LumenStyles</code> embeds the complete Lumen stylesheet in a{' '}
+          <code>&lt;style&gt;</code> element; if you load styles another way,{' '}
           <code>lumen_dioxus::LUMEN_CSS</code> holds the same CSS as a string.
         </p>
       </div>
       <CodeBlock code={dioxusQuickStart} lang="rust" title="src/main.rs" />
       <p class="max-w-3xl text-sm/7 text-ink-soft">
-        Components render the same classes and attributes as
+        Components render the same classes and attributes as{' '}
         <Link href="/docs/frameworks/react">the React adapter</Link>, so Lumen CSS styles them the
         same way. Every component also accepts <code>class</code>, appended after the Lumen classes,
         and any attribute its HTML element accepts, such as <code>id</code>, <code>aria_label</code>,
@@ -145,7 +145,7 @@ const crateMajor = dioxusCrate.requirement.split('.')[0]
         <h2 id="renderers-title" class="text-xl font-bold text-ink">Renderers</h2>
         <p class="text-sm/6 text-ink-soft">
           Choose a renderer with the <code>dioxus</code> features in your app’s Cargo.toml. Web and
-          mobile builds use the Dioxus CLI: install it with <code>{dioxusCliInstallCommand}</code>
+          mobile builds use the Dioxus CLI: install it with <code>{dioxusCliInstallCommand}</code>{' '}
           and keep it on the same 0.7 release line as your <code>dioxus</code> dependency.
         </p>
       </div>
@@ -204,7 +204,7 @@ const crateMajor = dioxusCrate.requirement.split('.')[0]
         <h2 id="theming-title" class="text-xl font-bold text-ink">Theming</h2>
         <p class="text-sm/6 text-ink-soft">
           <code>LumenTheme</code> applies a color scheme and an appearance preset to its children
-          and paints the canvas, text color, and font. It sets the same <code>data-theme</code>,
+          and paints the canvas, text color, and font. It sets the same <code>data-theme</code>,{' '}
           <code>data-lumen-scheme</code>, and <code>data-lumen-preset</code> attributes the other
           adapters set on <code>&lt;html&gt;</code>, so it works on every renderer, including Dioxus
           Native. Wrap the whole app, or nest it to theme one section.
@@ -212,7 +212,7 @@ const crateMajor = dioxusCrate.requirement.split('.')[0]
       </div>
       <CodeBlock code={dioxusThemeExample} lang="rust" />
       <p class="max-w-3xl text-sm/7 text-ink-soft">
-        <code>LumenScheme</code> is <code>Light</code> or <code>Dark</code>, and
+        <code>LumenScheme</code> is <code>Light</code> or <code>Dark</code>, and{' '}
         <code>toggled()</code> flips it. Every <code>LumenPreset</code> has light and dark variants:
       </p>
       <ul class="dioxus-presets" aria-label="LumenPreset variants">
@@ -231,7 +231,7 @@ const crateMajor = dioxusCrate.requirement.split('.')[0]
       <div class="docs-section-heading">
         <h2 id="icons-title" class="text-xl font-bold text-ink">Icons</h2>
         <p class="text-sm/6 text-ink-soft">
-          <code>Icon</code> draws inline SVG that follows the text color. Pass a constant from
+          <code>Icon</code> draws inline SVG that follows the text color. Pass a constant from{' '}
           <code>icons::lucide</code> so only the icons you use reach the binary, or resolve a name
           from the <Link href="/docs/icons">Lumen icon catalog</Link> at runtime. Give meaningful
           icons a <code>label</code>; unnamed icons are decorative.
@@ -240,7 +240,7 @@ const crateMajor = dioxusCrate.requirement.split('.')[0]
       <CodeBlock code={dioxusIconExample} lang="rust" />
       <p class="max-w-3xl text-sm/7 text-ink-soft">
         <Link href="/docs/brand-icons">Brand icons</Link> (Font Awesome Free, CC BY 4.0) are behind
-        the <code>brand-icons</code> feature. Enable it to use <code>icons::brand</code> constants and
+        the <code>brand-icons</code> feature. Enable it to use <code>icons::brand</code> constants and{' '}
         <code>brand:</code> names:
       </p>
       <CodeBlock code={dioxusBrandIconsToml} lang="toml" title="Cargo.toml" />
@@ -295,7 +295,7 @@ const crateMajor = dioxusCrate.requirement.split('.')[0]
       </dl>
       <Note>
         <p>
-          The <Link href="https://github.com/santi020k/lumen/tree/main/packages/dioxus">crate README</Link>
+          The <Link href="https://github.com/santi020k/lumen/tree/main/packages/dioxus">crate README</Link>{' '}
           tracks the current Blitz gaps as Dioxus Native support grows.
         </p>
       </Note>
@@ -320,7 +320,7 @@ const crateMajor = dioxusCrate.requirement.split('.')[0]
       <ul class="m-0 grid list-disc gap-2 pl-4 text-sm/6 text-ink-soft">
         <li>
           <code>{dioxusCrate.name}</code> shares the Lumen major with every published package and follows
-          semantic versioning within it. <code>{`${dioxusCrate.name} = "${dioxusCrate.requirement}"`}</code>
+          semantic versioning within it. <code>{`${dioxusCrate.name} = "${dioxusCrate.requirement}"`}</code>{' '}
           accepts every compatible {crateMajor}.x release.
         </li>
         <li>It requires Dioxus {dioxusCrate.dioxusMinimum} or a later {dioxusCrate.dioxusVersion} release.</li>

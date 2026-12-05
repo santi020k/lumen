@@ -4,12 +4,15 @@
 //! lumen-react opens these with `showModal()`. Dioxus Native has no top layer, so lumen-dioxus
 //! renders `<dialog open>` in the tree with a modal [`DismissLayer`] behind it. Escape closes the
 //! dialog through a key handler on the dialog, focus moves to the dialog when it opens, and a
-//! [`DialogTrigger`] gets focus back when it closes.
+//! [`DialogTrigger`] gets focus back when it closes. While a
+//! [`DialogForm`](super::DialogForm) submission is pending, the dialog is marked
+//! `data-dismiss-locked` and Escape, outside clicks, and [`DialogClose`] leave it open.
 
 use std::rc::Rc;
 
 use dioxus::prelude::*;
 
+use super::dialog_form::DialogFormContext;
 use super::shared::{button_class, focus_stored, surface};
 use crate::class::{Glass, compose};
 use crate::hooks::{Controllable, use_controllable};
@@ -54,6 +57,17 @@ impl DialogController {
     pub fn toggle(&self) {
         let open = *self.open.peek();
         self.set_open(!open);
+    }
+
+    /// Whether the dialog is open, without subscribing the component.
+    pub(super) fn is_open_untracked(&self) -> bool {
+        *self.open.peek()
+    }
+
+    /// Sets the element that gets focus back when the dialog closes; `None` restores nothing.
+    pub(super) fn set_trigger(&self, node: Option<Rc<MountedData>>) {
+        let mut trigger = self.trigger;
+        trigger.set(node);
     }
 }
 
@@ -123,24 +137,58 @@ pub fn DialogTrigger(props: DialogTriggerProps) -> Element {
     }
 }
 
-/// Open state shared by a dialog shell and its [`DialogClose`] buttons.
+/// Open state shared by a dialog shell, its [`DialogClose`] buttons, and a
+/// [`DialogForm`](super::DialogForm) inside it.
 #[derive(Clone, Copy)]
-struct DialogHandle {
+pub(super) struct DialogHandle {
     state: Controllable<bool>,
     controller: CopyValue<Option<DialogController>>,
+    /// Set while a `DialogForm` submission is pending, like lumen-core's `data-dismiss-locked`.
+    locked: Signal<bool>,
 }
 
 impl DialogHandle {
-    fn set_open(self, open: bool) {
+    pub(super) fn set_open(self, open: bool) {
         if let Some(controller) = *self.controller.peek() {
             controller.set_open(open);
         }
 
         self.state.set(open);
     }
+
+    /// Whether the dialog is open. Reading it subscribes the component.
+    pub(super) fn is_open(self) -> bool {
+        self.state.get()
+    }
+
+    /// Closes the dialog for Escape, an outside click, or a [`DialogClose`], unless a pending
+    /// `DialogForm` locked dismissal.
+    fn dismiss(self) {
+        if !*self.locked.peek() {
+            self.set_open(false);
+        }
+    }
+
+    /// Locks or releases dismissal.
+    pub(super) fn set_locked(self, locked: bool) {
+        let mut state = self.locked;
+
+        if *state.peek() != locked {
+            state.set(locked);
+        }
+    }
+
+    /// Releases the lock while a `DialogForm` unmounts, when the dialog may be tearing down too.
+    pub(super) fn release_lock(self) {
+        let mut state = self.locked;
+
+        if let Ok(mut locked) = state.try_write() {
+            *locked = false;
+        }
+    }
 }
 
-fn use_dialog_handle(
+pub(super) fn use_dialog_handle(
     controller: Option<DialogController>,
     open: Option<bool>,
     default_open: bool,
@@ -150,9 +198,11 @@ fn use_dialog_handle(
     let state = use_controllable(open_value, || default_open, on_open_change);
     let mut stored = use_hook(|| CopyValue::new(controller));
     stored.set(controller);
+    let locked = use_signal(|| false);
     let handle = DialogHandle {
         state,
         controller: stored,
+        locked,
     };
 
     use_context_provider(|| handle);
@@ -160,27 +210,35 @@ fn use_dialog_handle(
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum DialogKind {
+pub(super) enum DialogKind {
     Dialog,
     Sheet,
     Drawer,
 }
 
-struct DialogShell {
-    handle: DialogHandle,
-    kind: DialogKind,
-    alert: bool,
-    class: String,
-    layout: Option<&'static str>,
-    surface: &'static str,
-    dismiss_on_escape: bool,
-    dismiss_on_outside_press: bool,
-    attributes: Vec<Attribute>,
-    children: Element,
+pub(super) struct DialogShell {
+    pub(super) handle: DialogHandle,
+    pub(super) kind: DialogKind,
+    pub(super) alert: bool,
+    pub(super) class: String,
+    pub(super) layout: Option<&'static str>,
+    pub(super) surface: &'static str,
+    pub(super) dismiss_on_escape: bool,
+    pub(super) dismiss_on_outside_press: bool,
+    /// Element focused when the dialog opens, such as a search field. Defaults to the dialog.
+    pub(super) initial_focus: Option<Signal<Option<Rc<MountedData>>>>,
+    pub(super) attributes: Vec<Attribute>,
+    pub(super) children: Element,
 }
 
-/// Focus moves into the dialog when it opens and back to the controller's trigger when it closes.
-fn use_dialog_focus(open: bool, handle: DialogHandle, node: Signal<Option<Rc<MountedData>>>) {
+/// Focus moves into the dialog (or `initial_focus`, once mounted) when it opens and back to the
+/// controller's trigger when it closes.
+fn use_dialog_focus(
+    open: bool,
+    handle: DialogHandle,
+    node: Signal<Option<Rc<MountedData>>>,
+    initial_focus: Option<Signal<Option<Rc<MountedData>>>>,
+) {
     let mut was_open = use_hook(|| CopyValue::new(false));
 
     use_effect(use_reactive((&open,), move |(open,)| {
@@ -188,7 +246,8 @@ fn use_dialog_focus(open: bool, handle: DialogHandle, node: Signal<Option<Rc<Mou
         was_open.set(open);
 
         if open && !previous {
-            focus_stored(node.peek().clone());
+            let initial = initial_focus.and_then(|target| target.peek().clone());
+            focus_stored(initial.or_else(|| node.peek().clone()));
         } else if !open
             && previous
             && let Some(controller) = *handle.controller.peek()
@@ -198,7 +257,7 @@ fn use_dialog_focus(open: bool, handle: DialogHandle, node: Signal<Option<Rc<Mou
     }));
 }
 
-fn render_dialog(shell: DialogShell) -> Element {
+pub(super) fn render_dialog(shell: DialogShell) -> Element {
     let DialogShell {
         handle,
         kind,
@@ -208,12 +267,14 @@ fn render_dialog(shell: DialogShell) -> Element {
         surface,
         dismiss_on_escape,
         dismiss_on_outside_press,
+        initial_focus,
         attributes,
         children,
     } = shell;
     let open = handle.state.get();
+    let locked = *handle.locked.read();
     let mut node = use_signal(|| None::<Rc<MountedData>>);
-    use_dialog_focus(open, handle, node);
+    use_dialog_focus(open, handle, node, initial_focus);
     // Sheets and drawers have no z-index of their own; lift them above the dismiss layer.
     let lifted = open && kind != DialogKind::Dialog;
 
@@ -223,7 +284,7 @@ fn render_dialog(shell: DialogShell) -> Element {
                 modal: true,
                 on_dismiss: move |()| {
                     if dismiss_on_outside_press {
-                        handle.set_open(false);
+                        handle.dismiss();
                     }
                 },
             }
@@ -231,6 +292,7 @@ fn render_dialog(shell: DialogShell) -> Element {
         dialog {
             aria_modal: "true",
             class,
+            "data-dismiss-locked": locked.then_some(""),
             "data-layout": layout,
             "data-surface": surface,
             "data-ui-alert-dialog": alert.then_some("true"),
@@ -251,7 +313,7 @@ fn render_dialog(shell: DialogShell) -> Element {
                 event.stop_propagation();
 
                 if dismiss_on_escape {
-                    handle.set_open(false);
+                    handle.dismiss();
                 }
             },
             onmounted: move |event| node.set(Some(event.data())),
@@ -350,6 +412,7 @@ pub fn Dialog(props: DialogProps) -> Element {
         surface: surface(props.glass),
         dismiss_on_escape: props.dismiss_on_escape,
         dismiss_on_outside_press: props.dismiss_on_outside_press.unwrap_or(!props.alert),
+        initial_focus: None,
         attributes: props.attributes,
         children: props.children,
     })
@@ -471,6 +534,7 @@ pub fn AlertDialog(props: DialogSurfaceProps) -> Element {
         surface: surface(props.glass),
         dismiss_on_escape: props.dismiss_on_escape,
         dismiss_on_outside_press: props.dismiss_on_outside_press.unwrap_or(false),
+        initial_focus: None,
         attributes: props.attributes,
         children: props.children,
     })
@@ -505,6 +569,7 @@ fn side_panel(
         surface: surface(props.glass),
         dismiss_on_escape: props.dismiss_on_escape,
         dismiss_on_outside_press: props.dismiss_on_outside_press.unwrap_or(true),
+        initial_focus: None,
         attributes: props.attributes,
         children: props.children,
     })
@@ -667,10 +732,12 @@ pub struct DialogCloseProps {
     pub children: Element,
 }
 
-/// A Lumen button that closes the dialog it is in.
+/// A Lumen button that closes the dialog it is in. Inside a pending
+/// [`DialogForm`](super::DialogForm) it is disabled, and a locked dialog stays open.
 #[component]
 pub fn DialogClose(props: DialogCloseProps) -> Element {
     let handle = try_use_context::<DialogHandle>();
+    let pending = try_use_context::<DialogFormContext>().is_some_and(DialogFormContext::is_pending);
     let onclick = props.onclick;
     let extra = compose([Some("ui-dialog-close"), props.class.as_deref()]);
     let class = button_class(props.variant, props.size, Some(&extra));
@@ -679,7 +746,7 @@ pub fn DialogClose(props: DialogCloseProps) -> Element {
         button {
             class,
             "data-slot": "dialog-close",
-            disabled: props.disabled,
+            disabled: props.disabled || pending,
             r#type: "button",
             onclick: move |event: MouseEvent| {
                 if let Some(handler) = onclick {
@@ -689,7 +756,7 @@ pub fn DialogClose(props: DialogCloseProps) -> Element {
                 if event.default_action_enabled()
                     && let Some(handle) = handle
                 {
-                    handle.set_open(false);
+                    handle.dismiss();
                 }
             },
             ..props.attributes,

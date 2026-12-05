@@ -463,6 +463,77 @@ menu icon (`Menu` or `Close menu`). Children replace the icon and its hidden nam
 </lumen-sidebar>
 ```
 
+## Responsive site header
+
+`lumen-site-header` collapses its navigation and actions behind a menu button below a 40rem header
+width. Without `collapse`, they open inline below the brand. Set `collapse="sheet"` to open them in
+an off-canvas native popover from the inline-end edge: the element adds `popover="auto"` to the
+panel and a close button named by `close-label` (default "Close menu"), moves focus into the sheet,
+closes it after a link is followed, when focus moves outside, and when the header widens, and
+returns focus to the menu button. Browsers without popover support keep the links inline.
+
+```html
+<lumen-site-header collapse="sheet" id="site" nav-label="Main">
+  <a data-slot="site-header-brand" href="/">Acme</a>
+  <a aria-current="page" href="/">Home</a>
+  <a href="/pricing">Pricing</a>
+  <lumen-theme-toggle data-slot="site-header-actions"></lumen-theme-toggle>
+</lumen-site-header>
+```
+
+## Site search dialog
+
+`lumen-search-dialog` is a modal site search. Author it empty with an `id`; it renders its own
+native `<dialog>`, title, search field, live status, Retry search button, and result list, and
+gives the inner dialog the host id plus `-dialog`. `lumen-search-dialog-trigger` opens it by
+`target`. Wrap an `<a href>` to your search page in the trigger so the link works without
+JavaScript, before the element upgrades, and on a modified click, or set `href` and `label` on the
+host. Once the dialog is ready, the link becomes a button with a Ctrl K or ⌘K hint, and Ctrl+K or
+Command+K opens the dialog outside text fields.
+
+```html
+<lumen-search-dialog-trigger target="site-search"><a href="/search/">Search</a></lumen-search-dialog-trigger>
+<lumen-search-dialog id="site-search" title-label="Search the guides"></lumen-search-dialog>
+```
+
+Register both elements and set the `search` property to a provider. The granular
+`@santi020k/lumen-elements/components/search-dialog` entry exports the define functions, the element
+classes, `bindLumenSearchDialog`, and the provider and result types.
+
+```ts
+import '@santi020k/lumen-elements/styles/components/search-dialog.css'
+import '@santi020k/lumen-elements/styles/components/search-dialog-trigger.css'
+
+import {
+  defineLumenSearchDialog,
+  defineLumenSearchDialogTrigger,
+  LumenSearchDialogElement,
+  type LumenSearchResult
+} from '@santi020k/lumen-elements/components/search-dialog'
+
+defineLumenSearchDialog()
+defineLumenSearchDialogTrigger()
+
+const pages: LumenSearchResult[] = [
+  { description: 'Add Lumen to a plain HTML page.', href: '/guides/install/', title: 'Install' },
+  { href: '/guides/themes/', title: 'Themes' }
+]
+
+const dialog = document.getElementById('site-search')
+
+if (dialog instanceof LumenSearchDialogElement) {
+  dialog.search = query => pages.filter(page => page.title.toLowerCase().includes(query.toLowerCase()))
+}
+```
+
+The provider receives the trimmed query and an `AbortSignal`; a newer query, closing the dialog, or
+removing the element aborts it, and late responses are ignored. Pass the signal to `fetch`. Only
+http and https result links render, and a thrown error or rejected promise shows Retry search.
+Without a `search` property, the host dispatches the cancelable `ui:search-dialog-request` event,
+which `bindLumenSearchDialog('site-search', provider)` answers. `title-label`, `field-label`,
+`close-label`, `loading-label`, `results-label` (keep `{count}`), `empty-label`, `failure-label`,
+and `retry-label` localize the copy; `shortcut="false"` turns off Ctrl+K and Command+K.
+
 ## Statistics
 
 Use `variant="default"` for the original neutral surface, `variant="accent"` for a featured metric,
@@ -1090,6 +1161,61 @@ a pointer press starts and ends on its backdrop; interior padding and drags out 
 preserve the task. Alert dialogs require an explicit dismissal action. `lumen-file-upload` accepts
 `selected-files-label` containing `{count}` for localized multiple-file feedback.
 
+### Dialog forms
+
+Register `DialogForm` and `ErrorSummary` with the dialog parts to run a form inside
+`lumen-dialog` or `lumen-alert-dialog`. Put a native `<form data-ui-form>` inside
+`lumen-dialog-form`, and put both inside the native `dialog`. The host adds the `ui-form` and
+`ui-dialog-form` classes, `data-slot`, and `data-ui-dialog-form` to the form and runs its behavior.
+
+```html
+<lumen-dialog id="rename-dialog">
+  <dialog aria-labelledby="rename-title">
+    <lumen-dialog-form failure-message="The project was not renamed. Try again.">
+      <form data-ui-form id="rename-form" method="dialog">
+        <lumen-dialog-header>
+          <lumen-dialog-title><h2 id="rename-title">Rename project</h2></lumen-dialog-title>
+        </lumen-dialog-header>
+        <lumen-dialog-body>
+          <lumen-error-summary hidden aria-labelledby="rename-errors-heading">
+            <h2 id="rename-errors-heading">Check these fields</h2>
+            <ul></ul>
+          </lumen-error-summary>
+          <lumen-field>
+            <lumen-label id="project-name-label">Project name</lumen-label>
+            <lumen-input aria-labelledby="project-name-label" id="project-name" name="name" required></lumen-input>
+            <lumen-field-error hidden></lumen-field-error>
+          </lumen-field>
+        </lumen-dialog-body>
+        <lumen-dialog-footer>
+          <lumen-dialog-close><button type="button">Cancel</button></lumen-dialog-close>
+          <lumen-button type="submit">Rename</lumen-button>
+        </lumen-dialog-footer>
+      </form>
+    </lumen-dialog-form>
+  </dialog>
+</lumen-dialog>
+```
+
+```js
+document.getElementById('rename-form').addEventListener('ui:dialog-form-submit', event => {
+  // Resolve with field or form errors, or undefined to close the dialog.
+  event.detail.waitUntil(renameProject(event.detail.values))
+})
+```
+
+- On submit, invalid fields fill the error summary, and focus moves to the first one.
+- A valid submit dispatches the cancelable `ui:dialog-form-submit` event with `form`, `submitter`,
+  `values`, and `waitUntil(promise)`. Call `waitUntil` before the listener returns. If no listener
+  calls it, the form submits natively; `preventDefault()` cancels that.
+- While the promise is pending, Escape, outside presses, and close actions can't close the dialog.
+  The native dialog has `data-dismiss-locked`, close buttons are disabled, and submit buttons show
+  loading.
+- Resolved errors fill the summary and focus the first error that has a `controlId`. A field error
+  also marks its control `aria-invalid` and shows in the field's error until the field validates
+  again. A rejection shows the `failure-message` text and keeps every value. Success closes the dialog and returns
+  focus to the opener. Closing the dialog clears the errors.
+
 ### Rich description rows
 
 Register `Descriptions`, `DescriptionItem`, `DescriptionTerm`, and `DescriptionDetail`
@@ -1142,6 +1268,67 @@ than nesting controls inside a linked Attachment. The application retains file v
 authorization, persistence, and object URL cleanup. See the
 [attachment composition recipe](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md#attachment-previews-and-file-lists)
 for adapter props, slots, child contracts, retry identity, and safe state events.
+
+## Inline editing
+
+`lumen-inline-edit` shows one value as text with an Edit button and swaps them for a labelled field
+with Save and Cancel in the same place. Register it with `defineLumenElements(['InlineEdit'])`. The
+element renders its own parts, so leave it empty. Save trims the text and checks the field's native
+constraints, then dispatches the cancelable, bubbling `ui:inline-edit-change` event with
+`{ name, previousValue, value, revert }`. Call `preventDefault()` to keep the editor open, or
+`event.detail.revert()` to restore the previous value after a failed request. Persistence stays in
+your application.
+
+```html
+<lumen-inline-edit
+  id="project-name"
+  label="Project name"
+  name="projectName"
+  value="Atlas"
+  required
+  maxlength="80"
+></lumen-inline-edit>
+<script type="module">
+  const takenNames = new Set(['Archive'])
+
+  const saveField = async (name, value) => {
+    const response = await fetch('/api/project', {
+      body: JSON.stringify({ [name]: value }),
+      headers: { 'content-type': 'application/json' },
+      method: 'PATCH'
+    })
+
+    if (!response.ok) throw new Error(`Save failed with ${response.status}`)
+  }
+
+  document.querySelector('#project-name').addEventListener('ui:inline-edit-change', event => {
+    const { name, revert, value } = event.detail
+
+    // Keep the editor open for a value the page can reject right away.
+    if (takenNames.has(value)) {
+      event.preventDefault()
+
+      return
+    }
+
+    // The editor already closed with the new value; restore the previous one if the request fails.
+    saveField(name, value).catch(revert)
+  })
+</script>
+```
+
+`label` names the field, the Edit button, and the saved announcement. `name`, `required`,
+`maxlength`, `pattern`, and `placeholder` go to the native field, and the placeholder also shows,
+muted, while the value is empty. `multiline` edits with a textarea, where Enter adds a line and
+Control or Command with Enter saves; `heading-level` (1-6) renders the value as a heading. Escape or
+Cancel restores the value and returns focus to Edit. `edit-label` (default `Edit {label}`),
+`save-label`, `cancel-label`, and `saved-label` (default `{label} saved.`) localize the text, with
+`{label}` replaced by the label. A `data-error-*` attribute such as `data-error-required` replaces
+the browser's validation message.
+
+The `value` property returns the committed value. Setting the `value` attribute or property
+replaces it without an event, even with the same text, so either one can also undo a save; the
+element never writes a user's save back to the attribute. `open()` and `cancel()` drive the editor.
 
 ## Secret values
 

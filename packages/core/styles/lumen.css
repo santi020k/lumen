@@ -5761,14 +5761,20 @@
     margin-block-start: 1.5rem;
   }
 
-  /* Compound dialogs keep actions visible while the task body scrolls. */
-  .ui-dialog:has(> [data-slot="dialog-body"]) {
+  /* Compound dialogs keep actions visible while the task body scrolls. A DialogForm between the
+     surface and its parts counts as compound too. */
+  .ui-dialog:has(> [data-slot="dialog-body"]),
+  .ui-dialog:has(> .ui-dialog-form > [data-slot="dialog-body"]),
+  .ui-dialog:has(> lumen-dialog-form > .ui-dialog-form > [data-slot="dialog-body"]) {
     padding: 0;
     overflow: hidden;
   }
 
   .ui-dialog[open]:has(> [data-slot="dialog-body"]),
-  lumen-dialog.ui-dialog:not([hidden]):has(> [data-slot="dialog-body"]) {
+  .ui-dialog[open]:has(> .ui-dialog-form > [data-slot="dialog-body"]),
+  .ui-dialog[open]:has(> lumen-dialog-form > .ui-dialog-form > [data-slot="dialog-body"]),
+  lumen-dialog.ui-dialog:not([hidden]):has(> [data-slot="dialog-body"]),
+  lumen-dialog.ui-dialog:not([hidden]):has(> lumen-dialog-form > .ui-dialog-form > [data-slot="dialog-body"]) {
     display: flex;
     flex-direction: column;
   }
@@ -5912,6 +5918,21 @@
     display: inline-flex;
   }
 
+  /* DialogForm wraps the compound parts in the dialog's form, which takes over the surface's column:
+     the header and footer stay put while the body scrolls. */
+  .ui-dialog-form:has(> [data-slot="dialog-body"]) {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0;
+    min-height: 0;
+  }
+
+  /* The native form child carries the classes; the Elements host draws no box of its own. */
+  lumen-dialog-form:has(> form) {
+    display: contents;
+  }
+
   /* An icon close is a 2rem ghost target; in a header it aligns with the title's first line. */
   .ui-dialog-close:where(.ui-button--icon) {
     --ui-button-min-height: 2rem;
@@ -5922,6 +5943,97 @@
     grid-row: 1 / span 2;
     margin-block-start: -0.25rem;
     margin-inline: 0.75rem -0.5rem;
+  }
+
+  /* SearchDialog sits near the top of the viewport, so the field stays put while results load. */
+  .ui-search-dialog[data-ui-search-dialog] {
+    top: min(12dvh, 6rem);
+    width: min(100% - 2rem, 40rem);
+    max-width: 40rem;
+    max-height: calc(100dvh - min(12dvh, 6rem) - 1rem);
+    transform: translateX(-50%);
+    overflow-wrap: anywhere;
+  }
+
+  .ui-search-dialog > .ui-search-dialog__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .ui-search-dialog__status {
+    margin: 0;
+    color: hsl(var(--ink-soft));
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .ui-search-dialog__retry {
+    align-self: flex-start;
+  }
+
+  .ui-search-dialog__results {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ui-search-dialog__results:empty {
+    display: none;
+  }
+
+  .ui-search-dialog__result {
+    display: grid;
+    align-content: center;
+    gap: 0.125rem;
+    min-height: 2.75rem;
+    border-radius: var(--ui-radius-sm);
+    padding: 0.5rem 0.75rem;
+    color: hsl(var(--brand));
+    text-decoration: none;
+    transition: background-color var(--ui-duration) var(--ui-ease);
+  }
+
+  .ui-search-dialog__result:hover {
+    background: hsl(var(--surface-muted));
+  }
+
+  .ui-search-dialog__result:focus-visible {
+    background: hsl(var(--surface-muted));
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+
+  .ui-search-dialog__result-title {
+    font-weight: 600;
+  }
+
+  .ui-search-dialog__result-description {
+    color: hsl(var(--ink-soft));
+    font-size: 0.875rem;
+  }
+
+  lumen-search-dialog {
+    display: contents;
+  }
+
+  lumen-search-dialog-trigger {
+    display: contents;
+  }
+
+  .ui-search-dialog-trigger {
+    max-width: 100%;
+    text-decoration: none;
+  }
+
+  .ui-search-dialog-trigger__shortcut {
+    margin-inline-start: 0.25rem;
+  }
+
+  .ui-search-dialog-trigger:not([data-shortcut]) .ui-search-dialog-trigger__shortcut {
+    display: none;
   }
 
   .ui-alert-dialog {
@@ -8008,6 +8120,7 @@
     --ui-site-header-scrolled-height: 3.5rem;
     --ui-site-header-max-width: 80rem;
     --ui-site-header-padding-inline: clamp(1rem, 4vw, 2rem);
+    --ui-site-header-sheet-width: 20rem;
 
     container: ui-site-header / inline-size;
     position: relative;
@@ -8103,7 +8216,8 @@
     gap: 0.5rem;
   }
 
-  .ui-site-header__toggle {
+  .ui-site-header__toggle,
+  .ui-site-header__close {
     display: inline-flex;
     width: 2.75rem;
     height: 2.75rem;
@@ -8123,9 +8237,15 @@
     display: none;
   }
 
-  .ui-site-header__toggle:hover {
+  .ui-site-header__toggle:hover,
+  .ui-site-header__close:hover {
     border-color: hsl(var(--brand) / 0.52);
     color: hsl(var(--brand));
+  }
+
+  /* Only a collapse="sheet" panel shows its close button, and only while it is a sheet. */
+  .ui-site-header__close {
+    display: none;
   }
 
   .ui-site-header__toggle-icon,
@@ -8169,6 +8289,19 @@
     transform: rotate(-45deg);
   }
 
+  /* The close button draws a cross from the same three bars. */
+  .ui-site-header .ui-site-header__close .ui-site-header__toggle-icon {
+    background: transparent;
+  }
+
+  .ui-site-header .ui-site-header__close .ui-site-header__toggle-icon::before {
+    transform: rotate(45deg);
+  }
+
+  .ui-site-header .ui-site-header__close .ui-site-header__toggle-icon::after {
+    transform: rotate(-45deg);
+  }
+
   .ui-site-header__toggle-label {
     position: absolute;
     width: 1px;
@@ -8183,7 +8316,8 @@
 
   .ui-site-header__brand :where(a):focus-visible,
   .ui-site-header__nav :where(a):focus-visible,
-  .ui-site-header__toggle:focus-visible {
+  .ui-site-header__toggle:focus-visible,
+  .ui-site-header__close:focus-visible {
     outline: 2px solid hsl(var(--brand));
     outline-offset: 2px;
   }
@@ -8218,6 +8352,135 @@
     }
   }
 
+  /* A collapse="sheet" panel is a native popover. From 40rem it stays inline in the header, so these
+     declarations undo the browser's popover box; below 40rem it opens off-canvas from the inline-end
+     edge. Keep both 40rem queries in step with the panel mode above. */
+  .ui-site-header--sheet .ui-site-header__panel {
+    position: static;
+    inset: auto;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    border: 0;
+    background: none;
+    color: inherit;
+    padding: 0;
+  }
+
+  /* Without the Popover API the toggle can't open the sheet, so the navigation stays inline. */
+  @supports not selector(:popover-open) {
+    .ui-site-header--sheet .ui-site-header__toggle {
+      display: none;
+    }
+  }
+
+  @supports selector(:popover-open) {
+    @container ui-site-header (width < 40rem) {
+      .ui-site-header--sheet .ui-site-header__panel {
+        position: fixed;
+        inset-block: 0;
+        inset-inline: auto 0;
+        width: min(var(--ui-site-header-sheet-width), 100% - 3rem);
+        height: 100dvh;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        gap: 1rem;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        border-inline-start: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
+        border-start-start-radius: var(--ui-radius-lg);
+        border-end-start-radius: var(--ui-radius-lg);
+        background: hsl(var(--canvas));
+        box-shadow: var(--ui-shadow-sm), var(--ui-shadow-lg);
+        color: hsl(var(--ink));
+        padding-block: calc(0.75rem + env(safe-area-inset-top, 0px)) calc(1rem + env(safe-area-inset-bottom, 0px));
+        padding-inline: var(--ui-site-header-padding-inline);
+      }
+
+      .ui-site-header--sheet .ui-site-header__panel:not(:popover-open) {
+        display: none;
+      }
+
+      .ui-site-header--sheet .ui-site-header__nav {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: stretch;
+      }
+
+      .ui-site-header--sheet .ui-site-header__close {
+        display: inline-flex;
+        align-self: flex-end;
+      }
+    }
+
+    /* The same scrim as Sheet, Dialog, and the Sidebar sheet. */
+    .ui-site-header--sheet .ui-site-header__panel::backdrop {
+      background: hsl(240 16% 8% / 0.48);
+      backdrop-filter: blur(2px);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .ui-site-header--sheet .ui-site-header__panel::backdrop {
+      background: hsl(240 16% 8% / 0.6);
+      backdrop-filter: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @container ui-site-header (width < 40rem) {
+      .ui-site-header--sheet .ui-site-header__panel {
+        transition:
+          opacity var(--ui-duration) var(--ui-ease),
+          transform var(--ui-duration-slow) var(--ui-ease-emphasized),
+          overlay var(--ui-duration-slow) var(--ui-ease) allow-discrete,
+          display var(--ui-duration-slow) var(--ui-ease) allow-discrete;
+      }
+
+      .ui-site-header--sheet .ui-site-header__panel:not(:popover-open) {
+        opacity: 0;
+        transform: translateX(100%);
+      }
+
+      @starting-style {
+        .ui-site-header--sheet .ui-site-header__panel:popover-open {
+          opacity: 0;
+          transform: translateX(100%);
+        }
+      }
+
+      /* Right-to-left pages dock the sheet on the left, so it slides in from that edge. */
+      .ui-site-header--sheet .ui-site-header__panel:not(:popover-open):where(:dir(rtl)) {
+        transform: translateX(-100%);
+      }
+
+      @starting-style {
+        .ui-site-header--sheet .ui-site-header__panel:popover-open:where(:dir(rtl)) {
+          transform: translateX(-100%);
+        }
+      }
+    }
+
+    .ui-site-header--sheet .ui-site-header__panel::backdrop {
+      transition:
+        opacity var(--ui-duration) var(--ui-ease),
+        overlay var(--ui-duration-slow) var(--ui-ease) allow-discrete,
+        display var(--ui-duration-slow) var(--ui-ease) allow-discrete;
+    }
+
+    .ui-site-header--sheet .ui-site-header__panel:not(:popover-open)::backdrop {
+      opacity: 0;
+    }
+
+    @starting-style {
+      .ui-site-header--sheet .ui-site-header__panel:popover-open::backdrop {
+        opacity: 0;
+      }
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .ui-site-header {
       transition:
@@ -8243,7 +8506,8 @@
       border-block-end-color: CanvasText;
     }
 
-    .ui-site-header__toggle {
+    .ui-site-header__toggle,
+    .ui-site-header__close {
       border-color: ButtonText;
     }
 
@@ -8254,7 +8518,8 @@
       forced-color-adjust: none;
     }
 
-    .ui-site-header[data-state="open"] .ui-site-header__toggle-icon {
+    .ui-site-header[data-state="open"] .ui-site-header__toggle-icon,
+    .ui-site-header .ui-site-header__close .ui-site-header__toggle-icon {
       background: transparent;
     }
   }
@@ -13688,6 +13953,16 @@
     }
   }
 
+  .ui-search-dialog[data-ui-search-dialog]:not([open]) {
+    transform: translate(-50%, 0.5rem) scale(0.98);
+  }
+
+  @starting-style {
+    .ui-search-dialog[data-ui-search-dialog][open] {
+      transform: translate(-50%, 0.5rem) scale(0.98);
+    }
+  }
+
   @media (max-width: 40rem) {
     .ui-dialog--responsive:not([open]) {
       transform: translateY(100%);
@@ -16642,6 +16917,40 @@
     gap: 0.5rem;
     color: hsl(var(--danger));
     font-size: 0.875rem;
+  }
+
+  /* InlineEdit swaps a value and its Edit button for a labelled Field in the same place. */
+  .ui-inline-edit {
+    display: grid;
+    gap: var(--ui-space-related);
+    min-inline-size: 0;
+  }
+
+  .ui-inline-edit__view {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ui-space-related);
+    min-inline-size: 0;
+  }
+
+  /* Multiline values keep the line breaks the user typed. */
+  .ui-inline-edit__value {
+    min-inline-size: 0;
+    margin: 0;
+    color: hsl(var(--ink));
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+
+  .ui-inline-edit__value[data-empty] {
+    color: hsl(var(--ink-muted));
+  }
+
+  .ui-inline-edit__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-related);
   }
 
   .ui-list-box {
