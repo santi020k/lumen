@@ -549,6 +549,11 @@
     "parts": ["image-comparison", "slider"],
     "dependencies": []
   },
+  "InlineEdit": {
+    "stylesheet": "styles/components/inline-edit.css",
+    "parts": ["button", "field", "spinner", "input", "label", "field-error", "inline-edit"],
+    "dependencies": ["Button", "Field", "FieldError", "Input", "Label", "Textarea"]
+  },
   "Input": {
     "stylesheet": "styles/components/input.css",
     "parts": ["input"],

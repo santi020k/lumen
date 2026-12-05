@@ -2743,6 +2743,34 @@ mod examples {
         }
     }
 
+    mod inputs_inline_edit {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut title = use_signal(|| "Atlas".to_string());
+
+            rsx! {
+                InlineEdit {
+                    label: "Project name",
+                    max_length: 80,
+                    name: "project_name",
+                    on_value_change: move |change: InlineEditChangeDetail| title.set(change.value),
+                    required: true,
+                    value: title(),
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the InlineEdit example rendered nothing");
+        }
+    }
+
     mod inputs_input_group {
         use dioxus::prelude::*;
         use lumen_dioxus::prelude::*;

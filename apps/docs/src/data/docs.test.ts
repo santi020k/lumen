@@ -173,6 +173,7 @@ describe('component docs snippets', () => {
       'FormattedNumber',
       'HeadingAnchor',
       'Hero',
+      'InlineEdit',
       'InstallCommand',
       'LoadMore',
       'Marquee',

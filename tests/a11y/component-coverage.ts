@@ -44,6 +44,7 @@ export const runtimeBehaviorComponentNames = [
   'FileUpload',
   'Form',
   'HoverCard',
+  'InlineEdit',
   'InputOTP',
   'KanbanBoard',
   'LanguageToggle',

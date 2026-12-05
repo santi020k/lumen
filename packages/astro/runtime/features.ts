@@ -47,6 +47,17 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
       }))
   },
   {
+    name: 'inline-edit',
+    selector: '[data-ui-inline-edit]',
+    load: () =>
+      import('./features/inline-edit.js').then(m => ({
+        init: scope => {
+          m.initInlineEdits(scope)
+        },
+        cleanup: m.cleanupInlineEdits
+      }))
+  },
+  {
     name: 'list-box',
     selector: '[data-ui-list-box]',
     load: () =>

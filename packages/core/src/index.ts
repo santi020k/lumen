@@ -393,6 +393,23 @@ export {
   syncLumenImageComparisonMode
 } from './image-comparison.js'
 export {
+  createLumenInlineEditController,
+  formatLumenInlineEditLabel,
+  getLumenInlineEditValidationMessage,
+  type LumenInlineEditChangeDetail,
+  type LumenInlineEditControl,
+  type LumenInlineEditController,
+  type LumenInlineEditControllerOptions,
+  type LumenInlineEditLabels,
+  type LumenInlineEditState,
+  lumenInlineEditChangeEvent,
+  lumenInlineEditLabelAttributes,
+  lumenInlineEditLabels,
+  normalizeLumenInlineEditValue,
+  readLumenInlineEditLabels,
+  resolveLumenInlineEditLabels
+} from './inline-edit.js'
+export {
   createLumenKanbanMoveDetail,
   createLumenKanbanMoveResultDetail,
   formatLumenKanbanMessage,

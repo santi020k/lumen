@@ -109,4 +109,5 @@ passes a highlighted pre/code tree from Astro's existing Markdown processor into
 ## Editable ticket
 
 The optional Astro [editable-ticket recipe](editable-ticket.md) edits event names and venues
-with synchronized ticket and listing views, keyboard support, cancel and undo.
+with two InlineEdit fields, a listing that previews each draft, and undo. For a single editable
+value, use the InlineEdit component directly.

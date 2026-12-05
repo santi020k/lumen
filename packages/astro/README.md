@@ -1139,6 +1139,72 @@ authorization, persistence, and object URL cleanup. See the
 [attachment composition recipe](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md#attachment-previews-and-file-lists)
 for adapter props, slots, child contracts, retry identity, and safe state events.
 
+## Inline editing
+
+`InlineEdit` shows one value as text with an Edit button. Edit swaps them for a labelled field with
+Save and Cancel in the same place. Save trims the text and checks the field's native constraints;
+an invalid value keeps the editor open with the message under the field. A valid change dispatches
+the cancelable, bubbling `ui:inline-edit-change` event with `{ name, previousValue, value, revert }`.
+Unless a listener calls `preventDefault()`, the new value shows, focus returns to Edit, and a polite
+status announces `{label} saved.` Escape or Cancel restores the saved value and returns focus to
+Edit. Persistence stays in your application.
+
+Include `UIPrimitives` (`@santi020k/lumen-astro/runtime`). The Edit button and the editor render
+`hidden` and appear only after runtime enhancement, so a page without JavaScript shows the value as
+plain text without a control that does nothing.
+
+```astro
+<InlineEdit
+  id="project-name"
+  label="Project name"
+  name="projectName"
+  value="Atlas"
+  required
+  maxLength={80}
+  data-error-required="Enter a project name."
+/>
+<script>
+  import type { LumenInlineEditChangeDetail } from '@santi020k/lumen-core'
+
+  const isProjectChange = (event: Event): event is CustomEvent<LumenInlineEditChangeDetail> => (
+    event instanceof CustomEvent && event.target instanceof HTMLElement && event.target.id === 'project-name'
+  )
+
+  // Reject failures so the previous value comes back.
+  const saveField = async (name: string, value: string): Promise<void> => {
+    const response = await fetch('/api/project', {
+      body: JSON.stringify({ [name]: value }),
+      headers: { 'Content-Type': 'application/json' },
+      method: 'PATCH'
+    })
+
+    if (!response.ok) throw new Error(`Saving ${name} failed with ${response.status}`)
+  }
+
+  document.addEventListener('ui:inline-edit-change', event => {
+    if (!isProjectChange(event)) return
+
+    const { name, revert, value } = event.detail
+
+    // The editor already closed with the new value; show the previous one again if the request fails.
+    saveField(name, value).catch(revert)
+  })
+</script>
+```
+
+Call `event.preventDefault()` in the listener to keep the editor open with focus in the field, for
+example for a value the page can reject right away. Call `event.detail.revert()` later, when the
+request that saves the value fails; it does nothing once a newer save replaced the value.
+
+`label` names the field, the Edit button, and the saved announcement. `name`, `required`,
+`maxLength`, `pattern`, and `placeholder` go to the native field, and the placeholder also shows,
+muted, while the value is empty. `multiline` edits with a `Textarea`, where Enter adds a line and
+Control or Command with Enter saves. `headingLevel` (1-6) renders the value as a heading, for
+example an editable page title. `labels` localizes `edit` (default `Edit {label}`), `save`,
+`cancel`, and `saved` (default `{label} saved.`), with `{label}` replaced by the label. A
+`data-error-*` attribute on the root, such as `data-error-required`, replaces the browser's
+validation message for that constraint.
+
 ## Secret values
 
 `SecretValue` masks a credential, key, or PIN until the user reveals it. The reveal toggle is a

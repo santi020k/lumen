@@ -1161,6 +1161,67 @@ authorization, persistence, and object URL cleanup. See the
 [attachment composition recipe](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md#attachment-previews-and-file-lists)
 for adapter props, slots, child contracts, retry identity, and safe state events.
 
+## Inline editing
+
+`lumen-inline-edit` shows one value as text with an Edit button and swaps them for a labelled field
+with Save and Cancel in the same place. Register it with `defineLumenElements(['InlineEdit'])`. The
+element renders its own parts, so leave it empty. Save trims the text and checks the field's native
+constraints, then dispatches the cancelable, bubbling `ui:inline-edit-change` event with
+`{ name, previousValue, value, revert }`. Call `preventDefault()` to keep the editor open, or
+`event.detail.revert()` to restore the previous value after a failed request. Persistence stays in
+your application.
+
+```html
+<lumen-inline-edit
+  id="project-name"
+  label="Project name"
+  name="projectName"
+  value="Atlas"
+  required
+  maxlength="80"
+></lumen-inline-edit>
+<script type="module">
+  const takenNames = new Set(['Archive'])
+
+  const saveField = async (name, value) => {
+    const response = await fetch('/api/project', {
+      body: JSON.stringify({ [name]: value }),
+      headers: { 'content-type': 'application/json' },
+      method: 'PATCH'
+    })
+
+    if (!response.ok) throw new Error(`Save failed with ${response.status}`)
+  }
+
+  document.querySelector('#project-name').addEventListener('ui:inline-edit-change', event => {
+    const { name, revert, value } = event.detail
+
+    // Keep the editor open for a value the page can reject right away.
+    if (takenNames.has(value)) {
+      event.preventDefault()
+
+      return
+    }
+
+    // The editor already closed with the new value; restore the previous one if the request fails.
+    saveField(name, value).catch(revert)
+  })
+</script>
+```
+
+`label` names the field, the Edit button, and the saved announcement. `name`, `required`,
+`maxlength`, `pattern`, and `placeholder` go to the native field, and the placeholder also shows,
+muted, while the value is empty. `multiline` edits with a textarea, where Enter adds a line and
+Control or Command with Enter saves; `heading-level` (1-6) renders the value as a heading. Escape or
+Cancel restores the value and returns focus to Edit. `edit-label` (default `Edit {label}`),
+`save-label`, `cancel-label`, and `saved-label` (default `{label} saved.`) localize the text, with
+`{label}` replaced by the label. A `data-error-*` attribute such as `data-error-required` replaces
+the browser's validation message.
+
+The `value` property returns the committed value. Setting the `value` attribute or property
+replaces it without an event, even with the same text, so either one can also undo a save; the
+element never writes a user's save back to the attribute. `open()` and `cancel()` drive the editor.
+
 ## Secret values
 
 `lumen-secret-value` masks a credential, key, or PIN until the user reveals it. Register it with

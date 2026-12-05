@@ -26,6 +26,8 @@ pub fn InputsSection() -> Element {
             ErrorSummaryDemo {}
             h3 { class: "ui-label", "Form" }
             FormDemo {}
+            h3 { class: "ui-label", "InlineEdit" }
+            InlineEditDemo {}
             h3 { class: "ui-label", "InputGroup" }
             InputGroupDemo {}
             h3 { class: "ui-label", "InputOTP" }
@@ -672,6 +674,35 @@ fn FormDemo() -> Element {
             div { style: "display: flex; gap: 8px;",
                 Button { loading: status() == FormStatus::Submitting, r#type: "submit", "Send" }
                 Button { r#type: "reset", variant: ButtonVariant::Outline, "Reset" }
+            }
+        }
+    }
+}
+
+#[component]
+fn InlineEditDemo() -> Element {
+    let mut title = use_signal(|| "Atlas launch plan".to_string());
+    let mut notes = use_signal(String::new);
+
+    rsx! {
+        div { style: "display: grid; gap: 12px;",
+            InlineEdit {
+                heading_level: 3,
+                id: "demo-inline-title",
+                label: "Project name",
+                max_length: 80,
+                name: "project_name",
+                on_value_change: move |change: InlineEditChangeDetail| title.set(change.value),
+                required: true,
+                value: title(),
+            }
+            InlineEdit {
+                id: "demo-inline-notes",
+                label: "Notes",
+                multiline: true,
+                on_value_change: move |change: InlineEditChangeDetail| notes.set(change.value),
+                placeholder: "Add a note for the team",
+                value: notes(),
             }
         }
     }

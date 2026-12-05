@@ -455,6 +455,10 @@
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut status = use_signal(|| FormStatus::Idle);\n\n    rsx! {\n        Form {\n            onsubmit: move |event: FormEvent| {\n                event.prevent_default();\n                status.set(FormStatus::Success);\n            },\n            status: status(),\n            PasswordField { name: \"password\" }\n            Button { r#type: \"submit\", \"Save\" }\n        }\n    }\n}",
     "group": "inputs"
   },
+  "InlineEdit": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut title = use_signal(|| \"Atlas\".to_string());\n\n    rsx! {\n        InlineEdit {\n            label: \"Project name\",\n            max_length: 80,\n            name: \"project_name\",\n            on_value_change: move |change: InlineEditChangeDetail| title.set(change.value),\n            required: true,\n            value: title(),\n        }\n    }\n}",
+    "group": "inputs"
+  },
   "InputGroup": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        InputGroup {\n            span { \"$\" }\n            Input { aria_label: \"Amount\", inputmode: \"decimal\" }\n            span { \"USD\" }\n        }\n    }\n}",
     "group": "inputs"

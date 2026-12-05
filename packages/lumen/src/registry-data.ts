@@ -1001,13 +1001,14 @@ export const lumenRegistry = {
     {
       name: 'editable-ticket',
       type: 'recipe',
-      components: ['Button', 'Card', 'Input', 'Label'],
+      components: ['Button', 'Card', 'InlineEdit'],
       files: ['docs/editable-ticket.md'],
-      dependencies: ['@santi020k/lumen-astro'],
+      dependencies: ['@santi020k/lumen-astro', '@santi020k/lumen-core'],
       setup: {
         astro: {
           instructions: [
-            'Import the copied Astro component. Each instance requires a unique id. Persist committed ui:event-change values in the application.'
+            'Import the copied Astro component. Each instance requires a unique id. Persist committed ui:event-change values in the application.',
+            'The ticket composes two InlineEdit fields and owns their controllers, so the default Astro runtime is not required.'
           ]
         }
       }
@@ -2102,6 +2103,88 @@ export const lumenRegistry = {
         'packages/react/src/components.tsx'
       ],
       dependencies: ['styles']
+    },
+    {
+      name: 'InlineEdit',
+      type: 'component',
+      description:
+        'Edits one value in place: an Edit button swaps the value for a labelled field with Save and Cancel, validates native constraints, and returns focus to Edit.',
+      category: 'Forms',
+      contract: {
+        imports: {
+          astro: "import { InlineEdit } from '@santi020k/lumen-astro'"
+        },
+        usage: {
+          astro: '<InlineEdit label="Project name" name="projectName" value="Atlas" required maxLength={80} />'
+        },
+        props: [
+          {
+            name: 'label',
+            type: 'string',
+            required: true
+          },
+          {
+            name: 'value',
+            type: 'string',
+            default: "''"
+          },
+          {
+            name: 'name',
+            type: 'string'
+          },
+          {
+            name: 'required',
+            type: 'boolean',
+            default: 'false'
+          },
+          {
+            name: 'maxLength',
+            type: 'number'
+          },
+          {
+            name: 'pattern',
+            type: 'string'
+          },
+          {
+            name: 'placeholder',
+            type: 'string'
+          },
+          {
+            name: 'multiline',
+            type: 'boolean',
+            default: 'false'
+          },
+          {
+            name: 'headingLevel',
+            type: '1 | 2 | 3 | 4 | 5 | 6'
+          },
+          {
+            name: 'labels',
+            type: 'Partial<LumenInlineEditLabels>'
+          }
+        ],
+        events: ['ui:inline-edit-change'],
+        runtime:
+          'Mount the default export from @santi020k/lumen-astro/runtime once above the component. Listen for the cancelable ui:inline-edit-change event and persist detail.value in the application. Call preventDefault() to keep the field open, or detail.revert() to restore the previous value when a later request fails.',
+        stylingParts: [
+          'inline-edit',
+          'inline-edit-view',
+          'inline-edit-value',
+          'inline-edit-trigger',
+          'inline-edit-editor',
+          'inline-edit-control',
+          'inline-edit-error',
+          'inline-edit-actions'
+        ],
+        tokens: ['ink', 'ink-muted', 'danger']
+      },
+      files: [
+        'packages/core/src/inline-edit.ts',
+        'packages/astro/components/InlineEdit.astro',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: ['Button', 'Field', 'FieldError', 'Input', 'Label', 'Textarea', 'styles', 'runtime']
     },
     {
       name: 'Input',

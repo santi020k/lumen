@@ -786,6 +786,57 @@ fn cases() -> Vec<(&'static str, Element)> {
             rsx! { Form { status: FormStatus::Submitting, "Saving" } },
         ),
         (
+            "inline-edit-constraints",
+            rsx! {
+                InlineEdit {
+                    label: "Code",
+                    max_length: 8,
+                    name: "code",
+                    pattern: "[A-Z]+",
+                    placeholder: "ABC",
+                    required: true,
+                    value: "XYZ",
+                }
+            },
+        ),
+        (
+            "inline-edit-default",
+            rsx! { InlineEdit { default_value: "Quarterly report", id: "title", label: "Title" } },
+        ),
+        (
+            "inline-edit-empty-heading",
+            rsx! {
+                InlineEdit {
+                    class: "extra",
+                    "data-error-required": "Write a summary.",
+                    heading_level: 9,
+                    label: "Summary",
+                    labels: InlineEditLabels {
+                        cancel: Some("Discard".to_string()),
+                        edit: Some("Change {label}".to_string()),
+                        save: Some("Keep".to_string()),
+                        saved: Some(" ".to_string()),
+                    },
+                    placeholder: "Add a summary",
+                }
+            },
+        ),
+        (
+            "inline-edit-multiline",
+            rsx! {
+                InlineEdit {
+                    heading_level: 3,
+                    label: "Notes",
+                    max_length: 200,
+                    multiline: true,
+                    name: "notes",
+                    pattern: "[a-z]+",
+                    placeholder: "Add notes",
+                    required: true,
+                }
+            },
+        ),
+        (
             "input-group-class",
             rsx! {
                 InputGroup { aria_label: "Search the docs", class: "extra", role: "group",

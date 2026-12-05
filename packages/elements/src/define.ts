@@ -249,6 +249,10 @@ import {
   LumenImageComparisonElement as GranularLumenImageComparisonElement,
   lumenImageComparisonElementConfig
 } from './components/image-comparison.js'
+import {
+  LumenInlineEditElement as GranularLumenInlineEditElement,
+  lumenInlineEditElementConfig
+} from './components/inline-edit.js'
 import { LumenInputElement as GranularLumenInputElement, lumenInputElementConfig } from './components/input.js'
 import {
   LumenInstallCommandElement as GranularLumenInstallCommandElement,
@@ -1028,6 +1032,7 @@ const elementConfigs = {
     defaults: { fit: 'cover', radius: 'lg' },
     tagName: 'lumen-image'
   },
+  InlineEdit: lumenInlineEditElementConfig,
   Input: lumenInputElementConfig,
   InputGroup: { baseClassName: 'ui-input-group', tagName: 'lumen-input-group' },
   InputOTP: {
@@ -13930,6 +13935,7 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   MediaViewport: GranularLumenMediaViewportElement,
   MediaThumbnail: GranularLumenMediaThumbnailElement,
   MediaFilmstrip: GranularLumenMediaFilmstripElement,
+  InlineEdit: GranularLumenInlineEditElement,
   Input: GranularLumenInputElement,
   Label: GranularLumenLabelElement,
   Separator: GranularLumenSeparatorElement,
@@ -14299,6 +14305,7 @@ export {
   GranularLumenFormattedNumberElement as LumenFormattedNumberElement,
   GranularLumenHeadingAnchorElement as LumenHeadingAnchorElement,
   GranularLumenHeroElement as LumenHeroElement,
+  GranularLumenInlineEditElement as LumenInlineEditElement,
   GranularLumenInstallCommandElement as LumenInstallCommandElement,
   GranularLumenLoadMoreElement as LumenLoadMoreElement,
   GranularLumenPageHeaderElement as LumenPageHeaderElement,

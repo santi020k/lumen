@@ -1426,6 +1426,81 @@ behaviorTest(
 )
 
 behaviorTest(
+  ['InlineEdit'],
+  'InlineEdit edits in place, cancels with Escape, keeps an invalid value open, and announces a save',
+  async ({ page }) => {
+    await openPreview(page, 'inline-edit')
+
+    const preview = page.locator('.component-doc-preview')
+    const root = preview.locator('[data-ui-inline-edit]').first()
+    const edit = root.getByRole('button', { name: 'Edit Project name', exact: true })
+    const field = root.getByRole('textbox', { name: 'Project name', exact: true })
+    const error = root.locator('[data-slot="inline-edit-error"]')
+    const status = root.getByRole('status')
+
+    await expect(root).toHaveAttribute('data-state', 'reading')
+    await expect(root.getByRole('heading', { level: 3, name: 'Atlas', exact: true })).toBeVisible()
+    await expect(field).toBeHidden()
+
+    // Edit opens the field with the saved value and moves focus into it.
+    await edit.click()
+    await expect(root).toHaveAttribute('data-state', 'editing')
+    await expect(field).toBeFocused()
+    await expect(field).toHaveValue('Atlas')
+
+    // Escape drops the draft and returns focus to Edit.
+    await field.fill('Draft name')
+    await page.keyboard.press('Escape')
+    await expect(root).toHaveAttribute('data-state', 'reading')
+    await expect(root.getByRole('heading', { level: 3, name: 'Atlas', exact: true })).toBeVisible()
+    await expect(edit).toBeFocused()
+
+    // Enter on Edit opens the editor again with the saved value.
+    await page.keyboard.press('Enter')
+    await expect(field).toBeFocused()
+    await expect(field).toHaveValue('Atlas')
+
+    // Spaces are trimmed, so the required field is empty and the editor stays open with the error.
+    await field.fill('   ')
+    await page.keyboard.press('Enter')
+    await expect(root).toHaveAttribute('data-state', 'editing')
+    await expect(field).toHaveValue('')
+    await expect(field).toHaveAttribute('aria-invalid', 'true')
+    await expect(field).toBeFocused()
+    await expect(error).toBeVisible()
+    await expect(error).toHaveText(/\S/u)
+
+    // Typing clears the error; Enter saves, shows the new value, and returns focus to Edit.
+    await field.fill('Atlas redesign')
+    await expect(field).not.toHaveAttribute('aria-invalid')
+    await expect(error).toBeHidden()
+    await page.keyboard.press('Enter')
+    await expect(root).toHaveAttribute('data-state', 'reading')
+    await expect(root.getByRole('heading', { level: 3, name: 'Atlas redesign', exact: true })).toBeVisible()
+    await expect(edit).toBeFocused()
+    await expect(status).toHaveText('Project name saved.')
+
+    // A multiline field keeps Enter for new lines and saves with Control or Command and Enter.
+    const description = preview.locator('[data-ui-inline-edit]').nth(1)
+    const descriptionField = description.getByRole('textbox', { name: 'Description', exact: true })
+
+    await expect(description.locator('[data-slot="inline-edit-value"]')).toHaveAttribute('data-empty', '')
+    await description.getByRole('button', { name: 'Edit Description', exact: true }).click()
+    await expect(descriptionField).toBeFocused()
+    await page.keyboard.type('Shared design files')
+    await page.keyboard.press('Enter')
+    await page.keyboard.type('Weekly review')
+    await expect(description).toHaveAttribute('data-state', 'editing')
+    await expect(descriptionField).toHaveValue('Shared design files\nWeekly review')
+    await page.keyboard.press('ControlOrMeta+Enter')
+    await expect(description).toHaveAttribute('data-state', 'reading')
+    await expect(description.locator('[data-slot="inline-edit-value"]')).not.toHaveAttribute('data-empty')
+    await expect(description.locator('[data-slot="inline-edit-value"]')).toContainText('Weekly review')
+    await expect(description.getByRole('status')).toHaveText('Description saved.')
+  }
+)
+
+behaviorTest(
   ['Reasoning'],
   'Reasoning opens while streaming, closes once, and keeps a choice the reader made',
   async ({ page }) => {

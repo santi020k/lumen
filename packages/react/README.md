@@ -1624,6 +1624,42 @@ Loaded values are discarded on hide unless `cacheOnHide` is set, and in-flight l
 after hiding or unmounting. Lumen never logs the value or the load error; `onLoadError` lets the
 application decide how to report failures. `labels` localizes every visible and announced string.
 
+## Inline editing
+
+`InlineEdit` shows one value as text with an Edit button. Edit swaps in a labelled Input, or a
+Textarea with `multiline`, plus Save and Cancel, and moves focus to the field. Save trims the text,
+checks native constraints such as `required`, `maxLength`, and `pattern` (single-line only), and
+shows the browser's message in a FieldError. A `data-error-required` attribute, or another
+`data-error-*` attribute, on the root replaces that message. A server render without hydration
+shows only the value, because Edit stays hidden until the component runs.
+
+```tsx
+const [name, setName] = useState('Ada Lovelace')
+
+const handleNameChange = (next: string, { previousValue }: InlineEditChangeDetails) => {
+  setName(next)
+
+  // Restore the previous value if the request fails.
+  saveDisplayName(next).catch(() => {
+    setName(previousValue)
+  })
+}
+
+;<InlineEdit label="Display name" name="displayName" onValueChange={handleNameChange} required value={name} />
+```
+
+Enter saves a single-line field; in `multiline`, Enter adds a line and Control or Command with Enter
+saves. Escape or Cancel restores the committed value, and Escape doesn't reach a surrounding dialog
+or popover. `onValueChange(value, details)` runs only when a valid save changed the value; call
+`details.preventDefault()` before it returns to keep the editor open with focus in the field. Pass
+`value` to control the committed value, or `defaultValue` to let the component hold it. After a
+saved change, focus returns to Edit and a polite status announces `labels.saved`. `headingLevel`
+renders the value as a heading, and `labels` localizes the buttons and the announcement.
+
+Persistence stays in the application: Lumen never awaits a request. Save optimistically, as above,
+or validate first and call `preventDefault()` to reject a value. The React component reports
+changes only through `onValueChange`; it doesn't dispatch the `ui:inline-edit-change` DOM event.
+
 ## Studio media workspace
 
 Compose MediaViewport, MediaThumbnail, MediaFilmstrip and ImageComparison modes with the
