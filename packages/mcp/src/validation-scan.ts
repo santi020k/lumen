@@ -233,10 +233,11 @@ const finishTag = (
 })
 
 /**
- * Parse one opening tag starting at `<`. Returns null when the text is not a tag, and `eof` when an
- * unterminated attribute runs to the end, so callers stop instead of scanning the same tail again.
+ * Parse one opening tag starting at `<`. When the text is not a tag, returns the offset where the
+ * scan stopped instead: the `<` that interrupted it, or the input length when an unterminated
+ * attribute runs to the end. The work is linear in the text between `start` and that offset.
  */
-const scanTag = (code: string, start: number): ScannedTag | 'eof' | null => {
+const scanTag = (code: string, start: number): ScannedTag | number => {
   let nameEnd = start + 1
 
   while (tagNamePattern.test(code[nameEnd] ?? '')) nameEnd++
@@ -253,13 +254,13 @@ const scanTag = (code: string, start: number): ScannedTag | 'eof' | null => {
 
     if (char === '/' && code[state.index + 1] === '>') return finishTag(name, start, state, state.index + 2, true)
 
-    if (char === '<') return null
+    if (char === '<') return state.index
 
     if (char === '{') readSpread(code, state)
     else readAttribute(code, state)
   }
 
-  return 'eof'
+  return code.length
 }
 
 /** `value<Type>` and `a<b` are TypeScript, not markup. */
@@ -318,8 +319,15 @@ const shiftTag = (tag: ScannedTag, offset: number): ScannedTag =>
  * Scan the tags in `code`, a slice that starts at `offset` in the whole input, then the markup inside
  * their expression attributes. A nested level scans its own slice, so a tag that doesn't close inside
  * its attribute value can't read the enclosing tag's attributes.
+ *
+ * When a `<` turns out not to start a tag, the scan looks again for tags inside the text it read,
+ * such as JSX after a quote it misread, until the failed scans together have read as much text as the
+ * slice holds. Past that budget it carries on from where each failed scan stopped, so input such as
+ * `<a {<a {<a {…}}}<b` doesn't read the same expressions again for every nested `<`. Failed scans
+ * read at most the budget plus two passes over the slice, and tags never overlap, so the work is linear.
  */
 const scanMarkupSlice = (code: string, offset: number, depth: number, scan: MarkupScan): void => {
+  let retryBudget = code.length
   let next = code.indexOf('<')
 
   while (next !== -1) {
@@ -330,9 +338,13 @@ const scanMarkupSlice = (code: string, offset: number, depth: number, scan: Mark
       const tag = scanTag(code, next)
 
       // The rest of this slice is one unterminated tag; the enclosing level carries on after it.
-      if (tag === 'eof') return
+      if (tag === code.length) return
 
-      if (tag) {
+      if (typeof tag === 'number') {
+        retryBudget -= tag - next
+
+        if (retryBudget < 0) index = tag
+      } else {
         scan.tags.push(shiftTag(tag, offset))
 
         if (depth < maxNestedMarkupDepth)
@@ -488,16 +500,44 @@ const findModuleQuote = (code: string, start: number): number => {
   return -1
 }
 
+/**
+ * Index just past the module specifier that opens at `start`, or -1 when it doesn't close on its
+ * line within the clause limit. Bounding it keeps repeated unterminated specifiers, such as
+ * `import \' import \' …`, from each scanning to the end of the input.
+ */
+const moduleSpecifierEnd = (code: string, start: number): number => {
+  const quote = code[start]
+  const limit = Math.min(code.length, start + 1 + maxImportClauseLength)
+  let index = start + 1
+
+  while (index < limit) {
+    const char = code[index]
+
+    if (char === quote) return index + 1
+
+    if (char === '\n' || char === '\r') return -1
+
+    index += char === '\\' ? 2 : 1
+  }
+
+  return -1
+}
+
 const readImport = (code: string, index: number, scan: ImportScan): void => {
   const cursor = skipWhitespace(code, index + 6)
   const quoteAt = findModuleQuote(code, cursor)
 
   if (quoteAt === -1) return
 
-  const source = innerText(code, quoteAt, skipString(code, quoteAt))
   const clause = code.slice(cursor, quoteAt).trimEnd()
 
   if (clause.length > 0 && !clause.endsWith('from')) return
+
+  const specifierEnd = moduleSpecifierEnd(code, quoteAt)
+
+  if (specifierEnd === -1) return
+
+  const source = innerText(code, quoteAt, specifierEnd)
 
   scan.sources.push({ source, start: index })
 
@@ -679,7 +719,7 @@ const readClosingTag = (markup: string, start: number, open: OpenElements): numb
 const readOpeningTag = (markup: string, start: number, open: OpenElements, parts: string[]): number | null => {
   const tag = scanTag(markup, start)
 
-  if (tag === null || tag === 'eof') return null
+  if (typeof tag === 'number') return null
 
   const name = tag.name.toLowerCase()
 

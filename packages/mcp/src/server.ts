@@ -75,6 +75,12 @@ const readOnlyAnnotations = {
 
 const hasCanonicalRecordKey = (key: string): boolean => key === key.trim()
 
+/** Longest query lumen_search, lumen_list_components and lumen_list_native_components accept. */
+const maxSearchQueryLength = 500
+
+/** Longest component, native component or recipe name a tool accepts; catalog names are far shorter. */
+const maxCatalogNameLength = 80
+
 // A category holds names at names detail and entries at descriptions detail.
 const listComponentsOutputSchema = z.strictObject({
   categories: z.array(
@@ -235,31 +241,37 @@ const metaOutputSchema = z.strictObject({
   })
 })
 
-const catalogManifestSchema = z.strictObject({
-  components: z.record(
-    z.string().refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace'),
-    z
-      .string()
-      .trim()
-      .regex(/^[a-f0-9]{64}$/)
-  ),
-  nativeComponents: z
+/**
+ * Most entries one manifest section may list; the catalog has a few hundred per section. The manifest
+ * lumen_get_catalog_manifest returns uses the same schema, so it always passes as a lumen_diff_catalog baseline.
+ */
+const maxManifestEntries = 2_000
+
+const catalogManifestSection = () =>
+  z
     .record(
-      z.string().refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace'),
+      z
+        .string()
+        .refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace')
+        .max(maxCatalogNameLength),
       z
         .string()
         .trim()
         .regex(/^[a-f0-9]{64}$/)
     )
-    .optional(),
-  recipes: z.record(
-    z.string().refine(hasCanonicalRecordKey, 'Record keys must not contain surrounding whitespace'),
-    z
-      .string()
-      .trim()
-      .regex(/^[a-f0-9]{64}$/)
-  )
+    .refine(
+      section => Object.keys(section).length <= maxManifestEntries,
+      `A manifest section lists at most ${maxManifestEntries} entries`
+    )
+
+const catalogManifestSchema = z.strictObject({
+  components: catalogManifestSection(),
+  nativeComponents: catalogManifestSection().optional(),
+  recipes: catalogManifestSection()
 })
+
+/** Most packages one lumen_check_compatibility call compares; Lumen publishes a few dozen. */
+const maxCompatibilityPackages = 100
 
 const catalogChangesSchema = z.strictObject({
   added: z.array(z.string().trim()),
@@ -592,12 +604,14 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
             .string()
             .trim()
             .min(1)
+            .max(maxSearchQueryLength)
             .optional()
             .meta({ description: 'Natural-language component or use-case query.' }),
           recipe: z
             .string()
             .trim()
             .min(1)
+            .max(maxCatalogNameLength)
             .optional()
             .meta({ description: 'Only list components that belong to this recipe.' })
         }),
@@ -627,6 +641,7 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
             .string()
             .trim()
             .min(1)
+            .max(maxCatalogNameLength)
             .meta({
               description:
                 'Component name, for example "Button" or "data-table". Common names from other libraries, such as ' +
@@ -655,7 +670,7 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
             .meta({ description: 'summary is compact; usage adds props, parts, examples and behavior.' }),
           framework: z.enum(frameworks).default(componentDefault).meta({ description: frameworkContractNote }),
           names: z
-            .array(z.string().trim().min(1).max(80))
+            .array(z.string().trim().min(1).max(maxCatalogNameLength))
             .min(1)
             .max(maxBatchComponents)
             .meta({
@@ -694,6 +709,7 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
             .string()
             .trim()
             .min(1)
+            .max(maxSearchQueryLength)
             .optional()
             .meta({ description: 'Natural-language component or native use-case query.' })
         }),
@@ -710,7 +726,12 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
         description: `Get install steps, imports, setup, API, accessible usage example, and optional reference source for ${anyOf(platforms.map(platform => nativePlatformNames[platform]))}.`,
         inputSchema: z.strictObject({
           detail: z.enum(['summary', 'usage', 'source']).default('usage'),
-          name: z.string().trim().min(1).meta({ description: 'Native component name, id, export, or symbol.' }),
+          name: z
+            .string()
+            .trim()
+            .min(1)
+            .max(maxCatalogNameLength)
+            .meta({ description: 'Native component name, id, export, or symbol.' }),
           platform: nativePlatformArgument
         }),
         outputSchema: nativeComponentOutputSchema
@@ -732,7 +753,7 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
             .enum(['summary', 'usage'])
             .default('usage')
             .meta({ description: 'summary is compact; usage adds API rows and examples.' }),
-          names: z.array(z.string().trim().min(1).max(80)).min(1).max(maxBatchComponents).meta({
+          names: z.array(z.string().trim().min(1).max(maxCatalogNameLength)).min(1).max(maxBatchComponents).meta({
             description: 'Native component names or ids, for example ["Button", "settings-row"].'
           }),
           platform: nativePlatformArgument
@@ -761,6 +782,7 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
             .string()
             .trim()
             .min(1)
+            .max(maxCatalogNameLength)
             .meta({ description: 'Recipe name, for example "scheduler" or "advanced-fields".' })
         }),
         outputSchema: recipeOutputSchema
@@ -846,7 +868,12 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
             .meta({
               description: `Only search native component contracts for this platform.${defaultNote(scopedPlatform)}`
             }),
-          query: z.string().trim().min(1).meta({ description: 'Keyword or natural-language use-case to search for.' })
+          query: z
+            .string()
+            .trim()
+            .min(1)
+            .max(maxSearchQueryLength)
+            .meta({ description: 'Keyword or natural-language use-case to search for.' })
         })
         .omit(unusedSearchFilters),
       outputSchema: searchOutputSchema
@@ -869,6 +896,10 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
               .min(1)
               .max(160),
             z.string().trim().min(1).max(100)
+          )
+          .refine(
+            packageVersions => Object.keys(packageVersions).length <= maxCompatibilityPackages,
+            `Pass at most ${maxCompatibilityPackages} Lumen packages`
           )
           .meta({
             description:

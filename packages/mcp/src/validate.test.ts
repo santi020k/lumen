@@ -4,7 +4,7 @@ import { describe, expect, test as it } from 'vitest'
 import { type LumenFramework, loadLumenData } from './data.js'
 import type { LumenProjectComponents, LumenProjectUsage } from './project.js'
 import { type ValidationRuleId, validateCode } from './validate.js'
-import { normalizedName, scanMarkup, staticTextContent } from './validation-scan.js'
+import { normalizedName, scanImports, scanMarkup, staticTextContent } from './validation-scan.js'
 
 const validate = (code: string, framework: LumenFramework = 'react') => validateCode({ code, framework }).data
 
@@ -257,6 +257,23 @@ describe('validateCode', () => {
     }
   })
 
+  it('stays linear on nested expressions that never form a tag and on unterminated module specifiers', () => {
+    const inputs: [string, LumenFramework][] = [
+      [`${'<a {'.repeat(39_999)}${'}'.repeat(39_999)}<b`, 'astro'],
+      [`${"<a {'x' ".repeat(20_000)}${'}'.repeat(20_000)}<b`, 'astro'],
+      [`${`<a {\`\${`.repeat(19_999)}${'}`}'.repeat(19_999)}<b`, 'react'],
+      [`${'<a{x}b=-'.repeat(24_000)} <`, 'react'],
+      ["import \\' ".repeat(20_000), 'react']
+    ]
+
+    for (const [code, framework] of inputs) {
+      const started = performance.now()
+
+      validate(code, framework)
+      expect(performance.now() - started).toBeLessThan(1_500)
+    }
+  })
+
   it('returns readable text with a scope disclaimer', () => {
     const result = validateCode({ code: '<img src="/a.png" />', framework: 'react' })
 
@@ -405,7 +422,7 @@ describe('Lumen 6 removals and icon names', () => {
   it('reports imports of removed exports with their replacements', () => {
     const report = validate(
       [
-        "import { lumenColors, type LumenDateLocale } from '@santi020k/lumen-core'",
+        "import { lumenColors, resolveLumenDateLocale } from '@santi020k/lumen-core'",
         "import type { lumenChart as chart } from '@santi020k/lumen-core/tokens'",
         "import { migrateLumenV2, formatLumenV2Migration } from '@santi020k/lumen'",
         "import { Trash2, Search } from '@santi020k/lumen-react/icons'",
@@ -415,7 +432,7 @@ describe('Lumen 6 removals and icon names', () => {
 
     expect(report.issues.map(issue => [issue.line, issue.column, issue.ruleId, issue.severity])).toEqual([
       [1, 10, 'removed-api', 'error'],
-      [1, 28, 'removed-api', 'error'],
+      [1, 23, 'removed-api', 'error'],
       [2, 15, 'removed-api', 'error'],
       [3, 10, 'removed-api', 'error'],
       [3, 26, 'removed-api', 'error'],
@@ -424,7 +441,7 @@ describe('Lumen 6 removals and icon names', () => {
     ])
     expect(report.issues.map(issue => issue.suggestion)).toEqual([
       'Import lumenCssColorTokens from @santi020k/lumen-core and use lumenCssColorTokens.light instead.',
-      'Import type LumenLocale from @santi020k/lumen-core instead.',
+      'Import resolveLumenLocale from @santi020k/lumen-core instead.',
       'Import lumenChartCssColorTokens from @santi020k/lumen-core/tokens and use lumenChartCssColorTokens.light instead.',
       expect.stringContaining('npx @santi020k/lumen@5 migrate v2'),
       expect.stringContaining('lumen_get_migration'),
@@ -630,6 +647,36 @@ describe('markup and text scanning', () => {
     expect(unterminated.tags.map(tag => tag.name)).toEqual(['A'])
     expect(scanMarkup('<A x={<style>} />'.repeat(20_000)).tags).toHaveLength(40_000)
     expect(scanMarkup('<A x={<script>} />'.repeat(20_000)).tags).toHaveLength(40_000)
+    expect(performance.now() - started).toBeLessThan(1_500)
+  })
+
+  it('still finds tags inside text that turned out not to start a tag', () => {
+    const loop = 'for (let i = 0; i <count; i++) {\n  rows.push(<Row key={i} />)\n}\nreturn <Table>{rows}</Table>'
+
+    expect(scanMarkup(loop).tags.map(tag => tag.name)).toEqual(['Row', 'Table'])
+  })
+
+  it('stays linear on nested expressions and attribute values that never form a tag', () => {
+    const started = performance.now()
+
+    expect(scanMarkup(`${'<a {'.repeat(50_000)}${'}'.repeat(50_000)}<b`).tags).toEqual([])
+    expect(scanMarkup(`${'<a{x}b=-'.repeat(25_000)} <Button>`).tags.map(tag => tag.name)).toEqual(['Button'])
+    expect(performance.now() - started).toBeLessThan(1_500)
+  })
+
+  it('reads a module specifier only up to the end of its line', () => {
+    const code =
+      "it('handles import', () => {\n  expect(x).toBe('y')\n})\nimport { Button } from '@santi020k/lumen-react'\n"
+
+    expect(scanImports(code).sources.map(entry => entry.source)).toEqual(['@santi020k/lumen-react'])
+    expect(scanImports("import { Button } from '@santi020k/lumen-react").sources).toEqual([])
+  })
+
+  it('stays linear on repeated unterminated module specifiers', () => {
+    const started = performance.now()
+
+    expect(scanImports("import \\' ".repeat(20_000)).sources).toEqual([])
+    expect(scanImports(`import from '${'\\'.repeat(150_000)}`).sources).toEqual([])
     expect(performance.now() - started).toBeLessThan(1_500)
   })
 

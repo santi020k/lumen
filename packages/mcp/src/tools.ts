@@ -200,12 +200,26 @@ const searchTermAliases: Record<string, string[]> = {
   sortable: ['sortable', 'sort']
 }
 
+/** Distinct terms a query is ranked on. Later terms are ignored, so each result's matchedTerms stays short. */
+const maxSearchTerms = 32
+
+/**
+ * Most characters of a caller's query or name a result repeats. The MCP tools already reject longer
+ * queries (500 characters) and names (80); this bounds results for direct callers too.
+ */
+const maxEchoedInputLength = 500
+
+/** Each distinct term once, in query order, so a repeated word can't multiply the work or the result. */
 const meaningfulSearchTerms = (value: string): string[] => {
-  const terms = tokenize(value)
+  const terms = [...new Set(tokenize(value))]
   const meaningful = terms.filter(term => !searchStopWords.has(term))
 
-  return meaningful.length > 0 ? meaningful : terms
+  return (meaningful.length > 0 ? meaningful : terms).slice(0, maxSearchTerms)
 }
+
+/** A caller's query or name as a result repeats it. */
+const echoed = (value: string): string =>
+  value.length > maxEchoedInputLength ? `${value.slice(0, maxEchoedInputLength)}…` : value
 
 const availableFrameworks = (component: LumenComponentSnapshot): LumenFramework[] =>
   (Object.entries(component.frameworks) as [LumenFramework, boolean][])
@@ -614,7 +628,7 @@ const unknownComponent = (name: string, data: LumenData, framework?: LumenCompon
   const closest = suggestions.length > 0 ? ` Closest Lumen components: ${suggestions.join(', ')}.` : ''
 
   return {
-    message: `Unknown component "${name}".${closest} Use lumen_list_components to see available names.`,
+    message: `Unknown component "${echoed(name)}".${closest} Use lumen_list_components to see available names.`,
     suggestions
   }
 }
@@ -2446,7 +2460,7 @@ export const getNativeComponent = (
   const component = resolveNativeComponent(args.name, data)
 
   if (!component) {
-    const message = `Unknown native component "${args.name}". Use lumen_list_native_components to see available names.`
+    const message = `Unknown native component "${echoed(args.name)}". Use lumen_list_native_components to see available names.`
 
     return { data: { found: false, message }, isError: true, text: message }
   }
@@ -2742,7 +2756,7 @@ export const getRecipe = (
   const recipe = resolveRecipe(args.name, data)
 
   if (!recipe) {
-    const message = `Unknown recipe "${args.name}". Use lumen_search or lumen_list_components to discover recipes.`
+    const message = `Unknown recipe "${echoed(args.name)}". Use lumen_search or lumen_list_components to discover recipes.`
 
     return {
       data: { found: false, message },
@@ -2843,17 +2857,19 @@ export const search = (
   )
 
   const shown = results.slice(0, limit)
+  const shownQuery = echoed(query)
+  const quotedQuery = echoed(args.query)
 
   if (results.length === 0) {
     return {
-      data: { query, results: [], total: 0 },
-      text: `No matches for "${args.query}".`
+      data: { query: shownQuery, results: [], total: 0 },
+      text: `No matches for "${quotedQuery}".`
     }
   }
 
   return {
-    data: { query, results: shown, total: results.length },
-    text: `${results.length} match(es) for "${args.query}"${
+    data: { query: shownQuery, results: shown, total: results.length },
+    text: `${results.length} match(es) for "${quotedQuery}"${
       results.length > shown.length ? ` (showing ${shown.length})` : ''
     }:\n\n${shown.map(result => `${result.kind}: ${result.name} — ${result.description} [matched: ${result.matchedTerms.join(', ')}]`).join('\n')}`
   }

@@ -432,6 +432,53 @@ describe('Lumen MCP protocol server', () => {
     {
       arguments: { query: 'x'.repeat(201) },
       name: 'lumen_search_icons'
+    },
+    {
+      arguments: { query: 'x'.repeat(501) },
+      name: 'lumen_search'
+    },
+    {
+      arguments: { query: 'x'.repeat(501) },
+      name: 'lumen_list_components'
+    },
+    {
+      arguments: { recipe: 'x'.repeat(81) },
+      name: 'lumen_list_components'
+    },
+    {
+      arguments: { name: 'x'.repeat(81) },
+      name: 'lumen_get_component'
+    },
+    {
+      arguments: { query: 'x'.repeat(501) },
+      name: 'lumen_list_native_components'
+    },
+    {
+      arguments: { name: 'x'.repeat(81), platform: 'swiftui' },
+      name: 'lumen_get_native_component'
+    },
+    {
+      arguments: { name: 'x'.repeat(81) },
+      name: 'lumen_get_recipe'
+    },
+    {
+      arguments: {
+        packageVersions: Object.fromEntries(Array.from({ length: 101 }, (_, index) => [`package-${index}`, '1.0.0']))
+      },
+      name: 'lumen_check_compatibility'
+    },
+    {
+      arguments: { baseline: { components: { ['x'.repeat(81)]: '0'.repeat(64) }, recipes: {} } },
+      name: 'lumen_diff_catalog'
+    },
+    {
+      arguments: {
+        baseline: {
+          components: Object.fromEntries(Array.from({ length: 2_001 }, (_, index) => [`c${index}`, '0'.repeat(64)])),
+          recipes: {}
+        }
+      },
+      name: 'lumen_diff_catalog'
     }
   ])('rejects invalid arguments for $name', async ({ arguments: args, name }) => {
     await withClient(async client => {
@@ -439,6 +486,48 @@ describe('Lumen MCP protocol server', () => {
 
       expect(result.isError).toBe(true)
       expect(resultText(result)).toContain('Invalid arguments')
+    })
+  })
+
+  it('accepts inputs at their length limits and keeps repeated-word searches small', async () => {
+    await withClient(async client => {
+      const query = `${'button '.repeat(71)}btn`
+      const name = 'x'.repeat(80)
+      const hash = '0'.repeat(64)
+      const results = await Promise.all([
+        client.callTool({ arguments: { limit: 100, query }, name: 'lumen_search' }),
+        client.callTool({ arguments: { query, recipe: name }, name: 'lumen_list_components' }),
+        client.callTool({ arguments: { query }, name: 'lumen_list_native_components' }),
+        client.callTool({ arguments: { name }, name: 'lumen_get_component' }),
+        client.callTool({ arguments: { name, platform: 'swiftui' }, name: 'lumen_get_native_component' }),
+        client.callTool({ arguments: { name }, name: 'lumen_get_recipe' }),
+        client.callTool({
+          arguments: {
+            packageVersions: Object.fromEntries(
+              Array.from({ length: 100 }, (_, index) => [`package-${index}`, '1.0.0'])
+            )
+          },
+          name: 'lumen_check_compatibility'
+        }),
+        client.callTool({
+          arguments: {
+            baseline: {
+              components: Object.fromEntries(Array.from({ length: 2_000 }, (_, index) => [`c${index}`, hash])),
+              recipes: {}
+            }
+          },
+          name: 'lumen_diff_catalog'
+        })
+      ])
+
+      expect(query).toHaveLength(500)
+      expect(results.filter(result => resultText(result).includes('Invalid arguments'))).toEqual([])
+
+      // Each distinct word is ranked once; before the limit, every repeat was listed again per result.
+      expect(JSON.stringify(results[0]).length).toBeLessThan(80_000)
+      expect(resultStructuredContent(results[0]).results).toEqual(
+        expect.arrayContaining([expect.objectContaining({ name: 'Button' })])
+      )
     })
   })
 

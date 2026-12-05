@@ -24,6 +24,16 @@
   53,395 characters and went past Claude Code's 50,000-character tool-result limit. A query or
   `detail: "descriptions"` returns the full entries.
 
+- The stdio server registers only the tools the project in its working directory uses, detected
+  from `package.json`, `Cargo.toml`, `Package.swift` or an Xcode project, Compose Gradle files, and
+  `oh-package.json5`, and defaults `framework` or `platform` to that project. A React project gets
+  11 of the 19 tools, which keeps about 3,000 characters of tool definitions out of every model
+  request. Scoped servers also narrow each `framework` or `platform` enum and description to their
+  targets and list only the components and recipes their targets use as resources: 294 entries for
+  React instead of 475. `--target <list>` or `LUMEN_MCP_TARGET` chooses the targets, and `--target all`, or a
+  directory with no recognized manifest, keeps every tool. `createLumenServer({ scope })`,
+  `parseScopeTargets`, `detectLumenScope` and `resolveLumenScope` expose the same choice.
+
 ### Minor Changes
 
 - Add `lumen_get_project`, a local-only tool that summarizes an existing app's Lumen setup: packages,
@@ -37,16 +47,6 @@
   and reports values the project never uses (`new-variant`).
 - React component batches add the props of related parts you didn't request (`parts`) and one map
   of the Lumen types the contracts reference (`types`), so agents don't need the declaration files.
-
-- The stdio server registers only the tools the project in its working directory uses, detected
-  from `package.json`, `Cargo.toml`, `Package.swift` or an Xcode project, Compose Gradle files, and
-  `oh-package.json5`, and defaults `framework` or `platform` to that project. A React project gets
-  11 of the 19 tools, which keeps about 3,000 characters of tool definitions out of every model
-  request. Scoped servers also narrow each `framework` or `platform` enum and description to their
-  targets and list only the components and recipes their targets use as resources: 294 entries for
-  React instead of 475. `--target <list>` or `LUMEN_MCP_TARGET` chooses the targets, and `--target all`, or a
-  directory with no recognized manifest, keeps every tool. `createLumenServer({ scope })`,
-  `parseScopeTargets`, `detectLumenScope` and `resolveLumenScope` expose the same choice.
 
 - The hosted server and the Streamable HTTP transport read targets from the URL: `/mcp?target=react`,
   or a list such as `?target=react,swiftui`, registers only those targets' tools (12 for React, which
@@ -349,6 +349,13 @@
   haptics, Tiles, complications, synchronization and background work remain application-owned.
 
 ### Patch Changes
+
+- Tools bound their inputs: `lumen_search`, `lumen_list_components` and `lumen_list_native_components`
+  reject queries over 500 characters, and component, native component and recipe names over 80
+  characters are invalid input. `lumen_check_compatibility` compares at most 100 packages, and each
+  `lumen_diff_catalog` baseline section lists at most 2,000 entries with keys up to 80 characters.
+  Search ranks each distinct word once, up to 32 words, so a repeated word no longer repeats in every
+  result's `matchedTerms`.
 
 - Component examples use each component's own API: Avatar takes initials in `fallback`, Dialog and
   AlertDialog compose their parts with `open` and `onOpenChange`, and Card, DropdownMenu, Tabs, Form

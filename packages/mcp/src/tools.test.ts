@@ -1560,6 +1560,31 @@ describe('search', () => {
   it('returns a clear response when nothing matches', () => {
     expect(search({ query: 'definitely-not-in-lumen' }).text).toBe('No matches for "definitely-not-in-lumen".')
   })
+
+  it('ranks a repeated word once, so the response stays small', () => {
+    const result = search({ limit: 100, query: 'button '.repeat(20_000) })
+
+    expect(result.data.results.length).toBeGreaterThan(0)
+    expect(result.data.results.every(item => item.matchedTerms.join(' ') === 'button')).toBe(true)
+    expect(result.data.results[0]).toMatchObject({ kind: 'component', name: 'Button' })
+    expect(JSON.stringify(result).length).toBeLessThan(100_000)
+  })
+
+  it('ranks at most 32 distinct terms', () => {
+    const filler = Array.from({ length: 40 }, (_, index) => `zq${index}`)
+
+    expect(search({ query: [...filler, 'button'].join(' ') }).data.total).toBe(0)
+    expect(search({ query: ['button', ...filler].join(' ') }).data.results[0]?.name).toBe('Button')
+  })
+
+  it('repeats at most 500 characters of a long query or unknown name', () => {
+    const query = search({ query: 'button '.repeat(20_000) }).data.query
+
+    expect(query).toBe(`${'button '.repeat(72).slice(0, 500)}…`)
+    expect(getComponent({ name: 'Q'.repeat(10_000) }).text.length).toBeLessThan(1_000)
+    expect(getNativeComponent({ name: 'Q'.repeat(10_000), platform: 'swiftui' }).text.length).toBeLessThan(1_000)
+    expect(getRecipe({ name: 'q'.repeat(10_000) }).text.length).toBeLessThan(1_000)
+  })
 })
 
 describe('getTokens and getRules', () => {
