@@ -1873,6 +1873,60 @@ behaviorTest(
 )
 
 behaviorTest(
+  ['DialogForm'],
+  'DialogForm validates, keeps the dialog open while pending, shows returned errors, and closes on success',
+  async ({ page }) => {
+    await openPreview(page, 'dialog-form')
+    const preview = page.locator('.component-doc-preview')
+    const opener = preview.getByRole('button', { name: 'Rename project' })
+    const dialog = preview.locator('dialog')
+    const name = dialog.getByLabel('Project name', { exact: true })
+    const summary = dialog.locator('[data-ui-error-summary]')
+    const submit = dialog.getByRole('button', { name: 'Rename', exact: true })
+
+    await opener.click()
+    await expect(dialog).toBeVisible()
+    await submit.click()
+    await expect(name).toBeFocused()
+    await expect(summary.locator('a[href="#ex-dialog-form-name"]')).toBeVisible()
+
+    await name.fill('taken')
+    await submit.click()
+    // Read every pending signal in one page task while the example's 800 ms request runs.
+    await page.waitForFunction(() => {
+      const surface = document.querySelector('.component-doc-preview dialog')
+      const form = surface?.querySelector('[data-ui-dialog-form]')
+      const cancel = surface?.querySelector<HTMLButtonElement>('[data-slot="dialog-close"]')
+
+      return (
+        surface?.hasAttribute('data-dismiss-locked') === true &&
+        form?.getAttribute('data-status') === 'submitting' &&
+        form.getAttribute('aria-busy') === 'true' &&
+        cancel?.disabled === true
+      )
+    })
+    await page.keyboard.press('Escape')
+    await expect(summary.getByRole('link', { name: 'That name is taken.' })).toBeVisible()
+    await expect(dialog).toBeVisible()
+    await expect(dialog).not.toHaveAttribute('data-dismiss-locked')
+    await expect(name).toBeFocused()
+    await expect(name).toHaveValue('taken')
+
+    await name.fill('Lumen docs')
+    await submit.click()
+    await expect(dialog).toBeHidden()
+    await expect(opener).toBeFocused()
+
+    await opener.click()
+    await expect(dialog).toBeVisible()
+    await expect(summary).toBeHidden()
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(opener).toBeFocused()
+  }
+)
+
+behaviorTest(
   ['AttachmentPreview'],
   'Attachment previews retain actions through image failure and replacement',
   async ({ page }) => {

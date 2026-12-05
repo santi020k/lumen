@@ -294,6 +294,10 @@
       "parts": ["dialog"],
       "dependencies": []
     },
+    "DialogForm": {
+      "parts": ["dialog-form"],
+      "dependencies": ["Form"]
+    },
     "DialogHeader": {
       "parts": ["dialog-header"],
       "dependencies": []

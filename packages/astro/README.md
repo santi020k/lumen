@@ -1114,6 +1114,54 @@ when the trigger matches `:disabled` or `[aria-disabled="true"]`, matching close
 Register cancellation listeners before the runtime binds the trigger. Activating a trigger for an
 already open dialog preserves its mode and original focus-return target.
 
+### Dialog forms
+
+Put `DialogForm` inside `Dialog` or `AlertDialog` to run a form in the dialog. It renders the
+dialog's native form with `method="dialog"`, so place the header, body, and footer inside it.
+`UIPrimitives` adds the behavior below. Without JavaScript, the form still submits natively.
+
+```astro
+<Dialog id="rename-dialog" aria-labelledby="rename-title">
+  <DialogForm id="rename-form" failureMessage="The project was not renamed. Try again.">
+    <DialogHeader><DialogTitle id="rename-title">Rename project</DialogTitle></DialogHeader>
+    <DialogBody>
+      <ErrorSummary heading="Check these fields" id="rename-errors" />
+      <Field>
+        <Label for="project-name">Project name</Label>
+        <Input id="project-name" name="name" required />
+        <FieldError />
+      </Field>
+    </DialogBody>
+    <DialogFooter>
+      <DialogClose variant="outline">Cancel</DialogClose>
+      <Button type="submit">Rename</Button>
+    </DialogFooter>
+  </DialogForm>
+</Dialog>
+
+<script>
+  import { lumenDialogFormSubmitEventName, readLumenDialogFormSubmitDetail } from '@santi020k/lumen-core'
+
+  document.getElementById('rename-form')?.addEventListener(lumenDialogFormSubmitEventName, event => {
+    const detail = readLumenDialogFormSubmitDetail(event)
+
+    // Resolve with field or form errors, or undefined to close the dialog.
+    detail?.waitUntil(renameProject(detail.values))
+  })
+</script>
+```
+
+- On submit, invalid fields fill the `ErrorSummary`, and focus moves to the first one.
+- A valid submit dispatches the cancelable `ui:dialog-form-submit` event with `form`, `submitter`,
+  `values`, and `waitUntil(promise)`. Call `waitUntil` before the listener returns. If no listener
+  calls it, the form submits natively; `preventDefault()` cancels that.
+- While the promise is pending, Escape, outside presses, and `DialogClose` can't close the dialog.
+  The dialog has `data-dismiss-locked`, the form has `data-status="submitting"` and
+  `aria-busy="true"`, close controls are disabled, and submit buttons show loading.
+- Resolved errors fill the summary and focus the first error that has a `controlId`. A rejection
+  shows `failureMessage` and keeps every value. Success closes the dialog and returns focus to the
+  opener. Closing the dialog clears the errors.
+
 ### Rich description rows
 
 Use `Descriptions` with `DescriptionItem`, `DescriptionTerm`, and `DescriptionDetail`

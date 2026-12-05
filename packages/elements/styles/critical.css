@@ -2215,13 +2215,18 @@
     margin-block-start: 1.5rem;
   }
 
-  .ui-dialog:has(> [data-slot="dialog-body"]) {
+  .ui-dialog:has(> [data-slot="dialog-body"]),
+  .ui-dialog:has(> .ui-dialog-form > [data-slot="dialog-body"]),
+  .ui-dialog:has(> lumen-dialog-form > .ui-dialog-form > [data-slot="dialog-body"]) {
     padding: 0;
     overflow: hidden;
   }
 
   .ui-dialog[open]:has(> [data-slot="dialog-body"]),
-  lumen-dialog.ui-dialog:not([hidden]):has(> [data-slot="dialog-body"]) {
+  .ui-dialog[open]:has(> .ui-dialog-form > [data-slot="dialog-body"]),
+  .ui-dialog[open]:has(> lumen-dialog-form > .ui-dialog-form > [data-slot="dialog-body"]),
+  lumen-dialog.ui-dialog:not([hidden]):has(> [data-slot="dialog-body"]),
+  lumen-dialog.ui-dialog:not([hidden]):has(> lumen-dialog-form > .ui-dialog-form > [data-slot="dialog-body"]) {
     display: flex;
     flex-direction: column;
   }
@@ -2329,6 +2334,14 @@
     .ui-dialog--responsive > .ui-dialog-body:last-child {
       padding-block-end: calc(1.5rem + env(safe-area-inset-bottom, 0px));
     }
+  }
+
+  .ui-dialog-form:has(> [data-slot="dialog-body"]) {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0;
+    min-height: 0;
   }
 
   .ui-dialog-close:where(.ui-button--icon) {

@@ -357,7 +357,8 @@ record input. Messages are trimmed and blank ones dropped, like `normalizeLumenF
 `FormErrors::field(name)` returns one field's messages for its `FieldError`.
 
 The summary has `tabindex="-1"`: move focus to it after a failed submission with `onmounted` and
-`set_focus` on web and desktop. Dioxus Native never fires `onmounted`, so focus does not move there.
+`set_focus` on web and desktop. Inside a `DialogForm`, the form does this when no error control
+can take focus. Dioxus Native never fires `onmounted`, so focus does not move there.
 The heading is text, where lumen-react accepts any node.
 
 ## Form

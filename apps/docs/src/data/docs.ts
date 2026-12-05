@@ -361,6 +361,7 @@ const figmaNodeIdByComponent = {
   DialogBody: '610:3093',
   DialogClose: '610:3121',
   DialogFooter: '610:3104',
+  DialogForm: undefined,
   DialogHeader: '610:3078',
   DialogTitle: '610:3087',
   Direction: '51:127',
@@ -591,6 +592,7 @@ export const componentCollections: ComponentCollection[] = [
       'DialogBody',
       'DialogFooter',
       'DialogClose',
+      'DialogForm',
       'AlertDialog',
       'Sheet',
       'Drawer',
@@ -1010,6 +1012,13 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
     ],
     ['Space on a row checkbox', 'Select or clear that record when the table is selectable.']
   ),
+  DialogForm: keyboardRows(
+    [
+      'Enter in a text field',
+      'Submit the form. If a field is invalid, the dialog stays open and focus moves to the first error.'
+    ],
+    ['Escape', 'Close the dialog as usual and clear the errors. While a submission is pending, Escape does nothing.']
+  ),
   SwipeCard: keyboardRows(
     [
       'ArrowLeft, ArrowRight on the focused card',
@@ -1424,6 +1433,13 @@ export const runtimeEvents: RuntimeEventRow[] = [
   },
   {
     detail:
+      'LumenDialogFormSubmitDetail: { form: HTMLFormElement, submitter: HTMLElement | null, values: FormData, waitUntil(promise: PromiseLike<LumenFormErrorInput>): void }',
+    name: 'ui:dialog-form-submit',
+    target: 'DialogForm form ([data-ui-dialog-form])',
+    when: 'Cancelable. Bubbles after a valid submit. Call waitUntil synchronously: the promise resolves to field or form errors, or undefined to close the dialog, and a rejection shows failureMessage. Without waitUntil the form submits natively; preventDefault cancels that. React uses submit instead.'
+  },
+  {
+    detail:
       '{ id?: string, title?: string, description?: string, variant?: string, duration?: number, placement?: string, action?: { label: string } }',
     name: 'ui:toast',
     target: 'Document',
@@ -1519,6 +1535,7 @@ const runtimeEventsByComponent: Partial<Record<string, readonly RuntimeEventRow[
   DataTable: runtimeEvents.filter(
     event => event.name === 'ui:data-table-selection-change' || event.name === 'ui:data-table-expansion-change'
   ),
+  DialogForm: runtimeEvents.filter(event => event.name === 'ui:dialog-form-submit'),
   Field: runtimeEvents.filter(
     event => event.name === 'ui:validate' || event.name === 'ui:invalid' || event.name === 'ui:valid'
   ),
@@ -2614,6 +2631,62 @@ const apiReferenceByComponent = {
       'Uses Button props in Astro and React. Elements set disabled on the native button.'
     ),
     apiRow('onClick', 'React mouse event handler', '-', 'Calling preventDefault cancels dismissal.', ['react'])
+  ],
+  DialogForm: [
+    apiRow(
+      'children',
+      'DialogHeader, DialogBody, DialogFooter, or task content',
+      'required',
+      'Renders the native form of the enclosing Dialog or AlertDialog. With a DialogBody inside, the header and footer stay visible while the body scrolls.'
+    ),
+    apiRow(
+      'method',
+      '"dialog" | "post" | "get"',
+      '"dialog"',
+      'Used when the form submits natively, such as before JavaScript loads: "dialog" closes the dialog and "post" sends the form.'
+    ),
+    apiRow(
+      'failureMessage',
+      'string',
+      '"Something went wrong. Try again."',
+      'Shown in the ErrorSummary when a submission fails. Every value stays. Elements uses failure-message.'
+    ),
+    apiRow(
+      'submit',
+      '(values: FormData) => PromiseLike<LumenFormErrorInput>',
+      '-',
+      'Runs after client validation passes. Resolve with field or form errors to keep the dialog open, or undefined to close it. Without submit, a valid form submits natively.',
+      ['react']
+    ),
+    apiRow('onSuccess', '() => void', '-', 'Called when a submission resolves without errors.', ['react']),
+    apiRow(
+      'children({ errors, pending })',
+      '(state: { errors: LumenFormErrors; pending: boolean }) => ReactNode',
+      '-',
+      'Pass errors to ErrorSummary and pending to the submit Button loading prop. DialogClose disables itself while pending.',
+      ['react']
+    ),
+    apiRow(
+      'ui:dialog-form-submit',
+      'CustomEvent<LumenDialogFormSubmitDetail>',
+      '-',
+      'Fires after client validation passes. Call event.detail.waitUntil(promise) synchronously to run the pending flow.',
+      ['astro', 'elements']
+    ),
+    apiRow(
+      'form[data-ui-form]',
+      'native child',
+      'required',
+      'lumen-dialog-form adds the form classes, data-slot, and data-ui-dialog-form to this form and runs its behavior.',
+      ['elements']
+    ),
+    apiRow(
+      'UIPrimitives',
+      'Astro runtime',
+      'required',
+      'Adds validation, the pending lock, and error focus. Without it, the form submits natively.',
+      ['astro']
+    )
   ],
   Direction: [apiRow('dir', '"ltr" | "rtl" | "auto"', '"ltr"', 'Sets text and layout direction for the subtree.')],
   Drawer: [...dialogTriggerApiRows('drawer')],
@@ -6829,6 +6902,11 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction:
       'Use AlertDialog for dangerous confirmations, Sheet or Drawer for edge-aligned supporting work, and Popover for lightweight contextual content.'
   },
+  DialogForm: {
+    when: 'Use for a short form inside Dialog or AlertDialog, such as renaming or creating a record. It blocks every way to close the dialog while the request runs, fills the ErrorSummary, focuses the first error, and closes on success.',
+    distinction:
+      'Use Form for a form on the page. Use DialogBody with a footer submit button and the form attribute only when you need your own submission flow.'
+  },
   Drawer: {
     when: 'Use for temporary controls or navigation that slide in from an edge, especially on compact screens.',
     distinction:
@@ -7288,6 +7366,16 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
     {
       framework: 'React',
       text: 'Control open and onOpenChange with React state. Astro trigger attributes do not connect a React button to a dialog.'
+    }
+  ],
+  DialogForm: [
+    {
+      framework: 'React',
+      text: 'Pass submit instead of listening for ui:dialog-form-submit. The pending state locks the Dialog without dismissOn props. Render ErrorSummary with errors and pass loading={pending} to the submit Button.'
+    },
+    {
+      framework: 'Elements',
+      text: 'Put a native <form data-ui-form> inside lumen-dialog-form, inside the native dialog. Close controls and submit buttons update on their own while a submission is pending.'
     }
   ],
   PhoneInput: [
@@ -7763,6 +7851,12 @@ export const componentDocs: ComponentDoc[] = (
       'Overlays',
       'Closes the enclosing dialog through an accessible button.',
       '<DialogClose variant="outline">Cancel</DialogClose>'
+    ],
+    [
+      'DialogForm',
+      'Overlays',
+      'Runs a form inside a dialog: it blocks closing while a request is pending, shows errors, and closes on success.',
+      '<DialogForm failureMessage="The project was not renamed. Try again."><DialogBody><ErrorSummary heading="Check these fields" /></DialogBody><DialogFooter><DialogClose variant="outline">Cancel</DialogClose><Button type="submit">Rename</Button></DialogFooter></DialogForm>'
     ],
     [
       'Direction',

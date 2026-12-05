@@ -5248,6 +5248,71 @@ mod examples {
         }
     }
 
+    mod overlays_dialog_form {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let dialog = use_dialog();
+            let mut name = use_signal(|| "Lumen".to_string());
+
+            rsx! {
+                DialogTrigger { dialog, "Rename project" }
+                Dialog { dialog, aria_labelledby: "rename-title",
+                    DialogForm {
+                        submit: move |values: DialogFormValues| -> DialogFormFuture {
+                            let next = values.get("name").unwrap_or_default().trim().to_string();
+
+                            Box::pin(async move {
+                                if next.is_empty() {
+                                    return Ok(FormErrors::from(vec![
+                                        FormFieldError::new("name", "Enter a project name.")
+                                            .control_id("project-name"),
+                                    ]));
+                                }
+
+                                // Send `next` to your API here; `?` turns its error into a failure.
+                                Ok(FormErrors::default())
+                            })
+                        },
+                        render: move |state: DialogFormState| {
+                            let message = state.errors.field("name").first().map(|error| error.message.clone());
+
+                            rsx! {
+                                DialogHeader { DialogTitle { id: "rename-title", "Rename project" } }
+                                DialogBody {
+                                    ErrorSummary { errors: state.errors.clone(), id: "rename-errors" }
+                                    Field { control_id: "project-name", invalid: message.is_some(),
+                                        Label { r#for: "project-name", "Name" }
+                                        Input {
+                                            id: "project-name",
+                                            name: "name",
+                                            value: name(),
+                                            oninput: move |event: FormEvent| name.set(event.value()),
+                                        }
+                                        FieldError { message }
+                                    }
+                                }
+                                DialogFooter {
+                                    DialogClose { variant: ButtonVariant::Secondary, "Cancel" }
+                                    Button { r#type: "submit", loading: state.pending, "Save" }
+                                }
+                            }
+                        },
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DialogForm example rendered nothing");
+        }
+    }
+
     mod overlays_alert_dialog {
         use dioxus::prelude::*;
         use lumen_dioxus::prelude::*;

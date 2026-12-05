@@ -691,7 +691,7 @@ The shared catalog includes:
 `Avatar`, `Badge`, `BarChart`, `Breadcrumb`, `Bubble`, `Button`, `ButtonGroup`, `Calendar`, `Card`,
 `Carousel`, `CharacterCount`, `Chart`, `Checkbox`, `CheckboxGroup`, `Collapsible`, `Code`, `Combobox`, `Command`,
 `Container`, `ColorPicker`,
-`ContextMenu`, `DataTable`, `DatePicker`, `DateRangePicker`, `Dialog`, `Direction`, `Drawer`,
+`ContextMenu`, `DataTable`, `DatePicker`, `DateRangePicker`, `Dialog`, `DialogForm`, `Direction`, `Drawer`,
 `DropdownMenu`, `Empty`, `ErrorState`, `ErrorSummary`, `Field`, `FieldError`, `Form`, `Grid`, `HoverCard`, `Icon`,
 `Graphic`, `Backdrop`, `Illustration`, `InlineEdit`, `Input`, `InputGroup`, `InputOTP`, `Item`, `KanbanBoard`, `KanbanColumn`, `Kbd`, `Label`, `LineChart`, `ListBox`, `Marker`, `Menubar`,
 `Message`, `MessageScroller`, `NativeSelect`, `ContextNavigation`, `NavigationMenu`, `NumberField`, `Pagination`,
@@ -1213,8 +1213,17 @@ Follow [form recipes](form-recipes.md) for four common gaps:
   verify tokens on the server.
 - Use `lumen add schema-form --target react` for Standard Schema validation (Zod, Valibot,
   ArkType), and `normalizeLumenSchemaIssues` to map schema issues to `LumenFormErrors` elsewhere.
-- Use `lumen add form-dialog --target react` for a form inside a Dialog with pending,
-  destructive, and Cancel/Submit footer states.
+- Use `lumen add form-dialog --target react` for a ready-made form dialog with pending,
+  destructive, and Cancel/Submit footer states. It is built on `DialogForm`.
+
+Use `DialogForm` for a form inside `Dialog` or `AlertDialog` in Astro, React, or Elements. It
+blocks every way to close the dialog while a submission is pending, fills the `ErrorSummary`,
+focuses the first error, keeps values after a failure, and closes on success. In React, pass
+`submit` and render `ErrorSummary errors={errors}` and `<Button type="submit" loading={pending}>`
+from its children function. In Astro and Elements, call `event.detail.waitUntil(promise)` in a
+`ui:dialog-form-submit` listener. Don't rebuild the pending lock with `dismissOnEscape` or
+`dismissOnOutsidePress`. Custom adapters can use the core `createLumenDialogFormController` and
+`setLumenDialogDismissLock`.
 
 For photo and media editors, install the `media-workspace` recipe and follow
 [Studio media workspaces](studio-media-workspaces.md). Reuse public media controls; keep

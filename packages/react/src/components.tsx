@@ -217,6 +217,9 @@ export {
   type DialogCloseProps,
   DialogFooter,
   type DialogFooterProps,
+  DialogForm,
+  type DialogFormProps,
+  type DialogFormState,
   DialogHeader,
   type DialogHeaderProps,
   type DialogProps,
@@ -475,6 +478,7 @@ export const AlertDialog = ({
   onCancel,
   onClick,
   onClose,
+  onKeyDown,
   onOpenChange,
   onPointerDown,
   open,
@@ -483,7 +487,6 @@ export const AlertDialog = ({
   const dialog = useDialog({ alert: true, defaultOpen, dismissOnEscape, dismissOnOutsidePress, onOpenChange, open })
 
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: Escape dismissal comes from the native cancel event; the click only handles backdrop presses.
     <dialog
       {...dialog.dialogProps}
       {...props}
@@ -493,6 +496,7 @@ export const AlertDialog = ({
       onPointerDown={composeHandlers(onPointerDown, dialog.dialogProps.onPointerDown)}
       onClick={composeHandlers(onClick, dialog.dialogProps.onClick)}
       onClose={composeHandlers(onClose, dialog.dialogProps.onClose)}
+      onKeyDown={composeHandlers(onKeyDown, dialog.dialogProps.onKeyDown)}
     />
   )
 }

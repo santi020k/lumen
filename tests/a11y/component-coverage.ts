@@ -38,6 +38,7 @@ export const runtimeBehaviorComponentNames = [
   'DateRangePicker',
   'Dialog',
   'DialogClose',
+  'DialogForm',
   'Drawer',
   'DropdownMenu',
   'Field',

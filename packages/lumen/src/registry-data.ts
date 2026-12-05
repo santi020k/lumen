@@ -829,7 +829,8 @@ export const lumenRegistry = {
         'DialogTitle',
         'DialogBody',
         'DialogFooter',
-        'Form',
+        'DialogForm',
+        'DialogClose',
         'Field',
         'FieldError',
         'Label',
@@ -1823,6 +1824,20 @@ export const lumenRegistry = {
         'packages/astro/runtime/UIPrimitives.astro'
       ],
       dependencies: ['styles', 'Button', 'runtime']
+    },
+    {
+      name: 'DialogForm',
+      type: 'component',
+      description: "Submits a dialog's form, keeps the dialog open on errors, and closes it on success.",
+      category: 'Overlays',
+      files: [
+        'packages/core/src/dialog-form.ts',
+        'packages/astro/components/DialogForm.astro',
+        'packages/astro/components/Form.astro',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: ['Form', 'styles', 'runtime']
     },
     {
       name: 'Direction',

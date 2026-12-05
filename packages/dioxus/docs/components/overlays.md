@@ -445,7 +445,8 @@ renderer. Escape closes the dialog through a key handler on the dialog element
 to it. When it closes, focus returns only to a `DialogTrigger` that shares the `use_dialog()`
 controller (pass the same controller as `dialog` to both); with `open` or `default_open` alone,
 focus is not restored. Tab is not trapped inside the dialog. A `dialog` controller takes
-precedence over `open`.
+precedence over `open`. A pending `DialogForm` marks the dialog `data-dismiss-locked`, and Escape
+and outside clicks leave it open until the request settles.
 
 ## DialogHeader
 
@@ -588,7 +589,91 @@ rsx! {
 
 Renderer notes: identical on every renderer. It closes the nearest `Dialog`, `AlertDialog`,
 `Sheet`, or `Drawer` unless its `onclick` calls `prevent_default()`; outside a dialog it does
-nothing.
+nothing. Inside a `DialogForm` whose request is pending, it is disabled and the dialog stays open.
+
+## DialogForm
+
+The form of a `Dialog` or `AlertDialog`. Submitting runs an `async` request; while it is pending,
+Escape, outside clicks, and `DialogClose` leave the dialog open. Returned errors keep the dialog
+open with every value, and success closes it.
+
+| Prop              | Type                                                   | Default                            | Description                                                                         |
+| ----------------- | ------------------------------------------------------ | ---------------------------------- | ----------------------------------------------------------------------------------- |
+| `submit`          | `Option<Callback<DialogFormValues, DialogFormFuture>>` |                                    | Starts the request; without it, submitting closes the dialog                        |
+| `on_success`      | `Option<EventHandler<()>>`                             |                                    | Called after the request resolves without errors, once the dialog starts closing    |
+| `failure_message` | `String`                                               | `Something went wrong. Try again.` | Form error shown when the request fails; a blank message falls back to the default  |
+| `render`          | `Option<Callback<DialogFormState, Element>>`           |                                    | Renders the content from `errors`, `pending`, and `submit`; it wins over `children` |
+| `children`        | `Element`                                              |                                    | `DialogHeader`, `DialogBody`, and `DialogFooter` when `render` is not used          |
+
+`submit` returns a `DialogFormFuture`, `Box::pin(async move { ... })`, that resolves to a
+`DialogFormResult`: `Ok(FormErrors)` with field or form errors keeps the dialog open and shows
+them, an empty `FormErrors` closes it, and `Err(DialogFormFailure)` shows `failure_message`. Any
+`std::error::Error` converts into `DialogFormFailure`, so `?` works inside the request.
+`DialogFormValues::get(name)` reads a submitted text value and `entries()` lists every entry.
+
+```rust
+let dialog = use_dialog();
+let mut name = use_signal(|| "Lumen".to_string());
+
+rsx! {
+    DialogTrigger { dialog, "Rename project" }
+    Dialog { dialog, aria_labelledby: "rename-title",
+        DialogForm {
+            submit: move |values: DialogFormValues| -> DialogFormFuture {
+                let next = values.get("name").unwrap_or_default().trim().to_string();
+
+                Box::pin(async move {
+                    if next.is_empty() {
+                        return Ok(FormErrors::from(vec![
+                            FormFieldError::new("name", "Enter a project name.")
+                                .control_id("project-name"),
+                        ]));
+                    }
+
+                    // Send `next` to your API here; `?` turns its error into a failure.
+                    Ok(FormErrors::default())
+                })
+            },
+            render: move |state: DialogFormState| {
+                let message = state.errors.field("name").first().map(|error| error.message.clone());
+
+                rsx! {
+                    DialogHeader { DialogTitle { id: "rename-title", "Rename project" } }
+                    DialogBody {
+                        ErrorSummary { errors: state.errors.clone(), id: "rename-errors" }
+                        Field { control_id: "project-name", invalid: message.is_some(),
+                            Label { r#for: "project-name", "Name" }
+                            Input {
+                                id: "project-name",
+                                name: "name",
+                                value: name(),
+                                oninput: move |event: FormEvent| name.set(event.value()),
+                            }
+                            FieldError { message }
+                        }
+                    }
+                    DialogFooter {
+                        DialogClose { variant: ButtonVariant::Secondary, "Cancel" }
+                        Button { r#type: "submit", loading: state.pending, "Save" }
+                    }
+                }
+            },
+        }
+    }
+}
+```
+
+Renderer notes: the markup matches lumen-react's `DialogForm`: `<form class="ui-form ui-dialog-form"
+data-slot="dialog-form" data-status method="dialog" data-ui-dialog-form>`, with `aria-busy="true"`
+while pending, `data-ui-owner="dioxus"`, and `data-dismiss-locked` on the dialog while the request
+runs. lumen-react sets `novalidate` once hydrated and reads native validity first; lumen-dioxus
+can't read validity, so it leaves native validation to the browser on the web. Pass
+`novalidate: true` to validate only in Rust. On web and desktop, focus moves to the first error
+control inside the form (from `FormFieldError::control_id`) or to the form's `ErrorSummary`.
+Dioxus Native dispatches no submit or mounted events, so call `state.submit` from the submit
+button's `onclick` after `prevent_default()` there; it submits without values, so read them from
+your signals, and focus does not move. `render` runs during the form's render: keep hooks in
+components it renders.
 
 ## AlertDialog
 

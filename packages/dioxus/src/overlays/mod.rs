@@ -1,7 +1,7 @@
 //! Feedback and overlays: `Callout`, `Empty`, `ErrorState`, `RouteProgress`, `ScrollProgress`,
 //! `Skeleton`, `StatusDot`, `Toast`, `ToastViewport`, `AlertDialog`, `ContextMenu`, `Dialog` and its
-//! parts, `Drawer`, `DropdownMenu`, `HoverCard`, `Popover`, `Sheet`, `Tooltip`, `Tour`, and
-//! `Popconfirm`.
+//! parts, `DialogForm`, `Drawer`, `DropdownMenu`, `HoverCard`, `Popover`, `Sheet`, `Tooltip`,
+//! `Tour`, and `Popconfirm`.
 //!
 //! Floating panels render in the tree without the `popover` attribute and close through a
 //! [`crate::overlay::DismissLayer`] behind them, Escape, and their own controls, because Dioxus
@@ -9,6 +9,7 @@
 //! dismiss layer instead of `showModal()`.
 
 mod dialog;
+mod dialog_form;
 mod menu;
 mod popover;
 mod progress;
@@ -22,6 +23,11 @@ pub use dialog::{
     DialogController, DialogFooter, DialogHeader, DialogLayout, DialogPartProps, DialogProps,
     DialogSurfaceProps, DialogTitle, DialogTitleLevel, DialogTitleProps, DialogTrigger,
     DialogTriggerProps, Drawer, DrawerProps, Sheet, SheetProps, SheetSide, use_dialog,
+};
+pub(crate) use dialog_form::DialogFormContext;
+pub use dialog_form::{
+    DialogForm, DialogFormFailure, DialogFormFuture, DialogFormProps, DialogFormResult,
+    DialogFormState, DialogFormValues,
 };
 pub use menu::{
     ContextMenu, ContextMenuController, ContextMenuItem, ContextMenuProps, ContextMenuTrigger,

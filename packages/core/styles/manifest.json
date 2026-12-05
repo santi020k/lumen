@@ -364,6 +364,11 @@
     "parts": ["dialog"],
     "dependencies": []
   },
+  "DialogForm": {
+    "stylesheet": "styles/components/dialog-form.css",
+    "parts": ["dialog-form", "form"],
+    "dependencies": ["Form"]
+  },
   "DialogHeader": {
     "stylesheet": "styles/components/dialog-header.css",
     "parts": ["dialog-header"],

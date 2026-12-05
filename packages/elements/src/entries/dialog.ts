@@ -1,4 +1,9 @@
 export {
+  defineLumenDialogForm,
+  LumenDialogFormElement,
+  lumenDialogFormElementConfig
+} from '../components/dialog-form.js'
+export {
   defineLumenDialog,
   defineLumenDialogParts,
   LumenDialogBodyElement,
