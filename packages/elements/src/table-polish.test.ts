@@ -471,6 +471,14 @@ describe('lumen-data-table records', () => {
     const labelled = createDataTable({ 'aria-labelledby': 'members', 'sticky-header': '' })
 
     expect(labelled.hasAttribute('aria-label')).toBe(false)
+
+    const renamed = createDataTable({ 'aria-label': 'Members', 'sticky-header': '' })
+
+    renamed.removeAttribute('aria-label')
+    expect(renamed.getAttribute('aria-label')).toBe('Table')
+    renamed.setAttribute('aria-labelledby', 'members')
+    expect(renamed.hasAttribute('aria-label')).toBe(false)
+    expect(renamed.getAttribute('role')).toBe('region')
     expect(labelled.getAttribute('role')).toBe('region')
     expect(createDataTable().hasAttribute('role')).toBe(false)
   })
