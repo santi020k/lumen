@@ -214,6 +214,9 @@ struct LumenButtonPalette: Equatable {
     let background: Color
     let border: Color
     let foreground: Color
+    /// A brand gradient painted over `background`, for primary actions in themes that have one.
+    /// Shadows and the increased-contrast fallback keep the solid `background`.
+    var gradient: LumenResolvedBrandGradient? = nil
 
     /// Share of a tone in secondary tone fills, as `.ui-button--secondary` tones mix 8% into the surface.
     static let toneSecondarySurface = 0.08
@@ -274,7 +277,13 @@ struct LumenButtonPalette: Equatable {
                 ? Self(background: theme.colors.surface, border: theme.colors.brand.opacity(outlinePressedBorder),
                        foreground: theme.colors.brand)
                 : Self(background: theme.colors.surface, border: theme.colors.line, foreground: theme.colors.ink)
-        case .primary: return Self(background: theme.actionFill, border: theme.actionFill, foreground: theme.actionForeground)
+        case .primary:
+            // A gradient reaches the edge, as the web's transparent border over a border-box fill.
+            if let gradient = theme.brandGradient {
+                return Self(background: theme.actionFill, border: .clear, foreground: theme.actionForeground,
+                            gradient: gradient)
+            }
+            return Self(background: theme.actionFill, border: theme.actionFill, foreground: theme.actionForeground)
         case .quiet:
             return Self(background: .clear, border: .clear,
                         foreground: hovered ? theme.colors.ink : theme.colors.inkSoft)
@@ -302,11 +311,15 @@ struct LumenButtonPalette: Equatable {
     /// with ring or offset elevation use a hover border instead of adding blurred depth.
     static func shadow(theme: LumenTheme, intent: LumenButtonIntent, enabled: Bool,
                        hovered: Bool = false) -> LumenResolvedShadow? {
+        depthLevel(intent: intent, enabled: enabled, hovered: hovered).flatMap { theme.depthShadow($0) }
+    }
+
+    /// The depth step an action rests on: small for primary actions, medium for every solid action
+    /// on hover, and none for other or disabled actions.
+    static func depthLevel(intent: LumenButtonIntent, enabled: Bool, hovered: Bool = false) -> LumenDepthLevel? {
         guard enabled else { return nil }
-        if hovered && (intent == .primary || intent == .danger || intent == .success) {
-            return theme.depthShadow(.md)
-        }
-        return intent == .primary ? theme.depthShadow(.sm) : nil
+        if hovered && (intent == .primary || intent == .danger || intent == .success) { return .md }
+        return intent == .primary ? .sm : nil
     }
 }
 
@@ -315,6 +328,8 @@ struct LumenButtonPalette: Equatable {
 struct LumenButtonVisualState: Equatable {
     let palette: LumenButtonPalette
     let shadow: LumenResolvedShadow?
+    /// The glow layers glow themes draw in place of `shadow`.
+    let glow: LumenGlowLayers?
     let hoverBorder: Color?
     let opacity: Double
 
@@ -327,10 +342,12 @@ struct LumenButtonVisualState: Equatable {
         let palette = LumenButtonPalette.resolve(theme: theme, intent: intent, tone: tone, enabled: active,
                                                   pressed: pressed, hovered: hovered)
         let shadow = LumenButtonPalette.shadow(theme: theme, intent: intent, enabled: active, hovered: hovered)
+        let level = LumenButtonPalette.depthLevel(intent: intent, enabled: active, hovered: hovered)
         let solid = intent == .primary || intent == .danger || intent == .success
         return Self(
             palette: palette,
             shadow: shadow,
+            glow: level.flatMap { theme.glowLayers($0) },
             hoverBorder: hovered && solid && shadow == nil
                 ? lumenColorMix(palette.foreground, LumenButtonPalette.solidHoverBorderForeground, palette.background)
                 : nil,
@@ -569,16 +586,19 @@ private struct LumenIconButtonBody: View {
             .environment(\.lumenControlContentColor, palette.foreground)
             .foregroundStyle(palette.foreground)
             .frame(width: metrics.touchTarget, height: metrics.touchTarget)
-            .background(palette.background)
+            .background { LumenBrandFill(shape: Rectangle(), solid: palette.background, gradient: palette.gradient) }
             .overlay {
                 shape.strokeBorder(state.hoverBorder ?? palette.border, lineWidth: theme.controlBorderWidth)
             }
             .clipShape(shape)
+            // The copy that casts the shadow stays solid; glow themes cast their layers instead.
             .background {
-                if let shadow = state.shadow {
+                if let shadow = state.shadow, state.glow == nil {
                     shape.fill(palette.background).lumenShadow(shadow)
                 }
             }
+            .modifier(LumenGlowEffect(shape: shape, layers: state.glow, shadowFill: palette.background,
+                                      borderWidth: theme.controlBorderWidth, edgeHeight: theme.buttonRadius))
             .opacity(state.opacity)
             .lumenHover($hovering)
     }
@@ -803,17 +823,20 @@ private struct LumenButtonBody: View {
             .foregroundStyle(palette.foreground)
             .frame(minHeight: theme.visibleControlHeight(metrics.minHeight))
             .padding(.horizontal, metrics.horizontalPadding)
-            .background(palette.background)
+            .background { LumenBrandFill(shape: Rectangle(), solid: palette.background, gradient: palette.gradient) }
             .overlay {
                 shape.strokeBorder(state.hoverBorder ?? (outlined ? theme.colors.line : palette.border),
                                    lineWidth: theme.controlBorderWidth)
             }
             .clipShape(shape)
+            // The copy that casts the shadow stays solid; glow themes cast their layers instead.
             .background {
-                if let shadow = state.shadow {
+                if let shadow = state.shadow, state.glow == nil {
                     shape.fill(palette.background).lumenShadow(shadow)
                 }
             }
+            .modifier(LumenGlowEffect(shape: shape, layers: state.glow, shadowFill: palette.background,
+                                      borderWidth: theme.controlBorderWidth, edgeHeight: theme.buttonRadius))
             // Offset-elevation themes give outlined actions a solid shadow that drops while pressed.
             .modifier(LumenOffsetActionShadow(active: outlined, lifted: isEnabled && !configuration.isPressed,
                                               color: theme.colors.line))
@@ -1098,7 +1121,7 @@ public struct LumenBadge: View {
             .foregroundStyle(palette.foreground)
             .padding(.horizontal, LumenSpacing.sm)
             .padding(.vertical, LumenSpacing.xs)
-            .background(Capsule().fill(palette.fill))
+            .background { LumenBrandFill(shape: Capsule(), solid: palette.fill, gradient: palette.gradient) }
             .overlay(Capsule().strokeBorder(palette.border, lineWidth: 1))
     }
 }
@@ -1108,6 +1131,8 @@ struct LumenBadgePalette: Equatable {
     let fill: Color
     let border: Color
     let foreground: Color
+    /// The brand gradient over `fill` on the solid brand badge, `.ui-badge--default` on the web.
+    var gradient: LumenResolvedBrandGradient? = nil
 
     /// Share of the success hue in success badge text, as `.ui-badge--success` mixes 65% into ink.
     static let successText = 0.65
@@ -1116,10 +1141,12 @@ struct LumenBadgePalette: Equatable {
         if variant == .solid {
             let fill: Color
             let foreground: Color
+            var gradient: LumenResolvedBrandGradient?
             switch tone {
             case .neutral:
                 fill = theme.colors.brandSolid
                 foreground = theme.colors.onBrand
+                gradient = theme.brandGradient
             case .danger:
                 fill = theme.colors.danger
                 foreground = theme.colors.onDanger
@@ -1133,7 +1160,8 @@ struct LumenBadgePalette: Equatable {
                 fill = theme.colors.warning
                 foreground = lumenReadableButtonForeground(background: fill, preferred: theme.colors.onBrand)
             }
-            return Self(fill: fill, border: fill, foreground: foreground)
+            // A gradient reaches the edge, as the web's transparent badge border.
+            return Self(fill: fill, border: gradient == nil ? fill : .clear, foreground: foreground, gradient: gradient)
         }
         let role: LumenToneRole
         let foreground: Color

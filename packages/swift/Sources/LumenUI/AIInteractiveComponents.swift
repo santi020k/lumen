@@ -98,7 +98,7 @@ private struct LumenPromptComposerActionBody: View {
             .environment(\.lumenControlContentColor, palette.foreground)
             .foregroundStyle(palette.foreground)
             .frame(width: control, height: control)
-            .background { shape.fill(palette.background) }
+            .background { LumenBrandFill(shape: shape, solid: palette.background, gradient: palette.gradient) }
             .overlay { shape.strokeBorder(palette.border, lineWidth: theme.controlBorderWidth) }
             .background {
                 if let shadow = LumenButtonPalette.shadow(theme: theme, intent: intent, enabled: isEnabled) {
