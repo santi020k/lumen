@@ -649,7 +649,11 @@ const voidElements = new Set([
 const hiddenTextClassMarkers = ['sr-only', 'visually-hidden']
 const maxEntityLength = 10
 
+// Text inside these elements is never rendered as visible content.
+const unrenderedTextElements = new Set(['desc', 'script', 'style', 'template', 'title'])
+
 const isTextHidden = (tag: ScannedTag): boolean =>
+  unrenderedTextElements.has(tag.name) ||
   tag.name === 'VisuallyHidden' ||
   tag.name === 'lumen-visually-hidden' ||
   tag.attributes.some(

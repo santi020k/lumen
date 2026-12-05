@@ -297,7 +297,61 @@ describe('scanLumenProject', () => {
     const summary = await scanLumenProject(root, { cwd: base })
 
     expect(summary.packages).toEqual([{ name: '@santi020k/lumen-react', range: '^6.0.0' }])
+    expect(summary.scan.notes).toContain(
+      'No installed version was found inside the project folder for @santi020k/lumen-react. Workspaces and hoisted installs keep packages outside it; ask the package manager for the resolved versions.'
+    )
     expect(performance.now() - started).toBeLessThan(3_000)
+  })
+
+  it('reads JSX and the root document from JavaScript files', async () => {
+    const root = await fixture('next-js-app', {
+      'app/layout.js': [
+        "import { Badge, Button } from '@santi020k/lumen-react'",
+        '',
+        'export default function RootLayout({ children }) {',
+        '  return (',
+        '    <html lang="en" data-theme="dark">',
+        '      <body><Button variant="secondary">Menu</Button><Badge>New</Badge>{children}</body>',
+        '    </html>',
+        '  )',
+        '}'
+      ].join('\n'),
+      'app/page.mjs':
+        'import { Button } from \'@santi020k/lumen-react\'\nexport const Page = () => <Button variant="ghost" />',
+      'package.json': JSON.stringify({ dependencies: { '@santi020k/lumen-react': '^6.0.0', next: '^16.0.0' } })
+    })
+    const summary = await scanLumenProject(root, { cwd: base })
+
+    expect(summary.appearance.documents).toEqual([
+      { attributes: { 'data-theme': 'dark' }, file: 'app/layout.js', line: 5 }
+    ])
+    expect(summary.components).toEqual({
+      Badge: { count: 1, files: ['app/layout.js'] },
+      Button: {
+        count: 2,
+        files: ['app/layout.js', 'app/page.mjs'],
+        props: { variant: { ghost: 1, secondary: 1 } }
+      }
+    })
+  })
+
+  it('records dataset deletions through a member chain as runtime setters', async () => {
+    const root = await fixture('dataset-delete-app', {
+      'package.json': '{}',
+      'src/theme.ts': [
+        'export const reset = () => {',
+        '  delete document.documentElement.dataset.theme',
+        '  delete root?.dataset.uiDensity',
+        '  void document.documentElement.dataset.lumenPreset',
+        '}'
+      ].join('\n')
+    })
+    const summary = await scanLumenProject(root, { cwd: base })
+
+    expect(summary.appearance.runtime.map(({ attribute, file, line }) => ({ attribute, file, line }))).toEqual([
+      { attribute: 'data-theme', file: 'src/theme.ts', line: 2 },
+      { attribute: 'data-ui-density', file: 'src/theme.ts', line: 3 }
+    ])
   })
 
   it('stops at the file cap, skips large files and reports both', async () => {

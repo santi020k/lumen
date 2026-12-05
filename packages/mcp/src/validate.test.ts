@@ -540,6 +540,16 @@ describe('label-content-mismatch', () => {
     )
   })
 
+  it('ignores text that is never rendered, such as SVG titles and inline styles', () => {
+    expect(
+      labelIssues(
+        '<button aria-label="Open navigation"><svg aria-hidden="true"><title>Menu</title><desc>Three lines</desc><path d="M0 0" /></svg></button>'
+      )
+    ).toEqual([])
+    expect(labelIssues('<button aria-label="Theme"><style>.a{}</style>Theme</button>', 'astro')).toEqual([])
+    expect(labelIssues('<button aria-label="Open"><svg><title>Menu</title></svg>Close</button>')).toHaveLength(1)
+  })
+
   it('accepts labels that start with the visible text and notes when they only contain it', () => {
     expect(labelIssues('<a href="/" aria-label="Fieldnote home">Fieldnote</a>')).toEqual([])
     expect(labelIssues('<a href="/" aria-label="fieldnote">Fieldnote!</a>')).toEqual([])

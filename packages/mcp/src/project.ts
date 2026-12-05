@@ -55,10 +55,24 @@ const maxValueLength = 120
 const maxRangeLength = 200
 const maxSkippedNames = 5
 const maxScanBack = 32
+const maxMemberChain = 160
 
 const skippedDirectories = new Set(['build', 'coverage', 'dist', 'node_modules'])
-const markupExtensions = new Set(['.astro', '.htm', '.html', '.jsx', '.mdx', '.svelte', '.tsx', '.vue'])
-const scriptExtensions = new Set(['.cjs', '.cts', '.js', '.mjs', '.mts', '.ts'])
+// JavaScript files count as markup: Next.js and Create React App write JSX in `.js`.
+const markupExtensions = new Set([
+  '.astro',
+  '.cjs',
+  '.htm',
+  '.html',
+  '.js',
+  '.jsx',
+  '.mdx',
+  '.mjs',
+  '.svelte',
+  '.tsx',
+  '.vue'
+])
+const scriptExtensions = new Set(['.cts', '.mts', '.ts'])
 const styleExtensions = new Set(['.css', '.scss'])
 const declarationSuffixes = ['.d.ts', '.d.mts', '.d.cts']
 
@@ -510,6 +524,13 @@ const readManifest = async (root: string, limits: LumenProjectScanLimits, notes:
     facts.packages.push({ ...(installed ? { installed } : {}), name, range: clip(range, maxRangeLength) })
   }
 
+  const unresolved = facts.packages.filter(entry => !entry.installed).map(entry => entry.name)
+
+  if (unresolved.length > 0)
+    notes.push(
+      `No installed version was found inside the project folder for ${unresolved.join(', ')}. Workspaces and hoisted installs keep packages outside it; ask the package manager for the resolved versions.`
+    )
+
   return facts
 }
 
@@ -590,7 +611,7 @@ const increment = <Key>(counts: Map<Key, number>, key: Key): void => {
   counts.set(key, (counts.get(key) ?? 0) + 1)
 }
 
-// Script files count only `lumen-*` tags written in template strings; JSX lives in markup files.
+// TypeScript script files count only `lumen-*` tags written in template strings; JSX lives in markup files.
 const componentKey = (imports: ImportScan, tag: ScannedTag, kind: FileKind): string | null =>
   kind === 'markup' || tag.name.startsWith('lumen-') ? lumenComponentKey(imports, tag.name) : null
 
@@ -648,6 +669,16 @@ const previousToken = (code: string, end: number): number => {
   return index
 }
 
+/** Index just before the member chain (`document.documentElement.`) that ends at `end`, looking back a bounded distance. */
+const beforeMemberChain = (code: string, end: number): number => {
+  let index = end
+  const limit = Math.max(-1, end - maxMemberChain)
+
+  while (index > limit && (isIdentifierChar(code[index]) || code[index] === '.' || code[index] === '?')) index--
+
+  return index
+}
+
 const endsWithWord = (code: string, end: number, word: string): boolean => {
   const start = end - word.length + 1
 
@@ -693,7 +724,7 @@ const findDatasetWrites = (code: string, found: { attribute: string; offset: num
     while (operator < nameEnd + maxScanBack && isWhitespace(code[operator])) operator++
 
     const assigns = code[operator] === '=' && code[operator + 1] !== '='
-    const deletes = endsWithWord(code, previousToken(code, index - 1), 'delete')
+    const deletes = endsWithWord(code, previousToken(code, beforeMemberChain(code, index - 1)), 'delete')
 
     if (assigns || deletes) found.push({ attribute, offset: index })
   }
