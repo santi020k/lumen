@@ -99,9 +99,9 @@ truncation and keep whole words where they fit.
 
 A `tfoot` totals row stacks like the body rows, under a divider. For an empty table, render one row
 with a `ui-table__empty` cell spanning every column; for loading, set `aria-busy="true"` on the
-`table` and render `ui-table__skeleton-row` rows in a `tbody` with `aria-hidden="true"`. `DataTable`
-renders both from `loading` and its
-empty message. The recipe uses ordinary table children, as required by Lumen's public compound
+`ui-table-wrap` wrapper, not the `table`, which dims rows already shown, and render
+`ui-table__skeleton-row` rows in a `tbody` with `aria-hidden="true"`. `DataTable` renders both from
+`loading` and its empty message, and sets `aria-busy` on its root. The recipe uses ordinary table children, as required by Lumen's public compound
 contract. Give the wrapper `role="region"`, an accessible name, and `tabIndex={0}` when it can
 scroll. Labels and values should use the same active locale; never derive labels from
 CSS-generated strings.
