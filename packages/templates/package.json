@@ -21,6 +21,7 @@
   },
   "devDependencies": {
     "@astrojs/ts-plugin": "catalog:",
+    "@types/node": "catalog:",
     "astro": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
