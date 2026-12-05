@@ -54,5 +54,11 @@ pub fn apply_lumen_theme(preset: LumenPreset, scheme: LumenScheme, cx: &mut App)
   apply. On macOS, `gpui-ce` 0.3.0 deadlocks when the `run` callback opens a window directly; open
   it from `cx.spawn(async |cx| cx.update(open_window)).detach()`. See
   `packages/gpui-theme/examples/gpui-ce`.
+- For `gpui-kit` apps, prefer `lumen-gpui` (`packages/gpui`, Git dependency until it publishes):
+  `lumen_gpui::init_with(LumenGpuiOptions::new(preset), cx)` replaces the manual font, ThemeSet,
+  and `AssetSource` code; `apply_preset`, `apply_palette`, and `toggle_scheme` switch themes live;
+  `LumenThemePicker`, `PromptComposer`, `StreamMessage`, `Reasoning` (with
+  `ReasoningDisclosure`), `ToolActivity`, `ApprovalCard`, and `Stat` cover agent workbenches. The
+  widgets only emit requests; the app still authorizes them.
 - When Lumen MCP is connected, call `lumen_get_setup` with `target: "gpui"` (omit `components`,
   because `lumen-gpui-theme` provides tokens, themes, fonts, and icons rather than GPUI widgets).

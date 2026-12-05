@@ -20,7 +20,11 @@ import {
   gpuiPresets,
   gpuiRawSnippet,
   gpuiShowcaseCommand,
-  gpuiSummary
+  gpuiSummary,
+  lumenGpuiCargoToml,
+  lumenGpuiExampleCommand,
+  lumenGpuiInitSnippet,
+  lumenGpuiWidgets
 } from '../../../data/gpui'
 import DocsLayout from '../../../layouts/DocsLayout.astro'
 ---
@@ -40,6 +44,7 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
     { id: 'custom-palette-title', label: 'Custom palettes' },
     { id: 'raw-gpui-title', label: 'Raw GPUI & Lucide icons' },
     { id: 'gpui-ce-title', label: 'GPUI Community Edition' },
+    { id: 'lumen-gpui-title', label: 'lumen-gpui widgets' },
     { id: 'showcase-title', label: 'Native desktop showcase' }
   ]}
   title="GPUI (Rust Native Desktop): Themes, Tokens & Icons - Lumen UI"
@@ -257,6 +262,51 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
         <Card variant="muted" class="space-y-2">
           <p class="text-xs font-black tracking-[0.14em] text-ink-muted uppercase">Run the gpui-ce example</p>
           <CodeBlock code={gpuiCeExampleCommand} lang="bash" />
+        </Card>
+      </div>
+    </section>
+
+    <section class="docs-section space-y-4" aria-labelledby="lumen-gpui-title">
+      <div class="docs-section-heading">
+        <h2 id="lumen-gpui-title" class="text-xl font-bold text-ink">lumen-gpui: setup, theme picker &amp; AI widgets</h2>
+        <p class="text-sm/6 text-ink-soft">
+          <code>lumen-gpui</code> builds on <code>gpui-kit</code> 0.12 and this crate. One
+          <code>init</code> call registers the fonts and installs a preset, theme switches survive
+          <code>gpui-component</code>'s system-appearance sync, and the AI widgets follow the same
+          contracts as Lumen's web, Dioxus, and native components. It isn't on crates.io yet, so
+          depend on it from Git. It doesn't run on gpui-ce.
+        </p>
+      </div>
+      <Table>
+        <thead>
+          <tr>
+            <th>Widget</th>
+            <th>Kind</th>
+            <th>Reports</th>
+          </tr>
+        </thead>
+        <tbody>
+          {lumenGpuiWidgets.map(row => (
+            <tr>
+              <td><code>{row.widget}</code></td>
+              <td>{row.kind}</td>
+              <td>{row.emits}</td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+      <div class="grid gap-4">
+        <Card variant="muted" class="space-y-2">
+          <p class="text-xs font-black tracking-[0.14em] text-ink-muted uppercase">Cargo.toml</p>
+          <CodeBlock code={lumenGpuiCargoToml} lang="toml" />
+        </Card>
+        <Card variant="muted" class="space-y-2">
+          <p class="text-xs font-black tracking-[0.14em] text-ink-muted uppercase">Set up the app</p>
+          <CodeBlock code={lumenGpuiInitSnippet} lang="rust" />
+        </Card>
+        <Card variant="muted" class="space-y-2">
+          <p class="text-xs font-black tracking-[0.14em] text-ink-muted uppercase">Run the agent workbench example</p>
+          <CodeBlock code={lumenGpuiExampleCommand} lang="bash" />
         </Card>
       </div>
     </section>

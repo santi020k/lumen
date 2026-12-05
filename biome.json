@@ -11,7 +11,9 @@
     "includes": [
       "!examples/tauri-ai-workbench/src-tauri/target",
       "!packages/dioxus/target",
+      "!packages/gpui/target",
       "!packages/gpui-theme/target",
+      "!packages/gpui-theme/examples/gpui-ce/target",
       "!packages/gpui-theme/examples/showcase/target",
       "!**/.build",
       "!**/.swiftpm",
