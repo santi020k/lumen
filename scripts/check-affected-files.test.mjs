@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -15,6 +15,16 @@ const run = (command, args, cwd, env = process.env) => {
 
   return result.stdout
 }
+
+test('lints through the lint script, which carries the heap a whole-repository check needs', () => {
+  const source = readFileSync(scriptPath, 'utf8')
+  const { scripts } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+
+  assert.match(scripts.lint, /--max-old-space-size=\d+ pawl check$/u)
+  assert.match(source, /run\('pnpm', \['run', 'lint'\]\)/u)
+  assert.match(source, /run\('pnpm', \['run', 'lint', \.\.\.repositoryFiles, \.\.\.workspaces\]\)/u)
+  assert.doesNotMatch(source, /'exec', 'pawl'/u)
+})
 
 test('ignores committed affected files that were deleted during local version preparation', () => {
   const repository = mkdtempSync(join(tmpdir(), 'lumen-affected-files-'))

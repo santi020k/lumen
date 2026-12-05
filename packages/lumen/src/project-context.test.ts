@@ -1,12 +1,37 @@
+import { spawnSync } from 'node:child_process'
 import { access, mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
 import { afterAll, beforeAll, describe, expect, test as it } from 'vitest'
 
-import { resolveContextDirectory, runLumenContext } from './project-context.js'
+import {
+  type LumenContextOptions,
+  type LumenContextResult,
+  resolveContextDirectory,
+  runLumenContext
+} from './project-context.js'
 
 let base = ''
+
+/**
+ * Run `lumen context` in a Node process without NODE_PATH. pnpm's bin shims put the workspace's hoisted
+ * packages, this repository's @santi020k/lumen-mcp among them, on NODE_PATH, and Node adds NODE_PATH to
+ * every require lookup, so only a clean process shows what the bases alone resolve.
+ */
+const runWithoutNodePath = (options: LumenContextOptions): LumenContextResult => {
+  const source = new URL('./project-context.ts', import.meta.url).href
+  const script = [
+    `const { runLumenContext } = await import(${JSON.stringify(source)})`,
+    `const result = await runLumenContext(${JSON.stringify(options)})`,
+    'process.stdout.write(result.output)',
+    'process.exitCode = result.exitCode'
+  ].join('\n')
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => name !== 'NODE_PATH'))
+  const child = spawnSync(process.execPath, ['--input-type=module', '--eval', script], { encoding: 'utf8', env })
+
+  return { exitCode: child.status ?? 1, output: child.stdout }
+}
 
 const writeFiles = async (root: string, files: Readonly<Record<string, string>>): Promise<string> => {
   for (const [path, text] of Object.entries(files)) {
@@ -81,8 +106,8 @@ describe('lumen context', () => {
   it('explains how to install the scanner when no base resolves it', async () => {
     const root = await writeFiles(join(base, 'bare-app'), { 'package.json': '{}' })
     const moduleBases = [join(root, 'package.json')]
-    const text = await runLumenContext({ directory: root, json: false, moduleBases })
-    const json = await runLumenContext({ directory: root, json: true, moduleBases })
+    const text = runWithoutNodePath({ directory: root, json: false, moduleBases })
+    const json = runWithoutNodePath({ directory: root, json: true, moduleBases })
 
     expect(text.exitCode).toBe(1)
     expect(text.output).toContain("lumen context needs @santi020k/lumen-mcp, which isn't installed.")
