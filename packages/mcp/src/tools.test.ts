@@ -113,6 +113,17 @@ describe('lumen-mcp data snapshot', () => {
     )
   })
 
+  it('passes named React content as props instead of slot attributes', () => {
+    const slotted = loadLumenData()
+      .components.filter(component => /\sslot="/u.test(component.frameworkDetails.react.example ?? ''))
+      .map(component => component.name)
+    const header = resolveComponent('AppHeader', loadLumenData())?.frameworkDetails.react.example
+
+    expect(slotted).toEqual([])
+    expect(header).toContain('leading={<SidebarTrigger')
+    expect(header).toContain('actions={<Button>Invite</Button>}')
+  })
+
   it.each(['Sidebar', 'SidebarTrigger'])('discovers %s contracts from the dedicated adapter modules', name => {
     const component = resolveComponent(name, loadLumenData())
 

@@ -188,6 +188,11 @@
 
 ### Patch Changes
 
+- React examples for `AppHeader`, `ContextNavigation`, `Hero`, `PageHeader`, `SearchDialogTrigger`,
+  `SectionHeader`, `SiteFooter` and `SiteHeader` pass named content as props such as `actions` and
+  `brand`. They used Astro `slot` attributes, which React renders in the wrong place. The `Table`
+  `layout="records"` row now names the explicit roles and the `ui-table__label` span each cell needs.
+
 - `lumen_get_setup` and `lumen_get_component` return complete import statements for multi-line
   examples such as `DropdownMenu`, which previously came back as `import {`. React and Elements
   `lumen_get_component` usage now names the component stylesheet and the foundation, matching

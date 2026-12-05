@@ -654,7 +654,23 @@ const toReactExample = example =>
     .replaceAll(/\bstroke-width=/g, 'strokeWidth=')
     .replaceAll(/style="([^"]*)"/g, (_, value) => reactStyleValue(value))
 
+// React passes named content as props, never as slot attributes; keep every override free of slot="…".
 const reactExampleOverrides = {
+  AppHeader:
+    '<AppHeader sticky leading={<SidebarTrigger target="app-nav" />} status={<Badge variant="success">Live</Badge>} actions={<Button>Invite</Button>}><h1>Billing</h1></AppHeader>',
+  ContextNavigation:
+    '<ContextNavigation context={<>Documentation for <strong>Web</strong></>}><NavigationMenu variant="unstyled" aria-label="Web documentation"><a href="/docs/web" aria-current="page">Overview</a><a href="/docs/components">Components</a></NavigationMenu></ContextNavigation>',
+  Hero: '<Hero eyebrow="Open source" title="Build interfaces that ship" description="Accessible primitives for Astro, React, and Web Components." footnote="pnpm add @santi020k/lumen" actions={<ButtonLink href="/docs">Get started</ButtonLink>} />',
+  PageHeader:
+    '<PageHeader eyebrow="Workspace" title="Projects" description="Track every active project in one place." actions={<Button>New project</Button>} />',
+  SearchDialogTrigger:
+    '<><SiteHeader brand={<a href="/">Acme</a>} actions={<SearchDialogTrigger fallbackHref="/search/" target="site-search" />} /><SearchDialog id="site-search" /></>',
+  SectionHeader:
+    '<SectionHeader title="Members" count={12} actions={<Button size="sm" variant="secondary">Invite</Button>} />',
+  SiteFooter:
+    '<SiteFooter brand={<a href="/">Acme</a>} legal={<p>© 2026 Acme</p>}><div data-slot="site-footer-group"><h2>Product</h2><ul><li><a href="/docs">Docs</a></li></ul></div></SiteFooter>',
+  SiteHeader:
+    '<SiteHeader collapse="sheet" brand={<a href="/">Acme</a>} actions={<ThemeToggle />}><a href="/docs" aria-current="page">Docs</a><a href="/pricing">Pricing</a></SiteHeader>',
   AmountField: '<AmountField name="amount" locale="es-CO" defaultValue="1234.50" aria-label="Amount COP" />',
   AttachmentPreview:
     '<AttachmentPreview src="/logo.svg" contentType="image/svg+xml" alt="Lumen logo" caption="Logo attachment" actions={<Button type="button">Replace</Button>} />',

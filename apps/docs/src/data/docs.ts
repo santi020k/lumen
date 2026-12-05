@@ -5173,7 +5173,7 @@ const apiReferenceByComponent = {
       'layout',
       '"scroll" | "records"',
       '"scroll"',
-      'Opt into labeled records below 48rem. Supply aria-hidden ui-table__label spans from the same column labels and preserve explicit table roles; see the responsive table recipe.'
+      'Opt into labeled records below 48rem. The stacked display drops native table semantics, so set role="table", "rowgroup", "row", "columnheader" and "cell" explicitly, and start each body cell with an aria-hidden span of class ui-table__label holding its column label.'
     ),
     apiRow(
       'children',
