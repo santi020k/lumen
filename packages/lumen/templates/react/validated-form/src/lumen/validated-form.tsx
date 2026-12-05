@@ -146,6 +146,10 @@ export const ValidatedFormRecipe = ({
         // Keep a focused action stationary between pointer down and click.
         if (next instanceof HTMLElement && next.closest('button') && event.currentTarget.contains(next)) return
 
+        // Leaving a button changes no value. Revalidating then would replace the errors the server returned
+        // when focus moves from the loading submit button to the first invalid field.
+        if (event.target instanceof HTMLButtonElement) return
+
         if (attemptedRef.current && !activeRequestRef.current) setErrors(readErrors(event.currentTarget))
       }}
       onChange={event => {

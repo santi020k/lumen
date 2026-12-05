@@ -956,6 +956,10 @@
 
 ### Patch Changes
 
+- Keep server errors in the React `validated-form` template after a submit. The loading submit button
+  keeps focus, so moving focus from it to the first invalid field revalidated the form and replaced the
+  server's errors with the client's. Leaving a button no longer revalidates.
+
 - Give every component root the theme font. 89 component roots, including `Stat`, `StatGroup`,
   `DataTable`, `Breadcrumb`, `Toolbar`, the charts, the AI components and the layout primitives
   `Container`, `Stack` and `Grid`, set no font, so in an app that styled no `body` they rendered in
