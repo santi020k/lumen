@@ -105,16 +105,38 @@ const tableSortReview: BehaviorReview = {
   anchor: 'tables',
   example: 'onSortChange={sort => setSort(sort ?? defaultSort)} handles the third activation, which now passes null.',
   message:
-    'A React sortable header now cycles ascending, descending, then back to unsorted, calling onSortChange(null).',
+    'A React sortable header now cycles ascending, descending, then back to unsorted, calling onSortChange(null) and onSortingChange([]).',
   rule: 'v6-table-sort-review',
   verification:
-    'Activate a sortable header three times and confirm the handler and any URL or saved-view state accept null.'
+    'Activate a sortable header three times and confirm the handlers and any URL or saved-view state accept null and an empty array.'
+}
+
+// Longest opening-tag text searched after each `<Tour`; keeps the scan linear on adversarial input.
+const maxTourTagLength = 2000
+const hiddenAttribute = /(?:^|\s)hidden\s*=/u
+
+/**
+ * Whether an opening `<Tour …>` tag sets `hidden`. Each tag is read up to the next `<` (the start of
+ * its children or the next element) within a bounded window, so other elements' `hidden` don't count.
+ */
+const tourSetsHidden = (source: string): boolean => {
+  for (let start = source.indexOf('<Tour'); start !== -1; start = source.indexOf('<Tour', start + 5)) {
+    if (/[\w.]/u.test(source.charAt(start + 5))) continue
+
+    const limit = Math.min(source.length, start + maxTourTagLength)
+    const next = source.indexOf('<', start + 5)
+    const tag = source.slice(start + 5, next === -1 || next > limit ? limit : next)
+
+    if (hiddenAttribute.test(tag)) return true
+  }
+
+  return false
 }
 
 const tourHiddenReview: BehaviorReview = {
   anchor: 'legacy-web-hooks',
   example: '<Tour defaultOpen steps={steps} /> or <Tour open={open} onOpenChange={setOpen} steps={steps} />.',
-  message: 'React Tour no longer opens from hidden={false}; TourProps omits hidden.',
+  message: 'React Tour no longer opens or closes through hidden; TourProps omits hidden.',
   rule: 'v6-tour-hidden-review',
   verification: 'Open and close the tour and confirm it starts in the intended state.'
 }
@@ -209,11 +231,11 @@ const importReviews = (source: string, file: string): LumenDiagnosticFinding[] =
     findings.push(behaviorFinding(file, dataTableViewReview))
   }
 
-  if (reactComponents.has('DataTable') && source.includes('onSortChange')) {
+  if (reactComponents.has('DataTable') && (source.includes('onSortChange') || source.includes('onSortingChange'))) {
     findings.push(behaviorFinding(file, tableSortReview))
   }
 
-  if (reactComponents.has('Tour') && source.includes('hidden={false}')) {
+  if (reactComponents.has('Tour') && tourSetsHidden(source)) {
     findings.push(behaviorFinding(file, tourHiddenReview))
   }
 

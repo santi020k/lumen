@@ -146,6 +146,32 @@ describe('v6 consumer behavior reviews', () => {
     expect(rules('import { Tour } from "@santi020k/lumen-react"\n<Tour defaultOpen steps={steps} />')).toEqual([])
   })
 
+  it('reviews multi-sort handlers and any Tour hidden prop', () => {
+    const rules = (source: string) => findLumen6BehaviorReviews(source, 'view.tsx').map(finding => finding.rule)
+
+    expect(
+      rules('import { DataTable } from "@santi020k/lumen-react"\n<DataTable onSortingChange={setSorting} />')
+    ).toContain('v6-table-sort-review')
+    expect(rules('import { Tour } from "@santi020k/lumen-react"\n<Tour steps={steps}\n  hidden={!open} />')).toEqual([
+      'v6-tour-hidden-review'
+    ])
+    expect(
+      rules(
+        'import { Tour } from "@santi020k/lumen-react"\n<div hidden={collapsed} />\n<Tour defaultOpen steps={steps} />'
+      )
+    ).toEqual([])
+    expect(rules('import { Tour } from "@santi020k/lumen-react"\n<Tour data-hidden="x" steps={steps} />')).toEqual([])
+    expect(rules('import { Tour } from "@santi020k/lumen-react"\n<TourStep hidden={false} />')).toEqual([])
+  })
+
+  it('scans adversarial Tour markup in linear time', () => {
+    const source = `import { Tour } from "@santi020k/lumen-react"\n${'<Tour '.repeat(50_000)}`
+    const started = performance.now()
+
+    expect(findLumen6BehaviorReviews(source, 'view.tsx').map(finding => finding.rule)).toEqual([])
+    expect(performance.now() - started).toBeLessThan(2000)
+  })
+
   it.each([
     ['.ui-toggle--pressed { color: red }', 'styles.css', 'v6-removed-toggle-pressed-class'],
     ['.ui-button--disabled { opacity: 0.5 }', 'styles.css', 'v6-button-disabled-class-review'],
