@@ -130,13 +130,18 @@ fn panel() -> impl IntoElement {
 [`gpui-ce`](https://gpui-ce.github.io) is a community-maintained fork of Zed's GPUI. Because this
 crate has no GPUI dependency, its tokens, fonts, and icons work there unchanged:
 
-| GPUI flavor                                     | Tokens (`rgb`/`rgba`/`hsla`) | Fonts and icons | `ThemeSet` JSON                      |
-| ----------------------------------------------- | ---------------------------- | --------------- | ------------------------------------ |
-| `gpui-kit` / `gpui-component` 0.12 (`gpui-pre`) | Yes                          | Yes             | Yes                                  |
-| Zed `gpui`                                      | Yes                          | Yes             | Only through `gpui-component`        |
-| `gpui-ce` 0.3                                   | Yes                          | Yes             | No: `gpui-component` pins `gpui-pre` |
+| GPUI flavor                                     | Tokens (`rgb`/`rgba`/`hsla`) | Fonts and icons | `ThemeSet` JSON                      | Lumen widgets           |
+| ----------------------------------------------- | ---------------------------- | --------------- | ------------------------------------ | ----------------------- |
+| `gpui-kit` / `gpui-component` 0.12 (`gpui-pre`) | Yes                          | Yes             | Yes                                  | `lumen-gpui`            |
+| Zed `gpui`                                      | Yes                          | Yes             | Only through `gpui-component`        | Only through `gpui-kit` |
+| `gpui-ce` 0.3                                   | Yes                          | Yes             | No: `gpui-component` pins `gpui-pre` | `lumen-gpui-ce`         |
 
-On `gpui-ce`, style plain elements with the typed tokens:
+For widgets on `gpui-ce`, use
+[`lumen-gpui-ce`](https://github.com/santi020k/lumen/blob/main/packages/gpui-ce/README.md). It
+builds on this crate and draws the same setup, theme picker, and AI workbench widgets as
+`lumen-gpui` with `gpui-ce`'s own elements.
+
+To style plain `gpui-ce` elements yourself, use the typed tokens:
 
 ```toml
 [dependencies]

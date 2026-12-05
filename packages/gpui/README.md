@@ -18,7 +18,8 @@ token crate; this crate adds the runtime pieces that need `gpui-kit`:
   follow the same contracts as Lumen's web, Dioxus, and native components.
 
 `gpui-kit` pins Zed's `gpui-pre`, so this crate does not run on GPUI Community Edition
-(`gpui-ce`). On `gpui-ce`, use `lumen-gpui-theme`'s tokens, fonts, and icons directly.
+(`gpui-ce`). On `gpui-ce`, use [`lumen-gpui-ce`](../gpui-ce/README.md), which draws the same
+widgets with `gpui-ce`'s own elements.
 
 ## Install
 
