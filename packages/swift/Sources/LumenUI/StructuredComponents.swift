@@ -848,6 +848,7 @@ enum LumenStatMetrics {
 
 public struct LumenStat: View {
     @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.lumenStatGroupPlacement) private var groupPlacement
     @Environment(\.lumenTheme) private var theme
     @ScaledMetric(relativeTo: .title) private var valueSize: CGFloat = LumenStatMetrics.valueSize
     @ScaledMetric(relativeTo: .title2) private var compactValueSize: CGFloat = LumenStatMetrics.compactValueSize
@@ -943,12 +944,15 @@ public struct LumenStat: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // A stat in a group fills its grid cell; a divided group draws the frame for it.
+        .frame(maxWidth: .infinity, maxHeight: groupPlacement == .standalone ? nil : .infinity, alignment: .topLeading)
         .padding(density == .compact ? LumenStatMetrics.compactPadding : LumenStatMetrics.padding)
-        .background { shape.fill(theme.colors.surface) }
+        .background { if groupPlacement != .divided { shape.fill(theme.colors.surface) } }
         .overlay {
-            shape.strokeBorder(theme.cardBorder(increasedContrast: contrast == .increased),
-                               lineWidth: theme.appearance.borderWidth)
+            if groupPlacement != .divided {
+                shape.strokeBorder(theme.cardBorder(increasedContrast: contrast == .increased),
+                                   lineWidth: theme.appearance.borderWidth)
+            }
         }
         .accessibilityElement(children: .combine)
     }

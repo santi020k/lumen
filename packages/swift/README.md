@@ -1194,6 +1194,108 @@ restores accessibility focus to the anchor. On iOS 16.0–16.3 compact widths re
 adaptive sheet; iOS 16.4+ requests a popover. Status dots inherit the foreground by default, are
 decorative without a nonblank label, and stop pulsing under Reduce Motion.
 
+## Workflow components
+
+Eleven components cover form feedback, filtering, bulk actions, files and guidance. They share the
+pure rules of `@santi020k/lumen-core`, so counting, error normalization, announcements and numbering
+match the web and the other native adapters. String properties are shown verbatim, so pass
+application-localized text.
+
+`LumenCharacterCount`, `LumenErrorSummary`, `LumenAttachment`, `LumenAttachmentList`,
+`LumenFloatingBadge`, `LumenStatGroup` and `LumenSteps` are available on every Apple platform.
+`LumenInputGroup`, `LumenFilterBar`, `LumenSelectionBar` and `LumenSpeedDial` are available on iOS,
+iPadOS, macOS and visionOS.
+
+```swift
+LumenInputGroup("Website", text: $site, leadingText: "https://", trailingText: ".com")
+LumenInputGroup("Search", text: $query, leading: { LumenIcon(name: .search, size: .sm) })
+
+LumenTextField("Bio", text: $bio)
+LumenCharacterCount(text: bio, max: 160)
+
+LumenErrorSummary(errors: LumenFormErrors(
+    fields: [.init(name: "email", message: "Enter an email address.")],
+    form: ["We couldn't save your profile."]
+)) { error in focusedField = Field(rawValue: error.name) }
+
+LumenFilterBar(filters: filters, resultLabel: "24 projects",
+               onRemoveFilter: { id in filters.removeAll { $0.id == id } },
+               onReset: { filters.removeAll() }) {
+    LumenTextField("Search projects", text: $query)
+}
+```
+
+- `LumenInputGroup` joins one field with muted text addons and leading or trailing slots in a single
+  frame with the shared field focus ring, invalid border and read-only fill. `label` names the field
+  for assistive technologies and is not drawn; addon text joins the field's hint. Pass a slot with
+  its `leading:` or `trailing:` label, or both with trailing-closure syntax. Keyboard modifiers such
+  as `.keyboardType(_:)` applied to the group reach the field.
+- `LumenCharacterCount` counts grapheme clusters (`String.count`) and never truncates. It turns
+  warning at or below the highest `announceAt` threshold below `max` (default 20, 10, 0) and danger
+  over it. Crossing a threshold while typing, going over the limit and coming back within it are
+  announced politely; the first value, deletions and a changed `max` are silent. Pass
+  `remainingLabel` and `overLabel` closures for languages other than English.
+- `LumenErrorSummary` lists form messages first, then field errors; `LumenFormErrors` trims both and
+  drops blank entries, and a field can repeat to list several messages. A field error with
+  `focusable` (the default) calls `onSelectError`, where the host moves focus to that field. When
+  errors appear, including when they return after being cleared, accessibility focus moves to the
+  heading unless `focusOnAppear` is false. With no errors it draws nothing.
+- `LumenFilterBar` toggles its controls from a summary that reports its expanded state; pass
+  `isExpanded` to own it. Active filters are pills, removable with `onRemoveFilter` and named by
+  `removeLabel`; Reset appears with `onReset` while filters are active. A changed `resultLabel` is
+  announced politely. `pending` disables removal and reset. A repeated filter id keeps its first
+  filter only.
+- `LumenSelectionBar` hides at 0 and announces count changes politely at most every `announceDelay`
+  seconds (default 0.75, capped at 60; negative or non-finite values use the default), latest count
+  last, and `clearedLabel` when the count drops to 0. The host
+  places it, for example with `.safeAreaInset(edge: .bottom)`, and empties its selection in
+  `onClear`.
+- `LumenAttachment` is a file row with an icon tile or a custom leading view, a truncated filename,
+  metadata and trailing actions. With `action` the row's summary is one button; trailing actions
+  stay separate. `busy` draws a sweeping upload bar, still under Reduce Motion, and reports
+  `busyLabel`. Inside `LumenAttachmentList`, rows share one frame with hairline dividers.
+- `LumenFloatingBadge` hangs a danger count pill on an anchor's top-trailing corner; counts above
+  `max` read `99+` and zero hides unless `showZero`. It is decorative unless you pass `label`, so put
+  the count in the anchor's own name.
+- `LumenStatGroup` lays stats in as many columns of at least `minimumWidth` points (default 160) as
+  fit, with equal row heights. `dividers: true` puts them on one framed surface split by hairlines.
+- `LumenSteps` numbers `LumenStep` values from `start` (values beyond one million either way fall
+  back to 1), as a list or a `rail` joined by a connector. Titles are headings read with their
+  displayed number, such as "3. Invite your team"; the markers are hidden from assistive
+  technologies. Every step is shown, even when ids repeat.
+- `LumenSpeedDial` is a floating action button whose actions open toward `direction`, nearest first;
+  `left` and `right` mirror under right-to-left layout. Choosing an action, an outside press, Escape
+  and the accessibility escape gesture close it. Focus moves to the first action on open and back to
+  the trigger on close. The actions float over neighboring content, so leave room on that side.
+  Across it they center on the trigger, or line up with its edge to stay inside the window. A
+  repeated action value keeps its first action only.
+
+```swift
+LumenSelectionBar(count: selection.count, onClear: { selection.removeAll() }) {
+    LumenButton("Archive", intent: .secondary, size: .sm) { archive(selection) }
+}
+
+LumenAttachmentList("Files") {
+    LumenAttachment("Report.pdf", meta: "PDF · 2.4 MB", action: { open(report) })
+    LumenAttachment("Photo.heic", meta: "Uploading", icon: .image, busy: true)
+}
+
+LumenFloatingBadge(count: unread) {
+    LumenIconButton(name: .mail, label: "Inbox, \(unread) unread") { showInbox() }
+}
+
+LumenStatGroup("Usage", dividers: true) {
+    LumenStat("Projects", value: "42")
+    LumenStat("Members", value: "18")
+}
+
+LumenSteps([.init(title: "Add the package"), .init(title: "Apply a theme")], layout: .rail)
+
+LumenSpeedDial("Create", actions: [.init("New project", value: "project", icon: .folder)]) { value in
+    create(value)
+}
+```
+
 ## Resources
 
 | Guide                                                                                                | What you will find                                  |
