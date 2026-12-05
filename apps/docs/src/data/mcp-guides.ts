@@ -62,6 +62,11 @@ export const tools = [
     'component'
   ],
   [
+    'lumen_get_native_components',
+    'Return up to 30 native contracts for one platform in one call, with the package, imports, and setup once and the rest of a large set deferred.',
+    'component'
+  ],
+  [
     'lumen_get_setup',
     'Return installation, runtime, theme, and verification steps for web, Dioxus, React Native, SwiftUI, Compose, WidgetKit, Wear OS, or the ArkUI pilot.',
     'package-plus'

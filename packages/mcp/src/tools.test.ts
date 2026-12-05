@@ -996,6 +996,26 @@ describe('listComponents', () => {
 })
 
 describe('getComponent', () => {
+  it('answers a name from another library with the Lumen component', () => {
+    const result = getComponent({ framework: 'react', name: 'Modal' })
+
+    expect(result.data.found).toBe(true)
+    expect(result.data.requested).toBe('Modal')
+    expect(result.data.component?.name).toBe('Dialog')
+    expect(result.text.startsWith('"Modal" is Lumen\'s Dialog.')).toBe(true)
+    expect(webComponentOutputSchema.parse(result.data).found).toBe(true)
+  })
+
+  it('suggests close names without inventing a component', () => {
+    const result = getComponent({ framework: 'react', name: 'Navbar' })
+
+    expect(result.isError).toBe(true)
+    expect(result.data.found).toBe(false)
+    expect(result.data.suggestions?.length).toBeGreaterThan(0)
+    expect(webComponentOutputSchema.parse(result.data).found).toBe(false)
+    expect(getComponent({ name: 'x'.repeat(5_000) }).data.found).toBe(false)
+  })
+
   it('returns React compound parts with their own props', () => {
     const result = getComponent({ framework: 'react', name: 'DropdownMenu' })
     const parts = webComponentFramework(result).parts ?? []
@@ -1781,6 +1801,31 @@ describe('Dioxus contracts', () => {
 
 describe('getComponents', () => {
   const rootImport = "from '@santi020k/lumen-react'"
+
+  it('resolves names from other libraries and suggests the closest components for unknown ones', () => {
+    const result = getComponents({ framework: 'react', names: ['Modal', 'Dialog', 'Snackbar', 'TextArea', 'Hologram'] })
+    const parsed = componentsOutputSchema.parse(result.data)
+
+    expect(parsed.components.map(component => component.name)).toEqual(['Dialog', 'Toast', 'Textarea'])
+    expect(parsed.resolved).toEqual([
+      { name: 'Dialog', requested: 'Modal' },
+      { name: 'Toast', requested: 'Snackbar' },
+      { name: 'Textarea', requested: 'TextArea' }
+    ])
+    expect(result.text).toContain('- Modal is Dialog')
+    expect(parsed.missing.map(entry => entry.name)).toEqual(['Hologram'])
+    expect(getComponents({ framework: 'react', names: ['Dialog'] }).data.resolved).toBeUndefined()
+  })
+
+  it('names the closest components for a misspelled or unknown name', () => {
+    const [menu, rating] = getComponents({ framework: 'react', names: ['Kebab Menu', 'Star Rating', 'Dialog'] }).data
+      .missing
+
+    expect(menu?.suggestions).toContain('DropdownMenu')
+    expect(menu?.suggestions?.length).toBeLessThanOrEqual(3)
+    expect(menu?.message).toContain('Closest Lumen components:')
+    expect(rating?.suggestions?.[0]).toBe('Rating')
+  })
 
   it('returns several react contracts with one merged import block', () => {
     const result = getComponents({ framework: 'react', names: ['Dialog', 'Select', 'dialog', 'Toast'] })

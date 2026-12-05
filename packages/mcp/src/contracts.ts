@@ -187,15 +187,35 @@ const dioxusComponentSchema = z.strictObject({
 })
 
 const missingSchema = z.strictObject({ found: z.literal(false), message: textSchema })
-const webComponentFoundSchema = z.strictObject({ component: webComponentSchema, found: z.literal(true) })
-const dioxusComponentFoundSchema = z.strictObject({ component: dioxusComponentSchema, found: z.literal(true) })
+/** An unknown web or Dioxus name: the closest component names, when search finds any. */
+const missingComponentSchema = z.strictObject({
+  found: z.literal(false),
+  message: textSchema,
+  suggestions: stringsSchema.optional()
+})
+/** The name the agent asked for when it was another library's name or spelling, such as Modal. */
+const requestedSchema = textSchema.optional()
+const webComponentFoundSchema = z.strictObject({
+  component: webComponentSchema,
+  found: z.literal(true),
+  requested: requestedSchema
+})
+const dioxusComponentFoundSchema = z.strictObject({
+  component: dioxusComponentSchema,
+  found: z.literal(true),
+  requested: requestedSchema
+})
 
 /** `lumen_get_component` for astro, react, and elements. */
-export const webComponentOutputSchema = z.union([webComponentFoundSchema, missingSchema])
+export const webComponentOutputSchema = z.union([webComponentFoundSchema, missingComponentSchema])
 /** `lumen_get_component` for dioxus. */
-export const dioxusComponentOutputSchema = z.union([dioxusComponentFoundSchema, missingSchema])
+export const dioxusComponentOutputSchema = z.union([dioxusComponentFoundSchema, missingComponentSchema])
 
-export const componentOutputSchema = z.union([webComponentFoundSchema, dioxusComponentFoundSchema, missingSchema])
+export const componentOutputSchema = z.union([
+  webComponentFoundSchema,
+  dioxusComponentFoundSchema,
+  missingComponentSchema
+])
 
 const batchBehaviorRowSchema = z.strictObject({
   defaultValue: textSchema.optional(),
@@ -274,10 +294,12 @@ export const componentsOutputSchema = z.strictObject({
   groups: z.array(dioxusGroupSchema).optional(),
   hooks: z.record(textSchema, z.strictObject(batchHookShape)).optional(),
   imports: stringsSchema,
-  missing: z.array(z.strictObject({ message: textSchema, name: textSchema })),
+  missing: z.array(z.strictObject({ message: textSchema, name: textSchema, suggestions: stringsSchema.optional() })),
   recipes: z.array(
     z.strictObject({ description: textSchema, install: textSchema, matches: stringsSchema, name: textSchema })
   ),
+  /** Names resolved from another library's name or spelling, such as Modal to Dialog. */
+  resolved: z.array(z.strictObject({ name: textSchema, requested: textSchema })).optional(),
   setup: textSchema.optional(),
   sharedApiReference: z.array(apiReferenceRowSchema).optional(),
   styleNote: textSchema.optional(),

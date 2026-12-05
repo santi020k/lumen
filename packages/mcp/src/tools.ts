@@ -1,3 +1,4 @@
+import { ambiguousComponentCandidates, resolveComponentAlias } from './aliases.js'
 import {
   hasComponentFramework,
   type LumenCatalogManifest,
@@ -572,6 +573,50 @@ const collectSearchResults = (
   ...collectComponentSearchResults(terms, data, framework, platform, kind),
   ...(platform ? [] : collectReferenceSearchResults(terms, data))
 ]
+
+/** A component found for a requested name, and that name when it came from another library or spelling. */
+interface FoundComponent {
+  component: LumenComponentSnapshot
+  requested?: string
+}
+
+const findComponent = (name: string, data: LumenData): FoundComponent | undefined => {
+  const component = resolveComponent(name, data)
+
+  if (component) return { component }
+
+  const alias = resolveComponentAlias(name, data)
+
+  return alias ? { component: alias, requested: name } : undefined
+}
+
+// An unknown name costs the agent another call, so its result names the closest components instead.
+const maxNameSuggestions = 3
+
+// Candidates for a name that could mean several components come first, then the best search matches.
+const suggestComponentNames = (name: string, data: LumenData, framework?: LumenComponentFramework): string[] => {
+  const candidates = ambiguousComponentCandidates(name).filter(candidate => {
+    const component = resolveComponent(candidate, data)
+
+    return component !== undefined && (!framework || hasComponentFramework(component, framework))
+  })
+  const matches = collectComponentSearchResults(meaningfulSearchTerms(name), data, framework, undefined, 'component')
+    .filter(result => result.kind === 'component')
+    .sort((left, right) => right.score - left.score || left.name.localeCompare(right.name))
+    .map(result => result.name)
+
+  return [...new Set([...candidates, ...matches])].slice(0, maxNameSuggestions)
+}
+
+const unknownComponent = (name: string, data: LumenData, framework?: LumenComponentFramework) => {
+  const suggestions = suggestComponentNames(name, data, framework)
+  const closest = suggestions.length > 0 ? ` Closest Lumen components: ${suggestions.join(', ')}.` : ''
+
+  return {
+    message: `Unknown component "${name}".${closest} Use lumen_list_components to see available names.`,
+    suggestions
+  }
+}
 
 const componentListEntry = (component: LumenComponentSnapshot): ComponentListEntry => {
   const frameworks = availableComponentFrameworks(component)
@@ -1198,31 +1243,28 @@ const getDioxusComponent = (component: LumenComponentSnapshot, detail: Component
   }
 }
 
-export const getComponent = (
-  args: {
-    detail?: ComponentDetailLevel | undefined
-    framework?: ComponentFrameworkFilter | undefined
-    includeSource?: boolean | undefined
-    name: string
-  },
-  data: LumenData = loadLumenData()
-): LumenToolResult<{
+type ComponentLookup = LumenToolResult<{
   component?: ReturnType<typeof componentDetail> | ReturnType<typeof dioxusComponentDetail>
   found: boolean
   message?: string
-}> => {
-  const component = resolveComponent(args.name, data)
+  /** The name asked for when it was another library's name or spelling, such as Modal for Dialog. */
+  requested?: string
+  /** The closest component names for an unknown name. */
+  suggestions?: string[]
+}>
 
-  if (!component) {
-    const message = `Unknown component "${args.name}". Use lumen_list_components to see available names.`
+interface ComponentLookupArgs {
+  detail?: ComponentDetailLevel | undefined
+  framework?: ComponentFrameworkFilter | undefined
+  includeSource?: boolean | undefined
+  name: string
+}
 
-    return {
-      data: { found: false, message },
-      isError: true,
-      text: message
-    }
-  }
-
+const getFoundComponent = (
+  component: LumenComponentSnapshot,
+  args: ComponentLookupArgs,
+  data: LumenData
+): ComponentLookup => {
   const framework = args.framework ?? 'astro'
   const detail = args.detail ?? (args.includeSource ? 'source' : 'usage')
 
@@ -1254,6 +1296,30 @@ export const getComponent = (
       found: true
     },
     text: formatComponentUsage(scopedComponent, framework, frameworkDetail, detail, related)
+  }
+}
+
+export const getComponent = (args: ComponentLookupArgs, data: LumenData = loadLumenData()): ComponentLookup => {
+  const found = findComponent(args.name, data)
+
+  if (!found) {
+    const { message, suggestions } = unknownComponent(args.name, data, args.framework)
+
+    return {
+      data: { found: false, message, ...(suggestions.length > 0 ? { suggestions } : {}) },
+      isError: true,
+      text: message
+    }
+  }
+
+  const result = getFoundComponent(found.component, args, data)
+
+  if (!(found.requested && result.data.found)) return result
+
+  return {
+    ...result,
+    data: { ...result.data, requested: found.requested },
+    text: `"${found.requested}" is Lumen's ${found.component.name}.\n\n${result.text}`
   }
 }
 
@@ -1625,8 +1691,10 @@ interface BatchSummary {
   groups?: LumenDioxusGroup[]
   hooks?: Record<string, BatchHook>
   imports: string[]
-  missing: { message: string; name: string }[]
+  missing: { message: string; name: string; suggestions?: string[] }[]
   recipes: BatchRecipeSuggestion[]
+  /** Names resolved from another library's name or spelling, such as Modal to Dialog. */
+  resolved?: { name: string; requested: string }[]
   setup?: string
   sharedApiReference?: ApiReferenceRow[]
   styleNote?: string
@@ -1763,6 +1831,9 @@ const formatBatchText = (framework: ComponentFrameworkFilter, summary: BatchSumm
           ...summary.recipes.map(recipe => `- ${recipe.name} (${recipe.matches.join(', ')}): \`${recipe.install}\``)
         ]
       : []),
+    ...(summary.resolved
+      ? ['', '## Lumen names', ...summary.resolved.map(entry => `- ${entry.requested} is ${entry.name}`)]
+      : []),
     ...(summary.missing.length > 0 ? ['', '## Not found', ...summary.missing.map(entry => `- ${entry.message}`)] : []),
     ...(summary.deferred.length > 0
       ? [
@@ -1793,9 +1864,10 @@ export const getComponents = (
 ): LumenToolResult<BatchSummary & { components: BatchComponent[]; framework: ComponentFrameworkFilter }> => {
   const framework = args.framework ?? 'astro'
   const detail = args.detail ?? 'usage'
-  const missing: { message: string; name: string }[] = []
+  const missing: { message: string; name: string; suggestions?: string[] }[] = []
   const deferred: string[] = []
   const resolved = new Set<string>()
+  const renamed: { name: string; requested: string }[] = []
   const included = new Set<string>()
   const webEntries: BatchWebComponent[] = []
   const dioxusEntries: BatchDioxusComponent[] = []
@@ -1808,19 +1880,26 @@ export const getComponents = (
   let used = 0
 
   for (const name of args.names.slice(0, maxBatchComponents)) {
-    const component = resolveComponent(name, data)
+    const found = findComponent(name, data)
+    const component = found?.component
 
     if (component && resolved.has(component.name)) continue
 
     if (!component || !hasComponentFramework(component, framework)) {
-      const { message } = getComponent({ detail: 'summary', framework, name }, data).data
+      const { message, suggestions } = getComponent({ detail: 'summary', framework, name }, data).data
 
-      missing.push({ message: message ?? `Unknown component "${name}".`, name })
+      missing.push({
+        message: message ?? `Unknown component "${name}".`,
+        name,
+        ...(suggestions && suggestions.length > 0 ? { suggestions } : {})
+      })
 
       continue
     }
 
     resolved.add(component.name)
+
+    if (found.requested) renamed.push({ name: component.name, requested: found.requested })
 
     const web = framework === 'dioxus' ? undefined : batchWebComponent(component, framework, detail, data)
     const dioxusEntry =
@@ -1884,6 +1963,7 @@ export const getComponents = (
     imports: mergeImportStatements(importLines, batchNameFilter(included, importHooks, packages)),
     missing,
     recipes: suggestRecipes(resolved, framework, data),
+    ...(renamed.length > 0 ? { resolved: renamed } : {}),
     ...(setup ? { setup } : {}),
     ...(shared.sharedApiReference.length > 0 ? { sharedApiReference: shared.sharedApiReference } : {}),
     ...batchStyles(framework, styleImports, data)

@@ -89,7 +89,7 @@ const contractStep = (target: LumenPromptTarget | undefined): string => {
     return 'Use lumen-gpui-theme preset ThemeSet JSONs or create_palette() for theming, optional fonts::all_font_bytes() for variable fonts, and icons::load_asset_path() for GPUI AssetSource; pair with gpui-kit / gpui-component widgets.'
 
   if (isNativeTarget(target))
-    return `Read each selected contract with lumen_get_native_component, platform "${lumenNativeSetupPlatforms[target]}", at detail "usage". Check packageName and supportedPlatforms for the intended application target.`
+    return `Read every selected contract in one lumen_get_native_components call, platform "${lumenNativeSetupPlatforms[target]}", at detail "usage". Check packageName and supportedPlatforms for the intended application target.`
 
   if (target === 'dioxus')
     return 'Read each selected contract with lumen_get_component, framework "dioxus", at detail "usage"; request "source" only for a specific missing detail.'
@@ -107,7 +107,7 @@ const reviewContractStep = (target: LumenPromptTarget | undefined): string => {
   if (target === 'gpui')
     return '2. Compare theme, font, and icon usage with lumen_get_setup (target: "gpui") and the installed lumen-gpui-theme crate; lumen_validate checks web files only.'
 
-  return `2. Compare usage with lumen_get_native_component, platform "${isNativeTarget(target) ? lumenNativeSetupPlatforms[target] : target}"; lumen_validate checks web files only.`
+  return `2. Compare usage with one lumen_get_native_components call for every reviewed component, platform "${isNativeTarget(target) ? lumenNativeSetupPlatforms[target] : target}"; lumen_validate checks web files only.`
 }
 
 const userMessage = (text: string): GetPromptResult => ({

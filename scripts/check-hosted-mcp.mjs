@@ -64,6 +64,7 @@ export const verifyHostedMcp = async (snapshot, request = fetch) => {
     'lumen_get_components',
     'lumen_list_native_components',
     'lumen_get_native_component',
+    'lumen_get_native_components',
     'lumen_get_recipe',
     'lumen_get_setup',
     'lumen_search',
@@ -88,7 +89,12 @@ export const verifyHostedMcp = async (snapshot, request = fetch) => {
     assert.ok(scopedNames.includes(name), `Hosted ?target=react is missing ${name}`)
   }
 
-  for (const name of ['lumen_get_native_component', 'lumen_list_native_components', 'lumen_get_meta']) {
+  for (const name of [
+    'lumen_get_native_component',
+    'lumen_get_native_components',
+    'lumen_list_native_components',
+    'lumen_get_meta'
+  ]) {
     assert.ok(!scopedNames.includes(name), `Hosted ?target=react still registers ${name}`)
   }
 

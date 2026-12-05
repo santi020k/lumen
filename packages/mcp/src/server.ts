@@ -573,7 +573,15 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
             description: 'summary is compact; usage adds contracts and examples; source adds implementation.'
           }),
           framework: z.enum(frameworks).default(componentDefault).meta({ description: frameworkContractNote }),
-          name: z.string().trim().min(1).meta({ description: 'Component name, for example "Button" or "data-table".' })
+          name: z
+            .string()
+            .trim()
+            .min(1)
+            .meta({
+              description:
+                'Component name, for example "Button" or "data-table". Common names from other libraries, such as ' +
+                '"Modal", resolve to the Lumen component; an unknown name returns the closest components.'
+            })
         }),
         outputSchema: componentOutputSchema
       },
@@ -596,9 +604,16 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
             .default('usage')
             .meta({ description: 'summary is compact; usage adds props, parts, examples and behavior.' }),
           framework: z.enum(frameworks).default(componentDefault).meta({ description: frameworkContractNote }),
-          names: z.array(z.string().trim().min(1).max(80)).min(1).max(maxBatchComponents).meta({
-            description: 'Component names, for example ["Dialog", "Select", "Toast"]. Parts come with their component.'
-          })
+          names: z
+            .array(z.string().trim().min(1).max(80))
+            .min(1)
+            .max(maxBatchComponents)
+            .meta({
+              description:
+                'Component names, for example ["Dialog", "Select", "Toast"]. Parts come with their component. ' +
+                'Names from other libraries, such as "Modal" or "Snackbar", resolve to the Lumen component and are ' +
+                'listed in resolved; unknown names come back in missing with the closest components.'
+            })
         }),
         outputSchema: componentsOutputSchema
       },
