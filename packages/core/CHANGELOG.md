@@ -659,9 +659,10 @@
     replace the gradient when set.
   - **Palettes:** `createLumenPalette` accepts `brandGradient: { to, via?, angle? }` and returns
     `palette.gradient` with an angle and three stops per scheme; the 17 colors don't change.
-    `exportLumenPaletteCss` writes `--ui-brand-fill`, `auditLumenPalette` checks the label along the
-    gradient, and `brandGradient` with `actions: 'ink'` throws a `TypeError`. Theme packs use the solid
-    brand.
+    `exportLumenPaletteCss` writes `--ui-brand-fill`, or resets it to `initial` for a palette without
+    one, so a palette never shows Aura's gradient under its own label. `auditLumenPalette` checks the
+    label along the gradient, and `brandGradient` with `actions: 'ink'` throws a `TypeError`. Theme
+    packs use the solid brand.
   - **Glow elevation:** a brand-tinted 1px hairline and a neutral contact shadow, plus brand-tinted
     ambient light on larger layers in light mode, or a lit top edge and a centered brand bloom in dark
     mode. It follows `--brand-solid`, so a palette applied over the theme changes the glow color too.

@@ -338,11 +338,13 @@ const duskCss = exportLumenPaletteCss('dusk', dusk)
 A gradient never changes the 17 semantic colors: `brand-solid` and `on-brand` are chosen exactly as
 without one, and the generator moves each stop's lightness until that label meets the contrast
 target at every sampled point. The result gains `palette.gradient`, with a `light` and a `dark`
-value, each an `angle` and three `stops`. `exportLumenPaletteCss` writes `--ui-brand-fill` for both schemes, and
-`auditLumenPalette` reports any point along the gradient where the label falls below the contrast
-target. `brandGradient` with `actions: 'ink'` throws a `TypeError`, because an ink action can't
-also be a gradient. Theme packs don't carry gradients yet, so `lumenPaletteToThemePack` and its
-Figma and native exports use the solid brand.
+value, each an `angle` and three `stops`. `exportLumenPaletteCss` writes `--ui-brand-fill` for both
+schemes. A palette without a gradient writes `--ui-brand-fill: initial`, so it never shows Aura's
+gradient, or an outer palette's, under its own label color. `auditLumenPalette` reports any point
+along the gradient where the label falls below the contrast target. `brandGradient` with
+`actions: 'ink'` throws a `TypeError`, because an ink action can't also be a gradient. Theme packs
+don't carry gradients yet, so `lumenPaletteToThemePack` and its Figma and native exports use the
+solid brand.
 
 `lumenPaletteStarters` has four starting points, `field`, `clay`, `kinjar` and `studio`, based on
 the retired Field, Clay and KinJar themes and the Lumen 5 Studio preset. They keep each theme's hues
