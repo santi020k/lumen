@@ -27,7 +27,7 @@ shares the Lumen major version; no earlier version was published to crates.io.
   for compact density; tables nested in their cells or details keep their own defaults. A sticky
   header makes the table frame a focusable region named "Table" unless authored attributes say
   otherwise. The loading `role="status"` is always rendered and filled only while loading, so
-  screen readers announce it.
+  screen readers announce loading that starts after the table renders.
 - `AvatarSize` and `AvatarProps.size`, `BadgeVariant::Info` and `BadgeProps.dot`, and
   `ProgressProps.show_value` and `value_label`.
 
