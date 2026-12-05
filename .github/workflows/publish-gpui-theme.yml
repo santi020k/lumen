@@ -74,8 +74,10 @@ jobs:
 
       - name: Install the stable Rust toolchain
         run: |
-          rustup toolchain install stable --profile minimal --component rustfmt,clippy
-          rustup default stable
+          # Pinned to the toolchain that validated this release: a newer stable can add lints that
+          # would fail a rerun from the immutable release tag.
+          rustup toolchain install 1.100.0 --profile minimal --component rustfmt,clippy
+          rustup default 1.100.0
 
       - name: Check, lint, test, and package the crate
         working-directory: packages/gpui-theme
@@ -108,9 +110,9 @@ jobs:
       - name: Check for an existing crates.io release
         id: registry
         run: |
-          status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+          status="$(curl --silent --max-time 30 --output /dev/null --write-out '%{http_code}' \
             --user-agent 'lumen-release (https://github.com/santi020k/lumen)' \
-            "https://crates.io/api/v1/crates/lumen-gpui-theme/${LUMEN_GPUI_VERSION}")"
+            "https://crates.io/api/v1/crates/lumen-gpui-theme/${LUMEN_GPUI_VERSION}" || true)"
           case "$status" in
             200)
               echo "published=true" >> "$GITHUB_OUTPUT"
@@ -174,8 +176,12 @@ jobs:
               let custom = palette.to_gpui_component_theme_set_json("Smoke", LumenPreset::Studio);
               assert!(custom.contains("\"Smoke Dark\""), "custom palette failed");
 
+              let families: Vec<&str> = lumen_gpui_theme::fonts::ALL.iter().map(|face| face.family).collect();
+              for family in ["Inter", "Manrope", "Bricolage Grotesque", "Montserrat", "Geist"] {
+                  assert!(families.contains(&family), "missing bundled font {family}");
+              }
               let fonts = lumen_gpui_theme::fonts::all_font_bytes();
-              assert_eq!(fonts.len(), 4, "expected 4 bundled fonts");
+              assert_eq!(fonts.len(), families.len(), "every bundled font face needs its bytes");
 
               let svg = lumen_gpui_theme::icons::load_asset_path("icons/lumen/search.svg")
                   .expect("missing Lucide search icon");

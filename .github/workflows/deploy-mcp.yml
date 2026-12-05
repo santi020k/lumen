@@ -25,7 +25,7 @@ jobs:
       published: ${{ steps.publication.outputs.published }}
     steps:
       - name: Check out the released revision
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           # Publication checks read tags and commit history, not old file contents.
@@ -54,7 +54,7 @@ jobs:
     environment: production
     steps:
       - name: Check out the released revision
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           # Publication checks read tags and commit history, not old file contents.

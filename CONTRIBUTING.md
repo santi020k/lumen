@@ -480,7 +480,7 @@ The revision gate permits only contract status/approval metadata and the generat
 mirrors to change. Both mirrors must match the approved contract; all migration rules and the rest
 of the MCP snapshot must remain identical to the reviewed revision. Commit the approval and mirrors
 together, then run `node scripts/check-approved-release-revision.mjs` from the clean committed tree.
-The integrity check reads each generated mirror with a bounded 16 MiB subprocess buffer, including
+The integrity check reads each generated mirror with a bounded 64 MiB subprocess buffer, including
 the full MCP snapshot; oversized or unreadable mirrors fail publication. The MCP catalog hash
 tracks catalog content and migration rules, excluding publication status and approval metadata.
 

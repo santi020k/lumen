@@ -42,7 +42,7 @@ test('fails after a bounded registry propagation window', async () => {
     /installation failed/u
   )
 
-  assert.equal(calls, 6)
+  assert.equal(calls, 16)
 })
 
 test('does not retry authentication, integrity, or process failures', async () => {
@@ -106,6 +106,7 @@ test('CLI installs the exact family in the audit directory with scripts disabled
 
     assert.deepEqual((await readFile(join(root, 'arguments'), 'utf8')).trim().split('\n'), [
       'install',
+      '--prefer-online',
       '--ignore-scripts',
       '--legacy-peer-deps',
       '--no-audit',

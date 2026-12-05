@@ -119,8 +119,10 @@ jobs:
 
       - name: Install the stable Rust toolchain
         run: |
-          rustup toolchain install stable --profile minimal --component rustfmt,clippy
-          rustup default stable
+          # Pinned to the toolchain that validated this release: a newer stable can add lints that
+          # would fail a rerun from the immutable release tag.
+          rustup toolchain install 1.100.0 --profile minimal --component rustfmt,clippy
+          rustup default 1.100.0
 
       # The AI widget state is framework-independent and shared with lumen-gpui word for word.
       - name: Check the shared widget state matches lumen-gpui
@@ -159,9 +161,9 @@ jobs:
       - name: Check for an existing crates.io release
         id: registry
         run: |
-          status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+          status="$(curl --silent --max-time 30 --output /dev/null --write-out '%{http_code}' \
             --user-agent 'lumen-release (https://github.com/santi020k/lumen)' \
-            "https://crates.io/api/v1/crates/lumen-gpui-ce/${LUMEN_GPUI_CE_VERSION}")"
+            "https://crates.io/api/v1/crates/lumen-gpui-ce/${LUMEN_GPUI_CE_VERSION}" || true)"
           case "$status" in
             200)
               echo "published=true" >> "$GITHUB_OUTPUT"

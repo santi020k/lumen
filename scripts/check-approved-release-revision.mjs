@@ -76,7 +76,8 @@ const runGit = (arguments_, label) => {
   const result = spawnSync('git', arguments_, {
     cwd: repository,
     encoding: 'utf8',
-    maxBuffer: 16 * 1024 * 1024
+    // The v6 MCP snapshot is about 15 MB; keep generous headroom for catalog growth.
+    maxBuffer: 64 * 1024 * 1024
   })
 
   assert.equal(result.status, 0, label)

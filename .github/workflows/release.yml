@@ -21,7 +21,7 @@ jobs:
     name: Create release PR or publish
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     environment: npm
     permissions:
       actions: write
@@ -30,7 +30,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           # Keep release history and tags without downloading historical file blobs.
@@ -161,7 +161,7 @@ jobs:
 
           jq -r '.[] | [.name, .version] | @tsv' <<<"$audit_packages" |
             while IFS=$'\t' read -r package_name package_version; do
-              registry_version="$(npm view "$package_name@$package_version" version)"
+              registry_version="$(npm view --prefer-online "$package_name@$package_version" version)"
               if [[ "$registry_version" != "$package_version" ]]; then
                 echo "$package_name expected $package_version but npm returned $registry_version" >&2
                 exit 1
@@ -332,9 +332,9 @@ jobs:
 
           DIOXUS_VERSION="$(node scripts/sync-dioxus-version.mjs --print)"
           DIOXUS_TAG="dioxus-v${DIOXUS_VERSION}"
-          crate_status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+          crate_status="$(curl --silent --max-time 30 --output /dev/null --write-out '%{http_code}' \
             --user-agent 'lumen-release (https://github.com/santi020k/lumen)' \
-            "https://crates.io/api/v1/crates/lumen-dioxus/${DIOXUS_VERSION}")"
+            "https://crates.io/api/v1/crates/lumen-dioxus/${DIOXUS_VERSION}" || true)"
 
           # An unchanged version that crates.io already serves needs no new tag or publication.
           if [[ "$crate_status" == "200" ]]; then
@@ -347,9 +347,9 @@ jobs:
             exit 1
           fi
 
-          crate_name_status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+          crate_name_status="$(curl --silent --max-time 30 --output /dev/null --write-out '%{http_code}' \
             --user-agent 'lumen-release (https://github.com/santi020k/lumen)' \
-            "https://crates.io/api/v1/crates/lumen-dioxus")"
+            "https://crates.io/api/v1/crates/lumen-dioxus" || true)"
 
           if [[ "$crate_name_status" != "200" && "$crate_name_status" != "404" ]]; then
             echo "crates.io answered HTTP ${crate_name_status} for lumen-dioxus; rerun once it is reachable." >&2
@@ -419,9 +419,9 @@ jobs:
 
           GPUI_VERSION="$(node scripts/sync-gpui-version.mjs --print)"
           GPUI_TAG="gpui-theme-v${GPUI_VERSION}"
-          crate_status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+          crate_status="$(curl --silent --max-time 30 --output /dev/null --write-out '%{http_code}' \
             --user-agent 'lumen-release (https://github.com/santi020k/lumen)' \
-            "https://crates.io/api/v1/crates/lumen-gpui-theme/${GPUI_VERSION}")"
+            "https://crates.io/api/v1/crates/lumen-gpui-theme/${GPUI_VERSION}" || true)"
 
           # An unchanged version that crates.io already serves needs no new tag or publication.
           if [[ "$crate_status" == "200" ]]; then
@@ -434,9 +434,9 @@ jobs:
             exit 1
           fi
 
-          crate_name_status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+          crate_name_status="$(curl --silent --max-time 30 --output /dev/null --write-out '%{http_code}' \
             --user-agent 'lumen-release (https://github.com/santi020k/lumen)' \
-            "https://crates.io/api/v1/crates/lumen-gpui-theme")"
+            "https://crates.io/api/v1/crates/lumen-gpui-theme" || true)"
 
           if [[ "$crate_name_status" != "200" && "$crate_name_status" != "404" ]]; then
             echo "crates.io answered HTTP ${crate_name_status} for lumen-gpui-theme; rerun once it is reachable." >&2
@@ -506,9 +506,9 @@ jobs:
 
           GPUI_CRATE_VERSION="$(node scripts/sync-gpui-version.mjs --print --crate lumen-gpui)"
           GPUI_CRATE_TAG="gpui-v${GPUI_CRATE_VERSION}"
-          gpui_crate_status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+          gpui_crate_status="$(curl --silent --max-time 30 --output /dev/null --write-out '%{http_code}' \
             --user-agent 'lumen-release (https://github.com/santi020k/lumen)' \
-            "https://crates.io/api/v1/crates/lumen-gpui/${GPUI_CRATE_VERSION}")"
+            "https://crates.io/api/v1/crates/lumen-gpui/${GPUI_CRATE_VERSION}" || true)"
 
           # An unchanged version that crates.io already serves needs no new tag or publication.
           if [[ "$gpui_crate_status" == "200" ]]; then
@@ -521,9 +521,9 @@ jobs:
             exit 1
           fi
 
-          gpui_crate_name_status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+          gpui_crate_name_status="$(curl --silent --max-time 30 --output /dev/null --write-out '%{http_code}' \
             --user-agent 'lumen-release (https://github.com/santi020k/lumen)' \
-            "https://crates.io/api/v1/crates/lumen-gpui")"
+            "https://crates.io/api/v1/crates/lumen-gpui" || true)"
 
           if [[ "$gpui_crate_name_status" != "200" && "$gpui_crate_name_status" != "404" ]]; then
             echo "crates.io answered HTTP ${gpui_crate_name_status} for lumen-gpui; rerun once it is reachable." >&2
@@ -594,9 +594,9 @@ jobs:
 
           GPUI_CE_VERSION="$(node scripts/sync-gpui-version.mjs --print --crate lumen-gpui-ce)"
           GPUI_CE_TAG="gpui-ce-v${GPUI_CE_VERSION}"
-          gpui_ce_status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+          gpui_ce_status="$(curl --silent --max-time 30 --output /dev/null --write-out '%{http_code}' \
             --user-agent 'lumen-release (https://github.com/santi020k/lumen)' \
-            "https://crates.io/api/v1/crates/lumen-gpui-ce/${GPUI_CE_VERSION}")"
+            "https://crates.io/api/v1/crates/lumen-gpui-ce/${GPUI_CE_VERSION}" || true)"
 
           # An unchanged version that crates.io already serves needs no new tag or publication.
           if [[ "$gpui_ce_status" == "200" ]]; then
@@ -609,9 +609,9 @@ jobs:
             exit 1
           fi
 
-          gpui_ce_name_status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+          gpui_ce_name_status="$(curl --silent --max-time 30 --output /dev/null --write-out '%{http_code}' \
             --user-agent 'lumen-release (https://github.com/santi020k/lumen)' \
-            "https://crates.io/api/v1/crates/lumen-gpui-ce")"
+            "https://crates.io/api/v1/crates/lumen-gpui-ce" || true)"
 
           if [[ "$gpui_ce_name_status" != "200" && "$gpui_ce_name_status" != "404" ]]; then
             echo "crates.io answered HTTP ${gpui_ce_name_status} for lumen-gpui-ce; rerun once it is reachable." >&2
