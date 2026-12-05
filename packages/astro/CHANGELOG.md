@@ -676,6 +676,10 @@
 
 ### Patch Changes
 
+- Keep a `HoverCard` open while focus moves inside it after it is adopted into another document,
+  such as an iframe. Controls created by that document come from its own realm, so the focus check
+  treated them as outside the card and closed it, and focus could not land in the hidden panel.
+
 - Keep Toast styles on every page of a build made on macOS or Windows. The runtime's toast stylesheet
   had the same content as the Toast component stylesheet, so the bundler gave both one hash and names
   that differ only in letter case. A case-insensitive disk kept one file, and pages that asked for the

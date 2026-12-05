@@ -95,3 +95,29 @@ test('a detached hover card is not mutated by a pending close', () => {
   vi.advanceTimersByTime(150)
   expect(panel.hidden).toBe(false)
 })
+
+test('an adopted hover card stays open while focus moves to controls from its new document', () => {
+  const { panel, root, trigger } = mount()
+  const frame = document.createElement('iframe')
+
+  document.body.append(frame)
+
+  const destination = frame.contentDocument
+
+  if (!destination) throw new Error('Missing iframe document')
+
+  destination.body.append(destination.adoptNode(root))
+
+  // Created by the iframe document, so it belongs to that document's realm.
+  const action = destination.createElement('button')
+
+  action.textContent = 'Destination action'
+  panel.append(action)
+  trigger.focus()
+  expect(panel.hidden).toBe(false)
+  action.focus()
+  expect(destination.activeElement).toBe(action)
+  expect(panel.hidden).toBe(false)
+  trigger.focus()
+  expect(panel.hidden).toBe(false)
+})

@@ -100,9 +100,14 @@ export const cleanupHoverCardTimers = (): void => {
   for (const root of hoverCardTimers.keys()) clearHoverCardTimer(root)
 }
 
+// A hover card adopted into another document, such as an iframe, receives nodes from that document's
+// realm, which `instanceof Node` against this realm rejects.
+const isNodeTarget = (target: EventTarget | null): target is Node =>
+  target !== null && 'nodeType' in target && typeof target.nodeType === 'number'
+
 const bindHoverCardInteractions = (root: HTMLElement, trigger: HTMLElement, panel: HTMLElement): void => {
   const containsTarget = (target: EventTarget | null): boolean =>
-    target instanceof Node && (root.contains(target) || panel.contains(target))
+    isNodeTarget(target) && (root.contains(target) || panel.contains(target))
 
   const open = (): void => {
     clearHoverCardTimer(root)
