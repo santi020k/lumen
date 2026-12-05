@@ -28,7 +28,7 @@ Read the smallest source that answers the question. Package READMEs run from 50,
 - When a recipe covers a screen, run `pnpm exec lumen add <recipe> --target <framework>` and edit the starter. Recipes are web-only.
 - Stack and Grid own sibling gaps (`gap="related"`, `"group"` or `"section"`), surfaces own padding, and each outer edge has one border and radius owner.
 - Check generated Astro, React and Elements files with `lumen_validate`. Verify Dioxus and native code with their compilers and a real renderer or device.
-- For a major upgrade, request `lumen_get_migration`, run `lumen doctor --json`, and read the migration guide for each major crossed.
+- For a major upgrade, request `lumen_get_migration`, run `lumen doctor --json` (for Lumen 6, also `lumen audit-consumer . --version 6.0.0 --json`), and read the migration guide for each major crossed.
 
 ## Docs
 

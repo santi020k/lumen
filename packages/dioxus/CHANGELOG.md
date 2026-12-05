@@ -119,6 +119,7 @@ shares the Lumen major version; no earlier version was published to crates.io.
   component that created the toast unmounts.
 - `ToggleProps` is now `CheckboxProps`, with `SwitchProps` as an alias, so `ToggleProps` belongs to
   the `Toggle` component.
+- `CardVariant::Glass` is removed; use the Card `glass` prop.
 - Generated ids now look like `lumen-uid-<n>`; pass `id` to control them.
 - `Input`, `Textarea`, `Checkbox`, and `Switch` inside an invalid `Field` merge your own
   `aria_describedby` with the error id instead of rendering the attribute twice.

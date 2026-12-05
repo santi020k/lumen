@@ -6,8 +6,8 @@ another agent how to use the library.
 For Lumen 6, read the [migration guide](migrating-v5-to-v6.md),
 [Lumen Classic](lumen-classic.md) for keeping the Lumen 5 appearance, and
 [selective installation](selective-installation.md). Use the
-[release manifest](../registry/release-manifest.json) for each package's version; companion packages
-do not all share the umbrella version. The public plugin and hosted MCP describe their deployed
+[release manifest](../registry/release-manifest.json) for each package's version. Every published
+package shares the Lumen 6 major; take exact minor and patch versions from the manifest. The public plugin and hosted MCP describe their deployed
 snapshot, which can differ from this checkout. Inspect snapshot metadata before using its contracts.
 
 ## Install in ChatGPT or Codex
@@ -1247,14 +1247,16 @@ metadata or native lock files. A manifest range is not an installed version. Whe
 inspect installed public types and README or use a matching MCP package. Do not silently upgrade.
 Search supports English and Spanish queries with framework and platform filters.
 
-For a v6 upgrade, request `lumen_get_migration` with `targetVersion: "6.0.0"` (the default) and
-run `lumen doctor --json`; the v6 removals and their doctor ids are listed in
-[the v6 migration guide](migrating-v5-to-v6.md).
+For a v6 upgrade, request `lumen_get_migration` with `targetVersion: "6.0.0"` (the default), then
+run `lumen doctor --json` and `lumen audit-consumer . --version 6.0.0 --json`. Lumen 6 has no source
+migration; the doctor reports removed surfaces and the audit flags behavior to review. The v6
+removals and their doctor ids are listed in [the v6 migration guide](migrating-v5-to-v6.md).
 
 For a v5 upgrade, request `lumen_get_migration` with `targetVersion: "5.0.0"`, then run
 `lumen migrate v5 --dry-run --json` from the matching CLI. V5 performs no source rewrites;
 `--dependencies --apply` opts into dependency changes through the existing pnpm workflow.
-The bundled release manifest supplies each package's version, including companions still on v4.
+The v5 contract supplies each package's 5.0.0 release version, including companions still on v4;
+projects already on Lumen 5 skip this step.
 Await `window.LumenInitUiPrimitives(scope)` before using newly enhanced Astro markup. Keep full
 CSS and local patches until selective setup passes equivalent route and interaction checks.
 See [the v5 migration guide](migrating-v4-to-v5.md) for commands, failure recovery and rollback.

@@ -265,6 +265,9 @@
     Agenda rows put a muted tabular time after the title and divide with hairlines. Schedule events
     are brand-soft blocks with a 3pt brand bar and show their time; columns divide with surface-line
     rules and the move controls are arrow icon buttons.
+  - `LumenAgenda` and `LumenSchedule` label days with localized dates instead of ISO keys such as
+    `2026-12-05`, in headings and accessible event labels. Pass `formatDay={lumenCalendarDayKey}`
+    to keep the old strings, and update UI tests that matched them.
   - Kanban columns are muted panels with a count pill, and cards carry quiet icon buttons for dragging
     and moving that keep their localized accessible labels. Add and open actions are quiet buttons.
 
