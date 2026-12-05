@@ -13,13 +13,15 @@ class PlaygroundThemePresetTest {
     fun exposesTheLumen6CatalogInDisplayOrder() {
         assertEquals(
             listOf(
-                "lumen", "classic", "glass", "paper", "luminous", "voltage", "signal", "studio", "santi020k"
+                "lumen", "classic", "glass", "paper", "luminous", "voltage", "signal", "studio", "aura",
+                "santi020k"
             ),
             PlaygroundThemePreset.entries.map { it.id }
         )
         assertEquals(
             listOf(
-                "Lumen", "Classic", "Glass", "Paper", "Luminous", "Voltage", "Signal", "Studio", "santi020k"
+                "Lumen", "Classic", "Glass", "Paper", "Luminous", "Voltage", "Signal", "Studio", "Aura",
+                "santi020k"
             ),
             PlaygroundThemePreset.entries.map { it.label }
         )
@@ -49,6 +51,7 @@ class PlaygroundThemePresetTest {
         assertEquals(LumenNamedThemes.Voltage, PlaygroundThemePreset.Voltage.named)
         assertEquals(LumenNamedThemes.Signal, PlaygroundThemePreset.Signal.named)
         assertEquals(LumenNamedThemes.Studio, PlaygroundThemePreset.Studio.named)
+        assertEquals(LumenNamedThemes.Aura, PlaygroundThemePreset.Aura.named)
         assertEquals(LumenNamedThemes.Santi020k, PlaygroundThemePreset.Santi020k.named)
     }
 
@@ -66,6 +69,7 @@ class PlaygroundThemePresetTest {
     fun keepsExistingIdsStable() {
         assertEquals(PlaygroundThemePreset.Lumen, PlaygroundThemePreset.fromId("lumen"))
         assertEquals(PlaygroundThemePreset.Studio, PlaygroundThemePreset.fromId("studio"))
+        assertEquals(PlaygroundThemePreset.Aura, PlaygroundThemePreset.fromId("aura"))
         assertEquals(PlaygroundThemePreset.Glass, PlaygroundThemePreset.fromId("glass"))
         assertEquals(PlaygroundThemePreset.Santi020k, PlaygroundThemePreset.fromId("santi020k"))
         assertEquals(PlaygroundThemePreset.Paper, PlaygroundThemePreset.fromId("paper"))
