@@ -348,6 +348,66 @@ describe('versioned Astro exports', () => {
     expect(serverResult).toBeUndefined()
   })
 
+  it.each([
+    ['handles Enter itself', true],
+    ['toggles only on click', false]
+  ] as const)('toggles an Elements theme switch once per key press when it %s', (_behavior, handlesKeys) => {
+    const result = analyzeSelection(componentNode('ThemeToggle'), {
+      platform: 'elements',
+      version: '6.0.0',
+      appearance: 'paper'
+    })
+    const setup = new Script(
+      result.layout
+        .split('\n')
+        .filter(line => !line.startsWith('import '))
+        .join('\n')
+    )
+    class ThemeSwitch {
+      clicks = 0
+      matches = (selector: string) => selector === '[data-lumen-figma-theme-switch]'
+      click = () => {
+        this.clicks += 1
+      }
+    }
+    interface KeyPress {
+      key: string
+      repeat: boolean
+      target: ThemeSwitch
+      defaultPrevented: boolean
+      preventDefault: () => void
+    }
+    const listeners: { listener: (event: KeyPress) => void; capture: boolean }[] = []
+    setup.runInNewContext({
+      HTMLElement: ThemeSwitch,
+      customElements: { get: () => true },
+      document: {
+        addEventListener: (_type: string, listener: (event: KeyPress) => void, capture = false) => {
+          listeners.push({ listener, capture })
+        },
+        documentElement: { hasAttribute: () => true }
+      }
+    })
+    const control = new ThemeSwitch()
+    const press: KeyPress = {
+      key: 'Enter',
+      repeat: false,
+      target: control,
+      defaultPrevented: false,
+      preventDefault: () => {
+        press.defaultPrevented = true
+      }
+    }
+    const dispatch = (capture: boolean) => {
+      for (const entry of listeners) if (entry.capture === capture) entry.listener(press)
+    }
+    // DOM order: document capture listeners, then the switch itself, then document bubble listeners.
+    dispatch(true)
+    if (handlesKeys && !press.defaultPrevented) control.click()
+    dispatch(false)
+    expect(control.clicks).toBe(1)
+  })
+
   it.each(versions)('maps the editorial library using public %s components', async version => {
     const result = analyzeSelection(editorialFixture, { version, appearance: 'glass' })
     expect(result.findings.filter(finding => finding.status === 'verified')).toHaveLength(15)
