@@ -1211,8 +1211,9 @@ document.getElementById('rename-form').addEventListener('ui:dialog-form-submit',
 - While the promise is pending, Escape, outside presses, and close actions can't close the dialog.
   The native dialog has `data-dismiss-locked`, close buttons are disabled, and submit buttons show
   loading.
-- Resolved errors fill the summary and focus the first error that has a `controlId`. A rejection
-  shows the `failure-message` text and keeps every value. Success closes the dialog and returns
+- Resolved errors fill the summary and focus the first error that has a `controlId`. A field error
+  also marks its control `aria-invalid` and shows in the field's error until the field validates
+  again. A rejection shows the `failure-message` text and keeps every value. Success closes the dialog and returns
   focus to the opener. Closing the dialog clears the errors.
 
 ### Rich description rows

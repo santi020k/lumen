@@ -1158,8 +1158,9 @@ dialog's native form with `method="dialog"`, so place the header, body, and foot
 - While the promise is pending, Escape, outside presses, and `DialogClose` can't close the dialog.
   The dialog has `data-dismiss-locked`, the form has `data-status="submitting"` and
   `aria-busy="true"`, close controls are disabled, and submit buttons show loading.
-- Resolved errors fill the summary and focus the first error that has a `controlId`. A rejection
-  shows `failureMessage` and keeps every value. Success closes the dialog and returns focus to the
+- Resolved errors fill the summary and focus the first error that has a `controlId`. A field error
+  also marks its control `aria-invalid` and shows in the field's `FieldError` until the field
+  validates again. A rejection shows `failureMessage` and keeps every value. Success closes the dialog and returns focus to the
   opener. Closing the dialog clears the errors.
 
 ### Rich description rows

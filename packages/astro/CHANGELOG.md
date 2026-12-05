@@ -45,7 +45,8 @@
 
 - Add `DialogForm`, the form part of `Dialog` and `AlertDialog`. While a submission is pending,
   Escape, outside presses and `DialogClose` leave the dialog open. Returned errors fill the
-  `ErrorSummary` and keep the entered values, and success closes the dialog.
+  `ErrorSummary`, mark their fields invalid and keep the entered values, and success closes the
+  dialog.
 
 - Add `InlineEdit` to edit one value in place: native constraint checks, Enter to save, Escape to
   cancel, focus returned to Edit, a polite saved announcement, and a cancelable

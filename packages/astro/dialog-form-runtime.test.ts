@@ -202,7 +202,19 @@ describe('DialogForm runtime', () => {
     expect(document.activeElement).toBe(summary)
     expect(input.value).toBe('taken')
 
+    const fieldError = query('[data-ui-field-error]', HTMLElement)
+
+    expect(input.getAttribute('aria-invalid')).toBe('true')
+    expect(fieldError.hidden).toBe(false)
+    expect(fieldError.textContent).toBe('That name is taken.')
+
     input.value = 'Lumen docs'
+
+    // The Form workflow's blur validation clears the returned error once the field is valid.
+    input.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
+
+    expect(input.hasAttribute('aria-invalid')).toBe(false)
+    expect(fieldError.hidden).toBe(true)
 
     submit(form, save)
 

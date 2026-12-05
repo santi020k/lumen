@@ -244,6 +244,82 @@ const renderErrorSummary = (summary: HTMLElement, errors: LumenFormErrors): void
   summary.hidden = items.length === 0
 }
 
+const fieldErrorSelector = '[data-ui-field-error], .ui-field__error'
+
+const resolveErrorControls = (form: HTMLFormElement, error: LumenFieldError): HTMLElement[] => {
+  if (error.controlId) {
+    const control = form.ownerDocument.getElementById(error.controlId)
+
+    return isHtmlElement(control) && belongsToForm(form, control) ? [control] : []
+  }
+
+  return [...form.elements].filter(
+    (element): element is HTMLElement => isHtmlElement(element) && element.getAttribute('name') === error.name
+  )
+}
+
+/**
+ * Marks the controls of field errors the way the Astro and Elements Form workflows mark client
+ * validation failures: `aria-invalid`, the Field's `data-invalid`, and the message in its FieldError.
+ * The workflow clears these marks itself once the field validates again. Returns the marked controls.
+ */
+const markFieldErrors = (form: HTMLFormElement, errors: LumenFormErrors): HTMLElement[] => {
+  const marked: HTMLElement[] = []
+
+  for (const error of errors.fields) {
+    for (const control of resolveErrorControls(form, error)) {
+      if (marked.includes(control)) continue
+
+      marked.push(control)
+
+      control.setAttribute('aria-invalid', 'true')
+
+      control.dataset.uiValidationInvalid = 'true'
+
+      const field = control.closest<HTMLElement>(fieldRootSelector)
+
+      if (!field) continue
+
+      field.dataset.invalid = 'true'
+
+      for (const element of field.querySelectorAll<HTMLElement>(fieldErrorSelector)) {
+        element.dataset.uiValidationErrorBound = 'true'
+
+        element.hidden = false
+
+        element.textContent = error.message
+      }
+    }
+  }
+
+  return marked
+}
+
+/** Removes the marks {@link markFieldErrors} set and the Form workflow hasn't already cleared. */
+const clearFieldErrors = (controls: readonly HTMLElement[]): void => {
+  for (const control of controls) {
+    if (control.dataset.uiValidationInvalid !== 'true') continue
+
+    control.removeAttribute('aria-invalid')
+
+    delete control.dataset.uiValidationInvalid
+
+    const field = control.closest<HTMLElement>(fieldRootSelector)
+
+    if (!field) continue
+
+    field.dataset.invalid = 'false'
+
+    for (const element of field.querySelectorAll<HTMLElement>(fieldErrorSelector)) {
+      if (element.dataset.uiValidationErrorBound !== 'true') continue
+
+      element.hidden = true
+
+      element.textContent = ''
+    }
+  }
+}
+
 const createValues = (form: HTMLFormElement, submitter: HTMLElement | null): FormData => {
   if (submitter) {
     try {
@@ -373,8 +449,9 @@ const closeSurface = (surface: HTMLElement | null): void => {
  * - The dialog refuses Escape, outside presses and close controls, the form is `aria-busy`, submit
  *   buttons load and close controls disable.
  * - Resolved errors and client validation failures fill the form's ErrorSummary, and focus moves to
- *   the first error's control or the summary. A rejection shows the failure message and keeps
- *   every value.
+ *   the first error's control or the summary. Resolved field errors also mark their controls
+ *   `aria-invalid` and show in their Field's FieldError until the field validates again or the
+ *   next attempt starts. A rejection shows the failure message and keeps every value.
  * - Success closes the dialog, whose own controller returns focus. Closing clears the errors.
  */
 export const createLumenDialogFormController = (
@@ -400,10 +477,18 @@ export const createLumenDialogFormController = (
     else form.removeAttribute('aria-busy')
   }
 
-  const showErrors = (errors: LumenFormErrors): void => {
+  let markedControls: HTMLElement[] = []
+
+  // `mark` is for errors no Form workflow has marked on their fields: returned errors, and client
+  // errors in a form that skips native validation.
+  const showErrors = (errors: LumenFormErrors, mark = false): void => {
     const summary = form.querySelector(summarySelector)
 
     if (isHtmlElement(summary)) renderErrorSummary(summary, errors)
+
+    clearFieldErrors(markedControls)
+
+    markedControls = mark ? markFieldErrors(form, errors) : []
   }
 
   const setPending = (next: boolean): void => {
@@ -449,7 +534,7 @@ export const createLumenDialogFormController = (
 
     setStatus('error')
 
-    showErrors(errors)
+    showErrors(errors, true)
 
     resolveLumenFormErrorFocusTarget(form, errors)?.focus()
   }
@@ -505,7 +590,7 @@ export const createLumenDialogFormController = (
 
         setStatus('error')
 
-        showErrors(errors)
+        showErrors(errors, true)
 
         resolveLumenFormErrorFocusTarget(form, errors)?.focus()
 

@@ -24,8 +24,11 @@ const markup = `
       <h2 id="summary-heading">Check these fields</h2>
       <ul></ul>
     </section>
-    <label for="name">Project name</label>
-    <input id="name" name="name" required data-error-required="Enter a project name." value="Docs" />
+    <div class="ui-field" data-ui-field>
+      <label for="name">Project name</label>
+      <input id="name" name="name" required data-error-required="Enter a project name." value="Docs" aria-describedby="name-error" />
+      <p class="ui-field__error" id="name-error" data-ui-field-error hidden></p>
+    </div>
     <label for="code">Code</label>
     <input id="code" name="code" />
     <button type="button" class="ui-button" data-ui-dialog-close>Cancel</button>
@@ -515,6 +518,91 @@ describe('createLumenDialogFormController', () => {
 
     expect(summary.hidden).toBe(true)
     expect(form.dataset.status).toBe('idle')
+  })
+
+  it('marks the controls of returned field errors until the next attempt starts', async () => {
+    const { form, name } = fixture()
+    const field = query('[data-ui-field]', HTMLElement)
+    const fieldError = query('#name-error', HTMLElement)
+    let result: LumenFormErrorInput = { name: 'That name is taken.' }
+
+    controller = createLumenDialogFormController(form)
+
+    onSubmitRequest(form, detail => {
+      detail.waitUntil(Promise.resolve(result))
+    })
+
+    form.dispatchEvent(new SubmitEvent('submit', { bubbles: true, cancelable: true }))
+
+    await flush()
+
+    expect(name.getAttribute('aria-invalid')).toBe('true')
+    expect(field.dataset.invalid).toBe('true')
+    expect(fieldError.hidden).toBe(false)
+    expect(fieldError.textContent).toBe('That name is taken.')
+
+    result = { form: ['Try later.'] }
+
+    form.dispatchEvent(new SubmitEvent('submit', { bubbles: true, cancelable: true }))
+
+    expect(name.hasAttribute('aria-invalid')).toBe(false)
+    expect(field.dataset.invalid).toBe('false')
+    expect(fieldError.hidden).toBe(true)
+    expect(fieldError.textContent).toBe('')
+
+    await flush()
+
+    expect(name.hasAttribute('aria-invalid')).toBe(false)
+  })
+
+  it('clears returned field marks when the dialog closes, unless the Form workflow already did', async () => {
+    const { close, form, name } = fixture()
+    const fieldError = query('#name-error', HTMLElement)
+
+    controller = createLumenDialogFormController(form)
+
+    onSubmitRequest(form, detail => {
+      detail.waitUntil(Promise.resolve([{ controlId: 'name', message: 'That name is taken.', name: 'name' }]))
+    })
+
+    form.dispatchEvent(new SubmitEvent('submit', { bubbles: true, cancelable: true }))
+
+    await flush()
+
+    expect(name.getAttribute('aria-invalid')).toBe('true')
+
+    close()
+
+    expect(name.hasAttribute('aria-invalid')).toBe(false)
+    expect(fieldError.hidden).toBe(true)
+
+    form.dispatchEvent(new SubmitEvent('submit', { bubbles: true, cancelable: true }))
+
+    await flush()
+
+    // Stands in for the Form workflow, which clears its own marks once the field validates again.
+    name.removeAttribute('aria-invalid')
+
+    delete name.dataset.uiValidationInvalid
+
+    name.setAttribute('aria-invalid', 'false')
+
+    close()
+
+    expect(name.getAttribute('aria-invalid')).toBe('false')
+  })
+
+  it('marks client errors in a form that skips native validation', () => {
+    const { form, name } = fixture()
+
+    controller = createLumenDialogFormController(form)
+
+    name.value = ''
+
+    form.dispatchEvent(new SubmitEvent('submit', { bubbles: true, cancelable: true }))
+
+    expect(name.getAttribute('aria-invalid')).toBe('true')
+    expect(query('#name-error', HTMLElement).textContent).toBe('Enter a project name.')
   })
 
   it('rejects waitUntil after the event dispatch', () => {
