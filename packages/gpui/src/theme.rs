@@ -93,8 +93,7 @@ impl Global for LumenThemeGlobal {}
 /// [`init`](crate::init) or any `apply_*` call.
 pub fn current_theme(cx: &App) -> LumenThemeSelection {
     cx.try_global::<LumenThemeGlobal>()
-        .map(|global| global.0.clone())
-        .unwrap_or_default()
+        .map_or_default(|global| global.0.clone())
 }
 
 /// Installs a built-in preset and shows it in `scheme`.
