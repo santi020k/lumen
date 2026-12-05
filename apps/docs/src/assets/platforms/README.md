@@ -1,6 +1,6 @@
 # README platform previews
 
-<!-- cspell:words prebuild screencapture -->
+<!-- cspell:words lsappinfo prebuild screencapture -->
 
 [Documentation app](../../../README.md) · [Web preview](../../../../../README.md#one-system-your-framework) · [Native previews](../../../../../README.md#try-it-on-native)
 
@@ -49,8 +49,10 @@ mode:
 
 The Google Play phone set and `android.webp` were recaptured on December 4, 2026, from local
 `release/v6.0.0` at `dec8e5b96`, after the Android Home redesign ("Explore Lumen"), with the same
-command, emulator, and display override. The iPhone and iPad store sets and `apple.webp` still come
-from the December 2 pass and show the earlier Apple Home.
+command, emulator, and display override. The iPhone and iPad store sets and `apple.webp` followed the
+same day from `ef34ddc99`, with `pnpm playground:apple:capture-store` on private clones of the same
+iPhone 18 Pro Max and iPad Pro 13-inch (M5) iOS 27.0 simulators, passed through
+`LUMEN_IPHONE_STORE_UDID` and `LUMEN_IPAD_STORE_UDID` so no other process drove them.
 
 The same pass refreshed both store sets and the native documentation previews in
 `apps/docs/public/native-previews`, at their existing sizes:
@@ -65,11 +67,15 @@ The same pass refreshed both store sets and the native documentation previews in
   emulator, showing the Components destination that the docs live preview opens. Android draws the
   system font because the bundled Inter is a variable font without registered static weights.
 
-The Mac store set in `apps/playground-apple/Store/macOS/Screenshots` was recaptured the same day
-from `e6fb8e657`, with the `pnpm playground:mac:app` Debug build on macOS 27.2.1 and Xcode 27.2. Each
-scene launched the app with `-ApplePersistenceIgnoreState YES` and its `--destination` (plus `--dark`),
-in a 1240 × 818 point window on the built-in 2× display, activated it, moved the pointer over the title
-bar, and captured the window with `screencapture -o -l` once two frames matched.
+The Mac store set in `apps/playground-apple/Store/macOS/Screenshots` was recaptured on December 4,
+2026, from `649dff2db`, with the `pnpm playground:mac:app` Debug build on macOS 27.2.1 and Xcode 27.2.
+Each scene launched the app with `-ApplePersistenceIgnoreState YES` and its `--destination` (plus
+`--dark`), in a 1240 × 818 point window on the built-in 2× display. Light scenes also pass
+`-NSRequiresAquaSystemAppearance YES`, so they stay light when macOS is in dark mode. The pointer was
+parked on the menu bar before each launch, because moving it later doesn't clear a hover highlight.
+After activation, `lsappinfo front` confirmed the app was in front, so the window rendered active.
+`screencapture -o -l` then captured the window once two captures about 150 ms apart matched; a
+focused text field blinks its caret, so captures a second apart rarely match.
 `apps/docs/scripts/prepare-mac-release-screenshots.mjs` then cropped and exported the 1280 × 800 PNGs.
 The capturing shell needs macOS Screen Recording permission, and nothing else may click on screen
 during the run. The checksums and capture records in the
