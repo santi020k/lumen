@@ -5,9 +5,24 @@ import { join } from 'node:path'
 import { describe, expect, test as it } from 'vitest'
 
 import { bundledV5ReleaseVersions } from './consumer-release-versions.js'
-import { formatLumenVersionMigration, migrateLumenVersion } from './version-migration.js'
+import { assertLumenMigrationVersion, formatLumenVersionMigration, migrateLumenVersion } from './version-migration.js'
 
 describe('v5 version migration', () => {
+  it.each(['v2', 'v3', 'v4'])('points programmatic %s callers to the Lumen 5 CLI', version => {
+    expect(() => {
+      assertLumenMigrationVersion(version)
+    }).toThrow(`npx @santi020k/lumen@5 migrate ${version} --dry-run`)
+  })
+
+  it('rejects a v6 migration with the doctor and audit path', () => {
+    expect(() => {
+      assertLumenMigrationVersion('v6')
+    }).toThrow('lumen doctor and lumen audit-consumer . --version 6.0.0')
+    expect(() => {
+      assertLumenMigrationVersion('v5')
+    }).not.toThrow()
+  })
+
   it('inventories bundled v5 dependencies without mutating the project', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-version-dependencies-'))
     const manifest = JSON.stringify({

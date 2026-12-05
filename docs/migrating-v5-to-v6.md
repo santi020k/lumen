@@ -53,9 +53,32 @@ pnpm add @santi020k/lumen-astro@6 @santi020k/lumen-react@6 @santi020k/lumen-elem
 pnpm add -D @santi020k/lumen@6
 ```
 
-Keep only the adapters your application already uses. Lumen 1.x and 2.x projects should first run
+Move `@santi020k/lumen-core` to 6 as well if you import it directly, as the PhoneInput and palette
+examples below do: `pnpm add @santi020k/lumen-core@6`.
+
+Native and Rust packages move to 6.0.0 the same way:
+
+```swift
+.package(url: "https://github.com/santi020k/lumen", exact: "6.0.0")
+```
+
+```kotlin
+implementation("com.santi020k:lumen-compose:6.0.0")
+implementation("com.santi020k:lumen-compose-wear:6.0.0")
+```
+
+```bash
+pnpm add @santi020k/lumen-react-native@6
+cargo add lumen-dioxus@6.0
+```
+
+The `lumen-gpui-theme`, `lumen-gpui` and `lumen-gpui-ce` crates also release at 6.0.0.
+
+Keep only the adapters your application already uses. Projects older than Lumen 5 first run the
+Lumen 5 CLI migrations in order from their version, for example
 `npx @santi020k/lumen@5 migrate v2 --dry-run`, then `v3`, `v4` and `v5`, before upgrading to 6.
-`lumen migrate v5` remains available in the Lumen 6 CLI.
+`lumen migrate v5` remains available in the Lumen 6 CLI. Lumen 6 has no source migration of its own,
+and `lumen migrate v6` points you to the doctor and audit below.
 
 ## 2. Run the doctor
 
@@ -87,10 +110,14 @@ them from any CI allowlist.
 
 The v6 consumer audit includes these removal findings alongside the existing package, patch and CSS
 checks. It groups imported React Select, DataTable and Popconfirm components by the behavior to
-review, and flags chart and Stat imports across web adapters. Each advisory includes an example,
-a concrete interaction or visual check, and a section link. Imports are review signals, including
-aliased and selective imports; they do not establish that your application is broken. Use `--json`
-to consume the same findings in tooling. Older release targets keep their own review behavior.
+review, and flags chart and Stat imports across web adapters. It also flags React and Elements
+theme toggles and `theme-change` listeners, React and Elements trees, React `DataTableView`, React
+DataTable `onSortChange` handlers and Tour `hidden={false}`, plus the removed
+`ui-button--disabled`, `ui-toggle--pressed` and `data-ui-theme-hue` names in stylesheets, markup and
+scripts. Each advisory includes an example, a concrete interaction or visual check, and a section
+link. Imports and source text are review signals, including aliased and selective imports; they do
+not establish that your application is broken. Use `--json` to consume the same findings in tooling.
+Older release targets keep their own review behavior.
 
 Theme detection covers static JavaScript imports, exports and literal dynamic imports; CSS
 `@import`, including `url(...)`; Astro front matter and literal markup presets; and HTML style/script
@@ -114,12 +141,13 @@ hand. Palette names such as `data-lumen-palette="field"` and Santi020k Mono rema
 
 ```tsx
 import { getLumenPhoneCountry, type LumenPhoneCountry } from '@santi020k/lumen-core'
+import { PhoneInput } from '@santi020k/lumen-react'
 
 const countryOptions = ['US', 'CA', 'MX']
   .map(code => getLumenPhoneCountry(code))
   .filter((country): country is LumenPhoneCountry => country !== null)
 
-<PhoneInput countryOptions={countryOptions} name="phone" />
+export const ContactPhone = () => <PhoneInput countryOptions={countryOptions} name="phone" />
 ```
 
 Per-option `disabled` is no longer supported. When `countryOptions` no longer offers the selected
@@ -134,16 +162,18 @@ no submitted entry until an option is selected. This matches its visible placeho
 until the user chooses an option. If the first option is your intended default, set it explicitly:
 
 ```tsx
-;<Select
-  name="status"
-  aria-label="Status"
-  options={[
-    { value: 'draft', label: 'Draft' },
-    { value: 'published', label: 'Published' }
-  ]}
-  defaultValue="draft"
-  required
-/>
+export const StatusField = () => (
+  <Select
+    name="status"
+    aria-label="Status"
+    options={[
+      { value: 'draft', label: 'Draft' },
+      { value: 'published', label: 'Published' }
+    ]}
+    defaultValue="draft"
+    required
+  />
+)
 ```
 
 Use `value` with `onValueChange` for controlled selection. Check both form submission and reset;
@@ -210,6 +240,15 @@ uncontrolled visibility. Existing static children keep working.
 
 `SidebarProps` is now a union type, so `interface AppSidebarProps extends SidebarProps` fails with
 TS2312; declare `type AppSidebarProps = SidebarProps & { … }` instead.
+
+### Elements hosts
+
+- `lumen-button-link` now wraps one native `<a href>`: the host renders no box of its own, and the
+  link receives the button classes and `data-slot="button-link"`.
+- `lumen-back-to-top` is a `role="button"` host in the tab order; remove any `<button>` nested
+  inside it.
+- `lumen-navigation-menu` and `lumen-sidebar` set their own `navigation` and `complementary`
+  landmark roles unless you set `role`, so don't wrap them in `<nav>` or `<aside>`.
 
 ### Theme toggle
 
@@ -421,9 +460,15 @@ binary compatibility with Compose 4.1, so recompile anything built against it:
   `LumenSheet`, `LumenSchedule` and `LumenStat`. Each now has a single signature in which `tone`,
   `tint`, `closeLabel`, `now` or `trend` defaults to `null`.
 
-Calls that use named arguments or a trailing lambda compile unchanged. Name the argument if you pass
-`LumenButton` `content`, `LumenSheet` `actions`, `LumenStat` `graphic` or `LumenMenuItem` `onClick`
-positionally, or `LumenSchedule` `formatTime` as a trailing lambda.
+Calls with named arguments compile unchanged. Name the argument if you pass `LumenButton`
+`content`, `LumenSheet` `actions`, `LumenStat` `graphic` or `LumenMenuItem` `onClick` positionally,
+or if you pass any of these as a trailing lambda, because new defaulted parameters now follow them:
+`LumenSchedule` `formatTime`, `LumenCascader` `formatDisclosure`, and `onSelectionChange` on
+`LumenBarChart`, `LumenPieChart`, `LumenScatterChart` and `LumenComboChart`. New parameters also
+come before the last slot of `LumenAlert`, `LumenListRow`, `LumenDisclosure` and `LumenCarousel`
+(`content`), `LumenGauge` (`center`), `LumenSettingsRow` (`control`), `LumenKanbanBoard` and
+`LumenKanbanColumn` (`cardContent`) and `LumenTreeGrid` (`cellContent`). Trailing lambdas still
+compile there; name the slot when you pass it inside the parentheses.
 
 Wear actions add `loading` and `loadingLabel`; `LumenWearTheme` adds a named `theme` option.
 Existing named-argument and trailing-content calls keep their defaults. Name a positional `content`
@@ -437,8 +482,15 @@ declaration with that parameter defaulted: `LumenEmptyState`, `LumenStat`, `Lume
 `LumenTextarea`, `LumenSearchField`, `LumenSpinner`, `LumenCard`, `LumenButton`, `LumenIconButton`,
 `.lumenTheme` and `.lumenAlertDialog`. The defaults are unchanged, so ordinary calls compile and
 render as before. Only an unapplied reference to a removed overload, such as `LumenSpinner.init(_:)`
-or `lumenTheme(_:enforceColorScheme:)`, needs the full selector (for example
-`LumenSpinner.init(_:tint:)`) or a closure.
+or `lumenTheme(_:enforceColorScheme:)`, needs a change: wrap it in a closure such as
+`{ LumenSpinner($0) }`, or annotate the full selector's function type, because
+`LumenSpinner.init(_:tint:)` alone matches both its `LocalizedStringKey` and `LumenTextContent`
+overloads.
+
+Other SwiftUI initializers gain defaulted parameters, such as the button `tone`, badge `variant`,
+divider `orientation`, chart `heading` and `description`, and toast `dismissLabel`. Ordinary calls
+compile unchanged; unapplied references need the same treatment. The contract's
+`swiftApiBreakages` list records every changed declaration against 5.4.0.
 
 The new custom-label `LumenDateField` overload requires `accessibilityLabel: LumenTextContent`,
 which names the native picker directly rather than relying on an arbitrary label view's text.
@@ -495,6 +547,7 @@ starter palette with ThemeBuilder's `elevation: 'flat'` and `radiusScale: 0.6` i
 | React Native `themes/field`, `themes/clay`, `themes/kinjar`; SwiftUI `LumenNamedTheme.field`, `.clay`, `.kinjar`; Compose `LumenNamedThemes.Field`, `.Clay`, `.Kinjar` | Wrap the corresponding palette with `lumenPaletteToThemePack` and pass it to `exportLumenThemePackNative`                                                                                                               |
 | React Native `preset="studio"`, SwiftUI `LumenThemePreset.studio` and Compose `LumenThemePreset.Studio`                                                                | Use the Studio named theme (`studioTheme` from `themes/studio`, `LumenNamedTheme.studio`, `LumenNamedThemes.Studio`), or export the `studio` starter palette the same way                                               |
 | SwiftUI `LumenPresetColors.studioLight` and `.studioDark`; Compose `LumenPresetColors.StudioLight` and `StudioDark`                                                    | Apply the Studio named theme (`.lumenThemeScope(.studio)`, `LumenNamedThemes.Studio`), or export the `studio` starter palette with `exportLumenThemePackNative`, which writes light and dark `LumenColorPalette` values |
+| `@santi020k/lumen-tokens` `readingThemes.field` and `themePresets.studio`                                                                                              | Read a generated palette, or `readingThemes.studio` for the Studio product theme                                                                                                                                        |
 
 Palettes change semantic colors, leaving typography, shape, elevation and chart tokens to the chosen
 style. Review those properties when replacing a retired theme. Santi020k Mono remains available as
@@ -504,8 +557,8 @@ style. Review those properties when replacing a retired theme. Santi020k Mono re
 
 | Removed                                                                                                                                           | Replacement                                                                                            |
 | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `lumen migrate v4`, its programmatic v4 exports and the `.lumen/migrations-v4.json` ledger                                                        | Run `npx @santi020k/lumen@5 migrate v4` before upgrading a Lumen 3.x project. `lumen migrate v5` stays |
-| `lumen migrate v2`, `lumen migrate v3`, `migrateLumenV2*` and `LumenV2*` exports                                                                  | Run `npx @santi020k/lumen@5 migrate v2`, then `v3`, before upgrading Lumen 1.x or 2.x projects         |
+| `lumen migrate v4`, its programmatic v4 exports (`LumenMigrationVersion` is now `'v5'`) and the `.lumen/migrations-v4.json` ledger                | Run `npx @santi020k/lumen@5 migrate v4` before upgrading a Lumen 3.x project. `lumen migrate v5` stays |
+| `lumen migrate v2`, `lumen migrate v3`, `migrateLumenV2*`, `formatLumenV2Migration` and `LumenV2*` exports                                        | Run `npx @santi020k/lumen@5 migrate v2`, then `v3`, `v4` and `v5`, before upgrading Lumen 1.x or 2.x   |
 | Doctor ids `deprecated-surface-glass`, `deprecated-datatable-event`, `removed-surface-glass`, `removed-datatable-event` and `removed-root-export` | None. These Lumen 1.x and 2.x checks are gone; remove them from doctor configuration and CI allowlists |
 | MCP `lumen_get_migration` with `targetVersion: "4.0.0"`                                                                                           | Request `"5.0.0"` or `"6.0.0"`. The default is `"6.0.0"`                                               |
 | The flat `components` list from MCP `lumen_list_components` and the flat list from `lumen_list_native_components`                                 | Read `categories[].names`, or pass `detail: "descriptions"` and read `categories[].components`         |
@@ -526,6 +579,9 @@ Lumen 5 CLI's v4 migration for that project.
   stays while an installed Lumen package is older than 6. Pass `--target all` or set
   `LUMEN_MCP_TARGET=all` to keep every tool, or name targets such as `--target react,swiftui`.
   Hosted servers read the same choice from `?target=`.
+- Programmatic callers pass `getTokens({ theme }, data)` instead of `getTokens(data)`, read
+  `loadLumenData().migrationV6` instead of `.migration`, and treat `lumen_validate` `ruleId` as a
+  closed set of values.
 
 ## 4. Review the new default appearance
 
@@ -548,7 +604,10 @@ Field is removed, and Studio is now a denser product theme; see
 Review these areas before accepting new visual baselines:
 
 1. Product colors placed beside Lumen surfaces, such as logos, illustrations and charts.
-2. Custom `--brand` or `--ui-font` overrides that assumed the Lumen 5 values.
+2. Custom `--brand` or `--ui-font` overrides that assumed the Lumen 5 values. Every component root,
+   including Container, Stack, Grid and Form, now sets `font-family: var(--ui-font)`; if your app
+   sets its font only on `body`, set `--ui-font` too, or text inside these wrappers switches to the
+   theme's `--ui-font` (Inter by default).
 3. Success and danger buttons inside nested custom themes; check the actual foreground/background
    contrast in both schemes.
 4. Default web fields now match buttons at 40px, growing to 44px on coarse pointers and viewports
@@ -559,7 +618,11 @@ Review these areas before accepting new visual baselines:
 6. A web `Button` that renders a native `<button>` no longer carries `ui-button--disabled`. Its
    disabled look comes from `:disabled`, so setting `button.disabled` in a script restyles it.
    Custom CSS, tests and scripts that target the class on a native button should match `:disabled`
-   instead. React `Button asChild` and `<lumen-button>` keep the class.
+   instead. React `Button asChild` and `<lumen-button>` keep the class. A `loading` Button keeps
+   keyboard focus: it sets `aria-busy` and `aria-disabled="true"` instead of `disabled`. React
+   blocks activation itself; Astro blocks it, including form submission, only where `<UIPrimitives />`
+   is mounted. Update tests and CSS that expect `:disabled` on loading buttons, and pass `disabled`
+   as well if you need the native state.
 7. Tree branches with `aria-expanded="false"` now hide their `role="group"`. The Astro runtime
    toggles branches on click and from the keyboard; React, Elements and Dioxus markup must update
    `aria-expanded` from your own handlers, or the children stay hidden.
@@ -571,6 +634,8 @@ Review these areas before accepting new visual baselines:
    of text glyphs or hand-drawn paths. Their accessible names are unchanged; update UI tests and
    snapshots that matched `‹`, `›`, `+` or `−` text or the old SVG paths. Selective stylesheets for
    these components now include the `Icon` part.
+10. `Grid` and `Stack` rendered as `ul` or `ol` drop the browser bullets, indent and margins. Add
+    `role="list"` so Safari keeps announcing the list.
 
 ### Chart tones and stat values
 
@@ -618,7 +683,8 @@ Table and DataTable behave differently in ways your pages and tests may notice:
   to opt out. That DataTable renders no empty row, because the view's status reports empty results;
   pass `empty` to show one anyway.
 - A sticky-header wrapper is a focusable region named "Table". Name it with `aria-label` or
-  `aria-labelledby`, and update tests that count regions or tab stops.
+  `aria-labelledby`, and update tests that count regions or tab stops. The Astro `ToastViewport`
+  is also a region, named "Notifications".
 - Every DataTable renders a visually hidden `role="status"` element before its table, empty until
   `loading` fills it, and a `DataTableView` adds statuses of its own. Scope `getByRole('status')`
   and similar queries to the element you mean. With `scroll-cue`, `<lumen-table>` keeps
@@ -650,6 +716,16 @@ default theme. Named themes with their own elevation keep it.
   the one-time code draws grouped cells over one native input; ratings use solid stars.
 - `LumenStat` now defaults to the neutral tone, so a stat without a tone reads in ink beside a brand
   icon, as on the web. Pass the brand tone to keep a brand-colored value.
+- Button intents add an outline case: SwiftUI `LumenButtonIntent.outline`, Compose
+  `LumenButtonIntent.Outline` and React Native `'outline'`. A Swift `switch` or Kotlin `when` that
+  lists every intent stops compiling, and so does a TypeScript `never` exhaustiveness check; handle
+  the new case or add a default branch.
+- Segmented controls size to their segments on React Native and Compose, as on SwiftUI and the
+  web. For a full-width track with equal segments, pass `Modifier.fillMaxWidth()` on Compose or
+  `alignSelf: 'stretch'` (or a width) on React Native.
+- React Native `LumenAgenda` and `LumenSchedule` label days with localized dates instead of ISO keys
+  such as `2026-12-05`, in headings and accessible event labels. Pass
+  `formatDay={lumenCalendarDayKey}` to keep the old strings, and update UI tests that matched them.
 - Compose text fields place their label above the field instead of Material's floating label.
 - Sheets, dialogs, menus, tooltips, the navigation bar, section headers, skeletons, agenda,
   schedule and kanban follow the web chrome; overlays share one scrim. Kanban move controls are
@@ -737,6 +813,9 @@ None of these is required for the upgrade. Browse the
   `#[non_exhaustive]`, so matches need a wildcard arm. Use Rust 1.88 or later and review the
   [crate changelog](../packages/dioxus/CHANGELOG.md) and renderer limitations before choosing
   Dioxus Native.
+- The `lumen-gpui-theme`, `lumen-gpui` and `lumen-gpui-ce` crates bring Lumen presets, palettes,
+  icons and AI workbench widgets to GPUI applications; see the
+  [`lumen-gpui-theme` README](../packages/gpui-theme/README.md).
 
 ## 6. Verify
 

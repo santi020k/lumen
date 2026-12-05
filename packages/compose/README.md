@@ -244,9 +244,11 @@ you update:
   `LumenStat` each have one signature in which `tone`, `tint`, `closeLabel`, `now` or `trend`
   defaults to `null`, and the hidden `LumenCascader`, `LumenMenuItem` and
   `LumenTableColumn` overloads are gone. Recompile binaries built against 4.1. Calls with named
-  arguments or a trailing lambda need no change; name the argument where a call passed
-  `LumenButton` `content`, `LumenSheet` `actions`, `LumenStat` `graphic` or `LumenMenuItem`
-  `onClick` positionally, or `LumenSchedule` `formatTime` as a trailing lambda.
+  arguments need no change. Name the argument where a call passed `LumenButton` `content`,
+  `LumenSheet` `actions`, `LumenStat` `graphic` or `LumenMenuItem` `onClick` positionally, or passed
+  `LumenSchedule` `formatTime`, `LumenCascader` `formatDisclosure` or the `onSelectionChange` of
+  `LumenBarChart`, `LumenPieChart`, `LumenScatterChart` or `LumenComboChart` as a trailing lambda:
+  new defaulted parameters now follow them.
 - `LumenNamedThemes.Field`, `LumenThemePreset.Studio` and `LumenPresetColors.StudioLight` /
   `StudioDark` are removed. See [Retired Field, Clay, KinJar and the Studio preset](#retired-field-clay-kinjar-and-the-studio-preset)
   for generated replacements and the new `LumenNamedThemes.Studio`.
@@ -265,7 +267,8 @@ the solid brand fill (see [appearance presets](#appearance-presets)). The native
 `formatCount` and `LumenKanbanCard` `tag`. It also adds `LumenListRow` `selected` and `onClick`,
 `LumenSettingsRow` `onClick` with an optional `control`, `LumenDivider` `orientation`,
 `LumenDisclosure` `variant` and a `LumenText` overload for an `AnnotatedString`. Every addition is
-optional, so existing calls keep compiling.
+optional, so existing calls with named arguments keep compiling; a `when` over `LumenButtonIntent`
+needs an `Outline` branch or an `else`.
 Compose and Wear share the 6.0.0 release coordinate. To return to the previous release, restore the
 4.1.1 dependency pin and the previous icon names.
 

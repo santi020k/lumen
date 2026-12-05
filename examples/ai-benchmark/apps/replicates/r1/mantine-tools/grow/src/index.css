@@ -1,0 +1,9 @@
+/* Contrast fixes for secondary text and placeholders (WCAG 2.2 AA) */
+:root[data-mantine-color-scheme='light'] {
+  --mantine-color-placeholder: #5c636a;
+  --mantine-color-dimmed: #495057;
+}
+
+body {
+  overflow-x: hidden;
+}

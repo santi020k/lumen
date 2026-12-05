@@ -23,7 +23,7 @@ import {
   lumenRegistry
 } from './registry.js'
 import { auditLumenTokenCss, type LumenTokenAuditFinding } from './token-audit.js'
-import { formatLumenVersionMigration, migrateLumenVersion } from './version-migration.js'
+import { assertLumenMigrationVersion, formatLumenVersionMigration, migrateLumenVersion } from './version-migration.js'
 
 const args = process.argv.slice(2)
 const command = args[0] ?? 'help'
@@ -225,7 +225,8 @@ const help = [
   '  lumen create           Create a web app, Expo app, Swift package, or Compose screen',
   '  lumen rollout [version] [repositories...]  Inventory or upgrade pnpm consumers',
   '  lumen migrate v5       Preview the v5 upgrade review and manual review findings',
-  '  --dependencies        Include coordinated pnpm upgrades for the v5 migration',
+  '  --dependencies         Include coordinated pnpm upgrades for the v5 migration',
+  '                         Lumen 6 has no migrate v6: run lumen doctor and audit-consumer --version 6.0.0',
   '',
   'Options:',
   '  --cwd <path>           Target directory for lumen add, context and the audits',
@@ -243,7 +244,7 @@ const help = [
   '  --config <file>        Create: read a downloaded lumen-create.json configuration',
   '  --tailwind             Include the verified Tailwind cascade setup in lumen init',
   '  --json                 Print JSON for add, list, show, create, context, doctor, migrate and audits',
-  '  --version <semver>    Explicit target for audit-consumer (default bundled release)',
+  '  --version <semver>     Explicit target for audit-consumer (default bundled release)',
   '  --manifest <path>      Use a specific cross-platform release manifest',
   '  --apply                Apply a rollout or supported migration (migrations default to dry-run)',
   '  --allow-dirty          Allow rollout after recording an uncommitted baseline',
@@ -427,13 +428,15 @@ const run = async () => {
     }
 
     case 'migrate': {
-      if (name === 'v2' || name === 'v3' || name === 'v4') {
+      if (name === 'v6') {
         throw new Error(
-          `lumen migrate ${name} was removed in Lumen 6. Run it with the Lumen 5 CLI first: npx @santi020k/lumen@5 migrate ${name} --dry-run`
+          'Lumen 6 has no source migration. Upgrade the packages, then run lumen doctor and lumen audit-consumer . --version 6.0.0, and follow https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md.'
         )
       }
 
-      if (name !== 'v5') throw new Error('Missing or invalid migration. Use lumen migrate v5.')
+      if (!name) throw new Error('Missing migration. Use lumen migrate v5.')
+
+      assertLumenMigrationVersion(name)
 
       if (applyRollout && dryRun) throw new Error('Choose either --dry-run or --apply for lumen migrate.')
 

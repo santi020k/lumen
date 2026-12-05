@@ -35,7 +35,7 @@ const migrationSource = (targetVersion: LumenMigrationTarget, data: LumenData): 
       contract: data.migrationV5,
       contractSource: 'registry/lumen-5-contract.json',
       guidance:
-        'Preview lumen migrate v5 --dry-run --json in the consumer. Review application-specific behavior and dependency versions before applying changes.'
+        'Preview lumen migrate v5 --dry-run --json in the consumer; it reports review findings and rewrites no source. Projects older than Lumen 4 first run the earlier migrations with the Lumen 5 CLI (npx @santi020k/lumen@5 migrate v2, v3 and v4). Review application-specific behavior and dependency versions before applying changes.'
     }
   }
 
@@ -43,7 +43,7 @@ const migrationSource = (targetVersion: LumenMigrationTarget, data: LumenData): 
     contract: data.migrationV6,
     contractSource: 'registry/lumen-6-contract.json',
     guidance:
-      'Upgrade from Lumen 5 first, then run lumen doctor in the consumer to find removed compatibility surfaces. Projects older than Lumen 5 first run the Lumen 5 CLI migrations from their version in order (npx @santi020k/lumen@5 migrate v2, then v3, v4, and v5, each with --dry-run before --apply). Review application-specific behavior and dependency versions before applying changes.'
+      'Lumen 6 has no source migration. Bring projects older than Lumen 5 to Lumen 5 first with the Lumen 5 CLI migrations, in order from their version (npx @santi020k/lumen@5 migrate v2, then v3, v4, and v5, each with --dry-run before --apply). Then upgrade every Lumen package together and run lumen doctor and lumen audit-consumer . --version 6.0.0 in the consumer: the doctor reports removed imports, props and themes, and the audit flags behavior to review. Review application-specific behavior and dependency versions before applying changes.'
   }
 }
 

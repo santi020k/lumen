@@ -253,7 +253,7 @@ const inspectConsumerSource = async (
 
     if (contract) findings.push(...contractFindings(file, source, contract))
 
-    if (reviewV6 && !['.css', '.patch', '.yaml', '.json'].includes(extname(file))) {
+    if (reviewV6 && !['.patch', '.yaml', '.json'].includes(extname(file))) {
       findings.push(
         ...findLumen6BehaviorReviews(source, file).map(finding => ({
           ...finding,

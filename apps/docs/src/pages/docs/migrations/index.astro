@@ -24,12 +24,13 @@ const upgradeSteps = [
     title: 'Update packages together'
   },
   {
-    detail: 'It flags recognized removed icon and core imports, Card glass variants, and PhoneInput countries props.',
-    title: 'Run lumen doctor'
+    detail:
+      'The doctor flags removed icon and core imports, Card glass variants, PhoneInput countries props, and retired theme imports and presets; audit-consumer --version 6.0.0 adds behavior reviews.',
+    title: 'Run lumen doctor and audit-consumer'
   },
   {
     detail:
-      'Replace removed APIs and review React Select, DataTable and Popconfirm behavior. Application data stays the same.',
+      'Replace removed APIs and review React Select, DataTable, Popconfirm and theme toggle behavior. Theme toggles save under a new key; other application data stays the same.',
     title: 'Replace removed surfaces'
   },
   {
@@ -93,7 +94,13 @@ const previousGuides = [
           <ButtonLink href="/docs/migrations/v5-to-v6" showArrow>Read the v5 → v6 guide</ButtonLink>
           <ButtonLink href="/docs/classic" variant="secondary">Explore Lumen Classic</ButtonLink>
         </div>
-        <Code class="docs-upgrade-feature__command" code="pnpm exec lumen doctor" copy language="bash" variant="block" />
+        <Code
+          class="docs-upgrade-feature__command"
+          code={'pnpm exec lumen doctor\npnpm exec lumen audit-consumer . --version 6.0.0'}
+          copy
+          language="bash"
+          variant="block"
+        />
       </div>
       <ol class="docs-upgrade-steps" aria-label="Upgrade steps">
         {upgradeSteps.map((step, index) => (

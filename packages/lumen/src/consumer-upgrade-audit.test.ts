@@ -17,7 +17,7 @@ describe('consumer upgrade review signals', () => {
       'import "@santi020k/lumen-react/styles/themes/field.css"',
       'export const View = () => <main data-lumen-preset="field"><Choice options={[]} /></main>'
     ].join('\n')
-    const stylesheet = '@import "@santi020k/lumen-react/styles/themes/clay.css";'
+    const stylesheet = '@import "@santi020k/lumen-react/styles/themes/clay.css";\n.ui-toggle--pressed { color: red }'
 
     try {
       await writeFile(join(root, 'package.json'), manifest)
@@ -34,9 +34,14 @@ describe('consumer upgrade review signals', () => {
           'v6-popconfirm-callback-review',
           'v6-chart-tone-review',
           'removed-theme-import',
-          'removed-theme-preset'
+          'removed-theme-preset',
+          'v6-removed-toggle-pressed-class'
         ])
       )
+      expect(report.findings.find(finding => finding.rule === 'v6-removed-toggle-pressed-class')).toMatchObject({
+        classification: 'compatibility-review',
+        file: 'theme.css'
+      })
       expect(report.findings.find(finding => finding.rule === 'removed-theme-import')).toMatchObject({
         classification: 'compatibility-failure',
         severity: 'error'

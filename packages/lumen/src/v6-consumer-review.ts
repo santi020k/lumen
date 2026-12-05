@@ -1,4 +1,4 @@
-import { readComponentImports } from './component-imports.js'
+import { readComponentImports, readNamedValueImports } from './component-imports.js'
 import type { LumenDiagnosticFinding } from './integration-diagnostics.js'
 
 const migrationGuide = 'https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md'
@@ -52,9 +52,120 @@ const behaviorFinding = (file: string, review: BehaviorReview): LumenDiagnosticF
   severity: 'advisory'
 })
 
-/** Review imports, including aliases and selective entry points, without guessing callback behavior. */
-export const findLumen6BehaviorReviews = (source: string, file: string): LumenDiagnosticFinding[] => {
+interface TextSignalReview extends BehaviorReview {
+  scriptsOnly?: boolean
+  signals: readonly string[]
+}
+
+const textFinding = (file: string, review: BehaviorReview): LumenDiagnosticFinding => ({
+  ...behaviorFinding(file, review),
+  message: `${review.message} This source-text match can include comments or examples; it is a review signal, not proof of a regression.`
+})
+
+const themeToggleReview: BehaviorReview = {
+  anchor: 'theme-toggle',
+  example:
+    "useThemeToggle({ storageKey: 'theme' }) or <lumen-theme-toggle storage-key=\"theme\"> keeps choices saved by Lumen 5; useThemeToggle({ defaultTheme: 'dark' }) replaces useThemeToggle('dark').",
+  message:
+    'React and Elements theme toggles now save the visitor theme under lumen-theme instead of theme, and dispatch ui:theme-change with { previousTheme, storageKey, theme } instead of theme-change.',
+  rule: 'v6-theme-toggle-storage-review',
+  verification:
+    'Load the page with a theme saved under the old key, toggle it and reload. Check the storage key, any inline script that restores the theme before paint, and every theme-change listener.'
+}
+
+const themeToggleTextReview: TextSignalReview = {
+  ...themeToggleReview,
+  message: `If this code renders lumen-theme-toggle or listens to a Lumen theme toggle: ${themeToggleReview.message}`,
+  scriptsOnly: true,
+  signals: ["'theme-change'", '"theme-change"', '`theme-change`', '<lumen-theme-toggle']
+}
+
+const treeReview: BehaviorReview = {
+  anchor: '4-review-the-new-default-appearance',
+  example:
+    '<li role="treeitem" aria-expanded={open} onClick={toggle}> keeps a React or Elements branch toggleable; render open branches with aria-expanded="true".',
+  message: 'A treeitem with aria-expanded="false" now hides its role="group" children.',
+  rule: 'v6-tree-expanded-review',
+  verification:
+    'Expand and collapse each branch with the mouse and keyboard, and confirm that branches meant to start open render aria-expanded="true".'
+}
+
+const dataTableViewReview: BehaviorReview = {
+  anchor: 'tables',
+  example:
+    '<DataTableView …>{view => <DataTable … stickyHeader={false} empty="No orders" />}</DataTableView> restores the Lumen 5 frame and empty row.',
+  message:
+    'Tables inside a React DataTableView default to stickyHeader, scroll inside a 36rem focusable "Table" region and render no empty row.',
+  rule: 'v6-data-table-view-review',
+  verification:
+    'Compare the table height, header pinning, empty results and tab stops; name the sticky region with aria-label and update tests that count regions.'
+}
+
+const tableSortReview: BehaviorReview = {
+  anchor: 'tables',
+  example: 'onSortChange={sort => setSort(sort ?? defaultSort)} handles the third activation, which now passes null.',
+  message:
+    'A React sortable header now cycles ascending, descending, then back to unsorted, calling onSortChange(null).',
+  rule: 'v6-table-sort-review',
+  verification:
+    'Activate a sortable header three times and confirm the handler and any URL or saved-view state accept null.'
+}
+
+const tourHiddenReview: BehaviorReview = {
+  anchor: 'legacy-web-hooks',
+  example: '<Tour defaultOpen steps={steps} /> or <Tour open={open} onOpenChange={setOpen} steps={steps} />.',
+  message: 'React Tour no longer opens from hidden={false}; TourProps omits hidden.',
+  rule: 'v6-tour-hidden-review',
+  verification: 'Open and close the tour and confirm it starts in the intended state.'
+}
+
+const textReviews: readonly TextSignalReview[] = [
+  {
+    anchor: 'legacy-web-hooks',
+    example: 'Rename data-ui-theme-hue to data-ui-theme-brand-hue on the theme builder root or its hue input.',
+    message: 'Theme builders no longer read data-ui-theme-hue.',
+    rule: 'v6-removed-theme-hue-attribute',
+    signals: ['data-ui-theme-hue'],
+    verification: 'Load the theme builder and confirm it starts from the intended brand hue.'
+  },
+  {
+    anchor: 'legacy-web-hooks',
+    example: '<button class="ui-toggle" aria-pressed="true"> or data-state="on" on toolbar commands.',
+    message: 'The stylesheet no longer styles the legacy .ui-toggle--pressed class.',
+    rule: 'v6-removed-toggle-pressed-class',
+    signals: ['ui-toggle--pressed'],
+    verification: 'Toggle each control and confirm its pressed look and announced state.'
+  },
+  {
+    anchor: '4-review-the-new-default-appearance',
+    example: '.ui-button:disabled { … } matches a disabled native Lumen button.',
+    message:
+      'A Button that renders a native button no longer carries ui-button--disabled; React Button asChild and lumen-button keep it.',
+    rule: 'v6-button-disabled-class-review',
+    signals: ['ui-button--disabled'],
+    verification: 'Disable and re-enable each native button, including from scripts, and check its look and tests.'
+  },
+  themeToggleTextReview,
+  {
+    ...treeReview,
+    scriptsOnly: true,
+    // Element boundaries keep lumen-tree-grid and lumen-tree-select out.
+    signals: ['<lumen-tree>', '<lumen-tree ', '<lumen-tree\n', '<lumen-tree\r', '<lumen-tree\t', '<lumen-tree/']
+  }
+]
+
+/** Reads a named value import from a React subpath only when the module is mentioned at all. */
+const importsFromReactSubpath = (source: string, file: string, subpath: string, name: string): boolean => {
+  const path = `@santi020k/lumen-react/${subpath}`
+
+  return source.includes(path) && readNamedValueImports(source, file, path).includes(name)
+}
+
+const importReviews = (source: string, file: string): LumenDiagnosticFinding[] => {
   const imports = readComponentImports(source, file)
+  const reactComponents = new Set(imports.react.components)
+  const reactRootNames = new Set(imports.react.rootNames)
+
   const findings = imports.react.components.flatMap(component => {
     const review = reactReviews[component]
 
@@ -77,6 +188,54 @@ export const findLumen6BehaviorReviews = (source: string, file: string): LumenDi
           'Compare legends, summaries and fixed product meanings in light/dark and custom themes. Confirm that explicit tones, waterfall decreases and automatic axis bounds match the intended meaning.'
       })
     )
+  }
+
+  // The React ThemeToggle component is a presentational button; useThemeToggle owns storage.
+  const usesThemeToggle =
+    reactRootNames.has('useThemeToggle') ||
+    importsFromReactSubpath(source, file, 'hooks', 'useThemeToggle') ||
+    imports.elements.components.includes('ThemeToggle')
+
+  if (usesThemeToggle) findings.push(behaviorFinding(file, themeToggleReview))
+
+  if (reactComponents.has('Tree') || imports.elements.components.includes('Tree')) {
+    findings.push(behaviorFinding(file, treeReview))
+  }
+
+  if (
+    reactRootNames.has('DataTableView') ||
+    importsFromReactSubpath(source, file, 'components/data-table-view', 'DataTableView')
+  ) {
+    findings.push(behaviorFinding(file, dataTableViewReview))
+  }
+
+  if (reactComponents.has('DataTable') && source.includes('onSortChange')) {
+    findings.push(behaviorFinding(file, tableSortReview))
+  }
+
+  if (reactComponents.has('Tour') && source.includes('hidden={false}')) {
+    findings.push(behaviorFinding(file, tourHiddenReview))
+  }
+
+  return findings
+}
+
+/**
+ * Review imports, including aliases and selective entry points, without guessing callback behavior.
+ * Stylesheets, markup and scripts are also checked for removed class, attribute and event names.
+ */
+export const findLumen6BehaviorReviews = (source: string, file: string): LumenDiagnosticFinding[] => {
+  const stylesheet = file.endsWith('.css')
+  const findings = stylesheet ? [] : importReviews(source, file)
+  const rules = new Set(findings.map(finding => finding.rule))
+
+  for (const review of textReviews) {
+    if ((stylesheet && review.scriptsOnly) || rules.has(review.rule)) continue
+
+    if (review.signals.some(signal => source.includes(signal))) {
+      findings.push(textFinding(file, review))
+      rules.add(review.rule)
+    }
   }
 
   return findings

@@ -78,4 +78,90 @@ describe('v6 consumer behavior reviews', () => {
   ])('does not infer behavior from unrelated or type-only imports: %s', source => {
     expect(findLumen6BehaviorReviews(source, 'view.tsx')).toEqual([])
   })
+
+  it.each([
+    ['import { useThemeToggle as useScheme } from "@santi020k/lumen-react"', 'view.tsx'],
+    ['import { useThemeToggle } from "@santi020k/lumen-react/hooks"', 'view.tsx'],
+    ['import { LumenThemeToggleElement } from "@santi020k/lumen-elements"', 'page.ts'],
+    ['window.addEventListener("theme-change", update)', 'theme.ts'],
+    ['<lumen-theme-toggle></lumen-theme-toggle>', 'index.html']
+  ])('reviews theme toggle storage and events: %s', (source, file) => {
+    const findings = findLumen6BehaviorReviews(source, file)
+
+    expect(findings).toEqual([expect.objectContaining({ rule: 'v6-theme-toggle-storage-review', file })])
+    expect(findings[0]?.remediation).toContain("storageKey: 'theme'")
+    expect(findings[0]?.remediation).toContain('docs/migrating-v5-to-v6.md#theme-toggle')
+  })
+
+  it.each([
+    ['import { ThemeToggle } from "@santi020k/lumen-react"', 'view.tsx'],
+    ['import type { ThemeToggleOptions } from "@santi020k/lumen-react/hooks"\n// useThemeToggle()', 'view.tsx'],
+    ['import type { DataTableViewProps } from "@santi020k/lumen-react/components/data-table-view"', 'view.tsx'],
+    ['// import { DataTableView } from "@santi020k/lumen-react/components/data-table-view"', 'view.tsx'],
+    ['<lumen-tree-grid></lumen-tree-grid><lumen-tree-select></lumen-tree-select>', 'index.html']
+  ])('does not review presentational, type-only, commented or similarly named surfaces: %s', (source, file) => {
+    expect(findLumen6BehaviorReviews(source, file)).toEqual([])
+  })
+
+  it('reports the theme toggle review once per file and ignores the v6 event and Astro toggle', () => {
+    expect(
+      findLumen6BehaviorReviews(
+        'import { useThemeToggle } from "@santi020k/lumen-react"\nwindow.addEventListener("theme-change", update)',
+        'view.tsx'
+      )
+    ).toHaveLength(1)
+    expect(findLumen6BehaviorReviews('window.addEventListener("ui:theme-change", update)', 'theme.ts')).toEqual([])
+    expect(
+      findLumen6BehaviorReviews(
+        '---\nimport ThemeToggle from "@santi020k/lumen-astro/components/ThemeToggle"\n---\n<ThemeToggle />',
+        'page.astro'
+      )
+    ).toEqual([])
+  })
+
+  it('reviews React and Elements trees, table views, sorting and Tour hidden', () => {
+    const rules = (source: string, file = 'view.tsx') =>
+      findLumen6BehaviorReviews(source, file).map(finding => finding.rule)
+
+    expect(rules('import { Tree } from "@santi020k/lumen-react"')).toEqual(['v6-tree-expanded-review'])
+    expect(rules('import { LumenTreeElement } from "@santi020k/lumen-elements"', 'page.ts')).toEqual([
+      'v6-tree-expanded-review'
+    ])
+    expect(rules('<lumen-tree aria-label="Files"></lumen-tree>', 'index.html')).toEqual(['v6-tree-expanded-review'])
+    expect(rules('<lumen-tree>\n</lumen-tree>', 'page.astro')).toEqual(['v6-tree-expanded-review'])
+    expect(
+      rules('---\nimport Tree from "@santi020k/lumen-astro/components/Tree"\n---\n<Tree />', 'page.astro')
+    ).toEqual([])
+    expect(rules('import { DataTableView } from "@santi020k/lumen-react"')).toEqual(['v6-data-table-view-review'])
+    expect(rules('import { DataTableView } from "@santi020k/lumen-react/components/data-table-view"')).toEqual([
+      'v6-data-table-view-review'
+    ])
+    expect(rules('import { DataTable } from "@santi020k/lumen-react"\n<DataTable onSortChange={setSort} />')).toEqual([
+      'v6-datatable-selection-review',
+      'v6-table-sort-review'
+    ])
+    expect(rules('import { Tour } from "@santi020k/lumen-react"\n<Tour hidden={false} steps={steps} />')).toEqual([
+      'v6-tour-hidden-review'
+    ])
+    expect(rules('import { Tour } from "@santi020k/lumen-react"\n<Tour defaultOpen steps={steps} />')).toEqual([])
+  })
+
+  it.each([
+    ['.ui-toggle--pressed { color: red }', 'styles.css', 'v6-removed-toggle-pressed-class'],
+    ['.ui-button--disabled { opacity: 0.5 }', 'styles.css', 'v6-button-disabled-class-review'],
+    ['<section data-ui-theme-builder data-ui-theme-hue="262">', 'page.astro', 'v6-removed-theme-hue-attribute'],
+    ['button.classList.contains("ui-button--disabled")', 'button.ts', 'v6-button-disabled-class-review']
+  ])('reviews removed class and attribute names in source text: %s', (source, file, rule) => {
+    const findings = findLumen6BehaviorReviews(source, file)
+
+    expect(findings).toEqual([expect.objectContaining({ rule, file, severity: 'advisory' })])
+    expect(findings[0]?.message).toContain('source-text match')
+  })
+
+  it('does not report theme toggle event names or current replacements in stylesheets', () => {
+    expect(findLumen6BehaviorReviews('/* "theme-change" */ .ui-toggle[aria-pressed="true"] {}', 'styles.css')).toEqual(
+      []
+    )
+    expect(findLumen6BehaviorReviews('<section data-ui-theme-brand-hue="262">', 'page.astro')).toEqual([])
+  })
 })

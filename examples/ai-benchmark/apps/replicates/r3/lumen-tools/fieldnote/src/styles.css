@@ -1,0 +1,77 @@
+/* Page base + layout only; all UI elements come from Lumen. */
+body {
+  margin: 0;
+  background: hsl(var(--canvas));
+  color: hsl(var(--ink));
+  font-family: var(--ui-font);
+}
+
+:root { --page-gap: 1.5rem; --page-pad: 1.5rem; }
+:root[data-ui-density='compact'] { --page-gap: 0.625rem; --page-pad: 0.75rem; }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem var(--page-pad);
+  background: hsl(var(--canvas));
+  border-bottom: 1px solid hsl(var(--ink) / 0.15);
+}
+.brand { margin: 0; font-size: 1.25rem; font-weight: 700; margin-inline-end: auto; }
+.nav-desktop { display: flex; gap: 0.25rem; }
+.menu-button { display: none; }
+
+.page {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--page-pad);
+  display: flex;
+  flex-direction: column;
+  gap: var(--page-gap);
+  min-width: 0;
+}
+.page > h1 { margin: 0; font-size: 1.75rem; }
+.page h2 { margin: 0; font-size: 1.1rem; }
+
+.stat-grid {
+  display: grid;
+  gap: var(--page-gap);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+.two-col {
+  display: grid;
+  gap: var(--page-gap);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--page-gap); }
+.list-row { display: grid; gap: 0.35rem; }
+.list-row-head { display: flex; justify-content: space-between; gap: 0.5rem; }
+.activity-row { display: flex; gap: 0.75rem; align-items: center; }
+.activity-row p { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.muted { color: hsl(var(--ink) / 0.75); font-size: 0.875rem; }
+.warn-list { margin: 0.5rem 0 0; padding-inline-start: 1.25rem; }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
+.toolbar > * { min-width: 0; }
+.toolbar .grow { flex: 1 1 14rem; }
+.toolbar .fixed { flex: 0 1 12rem; }
+.toolbar-end { margin-inline-start: auto; }
+.filter-field { display: flex; flex-direction: column; gap: 0.25rem; }
+.progress-cell { display: flex; align-items: center; gap: 0.5rem; min-width: 8rem; }
+.progress-cell > :first-child { flex: 1; }
+
+.form-stack { display: flex; flex-direction: column; gap: 1rem; }
+.settings-form { max-width: 32rem; }
+.drawer-nav { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem; }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.drawer-head h2 { margin: 0; }
+
+@media (max-width: 767.98px) {
+  .nav-desktop { display: none; }
+  .menu-button { display: inline-flex; }
+}

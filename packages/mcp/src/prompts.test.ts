@@ -136,6 +136,8 @@ describe('Lumen workflow prompts', () => {
 
       expect(latest).toContain('targetVersion "6.0.0"')
       expect(latest).toContain('lumen doctor --json')
+      expect(latest).toContain('lumen audit-consumer . --version 6.0.0 --json')
+      expect(latest).not.toContain('migrate v6')
     })
 
     expect(migratePromptText({ target: 'react', targetVersion: '5.0.0' })).toContain(

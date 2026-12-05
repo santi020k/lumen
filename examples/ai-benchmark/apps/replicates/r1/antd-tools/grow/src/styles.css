@@ -1,0 +1,29 @@
+:root { --gap: 24px; --pad: 24px; }
+[data-density='compact'] { --gap: 12px; --pad: 12px; }
+html, body { margin: 0; }
+body { overflow-x: hidden; }
+.skip-link { position: absolute; left: 8px; top: -48px; z-index: 2000; padding: 8px 12px; background: #fff; color: #000; border-radius: 4px; }
+.skip-link:focus { top: 8px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.app-header { display: flex; align-items: center; gap: 16px; padding-inline: 16px; height: 64px; line-height: normal; }
+.brand { font-size: 20px; font-weight: 700; margin: 0; white-space: nowrap; }
+.header-nav { flex: 1; min-width: 0; }
+.header-actions { margin-inline-start: auto; display: flex; gap: 8px; align-items: center; }
+.page { max-width: 1200px; margin: 0 auto; padding: var(--pad) 16px; display: flex; flex-direction: column; gap: var(--gap); box-sizing: border-box; width: 100%; }
+.page-title { margin: 0 !important; }
+.stat-grid { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
+.two-col { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.toolbar .grow { flex: 1 1 220px; min-width: 0; }
+.toolbar .fixed { flex: 0 1 190px; min-width: 140px; }
+.toolbar .end { margin-inline-start: auto; }
+.progress-row { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.progress-row .meta { display: flex; justify-content: space-between; gap: 8px; }
+.setting-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; width: 100%; }
+.setting-row > div { min-width: 0; display: flex; flex-direction: column; }
+.activity-text { overflow-wrap: anywhere; }
+.narrow { max-width: 480px; }
+.list-row { padding: calc(var(--gap) / 2) 4px; width: 100%; box-sizing: border-box; }
+.member-cell { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.member-text { min-width: 0; overflow-wrap: anywhere; }
+.activity-row { display: flex; gap: 12px; align-items: flex-start; }

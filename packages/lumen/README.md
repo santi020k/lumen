@@ -308,19 +308,23 @@ states, and application-owned callbacks. Preview them in the
 
 ### Upgrading from Lumen 5 to 6
 
-Lumen 6 has no `migrate v6` command. Run `lumen doctor --json` after upgrading; it reports each
-removed surface with its replacement:
+Lumen 6 has no `migrate v6` command. After upgrading, run `lumen doctor --json`, which reports each
+removed surface with its replacement, and `lumen audit-consumer . --version 6.0.0 --json`, which
+adds those findings to advisory reviews of changed behavior such as React Select, DataTable,
+Popconfirm, theme toggles, trees and chart tones:
 
-| Doctor id                    | Finds                                                 |
-| ---------------------------- | ----------------------------------------------------- |
-| `removed-icon-export`        | Static icon imports renamed to current Lucide names   |
-| `removed-icon-name`          | String icon names that no longer resolve              |
-| `removed-core-export`        | Imports of removed core aliases such as `lumenColors` |
-| `removed-card-glass-variant` | Card `variant="glass"`                                |
-| `removed-phone-countries`    | PhoneInput `countries`                                |
+| Doctor id                    | Finds                                                          |
+| ---------------------------- | -------------------------------------------------------------- |
+| `removed-icon-export`        | Static icon imports renamed to current Lucide names            |
+| `removed-icon-name`          | String icon names that no longer resolve                       |
+| `removed-core-export`        | Imports of removed core aliases such as `lumenColors`          |
+| `removed-card-glass-variant` | Card `variant="glass"`                                         |
+| `removed-phone-countries`    | PhoneInput `countries`                                         |
+| `removed-theme-import`       | Imports of retired theme stylesheets and React Native subpaths |
+| `removed-theme-preset`       | Retired `data-lumen-preset` values and legacy Studio presets   |
 
-The Lumen 1.x and 2.x checks `removed-surface-glass`, `removed-datatable-event` and
-`removed-root-export` no longer run. See the
+The Lumen 1.x and 2.x checks `deprecated-surface-glass`, `deprecated-datatable-event`,
+`removed-surface-glass`, `removed-datatable-event` and `removed-root-export` no longer run. See the
 [v5-to-v6 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md)
 for every replacement, including native icon renames.
 
@@ -333,10 +337,11 @@ without a package manifest or package-manager requirement. Native Swift/Maven pi
 application-owned.
 
 Run `lumen migrate v5` to review the v4-to-v5 contract without automatic source rewrites. With
-`--dependencies`, the bundled release manifest supplies each npm package's own target version;
-companion packages and tokens can retain their v4 versions. Catalogs, package-manager update
-arguments, release-age exceptions, lockfile verification, and the consumer audit use that same map.
-An explicit v5 target must match the bundled manifest; native Swift/Maven pins remain application-owned.
+`--dependencies`, the v5 contract supplies each npm package's own 5.0.0 release version; companion
+packages and tokens can retain their v4 versions. Catalogs, package-manager update arguments,
+release-age exceptions, lockfile verification, and the consumer audit use that same map. An explicit
+v5 target must be 5.0.0; native Swift/Maven pins remain application-owned. Projects already on
+Lumen 5 skip this step and upgrade straight to Lumen 6.
 See the [v4-to-v5 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md)
 for the upgrade sequence, asynchronous Astro initialization, optional selective delivery and recovery.
 
@@ -430,7 +435,7 @@ not proof of a broken flow. The audit never rewrites source or evaluates applica
 factory/provider presets. Studio product-theme imports and `data-lumen-preset="studio"` remain
 supported. It suggests current theme or palette replacements while retaining the appearance review. Dynamic values,
 namespace imports, custom wrappers and native SwiftUI/Compose members need manual review. See the
-[v6 upgrade checks](../../docs/migrating-v5-to-v6.md#2-run-the-doctor) for detection limits and the
+[v6 upgrade checks](https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md#2-run-the-doctor) for detection limits and the
 complete behavior contracts.
 
 The theme file maps scope names to complete semantic-token objects, such as

@@ -275,7 +275,7 @@ so clients without Agent Skills still follow the same workflows.
 | --------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `lumen-build`   | `request` (required), `target`                             | Check versions, set up, search, read usage contracts, apply tokens and icons, then validate.      |
 | `lumen-review`  | `scope` (required), `target`                               | Check versions, validate web files, then review setup, contracts, accessibility, and v6 removals. |
-| `lumen-migrate` | `targetVersion` (`6.0.0` by default, or `5.0.0`), `target` | Read the migration contract, run the doctor or codemod preview, upgrade, then verify.             |
+| `lumen-migrate` | `targetVersion` (`6.0.0` by default, or `5.0.0`), `target` | Read the migration contract, run the doctor and consumer audit or the v5 preview, then verify.    |
 
 `target` accepts `astro`, `react`, `elements`, `dioxus`, `react-native`, `swiftui`, `compose`,
 `widgetkit`, `wearos`, or `harmonyos` and completes from those values. Free-text arguments are limited to 4,000 characters.
