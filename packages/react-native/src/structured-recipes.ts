@@ -1,3 +1,5 @@
+import type { PlatformOSType, TextStyle } from 'react-native'
+
 import type { LumenIconName } from './icons.generated.js'
 import {
   type LumenToneMixTone,
@@ -5,6 +7,7 @@ import {
   mixLumenColors,
   resolveLumenBorderWidth,
   resolveLumenCardBorderColor,
+  resolveLumenHeadingFontFamilyStyle,
   resolveLumenToneSurface
 } from './recipes.js'
 import type { LumenTheme } from './theme.js'
@@ -20,6 +23,24 @@ export type LumenErrorStateLayout = 'compact' | 'default' | 'page'
 export const resolveLumenErrorStateLiveRegion = (
   announcement: LumenErrorStateAnnouncement
 ): 'assertive' | 'none' | 'polite' => (announcement === 'off' ? 'none' : announcement)
+
+export interface LumenListRowState {
+  /** Pressed, or hovered by a pointer. */
+  active: boolean
+  selected: boolean
+}
+
+/**
+ * Row fills after web list options and sidebar items: a selected row fills with brand-soft, and a resting row
+ * stays transparent like `.ui-item`. A pressed or hovered row takes surface-muted, the web hover fill that
+ * SwiftUI and Compose rows also use. Selection wins, as in list options, so a selected row keeps its fill
+ * while pressed.
+ */
+export const resolveLumenListRowBackground = (colors: LumenTheme['colors'], state: LumenListRowState): string => {
+  if (state.selected) return colors.brandSoft
+
+  return state.active ? colors.surfaceMuted : 'transparent'
+}
 
 export const resolveLumenMetricColor = (colors: LumenTheme['colors'], tone: LumenMetricTone): string => {
   if (tone === 'accent') return colors.accent
@@ -168,3 +189,18 @@ export const resolveLumenErrorStatePanel = (theme: LumenTheme, layout: LumenErro
 /** Error states tint their graphic with danger; offline states stay neutral. */
 export const resolveLumenErrorStateToneColor = (colors: LumenTheme['colors'], kind: LumenErrorStateKind): string =>
   kind === 'offline' ? colors.inkMuted : colors.danger
+
+// Web `.ui-section-header__title`: an 18pt heading at 1.25 in the theme's heading face and weight (bold by
+// default), with -0.01em tracking unless the theme sets its own.
+const sectionTitleSize = 18
+const defaultSectionTitleTracking = -0.01
+
+/** Section titles follow the theme's heading face, weight and tracking, including Paper's serif headings. */
+export const resolveLumenSectionTitleStyle = (theme: LumenTheme, platform: PlatformOSType): TextStyle => ({
+  color: theme.colors.ink,
+  fontSize: sectionTitleSize,
+  fontWeight: String(theme.appearance?.headingWeight ?? theme.fontWeights.bold) as TextStyle['fontWeight'],
+  letterSpacing: (theme.appearance?.headingTracking ?? defaultSectionTitleTracking) * sectionTitleSize,
+  lineHeight: sectionTitleSize * 1.25,
+  ...resolveLumenHeadingFontFamilyStyle(theme, platform)
+})

@@ -52,7 +52,7 @@ import {
   scaleLumenChartValue
 } from '@santi020k/lumen-core/charts'
 import { Fragment, type ReactElement, type ReactNode, useState } from 'react'
-import { Pressable, ScrollView, Text, type TextStyle, View, type ViewProps } from 'react-native'
+import { Platform, Pressable, ScrollView, Text, type TextStyle, View, type ViewProps } from 'react-native'
 import { Circle, Defs, G, Line, LinearGradient, Path, Rect, Stop, Svg, Text as SvgText } from 'react-native-svg'
 
 import { useLumenChartId, useLumenChartLayout } from './chart-layout.js'
@@ -77,6 +77,7 @@ import {
   resolveLumenNativeValueAxis,
   selectLumenCalendarHeatmapMonthLabels
 } from './chart-recipes.js'
+import { resolveLumenHiddenSvgProps } from './hidden-svg.js'
 import { resolveLumenBorderWidth } from './recipes.js'
 import { LumenRotatingGlyph } from './rotating-glyph.js'
 import { LumenChevronDownIconGraphic } from './static-icons/chevron-down.generated.js'
@@ -1315,8 +1316,7 @@ const LumenHeatmapLegend = ({
       accessibilityLabel={`${labels.chartLegend}: ${stops.map(stop => formatValue(stop.value)).join(', ')}`}
     >
       <Svg
-        aria-hidden
-        accessible={false}
+        {...resolveLumenHiddenSvgProps(Platform.OS)}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         height={34}
@@ -1389,8 +1389,7 @@ const LumenHeatmapPlot = ({
     >
       <ScrollView horizontal>
         <Svg
-          aria-hidden
-          accessible={false}
+          {...resolveLumenHiddenSvgProps(Platform.OS)}
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
           height={256}
@@ -1907,7 +1906,7 @@ const LumenIntervalPlot = ({ model, label }: { model: LumenNativeIntervalModel; 
 
   return (
     <ScrollView accessibilityLabel={label} horizontal>
-      <Svg accessible={false} height={model.height} width={model.width}>
+      <Svg {...resolveLumenHiddenSvgProps(Platform.OS)} height={model.height} width={model.width}>
         {renderLumenChartValueGrid({
           labels: model.tickLabels,
           theme,

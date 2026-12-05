@@ -1,4 +1,4 @@
-import type { ViewStyle } from 'react-native'
+import type { StyleProp, ViewStyle } from 'react-native'
 
 import { resolveLumenShadowStyle, withLumenAlpha } from './recipes.js'
 import type { LumenTheme } from './theme.js'
@@ -49,6 +49,54 @@ export const resolveLumenSegmentAppearance = (theme: LumenTheme, selected: boole
         }
       }
     : { backgroundColor: 'transparent', color: theme.colors.inkSoft, shadow: {} }
+
+export type LumenSegmentedLayout = 'fill' | 'hug'
+
+const flattenLumenViewStyle = (entry: unknown, result: ViewStyle = {}): ViewStyle => {
+  if (Array.isArray(entry)) {
+    const items: readonly unknown[] = entry
+
+    for (const item of items) flattenLumenViewStyle(item, result)
+  } else if (typeof entry === 'object' && entry !== null) {
+    Object.assign(result, entry)
+  }
+
+  return result
+}
+
+/**
+ * Web `.ui-segmented` is inline-flex, so the control hugs its segments, as the SwiftUI segmented picker does.
+ * Stretching it with `alignSelf: 'stretch'`, or giving it a width, fills that space instead.
+ */
+export const resolveLumenSegmentedLayout = (style: StyleProp<ViewStyle>): LumenSegmentedLayout => {
+  const flattened = flattenLumenViewStyle(style)
+
+  return flattened.alignSelf === 'stretch' || flattened.width !== undefined ? 'fill' : 'hug'
+}
+
+export interface LumenSegmentedLayoutStyles {
+  root: ViewStyle
+  segment: ViewStyle
+  track: ViewStyle
+}
+
+/**
+ * A hugging control keeps each segment at its label width, starting at the leading edge. A filling control
+ * stretches its track and shares the width equally between segments, as native segmented controls do; a
+ * label that no longer fits truncates.
+ */
+export const resolveLumenSegmentedLayoutStyles = (layout: LumenSegmentedLayout): LumenSegmentedLayoutStyles =>
+  layout === 'fill'
+    ? {
+        root: {},
+        segment: { flexBasis: 0, flexGrow: 1, flexShrink: 1 },
+        track: { alignSelf: 'stretch' }
+      }
+    : {
+        root: { alignSelf: 'flex-start', maxWidth: '100%' },
+        segment: { flexBasis: 'auto', flexGrow: 0, flexShrink: 1 },
+        track: { alignSelf: 'flex-start', maxWidth: '100%' }
+      }
 
 export interface LumenCheckboxBoxColors {
   backgroundColor: string

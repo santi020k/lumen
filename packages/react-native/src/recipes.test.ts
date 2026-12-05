@@ -12,6 +12,7 @@ import {
   resolveLumenDisabledButtonColors,
   resolveLumenFieldChrome,
   resolveLumenFontFamilyStyle,
+  resolveLumenHeadingFontFamilyStyle,
   resolveLumenIconButtonSize,
   resolveLumenIconSize,
   resolveLumenOverlayShadowStyle,
@@ -23,6 +24,7 @@ import {
 } from './recipes.js'
 import { createLumenTheme, lumenDarkTheme, lumenLightTheme } from './theme.js'
 import { luminousTheme } from './themes/luminous.js'
+import { paperTheme } from './themes/paper.js'
 import { signalTheme } from './themes/signal.js'
 import { studioTheme } from './themes/studio.js'
 import { voltageTheme } from './themes/voltage.js'
@@ -533,5 +535,21 @@ describe('Lumen React Native primitive recipes', () => {
 
     expect(appearance?.fontFamily).toBe('Inter')
     expect(resolveLumenFontFamilyStyle(systemFontTheme, 'web')).toEqual({})
+  })
+})
+
+describe('heading font family', () => {
+  it("uses Paper's serif headings and every other theme's own family", () => {
+    const paper = createLumenTheme('light', { definition: paperTheme })
+
+    expect(resolveLumenHeadingFontFamilyStyle(paper, 'ios')).toEqual({ fontFamily: 'Georgia' })
+    expect(resolveLumenHeadingFontFamilyStyle(paper, 'android')).toEqual({ fontFamily: 'serif' })
+    expect(resolveLumenHeadingFontFamilyStyle(paper, 'web')).toEqual({ fontFamily: 'serif' })
+    expect(resolveLumenHeadingFontFamilyStyle(lumenLightTheme, 'ios')).toEqual(
+      resolveLumenFontFamilyStyle(lumenLightTheme, 'ios')
+    )
+    expect(resolveLumenHeadingFontFamilyStyle(lumenLightTheme, 'web')).toEqual(
+      resolveLumenFontFamilyStyle(lumenLightTheme, 'web')
+    )
   })
 })

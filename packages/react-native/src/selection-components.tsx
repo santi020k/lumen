@@ -24,6 +24,8 @@ import {
   lumenSegmentDisabledOpacity,
   resolveLumenCheckboxBox,
   resolveLumenSegmentAppearance,
+  resolveLumenSegmentedLayout,
+  resolveLumenSegmentedLayoutStyles,
   resolveLumenSelectionState,
   resolveLumenTabAppearance
 } from './selection-recipes.js'
@@ -365,9 +367,10 @@ export const LumenSegmentedControl = ({
 }: LumenSegmentedControlProps): ReactElement => {
   const theme = useLumenTheme()
   const keyboard = useLumenOptionRadioKeyboard(options, value, onValueChange)
+  const layout = resolveLumenSegmentedLayoutStyles(resolveLumenSegmentedLayout(style))
 
   return (
-    <View ref={ref} {...props} style={[{ gap: theme.spacing.sm }, style]}>
+    <View ref={ref} {...props} style={[{ gap: theme.spacing.sm }, layout.root, style]}>
       {showLabel ? (
         <Text
           style={[
@@ -385,15 +388,18 @@ export const LumenSegmentedControl = ({
       <View
         accessibilityLabel={label}
         accessibilityRole="radiogroup"
-        style={{
-          backgroundColor: theme.colors.surfaceStrong,
-          borderColor: theme.colors.line,
-          borderRadius: theme.radii.sm,
-          borderWidth: resolveLumenBorderWidth(theme),
-          flexDirection: 'row',
-          gap: segmentTrackInset,
-          padding: segmentTrackInset
-        }}
+        style={[
+          {
+            backgroundColor: theme.colors.surfaceStrong,
+            borderColor: theme.colors.line,
+            borderRadius: theme.radii.sm,
+            borderWidth: resolveLumenBorderWidth(theme),
+            flexDirection: 'row',
+            gap: segmentTrackInset,
+            padding: segmentTrackInset
+          },
+          layout.track
+        ]}
       >
         {options.map((option, optionIndex) => {
           const selected = value === option.value
@@ -426,16 +432,12 @@ export const LumenSegmentedControl = ({
                   alignItems: 'center',
                   backgroundColor: appearance.backgroundColor,
                   borderRadius: Math.max(0, theme.radii.sm - 2),
-                  // Segments start from their label width, like web's inline segments, then share the
-                  // remaining track, so a longer label is not truncated to keep equal widths.
-                  flexBasis: 'auto',
-                  flexGrow: 1,
-                  flexShrink: 1,
                   justifyContent: 'center',
                   opacity: state.disabled ? lumenSegmentDisabledOpacity : resolveLumenButtonOpacity(false, pressed),
                   paddingHorizontal: 14,
                   paddingVertical: 6
                 },
+                layout.segment,
                 appearance.shadow
               ]}
             >
