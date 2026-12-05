@@ -888,24 +888,9 @@ const themeFontParts = {
   TooltipContent: 'Tooltip'
 }
 
-// Pass-through wrappers arrange, animate or hide content the consumer supplies and draw no text of their own.
-// SplitText animates the text of the heading or paragraph it sits in. They inherit, so that content keeps the
-// consumer's font; Lumen components inside them still set the theme font themselves.
-const themeFontWrappers = new Set([
-  'Affix',
-  'ChartMotion',
-  'Container',
-  'Direction',
-  'Form',
-  'Grid',
-  'MotionGroup',
-  'Parallax',
-  'SplitText',
-  'Stack',
-  'ViewProgress',
-  'VisuallyHidden',
-  'Watermark'
-])
+// ChartMotion adds no class of its own and wraps a chart that sets the font itself. SplitText animates the text of
+// the heading or paragraph it sits in, so it takes that element's font instead of resetting it.
+const themeFontInheritors = new Set(['ChartMotion', 'SplitText'])
 
 test('every component root sets the theme font instead of falling back to the page font', async () => {
   const canonical = await read('packages/lumen/styles.css')
@@ -917,11 +902,11 @@ test('every component root sets the theme font instead of falling back to the pa
   // Text-level parts and BEM elements inherit from their root instead of resetting the font.
   for (const selector of roots) assert.match(selector, /^\.ui-[a-z\d]+(?:-[a-z\d]+)*$/u, selector)
 
-  for (const name of [...Object.keys(themeFontParts), ...themeFontWrappers])
+  for (const name of [...Object.keys(themeFontParts), ...themeFontInheritors])
     assert.ok(components.includes(name), `${name} is no longer a public component`)
 
   const owners = components
-    .filter(name => !themeFontWrappers.has(name))
+    .filter(name => !themeFontInheritors.has(name))
     .map(name => {
       const owner = themeFontParts[name] ?? name
 

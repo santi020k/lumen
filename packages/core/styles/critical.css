@@ -527,12 +527,13 @@
     border: 0;
   }
 
-  /* Every component root sets the theme font so it never falls back to the page font when an app styles no
-     body. Parts inherit from their root, and pass-through layout wrappers inherit so the consumer's own content
-     keeps its font. Zero specificity lets mono parts, presets and consumer classes override it. The roots are
-     checked against the component catalog in scripts/component-css.test.mjs. */
+  /* Every component root, layout wrappers included, sets the theme font so it never falls back to the page font
+     when an app styles no body. Parts inherit from their root. Zero specificity lets mono parts, presets and
+     consumer classes override it; apps change the font through --ui-font. The roots are checked against the
+     component catalog in scripts/component-css.test.mjs. */
   :where(
     .ui-accordion,
+    .ui-affix,
     .ui-agenda,
     .ui-alert,
     .ui-alert-dialog,
@@ -576,6 +577,7 @@
     .ui-combo-chart,
     .ui-combobox,
     .ui-command,
+    .ui-container,
     .ui-context-navigation,
     .ui-copy-button,
     .ui-country-flag,
@@ -586,6 +588,7 @@
     .ui-descriptions,
     .ui-device-frame,
     .ui-dialog,
+    .ui-direction,
     .ui-drawer,
     .ui-empty,
     .ui-error-state,
@@ -597,11 +600,13 @@
     .ui-file-upload,
     .ui-filter-bar,
     .ui-floating-badge,
+    .ui-form,
     .ui-formatted-date,
     .ui-formatted-number,
     .ui-funnel-chart,
     .ui-gradient-divider,
     .ui-graphic,
+    .ui-grid,
     .ui-heading-anchor,
     .ui-heatmap,
     .ui-hero,
@@ -638,12 +643,14 @@
     .ui-message-actions,
     .ui-message-scroller,
     .ui-meter,
+    .ui-motion-group,
     .ui-navigation-menu,
     .ui-note,
     .ui-number-field,
     .ui-page-header,
     .ui-page-nav,
     .ui-pagination,
+    .ui-parallax,
     .ui-particles,
     .ui-phone-input,
     .ui-phone-number,
@@ -696,6 +703,7 @@
     .ui-sparkline,
     .ui-speed-dial,
     .ui-spinner,
+    .ui-stack,
     .ui-stat,
     .ui-stat-group,
     .ui-status-dot,
@@ -730,9 +738,12 @@
     .ui-tree-select,
     .ui-tvp,
     .ui-typography,
+    .ui-view-progress,
     .ui-virtual-list,
     .ui-visual-effect,
+    .ui-visually-hidden,
     .ui-waterfall-chart,
+    .ui-watermark,
     .ui-world-map
   ) {
     box-sizing: border-box;
