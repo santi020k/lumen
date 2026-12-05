@@ -58,6 +58,9 @@ internal fun lumenSwitchUncheckedBorder(colors: LumenColorPalette, defaultTheme:
 /**
  * A labeled switch row with one toggle target.
  *
+ * TalkBack reads the visible [label] and [description] once. With [showLabel] off, [label] stays
+ * the row's accessible name.
+ *
  * Pass localized [onLabel] and [offLabel] to expose the current state as text. TalkBack then
  * announces each change while the row keeps focus; without them, it reads the platform's own
  * on/off wording on focus but stays silent when the switch changes.
@@ -89,7 +92,9 @@ fun LumenToggle(
                 onValueChange = onCheckedChange
             )
             .semantics(mergeDescendants = true) {
-                contentDescription = label
+                // A visible label already names the row through its merged Text; repeating it as a
+                // content description makes TalkBack read the label twice.
+                if (!showLabel) contentDescription = label
                 if (stateLabel != null) stateDescription = stateLabel
             },
         horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Lg),
