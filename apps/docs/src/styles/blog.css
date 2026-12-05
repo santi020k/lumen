@@ -48,7 +48,7 @@
 
 /* Topic filtering replays a short entrance on the cards that stay. */
 .blog-grid > li[data-blog-filter-enter] > .blog-card {
-  animation: blog-filter-enter var(--ui-duration-standard, 240ms) var(--ui-ease-out, ease-out) both;
+  animation: blog-filter-enter var(--ui-duration-slow) var(--ui-ease) both;
   animation-delay: calc(var(--blog-filter-index, 0) * 45ms);
 }
 

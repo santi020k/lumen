@@ -155,9 +155,11 @@ export interface LumenGpuiWidgetRow {
   widget: string
 }
 
+const lumenGpuiRequirement = releaseManifest.release.gpui.version.split('.').slice(0, 2).join('.')
+
 export const lumenGpuiCargoToml = `[dependencies]
 gpui-kit = "0.12"
-lumen-gpui = { git = "https://github.com/santi020k/lumen", tag = "v${releaseManifest.release.version}" }`
+lumen-gpui = "${lumenGpuiRequirement}"`
 
 export const lumenGpuiInitSnippet = `use lumen_gpui::prelude::*;
 

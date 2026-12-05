@@ -617,6 +617,27 @@ test('lumen-gpui-theme reference sources select the MCP snapshot checks', () => 
   }
 
   assert.equal(classifyCiPaths(['packages/gpui-theme/tests/themes.rs']).mcp, false)
+
+  // The MCP snapshot reads lumen-gpui-theme, not the lumen-gpui crate that depends on it.
+  assert.equal(classifyCiPaths(['packages/gpui/src/lib.rs']).mcp, false)
+})
+
+test('crate publication workflows select the web release canary without native jobs', () => {
+  for (const path of [
+    '.github/workflows/publish-dioxus.yml',
+    '.github/workflows/publish-gpui-theme.yml',
+    '.github/workflows/publish-gpui.yml'
+  ]) {
+    const canary = classifyCanaryPaths([path])
+
+    assert.equal(canary.web, true, path)
+
+    assert.equal(canary.native, false, path)
+
+    assert.equal(canary.swift, false, path)
+
+    assert.equal(canary.compose, false, path)
+  }
 })
 
 test('hosted MCP deployment changes select protocol validation without native platform jobs', () => {

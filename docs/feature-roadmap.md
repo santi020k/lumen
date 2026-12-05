@@ -186,10 +186,6 @@ Renderer-independent number localization is included in the
   real events once Blitz reports mounted, pointer, and scroll events.
 - **P2: Blitz visual regression check.** Turn the Chrome and Blitz screenshot comparison of the
   gallery into a CI check with a per-component threshold.
-- **P1: Publish `lumen-gpui`.** The [crate](../packages/gpui/README.md) is `publish = false`.
-  Publishing it at the current major needs the steps `lumen-gpui-theme` took: a release-manifest
-  entry, a `check:package-majors` member, a version sync script, a Trusted Publishing workflow, and
-  a one-time manual bootstrap in the [GPUI release runbook](gpui-release.md).
 - **P2: More `lumen-gpui` widgets.** Port `MessageActions`, `PromptSuggestions`, and
   `SourceCitation` from the Dioxus AI set.
 
