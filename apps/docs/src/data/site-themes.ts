@@ -66,6 +66,13 @@ export const siteThemeFamilies = [
     colors: readingThemeColors('studio')
   },
   {
+    label: 'Aura',
+    value: 'aura',
+    preset: 'aura',
+    description: 'Gradient actions and glowing layers for AI and developer tools.',
+    colors: readingThemeColors('aura')
+  },
+  {
     label: 'Signal',
     value: 'signal',
     preset: 'signal',

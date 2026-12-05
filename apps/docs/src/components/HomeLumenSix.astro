@@ -14,7 +14,7 @@ const swatches = [
   { label: 'Danger', token: 'danger' }
 ] as const
 
-const productThemes = ['Luminous', 'Voltage', 'Signal', 'Studio'] as const
+const productThemes = ['Luminous', 'Voltage', 'Signal', 'Studio', 'Aura'] as const
 
 const highlights = [
   {
@@ -110,7 +110,7 @@ const highlights = [
         {productThemes.map(theme => <li><Badge variant="outline">{theme}</Badge></li>)}
       </ul>
       <div class="home-six__tile-copy">
-        <h3>Four new product themes</h3>
+        <h3>Five new product themes</h3>
         <p>Each ships light and dark schemes and bundled open-licensed fonts on every platform. Pair any of them with a <Link href="/docs/palettes">generated palette</Link>.</p>
       </div>
     </Card>

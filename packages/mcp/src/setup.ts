@@ -845,7 +845,7 @@ const verificationSteps = (
     ],
     gpui: [
       'Confirm lumen-gpui-theme resolves with zero transitive dependencies and that your gpui-kit / gpui-component app applies the selected ThemeConfig via Theme::update.',
-      'When using non-Inter presets (Manrope, Bricolage Grotesque, Montserrat), enable the `fonts` feature and call cx.text_system().add_fonts(lumen_gpui_theme::fonts::all_font_bytes()).',
+      'When using non-Inter presets (Manrope, Bricolage Grotesque, Montserrat, Geist), enable the `fonts` feature and call cx.text_system().add_fonts(lumen_gpui_theme::fonts::all_font_bytes()).',
       'Keep Cargo build artifacts outside the repository when validating locally and run cargo test --all-features and cargo clippy --all-targets --all-features -- -D warnings.'
     ],
     harmonyos: [

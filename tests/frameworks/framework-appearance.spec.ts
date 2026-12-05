@@ -5,6 +5,7 @@ const themes = [
   { name: 'luminous', light: '186 94% 26%', dark: '178 76% 56%' },
   { name: 'voltage', light: '236 80% 54%', dark: '234 100% 76%' },
   { name: 'studio', light: '0 0% 9%', dark: '0 0% 95%' },
+  { name: 'aura', light: '245 67% 55%', dark: '241 87% 77%' },
   { name: 'signal', light: '12 88% 42%', dark: '16 100% 64%' },
   { name: 'classic', light: '192 72% 24%', dark: '189 66% 30%' }
 ] as const
@@ -45,6 +46,11 @@ for (const adapter of ['react', 'elements'] as const) {
         await expect(host).toHaveCSS('--brand-solid', theme.dark)
         // Studio's 4/6/8px radii reach both adapters through the preset on the host.
         if (theme.name === 'studio') await expect(host).toHaveCSS('--ui-radius', '0.375rem')
+        // Aura's 8/12/20px radii and its brand gradient reach both adapters the same way.
+        if (theme.name === 'aura') {
+          await expect(host).toHaveCSS('--ui-radius', '0.75rem')
+          await expect(host).toHaveCSS('--ui-brand-fill', /^linear-gradient\(/u)
+        }
         for (const scheme of ['light', 'dark'] as const) {
           await host.evaluate((element, mode) => {
             element.setAttribute('data-lumen-scheme', mode)
@@ -63,6 +69,10 @@ for (const adapter of ['react', 'elements'] as const) {
           await expect(dialog).toHaveCSS('--brand-solid', theme[scheme])
           // Studio keeps surfaces flat but gives overlays a ring so dialogs stand apart from the page.
           if (theme.name === 'studio') await expect(dialog).toHaveCSS('--ui-shadow-lg', /^0 0 0 1px /u)
+          // Aura's glow elevation tints the dialog's hairline and bloom with the scheme's brand.
+          if (theme.name === 'aura') {
+            await expect(dialog).toHaveCSS('--ui-shadow-lg', new RegExp(`^0 0 0 1px hsl\\(${theme[scheme]} / `, 'u'))
+          }
           await page.keyboard.press('Escape')
           await expect(dialog).toBeHidden()
           await expect(trigger).toBeFocused()

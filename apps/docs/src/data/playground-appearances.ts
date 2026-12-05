@@ -5,7 +5,17 @@ import { siteThemeFamilies } from './site-themes'
  * The santi020k families only exist as root themes and Harbor is a community example,
  * so the playgrounds leave them out.
  */
-const scopedFamilyIds = new Set(['lumen', 'classic', 'glass', 'paper', 'luminous', 'voltage', 'studio', 'signal'])
+const scopedFamilyIds = new Set([
+  'lumen',
+  'classic',
+  'glass',
+  'paper',
+  'luminous',
+  'voltage',
+  'studio',
+  'aura',
+  'signal'
+])
 
 export const playgroundAppearances = siteThemeFamilies
   .filter(family => scopedFamilyIds.has(family.value))
