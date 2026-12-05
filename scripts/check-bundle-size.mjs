@@ -56,7 +56,9 @@ const measurements = [
   { file: 'packages/react/dist/virtual-list.js', gzip: 1_000, packageName: '@santi020k/lumen-react', raw: 3_000 },
   { file: 'packages/react/dist/rich-text-editor.js', gzip: 2_500, packageName: '@santi020k/lumen-react', raw: 10_000 },
   // 80bc1d141 added expandable records, a selection column and multi-sort: 9,173 to 13,223 raw bytes.
-  { file: 'packages/react/dist/data-table.js', gzip: 4_250, packageName: '@santi020k/lumen-react', raw: 13_900 },
+  // v6 table polish (record slots, secondary folds, loading and empty rows, sticky-header regions)
+  // took it to 17,149 raw and 5,072 gzip bytes; the budget keeps about 5% headroom.
+  { file: 'packages/react/dist/data-table.js', gzip: 5_300, packageName: '@santi020k/lumen-react', raw: 18_000 },
   { file: 'packages/react/dist/floating-panel.js', gzip: 2_100, packageName: '@santi020k/lumen-react', raw: 7_000 },
   // 258bacad5 imports the FilterBar close icon granularly instead of the whole catalog: 2,078 raw bytes.
   { file: 'packages/react/dist/dashboard.js', gzip: 800, packageName: '@santi020k/lumen-react', raw: 2_200 },
