@@ -1050,15 +1050,16 @@ describe('@santi020k/lumen-react', () => {
     const tableProps = table.props as Record<string, unknown> & {
       children: (ReactElement<Record<string, unknown>> | false)[]
     }
-    // The first child is the loading status, which renders only while `loading` is set. The second
-    // resets the DataTableView defaults for tables nested inside this one.
+    // The first child is the loading status, which stays mounted and is empty unless `loading` is
+    // set. The second resets the DataTableView defaults for tables nested inside this one.
     const [loadingStatus, viewReset] = tableProps.children
 
-    if (!viewReset) throw new Error('Expected DataTable to render its table.')
+    if (!loadingStatus || !viewReset) throw new Error('Expected DataTable to render its status and table.')
 
     const renderedTable = viewReset.props.children as ReactElement<Record<string, unknown>>
 
-    expect(loadingStatus).toBe(false)
+    expect(loadingStatus.props).toMatchObject({ className: 'ui-sr-only', role: 'status' })
+    expect(loadingStatus.props.children).toBeNull()
     expect(tableProps['aria-busy']).toBeUndefined()
     const tableChildren = renderedTable.props.children as ReactElement<Record<string, unknown>>[]
     const [thead, tbody] = tableChildren
