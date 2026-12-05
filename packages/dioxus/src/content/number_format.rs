@@ -402,20 +402,25 @@ pub(crate) fn format_lumen_number(
     };
     let Some(text) = format(&used) else {
         return FormattedNumberText {
-            text: fallback.to_owned(), accessible_text: None, valid: false, value: None,
+            text: fallback.to_owned(),
+            accessible_text: None,
+            valid: false,
+            value: None,
         };
     };
     let currency_name = match (&used.style, &locale, options.currency_name) {
         (Style::Currency(currency), Some(locale), FormattedNumberCurrencyName::Auto)
-            if currency.display != FormattedNumberCurrencyDisplay::Name => {
+            if currency.display != FormattedNumberCurrencyDisplay::Name =>
+        {
             if localized::currency_is_ambiguous(currency, locale).unwrap_or(true) {
                 FormattedNumberCurrencyName::Always
-            } else { FormattedNumberCurrencyName::Never }
+            } else {
+                FormattedNumberCurrencyName::Never
+            }
         }
         _ => options.currency_name,
     };
-    let accessible = format(&accessible_spec(&used, currency_name))
-        .unwrap_or_else(|| text.clone());
+    let accessible = format(&accessible_spec(&used, currency_name)).unwrap_or_else(|| text.clone());
 
     FormattedNumberText {
         accessible_text: (accessible != text).then_some(accessible),
@@ -688,7 +693,12 @@ fn resolve_spec(options: &NumberFormatOptions) -> Spec {
             }
             UnitLookup::Known(patterns, percent) => {
                 spec.style = Style::Unit(UnitStyle {
-                    id: options.unit.as_deref().map(js_trim).unwrap_or_default().to_owned(),
+                    id: options
+                        .unit
+                        .as_deref()
+                        .map(js_trim)
+                        .unwrap_or_default()
+                        .to_owned(),
                     patterns,
                     display: options.unit_display,
                     percent,
@@ -2400,7 +2410,10 @@ mod tests {
             ..currency("EUR", Display::Symbol)
         };
 
-        assert_eq!(format_lumen_number(&1234.5.into(), &german, "").text, "1.234,50\u{a0}€");
+        assert_eq!(
+            format_lumen_number(&1234.5.into(), &german, "").text,
+            "1.234,50\u{a0}€"
+        );
     }
 
     #[test]

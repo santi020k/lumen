@@ -66,6 +66,36 @@ fn no_results(_query: String) -> SearchDialogFuture {
     Box::pin(async { Ok(Vec::new()) })
 }
 
+// The `search` prop is a `Callback`, which can only be created inside a Dioxus runtime, so the
+// search dialog cases build their props while rendering instead of in `cases()`.
+#[component]
+fn SearchDialogCase() -> Element {
+    rsx! { SearchDialog { id: "site-search", search: no_results } }
+}
+
+#[component]
+fn SearchDialogLabelsCase() -> Element {
+    rsx! {
+        SearchDialog {
+            aria_describedby: "search-hint",
+            class: "docs-search",
+            id: "docs-search",
+            labels: SearchDialogLabels {
+                close: Some("Done".into()),
+                empty: Some(" ".into()),
+                failure: Some("Offline.".into()),
+                field: Some("Query".into()),
+                loading: Some("Loading…".into()),
+                results: Some("{count} pages".into()),
+                retry: Some("Try again".into()),
+                title: Some(" Find docs ".into()),
+            },
+            search: no_results,
+            shortcut: false,
+        }
+    }
+}
+
 /// `SearchDialogTrigger` before its dialog is ready: a plain fallback link.
 #[component]
 fn SearchTriggerCase() -> Element {
@@ -376,32 +406,8 @@ fn cases() -> Vec<(&'static str, Element)> {
             },
         ),
         ("scroll-progress-default", rsx! { ScrollProgress {} }),
-        (
-            "search-dialog-default",
-            rsx! { SearchDialog { id: "site-search", search: no_results } },
-        ),
-        (
-            "search-dialog-labels",
-            rsx! {
-                SearchDialog {
-                    aria_describedby: "search-hint",
-                    class: "docs-search",
-                    id: "docs-search",
-                    labels: SearchDialogLabels {
-                        close: Some("Done".into()),
-                        empty: Some(" ".into()),
-                        failure: Some("Offline.".into()),
-                        field: Some("Query".into()),
-                        loading: Some("Loading…".into()),
-                        results: Some("{count} pages".into()),
-                        retry: Some("Try again".into()),
-                        title: Some(" Find docs ".into()),
-                    },
-                    search: no_results,
-                    shortcut: false,
-                }
-            },
-        ),
+        ("search-dialog-default", rsx! { SearchDialogCase {} }),
+        ("search-dialog-labels", rsx! { SearchDialogLabelsCase {} }),
         (
             "search-dialog-trigger-children",
             rsx! { SearchTriggerChildrenCase {} },

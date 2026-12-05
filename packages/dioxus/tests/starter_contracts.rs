@@ -4,6 +4,7 @@
 use std::rc::Rc;
 use std::task::{Context, Poll};
 
+use dioxus::dioxus_core::current_owner;
 use dioxus::document::{Document, Eval, EvalError, Evaluator};
 use dioxus::prelude::*;
 use lumen_dioxus::prelude::*;
@@ -215,7 +216,9 @@ impl Evaluator for ProgressEvaluator {
     fn poll_recv(&mut self, _: &mut Context<'_>) -> Poll<Result<serde_json::Value, EvalError>> {
         match self.behavior {
             ProgressBehavior::ReceiveUnsupported => Poll::Ready(Err(EvalError::Unsupported)),
-            ProgressBehavior::Measured | ProgressBehavior::InvalidMeasurement if !self.measurement_sent => {
+            ProgressBehavior::Measured | ProgressBehavior::InvalidMeasurement
+                if !self.measurement_sent =>
+            {
                 self.measurement_sent = true;
                 let value = if self.behavior == ProgressBehavior::Measured {
                     serde_json::json!(0.42)
@@ -233,7 +236,7 @@ impl Evaluator for ProgressEvaluator {
     }
 }
 
-#[derive(Props, Clone, PartialEq)]
+#[derive(Props, Clone, Copy, PartialEq)]
 struct ProgressFixtureProps {
     behavior: ProgressBehavior,
     value: Option<f64>,
@@ -280,7 +283,10 @@ fn unsupported_or_failed_progress_tracking_reveals_the_static_fallback() {
         ProgressBehavior::ReceiveUnsupported,
         ProgressBehavior::InvalidMeasurement,
     ] {
-        let html = mounted_progress(ProgressFixtureProps { behavior, value: None });
+        let html = mounted_progress(ProgressFixtureProps {
+            behavior,
+            value: None,
+        });
         assert!(!html.contains("data-ui-scroll-progress-pending"), "{html}");
         assert!(html.contains("aria-valuenow=\"0\""), "{html}");
     }

@@ -165,6 +165,7 @@ words:
   - gsap
   - hyperframes
   - hanidec
+  - zerovec
   - tanstack
   - equirectangular
   - Peucker
@@ -1021,14 +1022,18 @@ overrides:
       - packages/dioxus/src/content/localized_number.rs
       - scripts/lib/dioxus-chart-paints.mjs
     words:
+      - arabext
       - Canonicalizer
       - colombianos
       - decimalquantity
       - kilómetros
+      - numsys
       - plurrule
       - rfind
       - significand
+      - Strs
       - usvg
+      - wxyz
   - filename:
       - packages/react-native/src/static-icons/*.generated.tsx
       - packages/react-native/src/static-icon-exports.generated.ts

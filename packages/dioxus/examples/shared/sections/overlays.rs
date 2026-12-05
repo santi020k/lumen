@@ -11,11 +11,31 @@ const GRID: &str = "display: grid; grid-template-columns: repeat(2, minmax(0, 1f
 const FILTERS: [&str; 3] = ["All", "Published", "Drafts"];
 /// Title, link, and description of the pages the gallery's `SearchDialog` searches.
 const PAGES: [(&str, &str, &str); 5] = [
-    ("Getting started", "/docs/start", "Install Lumen and render a first component."),
-    ("Theming", "/docs/theming", "Presets, palettes, and dark mode."),
-    ("Dialogs", "/docs/dialogs", "Modal panels, sheets, and drawers."),
-    ("Search dialog", "/docs/search-dialog", "Site search with Ctrl+K or Command+K."),
-    ("Releases", "https://github.com/santi020k/lumen/releases", "Every published version."),
+    (
+        "Getting started",
+        "/docs/start",
+        "Install Lumen and render a first component.",
+    ),
+    (
+        "Theming",
+        "/docs/theming",
+        "Presets, palettes, and dark mode.",
+    ),
+    (
+        "Dialogs",
+        "/docs/dialogs",
+        "Modal panels, sheets, and drawers.",
+    ),
+    (
+        "Search dialog",
+        "/docs/search-dialog",
+        "Site search with Ctrl+K or Command+K.",
+    ),
+    (
+        "Releases",
+        "https://github.com/santi020k/lumen/releases",
+        "Every published version.",
+    ),
 ];
 
 /// Every overlays component in its common states.

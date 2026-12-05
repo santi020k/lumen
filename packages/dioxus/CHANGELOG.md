@@ -136,6 +136,14 @@ shares the Lumen major version; no earlier version was published to crates.io.
   entries instead of emitting an outdated list when an item is dropped.
 - Cancel pending and active reorder interactions when the grabbed item becomes disabled, and ignore
   delayed row measurements from an earlier drag session.
+- Move `ReorderableList` rows instead of rebuilding them when the order changes, so a focused drag
+  handle keeps focus. Each keyed row sat inside a wrapper without a key, so every reorder replaced
+  the moved rows and their handles.
+- Format numbers in an explicit `-u-nu-` numbering system with that system's own decimal, group,
+  and sign symbols, as `Intl` does. ICU4X has no symbols for most such pairs, so `en-u-nu-arab`
+  showed `١,٢٣٤.٥` instead of `١٬٢٣٤٫٥`.
+- Join Japanese and Chinese long currency readings without a space (`1,235円`). The currency
+  pattern was always read from the root locale.
 
 ## 0.1.0
 

@@ -768,7 +768,9 @@ fn ToastItem(record: ToastRecord) -> Element {
     ));
 
     let variant = record.variant;
-    let announcement = record.announce.map_or(variant.live(), ToastAnnounce::as_str);
+    let announcement = record
+        .announce
+        .map_or(variant.live(), ToastAnnounce::as_str);
     let class = compose([Some("ui-toast"), variant.class().as_deref()]);
     let description = record.description.clone().unwrap_or_default();
     let (leave_id, blur_id, key_id, action_id, dismiss_id) =
@@ -838,8 +840,8 @@ mod tests {
 
     use super::{
         PAUSE_FOCUS, PAUSE_HOVER, TOAST_TICK, ToastAction, ToastAnnounce, ToastClock, ToastDetail,
-        ToastPlacement, ToastRecord, ToastVariant, apply_create, apply_dismiss, apply_update, create_toast_record,
-        limit_toast_placement,
+        ToastPlacement, ToastRecord, ToastVariant, apply_create, apply_dismiss, apply_update,
+        create_toast_record, limit_toast_placement,
     };
 
     #[test]

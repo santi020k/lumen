@@ -379,7 +379,7 @@ mod tests {
             failure_errors(" \n ").form,
             vec!["Something went wrong. Try again.".to_string()]
         );
-        assert!(failure_errors("x").fields.is_empty());
+        assert_eq!(failure_errors("x").fields, Vec::new());
     }
 
     #[test]

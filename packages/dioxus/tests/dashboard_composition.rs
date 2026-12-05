@@ -12,9 +12,15 @@ fn compact_section_heading_keeps_its_semantic_level() {
         SectionHeader { size: SectionHeaderSize::Sm, heading_level: 4, title: rsx! { "Revenue" } }
     });
     let headers = opening_tags(&html, "header");
-    assert_eq!(attribute(&headers[0], "class").as_deref(), Some("ui-section-header ui-section-header--sm"));
+    assert_eq!(
+        attribute(&headers[0], "class").as_deref(),
+        Some("ui-section-header ui-section-header--sm")
+    );
     assert_eq!(opening_tags(&html, "h4").len(), 1);
-    assert!(opening_tags(&html, "h2").is_empty());
+    assert_eq!(
+        opening_tags(&html, "h2"),
+        Vec::<Vec<(String, String)>>::new()
+    );
 }
 
 #[test]
@@ -39,16 +45,35 @@ fn numeric_presentation_does_not_enable_or_change_sorting() {
     });
     let headers = opening_tags(&html, "th");
     let cells = opening_tags(&html, "td");
-    assert_eq!(attribute(&headers[0], "data-numeric").as_deref(), Some("true"));
-    assert_eq!(attribute(&cells[0], "data-numeric").as_deref(), Some("true"));
-    assert_eq!(attribute(&headers[1], "data-numeric").as_deref(), Some("false"));
-    assert_eq!(attribute(&cells[1], "data-numeric").as_deref(), Some("false"));
-    assert_eq!(attribute(&headers[1], "data-ui-datatable-sort-type").as_deref(), Some("number"));
+    assert_eq!(
+        attribute(&headers[0], "data-numeric").as_deref(),
+        Some("true")
+    );
+    assert_eq!(
+        attribute(&cells[0], "data-numeric").as_deref(),
+        Some("true")
+    );
+    assert_eq!(
+        attribute(&headers[1], "data-numeric").as_deref(),
+        Some("false")
+    );
+    assert_eq!(
+        attribute(&cells[1], "data-numeric").as_deref(),
+        Some("false")
+    );
+    assert_eq!(
+        attribute(&headers[1], "data-ui-datatable-sort-type").as_deref(),
+        Some("number")
+    );
     assert_eq!(opening_tags(&html, "button").len(), 1);
 }
 
 #[test]
 fn numeric_sort_keeps_its_default_presentation() {
-    assert!(DataTableColumn::new("amount", "Amount").sortable(DataTableSortType::Number).is_numeric());
+    assert!(
+        DataTableColumn::new("amount", "Amount")
+            .sortable(DataTableSortType::Number)
+            .is_numeric()
+    );
     assert!(!DataTableColumn::new("name", "Name").is_numeric());
 }

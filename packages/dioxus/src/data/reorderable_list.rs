@@ -202,8 +202,7 @@ fn matches_item_order(order: &[String], items: &[ReorderableListItem]) -> bool {
 }
 
 fn can_reorder(id: &str, order: &[String], items: &[ReorderableListItem]) -> bool {
-    matches_item_order(order, items)
-        && items.iter().any(|item| item.id == id && !item.disabled)
+    matches_item_order(order, items) && items.iter().any(|item| item.id == id && !item.disabled)
 }
 
 fn committed_ids(items: &[ReorderableListItem]) -> Vec<String> {
@@ -255,6 +254,12 @@ enum Message {
     Grabbed,
     Moved,
 }
+
+/// Commits `order` for the item `id`, given its origin index and the order it was grabbed from.
+type CommitFn = dyn Fn(Vec<String>, &str, usize, &[String]);
+
+/// Announces `message` for the item `id` at its position in `order`.
+type AnnounceFn = dyn Fn(Message, &str, &[String]);
 
 fn format_message(
     labels: &ReorderableListLabels,
@@ -374,7 +379,10 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
         .as_ref()
         .filter(|state| !can_reorder(&state.id, &state.initial_order, &committed))
         .map(|state| {
-            state.active && committed.iter().any(|item| item.id == state.id && !item.disabled)
+            state.active
+                && committed
+                    .iter()
+                    .any(|item| item.id == state.id && !item.disabled)
         });
 
     if let Some(active) = stale_pointer {
@@ -461,7 +469,12 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
                 return;
             }
 
-            commit(active.order.clone(), &active.id, active.origin, &active.initial_order);
+            commit(
+                active.order.clone(),
+                &active.id,
+                active.origin,
+                &active.initial_order,
+            );
             announce(Message::Dropped, &active.id, &active.order);
         }
     };
@@ -608,9 +621,10 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
 
                     // The renderer may finish an old measurement after a cancel and a new grab
                     // of the same item. Only this pointer interaction may publish its geometry.
-                    let current_pointer = pointer.peek().as_ref().is_some_and(|current| {
-                        current.active && current.epoch == state.epoch
-                    });
+                    let current_pointer = pointer
+                        .peek()
+                        .as_ref()
+                        .is_some_and(|current| current.active && current.epoch == state.epoch);
                     let current_session = session.peek().as_ref().is_some_and(|current| {
                         current.input == Input::Pointer
                             && current.id == state.id
@@ -708,8 +722,10 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
                 aria_label: props.label.clone(),
                 class: "ui-reorderable-list__items",
                 "data-slot": "reorderable-list-items",
-                for (index, item) in displayed.into_iter().enumerate() {
-                    {
+                // Map to the keyed rows themselves. A `for` body that is a block wraps each row in
+                // a node without a key, so a reorder would replace rows (and their focused handle)
+                // instead of moving them.
+                {displayed.into_iter().enumerate().map(|(index, item)| {
                         let grabbed = active.as_ref().is_some_and(|active| active.id == item.id);
                         let disabled = item.disabled;
                         let handle_label = fill_template(&labels.handle, &[("item", &item.label)]);
@@ -740,7 +756,7 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
                                 }
                             },
                         };
-                        let move_by = move |id: &str, direction: isize, committed: &[ReorderableListItem], commit: &dyn Fn(Vec<String>, &str, usize, &[String]), announce: &dyn Fn(Message, &str, &[String])| {
+                        let move_by = move |id: &str, direction: isize, committed: &[ReorderableListItem], commit: &CommitFn, announce: &AnnounceFn| {
                             let mut focus_request = focus_request;
 
                             if session.peek().is_some() {
@@ -877,8 +893,7 @@ pub fn ReorderableList(props: ReorderableListProps) -> Element {
                                 }
                             }
                         }
-                    }
-                }
+                })}
             }
             p {
                 class: "ui-reorderable-list__instructions",
