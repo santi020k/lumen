@@ -8,6 +8,7 @@ import { createPlaygroundTheme, type ThemePreset } from './playground-theme'
 export type PlaygroundFontState = Readonly<Record<LumenThemeFontId, boolean>>
 
 const unloadedFonts: PlaygroundFontState = {
+  geist: false,
   inter: false,
   manrope: false,
   montserrat: false,
@@ -26,6 +27,7 @@ const fontSource = (id: LumenThemeFontId) => {
 }
 
 const sources = {
+  geist: fontSource('geist'),
   inter: fontSource('inter'),
   manrope: fontSource('manrope'),
   montserrat: fontSource('montserrat'),
@@ -36,12 +38,14 @@ export const PlaygroundFontsContext = createContext<PlaygroundFontState>(unloade
 
 /** Reports each family separately, so failed native registrations keep only that family on system text. */
 export const usePlaygroundFonts = (): PlaygroundFontState => {
+  const [geist, geistError] = useFonts(sources.geist)
   const [inter, interError] = useFonts(sources.inter)
   const [manrope, manropeError] = useFonts(sources.manrope)
   const [montserrat, montserratError] = useFonts(sources.montserrat)
   const [bricolage, bricolageError] = useFonts(sources['bricolage-grotesque'])
 
   return {
+    geist: geist && geistError === null,
     inter: inter && interError === null,
     manrope: manrope && manropeError === null,
     montserrat: montserrat && montserratError === null,
@@ -51,7 +55,7 @@ export const usePlaygroundFonts = (): PlaygroundFontState => {
 
 export const isPlaygroundFontLoaded = (preset: ThemePreset, fonts: PlaygroundFontState): boolean => {
   const family = createPlaygroundTheme(preset, 'light').appearance?.fontFamily
-  const ids = ['inter', 'manrope', 'montserrat', 'bricolage-grotesque'] as const
+  const ids = ['geist', 'inter', 'manrope', 'montserrat', 'bricolage-grotesque'] as const
   const id = ids.find(candidate => lumenThemeFonts[candidate].family === family)
 
   return id ? fonts[id] : true

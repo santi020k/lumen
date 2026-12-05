@@ -15,13 +15,14 @@ vi.mock('expo-font', () => ({
 }))
 
 describe('playground font registration', () => {
-  it('keeps registered Inter when other native families need a system fallback', () => {
+  it('keeps registered Inter when other native families, such as Geist, need a system fallback', () => {
     const fonts = usePlaygroundFonts()
     expect(isPlaygroundFontLoaded('lumen', fonts)).toBe(true)
     expect(isPlaygroundFontLoaded('glass', fonts)).toBe(true)
     expect(isPlaygroundFontLoaded('santi020k', fonts)).toBe(true)
     expect(isPlaygroundFontLoaded('voltage', fonts)).toBe(true)
     expect(isPlaygroundFontLoaded('studio', fonts)).toBe(true)
+    expect(isPlaygroundFontLoaded('aura', fonts)).toBe(false)
     expect(isPlaygroundFontLoaded('classic', fonts)).toBe(false)
     expect(isPlaygroundFontLoaded('luminous', fonts)).toBe(false)
     expect(isPlaygroundFontLoaded('signal', fonts)).toBe(false)
