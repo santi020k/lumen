@@ -481,11 +481,13 @@ export {
 export {
   createLumenTheme,
   type LumenAppearance,
+  type LumenBrandGradient,
   type LumenChartColorPalette,
   type LumenColorPalette,
   type LumenControlShape,
   type LumenSurfaceMaterial,
   type LumenTheme,
+  type LumenThemeBrandGradient,
   type LumenThemeDefinition,
   type LumenThemeDensity,
   type LumenThemeElevation,

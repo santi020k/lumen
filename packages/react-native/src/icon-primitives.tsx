@@ -1,6 +1,7 @@
 import { type ComponentType, createElement, type ReactElement } from 'react'
 import { type ColorValue, Pressable, type PressableProps, View, type ViewProps } from 'react-native'
 
+import { LumenBrandGradientFill } from './brand-fill.js'
 import { useLumenControlContentColor } from './control-content-context.js'
 import {
   type LumenButtonIntent,
@@ -131,6 +132,7 @@ export const LumenStaticIconButton = ({
   const press = useLumenPressedContent(onPressIn, onPressOut, isDisabled)
   const colors = resolveLumenActionAppearance(theme, { ...action, pressed: press.pressed })
   const metrics = resolveLumenIconButtonSize(size)
+  const borderWidth = resolveLumenControlBorderWidth(theme)
 
   return (
     <Pressable
@@ -151,7 +153,7 @@ export const LumenStaticIconButton = ({
             backgroundColor: appearance.backgroundColor,
             borderColor: appearance.borderColor,
             borderRadius: resolveLumenControlRadius(theme),
-            borderWidth: resolveLumenControlBorderWidth(theme),
+            borderWidth,
             height: metrics.touchTarget,
             justifyContent: 'center',
             opacity: appearance.opacity,
@@ -162,6 +164,14 @@ export const LumenStaticIconButton = ({
         ]
       }}
     >
+      {colors.brandGradient ? (
+        <LumenBrandGradientFill
+          borderWidth={borderWidth}
+          coverBorder={colors.borderColor === 'transparent'}
+          gradient={colors.brandGradient}
+          radius={resolveLumenControlRadius(theme)}
+        />
+      ) : null}
       {loading ? (
         <LumenSpinner color={colors.color} decorative size="small" />
       ) : (

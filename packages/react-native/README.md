@@ -643,11 +643,11 @@ a deep teal brand, a 10pt base radius and Montserrat with 700 headings. Classic 
 rounded controls, token depth and comfortable density. Register its bundled Montserrat font as
 described below, or set `typography: null` to keep system fonts.
 
-### Luminous, Voltage, Signal and Studio
+### Luminous, Voltage, Signal, Studio and Aura
 
-Import `luminousTheme`, `voltageTheme`, `signalTheme` and `studioTheme` from `/themes/luminous`,
-`/themes/voltage`, `/themes/signal` and `/themes/studio`. Each one also carries typography, control
-shape, depth, outline width and density:
+Import `luminousTheme`, `voltageTheme`, `signalTheme`, `studioTheme` and `auraTheme` from
+`/themes/luminous`, `/themes/voltage`, `/themes/signal`, `/themes/studio` and `/themes/aura`. Each one
+also carries typography, control shape, depth, outline width and density:
 
 | Theme    | Font                              | Actions                        | Depth                       | Density     |
 | -------- | --------------------------------- | ------------------------------ | --------------------------- | ----------- |
@@ -655,12 +655,51 @@ shape, depth, outline width and density:
 | Voltage  | Inter, 600 headings               | Rounded                        | Hairline rings              | Compact     |
 | Signal   | Bricolage Grotesque, 800 headings | Outlined with an offset shadow | Hard offset, 1.5pt outlines | Comfortable |
 | Studio   | Inter, 600 headings               | Rounded, ink fill              | Hairline rings, flat cards  | Compact     |
+| Aura     | Geist, 600 headings               | Rounded, brand gradient fill   | Brand-tinted glow           | Comfortable |
 
 Studio is a dense, quiet theme for pro tools. It uses pure grays and sets `brandSolid` to the ink
 color, so primary actions fill with ink. One blue, shared by `brand` and `chartBrand`, marks links,
 selection, focus and the first chart series, and a violet `accent` keeps the second series distinct.
 Radii are 4, 6 and 8pt. Its `flatCards` flag keeps cards at full-strength borders without a shadow,
 while menus, dialogs and sheets keep a ring and shadow.
+
+Aura is a bright product theme with violet-tinted neutrals, Geist type and 8, 12 and 20pt radii. Its
+primary fills run from violet to blue, and its `'glow'` elevation lifts surfaces with a brand-tinted
+hairline and bloom instead of a gray drop shadow. In the light scheme the small level is a brand hairline
+over a faint ink shadow, and the medium and large levels add wider brand-tinted drops. In the dark
+scheme the small level adds a faint inner top highlight, and the medium and large levels add a brand
+bloom over a black drop. Menus, dialogs and sheets use the large level.
+
+#### Brand gradient fills
+
+A definition's `brandGradient` holds an `angle` in CSS degrees (0 points up, 90 points right) and
+`light` and `dark` stop lists. `createLumenTheme` resolves it for the scheme to
+`appearance.brandGradient`, typed `LumenBrandGradient` (`{ angle, stops }`). Aura's middle stop is
+its `brandSolid`, and its `onBrand` label keeps 4.5:1 contrast across the gradient in both schemes.
+
+These surfaces draw the gradient:
+
+- primary `LumenButton` and `LumenIconButton` actions and the AI composer's send action;
+- the solid neutral `LumenBadge`;
+- the `LumenProgress` bar when it uses the theme color;
+- the selected `LumenCalendar` day;
+- the `LumenSwitch` track while on, on the web renderer.
+
+Disabled, loading and tone actions, other variants and native iOS and Android switches keep their
+solid colors. Pressed actions keep the gradient with the usual press feedback. A definition with
+`brandGradient: null`, or with fewer than two stops, keeps solid fills everywhere:
+
+```tsx
+import type { LumenThemeDefinition } from '@santi020k/lumen-react-native'
+import { auraTheme } from '@santi020k/lumen-react-native/themes/aura'
+
+const solidAura = { ...auraTheme, brandGradient: null } satisfies LumenThemeDefinition
+```
+
+Lumen draws the gradient with `react-native-svg` behind the control's content, over its solid
+`brandSolid` background. That solid color shows before the gradient lays out and whenever the person
+asks for more contrast: iOS Increase Contrast, Android High contrast text, or `prefers-contrast: more`
+and forced colors on the web renderer. The gradient is hidden from assistive technology.
 
 `LumenText`, `LumenButton`, `LumenIconButton`, `LumenTextField`, `LumenBadge` and `LumenCard` apply
 these treatments. Heading tracking is stored in em and multiplied by the rendered size. Depth uses the

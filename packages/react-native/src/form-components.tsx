@@ -13,6 +13,7 @@ import {
   type ViewProps
 } from 'react-native'
 
+import { LumenBrandGradientFill } from './brand-fill.js'
 import { useLumenFieldFocus } from './field-context.js'
 import { lumenSwitchMetrics, resolveLumenSearchFieldState, resolveLumenSwitchColors } from './form-recipes.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
@@ -60,6 +61,8 @@ const LumenWebSwitchVisual = ({
   const theme = useLumenTheme()
   const colors = resolveLumenSwitchColors(theme, value)
   const borderWidth = resolveLumenControlBorderWidth(theme)
+  // The checked track takes the brand gradient under a transparent edge; a disabled track stays solid.
+  const gradient = value && !disabled ? theme.appearance?.brandGradient : undefined
 
   return (
     <View
@@ -71,7 +74,7 @@ const LumenWebSwitchVisual = ({
         {
           alignItems: 'center',
           backgroundColor: colors.track,
-          borderColor: colors.trackBorder,
+          borderColor: gradient ? 'transparent' : colors.trackBorder,
           borderRadius: theme.radii.full,
           borderWidth,
           flexDirection: 'row',
@@ -85,6 +88,9 @@ const LumenWebSwitchVisual = ({
         style
       ]}
     >
+      {gradient ? (
+        <LumenBrandGradientFill borderWidth={borderWidth} coverBorder gradient={gradient} radius={theme.radii.full} />
+      ) : null}
       <View
         style={[
           {
