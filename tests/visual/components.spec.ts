@@ -33,6 +33,20 @@ const templateSlugs = [
 
 const preparePage = async (page: Page, path: string, theme: Theme): Promise<void> => {
   await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' })
+
+  // The macOS CI runner reports Reduce transparency, which drops the overlay blur and darkens the
+  // scrim, so its captures differed from the Macs that record these baselines. Playwright can't
+  // emulate that preference, so pin it through CDP. This call replaces the emulated media features,
+  // so it repeats the two set above.
+  const session = await page.context().newCDPSession(page)
+  await session.send('Emulation.setEmulatedMedia', {
+    features: [
+      { name: 'prefers-color-scheme', value: theme },
+      { name: 'prefers-reduced-motion', value: 'reduce' },
+      { name: 'prefers-reduced-transparency', value: 'no-preference' }
+    ]
+  })
+
   await page.addInitScript(
     ({ key, preference }) => {
       localStorage.setItem(key, preference)
